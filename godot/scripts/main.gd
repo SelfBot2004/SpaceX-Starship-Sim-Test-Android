@@ -264,12 +264,55 @@ func _write_debug_event(event_name: String, detail: String) -> void:
 	debug_log.flush()
 
 
-func _copy_flight_debug_log() -> void:
+func _save_flight_debug_log() -> void:
+	if debug_log != null:
+		_write_debug_event("DEBUG_EXPORT_REQUESTED","destination=Documents/Starship Flight Simulator")
 	var report := FileAccess.get_file_as_string("user://flight_debug.log")
 	if report.is_empty():
-		report = "No flight debug log is available yet."
-	DisplayServer.clipboard_set(report)
-	hud.show_debug_log_copied()
+		hud.show_debug_log_saved("NO LOG AVAILABLE")
+		return
+	if OS.get_name() != "Android" or not Engine.has_singleton("AndroidRuntime"):
+		hud.show_debug_log_saved("ANDROID FILE ACCESS UNAVAILABLE")
+		return
+	var android_runtime = Engine.get_singleton("AndroidRuntime")
+	var activity = android_runtime.getActivity()
+	var ContentValues = JavaClassWrapper.wrap("android.content.ContentValues")
+	var MediaStore = JavaClassWrapper.wrap("android.provider.MediaStore")
+	var values = ContentValues.ContentValues()
+	var stamp := Time.get_datetime_string_from_system(true,true).replace(":","-").replace("T","_")
+	var filename := "flight_debug_%s.txt" % stamp
+	values.put("display_name",filename)
+	values.put("mime_type","text/plain")
+	values.put("relative_path","Documents/Starship Flight Simulator/")
+	values.put("is_pending",1)
+	var resolver = activity.getContentResolver()
+	var collection = MediaStore.Files.getContentUri("external")
+	var file_uri = resolver.insert(collection,values)
+	if file_uri == null:
+		hud.show_debug_log_saved("SAVE FAILED")
+		return
+	var output = resolver.openOutputStream(file_uri)
+	if output == null:
+		hud.show_debug_log_saved("SAVE FAILED")
+		return
+	output.write(report.to_utf8_buffer())
+	output.flush()
+	output.close()
+	var published = ContentValues.ContentValues()
+	published.put("is_pending",0)
+	resolver.update(file_uri,published,null,null)
+	_open_public_debug_folder(android_runtime,activity)
+	hud.show_debug_log_saved("Documents/Starship Flight Simulator/" + filename)
+
+
+func _open_public_debug_folder(android_runtime,activity) -> void:
+	var Intent = JavaClassWrapper.wrap("android.content.Intent")
+	var Uri = JavaClassWrapper.wrap("android.net.Uri")
+	var folder_uri = Uri.parse("content://com.android.externalstorage.documents/document/primary%3ADocuments%2FStarship%20Flight%20Simulator")
+	var intent = Intent.Intent(Intent.ACTION_VIEW)
+	intent.setDataAndType(folder_uri,"vnd.android.document/directory")
+	intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+	activity.startActivity(intent)
 
 
 func _notification(what: int) -> void:
@@ -436,7 +479,7 @@ func _build_hud() -> void:
 	hud.auto_test_flight_requested.connect(vehicle.start_automated_test_flight)
 	hud.atmosphere_settings_changed.connect(_apply_atmosphere_settings)
 	hud.reset_flight_requested.connect(vehicle.reset_flight_test)
-	hud.copy_debug_log_requested.connect(_copy_flight_debug_log)
+	hud.save_debug_log_requested.connect(_save_flight_debug_log)
 	hud.engine_toggle_requested.connect(_toggle_engine)
 	hud.set_atmosphere_settings(vehicle.atmosphere_settings)
 
