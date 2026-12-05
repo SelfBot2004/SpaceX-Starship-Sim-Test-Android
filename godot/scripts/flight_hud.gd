@@ -579,7 +579,8 @@ func update_telemetry(data:Dictionary) -> void:
 		float(data.get("mach",0)),float(data.get("fuel_kg",0)),float(data.get("fuel_fraction",0))*100,
 		float(data.get("mass_kg",0))/1000.0,float(data.get("dry_mass_kg",0))/maxf(float(data.get("mass_kg",1)),1),
 		float(data.get("thrust_to_weight",0)),float(data.get("throttle",0))*100,float(data.get("thrust_n",0))/1000000,
-		int(data.get("engines",0)),float(data.get("dynamic_pressure_kpa",0)),float(data.get("max_q_kpa",0)),float(data.get("target_error_m",0)),
+		int(data.get("engines",0)),float(data.get("dynamic_pressure_kpa",0)),float(data.get("max_q_kpa",0)),
+		str(data.get("flight_plan_type","SUBORBITAL")),float(data.get("flight_plan_target_altitude_m",6000.0))/1000.0,float(data.get("target_error_m",0)),
 		float(data.get("landing_fuel_target_fraction",0.18))*100,float(data.get("landing_fuel_floor_fraction",0.15))*100,
 		float(data.get("air_density_kg_m3",0.0)),float(data.get("drag_deceleration_m_s2",0.0))
 	]
