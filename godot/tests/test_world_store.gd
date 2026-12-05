@@ -43,12 +43,12 @@ func _run_tests() -> void:
 	corrupt.store_string("{ definitely not valid json")
 	corrupt.close()
 	var recovered: Dictionary = store.load_world(0)
-	_expect(recovered.get("display_name") == "World 1", "Corruption recovery should use the previous valid snapshot from the same World.")
+	_expect(recovered.get("display_name") == "Test World A", "Corruption recovery should use the previous valid snapshot from the same World.")
 
 	slots = store.list_slots()
 	_expect(slots.size() == 4, "World count must remain exactly four after writes.")
 	_expect(store.delete_world(0), "World 1 should be deletable.")
-	_expect(not store.load_world(0).is_empty() == false, "Deleted World 1 should no longer load.")
+	_expect(store.load_world(0).is_empty(), "Deleted World 1 should no longer load.")
 	_expect(store.load_world(1).get("display_name") == "Test World B", "Deleting World 1 must not affect World 2.")
 
 	for slot in range(WorldStoreScript.WORLD_COUNT):
