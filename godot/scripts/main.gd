@@ -48,7 +48,7 @@ func _open_flight_debug_log() -> void:
 	debug_log.store_line("GODOT_VERSION=%s" % Engine.get_version_info().get("string", "unknown"))
 	debug_log.store_line("OS=%s / %s" % [OS.get_name(), OS.get_model_name()])
 	debug_log.store_line("SESSION_STARTED_UTC=%s" % Time.get_datetime_string_from_system(true, true))
-	debug_log.store_line("FIELDS=UTC,ALT_M,SPEED_M_S,VERTICAL_M_S,MASS_KG,FUEL_KG,THROTTLE,THRUST_N,ENGINES,MODE,PHASE,AIR_DENSITY,FPS,MEMORY_STATIC")
+	debug_log.store_line("FIELDS=UTC,ALT_M,SPEED_M_S,VERTICAL_M_S,MASS_KG,FUEL_KG,THROTTLE,THRUST_N,ENGINES,MODE,PHASE,AIR_DENSITY,MACH,DYNAMIC_PRESSURE_KPA,MAX_Q_KPA,TARGET_ERROR_M,ATTITUDE_RAD,ANGULAR_RATE_RAD_S,FLAP_ANGLES_RAD,GIMBAL_ANGLES_RAD,WIND_M_S,FPS,MEMORY_STATIC")
 	debug_log.flush()
 
 
@@ -73,15 +73,28 @@ func _record_debug_sample() -> void:
 	if debug_log == null or vehicle == null:
 		return
 	var d: Dictionary = vehicle.telemetry()
-	debug_log.store_line("%s,%.2f,%.2f,%.2f,%.1f,%.1f,%.3f,%.1f,%d,%s,%s,%.5f,%d,%d" % [
+	var flap_angles := PackedStringArray()
+	for flap in vehicle.flap_pivots:
+		flap_angles.append("%.3f/%.3f" % [flap.rotation.x, flap.rotation.z])
+	var gimbal_angles := PackedStringArray()
+	for nozzle in vehicle.nozzle_nodes:
+		gimbal_angles.append("%.3f/%.3f" % [nozzle.rotation.x, nozzle.rotation.z])
+	var attitude := vehicle.global_rotation
+	var rates := vehicle.angular_velocity
+	debug_log.store_line("%s,%.2f,%.2f,%.2f,%.1f,%.1f,%.3f,%.1f,%d,%s,%s,%.5f,%.3f,%.3f,%.3f,%.2f,%.3f/%.3f/%.3f,%.3f/%.3f/%.3f,%s,%s,%.2f,%d,%d" % [
 		Time.get_datetime_string_from_system(true, true),
 		float(d.get("altitude_m", 0.0)), float(d.get("speed_m_s", 0.0)),
 		float(d.get("vertical_speed_m_s", 0.0)), float(d.get("mass_kg", 0.0)),
 		float(d.get("fuel_kg", 0.0)), float(d.get("throttle", 0.0)),
 		float(d.get("thrust_n", 0.0)), int(d.get("engines", 0)),
 		str(d.get("mode", "MANUAL")), str(d.get("autopilot_phase", "IDLE")),
-		float(d.get("air_density_kg_m3", 0.0)), Engine.get_frames_per_second(),
-		OS.get_static_memory_usage()
+		float(d.get("air_density_kg_m3", 0.0)), float(d.get("mach", 0.0)),
+		float(d.get("dynamic_pressure_kpa", 0.0)), float(d.get("max_q_kpa", 0.0)),
+		float(d.get("target_error_m", 0.0)),
+		attitude.x, attitude.y, attitude.z, rates.x, rates.y, rates.z,
+		";".join(flap_angles), ";".join(gimbal_angles),
+		float(vehicle.atmosphere_settings.get("wind_speed_m_s", 0.0)),
+		Engine.get_frames_per_second(), OS.get_static_memory_usage()
 	])
 	debug_log.flush()
 	if debug_log.get_position() > 1024 * 1024:

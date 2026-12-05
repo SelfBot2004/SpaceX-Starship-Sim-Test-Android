@@ -20,7 +20,7 @@ On the title screen, **OPEN ERROR LOG IN FILES** opens Android's document picker
 The standalone Godot flight-test APK has a separate Android package and cannot read the Kotlin app's private files. Its flight recorder writes `user://flight_debug.log` in the Godot app's private user-data directory.
 
 The recorder writes:
-- One sample per second: UTC, altitude, speed, vertical speed, current mass, propellant, throttle, thrust, running-engine count, control mode, autopilot phase, air density, FPS and static memory use
+- One sample per second: UTC, altitude, speed, vertical speed, current mass, propellant, throttle, thrust, running-engine count, control mode, autopilot phase, air density, Mach, dynamic pressure, peak max-Q, target miss distance, attitude, angular rates, individual flap angles, individual engine gimbal angles, wind speed, FPS and static memory use
 - Event breadcrumbs when the autopilot phase, control mode or running-engine count changes
 - Godot version, OS/device model and session start time
 
