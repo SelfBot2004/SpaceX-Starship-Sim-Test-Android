@@ -4,6 +4,10 @@ A sandbox-first, fully 3D Starship and Super Heavy flight simulator project for 
 
 > **Unofficial fan project.** This project is not affiliated with, endorsed by, sponsored by, or approved by SpaceX, NASA, or any other launch provider. SpaceX, Starship, Super Heavy, Raptor and related names and marks belong to their respective owners. Product names are used only to identify the real-world subject being studied.
 
+## Android V1
+
+The repository now includes an initial native Android title-screen app scaffold. It is not yet the flight simulator. See [Android V1 details](docs/ANDROID_V1.md), and the [APK handler and verifier](tools/README_APK.md). A GitHub Actions workflow builds and verifies a development APK.
+
 ## Project status
 
 This repository currently contains the living design and technical plan. Features described in the plan are intended/planned unless explicitly identified as implemented and tested. Do not interpret design notes, research references, or prototype code as a claim that a complete simulator or verified Android build exists.

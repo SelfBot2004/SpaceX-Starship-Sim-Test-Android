@@ -1,0 +1,42 @@
+# Android V1 — Title Screen
+
+**Version:** 1.0.0 (versionCode 1)  
+**Status:** Initial Android app scaffold; title screen only.  
+**Package ID:** `com.selfbot.starshipflightsimulator`
+
+## Included in V1
+
+- Native Android title screen with original Starship-inspired graphic treatment.
+- App name, launcher icon and adaptive icon branding.
+- Credits and licences information dialog.
+- Landscape layout.
+- Stable application ID and version metadata for future in-place updates.
+- APK inspection, signature verification, checksum verification and ADB install/update tooling.
+- GitHub Actions workflow that builds a debug APK, verifies it and publishes it as a workflow artifact.
+
+## Not included
+
+No 3D scene, vehicle, flight controls, physics, worlds, save system, launch site or simulation systems are implemented in this V1. The disabled Flight Systems button is a placeholder only.
+
+## Installer identity
+
+Android owns the system Package Installer UI. The project provides the application label, launcher/adaptive icon, package ID and version metadata that Android uses when presenting the app for installation. It does not replace or skin Android's installer.
+
+## Stable update identity
+
+Do not change the application ID after users install V1. Keep the same signing certificate for all builds intended to update the same installation, and increment versionCode for every update. Debug and release signing identities are separate; a debug APK cannot update an app installed with a different release certificate.
+
+The repository deliberately contains no signing keystore or credentials. The CI workflow creates a debug-signed APK for development testing. A production release workflow should use a private signing key stored in GitHub Actions secrets, after the owner has created and securely backed up that key.
+
+## Build
+
+The GitHub Actions workflow at `.github/workflows/android-apk.yml` builds the debug APK and uploads it as `starship-flight-simulator-v1-debug-apk`.
+
+For a local build with Android SDK and Gradle 8.9 installed:
+
+```sh
+gradle --no-daemon :app:assembleDebug
+python tools/apk_manager.py verify app/build/outputs/apk/debug/app-debug.apk
+```
+
+See [APK handler and verifier documentation](../tools/README_APK.md).
