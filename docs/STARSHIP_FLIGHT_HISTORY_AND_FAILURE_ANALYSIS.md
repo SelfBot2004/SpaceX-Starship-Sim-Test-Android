@@ -405,9 +405,11 @@ This is a proposed development sequence, not a claim that real vehicle systems a
 6. **SpaceX — Starship Flight 15.** Published planned mission overview and timeline; page contains stale pre-launch wording and is not sufficient as a post-flight outcome report.  
    https://www.spacex.com/launches/starship-flight-15/
 
-7. **Spaceflight Now — Flight 15 post-flight coverage.** Reports the Ship catch and booster offshore divert/loss.  \n   https://spaceflightnow.com/2026/11/13/live-coverage-starship-flight-15-attempts-to-recover-full-vehicle-in-double-launch-pad-catch/
+7. **Spaceflight Now — Flight 15 post-flight coverage.** Reports the Ship catch and booster offshore divert/loss.  
+   https://spaceflightnow.com/2026/11/13/live-coverage-starship-flight-15-attempts-to-recover-full-vehicle-in-double-launch-pad-catch/
 
-8. **Space.com — Flight 15 live updates.** Includes quoted SpaceX webcast updates on the low-fuel-mass alarm, autonomous catch abort and successful Ship catch.  \n   https://www.space.com/news/live/spacex-starship-flight-15-live-updates-nov-14-2026-starship-first-double-landing-attempt
+8. **Space.com — Flight 15 live updates.** Includes quoted SpaceX webcast updates on the low-fuel-mass alarm, autonomous catch abort and successful Ship catch.  
+   https://www.space.com/news/live/spacex-starship-flight-15-live-updates-nov-14-2026-starship-first-double-landing-attempt
 
 9. **SpaceX — Starship development update (March 2025).** Public explanation of the Flight 8 engine-bay failure and corrective work.  
    https://www.spacex.com/updates/starship-mars-2025
