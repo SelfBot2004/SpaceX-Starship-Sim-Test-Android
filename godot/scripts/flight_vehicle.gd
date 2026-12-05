@@ -16,6 +16,18 @@ var nozzle_nodes: Array[MeshInstance3D] = []
 var current_thrust_n: float = 0.0
 var dry_mass_kg: float = 700000.0
 var propellant_remaining_kg: float = 500000.0
+var atmosphere_settings: Dictionary = {
+	"sea_level_density_kg_m3": 1.225,
+	"scale_height_m": 8500.0,
+	"gravity_m_s2": 9.81,
+	"wind_speed_m_s": 0.0,
+	"wind_direction_degrees": 0.0
+}
+var autopilot_phase: String = "IDLE"
+var autopilot_target_altitude_m: float = 180.0
+var autopilot_hold_timer_s: float = 0.0
+var autopilot_elapsed_s: float = 0.0
+var touchdown_detected: bool = false
 
 
 func _ready() -> void:
@@ -46,20 +58,29 @@ func _physics_process(delta: float) -> void:
 	var engines: Dictionary = config.get("engines", {})
 	var control: Dictionary = config.get("attitude_control", {})
 
-	var altitude_m := maxf(global_position.y - 25.0, 0.0)
-	var speed_m_s := linear_velocity.length()
-	if speed_m_s > 0.01:
+	var altitude_m := get_altitude_m()
+	var gravity_m_s2 := float(atmosphere_settings.get("gravity_m_s2", 9.81))
+	gravity_scale = gravity_m_s2 / 9.81
+	var wind_velocity := FlightModel.atmospheric_wind_velocity(
+		float(atmosphere_settings.get("wind_speed_m_s", 0.0)),
+		float(atmosphere_settings.get("wind_direction_degrees", 0.0))
+	)
+	var air_relative_velocity := linear_velocity - wind_velocity
+	var air_relative_speed := air_relative_velocity.length()
+	if air_relative_speed > 0.01:
 		var drag_n := FlightModel.drag_magnitude(
-			speed_m_s,
+			air_relative_speed,
 			altitude_m,
 			float(aero.get("drag_coefficient", 0.5)),
 			float(aero.get("reference_area_m2", 63.6)),
-			float(aero.get("sea_level_density_kg_m3", 1.225)),
-			float(aero.get("scale_height_m", 8500.0))
+			float(atmosphere_settings.get("sea_level_density_kg_m3", 1.225)),
+			float(atmosphere_settings.get("scale_height_m", 8500.0))
 		)
-		apply_central_force(-linear_velocity.normalized() * drag_n)
+		apply_central_force(-air_relative_velocity.normalized() * drag_n)
 
 	var running_count := get_running_engine_count()
+	if control_mode == "AUTOPILOT" and autopilot_phase in ["ASCENT", "HOLD", "LANDING"]:
+		_update_automated_flight(delta, gravity_m_s2, running_count, float(engines.get("thrust_per_engine_n", 0.0)))
 	var thrust_per_engine := float(engines.get("thrust_per_engine_n", 0.0)) * throttle_command
 	var requested_thrust := float(running_count) * thrust_per_engine
 	var specific_impulse := float(config.get("specific_impulse_s", 330.0))
@@ -87,6 +108,7 @@ func _physics_process(delta: float) -> void:
 
 	_apply_attitude_control(control)
 	_update_engine_effects()
+	_update_autopilot_touchdown()
 
 
 func _apply_attitude_control(control: Dictionary) -> void:
@@ -252,6 +274,117 @@ func _update_engine_effects() -> void:
 			plume_nodes[index].scale = Vector3(1.0, maxf(throttle_command, 0.08), 1.0)
 
 
+
+func get_altitude_m() -> float:
+	return maxf(global_position.y - 25.0, 0.0)
+
+
+func set_atmosphere_settings(settings: Dictionary) -> void:
+	atmosphere_settings["sea_level_density_kg_m3"] = clampf(float(settings.get("sea_level_density_kg_m3", atmosphere_settings["sea_level_density_kg_m3"])), 0.2, 2.0)
+	atmosphere_settings["scale_height_m"] = clampf(float(settings.get("scale_height_m", atmosphere_settings["scale_height_m"])), 3000.0, 16000.0)
+	atmosphere_settings["gravity_m_s2"] = clampf(float(settings.get("gravity_m_s2", atmosphere_settings["gravity_m_s2"])), 1.0, 15.0)
+	atmosphere_settings["wind_speed_m_s"] = clampf(float(settings.get("wind_speed_m_s", atmosphere_settings["wind_speed_m_s"])), 0.0, 40.0)
+	atmosphere_settings["wind_direction_degrees"] = fposmod(float(settings.get("wind_direction_degrees", atmosphere_settings["wind_direction_degrees"])), 360.0)
+
+
+func start_automated_test_flight() -> void:
+	if get_running_engine_count() <= 0 or propellant_remaining_kg <= 0.0:
+		autopilot_phase = "NO THRUST"
+		return
+	autopilot_phase = "ASCENT"
+	autopilot_hold_timer_s = 0.0
+	autopilot_elapsed_s = 0.0
+	touchdown_detected = false
+	control_mode = "AUTOPILOT"
+	pitch_command = 0.0
+	yaw_command = 0.0
+	roll_command = 0.0
+
+
+func request_automated_landing() -> void:
+	if get_altitude_m() <= 0.5 and absf(linear_velocity.y) < 0.5:
+		autopilot_phase = "LANDED"
+		touchdown_detected = true
+		throttle_command = 0.0
+		return
+	if get_running_engine_count() <= 0 or propellant_remaining_kg <= 0.0:
+		autopilot_phase = "NO THRUST"
+		return
+	control_mode = "AUTOPILOT"
+	autopilot_phase = "LANDING"
+	touchdown_detected = false
+
+
+func _update_automated_flight(delta: float, gravity_m_s2: float, running_count: int, thrust_per_engine_n: float) -> void:
+	if running_count <= 0 or propellant_remaining_kg <= 0.0:
+		autopilot_phase = "NO THRUST"
+		throttle_command = 0.0
+		return
+
+	autopilot_elapsed_s += delta
+	var altitude := get_altitude_m()
+	var vertical_speed := linear_velocity.y
+	var desired_vertical_speed := 0.0
+	var desired_acceleration := 0.0
+
+	match autopilot_phase:
+		"ASCENT":
+			desired_vertical_speed = clampf((autopilot_target_altitude_m - altitude) * 0.22, 0.0, 28.0)
+			desired_acceleration = clampf((desired_vertical_speed - vertical_speed) * 0.45, -2.5, 2.5)
+			if altitude >= autopilot_target_altitude_m:
+				autopilot_phase = "HOLD"
+				autopilot_hold_timer_s = 0.0
+		"HOLD":
+			desired_vertical_speed = clampf((autopilot_target_altitude_m - altitude) * 0.35, -3.0, 3.0)
+			desired_acceleration = clampf((desired_vertical_speed - vertical_speed) * 0.7, -3.0, 3.0)
+			autopilot_hold_timer_s += delta
+			if autopilot_hold_timer_s >= 3.0:
+				autopilot_phase = "LANDING"
+		"LANDING":
+			desired_vertical_speed = FlightModel.landing_descent_speed(altitude)
+			desired_acceleration = clampf((desired_vertical_speed - vertical_speed) * 0.8, -4.0, 4.0)
+		_:
+			return
+
+	var available_thrust := float(running_count) * thrust_per_engine_n
+	throttle_command = FlightModel.vertical_controller_throttle(
+		mass,
+		gravity_m_s2,
+		desired_acceleration,
+		available_thrust
+	)
+
+
+func _update_autopilot_touchdown() -> void:
+	if autopilot_phase != "LANDING":
+		return
+	if get_altitude_m() <= 0.65 and absf(linear_velocity.y) <= 1.6:
+		autopilot_phase = "LANDED"
+		touchdown_detected = true
+		throttle_command = 0.0
+		linear_velocity.y = 0.0
+		angular_velocity = Vector3.ZERO
+		sleeping = true
+
+
+func reset_flight_test() -> void:
+	linear_velocity = Vector3.ZERO
+	angular_velocity = Vector3.ZERO
+	global_position = Vector3(0.0, 25.2, 0.0)
+	sleeping = false
+	dry_mass_kg = float(config.get("dry_mass_kg", 700000.0))
+	propellant_remaining_kg = float(config.get("propellant_mass_kg", 500000.0))
+	mass = dry_mass_kg + propellant_remaining_kg
+	for index in range(engine_running.size()):
+		engine_running[index] = true
+	throttle_command = 0.0
+	autopilot_phase = "IDLE"
+	autopilot_hold_timer_s = 0.0
+	autopilot_elapsed_s = 0.0
+	touchdown_detected = false
+	control_mode = "MANUAL"
+
+
 func telemetry() -> Dictionary:
 	var altitude_m := maxf(global_position.y - 25.0, 0.0)
 	var initial_propellant := float(config.get("propellant_mass_kg", 500000.0))
@@ -266,5 +399,9 @@ func telemetry() -> Dictionary:
 		"fuel_kg": propellant_remaining_kg,
 		"fuel_fraction": propellant_remaining_kg / maxf(initial_propellant, 0.001),
 		"mode": control_mode,
+		"autopilot_phase": autopilot_phase,
+		"touchdown": touchdown_detected,
+		"gravity_m_s2": float(atmosphere_settings.get("gravity_m_s2", 9.81)),
+		"air_density_kg_m3": FlightModel.air_density(altitude_m, float(atmosphere_settings.get("sea_level_density_kg_m3", 1.225)), float(atmosphere_settings.get("scale_height_m", 8500.0))),
 		"mass_kg": mass
 	}
