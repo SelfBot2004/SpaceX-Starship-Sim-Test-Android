@@ -9,6 +9,7 @@ Each World uses the existing `WorldStore` atomic JSON envelope with a SHA-256 ch
 - Unique `world_id`, display name, slot index and simulation clock.
 - Current Starship V3 state: position, orientation, linear/angular velocity, dry/initial/remaining propellant, engine states, control mode, autopilot phase, selected flight plan, orbital plane/period state, throttle override, engine-out state, target position and event history.
 - Atmosphere settings.
+- Launch site selection (Starbase or Kennedy/Cape Canaveral).
 - Camera mode, orbit yaw/pitch and viewing distance.
 - World time acceleration and last-save timestamp.
 - A vehicle record in the World's `vehicles` collection.
