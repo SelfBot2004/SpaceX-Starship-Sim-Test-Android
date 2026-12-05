@@ -63,7 +63,7 @@ The Android V1 document now lists the implemented diagnostics functions and expl
 - The Android Actions workflow runs these tests before assembling the APK.
 - The content validator checks the four-World invariant, source references, vehicle references, engine-family and parent-configuration references, evidence classes, duplicate catalog IDs, event ordering and manifest counts.
 - The data validation workflow completed successfully on commit `f9e0926470c23ef6baa3a0da4d6519f1ac8c1881` after the coordinate-transform addition (run `47509873443`).
-- Android build workflow `47509847404` completed successfully after the edge-to-edge safe-area and radial-gradient changes, including APK manager unit tests, APK assembly, package/signature verification and artifact publication. The artifact is `starship-flight-simulator-v1-debug-apk` (825,307 bytes), with SHA-256 `a2aa82bbd3ada79cb901d7a054c9ebb71d50349903ae868c438f64fe50c84e36`. The subsequent repository commits changed documentation/data only; no app source changed after this build.
+- Android build workflow `47509847404` completed successfully after the edge-to-edge safe-area and radial-gradient changes, including APK manager unit tests, APK assembly, package/signature verification and artifact publication. That artifact is `starship-flight-simulator-v1-debug-apk` (825,307 bytes), with SHA-256 `a2aa82bbd3ada79cb901d7a054c9ebb71d50349903ae868c438f64fe50c84e36`. A further short-landscape scroll fallback was added in app commit `052cc039d3b6318d9054b4a8498d12abd759b09a`; its new build must complete before that exact source revision is called build-verified.
 
 ## 4. Known limitations — not represented as fixed
 
