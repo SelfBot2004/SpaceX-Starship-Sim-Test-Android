@@ -6,7 +6,7 @@
 
 ## Public envelope and model coordinate system
 
-SpaceX publishes a 52 m ship height and 9 m diameter. The simulator uses 52.1 m overall height and 9.0 m diameter, with the aft-skirt bottom at local y = -22.5 m and the nose tip at y = +29.6 m. The main collision capsule is 52.1 m tall, 9 m in diameter and offset upward 3.55 m so its bounds match the procedural hull/nose envelope. Catch-pin spheres are separate collision shapes.
+SpaceX publishes a 52 m ship height and 9 m diameter. The simulator uses 52.1 m overall height and 9.0 m diameter, with a 38.4 m barrel and 13.7 m ogive. The aft-skirt bottom is local y = -22.5 m and the nose tip is y = +29.6 m. The main collision capsule is 52.1 m tall, 9 m in diameter and offset upward 3.55 m so its bounds match the procedural hull/nose envelope. Catch-pin spheres are separate collision shapes.
 
 SpaceX reference: https://www.spacex.com/vehicles/starship  
 V3 update: https://www.spacex.com/updates/starship-mars-2025
@@ -17,7 +17,7 @@ The vehicle has exactly four aerodynamic flaps:
 
 - Forward pair: hinges at approximately 98° and 262° azimuth, biased toward the leeward side. Public-image analysis estimates a hinge run from 43.3 m to 48.6 m above the skirt, about 5.6 m along the surface; each panel reaches about 3.7 m outboard and has an approximately 2 m tip edge. The leading edge is strongly swept.
 - Aft pair: hinges at approximately 90° and 270°. Public-image analysis places the root hinge from roughly 15 m to 8.6 m above the skirt and estimates about 4 m outboard reach per side, approximately 17 m tip-to-tip. The aft panels taper from roughly 0.7 m root thickness to 0.35 m at the outboard edge.
-- The forward panels are represented as thinner stainless-steel/leeward surfaces. The aft pair receive the windward TPS treatment. Hinge stations, central actuator detail, static-wick and camera-housing details are visual proxies.
+- The forward panels have a tiled windward face and brushed-stainless leeward face; the aft panels use tiled surfaces, a static aerodynamic strip and a leading-edge cap. The forward pair uses three hinge stations and a central actuator; the aft pair uses four hinge stations, with the third-from-top station represented by a bulkier central drive. Static wicks and hinge camera housings are visual proxies.
 
 The flap outline and hinge measurements are photo-derived estimates, not SpaceX-issued engineering drawings. The model is deliberately built with a nose profile that follows the estimated forward hinge radii, so the forward flap root follows the ogive instead of floating above it.
 
@@ -26,9 +26,9 @@ Source-image methodology: https://github.com/spacecraft-models/starship/blob/mai
 
 ## Catch pins and Mechazilla contact
 
-The catch-point plane is represented approximately 17 m above the Ship model origin, near the publicly analysed catch-pin/tile-transition band. Two spherical collision proxies protrude beyond the 9 m hull. The two chopstick tips each have a physical box collider. The catch state requires both pin proxies to be within their corresponding closed pads, the ship to be upright, low horizontal/vertical speed, and the vehicle centre to be close to the fixed catch height.
+The catch-pin plane is represented at approximately 39.5 m above the aft-skirt bottom (local y = 17 m), about 0.44 m beyond the 9 m hull. The fairing is represented at roughly 0.55 m wide and 0.15 m tall, with a separate steel pad and pin bar. Two smaller spherical collision proxies represent the physical pins. The two chopstick tips each have a physical box collider. The catch state requires both pin proxies to be within their corresponding closed pads, the ship to be upright, low horizontal/vertical speed, and the vehicle centre to be close to the fixed catch height.
 
-This is a game-scale contact model, not a validated structural capture simulation. It does not yet calculate arm loads, pin stress, carriage compliance, actuator dynamics or real catch-control tolerances. The tower is a procedural 146 m lattice approximation; the carriage and arms are separate visible assemblies, with horizontal-only arm closure.
+This is a game-scale contact model, not a validated structural capture simulation. It does not yet calculate arm loads, pin stress, carriage compliance, actuator dynamics or real catch-control tolerances. The tower is a procedural 146 m lattice approximation; the carriage and arms are separate visible assemblies, with horizontal-only arm closure. At launch, an eight-point fixed mount supports the aft-skirt ring and leaves the vacuum bells clear of the ground; no generic landing legs are used.
 
 Flight 15 catch-camera reference: SpaceX's close-up tower-camera videos were reported as four slow-motion views from cameras near the top of the tower: https://www.space.com/space-exploration/launches-spacecraft/the-view-from-the-tower-watch-starship-come-in-for-chopsticks-catch-in-epic-slo-mo-video
 
