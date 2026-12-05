@@ -31,6 +31,8 @@ var dynamic_pressure_pa := 0.0
 var _flow_texture: Texture2D
 var _hull_texture: Texture2D
 var _tile_texture: Texture2D
+var _frost_texture: Texture2D
+var _cryo_particles: Array[GPUParticles3D] = []
 var _q_ring: MeshInstance3D
 var _mach_ring: MeshInstance3D
 var _belly_flow: MeshInstance3D
@@ -79,20 +81,29 @@ func _build_textures() -> void:
 			var hot := clampf(1.0 - t * 1.4, 0.0, 1.0)
 			plume_image.set_pixel(x, y, Color(1.0, 0.42 + hot * 0.48, 0.12 + hot * 0.28, alpha * core))
 	_flow_texture = ImageTexture.create_from_image(plume_image)
-	# Procedural ceramic tile texture: staggered hex-like cells, deliberately subtle at flight-camera distance.
+	# Procedural ceramic TPS: staggered, individually shaded hexagonal tiles with narrow expansion gaps.
 	var tile_image := Image.create(256, 256, false, Image.FORMAT_RGBA8)
 	for y in range(256):
 		for x in range(256):
 			var row := int(floor(float(y) / 18.0))
-			var shifted_x := float(x) + (9.0 if row % 2 == 1 else 0.0)
-			var cell_x := fposmod(shifted_x, 20.0)
-			var cell_y := fposmod(float(y), 18.0)
-			var edge := cell_x < 1.0 or cell_x > 19.0 or cell_y < 1.0 or cell_y > 17.0 or (cell_y < 2.0 and cell_x > 9.0)
-			var tone := 0.105 + 0.018 * sin(float(x) * 0.31 + float(y) * 0.17)
+			var shifted_x := float(x) + (10.0 if row % 2 == 1 else 0.0)
+			var cx := fposmod(shifted_x, 20.0) - 10.0
+			var cy := fposmod(float(y), 18.0) - 9.0
+			var edge := absf(cx) > 8.8 or absf(cy) > 7.8 or absf(cx) * 0.52 + absf(cy) > 9.0
+			var tile_noise := 0.012 * sin(float(x) * 0.19 + float(y) * 0.13) + 0.006 * cos(float(x) * 0.41)
+			var tile_tone := clampf(0.105 + tile_noise, 0.075, 0.135)
 			if edge:
-				tone *= 0.48
-			tile_image.set_pixel(x, y, Color(tone, tone * 1.015, tone * 1.04, 1.0))
+				tile_tone *= 0.42
+			tile_image.set_pixel(x, y, Color(tile_tone, tile_tone * 1.018, tile_tone * 1.04, 1.0))
 	_tile_texture = ImageTexture.create_from_image(tile_image)
+	# Frost/condensation mask: translucent, irregular patches rather than a solid white coat.
+	var frost_image := Image.create(256, 256, false, Image.FORMAT_RGBA8)
+	for y in range(256):
+		for x in range(256):
+			var n := 0.5 + 0.25 * sin(float(x) * 0.071) * cos(float(y) * 0.053) + 0.18 * sin(float(x + y) * 0.117)
+			var alpha := clampf((n - 0.38) * 0.38, 0.0, 0.22)
+			frost_image.set_pixel(x, y, Color(0.72, 0.86, 0.94, alpha))
+	_frost_texture = ImageTexture.create_from_image(frost_image)
 
 func _build_vehicle_visuals() -> void:
 	var hull_material := StandardMaterial3D.new()
@@ -174,6 +185,50 @@ func _build_vehicle_visuals() -> void:
 	nose_tiles.material_override = tile_material
 	add_child(nose_tiles)
 
+	# Cryogenic frost patches around tank shoulders and service lines.
+	var frost_material := StandardMaterial3D.new()
+	frost_material.albedo_texture = _frost_texture
+	frost_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	frost_material.roughness = 0.42
+	var frost_sleeve := MeshInstance3D.new()
+	frost_sleeve.mesh = _make_cylinder_sector_mesh(4.548, 15.5, 21.8, -180.0, 180.0, 96)
+	frost_sleeve.material_override = frost_material
+	add_child(frost_sleeve)
+	var aft_frost := MeshInstance3D.new()
+	aft_frost.mesh = _make_cylinder_sector_mesh(4.548, -17.5, -13.8, -180.0, 180.0, 96)
+	aft_frost.material_override = frost_material
+	add_child(aft_frost)
+
+	# Low-rate white cryogenic vent clouds from tank and aft service vents.
+	for vent_position in [Vector3(0.0, 18.2, -4.52), Vector3(3.2, 17.5, 3.2), Vector3(-3.2, 17.5, 3.2), Vector3(0.0, -15.8, -4.52)]:
+		var vent := GPUParticles3D.new()
+		vent.position = vent_position
+		vent.amount = 28
+		vent.lifetime = 3.8
+		vent.randomness = 0.72
+		var process_material := ParticleProcessMaterial.new()
+		process_material.direction = Vector3(0.0, 1.0, 0.0)
+		process_material.spread = 32.0
+		process_material.initial_velocity_min = 0.55
+		process_material.initial_velocity_max = 1.9
+		process_material.gravity = Vector3(0.0, 0.7, 0.0)
+		process_material.scale_min = 0.55
+		process_material.scale_max = 1.35
+		process_material.color = Color(0.82, 0.91, 0.98, 0.34)
+		vent.process_material = process_material
+		var puff := SphereMesh.new()
+		puff.radius = 0.42
+		puff.height = 0.84
+		var puff_material := StandardMaterial3D.new()
+		puff_material.albedo_color = Color(0.82, 0.91, 0.98, 0.28)
+		puff_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		puff_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		puff_material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		puff.material = puff_material
+		vent.draw_pass_1 = puff
+		add_child(vent)
+		_cryo_particles.append(vent)
+
 	# Exactly four aerodynamic flaps: two small forward flaps, two large aft flaps.
 	# Forward pair is on the leeward side (~140 degrees apart); aft pair are opposite.
 	var flap_material := StandardMaterial3D.new()
@@ -206,7 +261,7 @@ func _build_vehicle_visuals() -> void:
 		add_child(pivot)
 		var flap := MeshInstance3D.new()
 		flap.mesh = _make_flap_mesh(definition.outline, 0.30 if definition.kind == "FORWARD" else 0.48)
-		flap.material_override = flap_material if definition.kind == "FORWARD" else aft_flap_material
+		flap.material_override = aft_flap_material
 		pivot.add_child(flap)
 		# Longitudinal hinge barrel and small actuator fairing.
 		var hinge := MeshInstance3D.new()
