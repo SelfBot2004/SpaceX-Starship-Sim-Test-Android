@@ -133,7 +133,7 @@ It also makes the four independent Worlds valuable: each World can maintain its 
 
 NASA OIG describes the HLS lander as requiring a Lunar Orbit Checkout Review before crew transfer. NASA's report also explains that human-rating is a life-cycle process concerned with identifying, reducing, controlling and accepting crew-safety risks. NASA remains responsible for certifying system design and flight readiness.
 
-The report notes that a lander may need to remain in lunar orbit for up to 100 days while awaiting crew arrival. That implies the simulator should eventually model more than propulsion and flight control.
+The report's up-to-100-day lunar-orbit loiter case belongs to the earlier NRHO architecture described in Section 2.1; it is not a confirmed requirement of NASA's October 2026 revised Earth-orbit rendezvous architecture. Retain it as a historical stress-test scenario only. It nevertheless illustrates why a future long-duration mission layer may need more than propulsion and flight control.
 
 **Potential systems for a later advanced simulation layer:**
 
