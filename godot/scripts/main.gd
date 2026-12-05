@@ -105,6 +105,8 @@ func _process(delta: float) -> void:
 	if telemetry_accumulator >= 0.12:
 		telemetry_accumulator = 0.0
 		var flight_data: Dictionary = vehicle.telemetry()
+		flight_data["world_slot"] = active_world_index+1 if active_world_index >= 0 else 0
+		flight_data["world_name"] = str(active_world.get("display_name","")) if active_world_index >= 0 else "NO WORLD"
 		hud.update_telemetry(flight_data)
 		_record_flight_state(flight_data)
 	debug_sample_accumulator += delta
