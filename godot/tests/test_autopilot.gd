@@ -114,7 +114,7 @@ func _run_tests() -> void:
 	_expect(orbital_vehicle._orbital_target_basis().y.angle_to(Vector3.UP) < deg_to_rad(1.0),"Orbital launch attitude begins aligned with local radial-up.")
 	var orbital_tangent := orbital_vehicle._orbital_tangent(Vector3.UP)
 	orbital_vehicle.global_position = Vector3(0.0,150025.0,0.0)
-	orbital_vehicle.orbital_target_speed_m_s = sqrt(orbital_vehicle.EARTH_MU/(orbital_vehicle.EARTH_RADIUS_M+150025.0))
+	orbital_vehicle.orbital_target_speed_m_s = sqrt(3.986004418e14/(6371000.0+150025.0))
 	orbital_vehicle.linear_velocity = orbital_tangent*orbital_vehicle.orbital_target_speed_m_s
 	orbital_vehicle.autopilot_phase = "ORBITAL_INSERTION"
 	orbital_vehicle._update_orbital_flight(0.02,9.4,2250000.0)
