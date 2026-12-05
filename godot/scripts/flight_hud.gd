@@ -55,7 +55,7 @@ func _ready() -> void:
 	add_child(root)
 	var panel := PanelContainer.new()
 	panel.position = Vector2(14,14)
-	panel.custom_minimum_size = Vector2(610,235)
+	panel.custom_minimum_size = Vector2(820,235)
 	var panel_style := StyleBoxFlat.new()
 	panel_style.bg_color = Color(0.035,0.045,0.055,0.94)
 	panel_style.border_color = Color(0.26,0.31,0.35,0.95)
@@ -77,6 +77,15 @@ func _ready() -> void:
 	title.add_theme_color_override("font_color",Color(1.0,0.59,0.25))
 	title.add_theme_font_size_override("font_size",15)
 	title_row.add_child(title)
+	camera_selector = OptionButton.new()
+	camera_selector.custom_minimum_size = Vector2(142,38)
+	for camera_mode in ["ORBITAL","CINEMATIC","FLAP CAM","ENGINE CAM","TOWER CAM"]:
+		camera_selector.add_item(camera_mode)
+	camera_selector.item_selected.connect(func(i:int):
+		var modes := ["ORBITAL","CINEMATIC","FLAP CAM","ENGINE CAM","TOWER CAM"]
+		camera_mode_changed.emit(modes[i])
+		ui_action.emit("CAMERA_MODE",modes[i]))
+	title_row.add_child(camera_selector)
 	var warp_button := Button.new()
 	warp_button.text = "TIME WARP"
 	warp_button.custom_minimum_size = Vector2(100,38)
@@ -98,13 +107,12 @@ func _ready() -> void:
 	box.add_child(telemetry_label)
 	controls_panel = PanelContainer.new()
 	var controls := controls_panel
-	controls.anchor_left = 0.0
+	controls.anchor_left = 0.68
 	controls.anchor_right = 1.0
-	controls.anchor_top = 1.0
+	controls.anchor_top = 0.14
 	controls.anchor_bottom = 1.0
-	controls.offset_left = 14.0
+	controls.offset_left = 0.0
 	controls.offset_right = -14.0
-	controls.anchor_top = 0.58
 	controls.offset_top = 0.0
 	controls.offset_bottom = -14.0
 	controls.visible = false
@@ -121,20 +129,6 @@ func _ready() -> void:
 	var content := VBoxContainer.new()
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(content)
-	var camera_row := HBoxContainer.new()
-	content.add_child(camera_row)
-	var camera_label := Label.new()
-	camera_label.text = "CAMERA"
-	camera_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	camera_row.add_child(camera_label)
-	camera_selector = OptionButton.new()
-	for camera_mode in ["ORBITAL","CINEMATIC","FLAP CAM","ENGINE CAM","TOWER CAM"]:
-		camera_selector.add_item(camera_mode)
-	camera_selector.item_selected.connect(func(i:int):
-		var modes := ["ORBITAL","CINEMATIC","FLAP CAM","ENGINE CAM","TOWER CAM"]
-		camera_mode_changed.emit(modes[i])
-		ui_action.emit("CAMERA_MODE",modes[i]))
-	camera_row.add_child(camera_selector)
 	var mode_row := HBoxContainer.new()
 	content.add_child(mode_row)
 	var mode_label := Label.new()
