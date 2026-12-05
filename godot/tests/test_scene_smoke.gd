@@ -22,6 +22,20 @@ func _run_smoke_test() -> void:
 		push_error("Main scene did not create a FlightVehicle.")
 		quit(1)
 		return
+	if not is_equal_approx(vehicle.global_position.x,-120.0) or vehicle.get_altitude_m() > 1.0:
+		push_error("Vehicle should spawn on the offset ground launch pad.")
+		quit(1)
+		return
+	var tower := scene.get_node_or_null("MechazillaLaunchTower")
+	var catch_arms: Array = scene.get("mock_catch_arms")
+	if tower == null or tower.get_child_count() < 35 or catch_arms.size() != 2:
+		push_error("Mechazilla should contain a detailed lattice tower and two chopstick arms.")
+		quit(1)
+		return
+	if not is_equal_approx(catch_arms[0].position.y,75.0) or not is_equal_approx(catch_arms[1].position.y,75.0):
+		push_error("Chopsticks must remain at fixed height.")
+		quit(1)
+		return
 	if hud == null:
 		push_error("Main scene did not create a FlightHud.")
 		quit(1)
