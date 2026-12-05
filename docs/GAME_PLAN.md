@@ -1638,3 +1638,33 @@ The repository now contains a separate Godot 4.4.1 prototype under [godot/](../g
 4. Implement fuel mass flow and changing mass properties before claiming powered-flight fidelity.
 5. Integrate Godot Android export/runtime into the existing app and retain diagnostics, title screen and Worlds entry point.
 6. Install and profile on the Galaxy A15; do not infer device performance from desktop CI.
+
+
+## 20.26 First 3D test flight, landing autopilot and atmosphere implementation (5 December 2026)
+
+The Godot test scene now contains a low-poly Starship-inspired test vehicle and a first usable vertical flight-control demonstrator.
+
+### Implemented source features
+- Procedural 3D vehicle with hull, nose cone, dark lower heat-shield band, four simplified flaps, tank seams, six generic nozzles and placeholder throttle-driven plumes.
+- Manual, Assist and Autopilot flight modes, with touch sliders for throttle, pitch, yaw and roll.
+- Assist mode maps attitude slider commands to angular-rate targets with damping.
+- Autopilot attitude hold keeps the vehicle upright.
+- Automated vertical test profile: powered ascent to approximately 180 m, short altitude hold, then powered descent and low-speed touchdown.
+- Independent Auto Land request from an airborne state.
+- Individual engine state controls, guarded master engine shutdown and vehicle reset.
+- Live atmosphere controls for sea-level density, exponential scale height, gravity, wind speed and wind direction.
+- Atmosphere settings affect density/drag, air-relative wind and rigid-body gravity. A basic fog response follows density.
+- Telemetry displays altitude, speed, vertical speed, throttle, thrust, propellant, engine count, mode, air density and gravity.
+
+### Verification added
+- Flight-model tests cover atmospheric wind and vertical controller/landing profile calculations.
+- Scene smoke test checks that the rigid-body vehicle actually lifts under powered thrust in the 3D physics scene.
+- Automated flight test exercises ascent, altitude hold, landing state transitions, atmosphere setting application and reset.
+- A deterministic closed-loop vertical profile test uses the same autopilot controller and simplified thrust/drag/mass-flow equations to verify that it reaches the configured low-speed touchdown envelope.
+- Godot headless CI import, flight-model, scene smoke, automated flight and four-World persistence tests passed at commit `29b71adc1194b0638dbce9d0bcb6dd9c2afc4e28` before the latest Android export workflow changes. Re-run after final changes remains required.
+
+### Explicit scope boundary
+This is not yet a complete six-degree-of-freedom Starship flight model. It does not have accurate vehicle inertia/mass distribution, full aerodynamic coefficients and moments, engine transient/gimbal models, tank/feed/slosh physics, hypersonic heating, thermal protection damage, horizontal landing guidance, orbital mechanics or real Starship engine layouts. The test vehicle's mass, propellant, thrust, Isp and engine geometry are gameplay placeholders. The plume remains a placeholder visual and engine audio is not implemented.
+
+### Android test packaging
+A separate ARM64 Android debug export preset and GitHub Actions workflow have been added to publish the Godot test scene as a standalone APK. It uses a distinct package ID from the original Kotlin menu/diagnostics APK. The first export workflow attempt exposed a removed Android SDK `tools` package in setup-android v3; the workflow was changed to v4. APK availability is not confirmed until that new run succeeds and publishes its artifact. This is separate from merging Godot into the Kotlin app.
