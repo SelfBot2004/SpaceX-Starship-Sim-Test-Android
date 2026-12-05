@@ -40,7 +40,12 @@ object DiagnosticsLogger {
             } catch (_: Throwable) {
                 // Never let diagnostics handling prevent Android's normal crash handling.
             } finally {
-                previousHandler?.uncaughtException(thread, throwable)
+                if (previousHandler != null) {
+                    previousHandler?.uncaughtException(thread, throwable)
+                } else {
+                    android.os.Process.killProcess(android.os.Process.myPid())
+                    kotlin.system.exitProcess(10)
+                }
             }
         }
     }
@@ -57,7 +62,7 @@ object DiagnosticsLogger {
             throwable.printStackTrace(PrintWriter(writer))
         }.toString()
         val block = buildString {
-            append(record("ERROR", name, fields + ("exception" to throwable.javaClass.name)))
+            append(record("ERROR", name, fields.toList() + ("exception" to throwable.javaClass.name)))
             append("MESSAGE=").append(clean(throwable.message ?: "(no message)")).append('\n')
             append("STACK_TRACE_BEGIN\n")
             append(details.trimEnd()).append('\n')
