@@ -52,10 +52,11 @@ func save_world(slot_index: int, world: Dictionary) -> bool:
 	if not payload.has("display_name"):
 		payload["display_name"] = "World %d" % (slot_index + 1)
 
+	var payload_json := JSON.stringify(payload, "", true, true)
 	var envelope := {
 		"schema_version": SCHEMA_VERSION,
-		"checksum_sha256": _checksum(payload),
-		"payload": payload
+		"checksum_sha256": _checksum_text(payload_json),
+		"payload_json": payload_json
 	}
 	return _write_atomic(slot_index, JSON.stringify(envelope, "\t"))
 
@@ -191,20 +192,23 @@ func _read_world_path(path: String) -> Dictionary:
 	if not parsed is Dictionary:
 		return {"ok": false, "error": "invalid_json"}
 	var envelope: Dictionary = parsed
-	var payload: Variant = envelope.get("payload")
-	if not payload is Dictionary:
+	var payload_json: Variant = envelope.get("payload_json")
+	if not payload_json is String:
 		return {"ok": false, "error": "missing_payload"}
 	if int(envelope.get("schema_version", -1)) != SCHEMA_VERSION:
 		return {"ok": false, "error": "unsupported_schema"}
-	if str(envelope.get("checksum_sha256", "")) != _checksum(payload):
+	if str(envelope.get("checksum_sha256", "")) != _checksum_text(payload_json):
 		return {"ok": false, "error": "checksum_mismatch"}
+	var payload: Variant = JSON.parse_string(payload_json)
+	if not payload is Dictionary:
+		return {"ok": false, "error": "invalid_payload"}
 	return {"ok": true, "world": payload}
 
 
-func _checksum(payload: Dictionary) -> String:
+func _checksum_text(contents: String) -> String:
 	var context := HashingContext.new()
 	context.start(HashingContext.HASH_SHA256)
-	context.update(JSON.stringify(payload).to_utf8_buffer())
+	context.update(contents.to_utf8_buffer())
 	return context.finish().hex_encode()
 
 
