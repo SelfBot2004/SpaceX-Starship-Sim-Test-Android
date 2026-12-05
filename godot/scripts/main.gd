@@ -288,6 +288,11 @@ func _save_flight_debug_log() -> void:
 	var resolver = activity.getContentResolver()
 	var collection = MediaStoreFiles.getContentUri("external")
 	var file_uri = resolver.insert(collection,values)
+	var java_error = JavaClassWrapper.get_exception()
+	if java_error != null:
+		push_error("MediaStore insert failed: %s" % str(java_error))
+		hud.show_debug_log_saved("SAVE FAILED")
+		return
 	if file_uri == null:
 		hud.show_debug_log_saved("SAVE FAILED")
 		return
@@ -298,9 +303,19 @@ func _save_flight_debug_log() -> void:
 	output.write(report.to_utf8_buffer())
 	output.flush()
 	output.close()
+	java_error = JavaClassWrapper.get_exception()
+	if java_error != null:
+		push_error("Debug log write failed: %s" % str(java_error))
+		hud.show_debug_log_saved("SAVE FAILED")
+		return
 	var published = ContentValues.ContentValues()
 	published.put("is_pending",0)
 	resolver.update(file_uri,published,null,null)
+	java_error = JavaClassWrapper.get_exception()
+	if java_error != null:
+		push_error("Could not publish debug file: %s" % str(java_error))
+		hud.show_debug_log_saved("SAVE FAILED")
+		return
 	_open_public_debug_folder(android_runtime,activity)
 	hud.show_debug_log_saved("Documents/Starship Flight Simulator/" + filename)
 
@@ -311,6 +326,7 @@ func _open_public_debug_folder(android_runtime,activity) -> void:
 	var folder_uri = Uri.parse("content://com.android.externalstorage.documents/document/primary%3ADocuments%2FStarship%20Flight%20Simulator")
 	var intent = Intent.Intent(Intent.ACTION_VIEW)
 	intent.setDataAndType(folder_uri,"vnd.android.document/directory")
+	intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
 	if intent.resolveActivity(activity.getPackageManager()) != null:
 		activity.startActivity(intent)
 	else:
