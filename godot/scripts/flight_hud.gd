@@ -20,6 +20,8 @@ signal throttle_override_reset_requested
 signal time_warp_changed(scale: float)
 signal time_warp_event_requested(event_name: String)
 signal flight_plan_requested(plan: Dictionary)
+signal world_selected(slot_index: int)
+signal world_reset_requested(slot_index: int)
 
 var telemetry_label: Label
 var throttle_slider: HSlider
@@ -47,6 +49,9 @@ var plan_inclination_slider: HSlider
 var warp_scale_selector: OptionButton
 var warp_event_selector: OptionButton
 var credits_window: Window
+var world_slot_labels: Array[Label] = []
+var world_slot_buttons: Array[Button] = []
+var world_reset_buttons: Array[Button] = []
 
 func _ready() -> void:
 	var root := Control.new()
@@ -257,8 +262,8 @@ func _build_main_menu(root: Control) -> void:
 	main_menu_overlay.add_child(shade)
 	var panel := PanelContainer.new()
 	panel.set_anchors_preset(Control.PRESET_CENTER)
-	panel.position = Vector2(-230,-170)
-	panel.custom_minimum_size = Vector2(460,340)
+	panel.position = Vector2(-310,-260)
+	panel.custom_minimum_size = Vector2(620,520)
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.035,0.045,0.055,0.99)
 	style.border_color = Color(0.92,0.40,0.08,0.95)
@@ -266,30 +271,77 @@ func _build_main_menu(root: Control) -> void:
 	style.set_corner_radius_all(10)
 	style.content_margin_left = 26.0
 	style.content_margin_right = 26.0
-	style.content_margin_top = 26.0
-	style.content_margin_bottom = 26.0
+	style.content_margin_top = 24.0
+	style.content_margin_bottom = 24.0
 	panel.add_theme_stylebox_override("panel",style)
 	main_menu_overlay.add_child(panel)
 	var stack := VBoxContainer.new()
-	stack.add_theme_constant_override("separation",14)
+	stack.add_theme_constant_override("separation",12)
 	panel.add_child(stack)
 	var heading := Label.new()
-	heading.text = "STARSHIP FLIGHT TEST"
+	heading.text = "STARSHIP FLIGHT SIMULATOR"
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	heading.add_theme_font_size_override("font_size",24)
 	heading.add_theme_color_override("font_color",Color(1.0,0.59,0.25))
 	stack.add_child(heading)
 	var subtitle := Label.new()
-	subtitle.text = "SANDBOX FLIGHT DECK  /  V3 VEHICLE TEST"
+	subtitle.text = "SANDBOX NETWORK  /  SELECT ONE OF FOUR WORLDS"
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	subtitle.add_theme_color_override("font_color",Color(0.68,0.74,0.78))
 	stack.add_child(subtitle)
-	var enter := Button.new()
-	enter.text = "ENTER FLIGHT DECK"
-	enter.custom_minimum_size.y = 54
-	enter.pressed.connect(func(): main_menu_overlay.visible = false; ui_action.emit("ENTER_FLIGHT_DECK","menu dismissed"); enter_flight_deck_requested.emit())
-	stack.add_child(enter)
+	world_slot_labels.clear()
+	world_slot_buttons.clear()
+	world_reset_buttons.clear()
+	for slot_index in range(4):
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation",10)
+		var slot_label := Label.new()
+		slot_label.custom_minimum_size.x = 245.0
+		slot_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		slot_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		row.add_child(slot_label)
+		var load_button := Button.new()
+		load_button.custom_minimum_size = Vector2(130,48)
+		var captured_slot := slot_index
+		load_button.pressed.connect(func(): world_selected.emit(captured_slot))
+		row.add_child(load_button)
+		var reset_button := Button.new()
+		reset_button.text = "RESET"
+		reset_button.custom_minimum_size = Vector2(92,48)
+		reset_button.pressed.connect(func(): world_reset_requested.emit(captured_slot))
+		row.add_child(reset_button)
+		stack.add_child(row)
+		world_slot_labels.append(slot_label)
+		world_slot_buttons.append(load_button)
+		world_reset_buttons.append(reset_button)
+	var footer := Label.new()
+	footer.text = "Each World has its own persistent vehicles, facilities, damage, inventory and simulation state."
+	footer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	footer.add_theme_color_override("font_color",Color(0.68,0.74,0.78))
+	stack.add_child(footer)
 
+
+func set_world_slots(slots: Array) -> void:
+	for slot_index in range(mini(4,slots.size())):
+		var slot: Dictionary = slots[slot_index]
+		var exists := bool(slot.get("exists",false))
+		var valid := bool(slot.get("valid",false))
+		var display_name := str(slot.get("display_name","World %d" % (slot_index+1)))
+		world_slot_labels[slot_index].text = "WORLD %d  /  %s" % [slot_index+1,display_name]
+		if not exists:
+			world_slot_labels[slot_index].text += "  •  EMPTY"
+			world_slot_buttons[slot_index].text = "CREATE WORLD"
+			world_slot_buttons[slot_index].disabled = false
+		elif valid:
+			world_slot_labels[slot_index].text += "  •  SAVED"
+			world_slot_buttons[slot_index].text = "LOAD WORLD"
+			world_slot_buttons[slot_index].disabled = false
+		else:
+			world_slot_labels[slot_index].text += "  •  CORRUPT"
+			world_slot_buttons[slot_index].text = "UNAVAILABLE"
+			world_slot_buttons[slot_index].disabled = true
+		world_reset_buttons[slot_index].disabled = not exists
 
 func show_main_menu() -> void:
 	if main_menu_overlay != null:
