@@ -588,7 +588,7 @@ Do not mark a phase done based only on a mock-up, design document or untested so
 
 ## 16. Existing prototype and implementation status
 
-A basic Godot 4 prototype source archive was previously created as **starship_flight_simulator_source.zip**. It contained:
+A basic Godot 4 prototype source archive was previously described as **starship_flight_simulator_source.zip**. That archive is not present in the current repository tree and has not been inspected in this audit. Treat the following as a historical description only; recover the archive from its original location and inspect it before reuse. It reportedly contained:
 - project.godot
 - scenes/main.tscn
 - scripts/main.gd
@@ -988,7 +988,7 @@ The project should be built in dependency order. Content breadth comes after the
 
 ## 20.13 Current project status and immediate next task
 
-The repository contains a native Kotlin Android title-screen shell and substantial research/design documentation. The title screen is not the simulator. Godot 4 is the intended 3D engine direction, but the integrated Android Godot build pipeline and target-device test are not yet confirmed by the research documents. A previously described prototype archive must be inspected and reconciled with the current repository before relying on it as the active codebase.
+The repository contains a native Kotlin Android title-screen shell and substantial research/design documentation. The title screen is not the simulator. Godot 4 is the intended 3D engine direction, but the integrated Android Godot build pipeline and target-device test are not yet confirmed. The previously described `starship_flight_simulator_source.zip` is not present in the current repository tree; recover and inspect it before reuse, or proceed with a clean Godot project.
 
 **Immediate next task:** inspect the repository tree and build files, determine whether a usable Godot project already exists, and establish a reproducible Godot 4 Android export. Do not start V4 modelling, orbital logistics or a large asset import before this foundation is verified.
 
