@@ -7,6 +7,9 @@
     "diameter": 9.0
   },
   "mass_kg": 1200000.0,
+  "dry_mass_kg": 700000.0,
+  "propellant_mass_kg": 500000.0,
+  "specific_impulse_s": 330.0,
   "aerodynamics": {
     "drag_coefficient": 0.5,
     "reference_area_m2": 63.6,
@@ -36,6 +39,7 @@
   "notes": [
     "All mass, thrust, aerodynamic and control values in this file are gameplay tuning placeholders, not claimed Starship engineering specifications.",
     "The engine positions are a symmetric visual/test arrangement, not a surveyed or generation-accurate Raptor layout.",
+    "Dry mass, propellant load and specific impulse are gameplay placeholders used only to exercise variable-mass behaviour.",
     "This test vehicle is not a historically accurate SN, V1, V2, V3 or V4 configuration."
   ]
 }
