@@ -640,14 +640,26 @@ func _set_time_warp(level: float,reason: String = "manual") -> void:
 
 
 func _warp_to_event(event_name: String) -> void:
+	if event_name == "REENTRY":
+		if vehicle.flight_plan_type != "ORBITAL":
+			_write_debug_event("TIME_WARP_REJECTED","event=REENTRY;reason=orbital_plan_required")
+			return
+		vehicle.request_reentry()
+		time_warp_target_phase = "FLIP"
+		_set_time_warp(8.0,"re-entry initiated; fast-forward to flip")
+		return
 	var targets := {
 		"MECO":"BELLYFLOP",
 		"FLIP":"FLIP",
 		"LANDING":"LANDING",
-		"MECHAZILLA CATCH":"CAUGHT"
+		"MECHAZILLA CATCH":"CAUGHT",
+		"FULL ORBIT":"ORBIT_COMPLETE"
 	}
 	if not targets.has(event_name):
 		_write_debug_event("TIME_WARP_REJECTED","event=%s;reason=event_not_in_current_flight_plan" % event_name)
+		return
+	if event_name == "FULL ORBIT" and vehicle.flight_plan_type != "ORBITAL":
+		_write_debug_event("TIME_WARP_REJECTED","event=FULL ORBIT;reason=orbital_plan_required")
 		return
 	time_warp_target_phase = str(targets[event_name])
 	if vehicle.autopilot_phase == time_warp_target_phase:
@@ -724,14 +736,29 @@ func _build_hud() -> void:
 	hud.resume_requested.connect(_resume_simulation)
 	hud.exit_to_menu_requested.connect(_exit_to_menu)
 	hud.camera_mode_changed.connect(_set_camera_mode)
+	hud.time_warp_changed.connect(_set_time_warp)
+	hud.time_warp_event_requested.connect(_warp_to_event)
+	hud.flight_plan_requested.connect(_on_flight_plan_requested)
+	hud.throttle_override_reset_requested.connect(_on_throttle_override_reset)
 	hud.enter_flight_deck_requested.connect(_enter_flight_deck)
 	hud.ui_action.connect(_on_ui_action)
 	hud.set_atmosphere_settings(vehicle.atmosphere_settings)
 
 
 func _on_throttle_changed(value: float) -> void:
-	_write_debug_event("THROTTLE_INPUT","value=%.3f" % value)
+	_write_debug_event("THROTTLE_INPUT","value=%.3f;mode=%s" % [value,vehicle.control_mode])
 	vehicle.set_throttle(value)
+
+
+func _on_throttle_override_reset() -> void:
+	vehicle.clear_throttle_override()
+	_write_debug_event("THROTTLE_OVERRIDE_RESET","autopilot_guidance_restored=true")
+
+
+func _on_flight_plan_requested(plan: Dictionary) -> void:
+	_set_time_warp(1.0,"new flight plan")
+	vehicle.start_planned_flight(plan)
+	_write_debug_event("FLIGHT_PLAN_APPLIED","plan=%s" % JSON.stringify(plan))
 
 
 func _on_attitude_changed(pitch: float,yaw: float,roll: float) -> void:
