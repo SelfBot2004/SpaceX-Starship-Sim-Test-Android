@@ -1,45 +1,73 @@
 {
-  "config_id": "gameplay_test_ship_v0",
-  "display_name": "Flight Test Vehicle",
-  "evidence_class": "GAME_DESIGN",
+  "config_id": "starship_v3_solo_bellyflop_test",
+  "display_name": "Starship V3 Solo Flight Test",
+  "evidence_class": "PUBLIC_ENVELOPE_WITH_GAMEPLAY_TUNING",
+  "vehicle_generation": "V3 / Block 3 exterior reference snapshot (May 2026 SpaceX update)",
   "dimensions_m": {
-    "height": 50.0,
-    "diameter": 9.0
+    "height": 52.1,
+    "diameter": 9
   },
-  "mass_kg": 1200000.0,
-  "dry_mass_kg": 700000.0,
-  "propellant_mass_kg": 500000.0,
-  "specific_impulse_s": 330.0,
+  "dry_mass_kg": 120000,
+  "propellant_mass_kg": 450000,
+  "specific_impulse_s": 350,
   "aerodynamics": {
     "drag_coefficient": 0.5,
     "reference_area_m2": 63.6,
-    "scale_height_m": 8500.0,
-    "sea_level_density_kg_m3": 1.225
+    "broadside_drag_coefficient": 1.05,
+    "broadside_area_m2": 420,
+    "flap_area_m2": 34,
+    "flap_moment_coefficient": 2.4,
+    "flap_configuration": "two forward leeward flaps approximately 140 degrees apart; two aft flaps opposite each other",
+    "heatshield_windward_wrap_degrees": 210
   },
   "engines": {
     "count": 6,
-    "thrust_per_engine_n": 2250000.0,
-    "arrangement": "symmetric_placeholder_cluster",
+    "thrust_per_engine_n": 2250000,
+    "gimbal_limit_degrees": 8,
+    "arrangement": "3 compact sea-level Raptor 3 engines in a central triangular cluster + 3 larger Raptor Vacuum 3 engines in an outer triangular cluster",
     "positions_m": [
-      {"x": 0.0, "z": 0.0},
-      {"x": 1.6, "z": 0.0},
-      {"x": -1.6, "z": 0.0},
-      {"x": 0.8, "z": 1.4},
-      {"x": -0.8, "z": 1.4},
-      {"x": 0.0, "z": -1.6}
+      {
+        "x": 0,
+        "z": 0,
+        "type": "SEA_LEVEL"
+      },
+      {
+        "x": 0.95,
+        "z": 0,
+        "type": "SEA_LEVEL"
+      },
+      {
+        "x": -0.475,
+        "z": 0.823,
+        "type": "SEA_LEVEL"
+      },
+      {
+        "x": 0,
+        "z": 2.55,
+        "type": "VACUUM"
+      },
+      {
+        "x": 2.21,
+        "z": -1.275,
+        "type": "VACUUM"
+      },
+      {
+        "x": -2.21,
+        "z": -1.275,
+        "type": "VACUUM"
+      }
     ]
   },
   "attitude_control": {
-    "maximum_torque_nm": 180000000.0,
-    "assist_rate_rad_s": 0.2,
-    "assist_gain": 2.0,
-    "vertical_hold_gain": 45000000.0,
-    "angular_damping": 90000000.0
+    "maximum_torque_nm": 65000000,
+    "manual_rate_damping": 12000000
   },
   "notes": [
-    "All mass, thrust, aerodynamic and control values in this file are gameplay tuning placeholders, not claimed Starship engineering specifications.",
-    "The engine positions are a symmetric visual/test arrangement, not a surveyed or generation-accurate Raptor layout.",
-    "Dry mass, propellant load and specific impulse are gameplay placeholders used only to exercise variable-mass behaviour.",
-    "This test vehicle is not a historically accurate SN, V1, V2, V3 or V4 configuration."
+    "Standalone Starship upper-stage test craft; no Super Heavy booster.",
+    "Exterior reference snapshot follows SpaceX's public Starship V3 update dated 12 May 2026: Raptor 3 propulsion architecture, four-flap ship and updated aft-flap actuation.",
+    "Public envelope target is approximately 52.1 m ship height and 9.0 m diameter; unpublished panel outlines and internal geometry are approximated from public imagery.",
+    "The 3 sea-level plus 3 vacuum engine bell sizes and positions are visual approximations; exact engine mount coordinates are not publicly specified.",
+    "Mass, propellant, thrust, Isp, aerodynamic coefficients and flight-control values remain gameplay tuning values, not official Starship specifications.",
+    "Four contact feet are retained only as optional prototype test hardware and are not depicted as operational V3 landing equipment."
   ]
 }
