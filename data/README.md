@@ -17,7 +17,7 @@ This directory contains machine-readable, versioned content definitions for Star
 
 ## Data contract
 
-Every record has a stable ID and schema version. Numeric facts use SI units. Values that are not known are omitted or `null`; they are never filled with plausible-looking invented values. Each value that matters to vehicle or facility behaviour has an evidence class and source references. Real-world facts, derived estimates and game-tuned assumptions remain distinct.
+Every record has a stable ID and schema version. Runtime and derived numeric values use SI units. Original source-reported units may be retained when explicitly labelled, with a separate SI conversion for simulation use. Values that are not known are omitted or `null`; they are never filled with plausible-looking invented values. Each value that matters to vehicle or facility behaviour has an evidence class and source references. Real-world facts, derived estimates and game-tuned assumptions remain distinct.
 
 ## Integration notes
 
