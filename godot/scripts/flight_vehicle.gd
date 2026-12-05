@@ -2,6 +2,9 @@ extends RigidBody3D
 class_name FlightVehicle
 
 const FlightModel = preload("res://scripts/flight_model.gd")
+const EARTH_RADIUS_M := 6371000.0
+const EARTH_CENTRE := Vector3(0.0,-6371000.0,0.0)
+const EARTH_MU := 3.986004418e14
 
 var config: Dictionary = {}
 var throttle_command := 0.0
@@ -33,6 +36,13 @@ var initial_propellant_kg := 450000.0
 var atmosphere_settings := {"sea_level_density_kg_m3":1.225,"scale_height_m":8500.0,"gravity_m_s2":9.81,"wind_speed_m_s":0.0,"wind_direction_degrees":0.0}
 var autopilot_phase := "IDLE"
 var autopilot_target_altitude_m := 6000.0
+var flight_plan_type := "SUBORBITAL"
+var flight_plan_inclination_degrees := 28.5
+var orbital_plane_normal := Vector3(0.0,0.0,-1.0)
+var orbital_coast_elapsed_s := 0.0
+var orbital_period_s := 0.0
+var orbital_target_speed_m_s := 0.0
+var orbital_insertion_complete := false
 var autopilot_hold_timer_s := 0.0
 var engine_out_triggered := false
 var engine_out_index := -1
@@ -735,7 +745,15 @@ func _physics_process(delta: float) -> void:
 	var control: Dictionary = config.get("attitude_control", {})
 	var altitude := get_altitude_m()
 	var gravity := float(atmosphere_settings.gravity_m_s2)
-	gravity_scale = gravity / 9.81
+	if flight_plan_type == "ORBITAL" and autopilot_phase not in ["IDLE","LANDED","CAUGHT"]:
+		var earth_relative := global_position-EARTH_CENTRE
+		var earth_radius := maxf(earth_relative.length(),EARTH_RADIUS_M)
+		var radial_up := earth_relative / earth_radius
+		gravity = float(atmosphere_settings.gravity_m_s2) * pow(EARTH_RADIUS_M/earth_radius,2.0)
+		gravity_scale = 0.0
+		apply_central_force(-radial_up * gravity * mass)
+	else:
+		gravity_scale = gravity / 9.81
 	var wind := FlightModel.atmospheric_wind_velocity(float(atmosphere_settings.wind_speed_m_s),float(atmosphere_settings.wind_direction_degrees))
 	var air_velocity := linear_velocity - wind
 	var air_speed := air_velocity.length()
@@ -864,6 +882,9 @@ func _apply_attitude_stability(delta: float, control: Dictionary) -> void:
 		apply_torque(attitude_torque - angular_velocity * lerpf(13000000.0,3200000.0,q_authority) + pilot_torque)
 
 func _update_automated_flight(delta: float, gravity: float, thrust_per_engine: float) -> void:
+	if flight_plan_type == "ORBITAL":
+		_update_orbital_flight(delta,gravity,thrust_per_engine)
+		return
 	if propellant_remaining_kg <= 0.0:
 		autopilot_phase = "NO FUEL"
 		throttle_command = 0.0
@@ -946,6 +967,118 @@ func _update_automated_flight(delta: float, gravity: float, thrust_per_engine: f
 	if pilot_throttle_override and autopilot_phase not in ["CAUGHT","LANDED","NO FUEL"]:
 		throttle_command = pilot_throttle_command
 
+func _orbital_radial_up() -> Vector3:
+	return (global_position-EARTH_CENTRE).normalized()
+
+
+func _orbital_tangent(radial_up: Vector3) -> Vector3:
+	var tangent := orbital_plane_normal.cross(radial_up).normalized()
+	if tangent.length_squared() < 0.001:
+		tangent = Vector3.RIGHT
+	return tangent
+
+
+func _orbital_target_basis() -> Basis:
+	var radial_up := _orbital_radial_up()
+	var tangent := _orbital_tangent(radial_up)
+	var altitude := get_altitude_m()
+	var turn_fraction := clampf((altitude-5000.0)/maxf(autopilot_target_altitude_m-5000.0,1.0),0.0,1.0)
+	var turn_angle := deg_to_rad(88.0)*smoothstep(0.0,1.0,turn_fraction)
+	if autopilot_phase in ["ORBITAL_INSERTION","ORBITAL_COAST","ORBIT_COMPLETE"]:
+		turn_angle = deg_to_rad(90.0)
+	elif autopilot_phase == "REENTRY":
+		turn_angle = deg_to_rad(90.0)
+	var body_axis := (radial_up*cos(turn_angle)+tangent*sin(turn_angle)).normalized()
+	var z_axis := tangent.cross(body_axis).normalized()
+	var x_axis := body_axis.cross(z_axis).normalized()
+	return Basis(x_axis,body_axis,z_axis).orthonormalized()
+
+
+func _update_orbital_flight(delta: float,gravity: float,thrust_per_engine: float) -> void:
+	var altitude := get_altitude_m()
+	var radial_up := _orbital_radial_up()
+	var tangent := _orbital_tangent(radial_up)
+	var radial_speed := linear_velocity.dot(radial_up)
+	var tangential_speed := linear_velocity.dot(tangent)
+	var total_thrust := float(get_running_engine_count())*thrust_per_engine
+	match autopilot_phase:
+		"ASCENT":
+			var desired_radial_speed := minf(250.0,sqrt(maxf(2.0*gravity*altitude,0.0)))
+			var desired_accel := clampf((desired_radial_speed-radial_speed)*0.22,-0.5,3.0)
+			throttle_command = clampf(mass*(gravity+desired_accel)/maxf(total_thrust,1.0),0.0,1.0)
+			if altitude >= 5000.0:
+				autopilot_phase = "ORBITAL_TURN"
+				last_flight_event = "GRAVITY_TURN"
+				last_flight_event_detail = "altitude_m=%.1f;inclination_deg=%.1f" % [altitude,flight_plan_inclination_degrees]
+				flight_event_sequence += 1
+		"ORBITAL_TURN":
+			var desired_radial_speed := 220.0
+			var desired_radial_accel := clampf((desired_radial_speed-radial_speed)*0.16,-0.3,2.5)
+			var body_angle := deg_to_rad(88.0)*smoothstep(0.0,1.0,clampf((altitude-5000.0)/maxf(autopilot_target_altitude_m-5000.0,1.0),0.0,1.0))
+			var radial_thrust_component := maxf(cos(body_angle),0.08)
+			throttle_command = clampf(mass*(gravity+desired_radial_accel)/(maxf(total_thrust*radial_thrust_component,1.0)),0.08,1.0)
+			if altitude >= 15000.0:
+				for i in range(engine_running.size()):
+					engine_running[i] = engine_is_vacuum[i]
+			if altitude >= autopilot_target_altitude_m*0.92:
+				autopilot_phase = "ORBITAL_INSERTION"
+				orbital_target_speed_m_s = sqrt(EARTH_MU/maxf(EARTH_RADIUS_M+25.0+autopilot_target_altitude_m,1.0))
+		"ORBITAL_INSERTION":
+			var desired_tangent_accel := clampf((orbital_target_speed_m_s-tangential_speed)*0.035,0.0,12.0)
+			var desired_radial_accel := clampf((120.0-radial_speed)*0.12,-1.0,1.5)
+			throttle_command = clampf(mass*(desired_tangent_accel+gravity*0.04+desired_radial_accel*0.1)/maxf(total_thrust,1.0),0.0,1.0)
+			if tangential_speed >= orbital_target_speed_m_s*0.995 and absf(radial_speed) <= 180.0:
+				shutdown_all_engines()
+				orbital_insertion_complete = true
+				var radius := (global_position-EARTH_CENTRE).length()
+				orbital_period_s = TAU*sqrt(pow(radius,3.0)/EARTH_MU)
+				orbital_coast_elapsed_s = 0.0
+				autopilot_phase = "ORBITAL_COAST"
+				last_flight_event = "ORBITAL_INSERTION_COMPLETE"
+				last_flight_event_detail = "altitude_m=%.1f;orbital_speed_m_s=%.1f;period_s=%.1f" % [altitude,tangential_speed,orbital_period_s]
+				flight_event_sequence += 1
+		"ORBITAL_COAST","ORBIT_COMPLETE":
+			throttle_command = 0.0
+			orbital_coast_elapsed_s += delta
+			if orbital_period_s > 0.0 and orbital_coast_elapsed_s >= orbital_period_s and autopilot_phase == "ORBITAL_COAST":
+				autopilot_phase = "ORBIT_COMPLETE"
+				last_flight_event = "FULL_ORBIT_COMPLETE"
+				last_flight_event_detail = "period_s=%.1f;altitude_m=%.1f" % [orbital_period_s,altitude]
+				flight_event_sequence += 1
+		"REENTRY":
+			throttle_command = 0.0
+			if altitude <= 1200.0 and radial_speed < -8.0:
+				autopilot_phase = "FLIP"
+				for i in range(engine_running.size()):
+					engine_running[i] = not engine_is_vacuum[i] and i != engine_out_index
+		"FLIP","LANDING":
+			# Reuse the proven terminal guidance controller after re-entry.
+			var saved_plan := flight_plan_type
+			flight_plan_type = "SUBORBITAL"
+			_update_suborbital_terminal_guidance(delta,gravity,thrust_per_engine)
+			flight_plan_type = saved_plan
+		if pilot_throttle_override and autopilot_phase not in ["CAUGHT","LANDED","NO FUEL","ORBITAL_COAST","ORBIT_COMPLETE"]:
+			throttle_command = pilot_throttle_command
+
+
+func _update_suborbital_terminal_guidance(delta: float,gravity: float,thrust_per_engine: float) -> void:
+	var phase_before := autopilot_phase
+	if phase_before == "FLIP":
+		pitch_command = clampf(-global_basis.z.dot(Vector3.UP)*2.5,-1.0,1.0)
+		yaw_command = clampf(-global_basis.x.dot(Vector3.UP)*2.5,-1.0,1.0)
+		roll_command = 0.0
+		var tilt := global_basis.y.angle_to(Vector3.UP)
+		var target_v := -minf(42.0,maxf(5.0,(get_altitude_m()-55.0)*0.055))
+		var accel := clampf((target_v-linear_velocity.y)*0.65,-2.0,8.0)
+		throttle_command = FlightModel.vertical_controller_throttle(mass,gravity,accel,float(get_running_engine_count())*thrust_per_engine)
+		if tilt < deg_to_rad(8.0):
+			autopilot_phase = "LANDING"
+	elif phase_before == "LANDING":
+		var target_v := FlightModel.landing_descent_speed(maxf(get_altitude_m()-50.0,0.0),5.0,0.7,70.0)
+		var accel := clampf((target_v-linear_velocity.dot(_orbital_radial_up()))*0.8,-3.0,7.0)
+		throttle_command = FlightModel.vertical_controller_throttle(mass,gravity,accel,float(get_running_engine_count())*thrust_per_engine)
+
+
 func _write_engine_out_event() -> void:
 	# Event is also captured in telemetry so the scene logger can persist the exact engine failure.
 	last_flight_event = "ENGINE_OUT"
@@ -979,6 +1112,8 @@ func _update_visual_effects(air_speed: float, air_velocity: Vector3) -> void:
 		flap_pivots[i].rotation.y = flap_base_angles[i] + deflection
 
 func get_altitude_m() -> float:
+	if flight_plan_type == "ORBITAL" and autopilot_phase not in ["IDLE"]:
+		return maxf((global_position-EARTH_CENTRE).length()-EARTH_RADIUS_M-25.0,0.0)
 	return maxf(global_position.y - 25.0,0.0)
 
 func set_throttle(value: float) -> void:
@@ -1043,6 +1178,16 @@ func shutdown_all_engines() -> void:
 	throttle_command = 0.0
 	current_thrust_n = 0.0
 
+func start_planned_flight(plan: Dictionary) -> void:
+	flight_plan_type = "ORBITAL" if str(plan.get("type","SUBORBITAL")) == "ORBITAL" else "SUBORBITAL"
+	flight_plan_inclination_degrees = clampf(float(plan.get("inclination_degrees",28.5)),0.0,90.0)
+	autopilot_target_altitude_m = clampf(float(plan.get("target_altitude_m",6000.0)),6000.0,200000.0)
+	# Publicly reported Starship propellant capacity is around 1,200 t; the older
+	# suborbital test intentionally keeps its smaller 450 t gameplay load.
+	config["propellant_mass_kg"] = 1200000.0 if flight_plan_type == "ORBITAL" else 450000.0
+	start_automated_test_flight()
+
+
 func start_automated_test_flight() -> void:
 	if propellant_remaining_kg <= 0.0:
 		autopilot_phase = "NO FUEL"
@@ -1052,7 +1197,18 @@ func start_automated_test_flight() -> void:
 	pilot_throttle_override = false
 	pilot_throttle_command = 0.0
 	autopilot_phase = "ASCENT"
-	autopilot_target_altitude_m = 6000.0
+	if flight_plan_type == "ORBITAL":
+		autopilot_target_altitude_m = clampf(autopilot_target_altitude_m,80000.0,200000.0)
+		for i in range(engine_running.size()):
+			engine_running[i] = true
+		var radial_up := (global_position-EARTH_CENTRE).normalized()
+		var heading := Vector3(cos(deg_to_rad(flight_plan_inclination_degrees)),0.0,sin(deg_to_rad(flight_plan_inclination_degrees))).normalized()
+		orbital_plane_normal = radial_up.cross(heading).normalized()
+		orbital_coast_elapsed_s = 0.0
+		orbital_period_s = 0.0
+		orbital_insertion_complete = false
+	else:
+		autopilot_target_altitude_m = 6000.0
 	engine_out_triggered = false
 	engine_out_index = -1
 	last_flight_event = ""
@@ -1061,6 +1217,20 @@ func start_automated_test_flight() -> void:
 	touchdown_detected = false
 	for i in range(engine_running.size()):
 		engine_running[i] = not engine_is_vacuum[i]
+
+func request_reentry() -> void:
+	if flight_plan_type != "ORBITAL" or autopilot_phase not in ["ORBITAL_COAST","ORBIT_COMPLETE"]:
+		return
+	control_mode = "AUTOPILOT"
+	autopilot_phase = "REENTRY"
+	orbital_insertion_complete = true
+	for i in range(engine_running.size()):
+		engine_running[i] = false
+	throttle_command = 0.0
+	last_flight_event = "REENTRY_INITIATED"
+	last_flight_event_detail = "orbital_coast_elapsed_s=%.1f" % orbital_coast_elapsed_s
+	flight_event_sequence += 1
+
 
 func request_automated_landing() -> void:
 	if autopilot_phase == "CAUGHT":
