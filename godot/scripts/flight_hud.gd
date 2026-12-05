@@ -10,6 +10,11 @@ signal auto_test_flight_requested
 signal atmosphere_settings_changed(settings: Dictionary)
 signal reset_flight_requested
 signal save_debug_log_requested
+signal pause_requested
+signal resume_requested
+signal exit_to_menu_requested
+signal camera_mode_changed(mode: String)
+signal ui_action(action: String, detail: String)
 
 var telemetry_label: Label
 var throttle_slider: HSlider
@@ -22,9 +27,14 @@ var engine_cutoff_button: Button
 var autopilot_status_label: Label
 var atmosphere_window: Window
 var atmosphere_sliders: Dictionary = {}
+var pause_overlay: Control
+var pause_status_label: Label
+var camera_selector: OptionButton
+var main_menu_overlay: Control
 
 func _ready() -> void:
 	var root := Control.new()
+	root.process_mode = Node.PROCESS_MODE_ALWAYS
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(root)
 	var panel := PanelContainer.new()
@@ -43,11 +53,19 @@ func _ready() -> void:
 	root.add_child(panel)
 	var box := VBoxContainer.new()
 	panel.add_child(box)
+	var title_row := HBoxContainer.new()
+	box.add_child(title_row)
 	var title := Label.new()
-	title.text = "STARSHIP SOLO FLIGHT TEST  /  TELEMETRY"
+	title.text = "STARSHIP FLIGHT TEST  /  TELEMETRY"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.add_theme_color_override("font_color",Color(1.0,0.59,0.25))
 	title.add_theme_font_size_override("font_size",15)
-	box.add_child(title)
+	title_row.add_child(title)
+	var pause_button := Button.new()
+	pause_button.text = "Ⅱ  PAUSE"
+	pause_button.custom_minimum_size = Vector2(92,38)
+	pause_button.pressed.connect(func(): ui_action.emit("PAUSE_MENU","opened"); pause_requested.emit())
+	title_row.add_child(pause_button)
 	telemetry_label = Label.new()
 	telemetry_label.add_theme_font_size_override("font_size",13)
 	telemetry_label.text = "ALT 0 m  |  VERT 0 m/s\nFUEL 100%  |  MASS 570 t"
@@ -75,6 +93,20 @@ func _ready() -> void:
 	var content := VBoxContainer.new()
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(content)
+	var camera_row := HBoxContainer.new()
+	content.add_child(camera_row)
+	var camera_label := Label.new()
+	camera_label.text = "CAMERA"
+	camera_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	camera_row.add_child(camera_label)
+	camera_selector = OptionButton.new()
+	for camera_mode in ["ORBITAL","CINEMATIC","FLAP CAM","ENGINE CAM","TOWER CAM"]:
+		camera_selector.add_item(camera_mode)
+	camera_selector.item_selected.connect(func(i:int):
+		var modes := ["ORBITAL","CINEMATIC","FLAP CAM","ENGINE CAM","TOWER CAM"]
+		camera_mode_changed.emit(modes[i])
+		ui_action.emit("CAMERA_MODE",modes[i]))
+	camera_row.add_child(camera_selector)
 	var mode_row := HBoxContainer.new()
 	content.add_child(mode_row)
 	var mode_label := Label.new()
@@ -141,20 +173,101 @@ func _ready() -> void:
 	engine_cutoff_button.custom_minimum_size.y = 42
 	engine_cutoff_button.pressed.connect(func(): engine_shutdown_requested.emit())
 	content.add_child(engine_cutoff_button)
-	var copy_debug := Button.new()
-	copy_debug.text = "SAVE DEBUG FILE  /  OPEN FOLDER"
-	copy_debug.custom_minimum_size.y = 40
-	copy_debug.pressed.connect(func(): save_debug_log_requested.emit())
-	content.add_child(copy_debug)
 	var reset := Button.new()
 	reset.text = "RESET / SPAWN"
 	reset.custom_minimum_size.y = 40
-	reset.pressed.connect(func(): reset_flight_requested.emit())
+	reset.pressed.connect(func(): ui_action.emit("RESET_FLIGHT","reset requested"); reset_flight_requested.emit())
 	content.add_child(reset)
+	_build_pause_menu(root)
 
 func show_debug_log_copied() -> void:
 	if autopilot_status_label != null:
 		autopilot_status_label.text = "FLIGHT DEBUG LOG COPIED TO CLIPBOARD"
+
+
+func show_debug_log_saved(message: String) -> void:
+	if pause_status_label != null:
+		pause_status_label.text = "DEBUG LOG: " + message
+	if autopilot_status_label != null:
+		autopilot_status_label.text = "DEBUG LOG SAVED / " + message
+
+
+func show_debug_log_error(message: String) -> void:
+	if pause_status_label != null:
+		pause_status_label.text = "DEBUG LOG ERROR: " + message
+	if autopilot_status_label != null:
+		autopilot_status_label.text = "DEBUG LOG ERROR / " + message
+
+
+func show_pause_menu() -> void:
+	if pause_overlay != null:
+		pause_overlay.visible = true
+
+
+func hide_pause_menu() -> void:
+	if pause_overlay != null:
+		pause_overlay.visible = false
+
+
+func _build_pause_menu(root: Control) -> void:
+	pause_overlay = Control.new()
+	pause_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pause_overlay.visible = false
+	pause_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	root.add_child(pause_overlay)
+	var shade := ColorRect.new()
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.color = Color(0.005,0.01,0.02,0.78)
+	pause_overlay.add_child(shade)
+	var panel := PanelContainer.new()
+	panel.set_anchors_preset(Control.PRESET_CENTER)
+	panel.position = Vector2(-210,-245)
+	panel.custom_minimum_size = Vector2(420,490)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.035,0.045,0.055,0.99)
+	style.border_color = Color(0.92,0.40,0.08,0.95)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(10)
+	style.content_margin_left = 22.0
+	style.content_margin_right = 22.0
+	style.content_margin_top = 22.0
+	style.content_margin_bottom = 22.0
+	panel.add_theme_stylebox_override("panel",style)
+	pause_overlay.add_child(panel)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation",12)
+	panel.add_child(stack)
+	var heading := Label.new()
+	heading.text = "FLIGHT PAUSED"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_size_override("font_size",22)
+	heading.add_theme_color_override("font_color",Color(1.0,0.59,0.25))
+	stack.add_child(heading)
+	pause_status_label = Label.new()
+	pause_status_label.text = "SIMULATION STATE PRESERVED"
+	pause_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pause_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	stack.add_child(pause_status_label)
+	var resume := Button.new()
+	resume.text = "RESUME GAME"
+	resume.custom_minimum_size.y = 52
+	resume.pressed.connect(func(): ui_action.emit("RESUME_GAME","resume requested"); hide_pause_menu(); resume_requested.emit())
+	stack.add_child(resume)
+	var settings := Button.new()
+	settings.text = "SETTINGS"
+	settings.custom_minimum_size.y = 48
+	settings.pressed.connect(func(): ui_action.emit("SETTINGS","atmosphere and wind settings"); _open_atmosphere())
+	stack.add_child(settings)
+	var debug := Button.new()
+	debug.text = "OPEN DEBUG LOG FOLDER"
+	debug.custom_minimum_size.y = 48
+	debug.pressed.connect(func(): ui_action.emit("DEBUG_EXPORT","save and open debug folder"); save_debug_log_requested.emit())
+	stack.add_child(debug)
+	var menu := Button.new()
+	menu.text = "EXIT TO MENU"
+	menu.custom_minimum_size.y = 48
+	menu.pressed.connect(func(): ui_action.emit("EXIT_TO_MENU","return to flight test menu"); hide_pause_menu(); exit_to_menu_requested.emit())
+	stack.add_child(menu)
 
 
 func _build_atmosphere_window() -> void:
