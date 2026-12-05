@@ -881,6 +881,7 @@ func telemetry() -> Dictionary:
 	return {
 		"altitude_m":get_altitude_m(),"speed_m_s":linear_velocity.length(),"vertical_speed_m_s":linear_velocity.y,
 		"throttle":throttle_command,"thrust_n":current_thrust_n,"engines":get_running_engine_count(),
+		"pilot_pitch_input":pilot_pitch_input,"pilot_yaw_input":pilot_yaw_input,"pilot_roll_input":pilot_roll_input,
 		"engine_states":engine_running.duplicate(),"fuel_kg":propellant_remaining_kg,
 		"fuel_fraction":propellant_remaining_kg / maxf(initial_propellant_kg,0.001),"mode":control_mode,
 		"autopilot_phase":autopilot_phase,"touchdown":touchdown_detected,"catch_state":"CAUGHT" if autopilot_phase == "CAUGHT" else "APPROACH",
