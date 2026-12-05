@@ -1381,6 +1381,7 @@ func telemetry() -> Dictionary:
 	return {
 		"altitude_m":get_altitude_m(),"speed_m_s":linear_velocity.length(),"vertical_speed_m_s":linear_velocity.y,
 		"throttle":throttle_command,"thrust_n":current_thrust_n,"engines":get_running_engine_count(),
+		"external_model_loaded":external_model_loaded,
 		"flight_plan_type":flight_plan_type,"flight_plan_target_altitude_m":autopilot_target_altitude_m,
 		"orbital_target_speed_m_s":orbital_target_speed_m_s,"orbital_coast_elapsed_s":orbital_coast_elapsed_s,
 		"orbital_period_s":orbital_period_s,"orbital_insertion_complete":orbital_insertion_complete,
