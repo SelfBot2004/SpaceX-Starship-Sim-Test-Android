@@ -51,11 +51,11 @@
       "type": "catch_tower",
       "roles": [
         "booster_catch",
-        "ship_catch",
-        "tower_servicing"
+        "tower_operations",
+        "ship_catch_gameplay_simulation"
       ],
-      "status": "operational_reference",
-      "notes": "Vehicle catches must be physics/contact driven; only confirmed compatible configurations should enable catch missions."
+      "status": "booster_catch_operational_reference_ship_catch_simulated",
+      "notes": "Booster catch is the real-world reference capability. Ship catch is a simulator gameplay target and must not be described as a demonstrated operational SpaceX catch."
     },
     {
       "id": "starbase_mechazilla_b",
@@ -64,11 +64,11 @@
       "type": "catch_tower",
       "roles": [
         "booster_catch",
-        "ship_catch",
-        "tower_servicing"
+        "tower_operations",
+        "ship_catch_gameplay_simulation"
       ],
-      "status": "operational_reference",
-      "notes": "Separate tower and pad geometry; don't assume dimensions identical to Tower A."
+      "status": "booster_catch_operational_reference_ship_catch_simulated",
+      "notes": "Booster catch is the real-world reference capability. Ship catch is a simulator gameplay target and must not be described as a demonstrated operational SpaceX catch."
     },
     {
       "id": "starbase_masseys",
@@ -126,12 +126,12 @@
       "type": "simulated_starship_facility",
       "roles": [
         "launch",
-        "booster_catch",
-        "ship_catch",
+        "booster_catch_gameplay_simulation",
+        "ship_catch_gameplay_simulation",
         "servicing"
       ],
       "status": "gameplay_simulation",
-      "notes": "Separate SpaceX Starship complex requested by user. Clearly distinguish actual infrastructure from fictional/gameplay additions."
+      "notes": "Separate SpaceX Starship complex requested for the game. Launch/catch tower infrastructure here is a gameplay simulation unless independently verified as built and operational."
     },
     {
       "id": "kennedy_vab",
@@ -201,6 +201,18 @@
       ],
       "status": "gameplay_simulation",
       "notes": "Starship-specific catch/recovery barge only if a documented design is added; do not copy Falcon droneship operations as if they were Starship's normal recovery method."
+    },
+    {
+      "id": "starbase_v4_tower_study",
+      "name": "V4-Scale Catch Tower Study",
+      "region": "Starbase, Texas, USA (simulated)",
+      "type": "future_scale_catch_tower",
+      "roles": [
+        "booster_catch_gameplay_simulation",
+        "ship_catch_gameplay_simulation"
+      ],
+      "status": "design_study_estimated",
+      "notes": "A separate taller tower sized around the estimated 142 m V4 stack. All dimensions, carriage travel and catch clearances remain ESTIMATED until validated."
     }
   ],
   "scale_rules": {
@@ -209,7 +221,7 @@
     "coordinate_system": "Documented right-handed world frame; each imported asset records source axes and conversion transform.",
     "no_visual_rescaling": true,
     "unknown_dimensions": "Keep null until measured; may use labelled estimate with uncertainty bounds.",
-    "v4_tower": "Create a separate V4-capable tower study sized from the estimated V4 stack envelope and clearance requirements. Do not reuse V1/V3 tower geometry without revalidation.",
+    "v4_tower": "Separate design study. Do not assign an arbitrary real-world tower height: derive provisional height and mechanism travel from the estimated 142 m stack, vehicle catch-pin datum, ground clearance, chopstick clearance and servicing envelope. Mark every derived dimension ESTIMATED with an uncertainty interval.",
     "catch_clearance": "Catch envelope, carriage travel, arm geometry and vehicle pin spacing must be checked against each vehicle variant."
   },
   "source_urls": [
