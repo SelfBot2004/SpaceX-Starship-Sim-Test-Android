@@ -13,7 +13,7 @@ func _run_tests() -> void:
 	await physics_frame
 	_expect(vehicle.engine_running.size() == 6, "Ship model must retain all six independently controllable engines.")
 	_expect(vehicle.engine_is_vacuum.size() == 6, "All engines must retain their sea-level or vacuum classification.")
-	_expect(vehicle._landing_leg_colliders.size() == 4, "All four landing legs must have physical contact colliders.")
+	_expect(vehicle.get_node_or_null("LandingLeg") == null, "Starship must not use generic deployable landing legs.")
 	_expect(vehicle.plume_nodes.size() == 6, "Each engine must have its own plume mesh.")
 	var vehicle_collision := vehicle.get_node("CollisionShape3D") as CollisionShape3D
 	_expect(is_equal_approx((vehicle_collision.shape as CapsuleShape3D).height,52.1), "Collision height must match the 52.1 m public V3 envelope.")
