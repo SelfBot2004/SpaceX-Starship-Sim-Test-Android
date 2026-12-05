@@ -16,6 +16,10 @@ signal exit_to_menu_requested
 signal camera_mode_changed(mode: String)
 signal enter_flight_deck_requested
 signal ui_action(action: String, detail: String)
+signal throttle_override_reset_requested
+signal time_warp_changed(scale: float)
+signal time_warp_event_requested(event_name: String)
+signal flight_plan_requested(plan: Dictionary)
 
 var telemetry_label: Label
 var throttle_slider: HSlider
@@ -32,6 +36,16 @@ var pause_overlay: Control
 var pause_status_label: Label
 var camera_selector: OptionButton
 var main_menu_overlay: Control
+var controls_panel: PanelContainer
+var ship_settings_button: Button
+var throttle_auto_button: Button
+var time_warp_window: Window
+var plan_flight_window: Window
+var plan_type_selector: OptionButton
+var plan_altitude_slider: HSlider
+var plan_inclination_slider: HSlider
+var warp_scale_selector: OptionButton
+var warp_event_selector: OptionButton
 
 func _ready() -> void:
 	var root := Control.new()
@@ -62,6 +76,16 @@ func _ready() -> void:
 	title.add_theme_color_override("font_color",Color(1.0,0.59,0.25))
 	title.add_theme_font_size_override("font_size",15)
 	title_row.add_child(title)
+	var warp_button := Button.new()
+	warp_button.text = "TIME WARP"
+	warp_button.custom_minimum_size = Vector2(100,38)
+	warp_button.pressed.connect(_open_time_warp)
+	title_row.add_child(warp_button)
+	ship_settings_button = Button.new()
+	ship_settings_button.text = "SHIP SETTINGS"
+	ship_settings_button.custom_minimum_size = Vector2(116,38)
+	title_row.add_child(ship_settings_button)
+	ship_settings_button.pressed.connect(_toggle_ship_settings)
 	var pause_button := Button.new()
 	pause_button.text = "Ⅱ  PAUSE"
 	pause_button.custom_minimum_size = Vector2(92,38)
@@ -71,16 +95,18 @@ func _ready() -> void:
 	telemetry_label.add_theme_font_size_override("font_size",13)
 	telemetry_label.text = "ALT 0 m  |  VERT 0 m/s\nFUEL 100%  |  MASS 570 t"
 	box.add_child(telemetry_label)
-	var controls := PanelContainer.new()
+	controls_panel = PanelContainer.new()
+	var controls := controls_panel
 	controls.anchor_left = 0.0
 	controls.anchor_right = 1.0
 	controls.anchor_top = 1.0
 	controls.anchor_bottom = 1.0
 	controls.offset_left = 14.0
 	controls.offset_right = -14.0
-	controls.anchor_top = 0.56
+	controls.anchor_top = 0.58
 	controls.offset_top = 0.0
 	controls.offset_bottom = -14.0
+	controls.visible = false
 	root.add_child(controls)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -126,8 +152,13 @@ func _ready() -> void:
 	auto.add_theme_font_size_override("font_size",16)
 	auto.pressed.connect(func(): auto_test_flight_requested.emit())
 	content.add_child(auto)
+	var plan_button := Button.new()
+	plan_button.text = "PLAN FLIGHT  /  SUBORBITAL OR ORBITAL"
+	plan_button.custom_minimum_size.y = 42
+	plan_button.pressed.connect(_open_plan_flight)
+	content.add_child(plan_button)
 	var auto_hint := Label.new()
-	auto_hint.text = "Ground launch → 6 km ascent → bellyflop → flip → Mechazilla catch"
+	auto_hint.text = "Plan the trajectory, then launch under manual or autopilot control."
 	auto_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	auto_hint.add_theme_color_override("font_color",Color(0.68,0.74,0.78))
 	content.add_child(auto_hint)
@@ -141,8 +172,13 @@ func _ready() -> void:
 	env.pressed.connect(_open_atmosphere)
 	content.add_child(env)
 	_build_atmosphere_window()
-	throttle_slider = _add_slider(content,"THROTTLE  /  MANUAL ONLY",0.0,1.0,0.0)
+	throttle_slider = _add_slider(content,"THROTTLE  /  PILOT OVERRIDE",0.0,1.0,0.0)
 	throttle_slider.value_changed.connect(func(v:float): throttle_changed.emit(v))
+	throttle_auto_button = Button.new()
+	throttle_auto_button.text = "RETURN TO AUTOPILOT THROTTLE"
+	throttle_auto_button.visible = false
+	throttle_auto_button.pressed.connect(func(): throttle_override_reset_requested.emit(); ui_action.emit("THROTTLE_OVERRIDE_RESET","guidance throttle restored"))
+	content.add_child(throttle_auto_button)
 	var pilot_label := Label.new()
 	pilot_label.text = "PILOT ATTITUDE INPUTS  /  ACTIVE IN BOTH MODES"
 	pilot_label.add_theme_color_override("font_color",Color(0.88,0.90,0.92))
@@ -181,6 +217,8 @@ func _ready() -> void:
 	content.add_child(reset)
 	_build_pause_menu(root)
 	_build_main_menu(root)
+	_build_time_warp_window()
+	_build_plan_flight_window()
 
 func show_debug_log_copied() -> void:
 	if autopilot_status_label != null:
@@ -415,6 +453,123 @@ func _add_axis(parent:HBoxContainer,title_text:String) -> HSlider:
 func _emit_axes(_v:float=0.0) -> void:
 	attitude_changed.emit(pitch_slider.value,yaw_slider.value,roll_slider.value)
 
+func _toggle_ship_settings() -> void:
+	if controls_panel == null:
+		return
+	controls_panel.visible = not controls_panel.visible
+	ship_settings_button.text = "CLOSE SETTINGS" if controls_panel.visible else "SHIP SETTINGS"
+	ui_action.emit("SHIP_SETTINGS", "opened" if controls_panel.visible else "closed")
+
+
+func _build_time_warp_window() -> void:
+	time_warp_window = Window.new()
+	time_warp_window.title = "TIME WARP / EVENT TARGET"
+	time_warp_window.size = Vector2i(460,300)
+	time_warp_window.min_size = Vector2i(420,280)
+	add_child(time_warp_window)
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left",18)
+	margin.add_theme_constant_override("margin_right",18)
+	margin.add_theme_constant_override("margin_top",16)
+	margin.add_theme_constant_override("margin_bottom",16)
+	time_warp_window.add_child(margin)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation",10)
+	margin.add_child(stack)
+	var scale_label := Label.new()
+	scale_label.text = "SIMULATION SPEED"
+	stack.add_child(scale_label)
+	warp_scale_selector = OptionButton.new()
+	for label in ["1× REAL TIME","2×","5×","10×","25×"]:
+		warp_scale_selector.add_item(label)
+	warp_scale_selector.select(0)
+	warp_scale_selector.item_selected.connect(func(i:int): time_warp_changed.emit([1.0,2.0,5.0,10.0,25.0][i]))
+	stack.add_child(warp_scale_selector)
+	var event_label := Label.new()
+	event_label.text = "FAST-FORWARD TO EVENT"
+	stack.add_child(event_label)
+	warp_event_selector = OptionButton.new()
+	for event_name in ["MECO","FLIP","LANDING","MECHAZILLA CATCH","FULL ORBIT","REENTRY"]:
+		warp_event_selector.add_item(event_name)
+	stack.add_child(warp_event_selector)
+	var warp_button := Button.new()
+	warp_button.text = "WARP TO SELECTED EVENT"
+	warp_button.custom_minimum_size.y = 48
+	warp_button.pressed.connect(func(): time_warp_event_requested.emit(warp_event_selector.get_item_text(warp_event_selector.selected)))
+	stack.add_child(warp_button)
+	var close := Button.new()
+	close.text = "CLOSE"
+	close.pressed.connect(time_warp_window.hide)
+	stack.add_child(close)
+
+
+func _open_time_warp() -> void:
+	time_warp_window.popup_centered()
+
+
+func _build_plan_flight_window() -> void:
+	plan_flight_window = Window.new()
+	plan_flight_window.title = "FLIGHT PLAN"
+	plan_flight_window.size = Vector2i(500,390)
+	plan_flight_window.min_size = Vector2i(460,360)
+	add_child(plan_flight_window)
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left",18)
+	margin.add_theme_constant_override("margin_right",18)
+	margin.add_theme_constant_override("margin_top",16)
+	margin.add_theme_constant_override("margin_bottom",16)
+	plan_flight_window.add_child(margin)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation",10)
+	margin.add_child(stack)
+	var kind_label := Label.new()
+	kind_label.text = "AUTOPILOT TRAJECTORY"
+	stack.add_child(kind_label)
+	plan_type_selector = OptionButton.new()
+	plan_type_selector.add_item("SUBORBITAL TEST / RETURN TO TOWER")
+	plan_type_selector.add_item("ORBITAL INSERTION / COAST")
+	stack.add_child(plan_type_selector)
+	var altitude_label := Label.new()
+	altitude_label.text = "TARGET ALTITUDE: 6 km"
+	stack.add_child(altitude_label)
+	plan_altitude_slider = HSlider.new()
+	plan_altitude_slider.min_value = 6000.0
+	plan_altitude_slider.max_value = 200000.0
+	plan_altitude_slider.step = 1000.0
+	plan_altitude_slider.value = 6000.0
+	plan_altitude_slider.value_changed.connect(func(v:float): altitude_label.text = "TARGET ALTITUDE: %.0f km" % (v/1000.0))
+	stack.add_child(plan_altitude_slider)
+	var inclination_label := Label.new()
+	inclination_label.text = "ORBITAL INCLINATION: 28.5°"
+	stack.add_child(inclination_label)
+	plan_inclination_slider = HSlider.new()
+	plan_inclination_slider.min_value = 0.0
+	plan_inclination_slider.max_value = 90.0
+	plan_inclination_slider.step = 0.5
+	plan_inclination_slider.value = 28.5
+	plan_inclination_slider.value_changed.connect(func(v:float): inclination_label.text = "ORBITAL INCLINATION: %.1f°" % v)
+	stack.add_child(plan_inclination_slider)
+	var hint := Label.new()
+	hint.text = "Orbital mode uses an experimental Earth-centred gravity and tangential insertion model. It is not a validated launch vehicle trajectory."
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	stack.add_child(hint)
+	var start := Button.new()
+	start.text = "APPLY FLIGHT PLAN"
+	start.custom_minimum_size.y = 48
+	start.pressed.connect(func():
+		flight_plan_requested.emit({"type":"ORBITAL" if plan_type_selector.selected == 1 else "SUBORBITAL","target_altitude_m":plan_altitude_slider.value,"inclination_degrees":plan_inclination_slider.value})
+		plan_flight_window.hide())
+	stack.add_child(start)
+	var close := Button.new()
+	close.text = "CANCEL"
+	close.pressed.connect(plan_flight_window.hide)
+	stack.add_child(close)
+
+
+func _open_plan_flight() -> void:
+	plan_flight_window.popup_centered()
+
+
 func update_telemetry(data:Dictionary) -> void:
 	if telemetry_label == null: return
 	telemetry_label.text = "ALT  %5.0f m  |  SPEED %5.1f m/s\nVERT %+5.1f m/s  |  MACH %.2f\nFUEL %6.0f kg  (%3.0f%%)  |  MASS %.0f t\nDRY MASS SHARE  %.2f  |  T/W %.2f\nTHROTTLE %3.0f%%  |  THRUST %.2f MN\nENGINES %d ACTIVE  |  Q %.1f kPa  (MAX %.1f)\nLANDING TARGET ERROR  %.1f m\nLANDING FUEL TARGET  %2.0f%%  /  FLOOR %2.0f%%\nATM DENSITY %.3f kg/m³  |  DRAG DECEL %.1f m/s²" % [
@@ -438,7 +593,10 @@ func update_telemetry(data:Dictionary) -> void:
 	pitch_slider.set_value_no_signal(float(data.get("pilot_pitch_input",0.0)))
 	yaw_slider.set_value_no_signal(float(data.get("pilot_yaw_input",0.0)))
 	roll_slider.set_value_no_signal(float(data.get("pilot_roll_input",0.0)))
-	throttle_slider.editable = not auto
+	throttle_slider.editable = true
+	throttle_auto_button.visible = auto
+	throttle_auto_button.disabled = not bool(data.get("pilot_throttle_override",false))
+	throttle_auto_button.text = "RETURN TO AUTOPILOT THROTTLE" if bool(data.get("pilot_throttle_override",false)) else "AUTOPILOT THROTTLE ACTIVE"
 	for button in engine_buttons:
 		button.disabled = auto
 	engine_cutoff_button.disabled = auto
