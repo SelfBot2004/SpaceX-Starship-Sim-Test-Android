@@ -46,6 +46,7 @@ var throttle_auto_button: Button
 var time_warp_window: Window
 var plan_flight_window: Window
 var plan_type_selector: OptionButton
+var launch_site_selector: OptionButton
 var plan_altitude_slider: HSlider
 var plan_inclination_slider: HSlider
 var warp_scale_selector: OptionButton
@@ -473,6 +474,11 @@ func _add_environment_slider(parent: VBoxContainer,title_text:String,key:String,
 	atmosphere_sliders[key] = slider
 	slider.value_changed.connect(func(_v:float): _emit_environment())
 
+func set_launch_site_id(site_id: String) -> void:
+	if launch_site_selector != null:
+		launch_site_selector.select(1 if site_id == "KENNEDY" else 0)
+
+
 func set_camera_mode(mode: String) -> void:
 	if camera_selector == null:
 		return
@@ -618,7 +624,7 @@ func _open_time_warp() -> void:
 func _build_plan_flight_window() -> void:
 	plan_flight_window = Window.new()
 	plan_flight_window.title = "FLIGHT PLAN"
-	plan_flight_window.size = Vector2i(500,390)
+	plan_flight_window.size = Vector2i(520,450)
 	plan_flight_window.min_size = Vector2i(460,360)
 	add_child(plan_flight_window)
 	var margin := MarginContainer.new()
@@ -640,6 +646,13 @@ func _build_plan_flight_window() -> void:
 		plan_altitude_slider.min_value = 80000.0 if i == 1 else 6000.0
 		plan_altitude_slider.value = 150000.0 if i == 1 else 6000.0)
 	stack.add_child(plan_type_selector)
+	var site_label := Label.new()
+	site_label.text = "LAUNCH / RECOVERY SITE"
+	stack.add_child(site_label)
+	launch_site_selector = OptionButton.new()
+	launch_site_selector.add_item("STARBASE / BOCA CHICA, TEXAS")
+	launch_site_selector.add_item("KENNEDY SPACE CENTER / CAPE CANAVERAL")
+	stack.add_child(launch_site_selector)
 	var altitude_label := Label.new()
 	altitude_label.text = "TARGET ALTITUDE: 6 km"
 	stack.add_child(altitude_label)
@@ -668,7 +681,7 @@ func _build_plan_flight_window() -> void:
 	start.text = "APPLY PLAN + LAUNCH"
 	start.custom_minimum_size.y = 48
 	start.pressed.connect(func():
-		flight_plan_requested.emit({"type":"ORBITAL" if plan_type_selector.selected == 1 else "SUBORBITAL","target_altitude_m":plan_altitude_slider.value,"inclination_degrees":plan_inclination_slider.value})
+		flight_plan_requested.emit({"type":"ORBITAL" if plan_type_selector.selected == 1 else "SUBORBITAL","target_altitude_m":plan_altitude_slider.value,"inclination_degrees":plan_inclination_slider.value,"launch_site_id":"KENNEDY" if launch_site_selector.selected == 1 else "STARBASE"})
 		plan_flight_window.hide())
 	stack.add_child(start)
 	var close := Button.new()
