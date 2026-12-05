@@ -132,22 +132,23 @@ func _build_vehicle_visuals() -> void:
 	hull_material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
 
 	# V3 public-envelope target: 9 m diameter and approximately 52.1 m overall ship height.
-	# Barrel runs from -22.5 m to +22.5 m; the ogive continues to +29.6 m.
+	# The 40 m barrel meets the ogive at y=17.5 m; total envelope is 52.1 m.
 	var hull := MeshInstance3D.new()
 	var hull_mesh := CylinderMesh.new()
 	hull_mesh.top_radius = 4.5
 	hull_mesh.bottom_radius = 4.5
-	hull_mesh.height = 45.0
+	hull_mesh.height = 40.0
 	hull_mesh.radial_segments = 64
 	hull_mesh.rings = 12
 	hull.mesh = hull_mesh
+	hull.position.y = -2.5
 	hull.material_override = hull_material
 	add_child(hull)
 
 	var nose_profile: Array[Vector2] = [
-		Vector2(4.5, 22.45), Vector2(4.46, 23.0), Vector2(4.30, 24.0),
-		Vector2(3.98, 25.0), Vector2(3.48, 26.0), Vector2(2.78, 27.0),
-		Vector2(1.90, 28.0), Vector2(0.92, 28.9), Vector2(0.0, 29.6)
+		Vector2(4.5,17.5),Vector2(4.35,18.5),Vector2(4.0,20.0),
+		Vector2(3.55,21.0),Vector2(3.1,22.0),Vector2(2.7,23.0),
+		Vector2(2.2,26.1),Vector2(1.2,28.0),Vector2(0.0,29.6)
 	]
 	var nose := MeshInstance3D.new()
 	nose.mesh = _make_revolved_profile(nose_profile, 64)
@@ -159,7 +160,7 @@ func _build_vehicle_visuals() -> void:
 	seam_material.albedo_color = Color(0.42, 0.45, 0.47)
 	seam_material.metallic = 0.65
 	seam_material.roughness = 0.42
-	for y in [-18.0, -10.0, -2.0, 6.0, 14.0, 21.8]:
+	for y in [-18.0,-10.0,-2.0,6.0,14.0,17.3]:
 		var seam := MeshInstance3D.new()
 		var seam_mesh := TorusMesh.new()
 		seam_mesh.inner_radius = 4.475
@@ -219,7 +220,7 @@ func _build_vehicle_visuals() -> void:
 	tile_material.roughness = 0.88
 	tile_material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	var barrel_tiles := MeshInstance3D.new()
-	barrel_tiles.mesh = _make_cylinder_sector_mesh(4.535, -22.35, 22.35, -105.0, 105.0, 64)
+	barrel_tiles.mesh = _make_cylinder_sector_mesh(4.535,-22.35,17.35,-105.0,105.0,64)
 	barrel_tiles.material_override = tile_material
 	add_child(barrel_tiles)
 	var tiled_nose_profile: Array[Vector2] = []
@@ -236,7 +237,7 @@ func _build_vehicle_visuals() -> void:
 	frost_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	frost_material.roughness = 0.42
 	var frost_sleeve := MeshInstance3D.new()
-	frost_sleeve.mesh = _make_cylinder_sector_mesh(4.548, 15.5, 21.8, -180.0, 180.0, 96)
+	frost_sleeve.mesh = _make_cylinder_sector_mesh(4.548,15.5,17.35,-180.0,180.0,96)
 	frost_sleeve.material_override = frost_material
 	add_child(frost_sleeve)
 	var aft_frost := MeshInstance3D.new()
@@ -312,7 +313,11 @@ func _build_vehicle_visuals() -> void:
 		add_child(pivot)
 		var flap := MeshInstance3D.new()
 		var is_forward := str(definition.kind) == "FORWARD"
-		flap.mesh = _make_flap_mesh(definition.outline,0.18 if is_forward else 0.70,0.18 if is_forward else 0.35)
+		var root_offsets: Array[float] = []
+		if is_forward:
+			for outline_point in definition.outline:
+				root_offsets.append(_nose_radius_at_y(nose_profile,float(definition.y)+outline_point.x)-float(definition.radius))
+		flap.mesh = _make_flap_mesh(definition.outline,0.18 if is_forward else 0.70,0.18 if is_forward else 0.35,root_offsets)
 		# Forward flaps sit on the leeward stainless side; aft flaps carry the windward TPS treatment.
 		flap.material_override = hull_material if is_forward else aft_flap_material
 		pivot.add_child(flap)
@@ -616,18 +621,33 @@ func _make_cylinder_sector_mesh(radius: float, y_min: float, y_max: float, start
 	return surface.commit()
 
 
-func _make_flap_mesh(outline: Array[Vector2], root_thickness: float, tip_thickness: float) -> ArrayMesh:
+func _nose_radius_at_y(profile: Array[Vector2], y_value: float) -> float:
+	if y_value <= profile[0].y:
+		return profile[0].x
+	for i in range(profile.size()-1):
+		var lower := profile[i]
+		var upper := profile[i+1]
+		if y_value <= upper.y:
+			var weight := clampf((y_value-lower.y)/maxf(upper.y-lower.y,0.001),0.0,1.0)
+			return lerpf(lower.x,upper.x,weight)
+	return profile[-1].x
+
+
+func _make_flap_mesh(outline: Array[Vector2], root_thickness: float, tip_thickness: float, root_offsets: Array[float] = []) -> ArrayMesh:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	# Thickness tapers from the root to the outboard edge on the aft flaps.
 	var half_widths: Array[float] = []
 	for point in outline:
-		half_widths.append(lerpf(root_thickness * 0.5,tip_thickness * 0.5,clampf(point.y / 4.0,0.0,1.0)))
+		half_widths.append(lerpf(root_thickness*0.5,tip_thickness*0.5,clampf(point.y/4.0,0.0,1.0)))
+	var radial_offsets: Array[float] = []
+	for i in range(outline.size()):
+		radial_offsets.append(root_offsets[i] if i < root_offsets.size() else 0.0)
 	for i in range(1,outline.size()-1):
 		for side in [-1.0,1.0]:
-			var a := Vector3(side * half_widths[0],outline[0].x,outline[0].y)
-			var b := Vector3(side * half_widths[i],outline[i].x,outline[i].y)
-			var c := Vector3(side * half_widths[i+1],outline[i+1].x,outline[i+1].y)
+			var a := Vector3(side*half_widths[0],outline[0].x,outline[0].y+radial_offsets[0])
+			var b := Vector3(side*half_widths[i],outline[i].x,outline[i].y+radial_offsets[i])
+			var c := Vector3(side*half_widths[i+1],outline[i+1].x,outline[i+1].y+radial_offsets[i+1])
 			var uv_a := Vector2(outline[0].y / 4.5,(outline[0].x + 9.0) / 18.0)
 			var uv_b := Vector2(outline[i].y / 4.5,(outline[i].x + 9.0) / 18.0)
 			var uv_c := Vector2(outline[i+1].y / 4.5,(outline[i+1].x + 9.0) / 18.0)
@@ -641,10 +661,10 @@ func _make_flap_mesh(outline: Array[Vector2], root_thickness: float, tip_thickne
 				surface.set_uv(uv_b); surface.add_vertex(b)
 	for i in range(outline.size()):
 		var j := (i+1) % outline.size()
-		var a := Vector3(-half_widths[i],outline[i].x,outline[i].y)
-		var b := Vector3(-half_widths[j],outline[j].x,outline[j].y)
-		var c := Vector3(half_widths[j],outline[j].x,outline[j].y)
-		var d := Vector3(half_widths[i],outline[i].x,outline[i].y)
+		var a := Vector3(-half_widths[i],outline[i].x,outline[i].y+radial_offsets[i])
+		var b := Vector3(-half_widths[j],outline[j].x,outline[j].y+radial_offsets[j])
+		var c := Vector3(half_widths[j],outline[j].x,outline[j].y+radial_offsets[j])
+		var d := Vector3(half_widths[i],outline[i].x,outline[i].y+radial_offsets[i])
 		surface.set_uv(Vector2(0.0,0.0)); surface.add_vertex(a)
 		surface.set_uv(Vector2(1.0,0.0)); surface.add_vertex(b)
 		surface.set_uv(Vector2(1.0,1.0)); surface.add_vertex(c)
