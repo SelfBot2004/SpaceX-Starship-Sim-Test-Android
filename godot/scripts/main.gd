@@ -433,7 +433,8 @@ func _save_flight_debug_log() -> void:
 		hud.show_debug_log_error("Android did not confirm a non-empty text file. The app-private log is retained.")
 		return
 	_write_debug_event("DEBUG_EXPORT_COMPLETED","file=%s;bytes=%d;path=Documents/Starship Flight Simulator/" % [filename,saved_size])
-	debug_log.flush()
+	if debug_log != null:
+		debug_log.flush()
 	var folder_opened := _open_public_debug_folder(android_runtime,activity)
 	if folder_opened:
 		hud.show_debug_log_saved("Documents/Starship Flight Simulator/" + filename)
