@@ -991,6 +991,7 @@ func _on_ui_action(action: String,detail: String) -> void:
 
 func _pause_simulation() -> void:
 	_write_debug_event("SIM_PAUSE","paused=true")
+	_save_active_world("pause")
 	hud.show_pause_menu()
 	get_tree().paused = true
 
