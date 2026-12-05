@@ -1347,6 +1347,8 @@ func start_planned_flight(plan: Dictionary) -> void:
 	# Publicly reported Starship propellant capacity is around 1,200 t; the older
 	# suborbital test intentionally keeps its smaller 450 t gameplay load.
 	config["propellant_mass_kg"] = 1200000.0 if flight_plan_type == "ORBITAL" else 450000.0
+	initial_propellant_kg = float(config["propellant_mass_kg"])
+	propellant_remaining_kg = initial_propellant_kg
 	start_automated_test_flight()
 
 
