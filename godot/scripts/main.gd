@@ -49,10 +49,40 @@ func _process(delta: float) -> void:
 	var desired_camera := _camera_position_for_mode(focus)
 	camera.global_position = camera.global_position.lerp(desired_camera,1.0-exp(-5.5*delta))
 	var look_target := _camera_look_target(focus)
-	var camera_up := vehicle.global_basis.y.normalized()
+	var camera_up := Vector3.UP
+	if camera_mode in ["ORBITAL","FLAP CAM","ENGINE CAM"]:
+		camera_up = vehicle.global_basis.y.normalized()
 	if absf(camera_up.dot((look_target-camera.global_position).normalized())) > 0.96:
 		camera_up = Vector3.UP
 	camera.look_at(look_target,camera_up)
+	var target_fov := 52.0
+	if camera_mode == "CINEMATIC":
+		match vehicle.autopilot_phase:
+			"ASCENT","ASCENT_ENGINE_OUT":
+				target_fov = 28.0
+				if last_cinematic_phase != vehicle.autopilot_phase:
+					_write_debug_event("CINEMATIC_SHOT_CUT","shot=long_lens_ascent_track;phase=%s" % vehicle.autopilot_phase)
+			"BELLYFLOP","REENTRY":
+				target_fov = 42.0
+				if last_cinematic_phase != vehicle.autopilot_phase:
+					_write_debug_event("CINEMATIC_SHOT_CUT","shot=broadside_reentry;phase=%s" % vehicle.autopilot_phase)
+			"FLIP","LANDING":
+				target_fov = 48.0
+				if last_cinematic_phase != vehicle.autopilot_phase:
+					_write_debug_event("CINEMATIC_SHOT_CUT","shot=tower_landing_track;phase=%s" % vehicle.autopilot_phase)
+			"CAUGHT":
+				target_fov = 38.0
+				if last_cinematic_phase != vehicle.autopilot_phase:
+					_write_debug_event("CINEMATIC_SHOT_CUT","shot=chopstick_catch_closeup;phase=%s" % vehicle.autopilot_phase)
+			_:
+				target_fov = 52.0
+				if last_cinematic_phase != vehicle.autopilot_phase:
+					_write_debug_event("CINEMATIC_SHOT_CUT","shot=pad_wide;phase=%s" % vehicle.autopilot_phase)
+		if last_cinematic_phase != vehicle.autopilot_phase:
+			last_cinematic_phase = vehicle.autopilot_phase
+	else:
+		last_cinematic_phase = ""
+	camera.fov = lerpf(camera.fov,target_fov,1.0-exp(-2.8*delta))
 	if not time_warp_target_phase.is_empty() and _warp_target_reached(vehicle.autopilot_phase,time_warp_target_phase):
 		var reached_phase := time_warp_target_phase
 		_set_time_warp(1.0,"target event reached: "+reached_phase)
@@ -597,7 +627,7 @@ func _camera_position_for_mode(focus: Vector3) -> Vector3:
 		"CINEMATIC":
 			match phase:
 				"ASCENT","ASCENT_ENGINE_OUT":
-					return focus + Vector3(58.0,18.0,76.0)
+					return focus + Vector3(96.0,34.0,118.0)
 				"BELLYFLOP":
 					return focus + Vector3(72.0,-8.0,24.0)
 				"FLIP","LANDING":
