@@ -30,6 +30,8 @@ Do not change the application ID after users install V1. Keep the same signing c
 
 The repository deliberately contains no signing keystore or credentials. The CI workflow creates a debug-signed APK for development testing. A production release workflow should use a private signing key stored in GitHub Actions secrets, after the owner has created and securely backed up that key.
 
+**CI debug-build limitation:** GitHub-hosted runners are disposable, so the default Android debug keystore can differ between workflow runs. Unless a stable debug signing key is configured securely for CI, a later APK may not update an earlier installation in place. Uninstalling first will remove app-private data. The current V1 has no World saves yet, but this must be resolved before users rely on persistent save data or frequent in-place updates.
+
 ## Build
 
 The GitHub Actions workflow at `.github/workflows/android-apk.yml` builds the debug APK and uploads it as `starship-flight-simulator-v1-debug-apk`.
