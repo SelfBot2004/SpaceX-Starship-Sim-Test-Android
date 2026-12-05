@@ -193,11 +193,11 @@ Do not reduce the mission to a generic failure; record the successful transfer m
 
 ### Flight 15 — first Starship upper-stage tower catch (13 November 2026)
 
-**Result:** SpaceX public mission material reports payload deployment, long coast, deorbit burn, atmospheric return and the first Starship upper-stage tower catch. The booster did not complete its preferred return profile and diverted to offshore splashdown after a shortened boostback associated with propellant margin.
+**Result:** The Ship deployed 26 Starlink V3 satellites, completed its orbital coast and return, and achieved the first Starship upper-stage tower catch at Starbase. Super Heavy ended boostback early after a low-fuel-mass alarm was reported as an initial indication; its guidance system then detected that the booster was outside the expected catch corridor, automatically aborted the catch and diverted offshore. The booster was lost during the ocean-divert sequence. The underlying cause of the low-fuel alarm was still under investigation in the available post-flight reporting; do not present it as a confirmed hardware root cause.
 
-**Game lessons:** Both stages need independent return trajectories and resource budgets. Ship catch requires entry targeting, aerodynamic control, landing-burn execution, tower readiness and contact management. A shortened booster boostback can force alternate ocean recovery. Successful ship catch does not mean booster success. Preserve contingency propellant instead of optimising only for nominal return.
+**Game lessons:** Both stages need independent return trajectories and resource budgets. Ship catch requires entry targeting, aerodynamic control, landing-burn execution, tower readiness and contact management. The booster case is a useful chain for low-propellant warning, boostback termination, trajectory-state validation, autonomous catch abort and offshore divert. Keep the reported alarm as an observed indication, not a proven root cause. Successful Ship catch does not mean booster success. Preserve contingency propellant instead of optimising only for nominal return.
 
-## 5. Cross-flight failure taxonomy
+**Post-flight sources:** https://spaceflightnow.com/2026/11/13/live-coverage-starship-flight-15-attempts-to-recover-full-vehicle-in-double-launch-pad-catch/ and https://www.space.com/news/live/spacex-starship-flight-15-live-updates-nov-14-2026-starship-first-double-landing-attempt. SpaceX's dedicated page remains a planned-profile source and contains stale pre-launch wording.\n\n## 5. Cross-flight failure taxonomy
 
 ### 5.1 Engines and propulsion
 
