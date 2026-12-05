@@ -5,7 +5,7 @@
 **Target platform:** Android, initially Samsung Galaxy A15 5G  
 **Engine direction:** Godot 4, Compatibility renderer  
 **Status:** Design specification; features below are planned unless explicitly marked as prototype work  
-**Last consolidated:** 5 December 2026
+**Last consolidated:** 5 December 2026 (Gemini review integrated)
 
 This is the canonical reference for the project's design. Update this file when decisions change. Keep the distinction between confirmed requirements, proposed features, research-backed behaviour and implemented/tested functionality.
 
@@ -41,6 +41,29 @@ Initial target device: Samsung Galaxy A15 5G (SM-A156U1), with the following use
 
 Performance target: aim for 1280 × 720 internal rendering at 60 FPS while retaining good visual quality. This is a target, not a verified result or guarantee. A stable 30 FPS fallback and dynamic resolution/scalable quality options should be available.
 
+### Frame-time and memory budgets
+
+- 60 FPS target: total frame budget 16.6 ms.
+- 30 FPS fallback: total frame budget 33.3 ms.
+- Treat these as end-to-end budgets, including simulation, rendering, UI, audio and engine overhead. Profile CPU and GPU separately; avoid allowing one subsystem to consume the entire budget.
+- Keep the total application memory footprint comfortably below approximately 1.2–1.5 GB on the 4 GB target device. This is a conservative engineering target, not a guaranteed Android process-kill threshold. Leave substantial headroom for Android, drivers, background services and transient allocations.
+- Add runtime quality tiers, dynamic resolution and controlled limits for particles, active entities, textures and cached assets. Record measured memory and frame-time results on the actual device.
+
+### Compatibility renderer constraints
+
+For Mali-G57 MC2 and Godot 4 Compatibility:
+
+- Avoid expensive multi-pass post-processing, real-time planar reflections and high-resolution dynamic shadows over large distances.
+- Prefer baked lighting where practical, gradient or cubemap skyboxes, limited shadow distance and a small number of important dynamic lights.
+- Use shader-based ocean waves with vertex displacement and/or scrolling normal maps rather than a costly FFT ocean simulation.
+- Cap GPU particle counts and use simpler distant plume/steam effects.
+- Use ETC2 or ASTC texture compression where supported and validated on the target device. Keep vehicle atlases generally at or below 1024×1024, with selective 2048×2048 atlases only where visual testing justifies the memory cost. Keep UI and small props generally at or below 512×512. These are starting limits, not universal requirements.
+- Use mipmaps, texture atlases, LOD meshes and streamed/cached assets. Avoid loading every site's highest-detail assets at once.
+
+### Large-world coordinates and precision
+
+Do not simulate the entire Solar System in one high-precision local physics space. Use a floating-origin or camera-relative coordinate strategy for local scenes, shifting the active simulation origin when the player moves beyond a configured radius. Keep authoritative orbital state in double-precision or suitably scaled logical coordinates outside the local Godot physics scene, then convert nearby objects into local coordinates. Use coordinate zones/transitions between pad-scale, regional, planetary and orbital scenes. Rebase all relevant bodies consistently and test that origin shifts do not create visible jumps, collision errors or save-state discontinuities.
+
 Use Godot 4 with the Compatibility renderer as the initial direction. Optimise for Mali-G57 and limited RAM. Use LODs, occlusion/frustum culling, bounded active entity counts, efficient particles, simplified distant terrain and ocean simulation, scalable shadows and lighting, texture budgets and selective simulation fidelity. Preserve core vehicle physics before spending resources on background detail.
 
 Use a landscape 16:9 gameplay viewport, scaled or letterboxed safely on the phone's 19.5:9 screen. Keep HUD controls within safe areas and avoid obstructing the 3D view. Touch controls must be practical for one-thumb and two-thumb play. Optional gyro and external controller support can be added if practical.
@@ -62,6 +85,47 @@ The flight model should include, at a coherent level:
 - Planet-specific gravity and atmospheric models where supported.
 
 The model can use simplifications to fit mobile performance, but simplifications must be consistent and should be documented. Do not describe game-scaled or approximate physics as aerospace-validated.
+
+### Simulation fidelity tiers and physics scheduling
+
+Use selective simulation fidelity so distant objects do not consume the same CPU budget as the player's active vehicle:
+
+- **Tier 1 — Active local bubble:** Full 6-DOF rigid-body physics, aerodynamic forces, individual engine/actuator states, local collisions and detailed environment interaction for the player vehicle and nearby infrastructure.
+- **Tier 2 — Dual-flight vehicles:** When Starship and Super Heavy are separated and both remain mission-critical, maintain a high-rate flight model, independent autopilots, fuel use, failure state and telemetry for both until safely landed/secured. The player-controlled vehicle may use Tier 1 while the other uses a high-rate flight integration appropriate to its phase.
+- **Tier 3 — Distant orbital objects and inactive assets:** Use simplified Keplerian/two-body propagation, patched-conic transitions where needed, or low-rate state updates for distant payloads, stations, inactive barges and remote facilities. Promote an object to a higher tier when it approaches the player or becomes mission-critical.
+
+Use a default physics tick target of 60 Hz. Apply deterministic or bounded sub-stepping only during demanding events such as high-speed re-entry, engine transients, close rendezvous and catch alignment. Do not simply raise the global physics rate for every object. Measure CPU cost on Cortex-A55/A76 cores and ensure tier transitions preserve position, velocity, attitude and save continuity.
+
+### World scale and baseline vehicle data
+
+The final scale strategy remains an explicit architecture decision. The preferred direction is real-world dimensions and local flight distances where feasible, with coordinate zones/floating origin for planetary and orbital distances. If any orbital or planetary scale is compressed, document how time, velocity, gravity, atmospheric entry corridors and fuel budgets are transformed so the simulation remains internally consistent.
+
+Create versioned reference configurations for the initial vehicles. The following are **provisional game-designed / estimated tuning anchors**, not authoritative SpaceX specifications. They must be checked against public sources and revised as the selected vehicle generation is defined:
+
+| Parameter | Starship baseline v0.1 | Super Heavy baseline v0.1 |
+|---|---:|---:|
+| Diameter | 9 m | 9 m |
+| Approximate length | 50 m | 70 m |
+| Dry mass starting point | 100 t | 200 t |
+| Propellant mass starting point | 1,200 t | 3,400 t |
+| Engine configuration | 6 Raptor-class engines (3 sea-level + 3 vacuum) | 33 Raptor-class engines |
+| Sea-level engine thrust anchor | 2.3 MN per sea-level engine | 2.3 MN per engine |
+| Vacuum engine thrust anchor | 2.5 MN per vacuum engine | Not applicable to baseline booster |
+| Specific impulse anchor | 330 s sea-level / 380 s vacuum | 330 s sea-level |
+
+These values are only initial balancing placeholders. Engine counts, thrust, Isp, dry mass, propellant capacity and vehicle dimensions must be data-driven and configuration-specific. Store them in versioned vehicle configuration resources rather than scattering constants through scripts. Do not present these anchors as current real-world vehicle specifications.
+
+### Re-entry heating and thermal damage
+
+Implement a simplified, documented thermal model rather than claiming CFD-level accuracy. Estimate convective heating using a tunable relation driven primarily by atmospheric density and velocity (a velocity-cubed dependence may be used as a game approximation), with optional radiative contribution at high-energy conditions. Integrate heat exposure over time and distribute it across individual heat-shield zones according to local flow/exposure and vehicle attitude. Map tile loss, damage and accumulated thermal load to local temperature, insulation effectiveness and structural integrity. Keep thresholds and coefficients labelled as estimated/game-designed until supported by public data.
+
+### Stage separation configuration
+
+Support a configurable separation profile. Hot-staging should be available as a selectable, research-informed configuration with a hot-stage ring, plume interaction/impingement effects and ring jettison or recovery state where appropriate. Also allow a cold/pneumatic separation profile for historical, experimental or scenario purposes. Do not imply every vehicle version uses both methods. Vehicle configuration determines the selected method; the user can choose a scenario variant where sandbox rules permit it.
+
+### Weather and sea-state variables
+
+Parameterise environment rather than using a single generic wind value. Include surface wind speed and gusts, wind direction, upper-atmosphere wind shear, cloud ceiling/visibility, precipitation and temperature. For barges include significant wave height, wave period/direction, vessel heave, pitch, roll and dynamic-positioning error. These values influence drift, aerodynamic control authority, tower approach, chopstick tolerances and offshore recovery risk.
 
 ### Flight phases
 
@@ -100,6 +164,12 @@ Starship and Super Heavy continue to exist and simulate simultaneously after sep
 - Both vehicles continue to consume fuel and respond to gravity, atmosphere, weather, damage and other live conditions while the player controls the other.
 - Camera selection and vehicle-control selection are separate systems.
 
+### Autopilot state machine and handoff
+
+Represent autopilot operation as explicit states, for example: MANUAL, HANDOFF_PENDING, STABILISE, NAVIGATE, BOOSTBACK, ENTRY, LANDING, APPROACH, CATCH and ABORT/DIVERT. Transitions must be driven by vehicle phase, mission plan and live state rather than UI selection alone.
+
+When the player switches away from a vehicle, transfer control cleanly to its autopilot using the current measured state, current actuator commands and current trajectory. On handoff, briefly show a small status confirmation such as “BOOSTER: AUTOPILOT ENGAGED — BOOSTBACK”; this is a concise status indicator, not a chat feed or persistent commentary panel. Apply command ramping, deadbands and hysteresis so the autopilot does not fight residual manual inputs or oscillate immediately after takeover. A short stabilisation window (initial tuning target around 0.5 seconds) may be used where appropriate, but must not delay urgent safety actions. Switching back to manual control must immediately cancel autopilot actuator authority and preserve the current physical state.
+
 Provide live dual-vehicle telemetry: altitude, velocity, vertical speed, acceleration, fuel, engine status, orientation, flight phase, autopilot state, destination and recovery progress.
 
 ## 5. Damage, failures and vehicle condition
@@ -125,6 +195,16 @@ Track individual condition for:
 - Structural areas and relevant attachment points.
 
 Use condition states such as operational, degraded, failed/inoperative and critical. Model localised damage: a damaged flap should not automatically damage every other flap.
+
+### Failure propagation and sensor degradation
+
+Failures may cascade only where a credible physical or logical pathway exists. For example, a severe propellant leak combined with ignition/fire may damage adjacent plumbing or engines; missing heat-shield tiles during peak heating may increase local thermal loading and weaken nearby structure. A jammed flap or isolated gimbal actuator fault should normally remain local unless secondary loads or impacts provide a plausible propagation path. Record the initiating fault and causal chain so players can inspect what happened.
+
+Damaged sensors should degrade information rather than simply switch the HUD off. Examples include noisy altitude/vertical-speed data, biased radar altitude near the tower, IMU drift, delayed readings or intermittent navigation fixes. Autopilot should identify disagreement between sensors, estimate uncertainty and fall back to backup sensors, inertial estimates or visual/relative-navigation cues. The player should be able to recognise degraded confidence from concise indicators.
+
+### Vehicle write-off and recovery from soft-locks
+
+Severe damage may make a vehicle uneconomical or physically impossible to repair in the field, but a World must not become permanently soft-locked. Decide whether the final game supports scrapping/replacing a totalled vehicle, deep repair at a facility, or both. At minimum, provide a sandbox recovery option to clear/replace a destroyed vehicle while preserving the rest of the World. This policy remains an open decision.
 
 ### Failure controls and recovery
 
@@ -158,7 +238,9 @@ Mechazilla is an interactive physical system, not a simple animation:
 - Catch profile options such as soft catch, harder catch or wave-off.
 - Live tower readiness, faults and operating limits.
 - Approach and capture tolerances based on position, velocity and orientation.
-- Missed approaches and failed catches are possible.
+- Missed approaches and failed catches are possible. Define a catch envelope using lateral offset, vertical speed, horizontal drift, pitch/roll error and angular rate. Initial tolerances should be configurable per tower/vehicle and tuned through testing rather than treated as universal real-world limits. The catch controller must evaluate relative motion at the capture point, not just vehicle position.
+
+A wave-off should command a safe climb/translation away from the tower if control authority and propellant permit. It should then select a configured alternate pad, offshore recovery zone or controlled emergency landing/splashdown. If propellant is below a defined reserve or the vehicle cannot climb clear, the system should choose the least hazardous reachable outcome and clearly communicate the risk. Do not promise a successful divert when the vehicle lacks the energy or control authority to perform it.
 - Post-catch settling and load transfer.
 - Reposition vehicles for servicing, restacking and launch preparation.
 
@@ -169,6 +251,19 @@ The player can operate the system manually or delegate it to automation. Recover
 After catch, vehicles should be inspected and serviced. The chopsticks lift Starship, position it above Super Heavy, align and stack it, secure the stack, move it to the launch mount, connect ground services and prepare for propellant loading. Operations can be manual or automated; routine minor maintenance may be abstracted.
 
 Include alignment tolerances, post-catch settling and load transfer. Refuelling and relaunch should complete the reuse loop.
+
+### Capture and ground-handling physics stability
+
+Avoid keeping a many-hundred-tonne vehicle in a stack of unconstrained high-stiffness rigid-body contacts. During capture, use bounded rigid-body collision and contact response. Once the chopsticks have securely captured the vehicle, transition to a damped constraint/joint or controlled support model that preserves visible settling and load transfer without solver jitter. Once secured for ground handling or locked onto the OLM, use a stable constrained/kinematic attachment with collision checks for surrounding equipment. Transitions must conserve or deliberately settle motion rather than teleporting the vehicle.
+
+### Player-selectable ground-operation modes
+
+Offer three levels of interaction:
+1. **Manual crane/chopstick control:** Player controls trolley/arm height, arm movement, opening/closing and alignment.
+2. **Assisted alignment:** Visual guides and alignment markers with player fine adjustment and damped control.
+3. **Automated ground-crew sequence:** Watchable real-time or time-compressed sequence, with pause and manual abort/override.
+
+The selected mode should apply to catch, lifting and restacking where appropriate.
 
 ## 7. Launch infrastructure and locations
 
@@ -362,6 +457,14 @@ Loading one World must never alter another. Save continuously/automatically. Veh
 
 World selection UI: exactly World 01–04, with name, save status, thumbnail and last-played information. No additional quick-save slots, replay system or career mode at this stage.
 
+### Save architecture, integrity and object budgets
+
+Use a structured, versioned save format (JSON for inspectable configuration/metadata and/or a compact binary representation for large state collections). Every World save must include a schema_version and migration path for future versions. Write saves atomically: write to a temporary file, flush/validate, then replace the previous save; retain a rotating backup or last-known-good copy to recover from interruption. A failed write must not destroy the last valid World.
+
+Define configurable per-World limits for active debris, deployed payloads, persistent scorch/damage marks and background entities. When limits are reached, use deterministic cleanup/aggregation policies that do not silently delete important player-owned satellites, stations or vehicles. Provide a visible object/World capacity indicator if the limits become relevant.
+
+Allow the player to reset an individual facility, clear selected debris/temporary effects, or spawn a fresh vehicle stack inside an existing World without resetting the whole World. Destructive reset actions require clear confirmation and must state what will be preserved. The four-World limit remains unchanged.
+
 ## 13. Sandbox activities and quality of life
 
 Optional sandbox challenges can include hover control, precision landing, belly-flop, landing flip, booster catch, Starship catch, offshore catch, emergency landing and cross-country flight. Scoring may be optional, but there are no unlocks or progression rewards.
@@ -370,6 +473,10 @@ Additional useful features:
 - Performance presets.
 - Configurable telemetry.
 - One-thumb/custom touch controls.
+- **One-thumb casual/assisted preset:** virtual joystick plus simplified throttle and phase/action triggers.
+- **Two-thumb precision preset:** left thumb for attitude/pitch-yaw; right thumb for throttle, roll and flap controls, configurable by the player.
+- **Broadcast/autopilot director preset:** minimal flight-control overlay, camera switching and mission/Mechazilla commands.
+- Sandbox quick actions: Reset to Pad, Retry Approach and Spawn at Altitude. These create a fresh test setup or reposition the current scenario; they are not a replay system, do not create extra save slots and must not overwrite the World unless the player confirms the resulting state. Keep them clearly separate from persistent World saving.
 - Optional gyro/controller support.
 - Relative navigation display.
 - Autopilot hand-off briefing kept concise.
@@ -380,6 +487,13 @@ Additional useful features:
 - Post-catch settling/load transfer.
 - Chopstick compliance/force feedback, simplified appropriately for mobile.
 - Site-specific environmental constraints.
+- Day/night and time-of-day control, sun angle, lighting, cloud/horizon transitions and night-launch visibility.
+- Persistent but performance-bounded pad/barge scorch marks, vehicle dents, local damage decals and deployed payloads/debris within each World.
+- Distinct site identity: Boca Chica coastal wind/sea spray; California coastline/terrain; UK overcast and wind; Australian arid/coastal environments; Kennedy's VAB and Artemis/SLS scenery distinct from the fictional Starship area.
+- Toggleable haptics/vibration for ignition, staging, control-surface buffeting and catch events where Android hardware supports it.
+- Dynamic engine audio: pitch and rumble respond to throttle, altitude and camera distance.
+- Visual landing-zone indicator and velocity-vector reticle.
+- Large touch targets and one- or two-tap access to vehicle switching, autopilot, cameras and Mechazilla commands.
 - Post-flight inspection and airframe condition history.
 
 Avoid multiplayer, career/tycoon progression, replay system and complex background GSE logistics in the initial scope. Do not add unnecessary crew consequence systems before crewed vehicles are implemented.
@@ -458,6 +572,20 @@ The following is a suggested order, not a claim that these systems are implement
 
 Prioritise a reliable, playable Earth flight/recovery/reuse loop over breadth. Do not sacrifice core simulation quality or mobile performance to add distant scenery or excessive background systems.
 
+### Definition of Done / phase exit gates
+
+These are acceptance targets, not claims of current completion. A phase is complete only when its features exist in the project and the stated tests have been run.
+
+- **Phase 0:** Android debug/release APK builds cleanly; app boots into a 3D test scene on the Galaxy A15 5G; frame-time and memory profiling is recorded; 4 Worlds can be independently created, saved, loaded and reset without cross-contamination. Aim for 60 FPS in the lightweight test scene, with a documented 30 FPS fallback target under representative load.
+- **Phase 1:** Full stack can launch and separate; Starship and Super Heavy remain independently simulated; switching control works without a loading screen; each vehicle can be flown manually and under autopilot; basic ascent and orbit tests complete without state discontinuities.
+- **Phase 2:** Both stages can perform their recovery profiles and complete a catch; catch tolerances, wave-off and failure cases are tested; secured vehicles can be serviced, restacked, refuelled and relaunched.
+- **Phase 3:** Configured component failures, local damage, sensor degradation and plausible cascades work; emergency autopilot responds to failures; damage and service state survive save/load in all four Worlds.
+- **Phase 4:** Each planned land site and barge can be visited/spawned at; weather and sea-state variables affect flight/recovery; Kennedy VAB/Artemis scenery and the separate fictional Starship area are present; site performance remains within the mobile budget.
+- **Phase 5:** Payloads can be physically loaded, deployed and tracked; PEZ and large-door systems work; payload mass affects flight; deployed objects persist across World save/load; vehicle variants and crew systems pass their defined tests.
+- **Phase 6:** Orbital transfers, selected planetary destinations, docking/refuelling and persistent orbital infrastructure work in the supported simulation scale; performance and save-size limits are validated.
+
+Do not mark a phase done based only on a mock-up, design document or untested source code.
+
 ## 16. Existing prototype and implementation status
 
 A basic Godot 4 prototype source archive was previously created as **starship_flight_simulator_source.zip**. It contained:
@@ -496,7 +624,63 @@ This is only a rudimentary prototype. Its physics are game-scaled and not aerosp
 - Which fictional land sites receive exact geographic placements and final visual identities.
 - Which simulation systems run at full fidelity when distant from the player.
 - Detailed satellite orbital lifetime, collision/traffic and debris rules.
-- The final balance between physical restacking interaction and one-command automation.
+- The final balance between physical restacking interaction and one-command automation (three interaction modes are now specified as the design direction).
+- Final choice of full-real-scale versus compressed orbital/planetary distances, including time scaling and transfer-window treatment.
+- Final numerical catch envelopes for each vehicle/tower/barge combination.
+- Exact weather and sea-state ranges and how they map to control/catch penalties.
+- Verified baseline dry mass, propellant mass, thrust, Isp and engine configuration for the chosen Starship/Super Heavy generation; provisional v0.1 game anchors are listed in Section 3.
+- Whether hot-staging is the default for the initial vehicle configuration and which cold-separation variants are selectable.
+- Thermal-model coefficients, tile-zone layout and structural damage thresholds.
+- The final physics tick/sub-step policy after profiling on the target phone.
+- Exact app memory budget by subsystem and per-World object/debris caps.
+- Whether severe vehicle damage supports deep repair, scrapping/replacement, or both.
+- Final catch wave-off destinations and low-propellant emergency policy for each facility.
+- Which orbital objects receive persistent individual simulation versus aggregation/cleanup at per-World capacity limits.
+- Exact haptics patterns and the availability/behaviour of Android vibration APIs on target devices.
+
+
+## 19. Technical architecture and code organisation
+
+Keep simulation, world persistence, UI, audio and rendering loosely coupled. Avoid putting all game logic in one scene or a single monolithic script. Prefer data-driven vehicle configurations and reusable components.
+
+### Suggested Godot scene structure
+
+A starting scene organisation could be:
+
+- `scenes/app/Main.tscn` — application entry point, menus and active World container.
+- `scenes/world/WorldRoot.tscn` — one loaded World, environment and world-local entity registry.
+- `scenes/vehicles/Starship.tscn` and `SuperHeavy.tscn` — vehicle scenes assembled from reusable engine, actuator, sensor, tank, flap/grid-fin and damage components.
+- `scenes/facilities/` — towers, OLMs, Mechazilla, payload integration buildings and barges.
+- `scenes/payloads/` — satellites, probes, station modules and deployment fixtures.
+- `scenes/ui/` — HUD, vehicle switcher, World selector, failure editor, payload loader and settings.
+- `scripts/simulation/` — flight dynamics, aerodynamics, thermal model, orbital propagation, weather and collision/catch logic.
+- `data/vehicles/`, `data/payloads/`, `data/sites/` — versioned resources/configurations, not hard-coded values.
+
+This is a proposed structure and may be adapted to the existing prototype after inspecting its actual files.
+
+### Autoload / manager responsibilities
+
+Use a small number of focused autoloads or service nodes:
+
+- **WorldStateManager:** Owns the four World slots, active World identity, state snapshots, schema versions, atomic save/load, backup and migration.
+- **PhysicsTimeManager:** Coordinates simulation tick policy, sub-stepping, time scaling, pause state and simulation LOD promotion/demotion.
+- **TelemetryBus:** Publishes typed vehicle/mission telemetry and events to HUD, autopilot diagnostics and optional logging without direct UI dependencies.
+- **AudioDirector:** Handles Flight Director callouts, warning audio, engine/ambience channel levels and haptic cues. It must respect the user's callout mode and avoid constant chatter.
+- **Vehicle/Flight services:** Own flight computers, vehicle switching, autopilot handoff and mission state. These may be World-local nodes rather than global singletons.
+
+Avoid making every subsystem an autoload. World-specific entities and state should belong to the loaded World, not leak between Worlds.
+
+### Decoupled signalling and data flow
+
+- Simulation systems publish state/events through typed signals or a telemetry/event bus.
+- UI reads state and issues commands through explicit interfaces; simulation scripts must not depend on specific HUD nodes.
+- Audio listens to meaningful events and user settings; it does not generate its own mission logic.
+- Vehicle configuration, payload definitions, damage tables and site parameters are data resources with version identifiers.
+- Save/load serialises authoritative simulation state, not transient UI nodes or camera presentation state unless explicitly required.
+- Use stable IDs for vehicles, payloads, facilities and orbital objects so references survive save/load and World migration.
+- Add automated tests for save migrations, independent World isolation, autopilot handoffs, simulation tier transitions and catch-state transitions.
+
+The architecture must remain compatible with Android memory/performance limits and allow simulation components to be tested independently.
 
 ---
 
