@@ -98,7 +98,7 @@ A standalone ARM64 Android debug APK has now been built and published by GitHub 
 - Build: [Godot Android Flight Test APK workflow](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47514416403)
 - Artifact: `starship-flight-test-android-arm64-beta` (retained for 14 days from 5 December 2026)
 - Package: `com.selfbot.starshipflightsimulator.flighttest`
-- Version: `0.2.0-beta` (versionCode 2), target SDK 34 (the next feature branch APK will receive a version bump after CI validation)
+- Version: `0.3.0-beta` (versionCode 3), target SDK 34, ARM64-only Android export for the Galaxy A15 target
 - APK size: 27,014,729 bytes
 - APK SHA-256: `e95a65accbeec9cdc03a2dc5864d64f5bfc5d9da5101070007bd252ceae6bf31`
 
