@@ -31,3 +31,22 @@ static func vertical_hold_torque(current_up: Vector3, angular_velocity: Vector3,
 static func mass_flow_rate(thrust_n: float, specific_impulse_s: float, standard_gravity_m_s2: float = 9.80665) -> float:
 	var effective_isp := maxf(specific_impulse_s, 0.001)
 	return maxf(thrust_n, 0.0) / (effective_isp * standard_gravity_m_s2)
+
+
+
+static func vertical_controller_throttle(mass_kg: float, gravity_m_s2: float, desired_acceleration_m_s2: float, available_thrust_n: float) -> float:
+	var safe_mass := maxf(mass_kg, 0.001)
+	var required_thrust := safe_mass * maxf(gravity_m_s2 + desired_acceleration_m_s2, 0.0)
+	var safe_available := maxf(available_thrust_n, 0.001)
+	return clampf(required_thrust / safe_available, 0.0, 1.0)
+
+
+static func landing_descent_speed(altitude_m: float, terminal_speed_m_s: float = 6.0, touchdown_speed_m_s: float = 0.8, flare_height_m: float = 35.0) -> float:
+	var altitude := maxf(altitude_m, 0.0)
+	var blend := clampf(altitude / maxf(flare_height_m, 0.1), 0.0, 1.0)
+	return -lerpf(touchdown_speed_m_s, terminal_speed_m_s, blend)
+
+
+static func atmospheric_wind_velocity(speed_m_s: float, direction_degrees: float) -> Vector3:
+	var radians := deg_to_rad(direction_degrees)
+	return Vector3(sin(radians), 0.0, cos(radians)) * maxf(speed_m_s, 0.0)
