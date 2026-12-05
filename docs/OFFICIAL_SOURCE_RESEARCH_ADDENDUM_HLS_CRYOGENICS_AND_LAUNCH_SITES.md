@@ -37,7 +37,7 @@ NASA's Office of Inspector General (OIG) describes three Starship configurations
 
 These are mission-specific roles, not simply three cosmetic skins. They should be represented as separate vehicle configurations with different payload systems, mass properties, thermal/propellant management demands and operational procedures.
 
-**Documented concept of operations (NASA OIG, March 2026):**
+**Historical documented concept of operations (NASA OIG, March 2026; superseded as the current mission-flow baseline by NASA's October 2026 update in Section 2.2):**
 
 - A storage depot is launched into LEO.
 - More than ten tanker Starships are then planned to rendezvous with and dock to the depot.
