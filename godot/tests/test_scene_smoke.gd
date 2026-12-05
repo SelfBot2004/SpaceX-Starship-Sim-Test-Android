@@ -157,5 +157,30 @@ func _run_smoke_test() -> void:
 		quit(1)
 		return
 
-	print("PASS: main scene, two-mode HUD, V3 envelope, four-flap placement, six-engine classes, thrust and variable-mass smoke test.")
+	var world_store := scene.get("world_store") as WorldStore
+	if world_store == null or world_store.list_slots().size() != 4 or hud.world_slot_labels.size() != 4:
+		push_error("The runtime main menu must expose exactly four independent World slots.")
+		quit(1)
+		return
+	scene.call("_on_world_selected",0)
+	vehicle.freeze = true
+	vehicle.global_position = Vector3(15.0,325.0,-8.0)
+	vehicle.linear_velocity = Vector3.ZERO
+	scene.call("_save_active_world","world_isolation_smoke")
+	scene.call("_exit_to_menu")
+	scene.call("_on_world_selected",1)
+	if absf(vehicle.global_position.x+120.0) > 0.1 or vehicle.get_altitude_m() > 1.0:
+		push_error("A new World must start at its own default launch pad, not inherit the previous World vehicle.")
+		quit(1)
+		return
+	scene.call("_exit_to_menu")
+	scene.call("_on_world_selected",0)
+	if vehicle.global_position.distance_to(Vector3(15.0,325.0,-8.0)) > 0.1:
+		push_error("Loading World 1 must restore its own saved vehicle position.")
+		quit(1)
+		return
+	scene.call("_on_world_reset_requested",0)
+	scene.call("_on_world_reset_requested",1)
+
+	print("PASS: main scene, four Worlds, independent vehicle restore, V3 envelope, four flaps, six engines, thrust and variable-mass smoke test.")
 	quit(0)
