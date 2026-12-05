@@ -68,3 +68,7 @@ See [docs/RESEARCH_SOURCES.md](docs/RESEARCH_SOURCES.md) for the detailed source
 This is an independent, unofficial fan project. It does not represent SpaceX or NASA. No affiliation or endorsement is implied. Third-party works remain the property of their respective authors and rights holders. The project will not redistribute third-party material merely because it is publicly viewable.
 
 The repository's own licence, if/when one is selected, will apply only to original project material owned by the project author; it cannot override third-party licences or grant rights in third-party material.
+
+## Machine-readable simulation data
+
+The initial data-driven content package is in [`data/`](data/README.md). It includes vehicle and engine catalogs, launch complexes, recovery profiles, historical flight records, failure scenarios, orbital operations, simulation-system definitions and the four-World persistence contract. See [`docs/GAME_PLAN.md`](docs/GAME_PLAN.md) and [`docs/STARSHIP_FLIGHT_TELEMETRY_DATABASE.md`](docs/STARSHIP_FLIGHT_TELEMETRY_DATABASE.md) for implementation and evidence rules. The data is not yet loaded by the Android app; it is a structured development asset awaiting runtime integration.
