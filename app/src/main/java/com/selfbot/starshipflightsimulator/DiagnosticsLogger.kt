@@ -28,7 +28,8 @@ object DiagnosticsLogger {
         isLenient = false
     }
     private val secretAssignment = Regex("(?i)(password|passwd|token|secret|authorization|api[_-]?key|access[_-]?key)(\\s*[:=]\\s*)([^\\s,;]+)")
-    private val bearerToken = Regex("(?i)(bearer\\s+)[A-Za-z0-9._~+/=-]+")
+    private val authCredential = Regex("(?i)(bearer|basic)(\\s+)[A-Za-z0-9._~+/=-]+")
+    private val commonApiKey = Regex("(?i)\\b(?:sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9-]{10,})\\b")
     private val emailAddress = Regex("(?i)\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b")
     private val androidPrivatePath = Regex("/data/(?:user/\\d+/|data/)[^/\\s]+")
     private val homePath = Regex("(?:/home/|/Users/)[^/\\s]+")
@@ -155,7 +156,8 @@ object DiagnosticsLogger {
             append("PROCESS_UPTIME_MS=").append(SystemClock.elapsedRealtime()).append('\n')
             append("LOG_FORMAT=key=value; UTF-8; UTC timestamps\n")
             append("AI_ASSISTANT_COMPATIBILITY=ChatGPT; Gemini; Grok; other coding assistants\n")
-            append("AI_ASSISTANT_HANDOFF=").append(clean(HANDOFF)).append('\nSESSION_RECORD_END\n\n')
+            append("AI_ASSISTANT_HANDOFF=").append(clean(HANDOFF)).append('\n')
+            append("SESSION_RECORD_END\n\n")
         }
         append("session.txt", header)
     }
@@ -180,8 +182,9 @@ object DiagnosticsLogger {
     private fun nameSafe(value: String): String = value.replace(Regex("[^A-Za-z0-9_.-]"), "_").take(80)
 
     private fun sanitize(value: String): String = value
+        .replace(authCredential) { "${it.groupValues[1]} [REDACTED]" }
         .replace(secretAssignment) { "${it.groupValues[1]}${it.groupValues[2]}[REDACTED]" }
-        .replace(bearerToken) { "${it.groupValues[1]}[REDACTED]" }
+        .replace(commonApiKey, "[REDACTED_CREDENTIAL]")
         .replace(emailAddress, "[EMAIL_REDACTED]")
         .replace(androidPrivatePath, "/data/[APP_PRIVATE]")
         .replace(homePath, "/[USER_HOME]")
