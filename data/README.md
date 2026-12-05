@@ -24,3 +24,10 @@ Every record has a stable ID and schema version. Numeric facts use SI units. Val
 The Android app is currently a native Kotlin title-screen shell; the repository does not yet contain an integrated Godot runtime or game data loader. These JSON files are content contracts and initial content, not proof that the app currently loads them. The next code task is to add parsers, schema validation and tests, then connect the data to simulation systems once the Godot/Android architecture is established.
 
 All third-party datasets, imagery, models and code require a separate licence check before redistribution. A public URL is not permission to bundle the material.
+
+- `manifest.json` — package entry point and record counts.
+
+## Validation
+
+Run `python tools/validate_game_data.py` from the repository root. GitHub Actions also runs this validator when data files or the validator change. The validator checks JSON parsing, source IDs, vehicle references, evidence-class vocabulary, duplicate IDs and the exactly-four-World invariant.
+
