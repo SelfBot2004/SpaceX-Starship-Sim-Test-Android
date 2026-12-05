@@ -592,6 +592,7 @@ func _build_hud() -> void:
 	hud.resume_requested.connect(_resume_simulation)
 	hud.exit_to_menu_requested.connect(_exit_to_menu)
 	hud.camera_mode_changed.connect(_set_camera_mode)
+	hud.enter_flight_deck_requested.connect(_enter_flight_deck)
 	hud.ui_action.connect(_on_ui_action)
 	hud.set_atmosphere_settings(vehicle.atmosphere_settings)
 
@@ -640,7 +641,12 @@ func _exit_to_menu() -> void:
 	get_tree().paused = false
 	_write_debug_event("EXIT_TO_MENU","flight_state_reset=true")
 	vehicle.reset_flight_test()
-	hud.show_debug_log_saved("Returned to flight test standby. Press Launch to begin.")
+	hud.show_main_menu()
+
+
+func _enter_flight_deck() -> void:
+	_write_debug_event("ENTER_FLIGHT_DECK","menu_to_simulation=true")
+	hud.hide_main_menu()
 
 
 func _on_control_mode_selected(mode: String) -> void:
