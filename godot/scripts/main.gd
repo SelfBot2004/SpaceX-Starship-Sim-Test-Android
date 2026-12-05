@@ -95,6 +95,8 @@ func _process(delta: float) -> void:
 		last_cinematic_phase = ""
 	camera.fov = lerpf(camera.fov,target_fov,1.0-exp(-2.8*delta))
 	_update_world_state(delta)
+	if not time_warp_target_phase.is_empty():
+		time_warp_event_elapsed_s += delta
 	if not time_warp_target_phase.is_empty() and _warp_target_reached(vehicle.autopilot_phase,time_warp_target_phase):
 		var reached_phase := time_warp_target_phase
 		_set_time_warp(1.0,"target event reached: "+reached_phase)
@@ -103,6 +105,10 @@ func _process(delta: float) -> void:
 		var failed_phase: String = vehicle.autopilot_phase
 		_set_time_warp(1.0,"flight event failed: "+failed_phase)
 		_write_debug_event("TIME_WARP_EVENT_FAILED","phase=%s" % failed_phase)
+	elif not time_warp_target_phase.is_empty() and time_warp_event_elapsed_s >= time_warp_event_timeout_s:
+		var timed_out_target := time_warp_target_phase
+		_set_time_warp(1.0,"event warp timeout")
+		_write_debug_event("TIME_WARP_EVENT_TIMEOUT","target=%s;elapsed_s=%.1f" % [timed_out_target,time_warp_event_elapsed_s])
 
 	_update_mock_catch(delta)
 	telemetry_accumulator += delta
@@ -773,6 +779,8 @@ func _set_time_warp(level: float,reason: String = "manual") -> void:
 	Engine.time_scale = time_warp_level
 	if is_equal_approx(time_warp_level,1.0):
 		time_warp_target_phase = ""
+		time_warp_event_elapsed_s = 0.0
+		time_warp_event_timeout_s = 0.0
 	_write_debug_event("TIME_WARP","scale=%.1fx;reason=%s" % [time_warp_level,reason])
 
 
@@ -783,6 +791,8 @@ func _warp_to_event(event_name: String) -> void:
 			return
 		vehicle.request_reentry()
 		time_warp_target_phase = "FLIP"
+		time_warp_event_elapsed_s = 0.0
+		time_warp_event_timeout_s = 1800.0
 		_set_time_warp(8.0,"re-entry initiated; fast-forward to flip")
 		return
 	var targets := {
@@ -809,6 +819,8 @@ func _warp_to_event(event_name: String) -> void:
 	if vehicle.autopilot_phase == time_warp_target_phase:
 		_set_time_warp(1.0,"already at event")
 		return
+	time_warp_event_elapsed_s = 0.0
+	time_warp_event_timeout_s = 7200.0 if time_warp_target_phase == "ORBIT_COMPLETE" else (1800.0 if time_warp_target_phase == "ORBITAL_COAST" else 600.0)
 	_set_time_warp(8.0,"warp to "+event_name)
 	_write_debug_event("TIME_WARP_EVENT_REQUESTED","event=%s;target_phase=%s" % [event_name,time_warp_target_phase])
 
