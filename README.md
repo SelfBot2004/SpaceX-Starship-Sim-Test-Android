@@ -4,6 +4,10 @@ A sandbox-first, fully 3D Starship and Super Heavy flight simulator project for 
 
 > **Unofficial fan project.** This project is not affiliated with, endorsed by, sponsored by, or approved by SpaceX, NASA, or any other launch provider. SpaceX, Starship, Super Heavy, Raptor and related names and marks belong to their respective owners. Product names are used only to identify the real-world subject being studied.
 
+## Visual identity
+
+The project uses the plain title **Starship Flight Simulator** and an original heat-shield-inspired tile motif. The mark is a tessellating field of staggered hexagons with dark ceramic and stainless-grey tones and a restrained signal-orange accent. It deliberately avoids SpaceX logos, wordmarks and corporate visual identity. The same independent motif is used on the title screen and Android launcher icon.
+
 ## Android V1
 
 The repository now includes an initial native Android title-screen app scaffold. It is not yet the flight simulator. See [Android V1 details](docs/ANDROID_V1.md), and the [APK handler and verifier](tools/README_APK.md). A GitHub Actions workflow builds and verifies a development APK.
