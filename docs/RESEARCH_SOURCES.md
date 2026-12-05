@@ -236,3 +236,13 @@ Keep a human-readable credits page in-game and a full legal/attribution register
 ## Additional audit log
 
 - 2026-12-05: Added NASA NTRS, NASA media/3D guidance, NASA Science Data Portal licensing guidance, FAA public records, SpaceX official public updates, Kenney CC0 asset guidance, SIL OFL font guidance and an individual audio-asset policy. These are source categories and review rules, not blanket approvals to redistribute every item.
+
+
+## Flight 15 post-flight corroboration (13–14 November 2026)
+
+These sources were consulted to correct the stale pre-launch wording on SpaceX's dedicated Flight 15 page. They are used as factual corroboration only; no photographs, video, graphics, article text or other third-party assets have been copied into the project.
+
+- **Spaceflight Now — Starship returns to Starbase and a successful tower catch.** Reports the Ship's first tower catch and the booster offshore divert/loss. https://spaceflightnow.com/2026/11/13/live-coverage-starship-flight-15-attempts-to-recover-full-vehicle-in-double-launch-pad-catch/
+- **Space.com — Starship Flight 15 live updates: Starship lands from orbit for 1st time.** Reports the Ship catch and quotes webcast statements about the booster low-fuel-mass alarm and automated catch abort. https://www.space.com/news/live/spacex-starship-flight-15-live-updates-nov-14-2026-starship-first-double-landing-attempt
+
+These secondary reports do not establish the underlying root cause of the booster low-fuel-mass alarm. The simulator data therefore records the reported alarm and observed abort/divert sequence without assigning a confirmed hardware cause.
