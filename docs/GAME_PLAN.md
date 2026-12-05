@@ -1149,3 +1149,180 @@ The design borrows publicly described principles rather than attempting to repro
 - Godot: renderer selection, LOD, visibility ranges, instancing, occlusion and mobile profiling.
 
 These are inspiration and research directions, not proof that a particular technique will be optimal on this device. Confirm each technique against the selected Godot version, Android GPU and measured workload. Prefer built-in engine facilities when they are effective; add custom systems only to fill measured gaps.
+
+
+## 20.17 Resource-efficiency engineering playbook — profile and optimise at every stage
+
+Research cut-off: 5 December 2026. This section converts specific engine, GPU-vendor and Android platform recommendations into an actionable resource-efficiency policy for the simulator. It expands section 20.16. These are candidate techniques with explicit trade-offs; none should be enabled blindly or described as a measured win until profiled in the target build.
+
+### Governing rule: measure, classify, change one thing, measure again
+
+Use the Godot performance workflow: profile, identify the actual bottleneck, optimise that bottleneck, then profile again. Classify each issue as CPU main-thread, CPU worker-thread, GPU vertex, GPU fragment/fill-rate, memory bandwidth, asset-loading/I/O, allocation/garbage collection, physics, thermal or frame-pacing bound. Record representative captures and compare the same scene, camera, device state and quality settings before/after.
+
+Maintain a performance ledger for every stress scene:
+- Target and measured FPS; frame-time median, 95th/99th percentile and worst spikes.
+- CPU main-thread, physics, script, rendering submission and worker timings.
+- GPU frame time and pass costs where hardware tools expose them.
+- Draw calls, state changes, visible triangles, overdraw, shader complexity and texture bandwidth indicators.
+- Resident CPU/GPU memory, texture residency, allocation rate and loading stalls.
+- Device thermal status/headroom, battery/power observations and test duration.
+- Visual comparison screenshots and any quality regression.
+
+Do not optimise based only on average FPS. A 60 FPS average can hide disruptive spikes. A frame at 60 FPS has 16.67 ms total wall-clock budget, but CPU and GPU can overlap; measure both pipelines rather than simply adding all subsystem timings. Leave thermal headroom rather than designing for permanent maximum clocks.
+
+### A. CPU, gameplay architecture and data layout
+
+1. **Reduce per-frame scene-tree work.** Do not give every pipe, bolt, light, debris fragment, cloud cell or static prop its own continuously processing Node. Use a small number of manager/system nodes and data arrays for repeated state. Disable processing callbacks on objects that do not need them. For large repeated populations, evaluate MultiMesh, RenderingServer/PhysicsServer APIs or compact custom data structures.
+2. **Use data-oriented simulation for high-count systems.** Store homogeneous engine, particle, debris, weather-cell and sensor state in contiguous arrays/packed arrays. Process batches sequentially to improve cache locality and reduce object indirection. Keep authoritative vehicle state compact and explicit.
+3. **Avoid per-frame allocation.** Reuse vectors/arrays/buffers where safe, pre-size collections, avoid constructing temporary dictionaries/objects in hot loops, and pool short-lived debris, particles, telemetry samples and UI event records. Pooling has a memory cost; cap pools and measure them.
+4. **Use event-driven updates for slow-changing systems.** Do not poll static facility state, inventory, maintenance status, mission rules or UI labels every frame. Update on state changes or at a suitable low cadence. Keep fast control loops independent.
+5. **Cache invariant calculations.** Precompute lookup tables or coefficients for atmospheric curves, engine maps, material parameters, weather noise and aerodynamic tables when the source inputs are fixed. Recompute only when configuration/state changes. Validate interpolation error against the source model.
+6. **Batch work and minimise API crossings.** Group repeated state changes and render/physics server updates. Avoid thousands of tiny script-to-engine calls where a bulk buffer update is available.
+7. **Thread only independent work.** Candidate jobs include terrain generation, cloud/weather field generation, asset decompression, telemetry analysis and independent non-interacting simulation batches. Use immutable snapshots or double-buffered data to avoid race conditions. Do not let worker threads mutate scene-tree objects unsafely.
+8. **Use native code selectively.** GDExtension/C++ is a candidate for measured hot loops (for example, large batched numeric integration or mesh generation), not a default rewrite. Native code adds Android ABI/build/debug complexity. First fix algorithms, allocations and data layout in the existing language, then benchmark.
+9. **Keep hot data together.** Separate frequently updated flight state from rarely used metadata, descriptions, UI strings and source citations. Avoid pointer-heavy structures in inner loops.
+10. **Avoid unnecessary precision.** Use double/high precision for global position, orbital state and numerically sensitive integration where justified; use local floating-point coordinates and lower precision for visual-only values where error bounds allow. Never lower precision in a way that destabilises guidance, navigation or collision.
+
+### B. Flight physics and autonomy without sacrificing correctness
+
+1. **Separate authoritative simulation from presentation.** Store vehicle state in a compact simulation model. Render meshes, particles, HUD and camera from snapshots/interpolated state; do not make scene-node transforms the only source of truth.
+2. **Fixed-step integration with interpolation.** Keep a fixed simulation timestep for deterministic/stable numerical behaviour and interpolate visual transforms between completed physics states. A 60 Hz render target does not force every subsystem to run at 60 Hz, nor does reducing render FPS justify skipping required control updates.
+3. **Subsystem-specific update rates.** Guidance, attitude control, engine actuation and fast sensor/control dynamics use rates justified by stability and response requirements. Thermal soak, maintenance, inventory, distant weather evolution and slow structural processes can use slower or event-driven updates. Validate multi-rate coupling and aliasing.
+4. **Adaptive sub-stepping.** Use additional integration substeps only when dynamics demand them (rapid thrust changes, staging impulses, contact/catch, fast rotations or stiff constraints); use normal steps in benign conditions. Bound the maximum and test convergence against a high-resolution reference.
+5. **Simplify collision geometry.** Use purpose-built convex/simple colliders for vehicles and facilities; do not use detailed render meshes as general-purpose collision meshes. Reserve detailed collision/contact geometry for landing legs, catch pins, arms and other critical interfaces.
+6. **Use broad-phase spatial partitioning.** Spatial hashes, grids, BVHs or engine broad-phase facilities should eliminate impossible collision pairs. Partition large sites and orbital/local simulation spaces; do not compare every object with every other object.
+7. **Sleep or remove irrelevant rigid bodies.** Static scenery should not be a dynamic rigid body. Inactive debris and vehicles can sleep or be detached from active physics when safe. Active autonomous stages must remain simulated at the fidelity needed for their mission even when off-screen.
+8. **Independent stage computers.** Super Heavy and Ship have separate authoritative state, guidance/control, fault state and update scheduling. Switching player control changes input authority only; it does not pause or downgrade the unselected active stage.
+9. **Deterministic regression tests.** Run the same initial conditions repeatedly and compare trajectories, control outputs, fuel use, contact/catch outcomes and energy/momentum errors. Optimisations to timestep, precision, threading or update rates must pass these tests.
+10. **No arbitrary distance-based degradation of active flight physics.** Distance from camera is not a valid reason to reduce an active stage's control fidelity. Only physical relevance and validated multi-rate simulation rules may change update cadence.
+
+### C. GPU, materials, shaders and render passes
+
+1. **Minimise fragment work first when GPU-bound.** Mobile GPUs can be fill-rate and bandwidth constrained. Reduce full-screen passes, large transparent surfaces, overlapping particles, excessive alpha blending, unnecessary shader texture reads and costly per-pixel math.
+2. **Use depth efficiently.** Opaque geometry should write/test depth appropriately; render opaque content before transparent effects where the renderer permits. Enable back-face culling for closed surfaces. Avoid rendering hidden interior surfaces and duplicate coplanar geometry.
+3. **Keep shader variants controlled.** Use a small set of reusable shader families and material parameter data. Avoid a combinatorial explosion of feature keywords/variants. Strip unused features and prewarm essential shader pipelines to avoid first-use compilation stutters where the engine/platform allows.
+4. **Use precision deliberately.** Prefer mediump/half precision for colour, UV and visual-only shader calculations where quality permits. Retain high precision for coordinate transforms and calculations where precision matters. Inspect shader register pressure and validate on Mali hardware.
+5. **Reduce texture fetches.** Reuse UVs and samples, pack compatible material channels, precompute expensive expressions, use lookup textures for suitable repeated functions and avoid redundant normal/detail maps on distant objects.
+6. **Remove unused render attachments and passes.** Do not allocate or preserve depth/stencil/colour attachments that later passes never use. Use transient/discard semantics where supported by the renderer. Audit every viewport and post-processing pass.
+7. **Avoid expensive screen-space effects by default.** Ambient occlusion, bloom, depth of field, motion blur, screen-space reflections and volumetric effects should be optional/scaled. Prefer selective local effects or baked approximations when visually adequate.
+8. **Limit dynamic lights.** Use one primary sun/moon directional source and carefully selected local lights for engines and important machinery. Bake/static-light suitable infrastructure. Avoid many overlapping shadow-casting point/spot lights.
+9. **Use material and mesh sharing.** Reuse materials and meshes for identical objects. Instance repeated assets; use atlases or packed material channels where this reduces state changes without creating oversized, wasteful textures.
+10. **Beware over-batching.** Batching/merging can reduce draw-call overhead but may prevent per-object culling and increase memory or vertex work. Merge by spatial cell/material and retain useful culling boundaries; profile the actual scene.
+
+### D. Texture, geometry and memory bandwidth
+
+1. **GPU block compression is a runtime performance feature.** Use ASTC where the device supports the chosen profile and visual quality is acceptable; retain ETC2 fallback for supported compatibility targets. Confirm the actual A15 GPU format support at runtime/build time. Do not confuse small download files (PNG/JPEG) with efficient GPU-resident textures.
+2. **Use per-asset compression settings.** Hero ship close-ups, normal maps, masks, UI typography, alpha textures, sky/cloud maps and distant terrain have different quality requirements. Do not force one compression preset on all assets. Inspect metallic/roughness/normal-map artefacts.
+3. **Mipmaps are mandatory for suitable 3D textures.** They reduce minification shimmer and texture bandwidth at distance. Use anisotropic filtering selectively for grazing-angle ground/runway/tower surfaces; measure its cost.
+4. **Stream mip levels and assets.** Keep high-resolution source files in the install package if desired, but only keep required mip levels resident. Preload the hero vehicle and immediate mission region; stream other location/vehicle packs on demand. Prevent abrupt texture-residency changes and loading hitches.
+5. **Use resolution budgets based on screen-space.** Do not assign 4K textures to small objects. Estimate projected pixel coverage and required texel density; allocate texture resolution to the close vehicle, tower interfaces and HUD first.
+6. **Pack compatible maps.** Combine roughness/metallic/ambient-occlusion or other scalar maps into channels when the shader and import pipeline support it. Avoid loading multiple separate textures for tiny scalar values.
+7. **Use mesh LOD and HLOD.** Reduce triangles and material slots with distance; combine static groups per region where appropriate. Use impostors for distant towers/ships/terrain silhouettes. Preserve silhouette and identity.
+8. **Use compact vertex formats.** Remove unused attributes, use appropriate normal/tangent/UV precision and avoid duplicate vertices where possible. Validate shading seams and deformation before reducing formats.
+9. **Use instancing for repetition.** Pipes, lights, platforms, bolts, vegetation and debris clusters are candidates. Partition MultiMeshes spatially because individual instances are not independently frustum-culled; too-large batches can render invisible instances.
+10. **Budget runtime memory separately from APK size.** Large offline content is acceptable, but unload inactive location packs, release unused references, cap caches and respond to Android memory pressure. Avoid holding source images, imported textures and duplicate decoded copies simultaneously.
+
+### E. Atmosphere, weather, water and effects
+
+1. **Use multi-representation clouds.** Near-camera clouds may use layered cards/meshes or limited low-resolution volume rendering; regional cloud cover can use weather maps; orbital views should use cloud textures/maps on the globe. Do not render a globally dense 3D cloud volume.
+2. **Render clouds below output resolution when useful.** Use a lower-resolution cloud target and upscale with edge-aware/temporal treatment if supported and visually stable. Update cloud lighting/shadow maps less frequently than the main frame where cloud evolution is slow.
+3. **Reuse weather fields.** Generate a compact deterministic weather field per World and sample it for cloud appearance, wind, turbulence, visibility and precipitation. Do not run separate unrelated weather systems for graphics and physics.
+4. **Use procedural noise economically.** Precompute or tile weather/noise fields at suitable resolutions; avoid many expensive 3D noise evaluations per pixel. Consider weather-map advection and shader-domain warping for motion rather than moving millions of cloud particles.
+5. **Approximate distant atmosphere.** Use a physically inspired sky/limb and distance haze with lookup tables or compact analytic approximations. Increase quality near the horizon/vehicle and use a cheaper planetary representation from orbit.
+6. **Localise precipitation and storm effects.** Rain, spray, lightning and debris should exist near the active camera/vehicle or relevant weather cell, not across the entire world. Use pooled particles and cap transparent overdraw.
+7. **Reuse exhaust effects.** Share plume meshes/materials and scale parameters by engine type/throttle/altitude. Avoid one expensive full volumetric simulation per Raptor; use layered plume representations, animated textures and selective particles.
+8. **Use impostor/baked smoke for distant effects.** Far launch plumes and storms can use low-cost sprites or simplified volumes; near-camera exhaust and deluge receive detail.
+9. **Update slow-changing effects less often.** Cloud shadow maps, distant weather, far ocean wave fields and sky illumination may update at lower frequency with interpolation, provided visible temporal lag is avoided.
+10. **Keep weather simulation authoritative but economical.** A low-resolution spatial wind/density field can be sampled by vehicles; interpolate between cells and refine locally around active flight paths.
+
+### F. Shadows, lighting and reflections
+
+1. **One principal directional light.** Use the sun/moon as the primary shadow source. Avoid many dynamic shadow-casting local lights.
+2. **Shadow only what matters.** Active vehicles, moving catch arms and nearby infrastructure cast dynamic shadows. Static buildings can use baked lighting/shadowing; distant objects may use blob/contact approximations or no individual shadow.
+3. **Use distance/cascade budgets.** Limit shadow distance and resolution by quality profile and camera. Allocate highest quality around the active vehicle and catch interface. Avoid large shadow maps covering the entire planet.
+4. **Update shadow maps selectively.** Static scenery does not need its shadow map regenerated every frame. Where supported, use cached/static shadows and update dynamic regions only when casters or lights move.
+5. **Avoid unnecessary shadow casters.** Tiny bolts, internal parts, transparent particles and insignificant distant objects generally should not cast shadows.
+6. **Use reflection probes/baked approximations.** Large stainless vehicles benefit from a controlled environment reflection, but do not require expensive screen-space reflections over the whole image. Use a small number of probes or simplified reflection captures where appropriate.
+7. **Keep contact detail local.** Use selective contact shadows/AO around the vehicle and tower rather than full-screen high-sample ambient occlusion.
+8. **Validate shadow acne and bias.** Poor bias settings can force expensive higher resolutions or extra passes to hide artefacts. Tune shadow bias and normal bias per scene.
+
+### G. World streaming, procedural generation and storage
+
+1. **Spatially partition the world.** Stream local site cells and terrain tiles around the active camera/flight corridor. Keep a coarse global overview and detailed local cells.
+2. **Predict streaming from trajectory.** Use predicted vehicle path, landing mode, wind and mission plan to preload the likely recovery zone, tower, terrain and weather tiles. Keep an alternate/divert region at lower priority.
+3. **Prioritise by deadline and importance.** Hero vehicle, collision-critical catch geometry and immediate landing assets outrank decorative buildings, distant props and optional effects. Use asynchronous loading and bounded per-frame activation to prevent spikes.
+4. **Use deterministic procedural content.** Generate repeatable terrain/detail from World seed and region coordinates. Persist player modifications/damage, not every generated static vertex/prop, unless the player changed it.
+5. **Separate immutable definitions from mutable World state.** Shared vehicle/facility definitions are read-only; each of exactly four Worlds stores its own compact changes, vehicle condition, facility state, weather seed/state and mission state.
+6. **Use incremental saves and atomic commit.** Persist changed records rather than serialising the entire planet every frame. Write versioned snapshots/journals safely and recover from interrupted writes.
+7. **Use stable IDs and schema migration.** Avoid fragile array-index references. Keep data versioning so future content additions do not corrupt existing Worlds.
+8. **Cache only what is reusable.** Bound caches by memory budget and unload inactive location packs. Avoid unbounded texture, mesh, audio and procedural caches.
+9. **Do not stream critical assets too late.** The active vehicle, cockpit/HUD, immediate pad, landing collider and catch-interface assets should be resident before the relevant mission phase.
+10. **Avoid excessive tiny files at runtime.** Package related assets efficiently while retaining independently loadable location/vehicle groups.
+
+### H. Android platform, frame pacing and thermal efficiency
+
+1. **Use Android frame pacing.** Evaluate Android Game SDK Frame Pacing/Swappy for stable presentation and correct VSync behaviour if compatible with the selected Godot Android renderer/export path. Verify actual integration rather than assuming it is present.
+2. **Integrate ADPF where supported.** Android Dynamic Performance Framework exposes thermal/performance hints. Use it to scale specific game settings gradually; provide a safe fallback on unsupported devices.
+3. **Use thermal headroom carefully.** Query at a conservative interval (Android guidance says not more than once every 10 seconds for the thermal-headroom API) and combine with sustained frame-time measurements. Do not poll every frame.
+4. **Scale individual levers.** Reduce cloud resolution, shadow distance/resolution, particles, reflections, view distance or internal resolution in measured order. Avoid abrupt preset switches and preserve active flight simulation.
+5. **Respect user preference.** Provide an automatic adjustment toggle and manual graphics profiles. Explain that disabling adaptation may increase heat and throttling.
+6. **Avoid runaway background work.** Pause or reduce nonessential simulation, streaming and generation when the app is backgrounded, while saving a consistent World state. Resume without corrupting flight state.
+7. **Maintain thermal margin.** Sustained 60 FPS is a goal, but if the A15 cannot sustain it thermally, an explicitly stable lower frame-rate mode is better than severe oscillation and overheating. Do not conceal this limitation.
+8. **Keep UI crisp.** Dynamic resolution should affect the 3D scene, not reduce HUD text, buttons, touch targets or telemetry readability. Render UI at native output resolution where possible.
+9. **Avoid battery waste.** Do not run uncapped FPS in menus or static views. Use a lower menu frame rate and event-driven updates when the scene is idle.
+10. **Test long sessions.** Include 15–50 minute runs, since thermal and memory issues may appear only after extended play.
+
+### I. Loading, shader compilation, audio and UI
+
+1. **Asynchronous loading with budgets.** Load resources off the main thread where supported, then activate a bounded number per frame. Avoid giant synchronous scene instantiation.
+2. **Prewarm critical shaders.** Compile/prepare shaders used by the next mission phase during a loading screen or safe idle period. Avoid compiling a large unused shader catalogue at startup.
+3. **Avoid shader permutation explosion.** Prefer a small number of parameterised materials to many near-duplicate shader variants.
+4. **Pool high-frequency effects.** Engine particles, sparks, debris, UI notifications and audio emitters can reuse bounded pools.
+5. **Use audio voice limits.** Prioritise engines, alarms, callouts and player-relevant events; virtualise or drop inaudible distant sources. Use compressed streaming for long audio and resident short clips for critical callouts.
+6. **Keep telemetry UI event-driven.** Do not rebuild the entire HUD tree or allocate formatted strings for every sensor every frame. Sample display telemetry at a readable rate, reuse labels/buffers and update changed values only.
+7. **Separate data sampling from display refresh.** Flight-control sensors can update at simulation rates; HUD values can be filtered/throttled independently without changing authoritative control data.
+8. **Avoid UI overdraw.** Limit full-screen translucent panels and stacked blur layers. Keep mission-control graphics legible with simple shapes and restrained transparency.
+9. **Bound telemetry history.** Use ring buffers and downsample old chart history rather than retaining every high-rate sample indefinitely.
+10. **Fast startup through staged loading.** Load title/menu essentials first; load world/vehicle packs after World selection and show progress for substantial scene preparation.
+
+### J. Specific test matrix and optimisation order
+
+For every major milestone, test these combinations:
+- Launch pad: vehicle, tower, moving arms, deluge, smoke and shadows.
+- Atmospheric ascent: clouds, weather, high-speed camera, plume and terrain streaming.
+- Belly-flop/landing: aerodynamic surfaces, turbulence, thermal effects, local terrain and landing collider.
+- Two-stage separation: both flight computers active, player switching control, independent trajectories.
+- Booster catch: high-detail moving tower arms, contact geometry, safety logic and telemetry.
+- Orbit: Earth/cloud limb, distant vehicle, starfield and orbital mechanics.
+- World switching: unload/reload, save integrity, memory release and no cross-World state leakage.
+- Long session: thermal throttling, memory growth, frame pacing and battery impact.
+
+Recommended order:
+1. Build a reproducible device profiling harness and representative scenes.
+2. Establish baseline renderer, resolution, memory and thermal measurements.
+3. Remove architectural waste (unneeded Nodes, per-frame polling/allocations, duplicate resources).
+4. Fix CPU/GPU bottlenecks identified by captures.
+5. Implement streaming and screen-space LOD.
+6. Optimise textures, shaders, render passes, transparency and shadows.
+7. Add atmosphere/weather at scalable quality levels.
+8. Add ADPF/thermal adaptation and frame pacing where supported.
+9. Re-run all stress scenes and regression tests after every major change.
+
+### Primary technical references
+
+- Godot 4.4 GPU optimisation: https://docs.godotengine.org/en/4.4/tutorials/performance/gpu_optimization.html
+- Godot 4.4 CPU optimisation: https://docs.godotengine.org/en/4.4/tutorials/performance/cpu_optimization.html
+- Godot 4.4 MultiMesh optimisation: https://docs.godotengine.org/en/4.4/tutorials/performance/using_multimesh.html
+- Godot 4.4 general optimisation/profiling: https://docs.godotengine.org/en/4.4/tutorials/performance/general_optimization.html
+- Android GPU/CPU optimisation: https://developer.android.com/games/optimize/optimization-tips
+- Android texture compression: https://developer.android.com/games/optimize/textures
+- Android memory reduction: https://developer.android.com/games/optimize/memory-reduction
+- Android ADPF best practices: https://developer.android.com/games/optimize/adpf/best-practices-adpf
+- Android thermal API: https://developer.android.com/games/optimize/adpf/thermal
+- Android frame pacing and slow sessions: https://developer.android.com/games/optimize/vitals/slow-session
+- Arm Mali GPU optimisation guide: https://developer.arm.com/-/media/Files/pdf/graphics-and-multimedia/Guides/DUI0555C_mali_optimization_guide.pdf
+- Vulkan tile-based rendering best practices: https://vulkan.lunarg.com/doc/view/1.4.350.1/mac/antora/guide/latest/tile_based_rendering_best_practices.html
+
+### Evidence and caveats
+
+The cited documentation describes engine/platform capabilities and general best practices. It does not prove that each technique improves this project's specific scene or Galaxy A15 build. Godot 4.4 documentation is used as a concrete reference baseline; verify APIs and renderer behaviour against the exact Godot version selected for production. ASTC support and quality must be checked on the target device and fallback path. MultiMesh reduces draw submissions but lacks per-instance frustum culling, so partitioning is essential. Batching, multithreading, lower tick rates, lower precision and aggressive caching can all make performance or correctness worse if applied without profiling. The authoritative rule remains: preserve simulation correctness, measure the actual bottleneck, apply the smallest targeted change, and rerun visual, physics, memory and thermal tests.
