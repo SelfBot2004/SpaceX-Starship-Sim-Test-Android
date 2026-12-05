@@ -16,7 +16,7 @@ The HUD now exposes exactly two modes:
 - **Manual:** throttle, pitch, yaw and roll are direct pilot commands.
 - **Autopilot:** guidance controls the flight phases and throttle, while pitch, yaw and roll remain available as additive pilot torque inputs. Moving an attitude slider does not disengage autopilot. Throttle remains guidance-managed in this mode.
 
-The primary launch action starts the vehicle upright on a ground pad offset 120 m from the tower and runs a single 6 km ascent, engine cutoff, target-directed bellyflop, powered flip, landing burn and fixed-height chopstick catch sequence. Selecting Autopilot from standby starts this same sequence rather than leaving the vehicle in an idle autopilot state. The vacuum engines remain visible but are excluded from the atmospheric test profile. Around 4.8 km, one sea-level Raptor is deliberately cut only when two-engine T/W is at least 1.12 and the landing fuel budget remains protected; the reduced-thrust vehicle continues toward 6 km. If the engine-out gate is not satisfied, no forced cutoff occurs. The ascent controller reserves an 18% landing target plus a 35-second two-engine landing-burn estimate; 15% is tracked as a lower reserve floor. Actual end-of-flight reserve is not yet validated. Guidance is still a simplified experimental game controller, not flight-qualified guidance or Starship flight software.
+The primary launch action starts the vehicle upright on a ground pad offset 120 m from the tower and runs a single 6 km ascent, engine cutoff, target-directed bellyflop, powered flip, landing burn and fixed-height chopstick catch sequence. Selecting Autopilot from standby starts this same sequence rather than leaving the vehicle in an idle autopilot state. The vacuum engines remain visible but are excluded from the atmospheric test profile. Around 4.8 km, one sea-level Raptor is deliberately cut only when two-engine T/W is at least 1.12 and the landing fuel budget remains protected; the reduced-thrust vehicle continues toward 6 km. If the engine-out gate is not satisfied, no forced cutoff occurs. The ascent controller reserves an 18% landing target plus a 23-second two-engine landing-burn estimate; 15% is tracked as a lower reserve floor. Actual end-of-flight reserve is not yet validated. Guidance is still a simplified experimental game controller, not flight-qualified guidance or Starship flight software.
 
 ## Atmosphere and environment
 
@@ -63,7 +63,7 @@ Still absent:
 - Measured Mechazilla tower geometry, physical chopstick/ship collision, contact sensors and validated catch dynamics; current lattice tower and horizontal arm closure are procedural gameplay geometry.
 - Persistent save integration with the four-World store.
 
-The current configuration retains gameplay placeholders for dry mass (120 t), propellant (450 t), per-engine thrust (2.25 MN), Isp (350 s), aerodynamic coefficients and control gains. These are not real Starship specifications. The visual engine class arrangement (three sea-level plus three vacuum) follows the public V3 architecture, but nozzle dimensions and mount coordinates are approximate.
+The current configuration retains gameplay placeholders for dry mass (120 t), propellant (450 t), per-engine thrust (2.25 MN), Isp (330 s), aerodynamic coefficients and control gains. These are not real Starship specifications. The visual engine class arrangement (three sea-level plus three vacuum) follows the public V3 architecture, but nozzle dimensions and mount coordinates are approximate.
 
 ## Verification
 
