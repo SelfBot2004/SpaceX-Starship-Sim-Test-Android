@@ -375,7 +375,7 @@ func _update_visual_effects(air_speed: float) -> void:
 	_mach_ring.scale = Vector3.ONE * (1.0 + clampf((mach_number - 1.0) * 0.08,0.0,1.0))
 	_belly_flow.visible = dynamic_pressure_pa > 2500.0 and absf(global_basis.y.dot(linear_velocity.normalized())) < 0.7 if air_speed > 1.0 else false
 	for i in range(flap_pivots.size()):
-		var command := [pitch_command,-pitch_command,yaw_command,-yaw_command][i]
+		var command: float = [pitch_command,-pitch_command,yaw_command,-yaw_command][i]
 		flap_pivots[i].rotation.x = command * 0.48
 		flap_pivots[i].rotation.z = command * 0.35
 
