@@ -480,10 +480,10 @@ func _build_time_warp_window() -> void:
 	scale_label.text = "SIMULATION SPEED"
 	stack.add_child(scale_label)
 	warp_scale_selector = OptionButton.new()
-	for label in ["1× REAL TIME","2×","5×","10×","25×"]:
+	for label in ["1× REAL TIME","2×","5×","10× MAX"]:
 		warp_scale_selector.add_item(label)
 	warp_scale_selector.select(0)
-	warp_scale_selector.item_selected.connect(func(i:int): time_warp_changed.emit([1.0,2.0,5.0,10.0,25.0][i]))
+	warp_scale_selector.item_selected.connect(func(i:int): time_warp_changed.emit([1.0,2.0,5.0,10.0][i]))
 	stack.add_child(warp_scale_selector)
 	var event_label := Label.new()
 	event_label.text = "FAST-FORWARD TO EVENT"
