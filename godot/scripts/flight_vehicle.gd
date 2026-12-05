@@ -335,29 +335,75 @@ func _build_vehicle_visuals() -> void:
 		var nozzle := Node3D.new()
 		nozzle.position = p
 		add_child(nozzle)
+		# Raptor 3-inspired exposed engine assembly: compact chamber, injector head and bell.
+		var chamber := MeshInstance3D.new()
+		var chamber_mesh := CylinderMesh.new()
+		chamber_mesh.top_radius = 0.38 if not is_vacuum else 0.48
+		chamber_mesh.bottom_radius = 0.32 if not is_vacuum else 0.40
+		chamber_mesh.height = 0.82
+		chamber_mesh.radial_segments = 24
+		chamber.mesh = chamber_mesh
+		chamber.position.y = 0.08
+		chamber.material_override = seam_material
+		nozzle.add_child(chamber)
+		var injector := MeshInstance3D.new()
+		var injector_mesh := CylinderMesh.new()
+		injector_mesh.top_radius = 0.43 if not is_vacuum else 0.52
+		injector_mesh.bottom_radius = 0.43 if not is_vacuum else 0.52
+		injector_mesh.height = 0.16
+		injector_mesh.radial_segments = 24
+		injector.mesh = injector_mesh
+		injector.position.y = 0.52
+		injector.material_override = dark
+		nozzle.add_child(injector)
 		var bell := MeshInstance3D.new()
-		var bell_mesh := CylinderMesh.new()
-		bell_mesh.top_radius = 0.42 if not is_vacuum else 0.62
-		bell_mesh.bottom_radius = 0.66 if not is_vacuum else 1.08
-		bell_mesh.height = 1.65 if not is_vacuum else 2.85
-		bell_mesh.radial_segments = 24
-		bell.mesh = bell_mesh
-		bell.position.y = -0.82 if not is_vacuum else -1.42
+		var bell_profile: Array[Vector2]
+		if is_vacuum:
+			bell_profile = [Vector2(0.94,-2.75),Vector2(0.88,-2.55),Vector2(0.68,-1.85),Vector2(0.43,-0.95),Vector2(0.34,-0.25),Vector2(0.36,-0.02)]
+		else:
+			bell_profile = [Vector2(0.62,-1.75),Vector2(0.58,-1.58),Vector2(0.43,-1.05),Vector2(0.29,-0.42),Vector2(0.31,-0.02)]
+		bell.mesh = _make_revolved_profile(bell_profile, 32)
 		bell.material_override = dark
 		nozzle.add_child(bell)
+		var lip := MeshInstance3D.new()
+		var lip_mesh := TorusMesh.new()
+		lip_mesh.inner_radius = 0.59 if not is_vacuum else 0.90
+		lip_mesh.outer_radius = 0.65 if not is_vacuum else 0.96
+		lip_mesh.ring_segments = 32
+		lip.mesh = lip_mesh
+		lip.position.y = -1.72 if not is_vacuum else -2.72
+		lip.rotation.x = PI / 2.0
+		lip.material_override = seam_material
+		nozzle.add_child(lip)
+		for side in [-1.0,1.0]:
+			var feed_line := MeshInstance3D.new()
+			var feed_mesh := CylinderMesh.new()
+			feed_mesh.top_radius = 0.045
+			feed_mesh.bottom_radius = 0.045
+			feed_mesh.height = 0.95
+			feed_line.mesh = feed_mesh
+			feed_line.position = Vector3(side * 0.31, -0.12, 0.18)
+			feed_line.rotation.z = side * deg_to_rad(22.0)
+			feed_line.material_override = seam_material
+			nozzle.add_child(feed_line)
 		nozzle_nodes.append(nozzle)
 		var plume := MeshInstance3D.new()
-		var plume_mesh := CylinderMesh.new()
-		plume_mesh.top_radius = 0.12
-		plume_mesh.bottom_radius = 0.82 if not is_vacuum else 1.2
-		plume_mesh.height = 16.0
-		plume_mesh.radial_segments = 12
-		plume.mesh = plume_mesh
-		plume.position = Vector3(0.0, -9.0, 0.0)
+		var plume_profile: Array[Vector2] = [Vector2(0.12,0.0),Vector2(0.42,-1.5),Vector2(0.78,-5.5),Vector2(1.02,-11.0),Vector2(0.78,-16.0)]
+		if is_vacuum:
+			plume_profile = [Vector2(0.16,0.0),Vector2(0.62,-2.0),Vector2(1.05,-7.0),Vector2(1.38,-14.0),Vector2(1.0,-20.0)]
+		plume.mesh = _make_revolved_profile(plume_profile, 20)
+		plume.position.y = -1.8 if not is_vacuum else -2.8
 		plume.material_override = plume_material
 		plume.visible = false
 		nozzle.add_child(plume)
 		plume_nodes.append(plume)
+		var engine_light := OmniLight3D.new()
+		engine_light.light_color = Color(1.0,0.34,0.12)
+		engine_light.light_energy = 0.0
+		engine_light.omni_range = 14.0
+		engine_light.position.y = -3.2
+		nozzle.add_child(engine_light)
+		nozzle.set_meta("engine_light", engine_light)
 
 	_q_ring = _make_effect_ring(Color(1.0, 0.34, 0.08, 0.9), 5.1, 0.08)
 	_q_ring.position.y = 29.8
@@ -645,9 +691,14 @@ func _update_automated_flight(delta: float, gravity: float, thrust_per_engine: f
 
 func _update_visual_effects(air_speed: float, air_velocity: Vector3) -> void:
 	for i in range(plume_nodes.size()):
-		plume_nodes[i].visible = engine_running[i] and throttle_command > 0.02
-		if plume_nodes[i].visible:
-			plume_nodes[i].scale = Vector3(1.0,maxf(throttle_command,0.05),1.0)
+		var active := engine_running[i] and throttle_command > 0.02
+		plume_nodes[i].visible = active
+		if active:
+			var pulse := 0.92 + 0.08 * sin(Time.get_ticks_msec() * 0.018 + float(i) * 1.7)
+			plume_nodes[i].scale = Vector3(pulse, maxf(throttle_command,0.05) * pulse, pulse)
+		var engine_light := nozzle_nodes[i].get_meta("engine_light") as OmniLight3D
+		if engine_light != null:
+			engine_light.light_energy = throttle_command * 2.2 if active else 0.0
 	_q_ring.visible = dynamic_pressure_pa > 18000.0
 	_q_ring.scale = Vector3.ONE * (1.0 + clampf((dynamic_pressure_pa - 18000.0) / 120000.0,0.0,0.8))
 	_mach_ring.visible = mach_number >= 1.0 and get_altitude_m() < 30000.0
