@@ -30,6 +30,7 @@ object DiagnosticsLogger {
         if (!dir.exists()) dir.mkdirs()
 
         writeSessionHeader()
+        initialised = true
         event("APP_START", "process" to android.os.Process.myPid().toString())
 
         previousHandler = Thread.getDefaultUncaughtExceptionHandler()
@@ -42,7 +43,6 @@ object DiagnosticsLogger {
                 previousHandler?.uncaughtException(thread, throwable)
             }
         }
-        initialised = true
     }
 
     @Synchronized
@@ -90,7 +90,7 @@ object DiagnosticsLogger {
         val text = buildString {
             append("FORMAT_VERSION=1\n")
             append("APP_ID=com.selfbot.starshipflightsimulator\n")
-            append("APP_VERSION=1.0.0\n")
+            append("APP_VERSION=").append(BuildConfig.VERSION_NAME).append('\n')
             append("SESSION_STARTED_UTC=").append(now()).append('\n')
             append("ANDROID_RELEASE=").append(clean(Build.VERSION.RELEASE ?: "unknown")).append('\n')
             append("ANDROID_SDK=").append(Build.VERSION.SDK_INT).append('\n')
