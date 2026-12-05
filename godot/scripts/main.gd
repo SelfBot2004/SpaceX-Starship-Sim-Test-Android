@@ -45,7 +45,7 @@ func _process(delta: float) -> void:
 	if vehicle == null: return
 	# Keep the camera target attached to the vehicle's local body frame. During bellyflop
 	# the ship rotates nearly 90 degrees; a world-up-only target previously let it leave frame.
-	var focus := vehicle.global_transform * Vector3(0.0,4.0,0.0)
+	var focus: Vector3 = vehicle.global_transform * Vector3(0.0,4.0,0.0)
 	var desired_camera := _camera_position_for_mode(focus)
 	camera.global_position = camera.global_position.lerp(desired_camera,1.0-exp(-5.5*delta))
 	var look_target := _camera_look_target(focus)
@@ -88,7 +88,7 @@ func _process(delta: float) -> void:
 		_set_time_warp(1.0,"target event reached: "+reached_phase)
 		_write_debug_event("TIME_WARP_EVENT_REACHED","phase=%s;actual_phase=%s" % [reached_phase,vehicle.autopilot_phase])
 	elif not time_warp_target_phase.is_empty() and vehicle.autopilot_phase in ["NO FUEL","ORBITAL_INSERTION_FAILED"]:
-		var failed_phase := vehicle.autopilot_phase
+		var failed_phase: String = vehicle.autopilot_phase
 		_set_time_warp(1.0,"flight event failed: "+failed_phase)
 		_write_debug_event("TIME_WARP_EVENT_FAILED","phase=%s" % failed_phase)
 
@@ -309,8 +309,8 @@ func _record_debug_sample() -> void:
 	var gimbal_angles := PackedStringArray()
 	for nozzle in vehicle.nozzle_nodes:
 		gimbal_angles.append("%.3f/%.3f" % [nozzle.rotation.x, nozzle.rotation.z])
-	var attitude := vehicle.global_rotation
-	var rates := vehicle.angular_velocity
+	var attitude: Vector3 = vehicle.global_rotation
+	var rates: Vector3 = vehicle.angular_velocity
 	debug_log.store_line("SAMPLE,%s,%.2f,%.2f,%.2f,%.1f,%.1f,%.3f,%.3f,%.1f,%d,%s,%s,%s,%.5f,%.3f,%.3f,%.3f,%.2f,%.3f/%.3f/%.3f,%.3f/%.3f/%.3f,%s,%s,%.2f,%d,%d,%s,%s,%s,%.0f,%.1f,%s" % [
 		Time.get_datetime_string_from_system(true, true),
 		float(d.get("altitude_m", 0.0)), float(d.get("speed_m_s", 0.0)),
@@ -630,7 +630,7 @@ func _reset_orbital_camera(reason: String = "double_tap") -> void:
 
 func _camera_position_for_mode(focus: Vector3) -> Vector3:
 	var phase := str(vehicle.autopilot_phase)
-	var ship_basis := vehicle.global_basis.orthonormalized()
+	var ship_basis: Basis = vehicle.global_basis.orthonormalized()
 	match camera_mode:
 		"ORBITAL":
 			# Orbit in ship-local axes, not world axes: keep the full 52 m body framed
@@ -888,7 +888,7 @@ func _on_control_mode_selected(mode: String) -> void:
 		vehicle.set_control_mode(mode)
 
 func _toggle_engine(index: int) -> void:
-	var next_state := not vehicle.is_engine_running(index)
+	var next_state: bool = not vehicle.is_engine_running(index)
 	_write_debug_event("ENGINE_TOGGLE","engine=%d;running=%s" % [index+1,str(next_state)])
 	vehicle.set_engine_running(index,next_state)
 
