@@ -330,7 +330,11 @@ func _build_vehicle_visuals() -> void:
 		pivot.add_child(flap)
 		# Forward pair: three hinge stations and one actuator. Aft pair: four hinges,
 		# with the third-from-top hinge carrying the bulkier central drive assembly.
-		var hinge_stations: Array[float] = [-2.35,0.0,2.35] if is_forward else [-0.55,-2.25,-4.15,-5.85]
+		var hinge_stations: Array[float] = []
+		if is_forward:
+			hinge_stations.append_array([-2.35,0.0,2.35])
+		else:
+			hinge_stations.append_array([-0.55,-2.25,-4.15,-5.85])
 		for hinge_y in hinge_stations:
 			var hinge := MeshInstance3D.new()
 			var hinge_mesh := CylinderMesh.new()
