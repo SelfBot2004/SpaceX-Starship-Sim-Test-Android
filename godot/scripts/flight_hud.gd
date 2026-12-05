@@ -140,7 +140,7 @@ func _ready() -> void:
 	mode_selector.item_selected.connect(func(i:int): control_mode_changed.emit(["MANUAL","AUTOPILOT"][i]))
 	mode_row.add_child(mode_selector)
 	var auto := Button.new()
-	auto.text = "LAUNCH + FULL AUTOPILOT RECOVERY"
+	auto.text = "LAUNCH SELECTED FLIGHT PLAN"
 	auto.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	auto.custom_minimum_size.y = 58
 	auto.add_theme_color_override("font_color",Color(1.0,0.96,0.91))
@@ -583,7 +583,7 @@ func _build_plan_flight_window() -> void:
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	stack.add_child(hint)
 	var start := Button.new()
-	start.text = "APPLY FLIGHT PLAN"
+	start.text = "APPLY PLAN + LAUNCH"
 	start.custom_minimum_size.y = 48
 	start.pressed.connect(func():
 		flight_plan_requested.emit({"type":"ORBITAL" if plan_type_selector.selected == 1 else "SUBORBITAL","target_altitude_m":plan_altitude_slider.value,"inclination_degrees":plan_inclination_slider.value})
