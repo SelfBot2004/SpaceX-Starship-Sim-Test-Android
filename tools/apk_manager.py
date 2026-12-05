@@ -85,7 +85,7 @@ def verify_apk(apk: Path, expected_package: str, expected_sha256: str | None,
     if not info["version_code"].isdigit() or int(info["version_code"]) < 1:
         raise ApkError(f"Invalid versionCode: {info['version_code']}")
     signature = run([tool("apksigner"), "verify", "--verbose", "--print-certs", str(apk)])
-    match = re.search(r"SHA-256 digest:\\s*([0-9a-fA-F:]+)", signature, re.IGNORECASE)
+    match = re.search(r"SHA-256 digest:\s*([0-9a-fA-F:]+)", signature, re.IGNORECASE)
     if not match and expected_cert:
         raise ApkError("APK signature verified but signer certificate SHA-256 digest was not reported; cannot enforce the requested certificate pin")
     cert = match.group(1).replace(":", "").lower() if match else "not-reported"
