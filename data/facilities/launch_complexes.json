@@ -1,0 +1,218 @@
+{
+  "schema_version": 1,
+  "sites": [
+    {
+      "id": "starbase_texas",
+      "name": "Starbase",
+      "region": "Boca Chica, Texas, USA",
+      "status": "playable_priority_1",
+      "source_ids": [
+        "faa_eis_pdf",
+        "spacex_archive"
+      ],
+      "facilities": [
+        {
+          "id": "starbase_pad1",
+          "name": "Orbital Launch Mount / Pad 1",
+          "type": "orbital_launch_site",
+          "era": "early_to_later_historical_configurations",
+          "infrastructure": [
+            "launch_mount",
+            "tank_farm",
+            "ground_propellant_lines",
+            "deluge",
+            "flame_management",
+            "tower_interface"
+          ],
+          "source_ids": [
+            "spacex_archive"
+          ]
+        },
+        {
+          "id": "starbase_pad2",
+          "name": "Orbital Launch Mount / Pad 2",
+          "type": "orbital_launch_site",
+          "era": "v3_era",
+          "infrastructure": [
+            "launch_mount",
+            "tank_farm",
+            "ground_propellant_lines",
+            "deluge",
+            "flame_management",
+            "tower_interface"
+          ],
+          "source_ids": [
+            "spacex_updates"
+          ]
+        },
+        {
+          "id": "starbase_tower1",
+          "name": "Mechazilla Tower 1",
+          "type": "catch_tower",
+          "status": "existing_reference",
+          "supports": [
+            "super_heavy_catch"
+          ],
+          "parameters": {
+            "height_m": null,
+            "arm_travel_m": null
+          },
+          "source_ids": [
+            "spacex_archive"
+          ],
+          "notes": "Dimensions and exact catch envelope to be populated from measured/verified references."
+        },
+        {
+          "id": "starbase_tower2",
+          "name": "Mechazilla Tower 2",
+          "type": "catch_tower",
+          "status": "existing_reference",
+          "supports": [
+            "super_heavy_catch"
+          ],
+          "parameters": {
+            "height_m": null,
+            "arm_travel_m": null
+          },
+          "source_ids": [
+            "spacex_archive"
+          ]
+        },
+        {
+          "id": "starbase_tower3",
+          "name": "Tower 3 — V4 High-Clearance Complex",
+          "type": "catch_tower",
+          "status": "game_design_planned",
+          "supports": [
+            "v4_ship_catch",
+            "v4_super_heavy_catch"
+          ],
+          "parameters": {
+            "overall_height_m": {
+              "value": 160,
+              "unit": "m",
+              "evidence_class": "GAME_DESIGN",
+              "notes": "Level-design placeholder, not a real-world tower specification."
+            },
+            "adjustable_arm_elevation": true,
+            "vertical_carriage_travel": "configurable"
+          },
+          "infrastructure": [
+            "v4_launch_mount",
+            "high_clearance_chopsticks",
+            "cryogenic_quick_disconnects",
+            "ground_fluid_services",
+            "deluge",
+            "electrical_data",
+            "access_platforms",
+            "load_sensors"
+          ],
+          "source_ids": [
+            "faa_eis_pdf"
+          ],
+          "notes": "Catch compatibility must use vehicle hardpoint coordinates and clearance envelopes, not overall rocket height alone."
+        },
+        {
+          "id": "starbase_integration_area",
+          "name": "Production, integration and high-bay area",
+          "type": "processing_complex",
+          "status": "game_design_planned",
+          "infrastructure": [
+            "high_bay",
+            "vehicle_stacking",
+            "transport_routes",
+            "inspection_bays",
+            "refurbishment"
+          ]
+        },
+        {
+          "id": "starbase_legacy_test_stands",
+          "name": "Legacy prototype test stands",
+          "type": "test_area",
+          "status": "game_design_planned",
+          "supports": [
+            "starhopper",
+            "sn5",
+            "sn6",
+            "sn8",
+            "sn9",
+            "sn10",
+            "sn11",
+            "sn15"
+          ],
+          "infrastructure": [
+            "small_test_mounts",
+            "ground_propellant_skids",
+            "safety_perimeters"
+          ],
+          "notes": "Represent older prototype stands separately from orbital launch mounts; exact historical layouts should be sourced before detailed placement."
+        }
+      ]
+    },
+    {
+      "id": "kennedy_lc39a",
+      "name": "Kennedy Space Center — LC-39A Starship complex",
+      "region": "Merritt Island, Florida, USA",
+      "status": "separate_regulatory_project",
+      "source_ids": [
+        "faa_lc39a",
+        "faa_eis_pdf"
+      ],
+      "annual_activity_planning": {
+        "launches_max": 44,
+        "booster_landings_max": 44,
+        "ship_landings_max": 44,
+        "evidence_class": "GOVERNMENT_ENVIRONMENTAL_ANALYSIS"
+      },
+      "landmarks": [
+        {
+          "id": "nasa_vab",
+          "name": "NASA Vehicle Assembly Building",
+          "role": "distant_static_landmark"
+        },
+        {
+          "id": "artemis_sls_stack",
+          "name": "Artemis / SLS stack",
+          "role": "low_poly_static_scenery_not_playable"
+        }
+      ],
+      "infrastructure": [
+        "starship_launch_mount",
+        "catch_tower",
+        "propellant_storage",
+        "vehicle_processing",
+        "recovery_corridors",
+        "range_safety"
+      ],
+      "notes": "Environmental review is not itself a vehicle operator launch licence."
+    },
+    {
+      "id": "cape_canaveral_slc37",
+      "name": "Cape Canaveral Space Force Station — SLC-37",
+      "region": "Cape Canaveral, Florida, USA",
+      "status": "separate_regulatory_project_pending_faa_process",
+      "source_ids": [
+        "faa_slc37"
+      ],
+      "annual_activity_planning": {
+        "launches_max": 76,
+        "landings_max": 152,
+        "evidence_class": "DAF_ENVIRONMENTAL_REVIEW"
+      },
+      "infrastructure": [
+        "redeveloped_launch_complex",
+        "propellant_storage",
+        "vehicle_processing",
+        "recovery_corridors",
+        "range_safety"
+      ],
+      "notes": "Keep distinct from LC-39A. DAF environmental decision does not by itself grant FAA commercial operator authorisation."
+    }
+  ],
+  "complex_design_principles": [
+    "A full launch complex includes launch mounts, integration, test stands, tank farms, plumbing, deluge/flame management, transport, maintenance, range and recovery zones.",
+    "Provide two normal Mechazilla towers for earlier vehicles plus a separate V4 high-clearance tower as a game-design choice.",
+    "Older prototype test stands are separate low-capacity facilities, not extra orbital towers.",
+    "Facility condition and readiness are simulation state, not decorative UI."
+  ]
+}
