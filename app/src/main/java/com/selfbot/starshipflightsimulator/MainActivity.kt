@@ -126,41 +126,39 @@ class MainActivity : Activity() {
 }
 
 private class BrandMarkView(context: android.content.Context) : View(context) {
-    private val orange = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.rgb(242, 140, 40); style = Paint.Style.STROKE; strokeWidth = 4f
+    private val tilePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+    private val gapPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.rgb(8, 13, 19); style = Paint.Style.FILL
     }
-    private val white = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.rgb(235, 241, 246); style = Paint.Style.STROKE; strokeWidth = 2.5f
-    }
-    private val grid = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(35, 180, 200, 220); strokeWidth = 1f
+    private val outline = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.argb(100, 220, 235, 248); style = Paint.Style.STROKE; strokeWidth = 1.2f
     }
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        val cx = width / 2f
-        val cy = height / 2f
         val scale = minOf(width / 190f, height / 250f)
         canvas.save()
-        canvas.translate(cx, cy)
+        canvas.translate((width - 160f * scale) / 2f, (height - 160f * scale) / 2f)
         canvas.scale(scale, scale)
-        for (i in -3..3) {
-            canvas.drawLine(-86f, i * 28f, 86f, i * 28f, grid)
-            canvas.drawLine(i * 28f, -112f, i * 28f, 112f, grid)
+        val tile = 34f
+        val gap = 7f
+        val colours = intArrayOf(
+            Color.rgb(226, 234, 242), Color.rgb(183, 201, 219), Color.rgb(69, 139, 205), Color.rgb(26, 94, 163),
+            Color.rgb(206, 218, 231), Color.rgb(151, 180, 207), Color.rgb(42, 119, 190), Color.rgb(20, 73, 133),
+            Color.rgb(174, 194, 214), Color.rgb(110, 153, 192), Color.rgb(34, 103, 171), Color.rgb(15, 57, 109),
+            Color.rgb(242, 140, 40), Color.rgb(210, 220, 230), Color.rgb(73, 133, 186), Color.rgb(19, 75, 133)
+        )
+        for (row in 0 until 4) {
+            for (col in 0 until 4) {
+                val index = row * 4 + col
+                val left = col * (tile + gap)
+                val top = row * (tile + gap)
+                tilePaint.color = colours[index]
+                val rect = android.graphics.RectF(left, top, left + tile, top + tile)
+                canvas.drawRoundRect(rect, 5f, 5f, tilePaint)
+                canvas.drawRoundRect(rect, 5f, 5f, outline)
+            }
         }
-        canvas.drawCircle(0f, 0f, 88f, grid)
-        val ship = Path().apply {
-            moveTo(0f, -105f); cubicTo(-26f, -70f, -25f, -8f, -22f, 43f)
-            lineTo(-42f, 73f); lineTo(-17f, 65f); lineTo(0f, 94f)
-            lineTo(17f, 65f); lineTo(42f, 73f); lineTo(22f, 43f)
-            cubicTo(25f, -8f, 26f, -70f, 0f, -105f); close()
-        }
-        orange.style = Paint.Style.FILL
-        canvas.drawPath(ship, orange)
-        val window = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(14, 24, 34); style = Paint.Style.FILL }
-        canvas.drawOval(-8f, -40f, 8f, -16f, window)
-        canvas.drawLine(-16f, 54f, -30f, 78f, white)
-        canvas.drawLine(16f, 54f, 30f, 78f, white)
         canvas.restore()
     }
 }
