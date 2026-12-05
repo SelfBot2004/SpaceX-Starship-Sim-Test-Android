@@ -1736,3 +1736,7 @@ This pass extends the standalone Godot Android flight test. It does not mark the
 The standalone Godot app now starts at a main-menu selector with exactly four persistent Worlds. Each slot uses the existing checksummed, atomic WorldStore and persists its own current Ship state, propellant/engine status, flight plan/orbit state, atmosphere and camera. Saves occur on major flight events and controls, every 30 simulation seconds, and on pause/menu/background/normal close. Switching Worlds saves the outgoing slot before loading the incoming slot. Exiting to menu preserves the current flight state.
 
 This is the first runtime integration of the four-World architecture, not completion of the full sandbox network. Facility editing, barges, multiple vehicles, damage/refurbishment, logistics, orbital depots, mission systems and historical site activity remain future gameplay gates. See [WORLDS_RUNTIME_PERSISTENCE.md](WORLDS_RUNTIME_PERSISTENCE.md).
+
+### Launch-site runtime selection
+
+The flight planner now selects Starbase or Kennedy/Cape Canaveral. Each World persists its selected site. Kennedy loads a low-poly VAB landmark and a static Artemis/SLS stack as distant scenery, while the active Starship pad and Mechazilla tower remain a separate flight facility. The site switch moves the complete local launch environment and recovery target together. This is a visual/site-selection prototype; it is not a geospatially accurate KSC layout or NASA/SpaceX operations simulation.
