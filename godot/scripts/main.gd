@@ -41,6 +41,8 @@ var camera_reset_count := 0
 var camera_focus_velocity := Vector3.ZERO
 var time_warp_level := 1.0
 var time_warp_target_phase := ""
+var time_warp_event_elapsed_s := 0.0
+var time_warp_event_timeout_s := 0.0
 var debug_session_started := false
 
 func _ready() -> void:
@@ -110,7 +112,7 @@ func _process(delta: float) -> void:
 		_write_debug_event("TIME_WARP_EVENT_FAILED","phase=%s" % failed_phase)
 	elif not time_warp_target_phase.is_empty() and time_warp_event_elapsed_s >= time_warp_event_timeout_s:
 		var timed_out_target := time_warp_target_phase
-		var timed_out_elapsed := time_warp_event_elapsed_s
+		var timed_out_elapsed: float = time_warp_event_elapsed_s
 		_set_time_warp(1.0,"event warp timeout")
 		_write_debug_event("TIME_WARP_EVENT_TIMEOUT","target=%s;elapsed_s=%.1f" % [timed_out_target,timed_out_elapsed])
 
