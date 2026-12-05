@@ -62,8 +62,8 @@ The Android V1 document now lists the implemented diagnostics functions and expl
 - APK manager regression tests cover installed package version parsing, missing metadata handling and numeric Build Tools version ordering.
 - The Android Actions workflow runs these tests before assembling the APK.
 - The content validator checks the four-World invariant, source references, vehicle references, engine-family and parent-configuration references, evidence classes, duplicate catalog IDs, event ordering and manifest counts.
-- The data validation workflow completed successfully on commit `01efecd960a7c6aa0bd9401868be1d84f3863f79` before the final coordinate-transform-only addition. A validation run was triggered again for the coordinate-transform commit.
-- Android build workflow `47509780222` completed successfully after the edge-to-edge safe-area change, including unit tests, APK assembly, package/signature verification and artifact publication. A later build was triggered after the radial-gradient change; verify its final run status before treating that exact latest source revision as built.
+- The data validation workflow completed successfully on commit `f9e0926470c23ef6baa3a0da4d6519f1ac8c1881` after the coordinate-transform addition (run `47509873443`).
+- Android build workflow `47509847404` completed successfully after the edge-to-edge safe-area and radial-gradient changes, including APK manager unit tests, APK assembly, package/signature verification and artifact publication. The artifact is `starship-flight-simulator-v1-debug-apk` (825,307 bytes), with SHA-256 `a2aa82bbd3ada79cb901d7a054c9ebb71d50349903ae868c438f64fe50c84e36`. The subsequent repository commits changed documentation/data only; no app source changed after this build.
 
 ## 4. Known limitations — not represented as fixed
 
