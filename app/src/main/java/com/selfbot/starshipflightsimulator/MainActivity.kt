@@ -9,8 +9,10 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Typeface
 import android.os.Bundle
+import android.os.Build
 import android.view.Gravity
 import android.view.View
+import android.view.WindowInsets
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -112,6 +114,39 @@ class MainActivity : Activity() {
         root.addView(footer, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, dp(34), Gravity.BOTTOM
         ))
+
+        // Android 15+ enforces edge-to-edge for targetSdk 35. Keep controls and
+        // footer clear of status/navigation bars while the background fills the screen.
+        root.setOnApplyWindowInsetsListener { _, insets ->
+            val left: Int
+            val top: Int
+            val right: Int
+            val bottom: Int
+            if (Build.VERSION.SDK_INT >= 30) {
+                val safeInsets = insets.getInsets(
+                    WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()
+                )
+                left = safeInsets.left
+                top = safeInsets.top
+                right = safeInsets.right
+                bottom = safeInsets.bottom
+            } else {
+                left = insets.systemWindowInsetLeft
+                top = insets.systemWindowInsetTop
+                right = insets.systemWindowInsetRight
+                bottom = insets.systemWindowInsetBottom
+            }
+            content.setPadding(
+                dp(28) + left,
+                dp(24) + top,
+                dp(28) + right,
+                dp(24) + bottom + dp(34)
+            )
+            val footerParams = footer.layoutParams as FrameLayout.LayoutParams
+            footerParams.bottomMargin = bottom
+            footer.layoutParams = footerParams
+            insets
+        }
         return root
     }
 
