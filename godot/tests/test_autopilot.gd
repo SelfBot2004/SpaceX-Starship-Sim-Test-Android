@@ -112,6 +112,18 @@ func _run_tests() -> void:
 	_expect(orbital_vehicle.get_altitude_m() < 1.0,"Earth-centred orbital coordinates must place the launch vehicle on the surface.")
 	_expect(is_equal_approx(orbital_vehicle._orbital_tangent(Vector3.UP).length(),1.0),"Orbital guidance must generate a normalized tangential heading.")
 	_expect(orbital_vehicle._orbital_target_basis().y.angle_to(Vector3.UP) < deg_to_rad(1.0),"Orbital launch attitude begins aligned with local radial-up.")
+	var orbital_tangent := orbital_vehicle._orbital_tangent(Vector3.UP)
+	orbital_vehicle.global_position = Vector3(0.0,150025.0,0.0)
+	orbital_vehicle.orbital_target_speed_m_s = sqrt(orbital_vehicle.EARTH_MU/(orbital_vehicle.EARTH_RADIUS_M+150025.0))
+	orbital_vehicle.linear_velocity = orbital_tangent*orbital_vehicle.orbital_target_speed_m_s
+	orbital_vehicle.autopilot_phase = "ORBITAL_INSERTION"
+	orbital_vehicle._update_orbital_flight(0.02,9.4,2250000.0)
+	_expect(orbital_vehicle.autopilot_phase == "ORBITAL_COAST","Reaching circular velocity inside the radial-speed gate must complete orbital insertion.")
+	_expect(orbital_vehicle.orbital_period_s > 5000.0 and orbital_vehicle.orbital_period_s < 7000.0,"A 150 km orbit should produce a period near 90 minutes.")
+	orbital_vehicle._update_orbital_flight(orbital_vehicle.orbital_period_s+1.0,9.4,2250000.0)
+	_expect(orbital_vehicle.autopilot_phase == "ORBIT_COMPLETE","One complete orbital period must raise the full-orbit event.")
+	orbital_vehicle.request_reentry()
+	_expect(orbital_vehicle.autopilot_phase == "REENTRY","A completed orbital plan must accept a re-entry request.")
 	orbital_vehicle.queue_free()
 	_expect(is_equal_approx(vehicle.propellant_remaining_kg,450000.0),"Reset should restore the 450 tonne propellant load.")
 	vehicle.set_control_mode("AUTOPILOT")
