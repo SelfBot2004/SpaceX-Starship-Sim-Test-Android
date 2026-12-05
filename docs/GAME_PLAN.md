@@ -5,7 +5,7 @@
 **Target platform:** Android, initially Samsung Galaxy A15 5G  
 **Engine direction:** Godot 4; renderer selection pending Galaxy A15 5G benchmarking (Mobile/Vulkan vs Compatibility/OpenGL ES)  
 **Status:** Design specification; features below are planned unless explicitly marked as prototype work  
-**Last consolidated:** 5 December 2026 (research integration and V4 infrastructure update)
+**Last consolidated:** 5 December 2026 (controls, accelerated operations, audiovisual identity and cinematography update)
 
 This is the canonical reference for the project's design. Update this file when decisions change. Keep the distinction between confirmed requirements, proposed features, research-backed behaviour and implemented/tested functionality.
 
@@ -1431,3 +1431,175 @@ Explain changes plainly, e.g. "Cloud rendering reduced one step because sustaine
 - Native executable updates use the platform's normal signed update mechanism.
 - The base game remains playable offline.
 - Every claimed optimisation is supported by before/after measurements on representative hardware.
+
+
+## 20.19 Realism with accelerated ground operations
+
+The game should preserve physically coherent vehicle behaviour while avoiding unnecessary real-time waiting. The governing principle is **Realistic Simulation, Accelerated Operations**: realism belongs in the flight and systems model; routine preparation and mechanical animations must respect the player's time.
+
+### Operation time modes
+
+Provide three user-selectable behaviours for eligible ground operations:
+- **Real-time:** full-duration operation and animation.
+- **Accelerated:** operation and its visual presentation run at a configurable faster rate.
+- **Skip:** resolve the operation immediately to its valid completed state, with a concise status summary.
+
+Apply this consistently to propellant loading, tank conditioning/pressurisation where modelled, chopstick and tower-arm movement, countdown holds/countdowns, vehicle transfer between VAB/integration/launch locations, recovery securing, inspection, servicing and turnaround. Allow a global preference and per-operation override. The default should favour an engaging pace without making important events feel weightless.
+
+Time compression must not bypass state validity. Skipping a refuelling animation does not create propellant if supply, connection, capacity, temperature or pressure conditions are invalid. Skipping a tower movement does not permit collision or an unsafe catch configuration. A damaged vehicle remains damaged after a skipped turnaround. Any operation with a meaningful hazard, failure or player decision can pause for confirmation or resolve as a failed/aborted operation with a clear explanation.
+
+Simulation time and presentation time must be separated. An animation may be accelerated or omitted without fast-forwarding the live flight simulation or changing vehicle physics. If the player explicitly accelerates a safe ground operation, update its underlying operation state consistently and deterministically. Do not allow operation acceleration to skip safety interlocks, consume no resources, or create impossible state transitions.
+
+### VAB-to-pad workflow
+
+The VAB/vehicle design workflow should be a practical sandbox interface, not a mandatory transporter-driving minigame. Players can configure and save a vehicle, choose its integration/launch destination, and issue a transfer command. The vehicle can appear at the destination after a short transition or optional accelerated transport presentation. Preserve meaningful integration compatibility, facility occupancy, servicing state and configuration constraints. Manual transporter driving may be a later optional activity, never a required step for ordinary play.
+
+### Acceptance criteria
+- Routine ground tasks can be completed without waiting through every animation.
+- Real-time, accelerated and skip options are consistent across supported operations.
+- Skipping affects presentation/time-to-completion only; it cannot grant resources, erase damage or bypass constraints.
+- VAB-to-pad transfer does not require the player to drive a transporter.
+- Flight physics and autonomous stage operation remain independent of ground-operation time settings.
+
+## 20.20 Mobile flight-control interface and autopilot nudging
+
+The primary flight-control UI must be designed for touchscreens first. It should provide precise, predictable control without requiring a physical keyboard or gamepad. The control mapping is **mode-dependent**: the same touch sliders remain familiar, while the selected control mode defines whether they command actuators or adjust autopilot targets.
+
+### Core touch controls
+
+- **Throttle slider:** continuous throttle command with a clearly visible numerical percentage and optional fine-step nudge buttons. Include a distinct engine start/stop or cutoff control; do not hide emergency actions inside a slider gesture.
+- **Pitch, yaw and roll controls:** touch sliders or compact directional controls with a visible centre/deadband and configurable sensitivity. Include fine-adjustment nudges and a one-touch return-to-neutral/hold function.
+- **Attitude/flight reference:** central attitude indicator or 3D orientation cue, with target versus actual attitude clearly distinguished in Assist mode.
+- **Control feedback:** show command value, measured response, active limits and whether an input is being limited by actuator authority, aerodynamic authority, engine gimbal, structural envelope or autopilot constraints.
+- **Touch safety:** large targets, spacing, safe-area margins, optional left/right-handed layout, adjustable control scale and no accidental overlap with camera gestures. Critical shutdown controls require deliberate press-and-hold or a clear confirmation.
+
+### Three control modes
+
+1. **Manual:** sliders issue direct pilot commands to the relevant control systems. Stabilisation may be separately enabled as an explicit aid, but the UI must not silently reinterpret direct commands as trajectory targets.
+2. **Assist:** autopilot retains stabilisation and constraint management. Slider movement nudges the commanded target or requested control input (for example attitude target, heading, roll target or throttle request) within configured limits. The HUD shows target and actual state, and indicates when the computer is limiting or rejecting a request.
+3. **Autopilot:** the flight computer executes the active guidance profile. Player sliders do not directly fight the actuators; they adjust permitted mission targets or setpoints only when the relevant autopilot mode exposes them. Otherwise the controls are visibly inactive with a reason. A clear takeover action returns control to Manual.
+
+### Control architecture and safeguards
+
+- Separate raw touch input, pilot command, autopilot target, guidance output, actuator command and measured vehicle response.
+- Use explicit command arbitration so Manual, Assist and Autopilot cannot issue conflicting commands to the same actuator.
+- Apply deadbands, sensitivity curves, rate limits, command ramping and anti-windup where appropriate.
+- Respect actual control authority and vehicle configuration. An attitude target is not a guarantee that the vehicle can achieve it.
+- Assist mode should nudge the target state rather than repeatedly overwrite autopilot output. The autopilot must replan around the new target and current fuel, damage, atmosphere, trajectory and actuator limits.
+- Make mode transitions explicit and predictable. Show a short status confirmation when authority changes; never pause the simulation during a handoff.
+- Preserve independent control computers for Starship and Super Heavy. Switching the player between stages hands the previous stage back to its own current-state autopilot.
+- Provide configurable control profiles and an option to disable individual axes. Gyro/controller support can be added later without changing the command architecture.
+
+### Acceptance criteria
+- Identical slider gestures have documented, predictable meanings in each mode.
+- Assist nudges alter targets without fighting the stabilisation loop.
+- Manual takeover is immediate and does not teleport or reset the vehicle state.
+- Autopilot limits and rejected commands are visible to the player.
+- Touch controls remain usable during high workload and do not conflict with camera input.
+
+## 20.21 Individual Raptor engine control and visualisation
+
+Provide a configuration-aware engine panel showing each installed engine in its actual position. Do not assume every vehicle or historical configuration has the same engine count or arrangement.
+
+### Engine diagram and state
+
+- Generate the diagram from the active vehicle's engine layout/configuration data, including stable engine IDs and position/orientation.
+- Show each engine's state independently: unavailable, ready, starting, running, commanded shutdown, failed to ignite, degraded, flameout or damaged, as applicable to the simulation model.
+- Show per-engine commanded throttle and measured/estimated thrust where available. Chamber pressure, temperature, turbomachinery and other values must only appear when the model actually simulates them; do not fabricate detailed telemetry.
+- Selecting an engine opens its component detail, condition, fault history, control availability and relevant measurements.
+- Display engine-out/asymmetric-thrust effects and any autopilot compensation status.
+
+### Controls and safeguards
+
+- Individual engine cutoff must be available for sandbox experimentation and emergency control.
+- Require deliberate press-and-hold or a confirmation step for destructive/mission-critical actions; provide an optional advanced setting for experienced players.
+- Provide clearly separated controls for start selected, shut down selected, start available configured sequence and shutdown all. Do not conflate shutdown with permanent failure.
+- Engine restart availability depends on vehicle/engine state, ignition limits, propellant/feed conditions and the configured simulation model.
+- The flight model must propagate an engine shutdown or failure into total thrust, torque, mass flow, centre-of-mass/inertia evolution, control authority, fuel use, thermal state and autopilot feasibility.
+- The autopilot may compensate only within real simulated limits; it must not magically replace lost thrust.
+
+## 20.22 Raptor visual, plume and audio direction
+
+Raptor presentation should feel powerful and mechanically credible. The target is a distinctive, high-energy engine and plume, not a permanently oversized fantasy flame.
+
+### Engine asset direction
+- Model recognisable nozzle, chamber, plumbing, actuators, mounts, thermal discolouration and generation-specific details to the level supported by public reference material.
+- Separate engine generations/configurations as data-driven visual variants. Do not imply every Raptor generation is visually or mechanically identical.
+- Use physically plausible metallic and ceramic materials, controlled reflections and close-up detail LODs.
+- Keep engine geometry, animation and shader cost within the Galaxy A15 budget. Use instancing/mesh reuse for repeated components where appropriate.
+
+### Plume and environment
+- Plume appearance responds to engine type, throttle, atmosphere, altitude, pressure regime and camera exposure.
+- Use layered bright core, expanding exhaust, heat shimmer, atmospheric interaction, ground dust/steam and light contribution where appropriate.
+- Shock-cell/diamond structures may appear when physically appropriate to the nozzle/ambient pressure relationship; do not show them as a universal decorative pattern.
+- Ground interaction should respond to distance, surface material, water/deluge, structures and wind. Avoid a single generic smoke cloud.
+- Protect vehicle detail from exposure clipping. Provide quality tiers for plume particles, volumetrics, reflections and ground effects.
+
+### Audio
+- Build a layered engine sound with low-frequency body, broadband roar, combustion/mechanical texture and environment-dependent reflections. Use original recordings or licensed/synthesised sound; do not imply a perfect reproduction of a real Raptor recording unless a verified source and rights exist.
+- Mix engine count, throttle, distance, occlusion, camera position and atmospheric propagation. Provide a phone-speaker-safe mix and headphone option.
+- Use batched/layered audio and bounded emitters rather than dozens of high-cost full-quality sources on the target phone.
+- External engine sound must not travel through vacuum. Internal structure-borne vibration, suit/craft audio and radio communications are separate presentation channels.
+- Engine audio and visual effects are presentation systems driven by the authoritative engine state, never the source of engine simulation.
+
+## 20.23 Original brand identity and visual UI system
+
+The project should have the cleanliness, discipline and visual confidence associated with high-quality aerospace interfaces while maintaining a clearly independent identity. The aim is not to imitate SpaceX's logo, wordmark, typography, livestream package or exact layout.
+
+### Identity principles
+- Original geometric symbol paired with a custom wordmark/title treatment; the symbol must also work alone as the launcher icon, loading mark and small telemetry glyph.
+- Retain the project's heat-shield/tessellating geometric motif as a source of identity, but simplify it into a legible mark rather than relying on a decorative field of tiles everywhere.
+- Graphite/near-black surfaces, white/silver typography and a restrained signal-orange accent. Orange indicates selected state, warning or key event; it is not a universal highlight colour.
+- Strong typography hierarchy, deliberate spacing, alignment, thin dividers and simple geometry. Monospaced numerals for telemetry; highly legible sans-serif for labels and headings.
+- Avoid gratuitous glow, excessive gradients, decorative glass effects, dense borders, oversized branding and unnecessary animation.
+- Do not use SpaceX's wordmark/X symbol or NASA insignia. Do not reproduce a proprietary webcast screen. Third-party fonts and graphic assets require licence checks.
+
+### Shared design system
+Define reusable tokens for colour, type scale, spacing, corner radius, line weight, icon geometry, animation duration, warning/error states and touch target sizes. The title screen, VAB, flight HUD, engine panel, broadcast overlay, diagnostics and settings must feel like parts of one product.
+
+## 20.24 Cinematography, camera direction and broadcast presentation
+
+A separate research and design specification is maintained in [Cinematography and Camera Direction Study](CINEMATOGRAPHY_AND_CAMERA_DIRECTION_STUDY.md). It studies public launch coverage and feature-film cinematography, including *First Man*, *Apollo 13* and *Gravity*. The key principle is that cinematic presentation observes the simulation; it must never script or alter flight physics.
+
+### Camera modes
+- **Adaptive follow (default):** auto-frame the selected vehicle using predicted motion and damped tracking, with immediate manual override.
+- **Manual:** full pan/orbit/zoom and target selection.
+- **Cinematic director:** optional event-aware shot selection and camera choreography.
+- **Broadcast / mission-control:** multi-camera event coverage with telemetry and concise callouts.
+- **Engineering review:** fixed camera sources and slow-motion event windows for inspecting what happened; not a career or progression replay system.
+- **Vehicle-mounted cameras:** configuration-valid exterior, engine, flap, aft and forward views.
+
+Camera selection is independent of which vehicle the player controls. The player may fly one stage while viewing the other. Manual camera override must always be available.
+
+### Camera network and shot language
+- Use fixed pad/tower/landing-zone cameras, long-lens tracking cameras, selected high-speed cameras and vehicle-mounted views.
+- Trigger high-speed camera capture around defined events where useful; use slow motion only to clarify short mechanical or aerodynamic events.
+- Build event-aware shot grammar for countdown, ignition, liftoff, Max Q, staging, boostback, re-entry, landing flip, tower approach and catch.
+- Use wide establishing views for geography, tracking views for trajectory, detail views for mechanisms and an uninterrupted master view for staging and catch.
+- Maintain screen direction and spatial orientation across cuts. Automated cuts must add information and must never interrupt active manual control.
+- Provide a stable camera feed when a source is obscured, damaged or unavailable; do not pretend every camera can see through structures.
+
+### Film-language influences
+- *First Man*: intimate documentary framing and tactile, constrained capsule/ground views contrasted with open, composed planetary imagery.
+- *Apollo 13*: procedural realism, credible interior viewpoints and instrumentation integrated into the environment.
+- *Gravity*: previsualised continuous camera movement and strong spatial continuity in zero-g/orbital scenes.
+- Documentary and large-format traditions: purposeful observation, wide-to-tight shot progression, restrained movement and scale communicated through composition rather than constant effects.
+
+These are technique studies, not instructions to copy any film's exact shots, grade, music or protected imagery.
+
+### Lighting, sound and performance
+- Use motivated sunlight, pad floodlights, practical industrial lighting, physically credible stainless reflections and controlled plume exposure.
+- Space scenes use a dominant solar direction and hard shadow logic; avoid studio-like omnidirectional fill.
+- Cinematic post-effects (shake, motion blur, depth of field, grain, lens flare) are restrained, optional and independently configurable.
+- Sound design preserves dynamic range and environmental propagation. Engine roar, alarms and radio callouts have separate priorities. External engine sound does not propagate through vacuum.
+- On Galaxy A15, use one active high-quality camera feed and low-cost/sequential alternatives rather than rendering many full-resolution feeds simultaneously. Camera logic is event-driven and separate from physics.
+- Provide reduced-motion settings, fixed-horizon option and no-shake mode. HUD and flight controls remain readable and responsive in every camera mode.
+
+### Acceptance criteria
+- Cinematic director never changes authoritative vehicle state or flight-control commands.
+- Camera override is immediate; critical manual controls cannot be interrupted by automatic cuts.
+- Staging and catch can be watched in a continuous master shot.
+- Shot selection is event-driven and information-led, not random.
+- Cinematic effects are optional and do not obscure vehicle/telemetry.
+- Audio propagation follows the environment and remains performant on the target device.
+
