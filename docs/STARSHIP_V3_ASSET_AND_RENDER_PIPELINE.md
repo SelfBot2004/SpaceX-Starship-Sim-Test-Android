@@ -54,3 +54,5 @@ The flight scene now uses filmic tone mapping, sky-based ambient/reflected light
 - **High Detail**: longer shadow range, stronger plume bloom and screen-space ambient occlusion.
 
 The high-detail profile is optional because the target is a mid-range Android device. Device-side frame-time, thermal and battery testing determines whether it should be enabled by default. These are mobile PBR upgrades, not a claim of final SpaceX broadcast-render quality.
+
+The Android project now targets Godot's Mobile renderer rather than GL Compatibility, enabling the PBR, shadow and post-processing path on Vulkan-capable devices such as the Galaxy A15 5G. The balanced/high-detail profiles are designed around that renderer. Device compatibility, frame pacing and thermal behaviour still require a physical handset test.
