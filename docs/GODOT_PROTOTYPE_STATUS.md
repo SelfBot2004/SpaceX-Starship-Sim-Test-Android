@@ -16,7 +16,7 @@ The HUD now exposes exactly two modes:
 - **Manual:** throttle, pitch, yaw and roll are direct pilot commands.
 - **Autopilot:** guidance controls the flight phases and throttle, while pitch, yaw and roll remain available as additive pilot torque inputs. Moving an attitude slider does not disengage autopilot. Throttle remains guidance-managed in this mode.
 
-The primary launch action starts the vehicle upright on a ground pad offset 120 m from the tower and runs a single 6 km ascent, engine cutoff, target-directed bellyflop, powered flip, landing burn and fixed-height chopstick catch sequence. Selecting Autopilot from standby starts this same sequence rather than leaving the vehicle in an idle autopilot state. The vacuum engines remain visible but are excluded from the three-engine sea-level flight profile. Guidance is still a simplified experimental game controller, not flight-qualified guidance or Starship flight software.
+The primary launch action starts the vehicle upright on a ground pad offset 120 m from the tower and runs a single 6 km ascent, engine cutoff, target-directed bellyflop, powered flip, landing burn and fixed-height chopstick catch sequence. Selecting Autopilot from standby starts this same sequence rather than leaving the vehicle in an idle autopilot state. The vacuum engines remain visible but are excluded from the atmospheric test profile. Around 4.8 km, one sea-level Raptor is deliberately cut only when two-engine T/W is at least 1.12 and the landing fuel budget remains protected; the reduced-thrust vehicle continues toward 6 km. If the engine-out gate is not satisfied, no forced cutoff occurs. The ascent controller reserves an 18% landing target plus a 35-second two-engine landing-burn estimate; 15% is tracked as a lower reserve floor. Actual end-of-flight reserve is not yet validated. Guidance is still a simplified experimental game controller, not flight-qualified guidance or Starship flight software.
 
 ## Atmosphere and environment
 
@@ -27,13 +27,17 @@ The live atmosphere panel exposes:
 - Wind speed: 0–40 m/s
 - Wind direction: 0–359°
 
-Density and scale height affect the simplified atmospheric density and drag calculation. Wind changes air-relative velocity for drag. Gravity changes the rigid body's gravity scale. A basic visual fog response follows the density setting. These are sandbox controls, not a full meteorological model or a geographically accurate atmosphere.
+Density and scale height affect exponential atmospheric density, dynamic pressure, broadside/tail-first drag and flap force. Wind changes air-relative velocity for drag and control surfaces. Gravity changes the rigid body's gravity scale. A basic visual fog response follows the density setting. The bellyflop uses a high broadside projected area and aerodynamic drag to oppose descent; per-flap forces are applied at the four flap hinge locations. This is still a simplified coefficient model, not CFD or validated Starship aerodynamics. These are sandbox controls, not a full meteorological model or a geographically accurate atmosphere.
 
 ## Simulation scope
 
 Implemented:
 - Godot rigid-body 3D vehicle with collision shape.
-- Gravity, exponential atmospheric density, quadratic drag and configurable wind.
+- Gravity, exponential atmospheric density, quadratic air-relative drag, dynamic pressure, broadside-vs-axial projected area, simple body lift and configurable wind.
+- Four individual aerodynamic flap forces applied at their hinge offsets, with dynamic-pressure-dependent authority and live flap-angle telemetry.
+- Conditional one-engine sea-level cutoff near 4.8 km when two-engine thrust-to-weight and protected fuel budget permit; reduced-thrust climb continues toward 6 km.
+- 18% target landing reserve, 15% reserve floor telemetry and a conservative landing-burn budget in the ascent cutoff gate.
+- Flight debug export writes a timestamped UTF-8 text file into public `Documents/Starship Flight Simulator/` and requests the Android file manager to open that folder.
 - Per-engine thrust contributions and engine state.
 - Simple propellant mass flow and changing vehicle mass.
 - Two-mode Manual/Autopilot control; pilot attitude inputs remain available while autopilot guidance stays engaged.
@@ -51,7 +55,7 @@ Still absent:
 - Engine ignition/shutdown transients, throttling envelopes, gimbal actuators and engine-specific thermal/pressure states.
 - Tank pressurisation, propellant slosh, feed-system dynamics and detailed cryogenic thermodynamics.
 - Variable mass distribution and centre-of-mass/inertia updates as propellant is consumed.
-- Validated per-flap aerodynamic lift/moment coefficients, hypersonic heating, TPS tile damage and structural failure. Visual flap deflection is implemented, but the current force model remains simplified.
+- Validated per-flap aerodynamic lift/moment coefficients, hypersonic heating, TPS tile damage and structural failure. Flaps now produce physical force at their hinges, but coefficients and control laws remain simplified and unvalidated.
 - Horizontal landing guidance, landing-site selection, terrain avoidance and precision pad targeting.
 - Orbital mechanics, staging and Super Heavy; the current mock Mechazilla catch is a local solo-ship recovery demonstration only.
 - Final Raptor audio, detailed engineering-grade Raptor meshes and calibrated plume/combustion effects; current engine models and plumes are procedural visual approximations.
@@ -69,7 +73,7 @@ The Godot CI workflow has successfully imported/parsed the project and run:
 - Automated ascent/hold/landing controller tests, including a deterministic closed-loop vertical profile.
 - Four-World persistence and isolation tests.
 
-The current test suite also checks the two-mode HUD, pilot attitude input while autopilot remains active, and the mock `CAUGHT` phase. These tests do not replace a visual/manual flight test on the Galaxy A15 5G. No target-device FPS, thermal or touch-usability claim is made.
+The current test suite also checks the two-mode HUD, pilot attitude input while autopilot remains active, conditional engine-out logic, failed-engine persistence through landing, 6 km atmospheric density, upward bellyflop drag, and dynamic flap force. The Android public-folder debug export is code-reviewed but requires device-side validation. These tests do not replace a visual/manual flight test on the Galaxy A15 5G. No target-device FPS, thermal or touch-usability claim is made.
 
 ## Android packaging
 
