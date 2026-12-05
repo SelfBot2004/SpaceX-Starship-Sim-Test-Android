@@ -51,6 +51,14 @@ func _run_smoke_test() -> void:
 		quit(1)
 		return
 
+	var launch_start_y := vehicle.global_position.y
+	for frame in range(90):
+		await physics_frame
+	if vehicle.global_position.y <= launch_start_y + 0.1:
+		push_error("Powered 3D physics test did not lift the vehicle clear of the pad.")
+		quit(1)
+		return
+
 	vehicle.set_engine_running(0, false)
 	if vehicle.get_running_engine_count() != 5:
 		push_error("Individual engine shutdown did not update engine state.")
