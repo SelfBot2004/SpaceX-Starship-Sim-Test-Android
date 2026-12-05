@@ -1698,3 +1698,35 @@ The separate Godot Android export pipeline has succeeded. The ARM64 debug APK wa
 - APK SHA-256: `e95a65accbeec9cdc03a2dc5864d64f5bfc5d9da5101070007bd252ceae6bf31`
 
 The Android APK is a standalone Godot test app, not a merge into the original Kotlin title-screen/diagnostics app. The build was CI-exported and signature-verified; it has not yet been installed or manually tested on the Galaxy A15 5G. Device performance, touch layout, graphics correctness and real-time autopilot flight/landing remain user/device verification gates.
+
+
+## 20.28 Flight-deck camera, flight planning, time warp and V3 exterior pass (5 December 2026)
+
+This pass extends the standalone Godot Android flight test. It does not mark the full Starship Flight Simulator or Stage 0/1 complete.
+
+### Implemented in source / CI build pipeline
+- Landscape-only Godot Android export configuration.
+- Orbital camera offsets and camera-up vector are derived from the Starship body basis, so the camera follows the vehicle's attitude through bellyflop and flip rather than assuming a world-upright ship.
+- Double-tap on the unobstructed main screen resets orbital camera yaw, pitch and distance. A minimum orbit distance preserves the complete 52.1 m ship envelope in frame.
+- Ship controls are hidden behind a Ship Settings toggle by default; the normal flight view retains telemetry and clear plume visibility.
+- Manual throttle override remains live during autopilot; flight guidance still owns the phase and attitude controller. A hand-back control restores automatic throttle.
+- Flight planner exposes a suborbital tower-return profile and an experimental orbital insertion/coast profile, target altitude and an inclination/heading input.
+- Orbital prototype adds Earth-centred inverse-square gravity, radial ascent, a gradual gravity-turn attitude target, tangential velocity insertion, circular-orbit speed target, one-period coast tracking and a re-entry request.
+- Time-warp popup exposes 1×/2×/5×/10× and event fast-forward to MECO, orbital insertion, full orbit, re-entry, flip, landing and catch. Event fast-forward returns to 1× at the target phase.
+- Licensed Starship Block 3 exterior model is fetched and simplified during CI rather than stored as a large binary in the source tree. The imported hull is aligned to the 52.1 m × 9 m public envelope; procedural flaps, Raptor assemblies and plume nodes remain independent and animated. A procedural hull fallback remains available.
+- Pause menu now includes in-app CC BY 4.0 attribution for the exterior asset.
+
+### Important validation boundary
+- The orbital profile is a first point-mass/rigid-body prototype. It has not yet been demonstrated to reach a stable orbit with a realistic fuel margin, complete a full orbit, or perform a safe re-entry/return. It is not a replacement for the missing Super Heavy stage and full launch-stack simulation.
+- The 1,200 t orbital propellant load is a public-capacity assumption used for this experiment; the 120 t dry mass, 2.25 MN per-engine thrust, 330 s Isp and several engine/aero parameters remain simplified gameplay inputs.
+- The CC BY exterior model is community-made visual reference geometry, not SpaceX CAD. Raptor, flap and booster meshes from that asset are hidden where the simulator has independent procedural assemblies. No final SpaceX broadcast-render fidelity or Galaxy A15 frame rate is claimed.
+- Android asset download/import, touch camera reset, pause/settings layout, throttle override, time warp, full orbital flight and the public debug-folder action all require a fresh APK install and device test.
+
+### Next gates
+1. Get Godot parsing, scene smoke tests, flight-model tests and Android APK export green with the external model asset included.
+2. Inspect the imported exterior at multiple camera angles; fix any GLB hierarchy, scale, texture or flap overlap issues.
+3. Test double-tap camera reset, pinch zoom, landscape locking and control visibility on the Galaxy A15.
+4. Run repeatable suborbital recovery tests and record full debug logs.
+5. Validate orbital insertion/fuel reserve analytically and in integrated flight before presenting it as a successful orbit feature.
+6. Build a physically separate Super Heavy booster, hot-staging sequence, booster return and booster/Ship Mechazilla recovery loop.
+7. Continue toward the four-World sandbox, historical vehicle configurations, component damage/repair, orbital logistics/refuelling and launch-site network already specified above.
