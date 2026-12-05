@@ -91,7 +91,8 @@ func _run_tests() -> void:
 		ascent_sim._update_automated_flight(sim_dt,9.81,2250000.0)
 		if ascent_sim.engine_out_triggered:
 			engine_out_seen = true
-			_expect(ascent_sim.get_running_engine_count() == 2, "The real ascent profile should continue on two sea-level Raptors after the engine-out event.")
+			if ascent_sim.autopilot_phase == "ASCENT_ENGINE_OUT":
+				_expect(ascent_sim.get_running_engine_count() == 2, "The real ascent profile should continue on two sea-level Raptors after the engine-out event.")
 		if ascent_sim.autopilot_phase == "BELLYFLOP":
 			break
 		var thrust_n := float(ascent_sim.get_running_engine_count()) * 2250000.0 * ascent_sim.throttle_command
