@@ -644,6 +644,7 @@ func _build_plan_flight_window() -> void:
 	plan_type_selector.add_item("ORBITAL INSERTION / COAST")
 	plan_type_selector.item_selected.connect(func(i:int):
 		plan_altitude_slider.min_value = 80000.0 if i == 1 else 6000.0
+		plan_altitude_slider.max_value = 200000.0 if i == 1 else 50000.0
 		plan_altitude_slider.value = 150000.0 if i == 1 else 6000.0)
 	stack.add_child(plan_type_selector)
 	var site_label := Label.new()
@@ -658,7 +659,7 @@ func _build_plan_flight_window() -> void:
 	stack.add_child(altitude_label)
 	plan_altitude_slider = HSlider.new()
 	plan_altitude_slider.min_value = 6000.0
-	plan_altitude_slider.max_value = 200000.0
+	plan_altitude_slider.max_value = 50000.0
 	plan_altitude_slider.step = 1000.0
 	plan_altitude_slider.value = 6000.0
 	plan_altitude_slider.value_changed.connect(func(v:float): altitude_label.text = "TARGET ALTITUDE: %.0f km" % (v/1000.0))
