@@ -40,7 +40,18 @@
     "local_ground_frame": "ENU",
     "vehicle_body_frame": "forward_right_down",
     "attitude_representation": "quaternion_xyzw",
-    "altitude_datum": "source_declared"
+    "altitude_datum": "source_declared",
+    "world_frame_axes": {
+      "x": "east",
+      "y": "up",
+      "z": "south",
+      "notes": "Right-handed local rendering frame; convert surveyed ENU (east,north,up) coordinates explicitly rather than silently swapping axes."
+    },
+    "local_ground_frame_axes": {
+      "x": "east",
+      "y": "north",
+      "z": "up"
+    }
   },
   "sources": {
     "spacex_archive": {
@@ -125,6 +136,20 @@
       "title": "SpaceX Starship-Super Heavy LC-39A Final EIS, Volume I",
       "url": "https://www.faa.gov/space/stakeholder_engagement/spacex_starship_ksc/SpaceX-SSH-LC-39A-Final-EIS-Volume-I.pdf",
       "type": "government_primary",
+      "accessed": "2026-12-05"
+    },
+    "spaceflightnow_f15": {
+      "publisher": "Spaceflight Now",
+      "title": "Starship returns to Starbase and a successful tower catch",
+      "url": "https://spaceflightnow.com/2026/11/13/live-coverage-starship-flight-15-attempts-to-recover-full-vehicle-in-double-launch-pad-catch/",
+      "type": "secondary_post_flight_reporting",
+      "accessed": "2026-12-05"
+    },
+    "spacecom_f15": {
+      "publisher": "Space.com",
+      "title": "Starship Flight 15 live updates: Starship lands from orbit for 1st time",
+      "url": "https://www.space.com/news/live/spacex-starship-flight-15-live-updates-nov-14-2026-starship-first-double-landing-attempt",
+      "type": "secondary_post_flight_reporting_with_quoted_SpaceX_commentary",
       "accessed": "2026-12-05"
     }
   }
