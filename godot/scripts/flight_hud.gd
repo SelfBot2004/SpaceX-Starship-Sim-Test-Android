@@ -594,7 +594,7 @@ func _build_credits_window() -> void:
 	margin.add_child(stack)
 	var attribution := Label.new()
 	attribution.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	attribution.text = "Starship Block 3 exterior model: “SpaceX Starship Block 3” by Clarence365, licensed under Creative Commons Attribution 4.0 (CC BY 4.0). Source model: https://sketchfab.com/3d-models/spacex-starship-block-3-6f6c6f88a3eb4b4d822fdca66733fbb2. Retrieved through haskaomni/blueprint (https://github.com/haskaomni/blueprint). This project simplifies geometry and textures for mobile and hides the booster, Raptor and flap mesh groups where separate simulator systems are used. The procedural flap, engine, plume and flight-control systems are original simulator implementations. Not affiliated with or endorsed by SpaceX."
+	attribution.text = "Starship Block 3 exterior model: “SpaceX Starship Block 3” by Clarence365, licensed under Creative Commons Attribution 4.0 (CC BY 4.0). Source model: https://sketchfab.com/3d-models/spacex-starship-block-3-6f6c6f88a3eb4b4d822fdca66733fbb2. Retrieved through haskaomni/blueprint (https://github.com/haskaomni/blueprint). This project simplifies geometry and textures for mobile, hides the Super Heavy and flap mesh groups in the solo-Ship flight scene, and retains the detailed Ship Raptor 3 mesh group. Simulator-controlled plumes, gimbal movement, flap aerodynamics and flight-control systems are original simulator implementations. Not affiliated with or endorsed by SpaceX."
 	stack.add_child(attribution)
 	var close := Button.new()
 	close.text = "CLOSE"
@@ -688,6 +688,7 @@ func update_telemetry(data:Dictionary) -> void:
 	if int(data.get("world_slot",0)) > 0:
 		phase_text += "  /  WORLD %d · %s" % [int(data.get("world_slot",0)),str(data.get("world_name",""))]
 	phase_text += "  /  V3 EXTERIOR" if bool(data.get("external_model_loaded",false)) else "  /  PROCEDURAL FALLBACK"
+	phase_text += "  /  RAPTOR 3 MESH" if bool(data.get("external_raptor_loaded",false)) else "  /  PROCEDURAL RAPTORS"
 	if str(data.get("flight_plan_type","SUBORBITAL")) == "ORBITAL":
 		phase_text += "  /  ORBITAL %.0f km" % (float(data.get("altitude_m",0.0))/1000.0)
 		if bool(data.get("orbital_insertion_complete",false)):
