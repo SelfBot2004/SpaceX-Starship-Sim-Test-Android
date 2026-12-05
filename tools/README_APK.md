@@ -24,7 +24,7 @@ python tools/apk_manager.py device-check
 
 - `inspect` reports package ID, version, file size and SHA-256.
 - `verify` checks APK structure, package identity, versionCode, Android APK signature and optional checksum/certificate pin.
-- `install` verifies first, then uses `adb install -r` to install/update in place. It does not uninstall first.
+- `install` verifies first, checks the currently installed versionCode when present, blocks accidental downgrades, then uses `adb install -r` to install/update in place. It does not uninstall first. Android itself enforces signing-certificate continuity.
 - `device-check` checks ADB and the installed package path.
 
 The verifier uses Android's official SDK tooling rather than trusting the APK filename. A valid signature proves the APK is signed and intact; use `--cert-sha256` to enforce a known signer identity. Keep release signing keys private. Never commit keystores, passwords or private signing material.
