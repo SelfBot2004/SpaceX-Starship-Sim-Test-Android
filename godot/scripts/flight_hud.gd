@@ -256,6 +256,10 @@ func update_telemetry(data:Dictionary) -> void:
 	autopilot_status_label.text = "%s / %s" % [str(data.get("mode","MANUAL")), str(data.get("autopilot_phase","IDLE"))]
 	var auto := str(data.get("mode","MANUAL")) == "AUTOPILOT"
 	mode_selector.select(1 if auto else 0)
+	throttle_slider.set_value_no_signal(float(data.get("throttle",0.0)))
+	pitch_slider.set_value_no_signal(float(data.get("pilot_pitch_input",0.0)))
+	yaw_slider.set_value_no_signal(float(data.get("pilot_yaw_input",0.0)))
+	roll_slider.set_value_no_signal(float(data.get("pilot_roll_input",0.0)))
 	throttle_slider.editable = not auto
 	for button in engine_buttons:
 		button.disabled = auto
