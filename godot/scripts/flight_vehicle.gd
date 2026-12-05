@@ -302,7 +302,7 @@ func start_automated_test_flight() -> void:
 
 
 func request_automated_landing() -> void:
-	if get_altitude_m() <= 0.5 and absf(linear_velocity.y) < 0.5:
+	if get_altitude_m() <= 0.25 and absf(linear_velocity.y) < 0.5:
 		autopilot_phase = "LANDED"
 		touchdown_detected = true
 		throttle_command = 0.0
@@ -341,7 +341,7 @@ func _update_automated_flight(delta: float, gravity_m_s2: float, running_count: 
 			if autopilot_hold_timer_s >= 3.0:
 				autopilot_phase = "LANDING"
 		"LANDING":
-			desired_vertical_speed = FlightModel.landing_descent_speed(altitude)
+			desired_vertical_speed = FlightModel.landing_descent_speed(altitude, 6.0, 0.8, 100.0)
 			desired_acceleration = clampf((desired_vertical_speed - vertical_speed) * 0.8, -4.0, 4.0)
 		_:
 			return
@@ -358,7 +358,7 @@ func _update_automated_flight(delta: float, gravity_m_s2: float, running_count: 
 func _update_autopilot_touchdown() -> void:
 	if autopilot_phase != "LANDING":
 		return
-	if get_altitude_m() <= 0.65 and absf(linear_velocity.y) <= 1.6:
+	if get_altitude_m() <= 0.25 and absf(linear_velocity.y) <= 1.6:
 		autopilot_phase = "LANDED"
 		touchdown_detected = true
 		throttle_command = 0.0
@@ -371,6 +371,7 @@ func reset_flight_test() -> void:
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	global_position = Vector3(0.0, 25.2, 0.0)
+	global_rotation = Vector3.ZERO
 	sleeping = false
 	dry_mass_kg = float(config.get("dry_mass_kg", 700000.0))
 	propellant_remaining_kg = float(config.get("propellant_mass_kg", 500000.0))
