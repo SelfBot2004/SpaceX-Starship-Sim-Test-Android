@@ -5,9 +5,24 @@
 **Target platform:** Android, initially Samsung Galaxy A15 5G  
 **Engine direction:** Godot 4; renderer selection pending Galaxy A15 5G benchmarking (Mobile/Vulkan vs Compatibility/OpenGL ES)  
 **Status:** Design specification; features below are planned unless explicitly marked as prototype work  
-**Last consolidated:** 5 December 2026 (controls, accelerated operations, audiovisual identity and cinematography update)
+**Last consolidated:** 5 December 2026 (V3 geometry, physical catch interface, camera modes, pause menu and session diagnostics)
 
 This is the canonical reference for the project's design. Update this file when decisions change. Keep the distinction between confirmed requirements, proposed features, research-backed behaviour and implemented/tested functionality.
+
+## Current Godot prototype implementation snapshot
+
+The active implementation branch is `feature/starship-catch-flaps-cameras-pause-v2` (draft PR #5). The following are now implemented in the standalone Godot Android test scene and pass Godot 4.4.1 CI:
+
+- A 52.1 m by 9 m Ship collision envelope, an ogive profile shaped around the forward flap hinge band, and a fixed eight-point launch mount supporting the aft skirt while leaving the vacuum bells clear of the ground.
+- Four independently moving flaps: high swept forward panels with root geometry following the ogive, tapered aft panels, longitudinal hinge rotation, separate surface treatments and visible aft-hinge RCS outlet/manifold proxies.
+- A roughly 146 m procedural Mechazilla lattice tower, horizontal-only chopstick closure, separate spherical Ship catch-pin colliders and physical chopstick-pad colliders. Catch requires both pin/pad contact envelopes, low approach speed and near-upright alignment.
+- Orbital 360-degree drag orbit with pinch zoom, phase-aware Cinematic camera, Flap Cam, Engine Cam and Tower Cam.
+- Pause menu with Resume Game, Exit to Menu, Settings and Open Debug Log Folder; an in-app flight-deck menu is available after exiting.
+- Append-only app-private text logging across sessions, with app lifecycle, one-second telemetry, pilot/engine/settings controls, camera gestures, pause/menu actions and debug-export events. The pause-menu export writes a timestamped UTF-8 copy to Android Documents.
+
+These are prototype implementations, not final aerospace-validated systems. The flap force coefficients, RCS control abstraction, tower structure, pin/pad contact tolerances and flight guidance remain game-scale approximations. Android MediaStore export and folder navigation still require a real Galaxy A15 test; CI cannot verify the phone's file manager, touch ergonomics, thermal performance, frame rate or a successful full 3D landing/catch.
+
+External V3 mesh, Raptor and plume asset candidates and their licence/performance caveats are recorded in [STARSHIP_V3_VISUAL_AND_CAMERA_REFERENCE.md](STARSHIP_V3_VISUAL_AND_CAMERA_REFERENCE.md). No multi-million-triangle or unclear-licence model has been inserted into the mobile build; the current runtime vehicle remains procedural pending an optimised, properly attributed asset pipeline.
 
 ## 1. Project vision
 
