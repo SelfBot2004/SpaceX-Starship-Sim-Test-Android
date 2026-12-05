@@ -650,18 +650,22 @@ func _warp_to_event(event_name: String) -> void:
 		return
 	var targets := {
 		"MECO":"BELLYFLOP",
+		"ORBIT INSERTION":"ORBITAL_COAST",
 		"FLIP":"FLIP",
 		"LANDING":"LANDING",
 		"MECHAZILLA CATCH":"CAUGHT",
 		"FULL ORBIT":"ORBIT_COMPLETE"
 	}
-	if not targets.has(event_name):
+	if event_name == "MECO" and vehicle.flight_plan_type == "ORBITAL":
+		time_warp_target_phase = "ORBITAL_COAST"
+	elif not targets.has(event_name):
 		_write_debug_event("TIME_WARP_REJECTED","event=%s;reason=event_not_in_current_flight_plan" % event_name)
 		return
+	else:
+		time_warp_target_phase = str(targets[event_name])
 	if event_name == "FULL ORBIT" and vehicle.flight_plan_type != "ORBITAL":
 		_write_debug_event("TIME_WARP_REJECTED","event=FULL ORBIT;reason=orbital_plan_required")
 		return
-	time_warp_target_phase = str(targets[event_name])
 	if vehicle.autopilot_phase == time_warp_target_phase:
 		_set_time_warp(1.0,"already at event")
 		return
