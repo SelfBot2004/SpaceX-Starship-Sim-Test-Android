@@ -11,6 +11,9 @@ func _initialize() -> void:
 	_test_vertical_acceleration()
 	_test_vertical_hold()
 	_test_mass_flow()
+	_test_vertical_controller()
+	_test_landing_profile()
+	_test_atmospheric_wind()
 	if failures.is_empty():
 		print("PASS: all flight-model tests passed.")
 		quit(0)
@@ -62,3 +65,28 @@ func _test_mass_flow() -> void:
 	_expect(is_equal_approx(flow, 3300000.0 / (330.0 * 9.80665)), "Mass flow must follow thrust divided by Isp and standard gravity.")
 	_expect(is_equal_approx(FlightModel.mass_flow_rate(0.0, 330.0), 0.0), "Zero thrust must consume no propellant.")
 	_expect(is_equal_approx(FlightModel.mass_flow_rate(3300000.0, 0.0), 3300000.0 / (0.001 * 9.80665)), "Invalid Isp must be bounded away from division by zero.")
+
+
+func _test_vertical_controller() -> void:
+	var hover_throttle := FlightModel.vertical_controller_throttle(1000000.0, 9.81, 0.0, 20000000.0)
+	_expect(hover_throttle > 0.48 and hover_throttle < 0.50, "Hover throttle should approximately balance weight.")
+	var upward_throttle := FlightModel.vertical_controller_throttle(1000000.0, 9.81, 2.0, 20000000.0)
+	_expect(upward_throttle > hover_throttle, "Positive vertical acceleration should request more thrust.")
+	var saturated := FlightModel.vertical_controller_throttle(1000000.0, 9.81, 20.0, 1000000.0)
+	_expect(is_equal_approx(saturated, 1.0), "Vertical controller must saturate at full throttle when thrust is insufficient.")
+
+
+func _test_landing_profile() -> void:
+	var high_descent := FlightModel.landing_descent_speed(200.0, 6.0, 0.8, 100.0)
+	var flare_descent := FlightModel.landing_descent_speed(50.0, 6.0, 0.8, 100.0)
+	var touchdown_descent := FlightModel.landing_descent_speed(0.0, 6.0, 0.8, 100.0)
+	_expect(is_equal_approx(high_descent, -6.0), "High-altitude landing target should use terminal descent speed.")
+	_expect(flare_descent > high_descent and flare_descent < touchdown_descent, "Landing flare should progressively reduce target descent speed.")
+	_expect(is_equal_approx(touchdown_descent, -0.8), "Touchdown target speed should be gentle.")
+
+
+func _test_atmospheric_wind() -> void:
+	var calm := FlightModel.atmospheric_wind_velocity(0.0, 90.0)
+	var crosswind := FlightModel.atmospheric_wind_velocity(10.0, 90.0)
+	_expect(calm.length() < 0.0001, "Zero wind speed should produce a zero wind vector.")
+	_expect(is_equal_approx(crosswind.length(), 10.0), "Wind vector magnitude should match the configured speed.")
