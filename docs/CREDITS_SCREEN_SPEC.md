@@ -1,13 +1,17 @@
 # In-Game Credits Screen — Design and Implementation Specification
 
-**Status:** Design specification only.  
-**Implementation status:** Not implemented. The current GitHub repository contains project documentation but does not yet contain the Godot application project or menu scenes.
+**Status:** Specification plus V1 implementation.  
+**Implementation status:** The native Android V1 title-screen app includes an AI transparency statement in its Credits & Licences dialog. The full category-based credits interface described below remains a future enhancement.
 
 ## Purpose
 
 Provide a readable in-game credits and third-party notices screen that acknowledges research contributors and any creators whose code, data, models, textures, fonts, sounds or other assets are actually included in a release.
 
 The screen must not imply that a research reference has been incorporated into the game. It must distinguish research acknowledgement from third-party material shipped with the application.
+
+## AI transparency disclosure
+
+The V1 Credits & Licences dialog includes a readable AI Transparency section. It explains the development uses of AI, review of AI-assisted contributions, and the need to verify technical claims, behaviour, tests, provenance and licences. It must not imply that AI output is automatically correct or that AI replaces the project author's responsibility. Keep wording consistent with the README and CREDITS.md.
 
 ## Entry point
 
