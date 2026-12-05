@@ -53,6 +53,10 @@ The OIG's 12–24 day pad-turnover discussion is likewise labelled as a planning
 
 The game plan described a prior `starship_flight_simulator_source.zip`, but the current repository tree contains no such archive. The plan now labels its contents as a historical description and requires recovery/inspection before reuse; the immediate path can instead be a clean Godot project.
 
+### SN10 failure evidence classification
+
+The data failure scenario previously labelled the entire SN10 hard-touchdown/fire chain as documented, even though the touchdown and subsequent fire are observed but the exact intervening damage/leak mechanism is not established. The scenario is now labelled `INFERRED`, with an explicit note separating the observations from the proposed causal mechanism; the flight-history table likewise marks residual leak/fire as possible rather than confirmed.
+
 ### Renderer decision
 
 Some documents prematurely treated Godot 4 Compatibility as a settled production renderer while the later performance plan required testing both Mobile and Compatibility on the Galaxy A15 5G. The master plan, README and engineering deep dive now keep the renderer decision open until actual device benchmarking.
