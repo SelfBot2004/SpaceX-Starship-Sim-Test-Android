@@ -27,8 +27,13 @@ func _run_smoke_test() -> void:
 		quit(1)
 		return
 	var skirt_bottom_y := vehicle.global_position.y - 22.5
-	if absf(skirt_bottom_y) > 0.15:
-		push_error("Aft skirt should start on the launch-pad surface; root_y=%.3f skirt_bottom_y=%.3f." % [vehicle.global_position.y,skirt_bottom_y])
+	var launch_mount := scene.get_node_or_null("LaunchMount")
+	if launch_mount == null or launch_mount.get_child_count() < 9:
+		push_error("Eight-point fixed launch mount must support the Starship skirt.")
+		quit(1)
+		return
+	if absf(skirt_bottom_y - 2.6) > 0.15:
+		push_error("Aft skirt should sit on the elevated launch mount; root_y=%.3f skirt_bottom_y=%.3f." % [vehicle.global_position.y,skirt_bottom_y])
 		quit(1)
 		return
 	var tower := scene.get_node_or_null("MechazillaLaunchTower")
