@@ -197,7 +197,9 @@ Do not reduce the mission to a generic failure; record the successful transfer m
 
 **Game lessons:** Both stages need independent return trajectories and resource budgets. Ship catch requires entry targeting, aerodynamic control, landing-burn execution, tower readiness and contact management. The booster case is a useful chain for low-propellant warning, boostback termination, trajectory-state validation, autonomous catch abort and offshore divert. Keep the reported alarm as an observed indication, not a proven root cause. Successful Ship catch does not mean booster success. Preserve contingency propellant instead of optimising only for nominal return.
 
-**Post-flight sources:** https://spaceflightnow.com/2026/11/13/live-coverage-starship-flight-15-attempts-to-recover-full-vehicle-in-double-launch-pad-catch/ and https://www.space.com/news/live/spacex-starship-flight-15-live-updates-nov-14-2026-starship-first-double-landing-attempt. SpaceX's dedicated page remains a planned-profile source and contains stale pre-launch wording.\n\n## 5. Cross-flight failure taxonomy
+**Post-flight sources:** https://spaceflightnow.com/2026/11/13/live-coverage-starship-flight-15-attempts-to-recover-full-vehicle-in-double-launch-pad-catch/ and https://www.space.com/news/live/spacex-starship-flight-15-live-updates-nov-14-2026-starship-first-double-landing-attempt. SpaceX's dedicated page remains a planned-profile source and contains stale pre-launch wording.
+
+## 5. Cross-flight failure taxonomy
 
 ### 5.1 Engines and propulsion
 
