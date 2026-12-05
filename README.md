@@ -10,6 +10,8 @@ This repository currently contains the living design and technical plan. Feature
 
 - [Master game plan](docs/GAME_PLAN.md)
 - [Research sources, licences and attribution register](docs/RESEARCH_SOURCES.md)
+- [Project credits and third-party notices](CREDITS.md)
+- [In-game credits screen specification](docs/CREDITS_SCREEN_SPEC.md)
 
 ## Research and attribution
 
