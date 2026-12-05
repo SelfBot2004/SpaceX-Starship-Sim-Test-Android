@@ -28,7 +28,7 @@ func _ready() -> void:
 	_open_flight_debug_log()
 	_build_environment()
 	vehicle = VehicleScene.instantiate() as FlightVehicle
-	vehicle.position = Vector3(-120.0,22.5,0.0)
+	vehicle.position = Vector3(-120.0,25.125,0.0)
 	add_child(vehicle)
 	_build_camera()
 	_build_mock_mechazilla()
@@ -431,6 +431,53 @@ func _build_environment() -> void:
 	pm.roughness = 0.75
 	pad.material_override = pm
 	add_child(pad)
+	# Fixed launch mount: eight support pedestals hold the aft-skirt ring above the flame path.
+	# This replaces generic landing feet; the vacuum bells remain clear of the ground.
+	var launch_mount := Node3D.new()
+	launch_mount.name = "LaunchMount"
+	launch_mount.position = Vector3(-120.0,0.0,0.0)
+	add_child(launch_mount)
+	var mount_steel := StandardMaterial3D.new()
+	mount_steel.albedo_color = Color(0.28,0.31,0.34)
+	mount_steel.metallic = 0.82
+	mount_steel.roughness = 0.48
+	var mount_hazard := StandardMaterial3D.new()
+	mount_hazard.albedo_color = Color(0.95,0.38,0.08)
+	mount_hazard.metallic = 0.35
+	mount_hazard.roughness = 0.58
+	var mount_ring := MeshInstance3D.new()
+	var mount_ring_mesh := TorusMesh.new()
+	mount_ring_mesh.inner_radius = 4.55
+	mount_ring_mesh.outer_radius = 5.35
+	mount_ring_mesh.ring_segments = 64
+	mount_ring.mesh = mount_ring_mesh
+	mount_ring.position.y = 2.28
+	mount_ring.material_override = mount_steel
+	launch_mount.add_child(mount_ring)
+	for support_index in range(8):
+		var support_angle := TAU * float(support_index) / 8.0
+		var support := StaticBody3D.new()
+		support.name = "SkirtSupport_%02d" % support_index
+		support.position = Vector3(cos(support_angle)*5.0,1.3,sin(support_angle)*5.0)
+		var support_mesh := MeshInstance3D.new()
+		var support_box := BoxMesh.new()
+		support_box.size = Vector3(1.6,2.6,1.6)
+		support_mesh.mesh = support_box
+		support_mesh.material_override = mount_steel
+		support.add_child(support_mesh)
+		var clamp_mesh := MeshInstance3D.new()
+		var clamp_box := BoxMesh.new()
+		clamp_box.size = Vector3(1.8,0.28,1.8)
+		clamp_mesh.mesh = clamp_box
+		clamp_mesh.position.y = 1.16
+		clamp_mesh.material_override = mount_hazard
+		support.add_child(clamp_mesh)
+		var support_collision := CollisionShape3D.new()
+		var support_shape := BoxShape3D.new()
+		support_shape.size = Vector3(1.6,2.6,1.6)
+		support_collision.shape = support_shape
+		support.add_child(support_collision)
+		launch_mount.add_child(support)
 	# High-contrast textured landing / catch bullseye with crosshair and segmented rings.
 	var target_image := Image.create(256,256,false,Image.FORMAT_RGBA8)
 	for y in range(256):
