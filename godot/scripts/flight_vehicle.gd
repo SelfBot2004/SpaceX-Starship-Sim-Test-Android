@@ -68,6 +68,8 @@ var _cryo_particles: Array[GPUParticles3D] = []
 var _q_ring: MeshInstance3D
 var _mach_ring: MeshInstance3D
 var _belly_flow: MeshInstance3D
+var body_visual_root: Node3D
+var external_model_loaded := false
 
 func _ready() -> void:
 	_load_configuration()
@@ -80,6 +82,7 @@ func _ready() -> void:
 	gravity_scale = 1.0
 	_build_textures()
 	_build_vehicle_visuals()
+	_load_external_visual_asset()
 
 func _load_configuration() -> void:
 	var file := FileAccess.open("res://config/prototype_ship.json", FileAccess.READ)
@@ -138,7 +141,52 @@ func _build_textures() -> void:
 			frost_image.set_pixel(x, y, Color(0.72, 0.86, 0.94, alpha))
 	_frost_texture = ImageTexture.create_from_image(frost_image)
 
+func _find_visual_node(root: Node, token: String) -> Node:
+	if root.name.to_lower().replace(" ","_").replace(".","").contains(token):
+		return root
+	for child in root.get_children():
+		var found := _find_visual_node(child,token)
+		if found != null:
+			return found
+	return null
+
+
+func _hide_external_subassembly(node: Node) -> void:
+	var clean_name := node.name.to_lower().replace(" ","_").replace(".","")
+	if clean_name.contains("superheavy") or clean_name.contains("raptor") or clean_name.contains("foward_flap") or clean_name.contains("aft_flaps"):
+		if node is Node3D:
+			(node as Node3D).visible = false
+	for child in node.get_children():
+		_hide_external_subassembly(child)
+
+
+func _load_external_visual_asset() -> void:
+	const ASSET_PATH := "res://assets/starship-block3-mobile.glb"
+	if not ResourceLoader.exists(ASSET_PATH):
+		return
+	var packed := load(ASSET_PATH) as PackedScene
+	if packed == null:
+		push_warning("Licensed V3 GLB was present but could not be loaded; using procedural body fallback.")
+		return
+	var imported_stack := packed.instantiate() as Node3D
+	if imported_stack == null:
+		push_warning("Licensed V3 GLB root was not Node3D; using procedural body fallback.")
+		return
+	# Source model bounds: ship group y=14.5..25.1 within a 25.1-unit full stack.
+	# Scale that 10.6-unit ship envelope to 52.1 m and align skirt/nose to our physics origin.
+	var model_scale := 52.1/(25.1-14.5)
+	imported_stack.scale = Vector3.ONE*model_scale
+	imported_stack.position.y = -22.5-14.5*model_scale
+	_hide_external_subassembly(imported_stack)
+	imported_stack.name = "LicensedStarshipV3Exterior"
+	add_child(imported_stack)
+	body_visual_root.visible = false
+	external_model_loaded = true
+
+
 func _build_vehicle_visuals() -> void:
+	body_visual_root = Node3D.new()
+	body_visual_root.name = "ProceduralBodyFallback"
 	var hull_material := StandardMaterial3D.new()
 	hull_material.albedo_texture = _hull_texture
 	hull_material.metallic = 0.58
@@ -157,7 +205,7 @@ func _build_vehicle_visuals() -> void:
 	hull.mesh = hull_mesh
 	hull.position.y = -3.3
 	hull.material_override = hull_material
-	add_child(hull)
+	body_visual_root.add_child(hull)
 
 	var nose_profile: Array[Vector2] = [
 		Vector2(4.5,15.9),Vector2(4.5,17.5),Vector2(4.35,18.5),Vector2(4.0,20.0),
@@ -167,7 +215,7 @@ func _build_vehicle_visuals() -> void:
 	var nose := MeshInstance3D.new()
 	nose.mesh = _make_revolved_profile(nose_profile, 64)
 	nose.material_override = hull_material
-	add_child(nose)
+	body_visual_root.add_child(nose)
 
 	# Fine circumferential ring joints, not oversized cartoon stripes.
 	var seam_material := StandardMaterial3D.new()
@@ -184,7 +232,7 @@ func _build_vehicle_visuals() -> void:
 		seam.rotation.x = PI / 2.0
 		seam.position.y = y
 		seam.material_override = seam_material
-		add_child(seam)
+		body_visual_root.add_child(seam)
 
 	var dark := StandardMaterial3D.new()
 	dark.albedo_color = Color(0.045, 0.052, 0.060)
@@ -199,7 +247,7 @@ func _build_vehicle_visuals() -> void:
 	aft_skirt.mesh = skirt_mesh
 	aft_skirt.position.y = -20.7
 	aft_skirt.material_override = dark
-	add_child(aft_skirt)
+	body_visual_root.add_child(aft_skirt)
 
 	# V3 catch-pin fairings sit on the nosecone at about 39.5 m above the skirt.
 	# Their small steel pads and pin bars are represented separately from the collision proxies.
@@ -218,7 +266,7 @@ func _build_vehicle_visuals() -> void:
 		pin_fairing.mesh = fairing_mesh
 		pin_fairing.position = Vector3(side*4.72,17.08,0.0)
 		pin_fairing.material_override = catch_pin_fairing_material
-		add_child(pin_fairing)
+		body_visual_root.add_child(pin_fairing)
 		var pin_bar := MeshInstance3D.new()
 		var pin_mesh := CylinderMesh.new()
 		pin_mesh.top_radius = 0.075
@@ -228,14 +276,14 @@ func _build_vehicle_visuals() -> void:
 		pin_bar.rotation.z = PI/2.0
 		pin_bar.position = Vector3(side*4.75,16.92,0.0)
 		pin_bar.material_override = catch_pin_material
-		add_child(pin_bar)
+		body_visual_root.add_child(pin_bar)
 		var pin_pad := MeshInstance3D.new()
 		var pad_mesh := BoxMesh.new()
 		pad_mesh.size = Vector3(0.26,0.10,0.34)
 		pin_pad.mesh = pad_mesh
 		pin_pad.position = Vector3(side*4.92,16.89,0.0)
 		pin_pad.material_override = catch_pin_material
-		add_child(pin_pad)
+		body_visual_root.add_child(pin_pad)
 
 	# Windward thermal-protection coverage: a curved ~210-degree barrel sector plus the nose.
 	var tile_material := StandardMaterial3D.new()
@@ -246,14 +294,14 @@ func _build_vehicle_visuals() -> void:
 	var barrel_tiles := MeshInstance3D.new()
 	barrel_tiles.mesh = _make_cylinder_sector_mesh(4.535,-22.35,15.75,-105.0,105.0,64)
 	barrel_tiles.material_override = tile_material
-	add_child(barrel_tiles)
+	body_visual_root.add_child(barrel_tiles)
 	var tiled_nose_profile: Array[Vector2] = []
 	for profile_point in nose_profile:
 		tiled_nose_profile.append(Vector2(profile_point.x + 0.035, profile_point.y))
 	var nose_tiles := MeshInstance3D.new()
 	nose_tiles.mesh = _make_profile_sector_mesh(tiled_nose_profile, -128.0, 128.0, 48)
 	nose_tiles.material_override = tile_material
-	add_child(nose_tiles)
+	body_visual_root.add_child(nose_tiles)
 
 	# Cryogenic frost patches around tank shoulders and service lines.
 	var frost_material := StandardMaterial3D.new()
@@ -263,11 +311,11 @@ func _build_vehicle_visuals() -> void:
 	var frost_sleeve := MeshInstance3D.new()
 	frost_sleeve.mesh = _make_cylinder_sector_mesh(4.548,14.0,15.75,-180.0,180.0,96)
 	frost_sleeve.material_override = frost_material
-	add_child(frost_sleeve)
+	body_visual_root.add_child(frost_sleeve)
 	var aft_frost := MeshInstance3D.new()
 	aft_frost.mesh = _make_cylinder_sector_mesh(4.548, -17.5, -13.8, -180.0, 180.0, 96)
 	aft_frost.material_override = frost_material
-	add_child(aft_frost)
+	body_visual_root.add_child(aft_frost)
 
 	# Low-rate white cryogenic vent clouds from tank and aft service vents.
 	for vent_position in [Vector3(0.0, 18.2, -4.52), Vector3(3.2, 17.5, 3.2), Vector3(-3.2, 17.5, 3.2), Vector3(0.0, -15.8, -4.52)]:
@@ -585,6 +633,7 @@ func _build_vehicle_visuals() -> void:
 	_belly_flow.material_override = flow_mat
 	_belly_flow.visible = false
 	add_child(_belly_flow)
+	add_child(body_visual_root)
 
 
 func _make_revolved_profile(profile: Array[Vector2], segments: int) -> ArrayMesh:
