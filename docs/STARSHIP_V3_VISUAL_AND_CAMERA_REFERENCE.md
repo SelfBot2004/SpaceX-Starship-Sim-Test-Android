@@ -77,3 +77,7 @@ Candidate references:
 The Godot test now appends sessions to user://flight_debug.log instead of truncating the previous run. It records app/session boundaries, app background/foreground notifications, one-second flight telemetry samples, mode changes, throttle/attitude/engine controls, atmosphere changes, camera presets and camera gestures, pause/resume, reset, menu navigation and debug export. The Pause menu's **Open Debug Log Folder** action exports a timestamped UTF-8 text copy to Documents/Starship Flight Simulator/ and asks Android to open that location.
 
 The Godot app-private log remains the source of truth if public export fails. Android MediaStore and folder-opening behaviour still requires a real-device check; CI cannot verify Samsung My Files behaviour or Android lifecycle delivery when the process is forcibly killed.
+
+## Launch-site scene layout
+
+The standalone flight planner now switches between a Starbase/Boca Chica test area and a Kennedy/Cape Canaveral test area. Kennedy includes a low-poly VAB landmark and a static Artemis/SLS stack, with a separate Starship tower and pad. The active site is persisted per World. Site origins are game-space offsets for scene separation, not surveyed Earth coordinates; VAB/SLS positions are background-scene approximations.
