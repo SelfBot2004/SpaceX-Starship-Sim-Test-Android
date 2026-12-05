@@ -409,10 +409,10 @@ This is a proposed development sequence, not a claim that real vehicle systems a
 
 8. **Space.com — Flight 15 live updates.** Includes quoted SpaceX webcast updates on the low-fuel-mass alarm, autonomous catch abort and successful Ship catch.  \n   https://www.space.com/news/live/spacex-starship-flight-15-live-updates-nov-14-2026-starship-first-double-landing-attempt
 
-7. **SpaceX — Starship development update (March 2025).** Public explanation of the Flight 8 engine-bay failure and corrective work.  
+9. **SpaceX — Starship development update (March 2025).** Public explanation of the Flight 8 engine-bay failure and corrective work.  
    https://www.spacex.com/updates/starship-mars-2025
 
-8. **SpaceX — Launches archive.** Official mission index; consult individual Starship flight pages.  
+10. **SpaceX — Launches archive.** Official mission index; consult individual Starship flight pages.  
    https://www.spacex.com/launches/
 
 ### Secondary historical cross-checks
