@@ -1249,10 +1249,10 @@ func start_planned_flight(plan: Dictionary) -> void:
 
 
 func start_automated_test_flight() -> void:
+	reset_flight_test()
 	if propellant_remaining_kg <= 0.0:
 		autopilot_phase = "NO FUEL"
 		return
-	reset_flight_test()
 	control_mode = "AUTOPILOT"
 	pilot_throttle_override = false
 	pilot_throttle_command = 0.0
@@ -1274,7 +1274,7 @@ func start_automated_test_flight() -> void:
 	target_position = Vector3.ZERO
 	touchdown_detected = false
 	for i in range(engine_running.size()):
-		engine_running[i] = not engine_is_vacuum[i]
+		engine_running[i] = flight_plan_type == "ORBITAL" or not engine_is_vacuum[i]
 
 func request_reentry() -> void:
 	if flight_plan_type != "ORBITAL" or autopilot_phase not in ["ORBITAL_COAST","ORBIT_COMPLETE"]:
