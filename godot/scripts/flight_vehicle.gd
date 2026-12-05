@@ -244,10 +244,6 @@ func _build_vehicle_visuals() -> void:
 
 	# Exactly four aerodynamic flaps: two small forward flaps, two large aft flaps.
 	# Forward pair is on the leeward side (~140 degrees apart); aft pair are opposite.
-	var flap_material := StandardMaterial3D.new()
-	flap_material.albedo_color = Color(0.68, 0.71, 0.73)
-	flap_material.metallic = 0.5
-	flap_material.roughness = 0.38
 	var aft_flap_material := StandardMaterial3D.new()
 	aft_flap_material.albedo_texture = _tile_texture
 	aft_flap_material.metallic = 0.12
@@ -300,6 +296,7 @@ func _build_vehicle_visuals() -> void:
 	# Test-only contact feet remain a prototype aid; they are not represented as V3 flight hardware.
 	for i in range(4):
 		var leg := Node3D.new()
+		leg.visible = false # Hidden prototype contact helpers; Starship is recovered by tower catch, not legs.
 		var a := TAU * float(i) / 4.0 + PI / 4.0
 		leg.position = Vector3(cos(a) * 3.7, -19.0, sin(a) * 3.7)
 		add_child(leg)
@@ -369,6 +366,27 @@ func _build_vehicle_visuals() -> void:
 		injector.position.y = 0.52
 		injector.material_override = dark
 		nozzle.add_child(injector)
+		var gimbal_ring := MeshInstance3D.new()
+		var gimbal_mesh := TorusMesh.new()
+		gimbal_mesh.inner_radius = 0.46 if not is_vacuum else 0.58
+		gimbal_mesh.outer_radius = 0.52 if not is_vacuum else 0.64
+		gimbal_mesh.ring_segments = 24
+		gimbal_ring.mesh = gimbal_mesh
+		gimbal_ring.position.y = -0.28
+		gimbal_ring.rotation.x = PI / 2.0
+		gimbal_ring.material_override = seam_material
+		nozzle.add_child(gimbal_ring)
+		for actuator_side in [-1.0,1.0]:
+			var actuator := MeshInstance3D.new()
+			var actuator_mesh := CylinderMesh.new()
+			actuator_mesh.top_radius = 0.075
+			actuator_mesh.bottom_radius = 0.095
+			actuator_mesh.height = 0.72
+			actuator.mesh = actuator_mesh
+			actuator.position = Vector3(actuator_side * 0.43,-0.10,0.0)
+			actuator.rotation.z = actuator_side * deg_to_rad(28.0)
+			actuator.material_override = dark
+			nozzle.add_child(actuator)
 		var bell := MeshInstance3D.new()
 		var bell_profile: Array[Vector2]
 		if is_vacuum:
