@@ -326,7 +326,7 @@ func _build_vehicle_visuals() -> void:
 			for outline_point in definition.outline:
 				root_offsets.append(_nose_radius_at_y(nose_profile,float(definition.y)+outline_point.x)-float(definition.radius))
 		var windward_face_side := -1 if rad_to_deg(angle) < 180.0 else 1
-		flap.mesh = _make_flap_mesh(definition.outline,0.18 if is_forward else 0.70,0.18 if is_forward else 0.35,root_offsets,windward_face_side,is_forward)
+		flap.mesh = _make_flap_mesh(definition.outline,0.18 if is_forward else 0.70,0.18 if is_forward else 0.35,root_offsets,windward_face_side,is_forward,aft_flap_material,hull_material,seam_material)
 		pivot.add_child(flap)
 		# Forward pair: three hinge stations and one actuator. Aft pair: four hinges,
 		# with the third-from-top hinge carrying the bulkier central drive assembly.
@@ -632,7 +632,7 @@ func _nose_radius_at_y(profile: Array[Vector2], y_value: float) -> float:
 	return profile[-1].x
 
 
-func _make_flap_mesh(outline: Array[Vector2],root_thickness: float,tip_thickness: float,root_offsets: Array[float] = [],windward_side: int = -1,forward_panel: bool = false) -> ArrayMesh:
+func _make_flap_mesh(outline: Array[Vector2],root_thickness: float,tip_thickness: float,root_offsets: Array[float],windward_side: int,forward_panel: bool,tile_material: Material,steel_material: Material,edge_material: Material) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	var half_widths: Array[float] = []
 	var radial_offsets: Array[float] = []
@@ -645,9 +645,9 @@ func _make_flap_mesh(outline: Array[Vector2],root_thickness: float,tip_thickness
 		var face := SurfaceTool.new()
 		face.begin(Mesh.PRIMITIVE_TRIANGLES)
 		if side == windward_side or not forward_panel:
-			face.set_material(aft_flap_material)
+			face.set_material(tile_material)
 		else:
-			face.set_material(hull_material)
+			face.set_material(steel_material)
 		for i in range(1,outline.size()-1):
 			var a := Vector3(side*half_widths[0],outline[0].x,outline[0].y+radial_offsets[0])
 			var b := Vector3(side*half_widths[i],outline[i].x,outline[i].y+radial_offsets[i])
@@ -665,7 +665,7 @@ func _make_flap_mesh(outline: Array[Vector2],root_thickness: float,tip_thickness
 	# Thin metallic side walls and leading/trailing edges.
 	var edges := SurfaceTool.new()
 	edges.begin(Mesh.PRIMITIVE_TRIANGLES)
-	edges.set_material(seam_material)
+	edges.set_material(edge_material)
 	for i in range(outline.size()):
 		var j := (i+1)%outline.size()
 		var a := Vector3(-half_widths[i],outline[i].x,outline[i].y+radial_offsets[i])
