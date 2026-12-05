@@ -9,7 +9,7 @@
   },
   "dry_mass_kg": 120000,
   "propellant_mass_kg": 450000,
-  "specific_impulse_s": 350,
+  "specific_impulse_s": 330,
   "aerodynamics": {
     "drag_coefficient": 0.5,
     "reference_area_m2": 63.6,
