@@ -16,7 +16,7 @@ The HUD now exposes exactly two modes:
 - **Manual:** throttle, pitch, yaw and roll are direct pilot commands.
 - **Autopilot:** guidance controls the flight phases and throttle, while pitch, yaw and roll remain available as additive pilot torque inputs. Moving an attitude slider does not disengage autopilot. Throttle remains guidance-managed in this mode.
 
-The automated test-flight button runs a 6 km ascent, unpowered belly-flop, powered flip and final catch approach. The independent Autopilot Catch button can request a return from an airborne state. The prototype guidance is still a simplified vertical/lateral controller and is not flight-qualified guidance or full Starship flight software.
+The primary launch action starts the vehicle upright on a ground pad offset 120 m from the tower and runs a single 6 km ascent, engine cutoff, target-directed bellyflop, powered flip, landing burn and fixed-height chopstick catch sequence. Selecting Autopilot from standby starts this same sequence rather than leaving the vehicle in an idle autopilot state. The vacuum engines remain visible but are excluded from the three-engine sea-level flight profile. Guidance is still a simplified experimental game controller, not flight-qualified guidance or Starship flight software.
 
 ## Atmosphere and environment
 
@@ -44,7 +44,7 @@ Implemented:
 - Procedural stainless-steel hull texture, staggered hexagonal TPS texture on the windward hull and all four flaps, and patchy frost/condensation overlays.
 - Cryogenic vent particle clouds from tank/service areas.
 - Six individual Raptor 3-inspired visual assemblies with chamber/injector detail, contoured sea-level/vacuum nozzle bells, gimbal rings/actuators, feed lines, per-engine animated plumes and dynamic light.
-- Mock Mechazilla trusses with two animated inward catch arms; autopilot finishes in a suspended `CAUGHT` state.
+- Four-legged Mechazilla-style open lattice tower with repeated X-bracing, elevated carriage, long parallel chopsticks that close horizontally at fixed height, and a suspended `CAUGHT` state. The caught vehicle is aligned to the chopstick height and levelled without vertical arm travel.
 
 Still absent:
 - Full six-degree-of-freedom Starship aerodynamic model and validated inertia tensor.
@@ -56,7 +56,7 @@ Still absent:
 - Orbital mechanics, staging and Super Heavy; the current mock Mechazilla catch is a local solo-ship recovery demonstration only.
 - Final Raptor audio, detailed engineering-grade Raptor meshes and calibrated plume/combustion effects; current engine models and plumes are procedural visual approximations.
 - Real cryogenic thermodynamics, boil-off, frost growth and vent flow; current frost and vent clouds are visual effects only.
-- Measured Mechazilla tower geometry, contact sensors and validated catch dynamics; current tower and catch arms are mock scenery/gameplay.
+- Measured Mechazilla tower geometry, physical chopstick/ship collision, contact sensors and validated catch dynamics; current lattice tower and horizontal arm closure are procedural gameplay geometry.
 - Persistent save integration with the four-World store.
 
 The current configuration retains gameplay placeholders for dry mass (120 t), propellant (450 t), per-engine thrust (2.25 MN), Isp (350 s), aerodynamic coefficients and control gains. These are not real Starship specifications. The visual engine class arrangement (three sea-level plus three vacuum) follows the public V3 architecture, but nozzle dimensions and mount coordinates are approximate.
