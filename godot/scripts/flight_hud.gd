@@ -709,6 +709,7 @@ func update_telemetry(data:Dictionary) -> void:
 	var phase_text := str(data.get("autopilot_phase","IDLE"))
 	if int(data.get("world_slot",0)) > 0:
 		phase_text += "  /  WORLD %d · %s" % [int(data.get("world_slot",0)),str(data.get("world_name",""))]
+	phase_text += "  /  KENNEDY" if str(data.get("launch_site_id","STARBASE")) == "KENNEDY" else "  /  STARBASE"
 	phase_text += "  /  V3 EXTERIOR" if bool(data.get("external_model_loaded",false)) else "  /  PROCEDURAL FALLBACK"
 	phase_text += "  /  RAPTOR 3 MESH" if bool(data.get("external_raptor_loaded",false)) else "  /  PROCEDURAL RAPTORS"
 	if str(data.get("flight_plan_type","SUBORBITAL")) == "ORBITAL":
