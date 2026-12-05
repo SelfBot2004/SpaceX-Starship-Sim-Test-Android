@@ -11,7 +11,11 @@
     "ESTIMATED",
     "INFERRED",
     "GAME_DESIGN",
-    "UNKNOWN"
+    "UNKNOWN",
+    "PUBLIC_STATEMENT",
+    "GOVERNMENT_PLANNING_ENVELOPE",
+    "GOVERNMENT_ENVIRONMENTAL_ANALYSIS",
+    "DAF_ENVIRONMENTAL_REVIEW"
   ],
   "value_record": {
     "value": null,
