@@ -5,6 +5,8 @@ const FlightModel = preload("res://scripts/flight_model.gd")
 
 var config: Dictionary = {}
 var throttle_command := 0.0
+var pilot_throttle_override := false
+var pilot_throttle_command := 0.0
 var pitch_command := 0.0
 var yaw_command := 0.0
 var roll_command := 0.0
@@ -941,6 +943,8 @@ func _update_automated_flight(delta: float, gravity: float, thrust_per_engine: f
 		"CAUGHT","LANDED":
 			throttle_command = 0.0
 
+	if pilot_throttle_override and autopilot_phase not in ["CAUGHT","LANDED","NO FUEL"]:
+		throttle_command = pilot_throttle_command
 
 func _write_engine_out_event() -> void:
 	# Event is also captured in telemetry so the scene logger can persist the exact engine failure.
@@ -978,7 +982,15 @@ func get_altitude_m() -> float:
 	return maxf(global_position.y - 25.0,0.0)
 
 func set_throttle(value: float) -> void:
-	throttle_command = clampf(value,0.0,1.0)
+	pilot_throttle_command = clampf(value,0.0,1.0)
+	if control_mode == "AUTOPILOT":
+		pilot_throttle_override = true
+	throttle_command = pilot_throttle_command
+
+
+func clear_throttle_override() -> void:
+	pilot_throttle_override = false
+	pilot_throttle_command = 0.0
 
 func set_attitude_commands(pitch: float,yaw: float,roll: float) -> void:
 	pilot_pitch_input = clampf(pitch,-1.0,1.0)
@@ -1037,6 +1049,8 @@ func start_automated_test_flight() -> void:
 		return
 	reset_flight_test()
 	control_mode = "AUTOPILOT"
+	pilot_throttle_override = false
+	pilot_throttle_command = 0.0
 	autopilot_phase = "ASCENT"
 	autopilot_target_altitude_m = 6000.0
 	engine_out_triggered = false
@@ -1108,6 +1122,8 @@ func reset_flight_test() -> void:
 	for i in range(engine_running.size()):
 		engine_running[i] = true
 	throttle_command = 0.0
+	pilot_throttle_override = false
+	pilot_throttle_command = 0.0
 	pitch_command = 0.0
 	yaw_command = 0.0
 	roll_command = 0.0
@@ -1137,6 +1153,7 @@ func telemetry() -> Dictionary:
 	return {
 		"altitude_m":get_altitude_m(),"speed_m_s":linear_velocity.length(),"vertical_speed_m_s":linear_velocity.y,
 		"throttle":throttle_command,"thrust_n":current_thrust_n,"engines":get_running_engine_count(),
+		"pilot_throttle_override":pilot_throttle_override,"pilot_throttle_command":pilot_throttle_command,
 		"pilot_pitch_input":pilot_pitch_input,"pilot_yaw_input":pilot_yaw_input,"pilot_roll_input":pilot_roll_input,
 		"engine_out_triggered":engine_out_triggered,"engine_out_index":engine_out_index,
 		"flight_event_sequence":flight_event_sequence,"last_flight_event":last_flight_event,"last_flight_event_detail":last_flight_event_detail,
