@@ -36,7 +36,7 @@ Flight 15 catch-camera reference: SpaceX's close-up tower-camera videos were rep
 
 The V3 ship architecture is represented with three sea-level Raptor engines and three larger Raptor Vacuum engines. Engine nozzle and mount coordinates remain visual approximations; the game thrust and Isp values remain gameplay tuning.
 
-SpaceX's V3 update confirms an improved reaction-control system. It also describes the aft-flap actuator redesign. Public reporting/model analysis describes RCS outlets routed through the aft flap hinge region, but exact thruster count, outlet coordinates, thrust, propellant routing and hardware dimensions are not public. The prototype therefore adds visible aft-hinge manifold/outlet proxies only; do not interpret them as exact RCS CAD.
+SpaceX's V3 update confirms an improved reaction-control system. It also describes the aft-flap actuator redesign. Public reporting/model analysis describes RCS outlets routed through the aft flap hinge region, but exact thruster count, outlet coordinates, thrust, propellant routing and hardware dimensions are not public. The prototype adds visible aft-hinge manifold/outlet proxies and small RCS plume indicators, plus a simplified low-dynamic-pressure attitude-control handover. It does not model individual thruster vectors, propellant consumption, pulse timing or exact RCS flight software; do not interpret the visuals as exact RCS CAD.
 
 Official V3 update: https://www.spacex.com/updates/starship-mars-2025  
 Raptor 3 public dimensions/overview: https://www.spacex.com/vehicles/starship
