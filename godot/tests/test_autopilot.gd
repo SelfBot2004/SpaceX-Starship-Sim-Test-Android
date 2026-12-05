@@ -100,6 +100,18 @@ func _run_tests() -> void:
 	vehicle.clear_throttle_override()
 	_expect(not vehicle.pilot_throttle_override,"Pilot can hand throttle authority back to autopilot.")
 	vehicle.reset_flight_test()
+	vehicle.global_position = Vector3(15.0,325.0,-8.0)
+	vehicle.linear_velocity = Vector3(4.0,12.0,-2.0)
+	vehicle.set_throttle(0.32)
+	var saved_vehicle_state := vehicle.get_persistent_state()
+	var restored_vehicle := VehicleScene.instantiate() as FlightVehicle
+	root.add_child(restored_vehicle)
+	await process_frame
+	restored_vehicle.apply_persistent_state(saved_vehicle_state)
+	_expect(restored_vehicle.global_position.distance_to(vehicle.global_position) < 0.01,"Vehicle World snapshot must restore position.")
+	_expect(restored_vehicle.linear_velocity.distance_to(vehicle.linear_velocity) < 0.01,"Vehicle World snapshot must restore velocity.")
+	_expect(is_equal_approx(restored_vehicle.propellant_remaining_kg,vehicle.propellant_remaining_kg),"Vehicle World snapshot must restore propellant mass.")
+	restored_vehicle.queue_free()
 
 	var orbital_vehicle := VehicleScene.instantiate() as FlightVehicle
 	root.add_child(orbital_vehicle)
