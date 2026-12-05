@@ -15,6 +15,14 @@ func _run_tests() -> void:
 	_expect(vehicle.engine_is_vacuum.size() == 6, "All engines must retain their sea-level or vacuum classification.")
 	_expect(vehicle.get_node_or_null("LandingLeg") == null, "Starship must not use generic deployable landing legs.")
 	_expect(vehicle.plume_nodes.size() == 6, "Each engine must have its own plume mesh.")
+	_expect(vehicle.rcs_plume_nodes.size() == 4, "The two aft flap hinge assemblies should expose four RCS outlet plumes.")
+	vehicle.pitch_command = 0.5
+	vehicle.dynamic_pressure_pa = 0.0
+	vehicle._apply_attitude_stability(0.016,vehicle.config.get("attitude_control",{}))
+	_expect(vehicle.rcs_active, "V3 RCS attitude authority should be available at low dynamic pressure.")
+	vehicle.dynamic_pressure_pa = 3000.0
+	vehicle._apply_attitude_stability(0.016,vehicle.config.get("attitude_control",{}))
+	_expect(not vehicle.rcs_active, "RCS authority should yield to aerodynamic control as dynamic pressure rises.")
 	var vehicle_collision := vehicle.get_node("CollisionShape3D") as CollisionShape3D
 	_expect(is_equal_approx((vehicle_collision.shape as CapsuleShape3D).height,52.1), "Collision height must match the 52.1 m public V3 envelope.")
 	_expect(is_equal_approx(vehicle_collision.position.y,3.55), "Collision capsule must be vertically aligned to the nose/body mesh envelope.")
