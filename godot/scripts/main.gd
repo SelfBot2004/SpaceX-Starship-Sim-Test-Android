@@ -373,10 +373,10 @@ func _save_flight_debug_log() -> void:
 	var filename := "flight_debug_%s.txt" % stamp
 	values.put("display_name",filename)
 	values.put("mime_type","text/plain")
-	values.put("relative_path","Documents/Starship Flight Simulator/")
+	values.put("relative_path","Documents/Starship Flight Simulator")
 	values.put("is_pending",1)
 	var resolver = activity.getContentResolver()
-	var collection = MediaStoreFiles.getContentUri("external")
+	var collection = MediaStoreFiles.getContentUri("external_primary")
 	var file_uri = resolver.insert(collection,values)
 	var java_error = JavaClassWrapper.get_exception()
 	if java_error != null:
@@ -406,7 +406,24 @@ func _save_flight_debug_log() -> void:
 		push_error("Could not publish debug file: %s" % str(java_error))
 		hud.show_debug_log_error("File publish failed: %s" % str(java_error))
 		return
-	_write_debug_event("DEBUG_EXPORT_COMPLETED","file=%s;path=Documents/Starship Flight Simulator/" % filename)
+	# Verify the MediaStore row and byte count before reporting success or opening the folder.
+	var verify_cursor = resolver.query(file_uri,null,null,null,null)
+	java_error = JavaClassWrapper.get_exception()
+	if java_error != null or verify_cursor == null:
+		_write_debug_event("DEBUG_EXPORT_FAILED","reason=MediaStore verification query failed;error=%s" % str(java_error))
+		hud.show_debug_log_error("File was written but Android could not verify it in Documents.")
+		return
+	var saved_size := -1
+	if verify_cursor.moveToFirst():
+		var size_column := verify_cursor.getColumnIndex("_size")
+		if size_column >= 0:
+			saved_size = int(verify_cursor.getLong(size_column))
+	verify_cursor.close()
+	if saved_size <= 0:
+		_write_debug_event("DEBUG_EXPORT_FAILED","reason=MediaStore row has no bytes;size=%d" % saved_size)
+		hud.show_debug_log_error("Android did not confirm a non-empty text file. The app-private log is retained.")
+		return
+	_write_debug_event("DEBUG_EXPORT_COMPLETED","file=%s;bytes=%d;path=Documents/Starship Flight Simulator/" % [filename,saved_size])
 	debug_log.flush()
 	var folder_opened := _open_public_debug_folder(android_runtime,activity)
 	if folder_opened:
@@ -429,7 +446,7 @@ func _open_public_debug_folder(android_runtime,activity) -> bool:
 			return true
 		push_warning("Direct folder open failed; falling back to Android document picker: %s" % str(direct_error))
 	var picker = Intent.Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
-	var initial_uri = DocumentsContract.buildDocumentUri("com.android.externalstorage.documents","primary:Documents")
+	var initial_uri = DocumentsContract.buildDocumentUri("com.android.externalstorage.documents","primary:Documents/Starship Flight Simulator")
 	picker.putExtra("android.provider.extra.INITIAL_URI",initial_uri)
 	activity.startActivity(picker)
 	var picker_error = JavaClassWrapper.get_exception()
