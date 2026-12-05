@@ -512,7 +512,7 @@ func _camera_position_for_mode(focus: Vector3) -> Vector3:
 				"CAUGHT":
 					return Vector3(22.0,88.0,20.0)
 				_:
-				return focus + Vector3(24.0,9.0,48.0)
+					return focus + Vector3(24.0,9.0,48.0)
 		"FLAP CAM":
 			var flap_index := 0 if phase in ["ASCENT","ASCENT_ENGINE_OUT"] else 2
 			if vehicle.flap_pivots.size() > flap_index:
