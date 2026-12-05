@@ -1,6 +1,7 @@
 extends SceneTree
 
 const VehicleScene = preload("res://scenes/flight_vehicle.tscn")
+const FlightModel = preload("res://scripts/flight_model.gd")
 
 func _initialize() -> void:
 	call_deferred("_run_tests")
@@ -74,6 +75,36 @@ func _run_tests() -> void:
 	vehicle.set_control_mode("AUTOPILOT")
 	_expect(vehicle.autopilot_phase == "ASCENT" and vehicle.get_running_engine_count() == 3, "Selecting Autopilot from standby should start the complete flight sequence with sea-level engines only.")
 	vehicle.reset_flight_test()
+
+	# Deterministic 1D ascent integration exercises the actual guidance and propellant budget together.
+	var ascent_sim := VehicleScene.instantiate() as FlightVehicle
+	root.add_child(ascent_sim)
+	await process_frame
+	ascent_sim.start_automated_test_flight()
+	var sim_altitude := 0.0
+	var sim_vertical_speed := 0.0
+	var engine_out_seen := false
+	var sim_dt := 1.0 / 60.0
+	for frame in range(30000):
+		ascent_sim.global_position.y = 25.0 + sim_altitude
+		ascent_sim.linear_velocity = Vector3(0.0,sim_vertical_speed,0.0)
+		ascent_sim._update_automated_flight(sim_dt,9.81,2250000.0)
+		if ascent_sim.engine_out_triggered:
+			engine_out_seen = true
+			_expect(ascent_sim.get_running_engine_count() == 2, "The real ascent profile should continue on two sea-level Raptors after the engine-out event.")
+		if ascent_sim.autopilot_phase == "BELLYFLOP":
+			break
+		var thrust_n := float(ascent_sim.get_running_engine_count()) * 2250000.0 * ascent_sim.throttle_command
+		var flow_kg_s := FlightModel.mass_flow_rate(thrust_n,float(ascent_sim.config.get("specific_impulse_s",330.0)))
+		ascent_sim.propellant_remaining_kg = maxf(ascent_sim.propellant_remaining_kg - flow_kg_s * sim_dt,0.0)
+		ascent_sim.mass = ascent_sim.dry_mass_kg + ascent_sim.propellant_remaining_kg
+		var vertical_accel := thrust_n / maxf(ascent_sim.mass,0.001) - 9.81
+		sim_vertical_speed += vertical_accel * sim_dt
+		sim_altitude += sim_vertical_speed * sim_dt
+	_expect(engine_out_seen, "The integrated 6 km ascent should exercise the conditional Raptor engine-out.")
+	_expect(ascent_sim.autopilot_phase == "BELLYFLOP" and sim_altitude >= 5900.0, "The two-engine vehicle should still reach the 6 km cutoff.")
+	_expect(ascent_sim.propellant_remaining_kg / ascent_sim.initial_propellant_kg >= 0.15, "The integrated ascent must preserve at least the 15% landing fuel floor.")
+	ascent_sim.queue_free()
 	if failures.is_empty():
 		print("PASS: solo Starship 6 km sea-level-Raptor ascent/belly-flop/flip/Mechazilla catch phase logic, pilot input in autopilot, fuel calibration and atmosphere.")
 		quit(0)
