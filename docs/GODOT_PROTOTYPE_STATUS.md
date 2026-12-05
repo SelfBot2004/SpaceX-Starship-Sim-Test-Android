@@ -8,7 +8,7 @@
 
 The Godot project is in `godot/`. It contains a procedural launch/test environment, mock Mechazilla catch tower, camera, flight HUD and a procedural Starship V3-inspired upper-stage test vehicle. The vehicle exterior is now being rebuilt against a **Starship V3 / Block 3 public-reference snapshot**, using Ship 42 (Flight 15 catch) and Ship 40 (Flight 13 barge recovery) as separate recent vehicle references. The model uses an approximately 52.1 m overall ship height and 9 m diameter, a multi-station ogive nose, a stainless-steel barrel, circumferential ring joints, a curved windward ceramic-tile sector, four independently animated flaps in the correct two-forward/two-aft arrangement, and a six-engine layout visually separating three sea-level bells from three larger vacuum bells.
 
-The forward flap pair is placed high on the payload-bay/nose region and approximately 140 degrees apart on the leeward side; the aft pair is placed low on the ship and opposite each other. Their outlines and exact hinge positions are approximations from public imagery, not dimensioned SpaceX drawings. The legacy four-foot contact helpers are hidden and retained only as test collision scaffolding; the visible recovery path is the mock two-arm tower catch. See [STARSHIP_V3_MODEL_REFERENCE.md](STARSHIP_V3_MODEL_REFERENCE.md) for evidence classes, assumptions and sources.
+The forward flap pair is placed high on the ogive, with its root profile following the nose taper and its panels swept toward shorter outboard tips; the aft pair is lower, opposite each other and tapers from root to tip. The forward hinge height, aft hinge band, tip reach and panel thickness are photo-derived estimates, not dimensioned SpaceX drawings. V3 aft-hinge RCS outlet/manifold proxies are visible; exact RCS positions and specifications are not public. The Ship collision capsule now matches the 52.1 m by 9 m public envelope, with two additional physical catch-pin collision shapes.
 
 ## Flight controls
 
@@ -43,12 +43,15 @@ Implemented:
 - Two-mode Manual/Autopilot control; pilot attitude inputs remain available while autopilot guidance stays engaged.
 - Automated 6 km ascent, belly-flop, flip, powered descent and mock tower-catch state transitions.
 - Touch HUD, engine controls, live telemetry, atmosphere settings and reset.
-- Adaptive follow camera.
+- Adaptive follow camera with Orbital, Cinematic, Flap Cam, Engine Cam and Tower Cam presets.
+- Pause menu with Resume Game, Exit to Menu, Settings and Open Debug Log Folder; an in-app flight test menu is available after exiting to menu.
+- Append-only session debug logging with app lifecycle, telemetry, camera gestures, pilot inputs, settings, engine controls and menu actions.
 - Procedural ground/pad/sky lighting and a textured target bullseye.
 - Procedural stainless-steel hull texture, staggered hexagonal TPS texture on the windward hull and all four flaps, and patchy frost/condensation overlays.
 - Cryogenic vent particle clouds from tank/service areas.
 - Six individual Raptor 3-inspired visual assemblies with chamber/injector detail, contoured sea-level/vacuum nozzle bells, gimbal rings/actuators, feed lines, per-engine animated plumes and dynamic light.
-- Four-legged Mechazilla-style open lattice tower with repeated X-bracing, elevated carriage, long parallel chopsticks that close horizontally at fixed height, and a suspended `CAUGHT` state. The caught vehicle is aligned to the chopstick height and levelled without vertical arm travel.
+- Four-legged approximately 146 m Mechazilla-style open lattice tower with repeated X-bracing, elevated carriage and long parallel chopsticks that close horizontally at fixed height.
+- Two protruding Ship catch-pin collision proxies and two physical chopstick contact-pad colliders. Capture requires both pin proxies to be in their corresponding closed-pad envelopes, low approach speed and near-upright alignment. Arm/pin structural loads and real actuator dynamics remain unmodelled.
 
 Still absent:
 - Full six-degree-of-freedom Starship aerodynamic model and validated inertia tensor.
@@ -60,7 +63,7 @@ Still absent:
 - Orbital mechanics, staging and Super Heavy; the current mock Mechazilla catch is a local solo-ship recovery demonstration only.
 - Final Raptor audio, detailed engineering-grade Raptor meshes and calibrated plume/combustion effects; current engine models and plumes are procedural visual approximations.
 - Real cryogenic thermodynamics, boil-off, frost growth and vent flow; current frost and vent clouds are visual effects only.
-- Measured Mechazilla tower geometry, physical chopstick/ship collision, contact sensors and validated catch dynamics; current lattice tower and horizontal arm closure are procedural gameplay geometry.
+- Engineering-grade Mechazilla geometry, catch-pin load transfer, carriage/arm actuator dynamics, contact stress and validated catch-control tolerances. Current pin/pad collision is a game-scale contact proxy, not a structural simulation.
 - Persistent save integration with the four-World store.
 
 The current configuration retains gameplay placeholders for dry mass (120 t), propellant (450 t), per-engine thrust (2.25 MN), Isp (330 s), aerodynamic coefficients and control gains. These are not real Starship specifications. The visual engine class arrangement (three sea-level plus three vacuum) follows the public V3 architecture, but nozzle dimensions and mount coordinates are approximate.
@@ -73,7 +76,7 @@ The Godot CI workflow has successfully imported/parsed the project and run:
 - Automated ascent/hold/landing controller tests, including a deterministic closed-loop vertical profile.
 - Four-World persistence and isolation tests.
 
-The current test suite also checks the two-mode HUD, pilot attitude input while autopilot remains active, conditional engine-out logic, failed-engine persistence through landing, 6 km atmospheric density, upward bellyflop drag, and dynamic flap force. The Android public-folder debug export is code-reviewed but requires device-side validation. These tests do not replace a visual/manual flight test on the Galaxy A15 5G. No target-device FPS, thermal or touch-usability claim is made.
+The current test suite also checks the two-mode HUD, pilot attitude input while autopilot remains active, conditional engine-out logic, failed-engine persistence through landing, 6 km atmospheric density, upward bellyflop drag, and dynamic flap force. The Android public-folder debug export and Samsung folder-opening behaviour require device-side validation. The in-app debug log now appends across sessions; a pause-menu action exports a timestamped public copy. These tests do not replace a visual/manual flight test on the Galaxy A15 5G. No target-device FPS, thermal or touch-usability claim is made.
 
 ## Android packaging
 
