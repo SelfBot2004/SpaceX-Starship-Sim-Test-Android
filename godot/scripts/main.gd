@@ -273,7 +273,7 @@ func _open_flight_debug_log() -> void:
 	debug_log.store_line("GODOT_VERSION=%s" % Engine.get_version_info().get("string", "unknown"))
 	debug_log.store_line("OS=%s / %s" % [OS.get_name(), OS.get_model_name()])
 	debug_log.store_line("SESSION_STARTED_UTC=%s" % Time.get_datetime_string_from_system(true, true))
-	debug_log.store_line("FIELDS=RECORD_TYPE,UTC,ALT_M,SPEED_M_S,VERTICAL_M_S,MASS_KG,FUEL_KG,FUEL_FRACTION,THROTTLE,THRUST_N,ENGINES,ENGINE_OUT,MODE,PHASE,AIR_DENSITY,MACH,DYNAMIC_PRESSURE_KPA,MAX_Q_KPA,TARGET_ERROR_M,ATTITUDE_RAD,ANGULAR_RATE_RAD_S,FLAP_ANGLES_RAD,GIMBAL_ANGLES_RAD,WIND_M_S,FPS,MEMORY_STATIC,RCS_ACTIVE,CAMERA_MODE,FLIGHT_PLAN,TARGET_ALT_M,TIME_SCALE")
+	debug_log.store_line("FIELDS=RECORD_TYPE,UTC,ALT_M,SPEED_M_S,VERTICAL_M_S,MASS_KG,FUEL_KG,FUEL_FRACTION,THROTTLE,THRUST_N,ENGINES,ENGINE_OUT,MODE,PHASE,AIR_DENSITY,MACH,DYNAMIC_PRESSURE_KPA,MAX_Q_KPA,TARGET_ERROR_M,ATTITUDE_RAD,ANGULAR_RATE_RAD_S,FLAP_ANGLES_RAD,GIMBAL_ANGLES_RAD,WIND_M_S,FPS,MEMORY_STATIC,RCS_ACTIVE,CAMERA_MODE,FLIGHT_PLAN,TARGET_ALT_M,TIME_SCALE,EXTERNAL_MODEL")
 	debug_log.store_line("LOG_PATH=user://flight_debug.log (export through Pause > Open Debug Log Folder)")
 	debug_log.flush()
 
@@ -327,9 +327,20 @@ func _record_debug_sample() -> void:
 		Engine.get_frames_per_second(), OS.get_static_memory_usage(),str(d.get("rcs_active",false)),camera_mode,vehicle.flight_plan_type,vehicle.autopilot_target_altitude_m,time_warp_level
 	])
 	debug_log.flush()
-	if debug_log.get_position() > 1024 * 1024:
+	if debug_log.get_position() > 16 * 1024 * 1024:
+		_write_debug_event("LOG_ROTATION","reason=16MB_session_log_limit")
+		debug_log.flush()
 		debug_log.close()
-		_open_flight_debug_log()
+		var current_path := ProjectSettings.globalize_path("user://flight_debug.log")
+		var previous_path := ProjectSettings.globalize_path("user://flight_debug_previous.log")
+		if FileAccess.file_exists("user://flight_debug_previous.log"):
+			DirAccess.remove_absolute(previous_path)
+		var rotation_error := DirAccess.rename_absolute(current_path,previous_path)
+		if rotation_error == OK:
+			_open_flight_debug_log()
+		else:
+			debug_log = null
+			push_warning("Debug log rotation failed: %s" % error_string(rotation_error))
 
 
 func _write_debug_event(event_name: String, detail: String) -> void:
@@ -343,7 +354,10 @@ func _save_flight_debug_log() -> void:
 	_write_debug_event("DEBUG_EXPORT_REQUESTED","destination=Documents/Starship Flight Simulator")
 	if debug_log != null:
 		debug_log.flush()
+	var previous_report := FileAccess.get_file_as_string("user://flight_debug_previous.log")
 	var report := FileAccess.get_file_as_string("user://flight_debug.log")
+	if not previous_report.is_empty():
+		report = previous_report + "\n\n--- CURRENT SESSION LOG ---\n" + report
 	if report.is_empty():
 		hud.show_debug_log_error("No session log exists in app storage.")
 		return
@@ -828,11 +842,13 @@ func _on_master_cutoff() -> void:
 
 
 func _on_launch_requested() -> void:
-	_write_debug_event("LAUNCH_COMMAND","profile=6km_autopilot_recovery")
+	_set_time_warp(1.0,"new launch")
+	_write_debug_event("LAUNCH_COMMAND","plan=%s;target_altitude_m=%.0f" % [vehicle.flight_plan_type,vehicle.autopilot_target_altitude_m])
 	vehicle.start_automated_test_flight()
 
 
 func _on_reset_requested() -> void:
+	_set_time_warp(1.0,"flight reset")
 	_write_debug_event("RESET_COMMAND","flight_test_reset=true")
 	vehicle.reset_flight_test()
 
