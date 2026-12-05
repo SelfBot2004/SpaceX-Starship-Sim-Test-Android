@@ -1,0 +1,233 @@
+{
+  "schema_version": "1.0.0",
+  "evidence_policy": "Every field must carry a source/evidence label in production data. Unknown or unverified values remain null; estimates are never presented as measured facts.",
+  "units": "SI",
+  "variants": [
+    {
+      "id": "starhopper",
+      "name": "Starhopper",
+      "era": "2019",
+      "class": "early_test_article",
+      "diameter_m": 9,
+      "overall_height_m": null,
+      "evidence": "ESTIMATED",
+      "notes": "Short stainless-steel test hopper; not geometrically equivalent to a full Starship."
+    },
+    {
+      "id": "mk1",
+      "name": "Starship Mk1",
+      "era": "2019",
+      "class": "full_scale_ship_prototype",
+      "diameter_m": 9,
+      "overall_height_m": null,
+      "evidence": "ESTIMATED",
+      "notes": "Boca Chica prototype; did not fly."
+    },
+    {
+      "id": "mk2",
+      "name": "Starship Mk2",
+      "era": "2019",
+      "class": "full_scale_ship_prototype",
+      "diameter_m": 9,
+      "overall_height_m": null,
+      "evidence": "ESTIMATED",
+      "notes": "Florida-built prototype; did not fly."
+    },
+    {
+      "id": "sn_series",
+      "name": "SN1–SN19",
+      "era": "2020–2021",
+      "class": "serial_ship_prototypes",
+      "diameter_m": 9,
+      "overall_height_m": 50,
+      "evidence": "ESTIMATED",
+      "notes": "Individual article geometry varies; SN5/SN6 were short hop-test articles without nosecone/flaps, SN8–SN15 were high-altitude prototypes. SN12–SN14 and later articles did not all fly."
+    },
+    {
+      "id": "v1",
+      "name": "Starship V1 / Block 1",
+      "era": "2023–2024",
+      "class": "integrated_ship",
+      "diameter_m": 9,
+      "overall_height_m": 50.3,
+      "evidence": "RECONSTRUCTED",
+      "booster_height_m": 71,
+      "stack_height_m": 121.3,
+      "notes": "Use variant-specific geometry and engine layout."
+    },
+    {
+      "id": "v2",
+      "name": "Starship V2 / Block 2",
+      "era": "2025",
+      "class": "integrated_ship",
+      "diameter_m": 9,
+      "overall_height_m": 52.1,
+      "evidence": "RECONSTRUCTED",
+      "booster_height_m": 71,
+      "stack_height_m": 123.1,
+      "notes": "Distinct upper-stage geometry and hot-staging arrangement."
+    },
+    {
+      "id": "v3",
+      "name": "Starship V3 / Block 3",
+      "era": "2026",
+      "class": "integrated_ship",
+      "diameter_m": 9,
+      "overall_height_m": 52.1,
+      "evidence": "RECONSTRUCTED",
+      "booster_height_m": 72.3,
+      "stack_height_m": 124.4,
+      "notes": "Use the latest confirmed flight article as the primary current reference; serial-level geometry and engine fit can vary."
+    },
+    {
+      "id": "v4_concept",
+      "name": "Starship V4 scale study",
+      "era": "future_concept",
+      "class": "speculative_full_scale_vehicle",
+      "diameter_m": 9,
+      "overall_height_m": 61,
+      "booster_height_m": 81,
+      "stack_height_m": 142,
+      "evidence": "ESTIMATED",
+      "notes": "Illustrative future scale study only, not a confirmed production configuration. Keep separate from historically flown vehicles; all propulsion, mass and performance values require explicit estimates and uncertainty."
+    }
+  ],
+  "ship_articles": {
+    "early": [
+      "Starhopper",
+      "Mk1",
+      "Mk2",
+      "Mk3",
+      "Mk4"
+    ],
+    "serial_numbers": [
+      "SN1",
+      "SN2",
+      "SN3",
+      "SN4",
+      "SN5",
+      "SN6",
+      "SN7",
+      "SN7.1",
+      "SN7.2",
+      "SN8",
+      "SN9",
+      "SN10",
+      "SN11",
+      "SN12",
+      "SN13",
+      "SN14",
+      "SN15",
+      "SN16",
+      "SN17",
+      "SN18",
+      "SN19"
+    ],
+    "ship_numbered": [
+      "Ship 20 / SN20",
+      "Ship 21",
+      "Ship 22",
+      "Ship 23",
+      "Ship 24",
+      "Ship 24.2",
+      "Ship 25",
+      "Ship 26",
+      "Ship 26.1",
+      "Ship 27",
+      "Ship 28",
+      "Ship 29",
+      "Ship 30",
+      "Ship 31",
+      "Ship 32",
+      "Ship 33",
+      "Ship 34",
+      "Ship 35",
+      "Ship 36",
+      "Ship 37",
+      "Ship 38",
+      "Ship 39",
+      "Ship 39.1",
+      "Ship 40",
+      "Ship 41",
+      "Ship 42",
+      "Ship 43",
+      "Ship 43.1",
+      "Ship 44",
+      "Ship 45",
+      "Ship 46",
+      "Ship 47"
+    ]
+  },
+  "test_flight_presets": [
+    {
+      "id": "starhopper_20m",
+      "vehicle": "Starhopper",
+      "target_altitude_m": 20,
+      "profile": "short_hop",
+      "evidence": "PRIMARY_PUBLISHED"
+    },
+    {
+      "id": "starhopper_150m",
+      "vehicle": "Starhopper",
+      "target_altitude_m": 150,
+      "profile": "short_hop",
+      "evidence": "PRIMARY_PUBLISHED"
+    },
+    {
+      "id": "sn5_150m",
+      "vehicle": "SN5",
+      "target_altitude_m": 150,
+      "profile": "short_hop",
+      "evidence": "PRIMARY_PUBLISHED"
+    },
+    {
+      "id": "sn6_150m",
+      "vehicle": "SN6",
+      "target_altitude_m": 150,
+      "profile": "short_hop",
+      "evidence": "PRIMARY_PUBLISHED"
+    },
+    {
+      "id": "sn8_12_5km",
+      "vehicle": "SN8",
+      "target_altitude_m": 12500,
+      "profile": "high_altitude_bellyflop",
+      "evidence": "PRIMARY_PUBLISHED"
+    },
+    {
+      "id": "sn9_10km",
+      "vehicle": "SN9",
+      "target_altitude_m": 10000,
+      "profile": "high_altitude_bellyflop",
+      "evidence": "PRIMARY_PUBLISHED"
+    },
+    {
+      "id": "sn10_10km",
+      "vehicle": "SN10",
+      "target_altitude_m": 10000,
+      "profile": "high_altitude_bellyflop",
+      "evidence": "PRIMARY_PUBLISHED"
+    },
+    {
+      "id": "sn11_10km",
+      "vehicle": "SN11",
+      "target_altitude_m": 10000,
+      "profile": "high_altitude_bellyflop",
+      "evidence": "PRIMARY_PUBLISHED"
+    },
+    {
+      "id": "sn15_10km",
+      "vehicle": "SN15",
+      "target_altitude_m": 10000,
+      "profile": "high_altitude_bellyflop",
+      "evidence": "PRIMARY_PUBLISHED"
+    }
+  ],
+  "source_urls": [
+    "https://www.spacex.com/launches/starship-flight-1",
+    "https://www.youtube.com/watch?v=z9eoubnO-pE",
+    "https://www.youtube.com/watch?v=_zZ7fIkpBgs",
+    "https://starshipdesk.com/vehicles/",
+    "https://github.com/spacecraft-models/starship/blob/main/dimensions.md"
+  ]
+}
