@@ -1117,8 +1117,8 @@ func _update_orbital_flight(delta: float,gravity: float,thrust_per_engine: float
 			flight_plan_type = "SUBORBITAL"
 			_update_suborbital_terminal_guidance(delta,gravity,thrust_per_engine)
 			flight_plan_type = saved_plan
-		if pilot_throttle_override and autopilot_phase not in ["CAUGHT","LANDED","NO FUEL","ORBITAL_COAST","ORBIT_COMPLETE"]:
-			throttle_command = pilot_throttle_command
+	if pilot_throttle_override and autopilot_phase not in ["CAUGHT","LANDED","NO FUEL","ORBITAL_COAST","ORBIT_COMPLETE"]:
+		throttle_command = pilot_throttle_command
 
 
 func _update_suborbital_terminal_guidance(delta: float,gravity: float,thrust_per_engine: float) -> void:
