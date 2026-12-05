@@ -80,7 +80,7 @@ func _build_textures() -> void:
 	var hull_image := Image.create(256, 512, false, Image.FORMAT_RGBA8)
 	for y in range(512):
 		for x in range(256):
-			var circumferential_weld := (y % 64 < 2) or (y % 64 > 61)
+			var circumferential_weld := (y % 24 < 2) or (y % 24 > 21)
 			var longitudinal_weld := (x % 64 < 1)
 			var brushed_grain := 0.010 * sin(float(x) * 2.7) + 0.004 * sin(float(x) * 9.1 + float(y) * 0.04)
 			var broad_reflection := 0.018 * sin(float(x) * 0.11) + 0.009 * cos(float(y) * 0.17)
@@ -130,21 +130,21 @@ func _build_vehicle_visuals() -> void:
 	hull_material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
 
 	# V3 public-envelope target: 9 m diameter and approximately 52.1 m overall ship height.
-	# The 40 m barrel meets the ogive at y=17.5 m; total envelope is 52.1 m.
+	# The 38.4 m barrel meets the 13.7 m ogive at y=15.9 m; total envelope is 52.1 m.
 	var hull := MeshInstance3D.new()
 	var hull_mesh := CylinderMesh.new()
 	hull_mesh.top_radius = 4.5
 	hull_mesh.bottom_radius = 4.5
-	hull_mesh.height = 40.0
+	hull_mesh.height = 38.4
 	hull_mesh.radial_segments = 64
 	hull_mesh.rings = 12
 	hull.mesh = hull_mesh
-	hull.position.y = -2.5
+	hull.position.y = -3.3
 	hull.material_override = hull_material
 	add_child(hull)
 
 	var nose_profile: Array[Vector2] = [
-		Vector2(4.5,17.5),Vector2(4.35,18.5),Vector2(4.0,20.0),
+		Vector2(4.5,15.9),Vector2(4.5,17.5),Vector2(4.35,18.5),Vector2(4.0,20.0),
 		Vector2(3.55,21.0),Vector2(3.1,22.0),Vector2(2.7,23.0),
 		Vector2(2.2,26.1),Vector2(1.2,28.0),Vector2(0.0,29.6)
 	]
@@ -158,7 +158,7 @@ func _build_vehicle_visuals() -> void:
 	seam_material.albedo_color = Color(0.42, 0.45, 0.47)
 	seam_material.metallic = 0.65
 	seam_material.roughness = 0.42
-	for y in [-18.0,-10.0,-2.0,6.0,14.0,17.3]:
+	for y in [-20.7,-18.9,-17.1,-15.3,-13.5,-11.7,-9.9,-8.1,-6.3,-4.5,-2.7,-0.9,0.9,2.7,4.5,6.3,8.1,9.9,11.7,13.5,15.3]:
 		var seam := MeshInstance3D.new()
 		var seam_mesh := TorusMesh.new()
 		seam_mesh.inner_radius = 4.475
@@ -218,7 +218,7 @@ func _build_vehicle_visuals() -> void:
 	tile_material.roughness = 0.88
 	tile_material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	var barrel_tiles := MeshInstance3D.new()
-	barrel_tiles.mesh = _make_cylinder_sector_mesh(4.535,-22.35,17.35,-105.0,105.0,64)
+	barrel_tiles.mesh = _make_cylinder_sector_mesh(4.535,-22.35,15.75,-105.0,105.0,64)
 	barrel_tiles.material_override = tile_material
 	add_child(barrel_tiles)
 	var tiled_nose_profile: Array[Vector2] = []
@@ -235,7 +235,7 @@ func _build_vehicle_visuals() -> void:
 	frost_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	frost_material.roughness = 0.42
 	var frost_sleeve := MeshInstance3D.new()
-	frost_sleeve.mesh = _make_cylinder_sector_mesh(4.548,15.5,17.35,-180.0,180.0,96)
+	frost_sleeve.mesh = _make_cylinder_sector_mesh(4.548,14.0,15.75,-180.0,180.0,96)
 	frost_sleeve.material_override = frost_material
 	add_child(frost_sleeve)
 	var aft_frost := MeshInstance3D.new()
