@@ -31,18 +31,29 @@ jobs:
       - name: Install Android export dependencies
         run: |
           sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0" "ndk;23.2.8568313" "cmake;3.10.2.4988404"
-          yes | sdkmanager --licenses >/dev/null
+          yes | sdkmanager --licenses >/dev/null || true
 
-      - name: Download Godot 4.4.1 editor and Android export template
+      - name: Download Godot 4.4.1 editor and Android export templates
         run: |
-          curl --fail --location --retry 3             https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip             --output /tmp/godot-editor.zip
+          curl --fail --location --retry 3 \
+            https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip \
+            --output /tmp/godot-editor.zip
           unzip -q /tmp/godot-editor.zip -d /tmp/godot-editor
           chmod +x /tmp/godot-editor/Godot_v4.4.1-stable_linux.x86_64
-          curl --fail --location --retry 3             https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz             --output /tmp/godot-templates.tpz
-          mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable"
-          unzip -p /tmp/godot-templates.tpz templates/android_debug.apk             > "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_debug.apk"
-          printf '4.4.1.stable' > "$HOME/.local/share/godot/export_templates/4.4.1.stable/version.txt"
-          test -s "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_debug.apk"
+
+          curl --fail --location --retry 3 \
+            https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz \
+            --output /tmp/godot-templates.tpz
+
+          TEMPLATE_DIR="$HOME/.local/share/godot/export_templates/4.4.1.stable"
+          mkdir -p "$TEMPLATE_DIR"
+          unzip -p /tmp/godot-templates.tpz templates/android_debug.apk > "$TEMPLATE_DIR/android_debug.apk"
+          unzip -p /tmp/godot-templates.tpz templates/android_release.apk > "$TEMPLATE_DIR/android_release.apk"
+          unzip -p /tmp/godot-templates.tpz templates/android_source.zip > "$TEMPLATE_DIR/android_source.zip"
+          printf '4.4.1.stable' > "$TEMPLATE_DIR/version.txt"
+          test -s "$TEMPLATE_DIR/android_debug.apk"
+          test -s "$TEMPLATE_DIR/android_release.apk"
+          test -s "$TEMPLATE_DIR/android_source.zip"
 
       - name: Configure Godot Android SDK paths and debug signing
         run: |
@@ -53,7 +64,15 @@ jobs:
           export/android/android_sdk_path = "$ANDROID_HOME"
           export/android/java_sdk_path = "$JAVA_HOME"
           EOF
-          keytool -genkeypair -v             -keystore "$HOME/.android/debug.keystore"             -storepass android             -alias androiddebugkey             -keypass android             -keyalg RSA -keysize 2048 -validity 10000             -dname "CN=Android Debug,O=Android,C=US"
+
+          keytool -genkeypair -v \
+            -keystore "$HOME/.android/debug.keystore" \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$HOME/.android/debug.keystore" >> "$GITHUB_ENV"
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> "$GITHUB_ENV"
@@ -67,14 +86,19 @@ jobs:
           test -s "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_debug.apk"
           test -s "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_release.apk"
           test -s "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_source.zip"
+          test -f "$HOME/.android/debug.keystore"
 
       - name: Import Godot project
-        run: /tmp/godot-editor/Godot_v4.4.1-stable_linux.x86_64 --headless --editor --path godot --quit
+        run: |
+          /tmp/godot-editor/Godot_v4.4.1-stable_linux.x86_64 \
+            --headless --editor --path godot --quit
 
       - name: Export ARM64 Android debug APK
         run: |
           mkdir -p godot/build
-          /tmp/godot-editor/Godot_v4.4.1-stable_linux.x86_64             --headless --path godot             --export-debug "Android ARM64 Debug" build/StarshipFlightTest.apk
+          /tmp/godot-editor/Godot_v4.4.1-stable_linux.x86_64 \
+            --headless --verbose --path godot \
+            --export-debug "Android ARM64 Debug" build/StarshipFlightTest.apk
           test -s godot/build/StarshipFlightTest.apk
 
       - name: Verify APK signature and package
