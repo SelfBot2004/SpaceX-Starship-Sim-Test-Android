@@ -10,7 +10,7 @@ The project uses the plain title **Starship Flight Simulator** and an original h
 
 ## Android V1
 
-The repository includes a native Android beta title-screen shell and a separate Godot 4 flight-test prototype. The Godot project now has a 3D test vehicle, automated vertical flight/landing demonstrator and live atmosphere controls. A separate ARM64 Android test APK export is being validated; the original Kotlin APK remains the menu/diagnostics shell. See [Android V1 details](docs/ANDROID_V1.md), and the [APK handler and verifier](tools/README_APK.md). A GitHub Actions workflow builds and verifies a development APK. The app includes user-controlled, AI-readable diagnostics exports; see [the diagnostics format](docs/AI_READABLE_DIAGNOSTICS.md).
+The repository includes a native Android beta title-screen shell and a separate Godot 4 flight-test prototype. The Godot project now has a 3D test vehicle, automated vertical flight/landing demonstrator and live atmosphere controls. A standalone ARM64 Android beta APK has been exported and signature-verified; the original Kotlin APK remains the menu/diagnostics shell. See [Android V1 details](docs/ANDROID_V1.md), and the [APK handler and verifier](tools/README_APK.md). A GitHub Actions workflow builds and verifies a development APK. The app includes user-controlled, AI-readable diagnostics exports; see [the diagnostics format](docs/AI_READABLE_DIAGNOSTICS.md).
 
 ## AI transparency
 
