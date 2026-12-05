@@ -568,7 +568,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				camera_distance = clampf(camera_distance * old_distance / maxf(new_distance,1.0),28.0,240.0)
 				_write_debug_event("CAMERA_PINCH_ZOOM","distance=%.2f" % camera_distance)
 		else:
-			var drag_delta := event.position - previous
+			var drag_delta: Vector2 = event.position - previous
 			camera_yaw -= drag_delta.x * 0.008
 			camera_pitch = clampf(camera_pitch + drag_delta.y * 0.006,-0.65,0.75)
 			if drag_delta.length() > 2.0:
