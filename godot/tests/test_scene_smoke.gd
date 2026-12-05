@@ -173,10 +173,21 @@ func _run_smoke_test() -> void:
 		push_error("A new World must start at its own default launch pad, not inherit the previous World vehicle.")
 		quit(1)
 		return
+	if not scene.call("_set_launch_site","KENNEDY",true) or not scene.get("kennedy_scenery").visible or absf(scene.get("site_root").position.x-10000.0) > 0.1:
+		push_error("Kennedy selection must move the active site and reveal the VAB/SLS scenery.")
+		quit(1)
+		return
+	scene.call("_save_active_world","kennedy_site_smoke")
 	scene.call("_exit_to_menu")
 	scene.call("_on_world_selected",0)
-	if vehicle.global_position.distance_to(Vector3(15.0,325.0,-8.0)) > 0.1:
-		push_error("Loading World 1 must restore its own saved vehicle position.")
+	if scene.get("launch_site_id") != "STARBASE" or scene.get("kennedy_scenery").visible or vehicle.global_position.distance_to(Vector3(15.0,325.0,-8.0)) > 0.1:
+		push_error("Loading World 1 must restore its own Starbase location and vehicle position.")
+		quit(1)
+		return
+	scene.call("_exit_to_menu")
+	scene.call("_on_world_selected",1)
+	if scene.get("launch_site_id") != "KENNEDY" or not scene.get("kennedy_scenery").visible or absf(vehicle.global_position.x-9880.0) > 0.1:
+		push_error("World 2 must independently restore its Kennedy site selection and launch-pad position.")
 		quit(1)
 		return
 	scene.call("_on_world_reset_requested",0)
