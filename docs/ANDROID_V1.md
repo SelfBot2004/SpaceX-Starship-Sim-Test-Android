@@ -11,7 +11,7 @@
 - Credits and licences information dialog.
 - In-app diagnostics menu with combined sharing and individual text-file export.
 - Three bounded UTF-8 logs: session.txt, events.txt and errors.txt; session IDs correlate records across launches and error records include a ChatGPT handoff instruction.
-- Landscape layout with Android 15+ edge-to-edge system-bar safe-area handling.
+- Landscape layout with Android 15+ edge-to-edge system-bar safe-area handling and scroll fallback for short displays.
 - Stable application ID and version metadata for future in-place updates.
 - APK inspection, signature verification, checksum verification and ADB install/update tooling.
 - GitHub Actions workflow that builds a debug APK, verifies it and publishes it as a workflow artifact.
