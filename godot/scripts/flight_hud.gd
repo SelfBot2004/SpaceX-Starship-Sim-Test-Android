@@ -246,13 +246,14 @@ func _emit_axes(_v:float=0.0) -> void:
 
 func update_telemetry(data:Dictionary) -> void:
 	if telemetry_label == null: return
-	telemetry_label.text = "ALT  %5.0f m  |  SPEED %5.1f m/s\nVERT %+5.1f m/s  |  MACH %.2f\nFUEL %6.0f kg  (%3.0f%%)  |  MASS %.0f t\nDRY MASS SHARE  %.2f  |  T/W %.2f\nTHROTTLE %3.0f%%  |  THRUST %.2f MN\nENGINES %d ACTIVE  |  Q %.1f kPa  (MAX %.1f)\nLANDING TARGET ERROR  %.1f m\nLANDING FUEL TARGET  %2.0f%%  /  FLOOR %2.0f%%" % [
+	telemetry_label.text = "ALT  %5.0f m  |  SPEED %5.1f m/s\nVERT %+5.1f m/s  |  MACH %.2f\nFUEL %6.0f kg  (%3.0f%%)  |  MASS %.0f t\nDRY MASS SHARE  %.2f  |  T/W %.2f\nTHROTTLE %3.0f%%  |  THRUST %.2f MN\nENGINES %d ACTIVE  |  Q %.1f kPa  (MAX %.1f)\nLANDING TARGET ERROR  %.1f m\nLANDING FUEL TARGET  %2.0f%%  /  FLOOR %2.0f%%\nATM DENSITY %.3f kg/m³  |  DRAG DECEL %.1f m/s²" % [
 		float(data.get("altitude_m",0)),float(data.get("speed_m_s",0)),float(data.get("vertical_speed_m_s",0)),
 		float(data.get("mach",0)),float(data.get("fuel_kg",0)),float(data.get("fuel_fraction",0))*100,
 		float(data.get("mass_kg",0))/1000.0,float(data.get("dry_mass_kg",0))/maxf(float(data.get("mass_kg",1)),1),
 		float(data.get("thrust_to_weight",0)),float(data.get("throttle",0))*100,float(data.get("thrust_n",0))/1000000,
 		int(data.get("engines",0)),float(data.get("dynamic_pressure_kpa",0)),float(data.get("max_q_kpa",0)),float(data.get("target_error_m",0)),
-		float(data.get("landing_fuel_target_fraction",0.18))*100,float(data.get("landing_fuel_floor_fraction",0.15))*100
+		float(data.get("landing_fuel_target_fraction",0.18))*100,float(data.get("landing_fuel_floor_fraction",0.15))*100,
+		float(data.get("air_density_kg_m3",0.0)),float(data.get("drag_deceleration_m_s2",0.0))
 	]
 	var phase_text := str(data.get("autopilot_phase","IDLE"))
 	if bool(data.get("engine_out_triggered",false)):
