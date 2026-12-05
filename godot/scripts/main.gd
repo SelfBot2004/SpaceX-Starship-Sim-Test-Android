@@ -13,7 +13,6 @@ var active_world: Dictionary = {}
 var world_autosave_accumulator := 0.0
 var world_session_active := false
 var world_environment: WorldEnvironment
-var scene_environment: Environment
 var sun_light: DirectionalLight3D
 var fill_light: DirectionalLight3D
 var render_quality := "BALANCED"
