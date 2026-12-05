@@ -5,7 +5,7 @@
 **Target platform:** Android, initially Samsung Galaxy A15 5G  
 **Engine direction:** Godot 4, Compatibility renderer  
 **Status:** Design specification; features below are planned unless explicitly marked as prototype work  
-**Last consolidated:** 5 December 2026 (Gemini review integrated)
+**Last consolidated:** 5 December 2026 (research integration and V4 infrastructure update)
 
 This is the canonical reference for the project's design. Update this file when decisions change. Keep the distinction between confirmed requirements, proposed features, research-backed behaviour and implemented/tested functionality.
 
@@ -685,3 +685,312 @@ The architecture must remain compatible with Android memory/performance limits a
 ---
 
 **Canonical instruction:** This file is the master design reference. When new decisions are made, update the relevant section, preserve earlier constraints unless explicitly changed, and add a dated entry to the project change history or commit message. Keep implementation status separate from design intent.
+
+
+---
+
+# 20. Consolidated engineering plan — research integration (5 December 2026)
+
+**Authority:** This section is the latest consolidated implementation direction. It integrates the flight-history, vehicle-generation, integrated-systems and V4/Mechazilla research documents. Where earlier phase wording conflicts with this section, follow this section. It does not claim any listed feature has been implemented.
+
+## 20.1 Product definition
+
+The product is a 3D, Android-first, sandbox Starship and Super Heavy flight simulator. The core experience is not a rocket launch animation: it is the continuous operation of reusable launch vehicles, their ground infrastructure and their persistent consequences.
+
+The player must be able to:
+- Spawn, configure, fly, inspect and operate Starship and Super Heavy.
+- Control either stage manually while the other continues under its own independent flight computer.
+- Hand control between manual, assisted and autonomous modes without discontinuity.
+- Fly ascent, staging, orbital missions, entry, landing and recovery.
+- Catch either stage at a compatible Mechazilla, divert it safely, or use an ocean/barge recovery option.
+- Inspect, repair, service, refuel, restack and relaunch vehicles.
+- Build and operate a persistent sandbox in one of exactly four isolated Worlds.
+- Choose historical vehicle configurations or provisional sandbox configurations.
+- Operate from distinct real and fictional facilities without conflating their regulatory or physical status.
+
+There is no career mode, no tycoon progression and no replay system in the current scope. Sandbox tools, mission setup and optional historical scenarios are allowed; they are not a career progression layer.
+
+## 20.2 Evidence and configuration policy
+
+Every important technical parameter must carry provenance. Use these classes:
+- **Verified/public:** directly stated in an official source or regulator document.
+- **Observed:** visible in public footage or mission material.
+- **Estimated:** extracted or calculated from public telemetry, imagery or secondary analysis.
+- **Inferred:** engineering interpretation supported by evidence but not directly published.
+- **Game-designed:** an explicit simulation abstraction or balancing choice.
+- **Provisional future:** a planned or developing real-world configuration whose final specification is not established.
+
+Never present an inferred catch envelope, estimated dry mass, provisional V4 parameter or game-designed failure threshold as confidential or confirmed SpaceX engineering data. Historical configurations must be immutable records; sandbox variants may be edited and saved as user configurations.
+
+The October 2026 NASA HLS architecture update supersedes older HLS mission descriptions for current planning. Older NASA OIG reports remain valuable evidence of historical programme risks and earlier architecture, but their outdated mission sequence must be date-labelled. Likewise, FAA environmental review, Department of the Air Force approval and an FAA vehicle operator licence are different regulatory states. LC-39A and SLC-37 are separate facilities with separate review and licensing status.
+
+## 20.3 Vehicle family and configuration strategy
+
+Build a data-driven family rather than one generic rocket mesh.
+
+**Prototype / early test roster**
+- Starhopper: single-engine low-altitude hopper.
+- SN5 and SN6: early single-engine hop vehicles.
+- SN8, SN9, SN10 and SN11: high-altitude prototypes with distinct flight envelopes and failure histories.
+- SN15: upgraded high-altitude prototype and successful soft-landing milestone.
+- Mk1/Mk2 and non-flight test articles: optional static/display or ground-test content, not falsely represented as flown vehicles.
+
+**Integrated orbital generations**
+- V1 / Block 1.
+- V2 / Block 2, including historically accurate mixed Ship/booster combinations.
+- V3 / Block 3, with its own propulsion, grid-fin, hot-stage, tank, RCS, avionics and flap-actuation configuration.
+- V4: separate future/provisional generation.
+
+Ship, booster, engine, hot-stage, launch mount and tower generations must be independently selectable configuration tracks. This allows historically correct mixed stacks and prevents a generation change from becoming a paint-swap.
+
+### V4 integration
+
+Use the V4 study as the provisional design baseline:
+- Ship length approximately 70 m.
+- Nine Ship engines: three sea-level and six vacuum engines, as described in the public announcement.
+- More than 60% additional Ship propellant capacity, as publicly described.
+- FAA January 2026 LC-39A EIS planning envelope: up to 150 m overall, up to 35 booster engines, up to 4,100 metric tonnes of booster propellant, up to 2,650 metric tonnes of Ship propellant and approximately 103 MN maximum lift-off thrust.
+
+The FAA EIS does not itself call the configuration V4. Store those values as government planning-envelope data, not final V4 specifications. Do not treat the older approximately 61 m Ship concept graphic as the current V4 target. Use source metadata at field level.
+
+V4 must have independent geometry, collision, mass properties, inertia, centre-of-mass travel, tank layout, propulsion groups, aerodynamic coefficients, flap geometry, thermal zones and catch-interface coordinates. Do not scale the V3 mesh and assume the resulting physics are valid.
+
+## 20.4 Starbase Tower 3 and the facility network
+
+Add a third Starbase Mechazilla complex as a planned simulator facility:
+
+**Starbase Tower 3 — V4 High-Clearance Complex**
+- Dedicated V4-class launch, booster recovery and Ship recovery.
+- Visibly taller than Towers 1 and 2.
+- Provisional 160 m overall height for game art and level design only.
+- Adjustable chopstick arm elevation and travel.
+- Catch compatibility based on the vehicle's actual configured catch hardpoints, not total rocket height.
+- V4-capable launch mount, propellant services, deluge, electrical/data systems, access platforms and safety perimeter.
+- Independent tower health, inspection, fatigue, actuator, sensor, load and maintenance state.
+
+The 160 m figure is a game-design assumption, not a real-world SpaceX tower announcement. A vehicle may extend above a tower; the critical engineering question is catch-interface height, approach corridor, arm travel, clearance and structural loads. Do not state that V4 cannot use existing towers unless reliable interface data establishes that.
+
+Retain Starbase Towers 1 and 2 as separate persistent facilities for earlier generations. Tower compatibility must be configurable; the new tower is a clean default for V4, not a reason to delete legacy infrastructure.
+
+Facility content must distinguish:
+- Starbase / Boca Chica.
+- Kennedy Space Center LC-39A and its NASA VAB / distant low-poly Artemis-SLS scenery.
+- A separate Starship facility at LC-39A.
+- Cape Canaveral SLC-37 as a separate site and regulatory project.
+- Offshore platforms and barges, each with their own recovery systems and sea-state constraints.
+- Fictional land sites, clearly identified as fictional.
+
+## 20.5 The actual simulation architecture
+
+Use one authoritative simulation state. HUD, cameras, audio, mission displays and save files are views or consumers of that state; they must not invent separate versions of vehicle truth.
+
+Core subsystems:
+1. **World and entity state:** stable IDs, World-local object registry and lifecycle.
+2. **Vehicle configuration:** data-driven Ship, booster, engine, tank, flap, grid-fin, payload and interface definitions.
+3. **Physics:** fixed-step 6-DOF rigid-body dynamics, coordinate frames, gravity, atmosphere, aerodynamic forces/moments, mass depletion, changing centre of mass and inertia.
+4. **Propulsion:** per-engine state machines, throttle, gimbal, ignition, shutdown, mass flow, feed conditions, failures and engine-out logic.
+5. **Cryogenic systems:** LOX/methane tanks, temperature, pressure, ullage, pressurisation, feed lines, chill-down, settling and transfer.
+6. **GNC:** guidance targets, navigation estimates, sensor state, control laws, flight computers and mode transitions.
+7. **Thermal and structural:** local heat-shield zones, heating, tile loss, ablation/temperature abstraction, structural loads and fatigue.
+8. **Damage and fault propagation:** component-level condition and causal fault chains.
+9. **Recovery:** independent stage autopilots, boostback, entry, landing burns, tower approach, wave-off and ocean diversion.
+10. **Ground systems:** launch mount, propellant farm, deluge, tower, arms, actuators, sensors, catch loads and service vehicles.
+11. **Mission and payload:** launch objectives, deployment, orbit, docking, tanker/depot, transfer and mission events.
+12. **Persistence:** four independent World snapshots, schema versioning, atomic writes, backups and migration.
+
+Keep rendering and physics separate. Render at the device's supported frame rate while the authoritative simulation runs on a controlled fixed timestep with bounded substeps. Distant vehicles and orbital objects can use lower-cost simulation tiers, but transitions between tiers must preserve state and momentum.
+
+## 20.6 Damage, failure and reuse model
+
+Do not use one overall health percentage. Model local condition for:
+- Each engine and engine controller.
+- Propellant tanks, domes, pressurisation and feed lines.
+- Electrical harnesses and flight computers.
+- Navigation sensors and communications.
+- Flap actuators, hinges and control surfaces.
+- Grid fins, shafts and actuators.
+- Heat-shield tiles and local attachment zones.
+- Structural sections, welds, mounts and landing/catch interfaces.
+- Ground equipment, launch mount, tower arms and recovery hardware.
+
+Failures should propagate only through explicit causal links and physical consequences. A vibration event may create fatigue; a loosened joint may leak; a leak may create a fire hazard; fire or heat may damage wiring; damaged wiring may produce sensor disagreement or engine shutdown. This is an illustrative gameplay chain, not an assertion about a particular historical flight.
+
+Historical scenarios should use documented outcomes and known findings. Sandbox failures can be probabilistic within documented or deliberately game-designed envelopes. Separate confirmed investigation conclusions from observed footage, inference and fictional failure injection.
+
+After each flight, preserve the actual condition of both stages and the facilities. Inspection, repair, replacement, servicing and refurbishment must change persistent component state and turnaround time. Severe damage should create meaningful recovery decisions, not arbitrary instant destruction.
+
+## 20.7 Two-stage autonomy and the defining gameplay loop
+
+Treat Starship and Super Heavy as two independent vehicles with separate state, sensors, guidance, propulsion and flight computers. On separation:
+- The player can continue controlling either stage.
+- The other stage continues its own programmed mission.
+- Vehicle switching must not pause, teleport or reset the unselected stage.
+- Manual override must be available immediately, with clear authority transfer and mode annunciation.
+- If a stage loses communications, it should follow its configured lost-link and safety logic.
+
+The full reusable loop is the central feature:
+1. Select a compatible Ship, booster, pad and recovery facility.
+2. Inspect and configure the stack.
+3. Prepare the launch mount, ground systems and propellant.
+4. Execute countdown, engine start and liftoff.
+5. Fly ascent and stage separation/hot-staging according to the selected configuration.
+6. Continue one stage while the other flies autonomously.
+7. Recover Super Heavy by boostback, entry, landing burn and tower approach.
+8. Fly Starship through its orbital or suborbital mission, entry and landing approach.
+9. Independently authorise, inhibit, wave off or complete each catch.
+10. Secure both vehicles, inspect, repair, refuel, restack and relaunch.
+11. Save every outcome in the active World.
+
+A catch is a physical interaction, not a scripted snap. Validate predicted position, velocity, attitude, angular rate, hardpoint geometry, arm opening, arm travel, structural limits, weather and facility health. If conditions are unsafe, wave off and divert.
+
+## 20.8 Orbital operations and cryogenic logistics
+
+Orbital refuelling is a major system, not a one-button fuel transfer. Build the capability in layers:
+- Stable orbital propagation and rendezvous.
+- Relative navigation and docking approach.
+- Contact capture and docking interface state.
+- Propellant settling and tank pressure management.
+- Line and receiver chill-down.
+- Differential-pressure transfer and flow control.
+- Quantity measurement, thermal management and safe disconnect.
+- Long-duration storage, boil-off and mission inventory.
+
+NASA TechPort's completed large-scale cryogenic transfer demonstration project is relevant evidence, but it does not prove every element of an operational tanker/depot architecture. GAO and NASA OIG reports identify the complexity and programme risk of cryogenic transfer. Model the challenge honestly.
+
+The October 2026 NASA HLS concept update should inform the later lunar mission architecture: multiple tanker flights aggregate propellant at an Earth-orbit depot; HLS waits for Orion in Earth orbit; the vehicles rendezvous and dock there; the HLS supports trans-lunar injection of the combined stack toward low lunar orbit; two crew descend while two remain aboard Orion. Keep this as a date-labelled NASA programme concept, not a claim that the simulator is reproducing a final operational mission.
+
+## 20.9 Mission-control interface and presentation
+
+Build an original mission-control/broadcast presentation inspired by the information hierarchy of public launch streams, not a copied broadcast skin.
+
+Core displays:
+- Large mission clock and countdown.
+- Current flight phase and next event.
+- Separate Ship and booster status.
+- Altitude, velocity, acceleration, attitude, throttle, engine count/state, propellant quantity and estimated reserves.
+- Stage-separation and hot-stage event markers.
+- Autopilot mode and manual authority state.
+- Recovery target, predicted landing/catch state and catch readiness.
+- Facility and weather status.
+- Alerts ranked by severity with concise recommended actions.
+- Event timeline and post-flight summary.
+
+The UI must be touch-first, legible on a phone and configurable between a clean flight HUD and a denser mission-control view. Optional Flight Director voice callouts should be event-driven and suppressible. Telemetry must be derived from the simulation state; do not hard-code decorative numbers.
+
+## 20.10 Four Worlds and persistent sandbox rules
+
+Exactly four save slots, labelled **World 1**, **World 2**, **World 3** and **World 4** (display names may be customisable without creating extra slots).
+
+Each World is an independent persistent sandbox instance. It owns:
+- Vehicles, their component condition and flight state.
+- Facilities, towers, launch mounts and barges.
+- Locations, weather, sea state and environmental settings.
+- Payloads, satellites, stations, depots and orbital objects.
+- Damage, debris, service state, inventory and mission history/state.
+- World-specific settings and time state where required.
+
+Loading, resetting or deleting one World must never mutate another. Autosave should be continuous but throttled and transactional; use snapshots/checkpoints and recover from interrupted writes. Use stable entity IDs, schema versions and migration tests. No shared mutable entity objects across Worlds.
+
+## 20.11 Revised build sequence and release gates
+
+The project should be built in dependency order. Content breadth comes after the simulation foundation.
+
+### Stage 0 — Establish the real Android 3D project
+- Inspect and preserve the existing Kotlin title-screen shell.
+- Establish a clean Godot 4 Compatibility-renderer project and Android export pipeline.
+- Verify the project opens and exports on the available development workflow.
+- Create the first 3D test scene, touch input layer and performance instrumentation.
+- Establish the four World slots and isolation/save schema before adding complex persistent content.
+- Record actual build results; do not call a source archive or editor preview an Android build.
+
+**Exit gate:** reproducible Android debug APK; 3D scene boots on target hardware; input works; four Worlds can be created, saved, loaded and reset independently; memory and frame-time measurements recorded.
+
+### Stage 1 — One vehicle and trustworthy physics
+- Build one representative Ship configuration first (SN15-style or a simplified V3-derived test vehicle; choose one documented baseline and do not mix specifications).
+- Implement 6-DOF state, gravity, atmosphere, aerodynamic forces and moments, mass properties and fixed-step integration.
+- Add one engine, throttle, propellant depletion, attitude control and telemetry.
+- Add camera modes and mobile flight controls.
+
+**Exit gate:** repeatable powered flight, coast and controlled attitude tests; telemetry agrees with authoritative simulation state; no unexplained state jumps; acceptable mobile performance.
+
+### Stage 2 — Complete single-vehicle flight
+- Add full engine cluster, tank/feed model, flight phases and control surfaces.
+- Add ascent, shutdown, coast, entry, aerodynamic control, landing burn and landing.
+- Add basic thermal load and local heat-shield condition.
+- Add manual, assisted and autopilot modes.
+
+**Exit gate:** the vehicle can complete a repeatable suborbital mission and controlled landing; failure cases are observable and diagnosable; state survives app restart in a World.
+
+### Stage 3 — Super Heavy and independent two-stage operation
+- Add Super Heavy as a separate vehicle with its own mass, engines, tanks, controls and flight computer.
+- Implement integrated stack, launch mount, staging/hot-staging and separation forces.
+- Implement independent Ship and booster autopilots, control switching and manual override.
+- Keep both vehicles live during control handoff.
+
+**Exit gate:** repeatable ascent and separation; each stage can complete its own mission profile; switching control does not pause or reset the other stage.
+
+### Stage 4 — Recovery and physical Mechazilla
+- Implement booster boostback, entry, landing burn and tower approach.
+- Implement Ship entry, landing approach and recovery.
+- Build tower arms, carriages, actuators, sensors, interlocks, catch loads and secured-vehicle state.
+- Add catch eligibility, abort/wave-off, divert and splashdown fallback.
+- Add service, inspection, repair, refuel, restack and relaunch.
+
+**Exit gate:** both stages can independently complete a catch or safe divert; successful catches are physical and repeatable; failures and tower damage persist.
+
+### Stage 5 — Persistent component damage and complete sandbox operations
+- Expand damage to engines, tanks, lines, avionics, sensors, thermal protection, flaps, grid fins, structures and ground equipment.
+- Implement causal failure propagation and emergency response.
+- Add weather, wind, sea state, ground hazards, debris and facility maintenance.
+- Add scenario setup tools, vehicle spawning, repair controls and sandbox time controls.
+- Verify all four Worlds under repeated save/load and crash/interruption tests.
+
+**Exit gate:** damage, servicing and facility states persist independently in all four Worlds; no cross-World contamination; fault injection and recovery tests pass.
+
+### Stage 6 — Vehicle family, sites and V4 infrastructure
+- Add data-driven historical vehicle roster and mixed-generation configurations.
+- Add V1, V2 and V3 with correct independent vehicle/booster/engine/pad generation records.
+- Add V4 as provisional and editable, with field-level evidence labels.
+- Add Starbase Towers 1 and 2 as separate facilities and Tower 3 as the proposed V4 high-clearance complex.
+- Add Starbase, LC-39A, SLC-37, NASA VAB/Artemis background scenery, separate Florida Starship facilities and barges.
+- Add compatible facility selection, catch profiles and site-specific operations.
+
+**Exit gate:** vehicle configurations load without code duplication; incompatible vehicle/facility pairings are prevented or clearly flagged; each location is independently selectable and performs within mobile budgets.
+
+### Stage 7 — Payloads and orbital logistics
+- Add payload bay and deployment systems.
+- Add payload mass/volume effects, satellite release and persistent orbital tracking.
+- Add tanker/depot variants, rendezvous, docking and cryogenic transfer.
+- Add multi-launch propellant aggregation and orbital mission planning.
+
+**Exit gate:** payload deployment and orbital logistics can be completed, saved and resumed; mass and propellant state are conserved within documented simulation tolerances.
+
+### Stage 8 — Wider Solar System and advanced mission content
+- Add lunar transfer, lunar orbit, HLS mission concepts and surface operations.
+- Add stations, long-duration storage, interplanetary destinations and additional vehicle variants.
+- Expand the mission library and optional historical scenarios.
+
+**Exit gate:** long-duration mission state, orbital transfers, docking and World persistence are stable at the chosen simulation scale.
+
+## 20.12 Non-negotiable engineering and quality gates
+
+- Never add all vehicle variants before one vehicle flies reliably.
+- Never make the second stage a decorative object or pause its simulation when not selected.
+- Never make catch success a scripted teleport.
+- Never make damage a single health bar.
+- Never treat refuelling as instant inventory transfer.
+- Never let the HUD become the source of simulation truth.
+- Never let one World share mutable state with another.
+- Never claim a feature is implemented, built, benchmarked or device-tested without evidence.
+- Never copy third-party code, assets, telemetry datasets, models, audio or broadcast graphics without checking their exact licence and permitted use.
+- Keep the no-SpaceX-logo/original project identity rule.
+- Keep Android memory, thermal behaviour, battery use and touch ergonomics in the design from the first prototype.
+
+## 20.13 Current project status and immediate next task
+
+The repository contains a native Kotlin Android title-screen shell and substantial research/design documentation. The title screen is not the simulator. Godot 4 is the intended 3D engine direction, but the integrated Android Godot build pipeline and target-device test are not yet confirmed by the research documents. A previously described prototype archive must be inspected and reconciled with the current repository before relying on it as the active codebase.
+
+**Immediate next task:** inspect the repository tree and build files, determine whether a usable Godot project already exists, and establish a reproducible Godot 4 Android export. Do not start V4 modelling, orbital logistics or a large asset import before this foundation is verified.
+
+The first playable milestone is deliberately small: one vehicle, one 3D environment, stable physics, touch controls, live telemetry and a controlled landing. The full game is built on top of that working foundation.
+
