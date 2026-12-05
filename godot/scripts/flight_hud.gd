@@ -65,8 +65,8 @@ func _ready() -> void:
 	mode_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mode_row.add_child(mode_label)
 	mode_selector = OptionButton.new()
-	for mode in ["MANUAL","ASSIST","AUTOPILOT"]: mode_selector.add_item(mode)
-	mode_selector.item_selected.connect(func(i:int): control_mode_changed.emit(["MANUAL","ASSIST","AUTOPILOT"][i]))
+	for mode in ["MANUAL","AUTOPILOT"]: mode_selector.add_item(mode)
+	mode_selector.item_selected.connect(func(i:int): control_mode_changed.emit(["MANUAL","AUTOPILOT"][i]))
 	mode_row.add_child(mode_selector)
 	var actions := HBoxContainer.new()
 	content.add_child(actions)
@@ -232,12 +232,12 @@ func update_telemetry(data:Dictionary) -> void:
 		float(data.get("thrust_to_weight",0)),float(data.get("throttle",0))*100,float(data.get("thrust_n",0))/1000000,
 		int(data.get("engines",0)),float(data.get("dynamic_pressure_kpa",0)),float(data.get("max_q_kpa",0)),float(data.get("target_error_m",0))
 	]
-	autopilot_status_label.text = "AUTOPILOT / %s" % str(data.get("autopilot_phase","IDLE"))
+	autopilot_status_label.text = "%s / %s" % [str(data.get("mode","MANUAL")), str(data.get("autopilot_phase","IDLE"))]
 	var auto := str(data.get("mode","MANUAL")) == "AUTOPILOT"
 	throttle_slider.editable = not auto
-	pitch_slider.editable = not auto
-	yaw_slider.editable = not auto
-	roll_slider.editable = not auto
+	pitch_slider.editable = true
+	yaw_slider.editable = true
+	roll_slider.editable = true
 	var states:Array = data.get("engine_states",[])
 	for i in range(mini(engine_buttons.size(),states.size())):
 		engine_buttons[i].text = "E%d %s" % [i+1,"ON" if bool(states[i]) else "OFF"]
