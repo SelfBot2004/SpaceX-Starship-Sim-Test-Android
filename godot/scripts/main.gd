@@ -35,7 +35,6 @@ func _process(delta: float) -> void:
 	var focus := vehicle.global_position + Vector3(0.0,8.0,0.0)
 	if vehicle.control_mode == "AUTOPILOT" and vehicle.autopilot_phase in ["BELLYFLOP","FLIP","LANDING","CAUGHT"]:
 		focus = vehicle.global_position.lerp(vehicle.target_position + Vector3(0.0,68.0,0.0),0.32)
-		camera_distance = lerpf(camera_distance,125.0,1.0-exp(-0.8*delta))
 	var orbit := Vector3(sin(camera_yaw) * cos(camera_pitch), sin(camera_pitch), cos(camera_yaw) * cos(camera_pitch)) * camera_distance
 	camera.global_position = camera.global_position.lerp(focus + orbit,1.0-exp(-5.0*delta))
 	camera.look_at(focus,Vector3.UP)
@@ -58,9 +57,9 @@ func _add_tower_beam(parent: Node3D, start: Vector3, finish: Vector3, thickness:
 	mesh.size = Vector3(thickness, thickness, start.distance_to(finish))
 	beam.mesh = mesh
 	beam.position = (start + finish) * 0.5
-	beam.look_at(finish, Vector3.UP)
 	beam.material_override = material
 	parent.add_child(beam)
+	beam.look_at(finish, Vector3.UP)
 
 
 func _build_mock_mechazilla() -> void:
@@ -428,7 +427,6 @@ func _build_hud() -> void:
 	hud.control_mode_changed.connect(_on_control_mode_selected)
 	hud.engine_shutdown_requested.connect(vehicle.shutdown_all_engines)
 	hud.auto_test_flight_requested.connect(vehicle.start_automated_test_flight)
-	hud.auto_landing_requested.connect(vehicle.request_automated_landing)
 	hud.atmosphere_settings_changed.connect(_apply_atmosphere_settings)
 	hud.reset_flight_requested.connect(vehicle.reset_flight_test)
 	hud.copy_debug_log_requested.connect(_copy_flight_debug_log)
