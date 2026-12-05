@@ -92,3 +92,8 @@ If permission or licence coverage is unclear, the item must not be copied or red
 Starship Flight Simulator is an independent, unofficial fan project. It is not affiliated with, endorsed by or sponsored by SpaceX, NASA, the FAA or any other organisation mentioned here. Their names are used to identify research sources and real-world subject matter. All trademarks and third-party works remain the property of their respective owners.
 
 For the detailed source and licence audit, see [docs/RESEARCH_SOURCES.md](docs/RESEARCH_SOURCES.md).
+
+
+## AI transparency
+
+Starship Flight Simulator is developed with assistance from artificial intelligence tools. AI is used as a development aid for brainstorming, technical planning, research assistance, code generation, debugging and documentation. AI-assisted contributions are reviewed and evaluated as part of the development process. AI tools do not replace engineering judgement, testing, source verification or responsibility for the final product. Simulation behaviour, technical claims, third-party materials and licensing requirements must be checked rather than assumed to be correct simply because an AI system suggested them. We believe players and contributors deserve transparency about how the project is developed. AI involvement is openly acknowledged rather than hidden.
