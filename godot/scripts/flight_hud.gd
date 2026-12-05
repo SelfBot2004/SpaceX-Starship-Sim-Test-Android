@@ -10,6 +10,7 @@ signal auto_test_flight_requested
 signal auto_landing_requested
 signal atmosphere_settings_changed(settings: Dictionary)
 signal reset_flight_requested
+signal copy_debug_log_requested
 
 var telemetry_label: Label
 var throttle_slider: HSlider
@@ -119,11 +120,21 @@ func _ready() -> void:
 	cutoff.custom_minimum_size.y = 40
 	cutoff.pressed.connect(func(): engine_shutdown_requested.emit())
 	content.add_child(cutoff)
+	var copy_debug := Button.new()
+	copy_debug.text = "COPY FLIGHT DEBUG LOG"
+	copy_debug.custom_minimum_size.y = 40
+	copy_debug.pressed.connect(func(): copy_debug_log_requested.emit())
+	content.add_child(copy_debug)
 	var reset := Button.new()
 	reset.text = "RESET / SPAWN"
 	reset.custom_minimum_size.y = 40
 	reset.pressed.connect(func(): reset_flight_requested.emit())
 	content.add_child(reset)
+
+func show_debug_log_copied() -> void:
+	if autopilot_status_label != null:
+		autopilot_status_label.text = "FLIGHT DEBUG LOG COPIED TO CLIPBOARD"
+
 
 func _build_atmosphere_window() -> void:
 	atmosphere_window = Window.new()

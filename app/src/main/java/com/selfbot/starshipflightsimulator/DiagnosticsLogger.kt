@@ -2,6 +2,7 @@ package com.selfbot.starshipflightsimulator
 
 import android.content.Context
 import android.os.Build
+import android.os.SystemClock
 import java.io.File
 import java.io.PrintWriter
 import java.io.StringWriter
@@ -11,20 +12,17 @@ import java.time.format.DateTimeFormatter
 import java.util.UUID
 
 /**
- * Small, stable, AI-readable diagnostics writer.
- *
- * Files are private to the app until the user explicitly exports them:
- * files/diagnostics/session.txt, events.txt and errors.txt.
- * Logging is best-effort and must never prevent the app from starting or running.
+ * Bounded, structured, AI-readable diagnostics.
+ * Private files: files/diagnostics/{session,events,errors,debug}.txt.
+ * No network upload or collection of location, contacts, account IDs or message content.
  */
 object DiagnosticsLogger {
     private const val DIRECTORY = "diagnostics"
-    private const val MAX_FILE_BYTES = 256 * 1024
+    private const val MAX_FILE_BYTES = 512 * 1024
     private const val HANDOFF_INSTRUCTION =
-        "Attach session.txt, events.txt and errors.txt to a ChatGPT conversation for diagnosis. " +
-        "ChatGPT is the project's primary coding assistant: analyse the evidence, identify likely root cause, " +
-        "propose or implement an authorised fix, add a regression test, and verify the Android build. " +
-        "Do not claim a fix or device test unless actually completed."
+        "Attach the combined diagnostics report to the Starship Flight Simulator coding conversation. " +
+        "Correlate records by SESSION_ID and UTC timestamp. Identify root cause, propose a minimal fix, " +
+        "add a regression test and verify CI. Do not claim device testing unless it occurred."
 
     private val timestamp = DateTimeFormatter.ISO_INSTANT.withZone(ZoneOffset.UTC)
     private lateinit var appContext: Context
@@ -39,32 +37,28 @@ object DiagnosticsLogger {
         if (initialised) return
         appContext = context.applicationContext
         sessionId = UUID.randomUUID().toString()
-
         try {
             val directory = File(appContext.filesDir, DIRECTORY)
-            if (!directory.exists() && !directory.mkdirs()) {
-                throw IllegalStateException("Could not create diagnostics directory")
-            }
+            if (!directory.exists() && !directory.mkdirs()) throw IllegalStateException("Could not create diagnostics directory")
             logDirectory = directory
-            writeSessionHeader()
             loggingAvailable = true
+            writeSessionHeader()
         } catch (_: Exception) {
-            // Diagnostics are best-effort. Storage problems must not block app startup.
             loggingAvailable = false
         }
         initialised = true
         event("APP_START", "process" to android.os.Process.myPid().toString())
-
+        debug("LOGGER_READY", "storage_available" to loggingAvailable.toString())
         previousHandler = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
             try {
-                error("UNCAUGHT_EXCEPTION", throwable, "thread" to thread.name)
+                error("UNCAUGHT_EXCEPTION", throwable, "thread" to thread.name, "thread_id" to thread.id.toString())
             } catch (_: Throwable) {
-                // Never let diagnostics handling prevent Android's normal crash handling.
+                // Preserve Android's normal crash handling if diagnostics fail.
             } finally {
-                if (previousHandler != null) {
-                    previousHandler?.uncaughtException(thread, throwable)
-                } else {
+                val handler = previousHandler
+                if (handler != null) handler.uncaughtException(thread, throwable)
+                else {
                     android.os.Process.killProcess(android.os.Process.myPid())
                     kotlin.system.exitProcess(10)
                 }
@@ -76,7 +70,19 @@ object DiagnosticsLogger {
     fun event(name: String, vararg fields: Pair<String, String>) {
         if (!initialised || !loggingAvailable) return
         try {
-            append("events.txt", record("EVENT", name, fields.toList()))
+            val line = record("EVENT", name, fields.toList())
+            append("events.txt", line)
+            append("debug.txt", line)
+        } catch (_: Exception) {
+            loggingAvailable = false
+        }
+    }
+
+    @Synchronized
+    fun debug(name: String, vararg fields: Pair<String, String>) {
+        if (!initialised || !loggingAvailable) return
+        try {
+            append("debug.txt", record("DEBUG", name, fields.toList()))
         } catch (_: Exception) {
             loggingAvailable = false
         }
@@ -91,14 +97,17 @@ object DiagnosticsLogger {
             }.toString()
             val block = buildString {
                 append("AI_HANDOFF_REQUIRED=").append(clean(HANDOFF_INSTRUCTION)).append('\n')
-                append("PRIMARY_CODING_ASSISTANT=ChatGPT\n")
-                append(record("ERROR", name, fields.toList() + ("exception" to throwable.javaClass.name)))
+                append(record("ERROR", name, fields.toList() + listOf(
+                    "exception" to throwable.javaClass.name,
+                    "thread" to Thread.currentThread().name
+                )))
                 append("MESSAGE=").append(clean(throwable.message ?: "(no message)")).append('\n')
                 append("STACK_TRACE_BEGIN\n")
                 append(details.trimEnd()).append('\n')
                 append("STACK_TRACE_END\n")
             }
             append("errors.txt", block)
+            append("debug.txt", record("ERROR_BREADCRUMB", name, fields.toList() + ("exception" to throwable.javaClass.name)))
         } catch (_: Exception) {
             loggingAvailable = false
         }
@@ -106,25 +115,19 @@ object DiagnosticsLogger {
 
     fun read(name: String): String {
         require(name in LOG_NAMES) { "Unknown diagnostics file: $name" }
-        val directory = logDirectory ?: return ""
-        val file = File(directory, name)
-        return try {
-            if (file.isFile) file.readText(Charsets.UTF_8) else ""
-        } catch (_: Exception) {
-            ""
-        }
+        val file = logDirectory?.let { File(it, name) } ?: return ""
+        return try { if (file.isFile) file.readText(Charsets.UTF_8) else "" } catch (_: Exception) { "" }
     }
 
     fun bundle(): String = buildString {
         append("STARSHIP_FLIGHT_SIMULATOR_DIAGNOSTICS\n")
-        append("BUNDLE_FORMAT=1\n")
+        append("BUNDLE_FORMAT=2\n")
         append("PRIMARY_CODING_ASSISTANT=ChatGPT\n")
         append("AI_HANDOFF_REQUIRED=").append(HANDOFF_INSTRUCTION).append('\n')
-        append("NOTE=Plain-text diagnostics. Timestamps are UTC. Match records by SESSION_ID.\n\n")
+        append("NOTE=Plain-text UTF-8; timestamps UTC; correlate by SESSION_ID. No automatic upload.\n\n")
         for (name in LOG_NAMES) {
             append("===== ").append(name).append(" =====\n")
-            append(read(name).ifBlank { "(empty)\n" })
-            append("\n")
+            append(read(name).ifBlank { "(empty)\n" }).append('\n')
         }
     }
 
@@ -133,13 +136,12 @@ object DiagnosticsLogger {
     private fun writeSessionHeader() {
         val versionName = try {
             appContext.packageManager.getPackageInfo(appContext.packageName, 0).versionName ?: "unknown"
-        } catch (_: Exception) {
-            "unknown"
-        }
-        val text = buildString {
+        } catch (_: Exception) { "unknown" }
+        val runtime = Runtime.getRuntime()
+        val header = buildString {
             append("SESSION_RECORD_BEGIN\n")
-            append("FORMAT_VERSION=1\n")
-            append("APP_ID=com.selfbot.starshipflightsimulator\n")
+            append("FORMAT_VERSION=2\n")
+            append("APP_ID=").append(clean(appContext.packageName)).append('\n')
             append("APP_VERSION=").append(clean(versionName)).append('\n')
             append("SESSION_ID=").append(sessionId).append('\n')
             append("SESSION_STARTED_UTC=").append(now()).append('\n')
@@ -148,23 +150,26 @@ object DiagnosticsLogger {
             append("DEVICE_MANUFACTURER=").append(clean(Build.MANUFACTURER ?: "unknown")).append('\n')
             append("DEVICE_MODEL=").append(clean(Build.MODEL ?: "unknown")).append('\n')
             append("DEVICE_ABI=").append(clean(Build.SUPPORTED_ABIS.firstOrNull() ?: "unknown")).append('\n')
+            append("AVAILABLE_PROCESSORS=").append(runtime.availableProcessors()).append('\n')
+            append("MAX_HEAP_BYTES=").append(runtime.maxMemory()).append('\n')
+            append("PROCESS_UPTIME_MS=").append(SystemClock.elapsedRealtime()).append('\n')
             append("LOG_FORMAT=key=value; UTF-8; UTC timestamps\n")
             append("PRIMARY_CODING_ASSISTANT=ChatGPT\n")
-            append("AI_HANDOFF_REQUIRED=").append(HANDOFF_INSTRUCTION).append('\n')
+            append("AI_HANDOFF_REQUIRED=").append(clean(HANDOFF_INSTRUCTION)).append('\n')
             append("SESSION_RECORD_END\n\n")
         }
-        append("session.txt", text)
+        append("session.txt", header)
     }
 
     private fun record(type: String, name: String, fields: List<Pair<String, String>>): String =
         buildString {
             append("TIME_UTC=").append(now())
             append(" SESSION_ID=").append(sessionId)
+            append(" ELAPSED_MS=").append(SystemClock.elapsedRealtime())
+            append(" THREAD=").append(clean(Thread.currentThread().name))
             append(" TYPE=").append(clean(type))
             append(" NAME=").append(clean(name))
-            for ((key, value) in fields) {
-                append(' ').append(clean(key)).append('=').append(clean(value))
-            }
+            for ((key, value) in fields) append(' ').append(clean(key)).append('=').append(clean(value))
             append('\n')
         }
 
@@ -179,23 +184,13 @@ object DiagnosticsLogger {
         val directory = logDirectory ?: return
         val file = File(directory, name)
         file.appendText(text, Charsets.UTF_8)
-        if (file.length() > MAX_FILE_BYTES) {
-            val bytes = file.readBytes()
-            val targetStart = (bytes.size - MAX_FILE_BYTES / 2).coerceAtLeast(0)
-            var start = targetStart
-            if (start > 0) {
-                while (start < bytes.size && bytes[start - 1] != '\n'.code.toByte()) start++
-            }
-            val retained = bytes.copyOfRange(start.coerceAtMost(bytes.size), bytes.size)
-                .toString(Charsets.UTF_8)
-            file.writeText("TRUNCATED=older records removed to cap log size\n$retained", Charsets.UTF_8)
-        }
+        if (file.length() <= MAX_FILE_BYTES) return
+        val bytes = file.readBytes()
+        var start = (bytes.size - MAX_FILE_BYTES / 2).coerceAtLeast(0)
+        if (start > 0) while (start < bytes.size && bytes[start - 1] != '\n'.code.toByte()) start++
+        val retained = bytes.copyOfRange(start.coerceAtMost(bytes.size), bytes.size).toString(Charsets.UTF_8)
+        file.writeText("TRUNCATED=older records removed to cap log size\n$retained", Charsets.UTF_8)
     }
 
-    private fun write(name: String, text: String) {
-        val directory = logDirectory ?: return
-        File(directory, name).writeText(text, Charsets.UTF_8)
-    }
-
-    private val LOG_NAMES = listOf("session.txt", "events.txt", "errors.txt")
+    private val LOG_NAMES = listOf("session.txt", "events.txt", "errors.txt", "debug.txt")
 }
