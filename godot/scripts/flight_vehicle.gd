@@ -870,7 +870,7 @@ func _apply_attitude_stability(delta: float, control: Dictionary) -> void:
 			var radial_up := _orbital_radial_up() if flight_plan_type == "ORBITAL" else Vector3.UP
 			var tangent := _orbital_tangent(radial_up) if flight_plan_type == "ORBITAL" else Vector3.RIGHT
 			var z_axis := tangent.cross(radial_up).normalized()
-			var x_axis := radial_up.cross(z_axis).normalized()
+			var x_axis := tangent.cross(z_axis).normalized()
 			target_basis = Basis(x_axis,tangent,z_axis).orthonormalized()
 		elif autopilot_phase in ["ORBITAL_TURN","ORBITAL_INSERTION","ORBITAL_COAST","ORBIT_COMPLETE"]:
 			target_basis = _orbital_target_basis()
