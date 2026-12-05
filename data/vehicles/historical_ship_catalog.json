@@ -229,5 +229,50 @@
     "https://www.youtube.com/watch?v=_zZ7fIkpBgs",
     "https://starshipdesk.com/vehicles/",
     "https://github.com/spacecraft-models/starship/blob/main/dimensions.md"
+  ],
+  "booster_articles": {
+    "note": "Directory-seeded serial list; individual article histories, configurations and statuses must be source-checked before being treated as verified.",
+    "articles": [
+      "BN1",
+      "BN2.1",
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B7",
+      "B8",
+      "B9",
+      "B10",
+      "B11",
+      "B12",
+      "B13",
+      "B14",
+      "B14.1",
+      "B15",
+      "B16",
+      "B17",
+      "B18",
+      "B19",
+      "B20",
+      "B21",
+      "B22",
+      "B23",
+      "B24",
+      "B25"
+    ],
+    "source": "https://starshipdesk.com/vehicles/"
+  },
+  "test_articles": [
+    "B7.1",
+    "B14.1",
+    "TT2",
+    "TT14",
+    "TT16",
+    "TT17",
+    "TT19",
+    "EDome",
+    "GSE-4",
+    "HSLH",
+    "BLT-TA"
   ]
 }
