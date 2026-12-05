@@ -1002,3 +1002,11 @@ The database is intended to inform and validate the independently developed GNC/
 
 **Development priority:** digitise SN8–SN15 event profiles and Flight 4–6 stage-specific recovery profiles first, including Flight 6's tower-readiness abort and ocean divert. Then add later configurations and V3 flights, prioritising Flight 13's revised booster flip/boostback sequencing and flap-guided Ship descent. Use these reference cases for reproducible autopilot regression tests. Historical vehicle configurations must remain separate from player-modified configurations.
 
+## 20.15 Machine-readable content package and data integration
+
+The first structured runtime-content package now lives under `data/`. Its manifest is `data/manifest.json`; shared units, evidence classes, coordinate conventions and source IDs are defined in `data/schemas/data_contract.json`. Initial catalogs cover vehicle configurations, engine families/state/fault types, launch complexes, recovery profiles, historical flight outcomes, failure chains, orbital cryogenic operations, the four-World persistence contract and simulation/GNC/performance/UI systems.
+
+The package currently contains 22 vehicle/role configurations, 4 engine-family definitions, 3 site records, 20 prototype/flight records, 7 recovery profiles and 7 failure scenarios. These are initial structured records, not a claim that every flight has been fully digitised. Unknown telemetry remains null or absent. Numeric flight trajectories, attitude histories, angular rates, exact per-engine traces and flap deflection samples still require source extraction and validation.
+
+A standard-library validator is provided at `tools/validate_game_data.py`. It checks JSON parsing, source and vehicle references, evidence-class vocabulary, duplicate IDs and the exactly-four-World invariant. The data package is committed as content and contracts; it is **not yet loaded by the Android application**. The current app remains a native Kotlin title-screen shell and no Godot runtime/data loader has been verified. Next implementation step: run the validator in CI, add automated schema tests, then integrate a runtime loader after the Godot/Android architecture decision is completed.
+
