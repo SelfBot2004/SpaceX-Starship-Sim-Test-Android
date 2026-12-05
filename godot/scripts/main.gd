@@ -932,9 +932,9 @@ func _camera_position_for_mode(focus: Vector3) -> Vector3:
 				"BELLYFLOP":
 					return focus + Vector3(72.0,-8.0,24.0)
 				"FLIP","LANDING":
-					return Vector3(28.0,92.0,42.0)
+					return site_root.global_position+Vector3(28.0,92.0,42.0)
 				"CAUGHT":
-					return Vector3(22.0,88.0,20.0)
+					return site_root.global_position+Vector3(22.0,88.0,20.0)
 				_:
 					return focus + Vector3(24.0,9.0,48.0)
 		"FLAP CAM":
@@ -946,7 +946,7 @@ func _camera_position_for_mode(focus: Vector3) -> Vector3:
 		"ENGINE CAM":
 			return vehicle.global_transform * Vector3(13.0,-22.0,16.0)
 		"TOWER CAM":
-			return Vector3(24.0,104.0,-30.0)
+			return site_root.global_position+Vector3(24.0,104.0,-30.0)
 	return focus + Vector3(0.0,0.0,camera_distance)
 
 
