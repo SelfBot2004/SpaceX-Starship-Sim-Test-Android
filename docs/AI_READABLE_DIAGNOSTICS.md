@@ -6,7 +6,7 @@ The Android app writes three small UTF-8 plain-text files into its private app s
 
 | File | Purpose | Retention |
 |---|---|---|
-| session.txt | Latest app session header: app/build identity, unique SESSION_ID, Android version, device model/manufacturer/ABI, UTC start time and AI handoff instructions. | Replaced at each app launch. |
+| session.txt | Recent session headers: app/build identity, unique SESSION_ID, Android version, device model/manufacturer/ABI, UTC start time and AI handoff instructions. | Appends one delimited session record per launch; bounded to approximately 256 KiB. |
 | events.txt | Chronological lifecycle and user-visible diagnostic actions. Each record includes SESSION_ID to correlate it with the matching session header. | Appends; bounded to approximately 256 KiB. |
 | errors.txt | Exceptions, error names, messages, stack traces, SESSION_ID and a repeated ChatGPT handoff instruction for every error. | Appends; bounded to approximately 256 KiB. |
 
@@ -52,7 +52,7 @@ Example error:
 
 When these files are supplied to an AI assistant:
 
-1. Read session.txt first to establish app/device/build context and follow its handoff note.
+1. Read session.txt first to establish app/device/build context for the SESSION_ID being investigated and follow its handoff note.
 2. Read errors.txt and identify the first relevant exception and its complete stack trace.
 3. Correlate its UTC timestamp with nearby entries in events.txt.
 4. Separate confirmed facts from hypotheses. Do not infer a root cause from the final stack-trace frame alone.
