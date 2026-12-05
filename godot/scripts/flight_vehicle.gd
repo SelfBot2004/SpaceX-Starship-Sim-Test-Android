@@ -1371,7 +1371,8 @@ func shutdown_all_engines() -> void:
 func start_planned_flight(plan: Dictionary) -> void:
 	flight_plan_type = "ORBITAL" if str(plan.get("type","SUBORBITAL")) == "ORBITAL" else "SUBORBITAL"
 	flight_plan_inclination_degrees = clampf(float(plan.get("inclination_degrees",28.5)),0.0,90.0)
-	autopilot_target_altitude_m = clampf(float(plan.get("target_altitude_m",6000.0)),6000.0,200000.0)
+	var maximum_target_altitude := 200000.0 if flight_plan_type == "ORBITAL" else 50000.0
+	autopilot_target_altitude_m = clampf(float(plan.get("target_altitude_m",6000.0)),80000.0 if flight_plan_type == "ORBITAL" else 6000.0,maximum_target_altitude)
 	# Publicly reported Starship propellant capacity is around 1,200 t; the older
 	# suborbital test intentionally keeps its smaller 450 t gameplay load.
 	config["propellant_mass_kg"] = 1200000.0 if flight_plan_type == "ORBITAL" else 450000.0
