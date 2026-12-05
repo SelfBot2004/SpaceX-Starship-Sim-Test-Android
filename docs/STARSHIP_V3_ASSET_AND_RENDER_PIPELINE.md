@@ -27,7 +27,7 @@ The GLB analysis records the full stack along +Y, with the Starship subtree `Sta
 
 The model root is translated by `-22.5 - 14.5 × scale` metres so the aft-skirt plane aligns to local Y = −22.5 m and the nose reaches approximately +29.6 m. This matches the 52.1 m × 9 m physics envelope.
 
-The Super Heavy group is hidden in the ship-only flight scene. The imported forward-flap, aft-flap and Raptor subassemblies are hidden because the simulator retains separately controlled flaps, engine assemblies and plume effects. The imported V3 hull, nose, TPS, doors and other non-hidden exterior geometry provide the detailed shell. A procedural body remains available as fallback when the model has not been fetched or cannot be imported.
+The Super Heavy group and imported forward/aft flap groups are hidden in the ship-only flight scene. The detailed Ship Raptor 3 engine meshes remain visible. The simulator overlays its own gimbal rings/actuators, animated per-engine plume meshes and engine lights, while its independently controlled four-flap assemblies provide the moving aerodynamic surfaces. The imported V3 hull, nose, TPS, doors and other exterior geometry provide the detailed shell. A procedural body and procedural Raptor assemblies remain available as fallback when the model has not been fetched or cannot be imported.
 
 ## Mobile optimisation targets
 
@@ -42,6 +42,6 @@ This is an intermediate quality upgrade, not a claim of final SpaceX broadcast-r
 
 ## Raptor and plume asset policy
 
-The Raptor 3 engine geometry in the imported full-stack GLB is not used directly in the flight scene. The current simulator keeps individual engine assemblies and animated plume nodes under its own engine state model. Candidate Raptor geometry and plume references must retain explicit CC BY/CC0 provenance and be retopologized/baked for mobile before runtime integration. No high-poly engine asset is copied into the APK without an optimisation and licence check.
+The Raptor 3 engine geometry in the imported full-stack GLB is now used for the Ship engine meshes after simplification. Procedural chamber/bell duplicates are hidden when the imported Raptor group is found; the simulator retains its gimbal motion, engine lights and independently animated plume nodes. No additional high-poly engine asset is copied into the APK without an optimisation and licence check.
 
 Candidate reference: https://github.com/AI-Mercenary/Raptor-3_SpaceX (the source code is MIT; the referenced Raptor geometry remains CC BY 4.0 as credited by that project).
