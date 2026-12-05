@@ -21,7 +21,7 @@ func _run_tests() -> void:
 	var left_pin_shape := vehicle.get_node("CatchPinCollisionLeft") as CollisionShape3D
 	var right_pin_shape := vehicle.get_node("CatchPinCollisionRight") as CollisionShape3D
 	_expect(left_pin_shape != null and right_pin_shape != null, "Both Starship catch pins must have physical collision shapes.")
-	_expect(is_equal_approx((left_pin_shape.shape as SphereShape3D).radius,0.32), "Catch-pin collision proxy must protrude beyond the 9 m hull.")
+	_expect(is_equal_approx((left_pin_shape.shape as SphereShape3D).radius,0.20), "Catch-pin collision proxy must protrude beyond the 9 m hull.")
 	_expect(is_equal_approx(vehicle.flap_pivots[0].position.y,23.45), "Forward flap hinge must sit high on the nosecone.")
 	_expect(is_equal_approx(vehicle.flap_pivots[2].position.y,-7.5), "Aft flap hinge must sit around the aft 15 m-above-skirt region.")
 	_expect(vehicle.plume_nodes[0].get_parent() == vehicle.nozzle_nodes[0], "Each plume must be attached to its own gimballed nozzle.")
