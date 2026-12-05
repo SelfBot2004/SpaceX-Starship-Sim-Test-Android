@@ -57,6 +57,12 @@
       "y": "right",
       "z": "down",
       "notes": "Right-handed body frame. Convert to the engine/render frame through an explicit documented transform."
+    },
+    "enu_to_world_transform": {
+      "world_x": "enu_east",
+      "world_y": "enu_up",
+      "world_z": "-enu_north",
+      "notes": "For a right-handed world frame with +X east, +Y up and +Z south. Apply this explicit transform when importing ENU site coordinates."
     }
   },
   "sources": {
