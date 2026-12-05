@@ -1,6 +1,7 @@
 package com.selfbot.starshipflightsimulator
 
 import android.app.Activity
+import android.content.Intent
 import android.app.AlertDialog
 import android.graphics.Canvas
 import android.graphics.Color
@@ -17,8 +18,12 @@ import android.widget.TextView
 import android.graphics.drawable.GradientDrawable
 
 class MainActivity : Activity() {
+    private var pendingExportName: String? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        DiagnosticsLogger.initialise(this)
+        DiagnosticsLogger.event("MAIN_ACTIVITY_CREATED")
         window.statusBarColor = Color.rgb(7, 10, 15)
         window.navigationBarColor = Color.rgb(7, 10, 15)
         setContentView(buildTitleScreen())
@@ -85,6 +90,15 @@ class MainActivity : Activity() {
         }
         content.addView(creditsButton, LinearLayout.LayoutParams(dp(300), dp(48)))
 
+        val diagnosticsButton = Button(this).apply {
+            text = "Diagnostics & logs"
+            isAllCaps = false
+            setTextColor(Color.rgb(205, 213, 220))
+            setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.TRANSPARENT))
+            setOnClickListener { showDiagnostics() }
+        }
+        content.addView(diagnosticsButton, LinearLayout.LayoutParams(dp(300), dp(44)))
+
         root.addView(content, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
         ))
@@ -98,6 +112,90 @@ class MainActivity : Activity() {
             FrameLayout.LayoutParams.MATCH_PARENT, dp(34), Gravity.BOTTOM
         ))
         return root
+    }
+
+
+    override fun onResume() {
+        super.onResume()
+        DiagnosticsLogger.event("APP_RESUMED")
+    }
+
+    override fun onPause() {
+        DiagnosticsLogger.event("APP_PAUSED")
+        super.onPause()
+    }
+
+    private fun showDiagnostics() {
+        val choices = arrayOf(
+            "Share combined AI-readable log",
+            "Export session.txt",
+            "Export events.txt",
+            "Export errors.txt"
+        )
+        AlertDialog.Builder(this)
+            .setTitle("Diagnostics & logs")
+            .setMessage("Three small UTF-8 text files are stored privately by the app. Export only what you want to share.")
+            .setItems(choices) { _, which ->
+                when (which) {
+                    0 -> shareDiagnostics()
+                    1 -> requestLogExport("session.txt")
+                    2 -> requestLogExport("events.txt")
+                    3 -> requestLogExport("errors.txt")
+                }
+            }
+            .setNegativeButton("Close", null)
+            .show()
+    }
+
+    private fun shareDiagnostics() {
+        DiagnosticsLogger.event("LOG_BUNDLE_SHARED")
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, "Starship Flight Simulator diagnostics")
+            putExtra(Intent.EXTRA_TEXT, DiagnosticsLogger.bundle())
+        }
+        startActivity(Intent.createChooser(intent, "Share diagnostics"))
+    }
+
+    private fun requestLogExport(name: String) {
+        pendingExportName = name
+        DiagnosticsLogger.event("LOG_EXPORT_REQUESTED", "file" to name)
+        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TITLE, name)
+        }
+        startActivityForResult(intent, REQUEST_EXPORT_LOG)
+    }
+
+    @Deprecated("Uses the platform document picker for broad Android compatibility")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQUEST_EXPORT_LOG) return
+        val name = pendingExportName ?: return
+        pendingExportName = null
+        val uri = data?.data
+        if (resultCode != RESULT_OK || uri == null) {
+            DiagnosticsLogger.event("LOG_EXPORT_CANCELLED", "file" to name)
+            return
+        }
+        try {
+            contentResolver.openOutputStream(uri)?.use { output ->
+                output.write(DiagnosticsLogger.read(name).toByteArray(Charsets.UTF_8))
+            } ?: error("Android did not provide an output stream")
+            DiagnosticsLogger.event("LOG_EXPORTED", "file" to name)
+            AlertDialog.Builder(this)
+                .setMessage("$name exported successfully.")
+                .setPositiveButton("OK", null)
+                .show()
+        } catch (failure: Exception) {
+            DiagnosticsLogger.error("LOG_EXPORT_FAILED", failure, "file" to name)
+            AlertDialog.Builder(this)
+                .setTitle("Export failed")
+                .setMessage(failure.message ?: "Could not export the log file.")
+                .setPositiveButton("OK", null)
+                .show()
+        }
     }
 
     private fun label(value: String, size: Float, colour: Int, bold: Boolean): TextView =
@@ -131,6 +229,10 @@ class MainActivity : Activity() {
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    companion object {
+        private const val REQUEST_EXPORT_LOG = 4102
+    }
 }
 
 /** Procedural dark ceramic heat-shield background; no third-party image asset required. */
