@@ -62,6 +62,20 @@ func _run_smoke_test() -> void:
 		push_error("Prototype engine state array should contain six engines.")
 		quit(1)
 		return
+	if ResourceLoader.exists("res://assets/starship-block3-mobile.glb"):
+		if not vehicle.external_model_loaded or vehicle.body_visual_root.visible:
+			push_error("When the licensed mobile GLB is available, it must replace the procedural hull fallback.")
+			quit(1)
+			return
+		var imported_model := vehicle.get_node_or_null("LicensedStarshipV3Exterior") as Node3D
+		if imported_model == null or absf(imported_model.scale.x-4.915094) > 0.001 or absf(imported_model.position.y+93.7689) > 0.02:
+			push_error("Imported V3 model must align its 52.1 m Ship envelope to the physics origin.")
+			quit(1)
+			return
+	elif vehicle.external_model_loaded or vehicle.body_visual_root.visible == false:
+		push_error("Missing optional GLB must leave the procedural body fallback visible.")
+		quit(1)
+		return
 
 	if vehicle.flap_pivots.size() != 4:
 		push_error("Starship must have exactly four aerodynamic flap assemblies.")
