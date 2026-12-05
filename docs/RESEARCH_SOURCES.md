@@ -135,3 +135,104 @@ Do not silently merge conflicting sources. Preserve original units and values, d
 ## Change log
 
 - 2026-12-05: Initial research and licence audit. Confirmed MIT notices in Chris Billington, Sofie Brink and osajus telemetry repositories; identified GPL-3.0 in Meithan's IFT-2 analysis repository; recorded unclear/unverified rights for other leads. No third-party files imported.
+
+
+---
+
+## Government technical publications, investigations and public documentation
+
+### NASA Technical Reports Server (NTRS)
+- Portal: https://ntrs.nasa.gov/
+- Use: Search NASA-created or NASA-funded technical reports, conference papers, journal articles, patents, images and technical videos relevant to propulsion, aerodynamics, thermal protection, orbital mechanics, structures, guidance, navigation and control, launch infrastructure and human spaceflight.
+- Rights: NTRS content is not covered by one blanket licence. NASA's STI copyright guidance says US government works are generally not protected by US copyright, but NASA-hosted materials can contain privately authored or licensed material. Individual record metadata and copyright notices must be checked before reproducing or redistributing anything.
+- Current status: **Research source; item-by-item rights check required.** Cite the report title, authors, report number, publication date, NTRS record and relevant page/figure. Prefer independently implementing equations and recording numerical values with provenance.
+- Guidance: https://sti.nasa.gov/disclaimers/
+- Portal description: https://ntrs.nasa.gov/?method=about
+
+### NASA Images, Media and 3D resources
+- Media guidance: https://www.nasa.gov/nasa-brand-center/images-and-media/
+- Brand guidance: https://www.nasa.gov/nasa-brand-center/
+- Use: NASA-origin imagery, audio, video, public 3D models, texture maps and polygon data may be useful for factual reference or eligible asset use in the simulator.
+- Rights: NASA says its content is generally not subject to US copyright, subject to its media guidelines. This does **not** mean every file hosted by NASA is unrestricted. Third-party copyright notices, identifiable people, trademarks, NASA insignia/logotypes/identifiers, endorsement implications, and embedded licensed music/footage require separate treatment. NASA specifically says its insignia/logotype/identifiers are not public domain.
+- Current status: **Potential asset source; inspect each item's metadata and notices before importing.** Keep the original asset page, creator/agency credit, item title/ID, download date, source URL and any required acknowledgement. Never use NASA branding in a way that implies NASA endorsement or affiliation.
+- NASA's media guidance expressly includes files used in 3D models, such as texture maps and polygon data, but item-level third-party rights still apply.
+
+### NASA Science Data Portal
+- Licensing guide: https://science.data.nasa.gov/about/license
+- Use: Scientific datasets for planetary bodies, atmospheres, terrain, Earth observation, space environment and other simulator research.
+- Rights: NASA's portal distinguishes data with an explicit licence, NASA-led mission data generally marked CC0 unless a restrictive notice applies, and other data supplied without warranty where provenance and rights must be validated. The individual dataset's metadata and provider terms take precedence.
+- Current status: **Dataset-by-dataset review required.** Record dataset DOI/identifier, provider, version, licence, citation and processing history. Do not assume a NASA-hosted third-party dataset is CC0.
+
+### FAA public records and Starship mishap material
+- FAA newsroom: https://www.faa.gov/newsroom
+- FAA Starship investigation and statements: https://www.faa.gov/newsroom/statements/general-statements
+- Example FAA Starship mishap closure notice: https://www.faa.gov/newsroom/faa-closes-spacex-starship-mishap-investigation
+- Use: Public launch licensing material, environmental assessments, public safety information, mishap investigation notices, corrective-action summaries and regulatory context. These sources can inform the simulator's historical event records and broad failure/damage scenarios.
+- Rights: US federal government works prepared by federal employees in official duties are generally not protected by US copyright, but a hosted file may contain third-party material, contractor contributions, photographs, charts or other restricted content. Do not infer that every attachment or embedded item is public domain. Check document-specific notices and provenance.
+- Accuracy: An FAA closure notice or public statement may summarise findings without publishing the full underlying technical investigation report. The FAA has described some Starship investigations as SpaceX-led and FAA-overseen/accepted; do not describe such reports as wholly independent FAA investigations unless the specific source supports that wording.
+- Current status: **Research and factual citation source; individual document and attachment rights check required.** Keep exact report title, docket/document number, date, issuing office and link. Separate FAA-confirmed findings from SpaceX statements, media reporting and simulator inference.
+
+### SpaceX official public updates and flight materials
+- SpaceX content hub: https://www.spacex.com/content
+- SpaceX updates: https://www.spacex.com/updates
+- Use: First-party public mission timelines, vehicle-generation descriptions, official statements, public flight-test videos and launch/recovery footage. Useful for event chronology, visible configuration changes and qualitative validation.
+- Rights: These are SpaceX-owned or SpaceX-published materials, not automatically open-licensed. Treat text, photographs, video, audio, graphics, diagrams and downloadable materials as **reference only** unless a specific reuse licence or written permission is provided. Linking to and factually citing a source is different from reproducing its content.
+- Current status: **Reference only; no copying, extraction for redistribution, embedding, or asset reuse without rights clearance.** Do not use SpaceX logos or imply affiliation/endorsement. Factual names may be used descriptively, subject to applicable trademark rules.
+
+## 3D models, textures, visual assets and fonts
+
+### NASA 3D models and media assets
+- Source starting point: NASA Images and Media Usage Guidelines (above), plus NASA public asset pages and their item-specific metadata.
+- Intended use: Planetary surfaces, spacecraft and equipment reference, scientific visualisation assets, textures and public-domain-eligible models.
+- Required audit: Save the exact asset page and identifier, creator/agency credit, copyright line, usage notes, source file format, download date and any modifications. Check for third-party components, insignia, logos and identifiable people.
+- Status: **Not pre-approved as a blanket asset library.** Approve each asset individually before packaging it with the game.
+
+### Kenney game assets
+- Source: https://kenney.nl/assets
+- Licence guidance: https://kenney.nl/support
+- Kenney states that assets on its asset pages are CC0/public domain and may be used commercially; attribution is not required, although credit to Kenney is welcome. The Kenney logo is reserved for official studio projects.
+- Intended use: Generic UI icons, placeholder props, effects or prototype assets where a matching pack's page and included licence confirm CC0.
+- Status: **Candidate CC0 source; verify the exact asset pack page and included licence at download time.** Record pack title, URL, author, download date and any exceptions. Do not use Kenney's logo.
+
+### Fonts — SIL Open Font License (OFL)
+- Guidance: https://software.sil.org/fonts/faq/
+- Intended use: UI typography and bundled font files.
+- Rights: OFL fonts can generally be bundled with applications, including commercial applications, subject to the exact OFL version and font package conditions. Some fonts have Reserved Font Names and modification requirements.
+- Status: **Potentially reusable after per-font verification.** Keep the OFL text and copyright notices with the font. Record family, version, designer/foundry, source URL and licence. Do not assume a font merely hosted on a font catalogue has OFL; inspect the actual package.
+
+### Audio, sound effects and music
+- Candidate sources: Kenney audio packs (https://kenney.nl/assets), Freesound (https://freesound.org/) and other libraries only where an individual asset's licence is explicit.
+- Rights policy: Review the licence on each individual sound file. CC0 is preferred for uncomplicated redistribution. CC BY requires appropriate creator credit, source link, licence link and change indication. Avoid CC BY-NC for a project that may be distributed commercially or monetised. Avoid CC BY-ND if editing, remixing or adapting is needed. Do not assume a platform's general terms grant rights to every uploaded sound.
+- Music: Music embedded in NASA/SpaceX videos or livestreams is not automatically reusable. Do not extract or reuse it. Use original audio, commissioned audio with a written assignment/licence, or separately licensed music.
+- Status: **No third-party audio or music approved/imported by this audit.** Maintain an audio asset register containing exact file, creator, title, source URL, licence/version, attribution text, modifications and proof of permission.
+
+## Asset-level attribution record template
+
+For every third-party model, texture, image, font, icon, sound, music track, dataset or code file that is actually included, record:
+
+| Field | Required record |
+|---|---|
+| Asset title | Exact title/name from source |
+| Creator / rights holder | As credited by the source |
+| Source | Canonical item URL and repository |
+| Version | Commit, release, pack version or dataset version |
+| Licence | Exact licence name and version, or written permission |
+| Copyright notice | Exact required notice |
+| Changes | Edited, converted, cropped, retopologised, remixed, compressed, etc. |
+| In-game location | Scene, UI screen, audio event or data resource |
+| Distribution | Bundled in APK, repository only, linked externally, etc. |
+| Audit date | Date the exact item and licence were checked |
+
+Keep a human-readable credits page in-game and a full legal/attribution register in the repository. The README should link to the register rather than trying to fit every individual asset credit into the front page. When third-party material is shipped, place the applicable licence and notices in the distribution package as required by its licence.
+
+## Source-specific caution
+
+- A source's technical accuracy and its legal reuse status are separate questions.
+- A permissive licence on source code does not automatically license included data, screenshots, logos, models, music or linked resources.
+- A government-hosted file may include non-government copyrighted material.
+- A factual observation or independently derived measurement is not the same thing as redistributing a source's original chart, dataset or expressive presentation.
+- If there is doubt, use the source as a citation/reference only, seek permission, or replace it with original work.
+
+## Additional audit log
+
+- 2026-12-05: Added NASA NTRS, NASA media/3D guidance, NASA Science Data Portal licensing guidance, FAA public records, SpaceX official public updates, Kenney CC0 asset guidance, SIL OFL font guidance and an individual audio-asset policy. These are source categories and review rules, not blanket approvals to redistribute every item.
