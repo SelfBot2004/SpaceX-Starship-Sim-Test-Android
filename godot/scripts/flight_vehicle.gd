@@ -32,6 +32,9 @@ var landing_fuel_target_fraction := 0.18
 var landing_fuel_floor_fraction := 0.15
 var landing_burn_budget_seconds := 35.0
 var current_flap_deflections: Array[float] = [0.0,0.0,0.0,0.0]
+var flight_event_sequence := 0
+var last_flight_event := ""
+var last_flight_event_detail := ""
 var touchdown_detected := false
 var max_q_pa := 0.0
 var mach_number := 0.0
@@ -701,7 +704,7 @@ func _apply_attitude_stability(delta: float, control: Dictionary) -> void:
 	if control_mode == "MANUAL":
 		apply_torque((global_basis.x * pitch_command + global_basis.z * yaw_command + global_basis.y * roll_command) * float(control.get("maximum_torque_nm",65000000.0))
 			+ (-angular_velocity * float(control.get("manual_rate_damping",12000000.0))))
-	elif control_mode == "AUTOPILOT" and autopilot_phase in ["ASCENT","BELLYFLOP","FLIP","LANDING"]:
+	elif control_mode == "AUTOPILOT" and autopilot_phase in ["ASCENT","ASCENT_ENGINE_OUT","BELLYFLOP","FLIP","LANDING"]:
 		var target_basis := Basis.IDENTITY
 		if autopilot_phase == "BELLYFLOP":
 			target_basis = Basis(Vector3(0.0,1.0,0.0),Vector3(-1.0,0.0,0.0),Vector3(0.0,0.0,1.0))
@@ -709,8 +712,11 @@ func _apply_attitude_stability(delta: float, control: Dictionary) -> void:
 		var error_q := target_basis.get_rotation_quaternion() * current_q.inverse()
 		var error_axis := Vector3(error_q.x,error_q.y,error_q.z)
 		var error_angle := 2.0 * atan2(error_axis.length(),maxf(error_q.w,0.0001))
-		var attitude_torque := error_axis.normalized() * error_angle * 85000000.0 if error_axis.length() > 0.0001 else Vector3.ZERO
-		apply_torque(attitude_torque - angular_velocity * 14000000.0 + global_basis.x * pilot_pitch_input * 18000000.0 + global_basis.z * pilot_yaw_input * 18000000.0 + global_basis.y * pilot_roll_input * 14000000.0)
+		var q_authority := clampf(dynamic_pressure_pa / 18000.0,0.0,1.0)
+		var attitude_gain := lerpf(72000000.0,26000000.0,q_authority)
+		var attitude_torque := error_axis.normalized() * error_angle * attitude_gain if error_axis.length() > 0.0001 else Vector3.ZERO
+		var pilot_torque := global_basis.x * pilot_pitch_input * 9000000.0 + global_basis.z * pilot_yaw_input * 9000000.0 + global_basis.y * pilot_roll_input * 7000000.0
+		apply_torque(attitude_torque - angular_velocity * lerpf(15000000.0,9000000.0,q_authority) + pilot_torque)
 
 func _update_automated_flight(delta: float, gravity: float, thrust_per_engine: float) -> void:
 	if propellant_remaining_kg <= 0.0:
@@ -719,55 +725,91 @@ func _update_automated_flight(delta: float, gravity: float, thrust_per_engine: f
 		return
 	var altitude := get_altitude_m()
 	var vertical_speed := linear_velocity.y
+	var reserve_kg := initial_propellant_kg * landing_fuel_target_fraction
+	var hard_floor_kg := initial_propellant_kg * landing_fuel_floor_fraction
+	var landing_flow := FlightModel.mass_flow_rate(thrust_per_engine * 2.0 * 0.72,float(config.get("specific_impulse_s",350.0)))
+	var landing_budget_kg := landing_flow * landing_burn_budget_seconds
+	var ascent_propellant_limit := reserve_kg + landing_budget_kg
 	match autopilot_phase:
-		"ASCENT":
-			var target_speed := clampf((autopilot_target_altitude_m - altitude) * 0.35,0.0,380.0)
-			var accel := clampf((target_speed - vertical_speed) * 0.7,-2.0,8.0)
-			throttle_command = FlightModel.vertical_controller_throttle(mass,gravity,accel,float(get_running_engine_count()) * thrust_per_engine)
-			if altitude >= autopilot_target_altitude_m or (vertical_speed < 0.0 and altitude > 1000.0):
+		"ASCENT","ASCENT_ENGINE_OUT":
+			var remaining_altitude := maxf(autopilot_target_altitude_m - altitude,0.0)
+			var target_speed := minf(sqrt(2.0 * 1.1 * remaining_altitude),125.0)
+			var desired_accel := clampf((target_speed - vertical_speed) * 0.32,-0.8,1.35)
+			var active_engines := float(get_running_engine_count())
+			throttle_command = FlightModel.vertical_controller_throttle(mass,gravity,desired_accel,active_engines * thrust_per_engine)
+			# A controlled engine-out is introduced only once two Raptors can sustain a positive climb.
+			var two_engine_twr := (2.0 * thrust_per_engine) / maxf(mass * gravity,0.001)
+			if not engine_out_triggered and altitude >= 4800.0 and two_engine_twr >= 1.12 and propellant_remaining_kg > ascent_propellant_limit:
+				engine_out_index = -1
+				for i in range(engine_running.size()):
+					if engine_running[i] and not engine_is_vacuum[i]:
+						engine_out_index = i
+						break
+				if engine_out_index >= 0:
+					engine_running[engine_out_index] = false
+					engine_out_triggered = true
+					autopilot_phase = "ASCENT_ENGINE_OUT"
+					_write_engine_out_event()
+			if propellant_remaining_kg <= ascent_propellant_limit or altitude >= autopilot_target_altitude_m:
 				shutdown_all_engines()
 				autopilot_phase = "BELLYFLOP"
+				pitch_command = 0.0
+				yaw_command = 0.0
+				roll_command = 0.0
 				autopilot_hold_timer_s = 0.0
 		"BELLYFLOP":
 			throttle_command = 0.0
-			# Rotate broadside to the airflow while translating from the offset launch pad to the tower.
+			# Aerodynamic drag, not an artificial downward-speed clamp, brakes the broadside descent.
 			var lateral_error := target_position - global_position
-			var desired_x_accel := clampf(lateral_error.x * 0.10 - linear_velocity.x * 0.85,-12.0,12.0)
-			var desired_z_accel := clampf(lateral_error.z * 0.10 - linear_velocity.z * 0.85,-12.0,12.0)
+			var desired_x_accel := clampf(lateral_error.x * 0.025 - linear_velocity.x * 0.12,-1.8,1.8)
+			var desired_z_accel := clampf(lateral_error.z * 0.025 - linear_velocity.z * 0.12,-1.8,1.8)
 			apply_central_force(Vector3(desired_x_accel,0.0,desired_z_accel) * mass)
-			pitch_command = clampf(lateral_error.x / 180.0 - linear_velocity.x / 100.0,-0.8,0.8)
-			yaw_command = clampf(lateral_error.z / 180.0 - linear_velocity.z / 100.0,-0.8,0.8)
+			pitch_command = clampf(lateral_error.x / 240.0 - linear_velocity.x / 140.0,-0.65,0.65)
+			yaw_command = clampf(lateral_error.z / 240.0 - linear_velocity.z / 140.0,-0.65,0.65)
 			roll_command = 0.0
-			if altitude < 450.0:
+			if altitude <= 1200.0 and vertical_speed < -8.0:
 				autopilot_phase = "FLIP"
 				for i in range(engine_running.size()):
 					engine_running[i] = not engine_is_vacuum[i]
 		"FLIP":
-			# The attitude controller drives the ship's longitudinal axis back to vertical.
 			pitch_command = clampf(-global_basis.z.dot(Vector3.UP) * 2.5,-1.0,1.0)
 			yaw_command = clampf(-global_basis.x.dot(Vector3.UP) * 2.5,-1.0,1.0)
+			roll_command = 0.0
 			var tilt := global_basis.y.angle_to(Vector3.UP)
+			var target_v := -minf(42.0,maxf(5.0,(altitude - 55.0) * 0.055))
+			var accel := clampf((target_v - vertical_speed) * 0.65,-2.0,8.0)
+			throttle_command = FlightModel.vertical_controller_throttle(mass,gravity,accel,float(get_running_engine_count()) * thrust_per_engine)
 			if tilt < deg_to_rad(8.0):
 				autopilot_phase = "LANDING"
-			var brake_target := -clampf((altitude - 50.0) * 0.08,3.0,65.0)
-			var accel := clampf((brake_target - vertical_speed) * 0.45,-4.0,7.0)
-			throttle_command = FlightModel.vertical_controller_throttle(mass,gravity,accel,float(get_running_engine_count()) * thrust_per_engine)
 		"LANDING":
 			var lateral_error := target_position - global_position
 			var lateral_force := Vector3(
-				clampf(lateral_error.x * 850.0 - linear_velocity.x * 18000.0,-1800000.0,1800000.0),
+				clampf(lateral_error.x * 420.0 - linear_velocity.x * 11000.0,-850000.0,850000.0),
 				0.0,
-				clampf(lateral_error.z * 850.0 - linear_velocity.z * 18000.0,-1800000.0,1800000.0)
+				clampf(lateral_error.z * 420.0 - linear_velocity.z * 11000.0,-850000.0,850000.0)
 			)
 			apply_central_force(lateral_force)
-			pitch_command = clampf(-linear_velocity.x * 0.015,-0.25,0.25)
-			yaw_command = clampf(-linear_velocity.z * 0.015,-0.25,0.25)
-			var target_v := FlightModel.landing_descent_speed(maxf(altitude - 50.0,0.0),4.0,0.8,50.0)
-			var accel := clampf((target_v - vertical_speed) * 0.8,-5.0,6.0)
+			pitch_command = clampf(-linear_velocity.x * 0.012,-0.22,0.22)
+			yaw_command = clampf(-linear_velocity.z * 0.012,-0.22,0.22)
+			roll_command = 0.0
+			var target_v := FlightModel.landing_descent_speed(maxf(altitude - 50.0,0.0),5.0,0.7,70.0)
+			var accel := clampf((target_v - vertical_speed) * 0.8,-3.0,7.0)
 			throttle_command = FlightModel.vertical_controller_throttle(mass,gravity,accel,float(get_running_engine_count()) * thrust_per_engine)
+			# Never spend the protected landing floor on ascent/coast. Landing may consume into the 15% floor only to avoid an unsafe shutdown.
+			if propellant_remaining_kg <= hard_floor_kg and altitude > 55.0:
+				throttle_command = minf(throttle_command,0.0)
 		"CAUGHT","LANDED":
 			throttle_command = 0.0
 
+
+func _write_engine_out_event() -> void:
+	# Event is also captured in telemetry so the scene logger can persist the exact engine failure.
+	last_flight_event = "ENGINE_OUT"
+	last_flight_event_detail = "engine_index=%d;altitude_m=%.1f;fuel_fraction=%.3f;two_engine_twr=%.3f" % [
+		engine_out_index,get_altitude_m(),propellant_remaining_kg / maxf(initial_propellant_kg,0.001),
+		(2.0 * float(config.get("engines",{}).get("thrust_per_engine_n",0.0))) / maxf(mass * float(atmosphere_settings.gravity_m_s2),0.001)
+	]
+	flight_event_sequence += 1
 func _update_visual_effects(air_speed: float, air_velocity: Vector3) -> void:
 	for i in range(plume_nodes.size()):
 		var active := engine_running[i] and throttle_command > 0.02
@@ -783,15 +825,12 @@ func _update_visual_effects(air_speed: float, air_velocity: Vector3) -> void:
 	_mach_ring.visible = mach_number >= 1.0 and get_altitude_m() < 30000.0
 	_mach_ring.scale = Vector3.ONE * (1.0 + clampf((mach_number - 1.0) * 0.08,0.0,1.0))
 	_belly_flow.visible = dynamic_pressure_pa > 2500.0 and absf(global_basis.y.dot(air_velocity.normalized())) < 0.7 if air_speed > 1.0 else false
-	# Each pair is independently driven; forward and aft geometry no longer share a bottom-only layout.
-	var flap_commands := [
-		clampf(pitch_command * 0.70 + yaw_command * 0.30, -1.0, 1.0),
-		clampf(-pitch_command * 0.70 + yaw_command * 0.30, -1.0, 1.0),
-		clampf(-pitch_command * 0.60 - yaw_command * 0.40 + roll_command * 0.20, -1.0, 1.0),
-		clampf(pitch_command * 0.60 - yaw_command * 0.40 - roll_command * 0.20, -1.0, 1.0)
-	]
-	for i in range(mini(flap_pivots.size(), flap_commands.size())):
-		flap_pivots[i].rotation.x = flap_commands[i] * deg_to_rad(27.0)
+	# Display the same per-surface deflection used by the aerodynamic force model.
+	var flap_commands := _get_flap_commands()
+	for i in range(mini(flap_pivots.size(),flap_commands.size())):
+		var deflection := flap_commands[i] * deg_to_rad(28.0)
+		current_flap_deflections[i] = deflection
+		flap_pivots[i].rotation.x = deflection
 
 func get_altitude_m() -> float:
 	return maxf(global_position.y - 25.0,0.0)
@@ -858,6 +897,10 @@ func start_automated_test_flight() -> void:
 	control_mode = "AUTOPILOT"
 	autopilot_phase = "ASCENT"
 	autopilot_target_altitude_m = 6000.0
+	engine_out_triggered = false
+	engine_out_index = -1
+	last_flight_event = ""
+	last_flight_event_detail = ""
 	target_position = Vector3.ZERO
 	touchdown_detected = false
 	for i in range(engine_running.size()):
@@ -916,6 +959,12 @@ func reset_flight_test() -> void:
 	roll_command = 0.0
 	autopilot_phase = "IDLE"
 	autopilot_hold_timer_s = 0.0
+	engine_out_triggered = false
+	engine_out_index = -1
+	flight_event_sequence = 0
+	last_flight_event = ""
+	last_flight_event_detail = ""
+	current_flap_deflections = [0.0,0.0,0.0,0.0]
 	touchdown_detected = false
 	max_q_pa = 0.0
 	freeze = false
@@ -932,6 +981,10 @@ func telemetry() -> Dictionary:
 		"altitude_m":get_altitude_m(),"speed_m_s":linear_velocity.length(),"vertical_speed_m_s":linear_velocity.y,
 		"throttle":throttle_command,"thrust_n":current_thrust_n,"engines":get_running_engine_count(),
 		"pilot_pitch_input":pilot_pitch_input,"pilot_yaw_input":pilot_yaw_input,"pilot_roll_input":pilot_roll_input,
+		"engine_out_triggered":engine_out_triggered,"engine_out_index":engine_out_index,
+		"flight_event_sequence":flight_event_sequence,"last_flight_event":last_flight_event,"last_flight_event_detail":last_flight_event_detail,
+		"flap_deflections_rad":current_flap_deflections.duplicate(),
+		"landing_fuel_target_fraction":landing_fuel_target_fraction,"landing_fuel_floor_fraction":landing_fuel_floor_fraction,
 		"engine_states":engine_running.duplicate(),"fuel_kg":propellant_remaining_kg,
 		"fuel_fraction":propellant_remaining_kg / maxf(initial_propellant_kg,0.001),"mode":control_mode,
 		"autopilot_phase":autopilot_phase,"touchdown":touchdown_detected,"catch_state":"CAUGHT" if autopilot_phase == "CAUGHT" else "APPROACH",
