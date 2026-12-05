@@ -1668,3 +1668,18 @@ This is not yet a complete six-degree-of-freedom Starship flight model. It does 
 
 ### Android test packaging
 A separate ARM64 Android debug export preset and GitHub Actions workflow have been added to publish the Godot test scene as a standalone APK. It uses a distinct package ID from the original Kotlin menu/diagnostics APK. The first export workflow attempt exposed a removed Android SDK `tools` package in setup-android v3; the workflow was changed to v4. APK availability is not confirmed until that new run succeeds and publishes its artifact. This is separate from merging Godot into the Kotlin app.
+
+
+## 20.27 Standalone Android flight-test APK published (5 December 2026)
+
+The separate Godot Android export pipeline has succeeded. The ARM64 debug APK was exported, signed and verified; package metadata was checked with Android build tools.
+
+- Workflow run: [Godot Android Flight Test APK](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47514416403)
+- Artifact name: `starship-flight-test-android-arm64-beta`
+- Package ID: `com.selfbot.starshipflightsimulator.flighttest`
+- Version: `0.2.0-beta`, versionCode 2
+- Target SDK: 34
+- APK size: 27,014,729 bytes
+- APK SHA-256: `e95a65accbeec9cdc03a2dc5864d64f5bfc5d9da5101070007bd252ceae6bf31`
+
+The Android APK is a standalone Godot test app, not a merge into the original Kotlin title-screen/diagnostics app. The build was CI-exported and signature-verified; it has not yet been installed or manually tested on the Galaxy A15 5G. Device performance, touch layout, graphics correctness and real-time autopilot flight/landing remain user/device verification gates.
