@@ -49,6 +49,10 @@ The March 2026 NASA OIG architecture (more than ten tanker flights, the earlier 
 
 The OIG's 12–24 day pad-turnover discussion is likewise labelled as a planning requirement for the earlier campaign, not a universal measured turnaround time.
 
+### Missing historical Godot archive
+
+The game plan described a prior `starship_flight_simulator_source.zip`, but the current repository tree contains no such archive. The plan now labels its contents as a historical description and requires recovery/inspection before reuse; the immediate path can instead be a clean Godot project.
+
 ### Renderer decision
 
 Some documents prematurely treated Godot 4 Compatibility as a settled production renderer while the later performance plan required testing both Mobile and Compatibility on the Galaxy A15 5G. The master plan, README and engineering deep dive now keep the renderer decision open until actual device benchmarking.
