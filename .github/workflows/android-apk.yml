@@ -25,6 +25,8 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Run APK manager unit tests
+        run: python3 -m unittest discover -s tests -v
       - name: Build debug APK
         run: gradle --no-daemon :app:assembleDebug
       - name: Verify APK package and signature
