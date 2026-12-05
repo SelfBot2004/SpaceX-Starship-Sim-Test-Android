@@ -290,7 +290,7 @@ func _build_environment() -> void:
 	target_material.albedo_texture = ImageTexture.create_from_image(target_image)
 	target_material.roughness = 0.92
 	target_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	target.mesh.surface_set_material(0,target_material)
+	target.material_override = target_material
 	target.position.y = 0.16
 	add_child(target)
 	# High-contrast landing bullseye / spawn-point detector.
