@@ -891,7 +891,9 @@ func _build_hud() -> void:
 	hud.world_selected.connect(_on_world_selected)
 	hud.world_reset_requested.connect(_on_world_reset_requested)
 	hud.ui_action.connect(_on_ui_action)
+	hud.render_quality_changed.connect(_on_render_quality_changed)
 	hud.set_atmosphere_settings(vehicle.atmosphere_settings)
+	hud.set_render_quality(render_quality)
 	_refresh_world_menu()
 	hud.show_main_menu()
 
@@ -935,6 +937,9 @@ func _on_world_selected(slot_index: int) -> void:
 		camera_yaw = float(sandbox_state.get("camera_yaw",0.0))
 		camera_pitch = float(sandbox_state.get("camera_pitch",0.12))
 		camera_distance = clampf(float(sandbox_state.get("camera_distance",96.0)),80.0,240.0)
+		render_quality = str(sandbox_state.get("render_quality","BALANCED"))
+		_apply_render_quality(render_quality)
+		hud.set_render_quality(render_quality)
 	world_session_active = true
 	_write_debug_event("WORLD_LOADED","slot=%d;world_id=%s;name=%s" % [slot_index,str(active_world.get("world_id","")),str(active_world.get("display_name",""))])
 	_enter_flight_deck()
@@ -981,7 +986,8 @@ func _save_active_world(reason: String) -> void:
 		"camera_mode":camera_mode,
 		"camera_yaw":camera_yaw,
 		"camera_pitch":camera_pitch,
-		"camera_distance":camera_distance
+		"camera_distance":camera_distance,
+		"render_quality":render_quality
 	}
 	active_world["time_acceleration"] = time_warp_level
 	active_world["last_saved_utc"] = Time.get_datetime_string_from_system(true)
@@ -991,6 +997,12 @@ func _save_active_world(reason: String) -> void:
 	else:
 		_write_debug_event("WORLD_SAVE_FAILED","slot=%d;reason=%s" % [active_world_index,reason])
 		push_warning("Could not persist the active World snapshot.")
+
+
+func _on_render_quality_changed(quality: String) -> void:
+	_apply_render_quality(quality)
+	_write_debug_event("RENDER_QUALITY_CHANGED","quality=%s" % render_quality)
+	_save_active_world("render_quality")
 
 
 func _on_throttle_changed(value: float) -> void:
