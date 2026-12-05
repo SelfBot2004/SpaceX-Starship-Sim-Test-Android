@@ -22,8 +22,26 @@ func _run_smoke_test() -> void:
 		push_error("Main scene did not create a FlightVehicle.")
 		quit(1)
 		return
+	if not is_equal_approx(vehicle.global_position.x,-120.0) or vehicle.get_altitude_m() > 1.0:
+		push_error("Vehicle should spawn on the offset ground launch pad.")
+		quit(1)
+		return
+	var tower := scene.get_node_or_null("MechazillaLaunchTower")
+	var catch_arms: Array = scene.get("mock_catch_arms")
+	if tower == null or tower.get_child_count() < 35 or catch_arms.size() != 2:
+		push_error("Mechazilla should contain a detailed lattice tower and two chopstick arms.")
+		quit(1)
+		return
+	if not is_equal_approx(catch_arms[0].position.y,75.0) or not is_equal_approx(catch_arms[1].position.y,75.0):
+		push_error("Chopsticks must remain at fixed height.")
+		quit(1)
+		return
 	if hud == null:
 		push_error("Main scene did not create a FlightHud.")
+		quit(1)
+		return
+	if hud.mode_selector.item_count != 2:
+		push_error("Flight UI should expose only Manual and Autopilot modes.")
 		quit(1)
 		return
 	if vehicle.nozzle_nodes.size() != 6:
@@ -35,6 +53,48 @@ func _run_smoke_test() -> void:
 		quit(1)
 		return
 
+	if vehicle.flap_pivots.size() != 4:
+		push_error("Starship must have exactly four aerodynamic flap assemblies.")
+		quit(1)
+		return
+	if vehicle.flap_pivots[0].position.y <= 0.0 or vehicle.flap_pivots[1].position.y <= 0.0:
+		push_error("The two forward flaps must be positioned in the upper half of the ship.")
+		quit(1)
+		return
+	if vehicle.flap_pivots[2].position.y >= 0.0 or vehicle.flap_pivots[3].position.y >= 0.0:
+		push_error("The two aft flaps must be positioned in the lower half of the ship.")
+		quit(1)
+		return
+	var forward_a := Vector2(vehicle.flap_pivots[0].position.x, vehicle.flap_pivots[0].position.z)
+	var forward_b := Vector2(vehicle.flap_pivots[1].position.x, vehicle.flap_pivots[1].position.z)
+	var aft_a := Vector2(vehicle.flap_pivots[2].position.x, vehicle.flap_pivots[2].position.z)
+	var aft_b := Vector2(vehicle.flap_pivots[3].position.x, vehicle.flap_pivots[3].position.z)
+	if absf(absf(rad_to_deg(forward_a.angle_to(forward_b))) - 140.0) > 1.0:
+		push_error("Forward flap pair should be approximately 140 degrees apart.")
+		quit(1)
+		return
+	if absf(absf(rad_to_deg(aft_a.angle_to(aft_b))) - 180.0) > 1.0:
+		push_error("Aft flap pair should be opposite each other.")
+		quit(1)
+		return
+	var dimensions: Dictionary = vehicle.config.get("dimensions_m", {})
+	if not is_equal_approx(float(dimensions.get("height", 0.0)), 52.1) or not is_equal_approx(float(dimensions.get("diameter", 0.0)), 9.0):
+		push_error("V3 visual reference envelope should be 52.1 m by 9.0 m.")
+		quit(1)
+		return
+	var engine_positions: Array = vehicle.config.get("engines", {}).get("positions_m", [])
+	var sea_level_count := 0
+	var vacuum_count := 0
+	for engine in engine_positions:
+		if str(engine.get("type", "")) == "SEA_LEVEL":
+			sea_level_count += 1
+		elif str(engine.get("type", "")) == "VACUUM":
+			vacuum_count += 1
+	if sea_level_count != 3 or vacuum_count != 3:
+		push_error("V3 ship engine layout should contain three sea-level and three vacuum engines.")
+		quit(1)
+		return
+
 	var initial_mass := vehicle.mass
 	vehicle.set_throttle(1.0)
 	await physics_frame
@@ -42,7 +102,7 @@ func _run_smoke_test() -> void:
 		push_error("Throttle command did not produce thrust.")
 		quit(1)
 		return
-	if vehicle.propellant_remaining_kg >= 500000.0:
+	if vehicle.propellant_remaining_kg >= 450000.0:
 		push_error("Propellant did not decrease during powered operation.")
 		quit(1)
 		return
@@ -52,7 +112,7 @@ func _run_smoke_test() -> void:
 		return
 
 	var launch_start_y := vehicle.global_position.y
-	for frame in range(90):
+	for frame in range(180):
 		await physics_frame
 	if vehicle.global_position.y <= launch_start_y + 0.1:
 		push_error("Powered 3D physics test did not lift the vehicle clear of the pad.")
@@ -65,5 +125,5 @@ func _run_smoke_test() -> void:
 		quit(1)
 		return
 
-	print("PASS: main scene, HUD, vehicle, six engines, thrust and variable-mass smoke test.")
+	print("PASS: main scene, two-mode HUD, V3 envelope, four-flap placement, six-engine classes, thrust and variable-mass smoke test.")
 	quit(0)

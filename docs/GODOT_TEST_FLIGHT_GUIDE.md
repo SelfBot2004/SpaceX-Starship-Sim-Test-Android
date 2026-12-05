@@ -1,33 +1,17 @@
-# Godot Flight Test — Quick Start
+# Starship V3 Solo 6 km Flight Test
 
-**Build target:** Standalone Android ARM64 debug APK  
-**Current build:** 0.2.0-beta, versionCode 2  
-**Workflow:** [Download the published flight-test artifact](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47514416403) (artifact retention is 14 days).
+This is a standalone Godot Android test scene containing one Starship upper stage and no Super Heavy booster. The exterior reference is Starship V3 / Block 3: Ship 42 is the recent caught-vehicle reference, while Ship 40 is the separate barge-recovered vehicle reference.
 
-## Install the beta
+Tap **LAUNCH + FULL AUTOPILOT RECOVERY** once. The ship starts upright on a ground pad offset 120 m from the tower, then runs one continuous sequence: vertical launch, 6 km ascent, engine cutoff, target-directed bellyflop, powered flip, landing burn and tower catch. Bellyflop is part of the same sequence; there is no separate bellyflop action. Only the three sea-level Raptors are enabled for this autopilot profile; the three vacuum bells remain visible but are excluded from its engine roster. The Mechazilla scene now uses a four-legged open lattice tower, repeated X-bracing, an elevated carriage and two long parallel chopsticks. The chopsticks close horizontally around the ship at a fixed height; they do not travel vertically. The ship levels after capture. This remains a gameplay catch envelope rather than a contact-physics simulation: arm collision loads, real carriage mechanics and catch sensors are not yet modelled.
 
-Download `StarshipFlightTest.apk` from the ChatGPT attachment or open the workflow link above, scroll to **Artifacts**, and download `starship-flight-test-android-arm64-beta`. Extract the ZIP and install the APK on the Android device. Android may ask you to allow installation from the browser or file manager used to open it. This is a debug-signed test build, not a Play Store release. Its package ID is `com.selfbot.starshipflightsimulator.flighttest`, so it installs separately from the original Kotlin menu app.
+The control selector exposes exactly two modes:
+- **Manual:** throttle, pitch, yaw and roll are direct pilot commands.
+- **Autopilot:** guidance controls the flight phases and throttle. Pitch, yaw and roll remain active as additive pilot torque inputs; using them does not disengage autopilot. Throttle is guidance-managed in this mode.
 
-## First flight
+Drag with one finger to orbit the camera around the ship through 360 degrees. Pinch with two fingers to zoom in and out. Desktop mouse drag and wheel zoom are also supported. The lower control panel is vertically scrollable and uses larger touch sliders. The launch pad is offset from the tower catch target. The target is a textured bullseye at the catch centre; telemetry reports horizontal miss distance. Flap aerodynamic authority is driven by dynamic pressure, so the surfaces have little effect in thin air and more authority in dense air. Individual engines can be shut down or restarted. Fuel flow is calculated from thrust and the configured specific impulse; current mass is dry mass plus remaining propellant.
 
-1. Open the Godot flight-test app.
-2. Leave the vehicle at the pad and tap **AUTO TEST FLIGHT**.
-3. The autopilot commands ascent toward approximately 180 m, holds briefly, then transitions into a powered descent and touchdown.
-4. Watch altitude, vertical speed, throttle, thrust, propellant, engine count, air density and gravity in the telemetry panel.
-5. Use **RESET TEST VEHICLE** to restore the initial test configuration.
+Visuals include a procedural brushed stainless-steel hull texture, a staggered hexagonal TPS texture on the windward hull/nose and all four flaps, patchy cryogenic frost/condensation, cryogenic vent particle clouds, four moving aerodynamic flaps, six Raptor 3-inspired engine assemblies (three sea-level and three vacuum), individual contoured sea-level/vacuum nozzles, gimbal details, animated per-engine plumes and dynamic engine light. The max-Q ring and Mach ring are visual indicators rather than physically modelled shock structures.
 
-## Manual flight
+The initial mass is 570 tonnes: 120 t dry and 450 t propellant. This is a deliberately simplified gameplay mass/fuel calibration, not an official Starship mass breakdown. Engine dimensions, thrust, Isp, aero coefficients, tile pattern, frost distribution and autopilot gains remain approximations. Legacy landing-contact helpers are hidden; Starship is intended to be recovered by tower catch rather than landing legs.
 
-- Set **MANUAL** to use the throttle, pitch, yaw and roll sliders directly.
-- Set **ASSIST** to use the attitude sliders as angular-rate nudges.
-- **AUTOPILOT** stabilises the vehicle vertically. The dedicated AUTO TEST FLIGHT button starts the complete ascent/hold/landing sequence.
-- **AUTO LAND** requests a powered landing from the current airborne state.
-- Individual E1–E6 buttons request a guarded engine restart/shutdown. **SHUT DOWN ALL ENGINES** is a confirmed master cutoff.
-
-## Atmosphere
-
-Open **ATMOSPHERE / ENVIRONMENT SETTINGS** to adjust sea-level air density, atmospheric scale height, gravity, wind speed and wind direction. Changes apply live. Start with default values for the baseline test.
-
-## Important limitations
-
-This is a vertical flight-control demonstrator, not a complete Starship simulator. The test vehicle's mass, propellant, engine count/thrust, specific impulse, engine positions and control gains are explicitly gameplay placeholders. The autopilot does not perform horizontal navigation, terrain-relative guidance, engine-out landing planning or full vehicle flight software. The 3D engine plume is a low-cost placeholder. A successful CI build does not establish performance or stability on the Galaxy A15; manual device testing is required.
+The environment is a simple flat test range with a lattice-style Mechazilla tower, fixed-height chopsticks, separate ground launch pad and catch target, sky, sun and editable density, scale-height, gravity and wind settings. The current autopilot is an experimental game controller, not a verified full 6-DOF landing guidance system. The 6 km belly-flop/flip/catch sequence needs repeatable full 3D simulation and on-device validation before it should be described as reliably recovering Starship. CI parser and numerical tests cannot replace an actual Galaxy A15 test flight.

@@ -4,10 +4,10 @@
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_vehicle"]
 radius = 4.5
-height = 50.0
+height = 47.0
 
 [node name="FlightTestVehicle" type="RigidBody3D"]
-mass = 1200000.0
+mass = 570000.0
 continuous_cd = true
 script = ExtResource("1_vehicle")
 
