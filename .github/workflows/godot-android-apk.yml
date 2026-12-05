@@ -11,6 +11,7 @@ on:
     branches: [ main ]
     paths:
       - 'godot/**'
+      - 'tools/fetch_starship_v3_asset.sh'
       - '.github/workflows/godot-android-apk.yml'
   workflow_dispatch:
 
