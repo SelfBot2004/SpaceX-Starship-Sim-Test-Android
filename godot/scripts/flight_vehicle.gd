@@ -1015,7 +1015,7 @@ func _update_autopilot_touchdown() -> void:
 
 func reset_flight_test() -> void:
 	freeze = true
-	global_transform = Transform3D(Basis.IDENTITY,Vector3(-120.0,22.5,0.0))
+	global_transform = Transform3D(Basis.IDENTITY,Vector3(-120.0,25.125,0.0))
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	sleeping = false
