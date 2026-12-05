@@ -7,6 +7,8 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.RadialGradient
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.os.Bundle
 import android.os.Build
@@ -292,7 +294,6 @@ private class HexTileBackgroundView(context: android.content.Context) : View(con
         strokeWidth = 1.15f
     }
     private val shadePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(125, 0, 0, 0)
         style = Paint.Style.FILL
     }
 
@@ -329,10 +330,16 @@ private class HexTileBackgroundView(context: android.content.Context) : View(con
             }
         }
 
-        // A restrained central vignette keeps the title legible without obscuring the tiles.
-        val vignette = Path().apply {
-            addRect(0f, 0f, width.toFloat(), height.toFloat(), Path.Direction.CW)
-        }
-        canvas.drawPath(vignette, shadePaint)
+        // Darken the outer edges while keeping the title area clear; avoid a flat full-screen overlay.
+        val radius = maxOf(width, height).toFloat() * 0.82f
+        shadePaint.shader = RadialGradient(
+            width / 2f,
+            height / 2f,
+            radius,
+            intArrayOf(Color.TRANSPARENT, Color.argb(145, 0, 0, 0)),
+            floatArrayOf(0.42f, 1f),
+            Shader.TileMode.CLAMP
+        )
+        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), shadePaint)
     }
 }
