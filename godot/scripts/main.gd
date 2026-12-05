@@ -53,9 +53,14 @@ func _process(delta: float) -> void:
 	if absf(camera_up.dot((look_target-camera.global_position).normalized())) > 0.96:
 		camera_up = Vector3.UP
 	camera.look_at(look_target,camera_up)
-	if not time_warp_target_phase.is_empty() and vehicle.autopilot_phase == time_warp_target_phase:
-		_set_time_warp(1.0,"target event reached: "+time_warp_target_phase)
-		_write_debug_event("TIME_WARP_EVENT_REACHED","phase=%s" % time_warp_target_phase)
+	if not time_warp_target_phase.is_empty() and _warp_target_reached(vehicle.autopilot_phase,time_warp_target_phase):
+		var reached_phase := time_warp_target_phase
+		_set_time_warp(1.0,"target event reached: "+reached_phase)
+		_write_debug_event("TIME_WARP_EVENT_REACHED","phase=%s;actual_phase=%s" % [reached_phase,vehicle.autopilot_phase])
+	elif not time_warp_target_phase.is_empty() and vehicle.autopilot_phase in ["NO FUEL","ORBITAL_INSERTION_FAILED"]:
+		var failed_phase := vehicle.autopilot_phase
+		_set_time_warp(1.0,"flight event failed: "+failed_phase)
+		_write_debug_event("TIME_WARP_EVENT_FAILED","phase=%s" % failed_phase)
 
 	_update_mock_catch(delta)
 	telemetry_accumulator += delta
@@ -396,6 +401,7 @@ func _notification(what: int) -> void:
 	elif what == NOTIFICATION_APPLICATION_RESUMED:
 		_write_debug_event("APP_FOREGROUND","android_app_resumed=true")
 	elif what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_PREDELETE:
+		Engine.time_scale = 1.0
 		if debug_log != null:
 			_write_debug_event("APP_CLOSE","closing=true")
 			debug_log.store_line("SESSION_BOUNDARY=END")
@@ -631,8 +637,19 @@ func _set_camera_mode(mode: String) -> void:
 	_write_debug_event("CAMERA_MODE","mode=%s" % mode)
 
 
+func _warp_target_reached(current_phase: String,target_phase: String) -> bool:
+	var phase_order: Array[String] = []
+	if vehicle.flight_plan_type == "ORBITAL":
+		phase_order = ["ASCENT","ORBITAL_TURN","ORBITAL_INSERTION","ORBITAL_COAST","ORBIT_COMPLETE","REENTRY","FLIP","LANDING","CAUGHT"]
+	else:
+		phase_order = ["ASCENT","ASCENT_ENGINE_OUT","BELLYFLOP","FLIP","LANDING","CAUGHT"]
+	var current_index := phase_order.find(current_phase)
+	var target_index := phase_order.find(target_phase)
+	return current_index >= 0 and target_index >= 0 and current_index >= target_index
+
+
 func _set_time_warp(level: float,reason: String = "manual") -> void:
-	time_warp_level = clampf(level,1.0,25.0)
+	time_warp_level = clampf(level,1.0,10.0)
 	Engine.time_scale = time_warp_level
 	if is_equal_approx(time_warp_level,1.0):
 		time_warp_target_phase = ""
@@ -641,8 +658,8 @@ func _set_time_warp(level: float,reason: String = "manual") -> void:
 
 func _warp_to_event(event_name: String) -> void:
 	if event_name == "REENTRY":
-		if vehicle.flight_plan_type != "ORBITAL":
-			_write_debug_event("TIME_WARP_REJECTED","event=REENTRY;reason=orbital_plan_required")
+		if vehicle.flight_plan_type != "ORBITAL" or vehicle.autopilot_phase not in ["ORBITAL_COAST","ORBIT_COMPLETE"]:
+			_write_debug_event("TIME_WARP_REJECTED","event=REENTRY;reason=requires_completed_orbit")
 			return
 		vehicle.request_reentry()
 		time_warp_target_phase = "FLIP"
