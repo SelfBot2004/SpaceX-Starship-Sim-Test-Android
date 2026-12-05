@@ -8,6 +8,10 @@ A sandbox-first, fully 3D Starship and Super Heavy flight simulator project for 
 
 The repository now includes an initial native Android title-screen app scaffold. It is not yet the flight simulator. See [Android V1 details](docs/ANDROID_V1.md), and the [APK handler and verifier](tools/README_APK.md). A GitHub Actions workflow builds and verifies a development APK.
 
+## AI transparency
+
+Starship Flight Simulator is developed with assistance from artificial intelligence tools. AI is used as a development aid for brainstorming, technical planning, research assistance, code generation, debugging and documentation. AI-assisted contributions are reviewed and evaluated as part of the development process. AI tools do not replace engineering judgement, testing, source verification or responsibility for the final product. Simulation behaviour, technical claims, third-party materials and licensing requirements must be checked rather than assumed to be correct simply because an AI system suggested them. We believe players and contributors deserve transparency about how the project is developed. AI involvement is openly acknowledged rather than hidden. See [CREDITS.md](CREDITS.md) for the full statement, also available in the Android app's Credits & Licences screen.
+
 ## Project status
 
 This repository currently contains the living design and technical plan. Features described in the plan are intended/planned unless explicitly identified as implemented and tested. Do not interpret design notes, research references, or prototype code as a claim that a complete simulator or verified Android build exists.
