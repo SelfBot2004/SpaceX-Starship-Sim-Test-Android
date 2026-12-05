@@ -59,7 +59,9 @@ func _add_tower_beam(parent: Node3D, start: Vector3, finish: Vector3, thickness:
 	beam.position = (start + finish) * 0.5
 	beam.material_override = material
 	parent.add_child(beam)
-	beam.look_at(finish, Vector3.UP)
+	var direction := (finish - start).normalized()
+	var look_up := Vector3.FORWARD if absf(direction.dot(Vector3.UP)) > 0.98 else Vector3.UP
+	beam.look_at(finish, look_up)
 
 
 func _build_mock_mechazilla() -> void:
