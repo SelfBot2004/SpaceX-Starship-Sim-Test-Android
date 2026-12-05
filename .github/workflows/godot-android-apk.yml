@@ -58,6 +58,16 @@ jobs:
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> "$GITHUB_ENV"
 
+      - name: Verify Android export toolchain
+        run: |
+          cat "$HOME/.config/godot/editor_settings-4.tres"
+          test -x "$JAVA_HOME/bin/java"
+          test -f "$ANDROID_HOME/platforms/android-34/android.jar"
+          test -f "$ANDROID_HOME/ndk/23.2.8568313/source.properties"
+          test -s "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_debug.apk"
+          test -s "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_release.apk"
+          test -s "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_source.zip"
+
       - name: Import Godot project
         run: /tmp/godot-editor/Godot_v4.4.1-stable_linux.x86_64 --headless --editor --path godot --quit
 
