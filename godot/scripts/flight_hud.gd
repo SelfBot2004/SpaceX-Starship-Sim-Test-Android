@@ -7,7 +7,6 @@ signal control_mode_changed(mode: String)
 signal engine_shutdown_requested
 signal engine_toggle_requested(index: int)
 signal auto_test_flight_requested
-signal auto_landing_requested
 signal atmosphere_settings_changed(settings: Dictionary)
 signal reset_flight_requested
 signal copy_debug_log_requested
@@ -19,6 +18,7 @@ var yaw_slider: HSlider
 var roll_slider: HSlider
 var mode_selector: OptionButton
 var engine_buttons: Array[Button] = []
+var engine_cutoff_button: Button
 var autopilot_status_label: Label
 var atmosphere_window: Window
 var atmosphere_sliders: Dictionary = {}
@@ -29,7 +29,17 @@ func _ready() -> void:
 	add_child(root)
 	var panel := PanelContainer.new()
 	panel.position = Vector2(14,14)
-	panel.custom_minimum_size = Vector2(350,235)
+	panel.custom_minimum_size = Vector2(360,245)
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.035,0.045,0.055,0.94)
+	panel_style.border_color = Color(0.26,0.31,0.35,0.95)
+	panel_style.set_border_width_all(1)
+	panel_style.set_corner_radius_all(8)
+	panel_style.content_margin_left = 12.0
+	panel_style.content_margin_right = 12.0
+	panel_style.content_margin_top = 10.0
+	panel_style.content_margin_bottom = 10.0
+	panel.add_theme_stylebox_override("panel",panel_style)
 	root.add_child(panel)
 	var box := VBoxContainer.new()
 	panel.add_child(box)
@@ -55,6 +65,12 @@ func _ready() -> void:
 	root.add_child(controls)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var controls_style := StyleBoxFlat.new()
+	controls_style.bg_color = Color(0.035,0.045,0.055,0.97)
+	controls_style.border_color = Color(0.26,0.31,0.35,0.95)
+	controls_style.set_border_width_all(1)
+	controls_style.set_corner_radius_all(8)
+	controls.add_theme_stylebox_override("panel",controls_style)
 	controls.add_child(scroll)
 	var content := VBoxContainer.new()
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -70,12 +86,18 @@ func _ready() -> void:
 	mode_selector.item_selected.connect(func(i:int): control_mode_changed.emit(["MANUAL","AUTOPILOT"][i]))
 	mode_row.add_child(mode_selector)
 	var auto := Button.new()
-	auto.text = "START 6 KM TEST  /  FULL AUTOPILOT RECOVERY"
+	auto.text = "LAUNCH + FULL AUTOPILOT RECOVERY"
 	auto.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	auto.custom_minimum_size.y = 58
+	auto.add_theme_color_override("font_color",Color(1.0,0.96,0.91))
 	auto.add_theme_font_size_override("font_size",16)
 	auto.pressed.connect(func(): auto_test_flight_requested.emit())
 	content.add_child(auto)
+	var auto_hint := Label.new()
+	auto_hint.text = "Ground launch → 6 km ascent → bellyflop → flip → Mechazilla catch"
+	auto_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	auto_hint.add_theme_color_override("font_color",Color(0.68,0.74,0.78))
+	content.add_child(auto_hint)
 	autopilot_status_label = Label.new()
 	autopilot_status_label.text = "AUTOPILOT / STANDBY"
 	autopilot_status_label.add_theme_color_override("font_color",Color(1.0,0.59,0.25))
@@ -101,7 +123,7 @@ func _ready() -> void:
 	yaw_slider.value_changed.connect(_emit_axes)
 	roll_slider.value_changed.connect(_emit_axes)
 	var engine_label := Label.new()
-	engine_label.text = "ENGINE MANUAL OVERRIDE  /  3 SEA-LEVEL + 3 VACUUM"
+	engine_label.text = "ENGINE MANUAL OVERRIDE  /  SL 1–3  ·  VAC 4–6"
 	content.add_child(engine_label)
 	var engine_row := HBoxContainer.new()
 	content.add_child(engine_row)
@@ -114,11 +136,11 @@ func _ready() -> void:
 		b.pressed.connect(func(): engine_toggle_requested.emit(idx))
 		engine_row.add_child(b)
 		engine_buttons.append(b)
-	var cutoff := Button.new()
-	cutoff.text = "MASTER ENGINE CUTOFF"
-	cutoff.custom_minimum_size.y = 40
-	cutoff.pressed.connect(func(): engine_shutdown_requested.emit())
-	content.add_child(cutoff)
+	engine_cutoff_button = Button.new()
+	engine_cutoff_button.text = "MASTER ENGINE CUTOFF"
+	engine_cutoff_button.custom_minimum_size.y = 42
+	engine_cutoff_button.pressed.connect(func(): engine_shutdown_requested.emit())
+	content.add_child(engine_cutoff_button)
 	var copy_debug := Button.new()
 	copy_debug.text = "COPY FLIGHT DEBUG LOG"
 	copy_debug.custom_minimum_size.y = 40
@@ -224,7 +246,7 @@ func _emit_axes(_v:float=0.0) -> void:
 
 func update_telemetry(data:Dictionary) -> void:
 	if telemetry_label == null: return
-	telemetry_label.text = "ALT  %5.0f m  |  SPEED %5.1f m/s\nVERT %+5.1f m/s  |  MACH %.2f\nFUEL %6.0f kg  (%3.0f%%)  |  MASS %.0f t\nDRY / CURRENT MASS  %.2f  |  T/W %.2f\nTHROTTLE %3.0f%%  |  THRUST %.2f MN\nENGINES %d ACTIVE  |  Q %.1f kPa  (MAX %.1f)\nLANDING TARGET ERROR  %.1f m" % [
+	telemetry_label.text = "ALT  %5.0f m  |  SPEED %5.1f m/s\nVERT %+5.1f m/s  |  MACH %.2f\nFUEL %6.0f kg  (%3.0f%%)  |  MASS %.0f t\nDRY MASS SHARE  %.2f  |  T/W %.2f\nTHROTTLE %3.0f%%  |  THRUST %.2f MN\nENGINES %d ACTIVE  |  Q %.1f kPa  (MAX %.1f)\nLANDING TARGET ERROR  %.1f m" % [
 		float(data.get("altitude_m",0)),float(data.get("speed_m_s",0)),float(data.get("vertical_speed_m_s",0)),
 		float(data.get("mach",0)),float(data.get("fuel_kg",0)),float(data.get("fuel_fraction",0))*100,
 		float(data.get("mass_kg",0))/1000.0,float(data.get("dry_mass_kg",0))/maxf(float(data.get("mass_kg",1)),1),
@@ -235,6 +257,9 @@ func update_telemetry(data:Dictionary) -> void:
 	var auto := str(data.get("mode","MANUAL")) == "AUTOPILOT"
 	mode_selector.select(1 if auto else 0)
 	throttle_slider.editable = not auto
+	for button in engine_buttons:
+		button.disabled = auto
+	engine_cutoff_button.disabled = auto
 	pitch_slider.editable = true
 	yaw_slider.editable = true
 	roll_slider.editable = true
