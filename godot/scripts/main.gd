@@ -423,9 +423,9 @@ func _save_flight_debug_log() -> void:
 		_write_debug_event("DEBUG_EXPORT_FAILED","reason=MediaStore verification query failed;error=%s" % str(java_error))
 		hud.show_debug_log_error("File was written but Android could not verify it in Documents.")
 		return
-	var saved_size := -1
+	var saved_size: int = -1
 	if verify_cursor.moveToFirst():
-		var size_column := verify_cursor.getColumnIndex("_size")
+		var size_column: int = int(verify_cursor.getColumnIndex("_size"))
 		if size_column >= 0:
 			saved_size = int(verify_cursor.getLong(size_column))
 	verify_cursor.close()
