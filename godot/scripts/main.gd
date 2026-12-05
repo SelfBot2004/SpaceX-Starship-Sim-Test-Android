@@ -94,14 +94,14 @@ func _build_mock_mechazilla() -> void:
 		for z in leg_z:
 			var column := MeshInstance3D.new()
 			var column_mesh := BoxMesh.new()
-			column_mesh.size = Vector3(1.9,112.0,1.9)
+			column_mesh.size = Vector3(1.9,146.0,1.9)
 			column.mesh = column_mesh
-			column.position = Vector3(x,56.0,z)
+			column.position = Vector3(x,73.0,z)
 			column.material_override = steel
 			tower.add_child(column)
 	for level in range(0,10):
-		var y0 := float(level) * 11.0
-		var y1 := y0 + 11.0
+		var y0 := float(level) * 14.6
+		var y1 := y0 + 14.6
 		for z in leg_z:
 			_add_tower_beam(tower,Vector3(-12.0,y0,z),Vector3(12.0,y0,z),1.0,dark_steel)
 			if level < 10:
@@ -253,7 +253,7 @@ func _record_debug_sample() -> void:
 		gimbal_angles.append("%.3f/%.3f" % [nozzle.rotation.x, nozzle.rotation.z])
 	var attitude := vehicle.global_rotation
 	var rates := vehicle.angular_velocity
-	debug_log.store_line("SAMPLE,%s,%.2f,%.2f,%.2f,%.1f,%.1f,%.3f,%.3f,%.1f,%d,%s,%s,%s,%.5f,%.3f,%.3f,%.3f,%.2f,%.3f/%.3f/%.3f,%.3f/%.3f/%.3f,%s,%s,%.2f,%d,%d" % [
+	debug_log.store_line("SAMPLE,%s,%.2f,%.2f,%.2f,%.1f,%.1f,%.3f,%.3f,%.1f,%d,%s,%s,%s,%.5f,%.3f,%.3f,%.3f,%.2f,%.3f/%.3f/%.3f,%.3f/%.3f/%.3f,%s,%s,%.2f,%d,%d,%s" % [
 		Time.get_datetime_string_from_system(true, true),
 		float(d.get("altitude_m", 0.0)), float(d.get("speed_m_s", 0.0)),
 		float(d.get("vertical_speed_m_s", 0.0)), float(d.get("mass_kg", 0.0)),
@@ -266,7 +266,7 @@ func _record_debug_sample() -> void:
 		attitude.x, attitude.y, attitude.z, rates.x, rates.y, rates.z,
 		";".join(flap_angles), ";".join(gimbal_angles),
 		float(vehicle.atmosphere_settings.get("wind_speed_m_s", 0.0)),
-		Engine.get_frames_per_second(), OS.get_static_memory_usage()
+		Engine.get_frames_per_second(), OS.get_static_memory_usage(),camera_mode
 	])
 	debug_log.flush()
 	if debug_log.get_position() > 1024 * 1024:
@@ -558,8 +558,11 @@ func _unhandled_input(event: InputEvent) -> void:
 				camera_distance = clampf(camera_distance * old_distance / maxf(new_distance,1.0),28.0,240.0)
 				_write_debug_event("CAMERA_PINCH_ZOOM","distance=%.2f" % camera_distance)
 		else:
-			camera_yaw -= (event.position.x - previous.x) * 0.008
-			camera_pitch = clampf(camera_pitch + (event.position.y - previous.y) * 0.006,-0.65,0.75)
+			var drag_delta := event.position - previous
+			camera_yaw -= drag_delta.x * 0.008
+			camera_pitch = clampf(camera_pitch + drag_delta.y * 0.006,-0.65,0.75)
+			if drag_delta.length() > 2.0:
+				_write_debug_event("CAMERA_ORBIT_DRAG","dx=%.1f;dy=%.1f" % [drag_delta.x,drag_delta.y])
 	elif event is InputEventMouseButton and event.pressed and camera_mode == "ORBITAL":
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			camera_distance = maxf(28.0,camera_distance * 0.88)
@@ -570,6 +573,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion and camera_mode == "ORBITAL" and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		camera_yaw -= event.relative.x * 0.008
 		camera_pitch = clampf(camera_pitch + event.relative.y * 0.006,-0.65,0.75)
+		if event.relative.length() > 2.0:
+			_write_debug_event("CAMERA_MOUSE_ORBIT","dx=%.1f;dy=%.1f" % [event.relative.x,event.relative.y])
 
 func _build_hud() -> void:
 	hud = HudScene.new() as FlightHud
@@ -639,15 +644,19 @@ func _exit_to_menu() -> void:
 
 
 func _on_control_mode_selected(mode: String) -> void:
+	_write_debug_event("CONTROL_MODE_SELECTED","mode=%s" % mode)
 	if mode == "AUTOPILOT" and vehicle.autopilot_phase == "IDLE":
 		vehicle.start_automated_test_flight()
 	else:
 		vehicle.set_control_mode(mode)
 
 func _toggle_engine(index: int) -> void:
-	vehicle.set_engine_running(index,not vehicle.is_engine_running(index))
+	var next_state := not vehicle.is_engine_running(index)
+	_write_debug_event("ENGINE_TOGGLE","engine=%d;running=%s" % [index+1,str(next_state)])
+	vehicle.set_engine_running(index,next_state)
 
 func _apply_atmosphere_settings(settings: Dictionary) -> void:
+	_write_debug_event("ATMOSPHERE_SETTINGS","settings=%s" % JSON.stringify(settings))
 	vehicle.set_atmosphere_settings(settings)
 	var density := float(settings.get("sea_level_density_kg_m3",1.225))
 	scene_environment.fog_enabled = density > 0.4
