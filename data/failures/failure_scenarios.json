@@ -153,6 +153,32 @@
       "source_ids": [],
       "evidence_class": "GAME_DESIGN",
       "notes": "Illustrative causal game chain, not a claim about a specific historical flight."
+    },
+    {
+      "id": "ift15_booster_catch_abort_and_ocean_divert",
+      "reference": "IFT-15",
+      "trigger": "boostback_ended_early_after_a_reported_low_fuel_mass_alarm; underlying_alarm_cause_unresolved",
+      "chain": [
+        "reported_low_fuel_mass_alarm",
+        "booster_boostback_ended_early",
+        "booster_detected_outside_expected_catch_corridor",
+        "autonomous_tower_catch_abort",
+        "offshore_ocean_divert",
+        "booster_loss"
+      ],
+      "affected": [
+        "propellant_mass_estimation",
+        "flight_computer",
+        "navigation_solution",
+        "recovery_guidance",
+        "divert_reserve"
+      ],
+      "source_ids": [
+        "spaceflightnow_f15",
+        "spacecom_f15"
+      ],
+      "evidence_class": "DOCUMENTED",
+      "notes": "Represents the publicly reported event sequence only. Do not assert that the low-fuel-mass alarm's underlying cause was confirmed; post-flight reporting said the team was still investigating it. The autonomous catch abort was the intended safe response to an off-corridor booster state."
     }
   ],
   "component_categories": [
