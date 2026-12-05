@@ -5,13 +5,14 @@ set -euo pipefail
 # The haskaomni/blueprint project provides a processed 8 MB GLB and analysis.
 # This script fetches it at build time and creates a mobile-optimised derivative.
 SOURCE_URL="https://raw.githubusercontent.com/haskaomni/blueprint/main/public/models/starship-block3.glb"
-SOURCE_SHA256="5f35c951b6e79e6a061addadf82d00628c4cb00a"
+SOURCE_GIT_BLOB_SHA1="5f35c951b6e79e6a061addadf82d00628c4cb00a"
 SOURCE="/tmp/starship-block3-source.glb"
 OUTPUT="godot/assets/starship-block3-mobile.glb"
 
 mkdir -p godot/assets
 curl --fail --location --retry 3 --retry-delay 2 "$SOURCE_URL" --output "$SOURCE"
-echo "$SOURCE_SHA256  $SOURCE" | sha256sum --check
+ACTUAL_GIT_BLOB_SHA1=$(git hash-object "$SOURCE")
+test "$ACTUAL_GIT_BLOB_SHA1" = "$SOURCE_GIT_BLOB_SHA1"
 npm install --global @gltf-transform/cli@4.5.1
 
 # Keep semantic node hierarchy for separate ship, flap and Raptor assemblies.
