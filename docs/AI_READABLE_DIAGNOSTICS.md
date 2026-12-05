@@ -6,11 +6,22 @@ The Android app writes three small UTF-8 plain-text files into its private app s
 
 | File | Purpose | Retention |
 |---|---|---|
-| session.txt | Latest app session header: app/build identity, Android version, device model/manufacturer/ABI and UTC start time. | Replaced at each app launch. |
+| session.txt | Latest app session header: app/build identity, Android version, device model/manufacturer/ABI, UTC start time and AI handoff instructions. | Replaced at each app launch. |
 | events.txt | Chronological lifecycle and user-visible diagnostic actions. | Appends; bounded to approximately 256 KiB. |
-| errors.txt | Exceptions, error names, messages and stack traces. | Appends; bounded to approximately 256 KiB. |
+| errors.txt | Exceptions, error names, messages, stack traces and a repeated ChatGPT handoff instruction for every error. | Appends; bounded to approximately 256 KiB. |
 
 The in-app Diagnostics & logs menu can share one combined text report or export each original file separately using Android's document picker. Nothing is uploaded automatically. Sharing is always user-initiated.
+
+## Required ChatGPT handoff
+
+The logs explicitly carry these instructions so the next person or AI reading them knows what to do:
+
+- Attach or paste session.txt, events.txt and errors.txt into a ChatGPT conversation when reporting a problem.
+- ChatGPT is the project's primary coding assistant.
+- ChatGPT should analyse the evidence, identify the likely root cause, propose or implement an authorised code fix, add a regression test and verify the Android build.
+- ChatGPT must distinguish evidence from hypotheses and must not claim a fix, successful build or physical-device test unless that work was actually completed.
+
+The handoff instruction is included in session.txt, the combined share bundle and every error record in errors.txt. This is an instruction for the human/AI workflow; the app does not automatically send logs to ChatGPT.
 
 ## Record format
 
@@ -28,6 +39,8 @@ Example event (one line):
 
 Example error:
 
+    PRIMARY_CODING_ASSISTANT=ChatGPT
+    AI_HANDOFF_REQUIRED=Attach all three diagnostics files to ChatGPT; ChatGPT is the primary coding assistant for this project.
     TIME_UTC=2026-12-05T12:35:02Z TYPE=ERROR NAME=UNCAUGHT_EXCEPTION thread=main exception=java.lang.IllegalStateException
     MESSAGE=Example failure
     STACK_TRACE_BEGIN
@@ -39,13 +52,14 @@ Example error:
 
 When these files are supplied to an AI assistant:
 
-1. Read session.txt first to establish app/device/build context.
+1. Read session.txt first to establish app/device/build context and follow its handoff note.
 2. Read errors.txt and identify the first relevant exception and its complete stack trace.
 3. Correlate its UTC timestamp with nearby entries in events.txt.
 4. Separate confirmed facts from hypotheses. Do not infer a root cause from the final stack-trace frame alone.
 5. Report the likely failing component, evidence, confidence, smallest safe fix and a regression test.
 6. Preserve exact exception names, messages, file paths and line numbers when available.
 7. If the logs show truncation, request a fresh reproduction/export rather than assuming missing events never occurred.
+8. ChatGPT should make repository changes only within the user's requested scope and report exactly what was changed, built and tested.
 
 ## Privacy and limits
 
