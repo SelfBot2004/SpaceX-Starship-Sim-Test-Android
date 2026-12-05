@@ -79,7 +79,7 @@ These were high-altitude Starship prototype tests, not integrated orbital missio
 |---|---|---|
 | SN8 | Header-tank pressure / landing thrust shortfall | Cryogenic feed pressure, header tank |
 | SN9 | Engine relight failure | Independent engine start states |
-| SN10 | Hard touchdown then fire | Impact damage, residual leak/fire |
+| SN10 | Hard touchdown then fire | Impact damage; possible residual leak/fire (mechanism unconfirmed) |
 | SN11 | Fire damage then hard start | Secondary damage, avionics, ignition transient |
 | SN15 | Successful profile with post-landing fire response | Safing, detection and suppression |
 
