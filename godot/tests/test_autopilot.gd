@@ -45,7 +45,11 @@ func _run_tests() -> void:
 	vehicle._update_automated_flight(0.02,9.81,2250000.0)
 	_expect(vehicle.autopilot_phase == "BELLYFLOP", "At 6 km the autopilot should cut engines and enter belly-flop.")
 	_expect(vehicle.get_running_engine_count() == 0, "Engines should be cut during the unpowered belly-flop.")
+	vehicle.pitch_command = 0.5
+	vehicle._apply_flap_aerodynamics(Vector3.DOWN,5000.0,34.0)
+	_expect(vehicle.current_flap_deflections.size() == 4 and absf(vehicle.current_flap_deflections[0]) > 0.01, "All four flaps should receive physical, dynamic-pressure-driven deflection during atmospheric flight.")
 	vehicle.global_position.y = 1225.0
+	vehicle.linear_velocity = Vector3(0.0,-60.0,0.0)
 	vehicle._update_automated_flight(0.02,9.81,2250000.0)
 	_expect(vehicle.autopilot_phase == "FLIP", "Low-altitude guidance should begin the flip.")
 	_expect(vehicle.get_running_engine_count() == 2, "The failed sea-level Raptor must remain shut down for the landing burn.")
