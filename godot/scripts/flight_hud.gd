@@ -5,6 +5,7 @@ signal throttle_changed(value: float)
 signal attitude_changed(pitch: float, yaw: float, roll: float)
 signal control_mode_changed(mode: String)
 signal engine_shutdown_requested
+signal engine_toggle_requested(index: int)
 
 var telemetry_label: Label
 var throttle_slider: HSlider
@@ -12,6 +13,7 @@ var pitch_slider: HSlider
 var yaw_slider: HSlider
 var roll_slider: HSlider
 var mode_selector: OptionButton
+var engine_buttons: Array[Button] = []
 
 
 func _ready() -> void:
@@ -78,6 +80,20 @@ func _ready() -> void:
 	yaw_slider.value_changed.connect(_emit_attitude)
 	roll_slider.value_changed.connect(_emit_attitude)
 
+	var engine_title := Label.new()
+	engine_title.text = "ENGINE CLUSTER  /  SELECT ENGINE"
+	controls_box.add_child(engine_title)
+	var engine_row := HBoxContainer.new()
+	controls_box.add_child(engine_row)
+	for index in range(6):
+		var engine_button := Button.new()
+		engine_button.text = "E%d  ON" % (index + 1)
+		engine_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		engine_button.custom_minimum_size = Vector2(0.0, 40.0)
+		engine_button.pressed.connect(func() -> void: engine_toggle_requested.emit(index))
+		engine_row.add_child(engine_button)
+		engine_buttons.append(engine_button)
+
 	var cutoff := Button.new()
 	cutoff.text = "SHUT DOWN ALL ENGINES"
 	cutoff.custom_minimum_size = Vector2(0.0, 42.0)
@@ -140,6 +156,12 @@ func update_telemetry(data: Dictionary) -> void:
 		float(data.get("vertical_speed_m_s", 0.0)),
 		float(data.get("throttle", 0.0)) * 100.0,
 		float(data.get("thrust_n", 0.0)) / 1000000.0,
+		float(data.get("fuel_kg", 0.0)),
+		float(data.get("fuel_fraction", 0.0)) * 100.0,
 		int(data.get("engines", 0)),
 		str(data.get("mode", "MANUAL"))
 	]
+	var states: Array = data.get("engine_states", [])
+	for index in range(mini(engine_buttons.size(), states.size())):
+		engine_buttons[index].text = "E%d  %s" % [index + 1, "ON" if bool(states[index]) else "OFF"]
+		engine_buttons[index].disabled = float(data.get("fuel_kg", 0.0)) <= 0.0 and not bool(states[index])
