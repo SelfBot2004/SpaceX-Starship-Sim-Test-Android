@@ -1740,3 +1740,48 @@ This is the first runtime integration of the four-World architecture, not comple
 ### Launch-site runtime selection
 
 The flight planner now selects Starbase or Kennedy/Cape Canaveral. Each World persists its selected site. Kennedy loads a low-poly VAB landmark and a static Artemis/SLS stack as distant scenery, while the active Starship pad and Mechazilla tower remain a separate flight facility. The site switch moves the complete local launch environment and recovery target together. This is a visual/site-selection prototype; it is not a geospatially accurate KSC layout or NASA/SpaceX operations simulation.
+
+## 20.29 Historical vehicle, true-scale site network and V4 tower scope (5 December 2026)
+
+This is an additive scope requirement for the full demo. It does not claim the listed vehicles, facilities or V4 study are already implemented.
+
+### Historical vehicle library
+- Include Starhopper; early Mk articles; SN1–SN19; Ship 20 onward; fractional/test articles; and the latest numbered ship/booster articles represented by the maintained catalogue.
+- Preserve article identity and historically correct external configuration. Distinguish flight-proven, ground-test-only, incomplete, scrapped, destroyed, retired and unbuilt articles.
+- Include individual historical profiles for Starhopper's 20 m and 150 m hops, SN5/SN6 150 m hops, SN8's 12.5 km flight, and the approximately 10 km SN9/SN10/SN11/SN15 profiles.
+- Include integrated V1, V2 and V3 ship/booster configurations and the applicable engine, flap, grid-fin, hot-staging and tank geometry differences.
+- The initial data foundation is in data/vehicles/historical_ship_catalog.json. It is a catalogue seed and must be reconciled against primary flight records and the current serial directory before each release.
+
+### Actual scale
+- Set 1 Godot world unit = 1 metre and use SI internally.
+- Measure or validate every ship, booster, engine, flap, grid fin, pad, tower, catch rail, chopstick, VAB landmark, ground support item, payload and recovery vessel against a reference envelope.
+- No hidden model scaling to make camera shots, landing or catch geometry easier.
+- Keep unknown dimensions null. Explicitly label reconstructed or estimated dimensions and retain uncertainty.
+- Collision geometry and catch envelopes must use the same dimensions as visible models.
+
+### Location and recovery network
+- Include historic Boca Chica Suborbital Pad A; Starbase orbital Pad A and Pad 2; separate Starbase catch towers; Massey's test site; production/Mega Bay complex; McGregor engine test site; Kennedy LC-39A and VAB; the separate requested Kennedy/Cape Canaveral Starship facility; Cocoa historical construction context; and mission-dependent ocean splashdown/recovery areas.
+- Separate launch pads, static-fire/test sites, manufacturing locations, landmarks, booster catch towers, ship catch facilities, splashdown zones and simulated future infrastructure.
+- Do not represent a proposed or game-invented facility as operational real-world SpaceX infrastructure.
+- Location seed: data/facilities/starship_location_catalog.json.
+
+### V4 future scale study and tower
+- Add a separate V4 scale-study vehicle, provisionally 61 m ship + 81 m booster = 142 m stack at 9 m diameter, all marked ESTIMATED and not a confirmed flown/operational configuration.
+- Design a distinct taller V4-compatible catch tower. Derive tower height, carriage travel, chopstick elevation/opening envelope, catch-rail geometry, service access and structural clearances from the estimated V4 stack and catch-point locations.
+- Do not scale up the existing tower mesh by a visual multiplier. The V4 tower is a separate engineering study with uncertainty, not an asserted accurate SpaceX design.
+- A tower/vehicle combination is catch-compatible only after collision, clearance, load-envelope and dynamic tests pass.
+
+### Asset and licence gate
+- KSP asset conversion is allowed as an offline pipeline only. A KSP .mu model can be considered for Blender import and GLB/glTF conversion; no Unity/KSP runtime DLL or plugin dependency ships in the Godot app.
+- Project StarCraft art is CC BY-NC-SA 4.0 (attribution: Project StarCraft by KAESA) and is usable only if distribution remains non-commercial and complies with ShareAlike. Its plugin code is MIT, but is not a Godot runtime component.
+- Starship Launch Expansion is a candidate with MIT metadata; verify the exact release's licence and any bundled third-party assets before use.
+- Procedural Tiled Heatshields is a candidate MIT source; verify the exact revision before adaptation.
+- SEP art assets are excluded unless explicit permission is obtained.
+- Every used item must have creator, source, version/hash, exact licence, modifications, conversion provenance and attribution in the in-game credits and repository.
+- See ASSET_LICENSE_AND_SCALE_PIPELINE.md.
+
+### Source notes
+- SpaceX launch history and Starbase/LC-39A site context: https://www.spacex.com/launches/starship-flight-1
+- SpaceX's official SN9 and SN15 flight descriptions: https://www.youtube.com/watch?v=_zZ7fIkpBgs and https://www.youtube.com/watch?v=z9eoubnO-pE
+- Community vehicle dimensions are reconstructed, not official CAD: https://github.com/spacecraft-models/starship/blob/main/dimensions.md
+- V4 dimensional comparison is an estimate and must not be promoted to confirmed configuration data: https://www.nationalacademies.org/cdn/materials/a1f3af75-9ea8-40f0-a966-3ae70c7112e0
