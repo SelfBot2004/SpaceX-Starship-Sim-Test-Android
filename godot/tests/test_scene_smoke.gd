@@ -28,7 +28,7 @@ func _run_smoke_test() -> void:
 		return
 	var skirt_bottom_y := vehicle.global_position.y - 22.5
 	if absf(skirt_bottom_y - (-0.025)) > 0.15:
-		push_error("Aft skirt should start in contact with the launch-pad surface, not float above it.")
+		push_error("Aft skirt should start in contact with the launch-pad surface; root_y=%.3f skirt_bottom_y=%.3f." % [vehicle.global_position.y,skirt_bottom_y])
 		quit(1)
 		return
 	var tower := scene.get_node_or_null("MechazillaLaunchTower")
