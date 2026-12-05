@@ -433,7 +433,7 @@ Do not introduce career mode or a replay system as part of these additions. They
 - [Starship's Twelfth Flight Test](https://www.spacex.com/launches/starship-flight-12) — V3 debut, Raptor 3, Pad 2, engine-out, heatshield and flap tests.
 - [Starship's Thirteenth Flight Test](https://www.spacex.com/launches/starship-flight-13) — V3 follow-up and revised booster startup/flip sequence.
 - [Starship Flight 14](https://www.spacex.com/launches/starship-flight-14) — first orbital flight and Starlink V3 payload.
-- [Starship Flight 15](https://www.spacex.com/launches/starship-flight-15) — intended full two-stage return-and-catch profile, tile changes, inspection cameras and countdown.
+- [Starship Flight 15](https://www.spacex.com/launches/starship-flight-15) — SpaceX's published planned profile, countdown and heatshield changes; page contains stale pre-launch wording and is not sufficient by itself for the actual post-flight outcome.
 - [SpaceX Launches archive](https://www.spacex.com/launches/) — mission archive and launch/landing site listings.
 
 ### NASA primary sources
