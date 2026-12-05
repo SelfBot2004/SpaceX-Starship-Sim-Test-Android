@@ -1439,7 +1439,7 @@ Recommended initial scenarios:
 - Flight 10/11 mature V2 objectives.
 - Flight 12 V3 first-flight engine-out and booster recovery failure.
 - Flight 14 orbital payload mission and ocean returns.
-- Flight 15 V3 return/catch profile.
+- Flight 15 V3 split-outcome profile: Ship orbital return and tower catch; Super Heavy catch abort and offshore loss.
 
 For events where public root-cause evidence is incomplete, scenario descriptions must say so. The player may experience a game-designed fault chain, but it must not be labelled the actual historical cause.
 
@@ -1618,7 +1618,7 @@ Do not demand exact reproduction of internal telemetry that is not public. Valid
 - Flight 5 scenario can complete a catch.
 - Flight 6 scenario can abort catch and divert safely.
 - Flight 14 scenario can reach an orbit-like trajectory and deploy payload.
-- Flight 15 scenario can complete the configured return/catch profile if vehicle and tower states permit.
+- Flight 15 regression scenario reproduces the observed split outcome: Ship reaches the tower catch; booster independently terminates boostback, detects an off-corridor state, aborts the catch and diverts offshore. Keep the low-fuel-mass alarm's underlying cause unresolved unless new evidence establishes it.
 
 ### 24.4 Fault injection tests
 
