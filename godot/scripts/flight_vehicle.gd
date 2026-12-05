@@ -1035,8 +1035,9 @@ func _update_orbital_flight(delta: float,gravity: float,thrust_per_engine: float
 				flight_event_sequence += 1
 				return
 			var desired_tangent_accel := clampf((orbital_target_speed_m_s-tangential_speed)*0.035,0.0,12.0)
-			var desired_radial_accel := clampf((120.0-radial_speed)*0.12,-1.0,1.5)
-			throttle_command = clampf(mass*(desired_tangent_accel+gravity*0.04+desired_radial_accel*0.1)/maxf(total_thrust,1.0),0.0,1.0)
+			# Once horizontal, thrust is used only to build orbital speed; gravity supplies
+			# the centripetal acceleration after circular velocity is reached.
+			throttle_command = clampf(mass*desired_tangent_accel/maxf(total_thrust,1.0),0.0,1.0)
 			if tangential_speed >= orbital_target_speed_m_s*0.995 and absf(radial_speed) <= 180.0:
 				shutdown_all_engines()
 				orbital_insertion_complete = true
