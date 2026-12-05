@@ -24,7 +24,7 @@ func _ready() -> void:
 	_open_flight_debug_log()
 	_build_environment()
 	vehicle = VehicleScene.instantiate() as FlightVehicle
-	vehicle.position = Vector3(0.0,25.125,0.0)
+	vehicle.position = Vector3(-120.0,25.125,0.0)
 	add_child(vehicle)
 	_build_camera()
 	_build_mock_mechazilla()
@@ -33,6 +33,9 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if vehicle == null: return
 	var focus := vehicle.global_position + Vector3(0.0,8.0,0.0)
+	if vehicle.control_mode == "AUTOPILOT" and vehicle.autopilot_phase in ["BELLYFLOP","FLIP","LANDING","CAUGHT"]:
+		focus = vehicle.global_position.lerp(vehicle.target_position + Vector3(0.0,68.0,0.0),0.32)
+		camera_distance = lerpf(camera_distance,125.0,1.0-exp(-0.8*delta))
 	var orbit := Vector3(sin(camera_yaw) * cos(camera_pitch), sin(camera_pitch), cos(camera_yaw) * cos(camera_pitch)) * camera_distance
 	camera.global_position = camera.global_position.lerp(focus + orbit,1.0-exp(-5.0*delta))
 	camera.look_at(focus,Vector3.UP)
@@ -49,68 +52,118 @@ func _process(delta: float) -> void:
 		_record_debug_sample()
 
 
+func _add_tower_beam(parent: Node3D, start: Vector3, finish: Vector3, thickness: float, material: Material) -> void:
+	var beam := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(thickness, thickness, start.distance_to(finish))
+	beam.mesh = mesh
+	beam.position = (start + finish) * 0.5
+	beam.look_at(finish, Vector3.UP)
+	beam.material_override = material
+	parent.add_child(beam)
+
+
 func _build_mock_mechazilla() -> void:
+	var tower := Node3D.new()
+	tower.name = "MechazillaLaunchTower"
+	add_child(tower)
 	var steel := StandardMaterial3D.new()
-	steel.albedo_color = Color(0.20,0.23,0.26)
-	steel.metallic = 0.72
-	steel.roughness = 0.42
+	steel.albedo_color = Color(0.25,0.29,0.32)
+	steel.metallic = 0.78
+	steel.roughness = 0.38
 	var dark_steel := StandardMaterial3D.new()
 	dark_steel.albedo_color = Color(0.075,0.09,0.11)
-	dark_steel.metallic = 0.55
-	dark_steel.roughness = 0.58
+	dark_steel.metallic = 0.62
+	dark_steel.roughness = 0.48
 	var hazard := StandardMaterial3D.new()
 	hazard.albedo_color = Color(0.92,0.40,0.08)
-	hazard.metallic = 0.25
-	hazard.roughness = 0.55
-	# Two tall open trusses frame the vehicle; this is a gameplay mock-up, not a scale tower.
-	for x in [-15.0,15.0]:
-		for z in [-7.0,7.0]:
+	hazard.metallic = 0.28
+	hazard.roughness = 0.5
+
+	# Four-legged open lattice launch tower, with repeated horizontal ties and X bracing.
+	var leg_x := [-12.0, 12.0]
+	var leg_z := [-25.0, -7.0]
+	for x in leg_x:
+		for z in leg_z:
 			var column := MeshInstance3D.new()
 			var column_mesh := BoxMesh.new()
-			column_mesh.size = Vector3(1.6,105.0,1.6)
+			column_mesh.size = Vector3(1.9,112.0,1.9)
 			column.mesh = column_mesh
-			column.position = Vector3(x,52.5,z)
+			column.position = Vector3(x,56.0,z)
 			column.material_override = steel
-			add_child(column)
-		var cross := MeshInstance3D.new()
-		var cross_mesh := BoxMesh.new()
-		cross_mesh.size = Vector3(1.1,92.0,1.1)
-		cross.mesh = cross_mesh
-		cross.position = Vector3(x,52.5,0.0)
-		cross.rotation.z = deg_to_rad(7.0 if x < 0.0 else -7.0)
-		cross.material_override = dark_steel
-		add_child(cross)
-	var top_beam := MeshInstance3D.new()
-	var top_mesh := BoxMesh.new()
-	top_mesh.size = Vector3(34.0,3.0,3.0)
-	top_beam.mesh = top_mesh
-	top_beam.position = Vector3(0.0,104.0,0.0)
-	top_beam.material_override = steel
-	add_child(top_beam)
-	# The two inward-facing catch arms start open and translate toward the hull on catch.
+			tower.add_child(column)
+	for level in range(0,10):
+		var y0 := float(level) * 11.0
+		var y1 := y0 + 11.0
+		for z in leg_z:
+			_add_tower_beam(tower,Vector3(-12.0,y0,z),Vector3(12.0,y0,z),1.0,dark_steel)
+			if level < 10:
+				_add_tower_beam(tower,Vector3(-12.0,y0,z),Vector3(12.0,y1,z),0.72,steel)
+				_add_tower_beam(tower,Vector3(12.0,y0,z),Vector3(-12.0,y1,z),0.72,steel)
+		for x in leg_x:
+			_add_tower_beam(tower,Vector3(x,y0,-25.0),Vector3(x,y0,-7.0),1.0,dark_steel)
+			if level < 10:
+				_add_tower_beam(tower,Vector3(x,y0,-25.0),Vector3(x,y1,-7.0),0.72,steel)
+				_add_tower_beam(tower,Vector3(x,y0,-7.0),Vector3(x,y1,-25.0),0.72,steel)
+	# Heavy top crosshead and twin guide rails make the elevated carriage readable.
+	for z in leg_z:
+		var cap := MeshInstance3D.new()
+		var cap_mesh := BoxMesh.new()
+		cap_mesh.size = Vector3(28.0,3.0,3.0)
+		cap.mesh = cap_mesh
+		cap.position = Vector3(0.0,111.0,z)
+		cap.material_override = steel
+		tower.add_child(cap)
+	for x in leg_x:
+		var rail := MeshInstance3D.new()
+		var rail_mesh := BoxMesh.new()
+		rail_mesh.size = Vector3(2.2,5.0,24.0)
+		rail.mesh = rail_mesh
+		rail.position = Vector3(x,78.0,-16.0)
+		rail.material_override = dark_steel
+		tower.add_child(rail)
+	var carriage := MeshInstance3D.new()
+	var carriage_mesh := BoxMesh.new()
+	carriage_mesh.size = Vector3(29.0,4.0,7.0)
+	carriage.mesh = carriage_mesh
+	carriage.position = Vector3(0.0,75.0,-16.0)
+	carriage.material_override = steel
+	tower.add_child(carriage)
+	for x in [-10.0,-5.0,5.0,10.0]:
+		_add_tower_beam(tower,Vector3(x,75.0,-18.0),Vector3(x,91.0,-18.0),1.1,dark_steel)
+
+	# Parallel chopsticks project out from the carriage. They translate horizontally only.
 	for side in [-1.0,1.0]:
 		var arm := Node3D.new()
-		arm.position = Vector3(side * 14.0,68.0,0.0)
-		add_child(arm)
+		arm.name = "ChopstickLeft" if side < 0.0 else "ChopstickRight"
+		arm.position = Vector3(side * 12.0,75.0,-18.0)
+		tower.add_child(arm)
 		var beam := MeshInstance3D.new()
 		var beam_mesh := BoxMesh.new()
-		beam_mesh.size = Vector3(7.0,2.4,3.8)
+		beam_mesh.size = Vector3(2.8,2.4,38.0)
 		beam.mesh = beam_mesh
-		beam.position.x = -side * 3.5
+		beam.position.z = 18.0
 		beam.material_override = steel
 		arm.add_child(beam)
+		var underside := MeshInstance3D.new()
+		var underside_mesh := BoxMesh.new()
+		underside_mesh.size = Vector3(3.3,0.9,30.0)
+		underside.mesh = underside_mesh
+		underside.position = Vector3(0.0,-1.55,18.0)
+		underside.material_override = dark_steel
+		arm.add_child(underside)
 		var wrist := MeshInstance3D.new()
 		var wrist_mesh := BoxMesh.new()
-		wrist_mesh.size = Vector3(2.0,4.8,4.4)
+		wrist_mesh.size = Vector3(3.5,3.0,4.0)
 		wrist.mesh = wrist_mesh
-		wrist.position.x = -side * 7.0
+		wrist.position.z = 35.0
 		wrist.material_override = dark_steel
 		arm.add_child(wrist)
 		var contact_pad := MeshInstance3D.new()
 		var pad_mesh := BoxMesh.new()
-		pad_mesh.size = Vector3(1.0,3.2,4.6)
+		pad_mesh.size = Vector3(3.6,2.0,2.0)
 		contact_pad.mesh = pad_mesh
-		contact_pad.position = Vector3(-side * 8.1,0.0,0.0)
+		contact_pad.position = Vector3(0.0,-0.4,37.0)
 		contact_pad.material_override = hazard
 		arm.add_child(contact_pad)
 		mock_catch_arms.append(arm)
@@ -120,17 +173,16 @@ func _update_mock_catch(delta: float) -> void:
 	if vehicle == null or mock_catch_arms.size() != 2:
 		return
 	var caught := str(vehicle.autopilot_phase) == "CAUGHT"
-	mock_catch_amount = move_toward(mock_catch_amount,1.0 if caught else 0.0,delta * 0.24)
+	mock_catch_amount = move_toward(mock_catch_amount,1.0 if caught else 0.0,delta * 0.16)
 	if caught:
-		vehicle.global_basis = vehicle.global_basis.slerp(Basis.IDENTITY,clampf(delta * 0.32,0.0,1.0))
-		vehicle.global_position.y = move_toward(vehicle.global_position.y,55.0,delta * 1.8)
+		# The ship settles level; the chopsticks do not move vertically.
+		vehicle.global_basis = vehicle.global_basis.slerp(Basis.IDENTITY,clampf(delta * 0.55,0.0,1.0))
 	for i in range(mock_catch_arms.size()):
 		var side := -1.0 if i == 0 else 1.0
-		mock_catch_arms[i].position.x = side * lerpf(14.0,12.0,mock_catch_amount)
+		mock_catch_arms[i].position.x = side * lerpf(12.0,4.9,mock_catch_amount)
 	if caught and last_catch_phase != "CAUGHT":
-		_write_debug_event("MOCK_MECHAZILLA_CATCH","two_arm_capture=true")
+		_write_debug_event("MECHAZILLA_CATCH","horizontal_chopstick_close=true;vertical_arm_motion=false;ship_levelled=true")
 	last_catch_phase = str(vehicle.autopilot_phase)
-
 
 func _open_flight_debug_log() -> void:
 	debug_log = FileAccess.open("user://flight_debug.log", FileAccess.WRITE)
@@ -266,7 +318,7 @@ func _build_environment() -> void:
 	pad_mesh.bottom_radius = 20.0
 	pad_mesh.height = 0.35
 	pad.mesh = pad_mesh
-	pad.position.y = -0.2
+	pad.position = Vector3(-120.0,-0.2,0.0)
 	var pm := StandardMaterial3D.new()
 	pm.albedo_color = Color(0.22,0.24,0.26)
 	pm.metallic = 0.2
@@ -373,7 +425,7 @@ func _build_hud() -> void:
 	add_child(hud)
 	hud.throttle_changed.connect(vehicle.set_throttle)
 	hud.attitude_changed.connect(vehicle.set_attitude_commands)
-	hud.control_mode_changed.connect(vehicle.set_control_mode)
+	hud.control_mode_changed.connect(_on_control_mode_selected)
 	hud.engine_shutdown_requested.connect(vehicle.shutdown_all_engines)
 	hud.auto_test_flight_requested.connect(vehicle.start_automated_test_flight)
 	hud.auto_landing_requested.connect(vehicle.request_automated_landing)
@@ -382,6 +434,12 @@ func _build_hud() -> void:
 	hud.copy_debug_log_requested.connect(_copy_flight_debug_log)
 	hud.engine_toggle_requested.connect(_toggle_engine)
 	hud.set_atmosphere_settings(vehicle.atmosphere_settings)
+
+func _on_control_mode_selected(mode: String) -> void:
+	if mode == "AUTOPILOT" and vehicle.autopilot_phase == "IDLE":
+		vehicle.start_automated_test_flight()
+	else:
+		vehicle.set_control_mode(mode)
 
 func _toggle_engine(index: int) -> void:
 	vehicle.set_engine_running(index,not vehicle.is_engine_running(index))
