@@ -736,8 +736,8 @@ func _update_automated_flight(delta: float, gravity: float, thrust_per_engine: f
 	match autopilot_phase:
 		"ASCENT","ASCENT_ENGINE_OUT":
 			var remaining_altitude := maxf(autopilot_target_altitude_m - altitude,0.0)
-			var target_speed := minf(sqrt(0.9 * remaining_altitude),22.0)
-			var desired_accel := clampf((target_speed - vertical_speed) * 0.12,-0.3,0.45)
+			var target_speed := minf(sqrt(2.7 * remaining_altitude),60.0)
+			var desired_accel := clampf((target_speed - vertical_speed) * (0.12 if autopilot_phase == "ASCENT_ENGINE_OUT" else 0.32),-0.35 if autopilot_phase == "ASCENT_ENGINE_OUT" else -0.8,0.8 if autopilot_phase == "ASCENT_ENGINE_OUT" else 1.35)
 			var active_engines := float(get_running_engine_count())
 			throttle_command = FlightModel.vertical_controller_throttle(mass,gravity,desired_accel,active_engines * thrust_per_engine)
 			# A controlled engine-out is introduced only once two Raptors can sustain a positive climb.
