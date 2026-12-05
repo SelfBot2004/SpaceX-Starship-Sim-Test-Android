@@ -331,3 +331,22 @@ Recommended first cases:
 10. osajus, Starship Telemetry OCR project: https://github.com/osajus/starship_telemetry
 
 Recheck source register entries when expanding the database. Add publication dates, page/section references and access dates to individual evidence-ledger records.
+
+## 13. Machine-readable implementation package
+
+The research has been converted into initial structured content under the repository's `data/` directory:
+
+- `data/manifest.json` — package index and initial record counts.
+- `data/schemas/data_contract.json` — evidence classes, SI conventions, coordinate conventions and source register.
+- `data/vehicles/vehicle_catalog.json` — prototype, V1/V2/V3, provisional V4 and HLS/tanker/depot roles.
+- `data/engines/engine_catalog.json` — early Raptor, pre-V3 Raptor, Raptor 3 and future placeholder definitions.
+- `data/facilities/launch_complexes.json` — Starbase, two existing tower references, provisional Tower 3, legacy test stands, LC-39A and SLC-37.
+- `data/recovery/recovery_profiles.json` — prototype hops, ship/booster ocean returns, tower catches and catch-abort diverts.
+- `data/flight_profiles/flight_manifest.json` — SN8–SN15 and IFT-01–IFT-15 high-level event/outcome records.
+- `data/failures/failure_scenarios.json` — documented failure cases and clearly marked game-design fault chains.
+- `data/orbital/orbital_operations.json` — current NASA HLS architecture and cryogenic transfer stages.
+- `data/worlds/world_schema.json` — exactly four isolated persistent Worlds.
+- `data/simulation/simulation_systems.json` — GNC modes, independent stage autonomy, rendering/simulation separation and mission-control event groups.
+
+Run `python tools/validate_game_data.py` from the repository root to validate JSON structure and cross-references. The package is not yet connected to the Android app. Detailed numerical flight telemetry remains a future extraction task; no proprietary control commands or fabricated sample values are included.
+
