@@ -847,7 +847,7 @@ func _get_flap_commands() -> Array[float]:
 	var pitch := pitch_command
 	var yaw := yaw_command
 	var roll := roll_command
-	if control_mode == "AUTOPILOT" and autopilot_phase == "BELLYFLOP":
+	if control_mode == "AUTOPILOT" and autopilot_phase in ["BELLYFLOP","REENTRY"]:
 		pitch = clampf(pitch + pilot_pitch_input * 0.25,-1.0,1.0)
 		yaw = clampf(yaw + pilot_yaw_input * 0.25,-1.0,1.0)
 	# Forward pair controls pitch/yaw authority; aft pair adds differential roll/yaw trim.
@@ -864,10 +864,16 @@ func _apply_attitude_stability(delta: float, control: Dictionary) -> void:
 		rcs_demand = clampf(absf(pitch_command)+absf(yaw_command)+absf(roll_command)+angular_velocity.length()*0.08,0.0,1.0)
 		apply_torque((global_basis.x * pitch_command + global_basis.z * yaw_command + global_basis.y * roll_command) * float(control.get("maximum_torque_nm",65000000.0))
 			+ (-angular_velocity * float(control.get("manual_rate_damping",12000000.0))))
-	elif control_mode == "AUTOPILOT" and autopilot_phase in ["ASCENT","ASCENT_ENGINE_OUT","BELLYFLOP","FLIP","LANDING"]:
+	elif control_mode == "AUTOPILOT" and autopilot_phase in ["ASCENT","ASCENT_ENGINE_OUT","BELLYFLOP","FLIP","LANDING","ORBITAL_TURN","ORBITAL_INSERTION","ORBITAL_COAST","ORBIT_COMPLETE","REENTRY"]:
 		var target_basis := Basis.IDENTITY
-		if autopilot_phase == "BELLYFLOP":
-			target_basis = Basis(Vector3(0.0,1.0,0.0),Vector3(-1.0,0.0,0.0),Vector3(0.0,0.0,1.0))
+		if autopilot_phase in ["BELLYFLOP","REENTRY"]:
+			var radial_up := _orbital_radial_up() if flight_plan_type == "ORBITAL" else Vector3.UP
+			var tangent := _orbital_tangent(radial_up) if flight_plan_type == "ORBITAL" else Vector3.RIGHT
+			var z_axis := tangent.cross(radial_up).normalized()
+			var x_axis := radial_up.cross(z_axis).normalized()
+			target_basis = Basis(x_axis,tangent,z_axis).orthonormalized()
+		elif autopilot_phase in ["ORBITAL_TURN","ORBITAL_INSERTION","ORBITAL_COAST","ORBIT_COMPLETE"]:
+			target_basis = _orbital_target_basis()
 		var current_q := global_basis.get_rotation_quaternion()
 		var error_q := target_basis.get_rotation_quaternion() * current_q.inverse()
 		var error_axis := Vector3(error_q.x,error_q.y,error_q.z)
@@ -1017,7 +1023,7 @@ func _update_orbital_flight(delta: float,gravity: float,thrust_per_engine: float
 			var body_angle := deg_to_rad(88.0)*smoothstep(0.0,1.0,clampf((altitude-5000.0)/maxf(autopilot_target_altitude_m-5000.0,1.0),0.0,1.0))
 			var radial_thrust_component := maxf(cos(body_angle),0.08)
 			throttle_command = clampf(mass*(gravity+desired_radial_accel)/(maxf(total_thrust*radial_thrust_component,1.0)),0.08,1.0)
-			if altitude >= 15000.0:
+			if altitude >= 70000.0:
 				for i in range(engine_running.size()):
 					engine_running[i] = engine_is_vacuum[i]
 			if altitude >= autopilot_target_altitude_m*0.92:
@@ -1052,7 +1058,7 @@ func _update_orbital_flight(delta: float,gravity: float,thrust_per_engine: float
 				for i in range(engine_running.size()):
 					engine_running[i] = not engine_is_vacuum[i] and i != engine_out_index
 		"FLIP","LANDING":
-			# Reuse the proven terminal guidance controller after re-entry.
+			# Reuse the terminal guidance controller after orbital re-entry.
 			var saved_plan := flight_plan_type
 			flight_plan_type = "SUBORBITAL"
 			_update_suborbital_terminal_guidance(delta,gravity,thrust_per_engine)
@@ -1323,6 +1329,9 @@ func telemetry() -> Dictionary:
 	return {
 		"altitude_m":get_altitude_m(),"speed_m_s":linear_velocity.length(),"vertical_speed_m_s":linear_velocity.y,
 		"throttle":throttle_command,"thrust_n":current_thrust_n,"engines":get_running_engine_count(),
+		"flight_plan_type":flight_plan_type,"flight_plan_target_altitude_m":autopilot_target_altitude_m,
+		"orbital_target_speed_m_s":orbital_target_speed_m_s,"orbital_coast_elapsed_s":orbital_coast_elapsed_s,
+		"orbital_period_s":orbital_period_s,"orbital_insertion_complete":orbital_insertion_complete,
 		"pilot_throttle_override":pilot_throttle_override,"pilot_throttle_command":pilot_throttle_command,
 		"pilot_pitch_input":pilot_pitch_input,"pilot_yaw_input":pilot_yaw_input,"pilot_roll_input":pilot_roll_input,
 		"engine_out_triggered":engine_out_triggered,"engine_out_index":engine_out_index,
