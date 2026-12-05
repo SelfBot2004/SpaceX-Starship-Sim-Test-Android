@@ -49,7 +49,8 @@ func _ready() -> void:
 	controls.anchor_bottom = 1.0
 	controls.offset_left = 14.0
 	controls.offset_right = -14.0
-	controls.offset_top = -315.0
+	controls.anchor_top = 0.56
+	controls.offset_top = 0.0
 	controls.offset_bottom = -14.0
 	root.add_child(controls)
 	var scroll := ScrollContainer.new()
@@ -68,19 +69,13 @@ func _ready() -> void:
 	for mode in ["MANUAL","AUTOPILOT"]: mode_selector.add_item(mode)
 	mode_selector.item_selected.connect(func(i:int): control_mode_changed.emit(["MANUAL","AUTOPILOT"][i]))
 	mode_row.add_child(mode_selector)
-	var actions := HBoxContainer.new()
-	content.add_child(actions)
 	var auto := Button.new()
-	auto.text = "AUTO FLIGHT  /  6 KM → BELLYFLOP → CATCH"
+	auto.text = "START 6 KM TEST  /  FULL AUTOPILOT RECOVERY"
 	auto.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	auto.custom_minimum_size.y = 46
+	auto.custom_minimum_size.y = 58
+	auto.add_theme_font_size_override("font_size",16)
 	auto.pressed.connect(func(): auto_test_flight_requested.emit())
-	actions.add_child(auto)
-	var land := Button.new()
-	land.text = "AUTOPILOT CATCH FROM HERE"
-	land.custom_minimum_size.y = 46
-	land.pressed.connect(func(): auto_landing_requested.emit())
-	actions.add_child(land)
+	content.add_child(auto)
 	autopilot_status_label = Label.new()
 	autopilot_status_label.text = "AUTOPILOT / STANDBY"
 	autopilot_status_label.add_theme_color_override("font_color",Color(1.0,0.59,0.25))
@@ -106,7 +101,7 @@ func _ready() -> void:
 	yaw_slider.value_changed.connect(_emit_axes)
 	roll_slider.value_changed.connect(_emit_axes)
 	var engine_label := Label.new()
-	engine_label.text = "ENGINE CUT-OFF / RESTART"
+	engine_label.text = "ENGINE MANUAL OVERRIDE  /  3 SEA-LEVEL + 3 VACUUM"
 	content.add_child(engine_label)
 	var engine_row := HBoxContainer.new()
 	content.add_child(engine_row)
@@ -204,7 +199,7 @@ func _add_slider(parent:VBoxContainer,title_text:String,minimum:float,maximum:fl
 	slider.step = 0.01
 	slider.value = initial
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	slider.custom_minimum_size.y = 32
+	slider.custom_minimum_size.y = 46
 	row.add_child(slider)
 	return slider
 
@@ -220,7 +215,7 @@ func _add_axis(parent:HBoxContainer,title_text:String) -> HSlider:
 	slider.min_value = -1
 	slider.max_value = 1
 	slider.step = 0.01
-	slider.custom_minimum_size.y = 32
+	slider.custom_minimum_size.y = 48
 	col.add_child(slider)
 	return slider
 
@@ -229,7 +224,7 @@ func _emit_axes(_v:float=0.0) -> void:
 
 func update_telemetry(data:Dictionary) -> void:
 	if telemetry_label == null: return
-	telemetry_label.text = "ALT  %5.0f m  |  SPEED %5.1f m/s\nVERT %+5.1f m/s  |  MACH %.2f\nFUEL %6.0f kg  (%3.0f%%)  |  MASS %.0f t\nDRY / CURRENT MASS  %.2f  |  T/W %.2f\nTHROTTLE %3.0f%%  |  THRUST %.2f MN\nENGINES %d/6  |  Q %.1f kPa  (MAX %.1f)\nLANDING TARGET ERROR  %.1f m" % [
+	telemetry_label.text = "ALT  %5.0f m  |  SPEED %5.1f m/s\nVERT %+5.1f m/s  |  MACH %.2f\nFUEL %6.0f kg  (%3.0f%%)  |  MASS %.0f t\nDRY / CURRENT MASS  %.2f  |  T/W %.2f\nTHROTTLE %3.0f%%  |  THRUST %.2f MN\nENGINES %d ACTIVE  |  Q %.1f kPa  (MAX %.1f)\nLANDING TARGET ERROR  %.1f m" % [
 		float(data.get("altitude_m",0)),float(data.get("speed_m_s",0)),float(data.get("vertical_speed_m_s",0)),
 		float(data.get("mach",0)),float(data.get("fuel_kg",0)),float(data.get("fuel_fraction",0))*100,
 		float(data.get("mass_kg",0))/1000.0,float(data.get("dry_mass_kg",0))/maxf(float(data.get("mass_kg",1)),1),
