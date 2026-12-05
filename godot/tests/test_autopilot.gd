@@ -103,7 +103,7 @@ func _run_tests() -> void:
 	vehicle.freeze = true
 	vehicle.global_position = Vector3(15.0,325.0,-8.0)
 	vehicle.linear_velocity = Vector3(4.0,12.0,-2.0)
-	vehicle.set_throttle(0.32)
+	vehicle.set_throttle(0.0)
 	var saved_vehicle_state := vehicle.get_persistent_state()
 	var restored_vehicle := VehicleScene.instantiate() as FlightVehicle
 	root.add_child(restored_vehicle)
