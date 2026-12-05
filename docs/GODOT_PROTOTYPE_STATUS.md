@@ -6,9 +6,9 @@
 
 ## Current 3D test scene
 
-The Godot project is in `godot/`. It contains a procedural launch/test environment, camera, flight HUD and a low-poly Starship-inspired test vehicle. The vehicle has a metallic cylindrical hull, nose cone, lower dark heat-shield band, four simplified flaps, circumferential tank seams, six generic engine nozzles and throttle-driven placeholder plume meshes.
+The Godot project is in `godot/`. It contains a procedural launch/test environment, camera, flight HUD and a low-poly Starship-inspired test vehicle. The vehicle exterior is now being rebuilt against a **Starship V3 / Block 3 public-reference snapshot**. The model uses an approximately 52.1 m overall ship height and 9 m diameter, a multi-station ogive nose, a stainless-steel barrel, circumferential ring joints, a curved windward ceramic-tile sector, four independently animated flaps in the correct two-forward/two-aft arrangement, and a six-engine layout visually separating three sea-level bells from three larger vacuum bells.
 
-The model is deliberately a test article, not a historically accurate SN, V1, V2, V3 or V4. Engine positions and vehicle proportions are simplified.
+The forward flap pair is placed high on the payload-bay/nose region and approximately 140 degrees apart on the leeward side; the aft pair is placed low on the ship and opposite each other. Their outlines and exact hinge positions are approximations from public imagery, not dimensioned SpaceX drawings. The test contact feet remain prototype-only hardware and are not represented as operational V3 landing equipment. See [STARSHIP_V3_MODEL_REFERENCE.md](STARSHIP_V3_MODEL_REFERENCE.md) for evidence classes, assumptions and sources.
 
 ## Flight controls
 
@@ -49,13 +49,13 @@ Still absent:
 - Engine ignition/shutdown transients, throttling envelopes, gimbal actuators and engine-specific thermal/pressure states.
 - Tank pressurisation, propellant slosh, feed-system dynamics and detailed cryogenic thermodynamics.
 - Variable mass distribution and centre-of-mass/inertia updates as propellant is consumed.
-- Aerodynamic flap deflection, lift/moment coefficients, hypersonic heating, TPS tile damage and structural failure.
+- Validated per-flap aerodynamic lift/moment coefficients, hypersonic heating, TPS tile damage and structural failure. Visual flap deflection is implemented, but the current force model remains simplified.
 - Horizontal landing guidance, landing-site selection, terrain avoidance and precision pad targeting.
 - Orbital mechanics, staging, Super Heavy, Mechazilla and recovery operations.
 - Final Raptor audio/visual treatment; current plume is a placeholder.
 - Persistent save integration with the four-World store.
 
-All test vehicle parameters (700 t dry mass, 500 t propellant, six 2.25 MN generic engines and 330 s Isp) are gameplay placeholders, not real Starship specifications.
+The current configuration retains gameplay placeholders for dry mass (120 t), propellant (450 t), per-engine thrust (2.25 MN), Isp (350 s), aerodynamic coefficients and control gains. These are not real Starship specifications. The visual engine class arrangement (three sea-level plus three vacuum) follows the public V3 architecture, but nozzle dimensions and mount coordinates are approximate.
 
 ## Verification
 
@@ -85,7 +85,8 @@ The original Kotlin beta APK remains a separate title-screen/diagnostics build. 
 1. Complete and verify the standalone Godot Android ARM64 debug APK export.
 2. Install and manually test on the Samsung Galaxy A15 5G.
 3. Fix any touch layout, orientation, crash, thermal or rendering issues found on-device.
-4. Improve attitude/vertical control using repeatable test cases before adding horizontal guidance.
-5. Add data-driven engine/vehicle configurations and component condition.
-6. Replace placeholder plumes with a scalable visual/audio system after device profiling.
-7. Integrate Godot into the main Android app only after the standalone test build is stable.
+4. Validate the revised V3 silhouette from multiple camera angles and correct any geometry errors before aerodynamic retuning.
+5. Improve attitude/vertical control using repeatable test cases before adding horizontal guidance.
+6. Add data-driven engine/vehicle configurations and component condition.
+7. Replace placeholder plumes with a scalable visual/audio system after device profiling.
+8. Integrate Godot into the main Android app only after the standalone test build is stable.
