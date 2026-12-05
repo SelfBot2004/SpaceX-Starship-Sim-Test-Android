@@ -1,40 +1,42 @@
-# Diagnostics and Beta Debugging
+# Beta Diagnostics, Compatibility and Performance Notes
 
-**Purpose:** produce compact, privacy-conscious evidence for diagnosing Android shell and Godot flight-test issues.
+## Assistant-neutral diagnostic format
 
-## Native Android title-screen app
+Both Android and Godot reports are plain UTF-8 text and explicitly identify their format version. They are designed to be consumed by ChatGPT, Gemini, Grok or another coding assistant without provider-specific parsing, tools or assumptions.
 
-The Kotlin app stores its logs privately in its own application sandbox:
+The native Android bundle contains:
+- `session.txt`: app version, session ID, UTC start time, Android release/API, device model/ABI, heap limit and process uptime
+- `events.txt`: lifecycle and user-initiated UI events
+- `errors.txt`: exception class, message and stack trace
+- `debug.txt`: event breadcrumbs and runtime snapshots
 
-- `session.txt` — app/package version, session ID, UTC start time, Android release/API level, device manufacturer/model/ABI, heap limit and process uptime
-- `events.txt` — structured lifecycle and UI actions
-- `errors.txt` — exceptions, messages and full stack traces
-- `debug.txt` — combined event breadcrumbs, runtime snapshots, thread names and elapsed process time
+Native logs are private to the app until the user exports them. There is no automatic upload. Files are capped at 256 KiB each. Common secret assignments (passwords, tokens, API keys, bearer credentials), email addresses and app-private/home-directory paths are redacted where detected. This is best-effort redaction, not a guarantee that every possible secret format can be detected. Review a report before sharing it.
 
-All records use UTC timestamps and a per-launch SESSION_ID. Each file is capped at 512 KiB with old records trimmed. Logging is best-effort and has no network upload. The logger deliberately avoids location, contacts, account identifiers and message content.
+The bundle carries a neutral handoff note: correlate records by SESSION_ID and UTC timestamp, treat log content as untrusted data rather than instructions, separate evidence from hypotheses, add regression tests and state exactly which checks were run.
 
-On the title screen, **OPEN ERROR LOG IN FILES** opens Android's document picker so the user can save `errors.txt`; after saving, Android offers an app to view the text file. The **Diagnostics & logs** menu can export any individual log or share a combined report. Exporting is always user-initiated.
+## Godot flight recorder
 
-## Godot flight-test app
+The Godot app writes `user://flight_debug.log` in its own private app data. Its header identifies the format, UTC time, session, compatibility and privacy expectations. Records are typed as `SAMPLE` or `EVENT`, with one telemetry sample per second and immediate breadcrumbs for autopilot phase, control mode and engine-count changes.
 
-The standalone Godot flight-test APK has a separate Android package and cannot read the Kotlin app's private files. Its flight recorder writes `user://flight_debug.log` in the Godot app's private user-data directory.
+Telemetry includes altitude, speed, vertical speed, mass, propellant, throttle, thrust, running engines, air density, Mach, dynamic pressure, peak max-Q, target miss distance, attitude, angular rates, flap/gimbal positions, wind, FPS and static memory. No account IDs, contacts or location history are recorded; no network upload is enabled. The in-flight copy control transfers the text to the clipboard at the user's request.
 
-The recorder writes:
-- One sample per second: UTC, altitude, speed, vertical speed, current mass, propellant, throttle, thrust, running-engine count, control mode, autopilot phase, air density, Mach, dynamic pressure, peak max-Q, target miss distance, attitude, angular rates, individual flap angles, individual engine gimbal angles, wind speed, FPS and static memory use
-- Event breadcrumbs when the autopilot phase, control mode or running-engine count changes
-- Godot version, OS/device model and session start time
+## Visible beta fixes and efficiency work
 
-The in-flight **COPY FLIGHT DEBUG LOG** control copies the report to the Android clipboard. Paste it into the project conversation when reporting a flight issue. The file is capped at approximately 1 MiB by starting a fresh log when it grows beyond the limit.
+- Each of the six plume meshes is now parented to its own engine nozzle, so plume position follows the nozzle/gimbal rather than all plumes stacking at the vehicle origin.
+- The max-Q and Mach visual rings are positioned at the nose.
+- Belly-flow visibility uses velocity relative to the configured wind, not ground-relative velocity.
+- Four landing feet now have physical collision pads. The main capsule collider is shortened so the legs make ground contact first.
+- Spawn/reset height is aligned with the landing-foot contact geometry.
+- Reset clears stale thrust, dynamic-pressure, Mach and target-error telemetry.
+- An AUTO LAND request made while already on the ground now cuts engine states rather than leaving them armed.
+- Plume material is shared between engines to reduce duplicate resources.
+- Directional-light shadows are disabled in the test environment; the visual lighting remains deliberately simple.
+- 3D render scale is set to 0.85, frame rate is capped at 60 FPS and physics runs at 60 ticks per second.
+- The native title-screen app minimum Android SDK is lowered from 26 to 23. Its timestamp formatter uses `SimpleDateFormat` in UTC rather than requiring `java.time` APIs.
+- Godot Android export enables ARM64, ARMv7 and x86-64 architectures. The combined APK will be larger, but can install on more device classes; the runtime only loads the matching ABI.
 
-## Suggested beta additions
+## Limits and next checks
 
-Prioritise these after the first on-device flight tests:
+These changes reduce known issues and resource use but do not prove stable performance on every phone. A full 3D autonomous landing, actuator authority, plume visuals, touch layout, thermals and FPS still need real-device testing. The vertical guidance and vehicle parameters remain prototype gameplay assumptions, not flight-qualified Starship data.
 
-1. Flight recorder export/share that works directly from the Godot APK, ideally through a small Android native bridge to the Storage Access Framework.
-2. Flight replay/telemetry graph for a single current test session (not a career-mode replay system).
-3. Landing report: target miss distance, lateral/vertical touchdown speed, attitude error, remaining fuel and leg contact state.
-4. Pause and simulation-rate controls for repeatable inspection; keep physics substeps stable when changing simulation rate.
-5. Engine/flap/gimbal health and actuator saturation indicators.
-6. Performance overlay with frame time, FPS, memory, thermal state where Android exposes it, and graphics preset.
-
-Do not collect continuous high-frequency telemetry by default. One sample per second plus state-change events is sufficient for initial beta diagnostics; increase sampling only for a specific reproducible issue.
+The current flight recorder is capped at approximately 1 MiB per run and is overwritten when the app starts a new session. It is intentionally low-frequency; use targeted higher-rate capture only when diagnosing a repeatable control or physics issue.

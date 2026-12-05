@@ -11,6 +11,9 @@ func _run_tests() -> void:
 	await process_frame
 	await physics_frame
 	_expect(vehicle.engine_running.size() == 6, "Solo ship must have six independently controllable test engines.")
+	_expect(vehicle._landing_leg_colliders.size() == 4, "All four landing legs must have physical contact colliders.")
+	_expect(vehicle.plume_nodes.size() == 6, "Each engine must have its own plume mesh.")
+	_expect(vehicle.plume_nodes[0].get_parent() == vehicle.nozzle_nodes[0], "Each plume must be attached to its own gimballed nozzle.")
 	_expect(is_equal_approx(vehicle.mass,570000.0), "Initial test mass should be 570 tonnes.")
 	vehicle.start_automated_test_flight()
 	_expect(vehicle.control_mode == "AUTOPILOT", "Auto flight must engage autopilot.")

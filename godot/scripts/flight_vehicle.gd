@@ -34,6 +34,7 @@ var _q_ring: MeshInstance3D
 var _mach_ring: MeshInstance3D
 var _belly_flow: MeshInstance3D
 var _leg_nodes: Array[Node3D] = []
+var _landing_leg_colliders: Array[CollisionShape3D] = []
 
 func _ready() -> void:
 	_load_configuration()
@@ -158,7 +159,22 @@ func _build_vehicle_visuals() -> void:
 		foot.material_override = dark
 		leg.add_child(foot)
 		_leg_nodes.append(leg)
+		var leg_contact := CollisionShape3D.new()
+		var contact_shape := BoxShape3D.new()
+		contact_shape.size = Vector3(1.3, 0.25, 0.8)
+		leg_contact.shape = contact_shape
+		leg_contact.position = Vector3(cos(a) * 5.7, -25.0, sin(a) * 5.7)
+		leg_contact.rotation.y = -a
+		add_child(leg_contact)
+		_landing_leg_colliders.append(leg_contact)
 	var engines: Dictionary = config.get("engines", {})
+	var plume_material := StandardMaterial3D.new()
+	plume_material.albedo_texture = _flow_texture
+	plume_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	plume_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	plume_material.emission_enabled = true
+	plume_material.emission = Color(1.0,0.32,0.08)
+	plume_material.emission_energy_multiplier = 2.0
 	for item in engines.get("positions_m", []):
 		var p := Vector3(float(item.get("x",0.0)), -22.5, float(item.get("z",0.0)))
 		engine_positions.append(p)
@@ -183,19 +199,14 @@ func _build_vehicle_visuals() -> void:
 		plume_mesh.radial_segments = 12
 		plume.mesh = plume_mesh
 		plume.position = Vector3(0.0,-9.0,0.0)
-		var pm := StandardMaterial3D.new()
-		pm.albedo_texture = _flow_texture
-		pm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		pm.emission_enabled = true
-		pm.emission = Color(1.0,0.32,0.08)
-		pm.emission_energy_multiplier = 2.0
-		plume.material_override = pm
+		plume.material_override = plume_material
 		plume.visible = false
-		add_child(plume)
+		nozzle.add_child(plume)
 		plume_nodes.append(plume)
 	_q_ring = _make_effect_ring(Color(1.0,0.34,0.08,0.9), 5.1, 0.08)
+	_q_ring.position.y = 25.5
 	_mach_ring = _make_effect_ring(Color(0.2,0.72,1.0,0.8), 5.4, 0.06)
+	_mach_ring.position.y = 26.0
 	_belly_flow = MeshInstance3D.new()
 	var flow_mesh := CylinderMesh.new()
 	flow_mesh.top_radius = 4.65
@@ -289,7 +300,7 @@ func _physics_process(delta: float) -> void:
 	if propellant_remaining_kg <= 0.0:
 		shutdown_all_engines()
 	_apply_attitude_stability(delta, control)
-	_update_visual_effects(air_speed)
+	_update_visual_effects(air_speed, air_velocity)
 	_update_autopilot_touchdown()
 
 func _apply_attitude_stability(delta: float, control: Dictionary) -> void:
@@ -364,7 +375,7 @@ func _update_automated_flight(delta: float, gravity: float, thrust_per_engine: f
 		"LANDED":
 			throttle_command = 0.0
 
-func _update_visual_effects(air_speed: float) -> void:
+func _update_visual_effects(air_speed: float, air_velocity: Vector3) -> void:
 	for i in range(plume_nodes.size()):
 		plume_nodes[i].visible = engine_running[i] and throttle_command > 0.02
 		if plume_nodes[i].visible:
@@ -373,7 +384,7 @@ func _update_visual_effects(air_speed: float) -> void:
 	_q_ring.scale = Vector3.ONE * (1.0 + clampf((dynamic_pressure_pa - 18000.0) / 120000.0,0.0,0.8))
 	_mach_ring.visible = mach_number >= 1.0 and get_altitude_m() < 30000.0
 	_mach_ring.scale = Vector3.ONE * (1.0 + clampf((mach_number - 1.0) * 0.08,0.0,1.0))
-	_belly_flow.visible = dynamic_pressure_pa > 2500.0 and absf(global_basis.y.dot(linear_velocity.normalized())) < 0.7 if air_speed > 1.0 else false
+	_belly_flow.visible = dynamic_pressure_pa > 2500.0 and absf(global_basis.y.dot(air_velocity.normalized())) < 0.7 if air_speed > 1.0 else false
 	for i in range(flap_pivots.size()):
 		var command: float = [pitch_command,-pitch_command,yaw_command,-yaw_command][i]
 		flap_pivots[i].rotation.x = command * 0.48
@@ -440,6 +451,7 @@ func request_automated_landing() -> void:
 	if get_altitude_m() < 0.25 and absf(linear_velocity.y) < 0.5:
 		autopilot_phase = "LANDED"
 		touchdown_detected = true
+		shutdown_all_engines()
 		return
 	control_mode = "AUTOPILOT"
 	autopilot_phase = "FLIP" if global_basis.y.angle_to(Vector3.UP) > deg_to_rad(12.0) else "LANDING"
@@ -460,7 +472,7 @@ func _update_autopilot_touchdown() -> void:
 
 func reset_flight_test() -> void:
 	freeze = true
-	global_transform = Transform3D(Basis.IDENTITY,Vector3(0.0,25.2,0.0))
+	global_transform = Transform3D(Basis.IDENTITY,Vector3(0.0,25.125,0.0))
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	sleeping = false
@@ -468,6 +480,10 @@ func reset_flight_test() -> void:
 	initial_propellant_kg = float(config.get("propellant_mass_kg",450000.0))
 	propellant_remaining_kg = initial_propellant_kg
 	mass = dry_mass_kg + propellant_remaining_kg
+	current_thrust_n = 0.0
+	dynamic_pressure_pa = 0.0
+	mach_number = 0.0
+	target_error_m = 0.0
 	for i in range(engine_running.size()):
 		engine_running[i] = true
 	throttle_command = 0.0
@@ -484,7 +500,7 @@ func reset_flight_test() -> void:
 
 func telemetry() -> Dictionary:
 	var ratio := propellant_remaining_kg / maxf(mass,0.001)
-	target_error_m = Vector2(global_position.x,global_position.z).length()
+	target_error_m = Vector2(global_position.x - target_position.x,global_position.z - target_position.z).length()
 	return {
 		"altitude_m":get_altitude_m(),"speed_m_s":linear_velocity.length(),"vertical_speed_m_s":linear_velocity.y,
 		"throttle":throttle_command,"thrust_n":current_thrust_n,"engines":get_running_engine_count(),
