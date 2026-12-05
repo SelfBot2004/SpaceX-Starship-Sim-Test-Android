@@ -14,6 +14,7 @@ signal pause_requested
 signal resume_requested
 signal exit_to_menu_requested
 signal camera_mode_changed(mode: String)
+signal enter_flight_deck_requested
 signal ui_action(action: String, detail: String)
 
 var telemetry_label: Label
@@ -179,6 +180,7 @@ func _ready() -> void:
 	reset.pressed.connect(func(): ui_action.emit("RESET_FLIGHT","reset requested"); reset_flight_requested.emit())
 	content.add_child(reset)
 	_build_pause_menu(root)
+	_build_main_menu(root)
 
 func show_debug_log_copied() -> void:
 	if autopilot_status_label != null:
@@ -207,6 +209,62 @@ func show_pause_menu() -> void:
 func hide_pause_menu() -> void:
 	if pause_overlay != null:
 		pause_overlay.visible = false
+
+
+func _build_main_menu(root: Control) -> void:
+	main_menu_overlay = Control.new()
+	main_menu_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	main_menu_overlay.visible = false
+	main_menu_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	root.add_child(main_menu_overlay)
+	var shade := ColorRect.new()
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.color = Color(0.005,0.01,0.02,0.88)
+	main_menu_overlay.add_child(shade)
+	var panel := PanelContainer.new()
+	panel.set_anchors_preset(Control.PRESET_CENTER)
+	panel.position = Vector2(-230,-170)
+	panel.custom_minimum_size = Vector2(460,340)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.035,0.045,0.055,0.99)
+	style.border_color = Color(0.92,0.40,0.08,0.95)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(10)
+	style.content_margin_left = 26.0
+	style.content_margin_right = 26.0
+	style.content_margin_top = 26.0
+	style.content_margin_bottom = 26.0
+	panel.add_theme_stylebox_override("panel",style)
+	main_menu_overlay.add_child(panel)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation",14)
+	panel.add_child(stack)
+	var heading := Label.new()
+	heading.text = "STARSHIP FLIGHT TEST"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_size_override("font_size",24)
+	heading.add_theme_color_override("font_color",Color(1.0,0.59,0.25))
+	stack.add_child(heading)
+	var subtitle := Label.new()
+	subtitle.text = "SANDBOX FLIGHT DECK  /  V3 VEHICLE TEST"
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subtitle.add_theme_color_override("font_color",Color(0.68,0.74,0.78))
+	stack.add_child(subtitle)
+	var enter := Button.new()
+	enter.text = "ENTER FLIGHT DECK"
+	enter.custom_minimum_size.y = 54
+	enter.pressed.connect(func(): main_menu_overlay.visible = false; ui_action.emit("ENTER_FLIGHT_DECK","menu dismissed"); enter_flight_deck_requested.emit())
+	stack.add_child(enter)
+
+
+func show_main_menu() -> void:
+	if main_menu_overlay != null:
+		main_menu_overlay.visible = true
+
+
+func hide_main_menu() -> void:
+	if main_menu_overlay != null:
+		main_menu_overlay.visible = false
 
 
 func _build_pause_menu(root: Control) -> void:
