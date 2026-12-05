@@ -104,6 +104,16 @@ def adb_command(serial: str | None, *args: str) -> list[str]:
         command += ["-s", serial]
     return command + list(args)
 
+def installed_package_info(serial: str | None, package: str) -> dict[str, str]:
+    """Read the installed package's version metadata; Android enforces signer continuity."""
+    output = run(adb_command(serial, "shell", "dumpsys", "package", package))
+    version = re.search(r"versionName=([^\\s]+)", output)
+    code = re.search(r"versionCode=(\\d+)", output)
+    if not version and not code:
+        raise ApkError(f"Package {package} is not installed or Android returned no package metadata")
+    return {"installed_version_name": version.group(1) if version else "unknown",
+            "installed_version_code": code.group(1) if code else "unknown"}
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Starship Flight Simulator APK handler and verifier")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -134,10 +144,22 @@ def main() -> int:
             devices = run(adb_command(args.serial, "devices"))
             if not re.search(r"\n[^\s]+\s+device(?:\n|$)", "\n" + devices + "\n"):
                 raise ApkError("No authorised Android device found. Enable USB debugging and approve this computer.")
+            try:
+                installed = installed_package_info(args.serial, args.package)
+                result.update(installed)
+                old_code = installed.get("installed_version_code", "unknown")
+                if old_code.isdigit() and int(result["version_code"]) < int(old_code):
+                    raise ApkError(
+                        f"Downgrade blocked before install: APK versionCode {result['version_code']} "
+                        f"is lower than installed versionCode {old_code}"
+                    )
+            except ApkError as exc:
+                if "not installed" not in str(exc) and "no package metadata" not in str(exc):
+                    raise
             install_result = run(adb_command(args.serial, "install", "-r", str(args.apk.resolve())))
             result["install_result"] = install_result
             result["installed_package_path"] = run(adb_command(args.serial, "shell", "pm", "path", args.package))
-            result["install_mode"] = "in-place update (-r); app data is preserved by Android"
+            result["install_mode"] = "in-place update (-r); Android validates signing-certificate continuity and preserves app data"
         else:
             result = {"adb_devices": run(adb_command(args.serial, "devices"))}
             result["package_path"] = run(adb_command(args.serial, "shell", "pm", "path", args.package))
