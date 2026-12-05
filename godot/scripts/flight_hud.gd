@@ -46,6 +46,7 @@ var plan_altitude_slider: HSlider
 var plan_inclination_slider: HSlider
 var warp_scale_selector: OptionButton
 var warp_event_selector: OptionButton
+var credits_window: Window
 
 func _ready() -> void:
 	var root := Control.new()
@@ -219,6 +220,7 @@ func _ready() -> void:
 	_build_main_menu(root)
 	_build_time_warp_window()
 	_build_plan_flight_window()
+	_build_credits_window()
 
 func show_debug_log_copied() -> void:
 	if autopilot_status_label != null:
@@ -354,6 +356,11 @@ func _build_pause_menu(root: Control) -> void:
 	settings.custom_minimum_size.y = 48
 	settings.pressed.connect(func(): ui_action.emit("SETTINGS","atmosphere and wind settings"); _open_atmosphere())
 	stack.add_child(settings)
+	var credits := Button.new()
+	credits.text = "CREDITS / ASSET LICENCES"
+	credits.custom_minimum_size.y = 44
+	credits.pressed.connect(func(): ui_action.emit("CREDITS","asset attribution opened"); credits_window.popup_centered())
+	stack.add_child(credits)
 	var debug := Button.new()
 	debug.text = "OPEN DEBUG LOG FOLDER"
 	debug.custom_minimum_size.y = 48
@@ -500,6 +507,31 @@ func _build_time_warp_window() -> void:
 	var close := Button.new()
 	close.text = "CLOSE"
 	close.pressed.connect(time_warp_window.hide)
+	stack.add_child(close)
+
+
+func _build_credits_window() -> void:
+	credits_window = Window.new()
+	credits_window.title = "CREDITS / THIRD-PARTY ASSETS"
+	credits_window.size = Vector2i(620,380)
+	credits_window.min_size = Vector2i(500,320)
+	add_child(credits_window)
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left",20)
+	margin.add_theme_constant_override("margin_right",20)
+	margin.add_theme_constant_override("margin_top",18)
+	margin.add_theme_constant_override("margin_bottom",18)
+	credits_window.add_child(margin)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation",12)
+	margin.add_child(stack)
+	var attribution := Label.new()
+	attribution.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	attribution.text = "Starship Block 3 exterior model: “SpaceX Starship Block 3” by Clarence365, licensed under Creative Commons Attribution 4.0 (CC BY 4.0). Source model: https://sketchfab.com/3d-models/spacex-starship-block-3-6f6c6f88a3eb4b4d822fdca66733fbb2. Retrieved through haskaomni/blueprint (https://github.com/haskaomni/blueprint). This project simplifies geometry and textures for mobile and hides the booster, Raptor and flap mesh groups where separate simulator systems are used. The procedural flap, engine, plume and flight-control systems are original simulator implementations. Not affiliated with or endorsed by SpaceX."
+	stack.add_child(attribution)
+	var close := Button.new()
+	close.text = "CLOSE"
+	close.pressed.connect(credits_window.hide)
 	stack.add_child(close)
 
 
