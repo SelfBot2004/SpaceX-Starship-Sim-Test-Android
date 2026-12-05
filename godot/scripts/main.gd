@@ -148,7 +148,7 @@ func _add_tower_beam(parent: Node3D, start: Vector3, finish: Vector3, thickness:
 func _build_mock_mechazilla() -> void:
 	var tower := Node3D.new()
 	tower.name = "MechazillaLaunchTower"
-	add_child(tower)
+	site_root.add_child(tower)
 	var steel := StandardMaterial3D.new()
 	steel.albedo_color = Color(0.25,0.29,0.32)
 	steel.metallic = 0.78
