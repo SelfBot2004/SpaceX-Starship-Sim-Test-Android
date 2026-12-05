@@ -39,8 +39,12 @@ func _run_tests() -> void:
 
 	# Corrupt the newest primary snapshot. Loading must recover only this slot's previous valid backup.
 	var primary_path := "user://worlds/world_01.json"
+	var primary_file := FileAccess.open(primary_path, FileAccess.READ)
+	var primary_envelope: Dictionary = JSON.parse_string(primary_file.get_as_text())
+	primary_file.close()
+	primary_envelope["checksum_sha256"] = "intentionally_corrupted_checksum"
 	var corrupt := FileAccess.open(primary_path, FileAccess.WRITE)
-	corrupt.store_string("{ definitely not valid json")
+	corrupt.store_string(JSON.stringify(primary_envelope))
 	corrupt.close()
 	var recovered: Dictionary = store.load_world(0)
 	_expect(recovered.get("display_name") == "Test World A", "Corruption recovery should use the previous valid snapshot from the same World.")
