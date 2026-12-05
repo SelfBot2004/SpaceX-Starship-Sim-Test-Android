@@ -26,3 +26,8 @@ static func vertical_hold_torque(current_up: Vector3, angular_velocity: Vector3,
 	var safe_up := current_up.normalized()
 	var attitude_error := safe_up.cross(Vector3.UP)
 	return attitude_error * maxf(gain, 0.0) - angular_velocity * maxf(damping, 0.0)
+
+
+static func mass_flow_rate(thrust_n: float, specific_impulse_s: float, standard_gravity_m_s2: float = 9.80665) -> float:
+	var effective_isp := maxf(specific_impulse_s, 0.001)
+	return maxf(thrust_n, 0.0) / (effective_isp * standard_gravity_m_s2)
