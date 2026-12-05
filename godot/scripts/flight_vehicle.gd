@@ -185,31 +185,37 @@ func _build_vehicle_visuals() -> void:
 	aft_skirt.material_override = dark
 	add_child(aft_skirt)
 
-	# V3 catch-pin visual proxies. Their exact internal fittings are not public;
-	# the pair is placed at the documented catch-pin/tile-transition height.
+	# V3 catch-pin fairings sit on the nosecone at about 39.5 m above the skirt.
+	# Their small steel pads and pin bars are represented separately from the collision proxies.
 	var catch_pin_material := StandardMaterial3D.new()
 	catch_pin_material.albedo_color = Color(0.34,0.38,0.41)
 	catch_pin_material.metallic = 0.82
 	catch_pin_material.roughness = 0.3
 	for side in [-1.0,1.0]:
-		var pin := MeshInstance3D.new()
+		var pin_fairing := MeshInstance3D.new()
+		var fairing_mesh := BoxMesh.new()
+		fairing_mesh.size = Vector3(0.55,0.22,0.55)
+		pin_fairing.mesh = fairing_mesh
+		pin_fairing.position = Vector3(side*4.72,17.08,0.0)
+		pin_fairing.material_override = aft_flap_material
+		add_child(pin_fairing)
+		var pin_bar := MeshInstance3D.new()
 		var pin_mesh := CylinderMesh.new()
-		pin_mesh.top_radius = 0.24
-		pin_mesh.bottom_radius = 0.24
-		pin_mesh.height = 0.72
-		pin.mesh = pin_mesh
-		pin.rotation.z = PI / 2.0
-		pin.position = Vector3(side * 4.55,17.0,0.0)
-		pin.material_override = catch_pin_material
-		add_child(pin)
-		var pin_cap := MeshInstance3D.new()
-		var cap_mesh := SphereMesh.new()
-		cap_mesh.radius = 0.27
-		cap_mesh.height = 0.54
-		pin_cap.mesh = cap_mesh
-		pin_cap.position = Vector3(side * 4.88,17.0,0.0)
-		pin_cap.material_override = dark
-		add_child(pin_cap)
+		pin_mesh.top_radius = 0.075
+		pin_mesh.bottom_radius = 0.075
+		pin_mesh.height = 0.52
+		pin_bar.mesh = pin_mesh
+		pin_bar.rotation.z = PI/2.0
+		pin_bar.position = Vector3(side*4.75,16.92,0.0)
+		pin_bar.material_override = catch_pin_material
+		add_child(pin_bar)
+		var pin_pad := MeshInstance3D.new()
+		var pad_mesh := BoxMesh.new()
+		pad_mesh.size = Vector3(0.26,0.10,0.34)
+		pin_pad.mesh = pad_mesh
+		pin_pad.position = Vector3(side*4.92,16.89,0.0)
+		pin_pad.material_override = catch_pin_material
+		add_child(pin_pad)
 
 	# Windward thermal-protection coverage: a curved ~210-degree barrel sector plus the nose.
 	var tile_material := StandardMaterial3D.new()
@@ -393,7 +399,7 @@ func _build_vehicle_visuals() -> void:
 			var manifold_mesh := BoxMesh.new()
 			manifold_mesh.size = Vector3(0.42,0.34,0.58)
 			rcs_manifold.mesh = manifold_mesh
-			rcs_manifold.position = Vector3(0.0,-0.15,0.30)
+			rcs_manifold.position = Vector3(0.0,-4.15,0.30)
 			rcs_manifold.material_override = dark
 			pivot.add_child(rcs_manifold)
 			for outlet_side in [-1.0,1.0]:
@@ -403,7 +409,7 @@ func _build_vehicle_visuals() -> void:
 				outlet_mesh.bottom_radius = 0.11
 				outlet_mesh.height = 0.24
 				rcs_outlet.mesh = outlet_mesh
-				rcs_outlet.position = Vector3(outlet_side*0.20,-0.15,0.62)
+				rcs_outlet.position = Vector3(outlet_side*0.20,-4.15,0.62)
 				rcs_outlet.rotation.x = PI/2.0
 				rcs_outlet.material_override = seam_material
 				pivot.add_child(rcs_outlet)
@@ -1027,8 +1033,8 @@ func _update_autopilot_touchdown() -> void:
 	var upright_error := global_basis.y.angle_to(Vector3.UP)
 	var horizontal_error := Vector2(global_position.x-target_position.x,global_position.z-target_position.z).length()
 	var pin_y := global_position.y + 17.0
-	var left_pin := global_transform * Vector3(-4.88,17.0,0.0)
-	var right_pin := global_transform * Vector3(4.88,17.0,0.0)
+	var left_pin := global_transform * Vector3(-4.74,17.0,0.0)
+	var right_pin := global_transform * Vector3(4.74,17.0,0.0)
 	var left_pad := target_position + Vector3(-5.25,75.0,0.0)
 	var right_pad := target_position + Vector3(5.25,75.0,0.0)
 	var left_contact := absf(left_pin.x-left_pad.x) <= 1.0 and absf(left_pin.y-left_pad.y) <= 1.1 and absf(left_pin.z-left_pad.z) <= 1.25
