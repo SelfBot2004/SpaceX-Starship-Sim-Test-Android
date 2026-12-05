@@ -1,0 +1,419 @@
+{
+  "schema_version": 1,
+  "research_cutoff": "2026-12-05",
+  "time_unit": "s_since_liftoff",
+  "records": [
+    {
+      "id": "SN8",
+      "vehicle_ids": [
+        "sn8"
+      ],
+      "stage": "ship",
+      "outcome": "landing_failure",
+      "events": [
+        "high_altitude_ascent",
+        "bellyflop",
+        "terminal_flip",
+        "landing_burn",
+        "landing_thrust_shortfall"
+      ],
+      "key_lesson": "Header-tank pressure and usable landing thrust margin matter.",
+      "source_ids": [
+        "ustranscom"
+      ],
+      "numeric_telemetry_status": "not_digitised"
+    },
+    {
+      "id": "SN9",
+      "vehicle_ids": [
+        "sn9"
+      ],
+      "stage": "ship",
+      "outcome": "landing_failure",
+      "events": [
+        "high_altitude_ascent",
+        "bellyflop",
+        "terminal_flip",
+        "landing_engine_relight_failure"
+      ],
+      "key_lesson": "Relight availability is a discrete engine state, not a guaranteed animation.",
+      "source_ids": [
+        "ustranscom"
+      ],
+      "numeric_telemetry_status": "not_digitised"
+    },
+    {
+      "id": "SN10",
+      "vehicle_ids": [
+        "sn10"
+      ],
+      "stage": "ship",
+      "outcome": "hard_touchdown_then_post_landing_fire",
+      "events": [
+        "high_altitude_ascent",
+        "bellyflop",
+        "terminal_flip",
+        "landing_burn",
+        "hard_touchdown",
+        "post_landing_fire"
+      ],
+      "key_lesson": "Touchdown loads and post-landing hazards continue after contact.",
+      "source_ids": [
+        "ustranscom"
+      ],
+      "numeric_telemetry_status": "not_digitised"
+    },
+    {
+      "id": "SN11",
+      "vehicle_ids": [
+        "sn11"
+      ],
+      "stage": "ship",
+      "outcome": "lost_during_landing_sequence",
+      "events": [
+        "high_altitude_ascent",
+        "in_flight_fire",
+        "engine_controller_damage",
+        "landing_engine_hard_start"
+      ],
+      "key_lesson": "Fault propagation can turn local fire damage into a start transient failure.",
+      "source_ids": [
+        "ustranscom"
+      ],
+      "numeric_telemetry_status": "not_digitised"
+    },
+    {
+      "id": "SN15",
+      "vehicle_ids": [
+        "sn15"
+      ],
+      "stage": "ship",
+      "outcome": "successful_high_altitude_landing",
+      "events": [
+        "high_altitude_ascent",
+        "bellyflop",
+        "terminal_flip",
+        "landing_engine_start",
+        "soft_touchdown"
+      ],
+      "key_lesson": "Reference case for successful prototype autonomous landing.",
+      "source_ids": [
+        "ustranscom"
+      ],
+      "numeric_telemetry_status": "not_digitised"
+    },
+    {
+      "id": "IFT-01",
+      "vehicle_ids": [
+        "v1_early_ship_f1",
+        "v1_booster"
+      ],
+      "outcome": "integrated_test_failure",
+      "events": [
+        "liftoff",
+        "ascent_engine_anomalies",
+        "loss_of_control",
+        "flight_termination"
+      ],
+      "key_lesson": "Engine/feed/flight-control and pad damage; FAA corrective actions.",
+      "source_ids": [
+        "spacex_archive"
+      ],
+      "numeric_telemetry_status": "not_digitised"
+    },
+    {
+      "id": "IFT-02",
+      "vehicle_ids": [
+        "v1_ship",
+        "v1_booster"
+      ],
+      "outcome": "staging_demonstrated_vehicle_loss",
+      "events": [
+        "liftoff",
+        "ascent",
+        "hot_staging",
+        "booster_loss",
+        "ship_loss"
+      ],
+      "key_lesson": "Hot staging event sequencing and separation dynamics.",
+      "source_ids": [
+        "spacex_archive"
+      ],
+      "numeric_telemetry_status": "not_digitised"
+    },
+    {
+      "id": "IFT-03",
+      "vehicle_ids": [
+        "v1_ship",
+        "v1_booster"
+      ],
+      "outcome": "mission_objectives_partial",
+      "events": [
+        "launch",
+        "in_space_propellant_transfer_demonstration",
+        "mission_end"
+      ],
+      "key_lesson": "Propellant transfer is a complex fluid/thermal operation; not instant inventory transfer.",
+      "source_ids": [
+        "spacex_archive"
+      ],
+      "numeric_telemetry_status": "not_digitised"
+    },
+    {
+      "id": "IFT-04",
+      "vehicle_ids": [
+        "v1_ship",
+        "v1_booster"
+      ],
+      "outcome": "both_stages_controlled_ocean_splashdown",
+      "events": [
+        "launch",
+        "staging",
+        "booster_descent",
+        "booster_splashdown",
+        "ship_reentry",
+        "ship_landing_flip",
+        "ship_splashdown"
+      ],
+      "key_lesson": "Independent controlled splashdown profiles for both stages.",
+      "source_ids": [
+        "spacex_archive"
+      ],
+      "numeric_telemetry_status": "not_digitised"
+    },
+    {
+      "id": "IFT-05",
+      "vehicle_ids": [
+        "v1_ship",
+        "v1_booster"
+      ],
+      "outcome": "first_super_heavy_tower_catch",
+      "events": [
+        "launch",
+        "staging",
+        "booster_boostback",
+        "booster_landing_burn",
+        "booster_tower_catch",
+        "ship_reentry",
+        "ship_landing_flip",
+        "ship_ocean_splashdown"
+      ],
+      "key_lesson": "Tower catch requires vehicle and ground-system readiness.",
+      "source_ids": [
+        "spacex_archive"
+      ],
+      "numeric_telemetry_status": "event_timeline_only"
+    },
+    {
+      "id": "IFT-06",
+      "vehicle_ids": [
+        "v1_ship",
+        "v1_booster"
+      ],
+      "outcome": "catch_abort_and_ocean_divert",
+      "events": [
+        "launch",
+        "staging",
+        "booster_boostback",
+        "tower_health_interlock_abort",
+        "booster_ocean_splashdown",
+        "ship_engine_relight_test",
+        "ship_reentry",
+        "ship_ocean_splashdown"
+      ],
+      "key_lesson": "Autonomous safety interlocks can reject a catch; stage diverts independently.",
+      "source_ids": [
+        "spacex_archive"
+      ],
+      "numeric_telemetry_status": "event_timeline_only"
+    },
+    {
+      "id": "IFT-07",
+      "vehicle_ids": [
+        "v2_ship",
+        "v1_booster"
+      ],
+      "outcome": "booster_catch_ship_lost",
+      "events": [
+        "launch",
+        "staging",
+        "booster_catch",
+        "ship_propulsion_failure",
+        "ship_loss"
+      ],
+      "key_lesson": "Mixed-generation stack; booster and ship outcomes differ.",
+      "source_ids": [
+        "spacex_archive"
+      ],
+      "numeric_telemetry_status": "not_digitised"
+    },
+    {
+      "id": "IFT-08",
+      "vehicle_ids": [
+        "v2_ship",
+        "v1_booster"
+      ],
+      "outcome": "booster_catch_ship_lost",
+      "events": [
+        "launch",
+        "staging",
+        "booster_catch",
+        "ship_engine_bay_event",
+        "ship_loss"
+      ],
+      "key_lesson": "Engine-bay and propellant/fire fault propagation.",
+      "source_ids": [
+        "spacex_archive"
+      ],
+      "numeric_telemetry_status": "not_digitised"
+    },
+    {
+      "id": "IFT-09",
+      "vehicle_ids": [
+        "v2_ship",
+        "v1_booster"
+      ],
+      "outcome": "both_stages_lost",
+      "events": [
+        "launch",
+        "staging",
+        "first_reflown_booster",
+        "boostback_and_landing_failures"
+      ],
+      "key_lesson": "Reuse introduces inspection/maintenance and accumulated component condition.",
+      "source_ids": [
+        "spacex_archive"
+      ],
+      "numeric_telemetry_status": "not_digitised"
+    },
+    {
+      "id": "IFT-10",
+      "vehicle_ids": [
+        "v2_ship",
+        "v1_booster"
+      ],
+      "outcome": "major_objectives_and_controlled_splashdowns",
+      "events": [
+        "launch",
+        "payload_deployment",
+        "ship_in_space_test",
+        "booster_ocean_splashdown",
+        "ship_ocean_splashdown"
+      ],
+      "key_lesson": "Later V2/Gen-1 booster mission and ocean recovery profile.",
+      "source_ids": [
+        "spacex_archive"
+      ],
+      "numeric_telemetry_status": "not_digitised"
+    },
+    {
+      "id": "IFT-11",
+      "vehicle_ids": [
+        "v2_ship",
+        "v1_booster"
+      ],
+      "outcome": "major_objectives_and_controlled_splashdowns",
+      "events": [
+        "launch",
+        "payload_or_mission_objectives",
+        "booster_recovery",
+        "ship_ocean_splashdown"
+      ],
+      "key_lesson": "Final V2 Ship / first-generation booster campaign pairing.",
+      "source_ids": [
+        "spacex_archive"
+      ],
+      "numeric_telemetry_status": "not_digitised"
+    },
+    {
+      "id": "IFT-12",
+      "vehicle_ids": [
+        "v3_ship",
+        "v3_booster"
+      ],
+      "outcome": "v3_debut_booster_recovery_unsuccessful_ship_splashdown",
+      "events": [
+        "pad2_launch",
+        "engine_out_ascent",
+        "staging",
+        "booster_return_failure",
+        "ship_payload_deployment",
+        "ship_engine_out",
+        "ship_ocean_splashdown"
+      ],
+      "key_lesson": "V3 and Raptor 3 debut; preserve per-stage outcomes.",
+      "source_ids": [
+        "spacex_archive",
+        "spacex_updates"
+      ],
+      "numeric_telemetry_status": "not_digitised"
+    },
+    {
+      "id": "IFT-13",
+      "vehicle_ids": [
+        "v3_ship",
+        "v3_booster"
+      ],
+      "outcome": "payload_deployment_and_ship_splashdown_booster_boostback_curtailed",
+      "events": [
+        "launch",
+        "booster_directional_flip",
+        "booster_boostback_all_33_engines_reported",
+        "boostback_burn_ended_early",
+        "ship_flap_guided_descent",
+        "ship_three_engine_religh​t",
+        "ship_landing_flip",
+        "ship_splashdown"
+      ],
+      "key_lesson": "Revised booster flip/boostback sequencing and flap-guided Ship return.",
+      "source_ids": [
+        "spacex_archive",
+        "spacex_updates"
+      ],
+      "numeric_telemetry_status": "event_timeline_only"
+    },
+    {
+      "id": "IFT-14",
+      "vehicle_ids": [
+        "v3_ship",
+        "v3_booster"
+      ],
+      "outcome": "orbital_mission_payload_delivery_and_ocean_returns",
+      "events": [
+        "orbital_insertion",
+        "payload_deployment",
+        "booster_one_engine_shutdown_ascent",
+        "booster_31_engine_boostback_relight_reported",
+        "booster_ocean_splashdown",
+        "ship_deorbit",
+        "ship_entry",
+        "ship_landing_burn",
+        "ship_ocean_splashdown"
+      ],
+      "key_lesson": "First orbital mission and payload delivery in this campaign; distinct experimental booster trajectory.",
+      "source_ids": [
+        "spacex_archive",
+        "spacex_updates"
+      ],
+      "numeric_telemetry_status": "published_event_timeline"
+    },
+    {
+      "id": "IFT-15",
+      "vehicle_ids": [
+        "v3_ship",
+        "v3_booster"
+      ],
+      "outcome": "post_flight_outcome_requires_source_reverification",
+      "events": [
+        "launch",
+        "booster_recovery_attempt",
+        "ship_recovery_attempt"
+      ],
+      "key_lesson": "Do not ingest stale prelaunch page text as actual flight outcome; verify post-flight reports before numeric timeline.",
+      "source_ids": [
+        "spacex_archive"
+      ],
+      "numeric_telemetry_status": "requires_verification"
+    }
+  ]
+}
