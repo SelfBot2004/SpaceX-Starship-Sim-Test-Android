@@ -28,7 +28,7 @@ func _ready() -> void:
 	_open_flight_debug_log()
 	_build_environment()
 	vehicle = VehicleScene.instantiate() as FlightVehicle
-	vehicle.position = Vector3(-120.0,25.125,0.0)
+	vehicle.position = Vector3(-120.0,22.475,0.0)
 	add_child(vehicle)
 	_build_camera()
 	_build_mock_mechazilla()
