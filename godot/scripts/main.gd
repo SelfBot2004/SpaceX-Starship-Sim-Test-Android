@@ -22,6 +22,12 @@ var camera_distance := 105.0
 var camera_touches: Dictionary = {}
 var camera_mode := "ORBITAL"
 var last_cinematic_phase := ""
+var last_tap_msec := -1000
+var last_tap_position := Vector2.ZERO
+var camera_reset_count := 0
+var camera_focus_velocity := Vector3.ZERO
+var time_warp_level := 1.0
+var time_warp_target_phase := ""
 var debug_session_started := false
 
 func _ready() -> void:
@@ -37,13 +43,20 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if vehicle == null: return
-	var focus := vehicle.global_position + Vector3(0.0,8.0,0.0)
-	if vehicle.control_mode == "AUTOPILOT" and vehicle.autopilot_phase in ["BELLYFLOP","FLIP","LANDING","CAUGHT"]:
-		focus = vehicle.global_position.lerp(vehicle.target_position + Vector3(0.0,58.0,0.0),0.32)
+	# Keep the camera target attached to the vehicle's local body frame. During bellyflop
+	# the ship rotates nearly 90 degrees; a world-up-only target previously let it leave frame.
+	var focus := vehicle.global_transform * Vector3(0.0,4.0,0.0)
 	var desired_camera := _camera_position_for_mode(focus)
-	camera.global_position = camera.global_position.lerp(desired_camera,1.0-exp(-4.5*delta))
+	camera.global_position = camera.global_position.lerp(desired_camera,1.0-exp(-5.5*delta))
 	var look_target := _camera_look_target(focus)
-	camera.look_at(look_target,Vector3.UP)
+	var camera_up := vehicle.global_basis.y.normalized()
+	if absf(camera_up.dot((look_target-camera.global_position).normalized())) > 0.96:
+		camera_up = Vector3.UP
+	camera.look_at(look_target,camera_up)
+	if not time_warp_target_phase.is_empty() and vehicle.autopilot_phase == time_warp_target_phase:
+		_set_time_warp(1.0,"target event reached: "+time_warp_target_phase)
+		_write_debug_event("TIME_WARP_EVENT_REACHED","phase=%s" % time_warp_target_phase)
+
 	_update_mock_catch(delta)
 	telemetry_accumulator += delta
 	if telemetry_accumulator >= 0.12:
@@ -547,18 +560,34 @@ func _build_environment() -> void:
 
 func _build_camera() -> void:
 	camera = Camera3D.new()
-	camera.fov = 58.0
+	camera.fov = 52.0
+	camera.near = 0.15
+	camera.far = 120000.0
 	camera.current = true
 	add_child(camera)
-	camera.global_position = Vector3(0.0,55.0,105.0)
-	camera.look_at(Vector3(0.0,25.0,0.0),Vector3.UP)
+	camera.global_position = Vector3(0.0,55.0,96.0)
+	camera.look_at(Vector3(0.0,29.0,0.0),Vector3.UP)
+
+
+func _reset_orbital_camera(reason: String = "double_tap") -> void:
+	camera_yaw = 0.0
+	camera_pitch = 0.12
+	camera_distance = 96.0
+	camera_reset_count += 1
+	_write_debug_event("CAMERA_RESET","reason=%s;distance=%.1f;vehicle_tilt_deg=%.1f" % [reason,camera_distance,rad_to_deg(vehicle.global_basis.y.angle_to(Vector3.UP))])
+
 
 
 func _camera_position_for_mode(focus: Vector3) -> Vector3:
 	var phase := str(vehicle.autopilot_phase)
+	var ship_basis := vehicle.global_basis.orthonormalized()
 	match camera_mode:
 		"ORBITAL":
-			return focus + Vector3(sin(camera_yaw)*cos(camera_pitch),sin(camera_pitch),cos(camera_yaw)*cos(camera_pitch))*camera_distance
+			# Orbit in ship-local axes, not world axes: keep the full 52 m body framed
+			# through the bellyflop, flip and roll while retaining a coherent horizon.
+			var local_offset := Vector3(sin(camera_yaw)*cos(camera_pitch),sin(camera_pitch),cos(camera_yaw)*cos(camera_pitch))*camera_distance
+			var broadside_factor := 1.0 + 0.16 * absf(ship_basis.y.dot(Vector3.UP))
+			return focus + ship_basis * (local_offset * broadside_factor)
 		"CINEMATIC":
 			match phase:
 				"ASCENT","ASCENT_ENGINE_OUT":
@@ -597,13 +626,48 @@ func _camera_look_target(focus: Vector3) -> Vector3:
 
 func _set_camera_mode(mode: String) -> void:
 	camera_mode = mode
+	if mode == "ORBITAL":
+		_reset_orbital_camera("camera_mode_selected")
 	_write_debug_event("CAMERA_MODE","mode=%s" % mode)
+
+
+func _set_time_warp(level: float,reason: String = "manual") -> void:
+	time_warp_level = clampf(level,1.0,25.0)
+	Engine.time_scale = time_warp_level
+	if is_equal_approx(time_warp_level,1.0):
+		time_warp_target_phase = ""
+	_write_debug_event("TIME_WARP","scale=%.1fx;reason=%s" % [time_warp_level,reason])
+
+
+func _warp_to_event(event_name: String) -> void:
+	var targets := {
+		"MECO":"BELLYFLOP",
+		"FLIP":"FLIP",
+		"LANDING":"LANDING",
+		"MECHAZILLA CATCH":"CAUGHT"
+	}
+	if not targets.has(event_name):
+		_write_debug_event("TIME_WARP_REJECTED","event=%s;reason=event_not_in_current_flight_plan" % event_name)
+		return
+	time_warp_target_phase = str(targets[event_name])
+	if vehicle.autopilot_phase == time_warp_target_phase:
+		_set_time_warp(1.0,"already at event")
+		return
+	_set_time_warp(8.0,"warp to "+event_name)
+	_write_debug_event("TIME_WARP_EVENT_REQUESTED","event=%s;target_phase=%s" % [event_name,time_warp_target_phase])
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		if event.pressed:
 			camera_touches[event.index] = event.position
 			if camera_touches.size() == 1:
+				var now := Time.get_ticks_msec()
+				if now-last_tap_msec <= 360 and event.position.distance_to(last_tap_position) <= 92.0:
+					_reset_orbital_camera("double_tap")
+					last_tap_msec = -1000
+				else:
+					last_tap_msec = now
+					last_tap_position = event.position
 				_write_debug_event("TOUCH_START","x=%.1f;y=%.1f" % [event.position.x,event.position.y])
 		else:
 			camera_touches.erase(event.index)
