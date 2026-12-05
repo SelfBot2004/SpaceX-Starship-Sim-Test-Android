@@ -994,3 +994,11 @@ The repository contains a native Kotlin Android title-screen shell and substanti
 
 The first playable milestone is deliberately small: one vehicle, one 3D environment, stable physics, touch controls, live telemetry and a controlled landing. The full game is built on top of that working foundation.
 
+## 20.14 Historical flight telemetry and autonomous-flight validation
+
+A dedicated research and data specification now exists at [docs/STARSHIP_FLIGHT_TELEMETRY_DATABASE.md](STARSHIP_FLIGHT_TELEMETRY_DATABASE.md). It defines the evidence-confidence scheme, source register, time/unit/coordinate conventions, public-data limitations, historical flight reference index, telemetry digitisation and photogrammetry work packages, proposed machine-readable schema, and autonomous-controller validation metrics.
+
+The database is intended to inform and validate the independently developed GNC/autopilot. It must not imply access to proprietary SpaceX flight-computer commands or high-rate recorder data. Public event times, visible telemetry, OCR samples and reconstructed attitude/flap estimates must retain their provenance and uncertainty. Unknown values remain null; planned timelines must not be confused with actual flight outcomes.
+
+**Development priority:** digitise SN8–SN15 event profiles and Flight 4–6 stage-specific recovery profiles first, including Flight 6's tower-readiness abort and ocean divert. Then add later configurations and V3 flights, prioritising Flight 13's revised booster flip/boostback sequencing and flap-guided Ship descent. Use these reference cases for reproducible autopilot regression tests. Historical vehicle configurations must remain separate from player-modified configurations.
+
