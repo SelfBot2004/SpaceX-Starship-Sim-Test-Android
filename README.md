@@ -10,7 +10,7 @@ The project uses the plain title **Starship Flight Simulator** and an original h
 
 ## Android V1
 
-The repository now includes an initial native Android title-screen app scaffold. It is not yet the flight simulator. See [Android V1 details](docs/ANDROID_V1.md), and the [APK handler and verifier](tools/README_APK.md). A GitHub Actions workflow builds and verifies a development APK.
+The repository now includes an initial native Android title-screen app scaffold. It is not yet the flight simulator. See [Android V1 details](docs/ANDROID_V1.md), and the [APK handler and verifier](tools/README_APK.md). A GitHub Actions workflow builds and verifies a development APK. The app includes user-controlled, AI-readable diagnostics exports; see [the diagnostics format](docs/AI_READABLE_DIAGNOSTICS.md).
 
 ## AI transparency
 
@@ -39,7 +39,7 @@ A credit or link is not a substitute for permission. A repository being public o
 
 ## Technical direction
 
-- Engine direction: Godot 4, Compatibility renderer.
+- Engine direction: Godot 4; renderer selection is pending Galaxy A15 5G benchmarking (Mobile/Vulkan vs Compatibility/OpenGL ES).
 - Platform: Android first; target device and performance budgets are documented in the master plan.
 - Core focus: manual and assisted flight, ascent, staging, orbital operations, re-entry, landing, booster/ship recovery, Mechazilla catches, servicing and reuse.
 - Sandbox model: exactly four independent persistent Worlds.
