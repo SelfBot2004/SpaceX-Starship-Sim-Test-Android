@@ -90,7 +90,8 @@ func _ready() -> void:
 		engine_button.text = "E%d  ON" % (index + 1)
 		engine_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		engine_button.custom_minimum_size = Vector2(0.0, 40.0)
-		engine_button.pressed.connect(func() -> void: engine_toggle_requested.emit(index))
+		var engine_index := index
+		engine_button.pressed.connect(func() -> void: engine_toggle_requested.emit(engine_index))
 		engine_row.add_child(engine_button)
 		engine_buttons.append(engine_button)
 
