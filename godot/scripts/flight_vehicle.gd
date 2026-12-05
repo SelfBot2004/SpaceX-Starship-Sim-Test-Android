@@ -52,8 +52,6 @@ var _cryo_particles: Array[GPUParticles3D] = []
 var _q_ring: MeshInstance3D
 var _mach_ring: MeshInstance3D
 var _belly_flow: MeshInstance3D
-var _leg_nodes: Array[Node3D] = []
-var _landing_leg_colliders: Array[CollisionShape3D] = []
 
 func _ready() -> void:
 	_load_configuration()
@@ -385,41 +383,6 @@ func _build_vehicle_visuals() -> void:
 				pivot.add_child(rcs_outlet)
 		flap_pivots.append(pivot)
 		flap_base_angles.append(hinge_angle)
-
-	# Test-only contact feet remain a prototype aid; they are not represented as V3 flight hardware.
-	for i in range(4):
-		var leg := Node3D.new()
-		leg.visible = false # Hidden prototype contact helpers; Starship is recovered by tower catch, not legs.
-		var a := TAU * float(i) / 4.0 + PI / 4.0
-		leg.position = Vector3(cos(a) * 3.7, -19.0, sin(a) * 3.7)
-		add_child(leg)
-		var strut := MeshInstance3D.new()
-		var strut_mesh := CylinderMesh.new()
-		strut_mesh.top_radius = 0.16
-		strut_mesh.bottom_radius = 0.22
-		strut_mesh.height = 5.5
-		strut.mesh = strut_mesh
-		strut.position = Vector3(cos(a) * 1.0, -3.0, sin(a) * 1.0)
-		strut.rotation.z = -cos(a) * 0.18
-		strut.rotation.x = sin(a) * 0.18
-		strut.material_override = dark
-		leg.add_child(strut)
-		var foot := MeshInstance3D.new()
-		var foot_mesh := BoxMesh.new()
-		foot_mesh.size = Vector3(1.3, 0.25, 0.8)
-		foot.mesh = foot_mesh
-		foot.position = Vector3(cos(a) * 2.0, -6.1, sin(a) * 2.0)
-		foot.material_override = dark
-		leg.add_child(foot)
-		_leg_nodes.append(leg)
-		var leg_contact := CollisionShape3D.new()
-		var contact_shape := BoxShape3D.new()
-		contact_shape.size = Vector3(1.3, 0.25, 0.8)
-		leg_contact.shape = contact_shape
-		leg_contact.position = Vector3(cos(a) * 5.7, -25.0, sin(a) * 5.7)
-		leg_contact.rotation.y = -a
-		add_child(leg_contact)
-		_landing_leg_colliders.append(leg_contact)
 
 	# V3-style six-engine ship cluster: three sea-level engines and three larger vacuum bells.
 	var engines: Dictionary = config.get("engines", {})
@@ -1052,7 +1015,7 @@ func _update_autopilot_touchdown() -> void:
 
 func reset_flight_test() -> void:
 	freeze = true
-	global_transform = Transform3D(Basis.IDENTITY,Vector3(-120.0,22.475,0.0))
+	global_transform = Transform3D(Basis.IDENTITY,Vector3(-120.0,22.5,0.0))
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	sleeping = false
