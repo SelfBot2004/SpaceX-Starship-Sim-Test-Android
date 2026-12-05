@@ -9,16 +9,20 @@ var pitch_command: float = 0.0
 var yaw_command: float = 0.0
 var roll_command: float = 0.0
 var control_mode: String = "MANUAL"
-var engines_enabled: bool = true
-var engine_positions: Array[Vector2] = []
+var engine_running: Array[bool] = []
+var engine_positions: Array[Vector3] = []
 var plume_nodes: Array[MeshInstance3D] = []
 var nozzle_nodes: Array[MeshInstance3D] = []
 var current_thrust_n: float = 0.0
+var dry_mass_kg: float = 700000.0
+var propellant_remaining_kg: float = 500000.0
 
 
 func _ready() -> void:
 	_load_configuration()
-	mass = float(config.get("mass_kg", 1200000.0))
+	dry_mass_kg = float(config.get("dry_mass_kg", 700000.0))
+	propellant_remaining_kg = float(config.get("propellant_mass_kg", 500000.0))
+	mass = dry_mass_kg + propellant_remaining_kg
 	linear_damp = 0.0
 	angular_damp = 0.15
 	gravity_scale = 1.0
@@ -37,7 +41,7 @@ func _load_configuration() -> void:
 		push_error("Prototype vehicle configuration is invalid JSON.")
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	var aero: Dictionary = config.get("aerodynamics", {})
 	var engines: Dictionary = config.get("engines", {})
 	var control: Dictionary = config.get("attitude_control", {})
@@ -55,14 +59,31 @@ func _physics_process(_delta: float) -> void:
 		)
 		apply_central_force(-linear_velocity.normalized() * drag_n)
 
-	var active_engine_count := nozzle_nodes.size() if engines_enabled else 0
-	current_thrust_n = FlightModel.total_thrust(
-		active_engine_count,
-		float(engines.get("thrust_per_engine_n", 0.0)),
-		throttle_command
-	)
-	if current_thrust_n > 0.0:
-		apply_central_force(global_basis.y * current_thrust_n)
+	var running_count := get_running_engine_count()
+	var thrust_per_engine := float(engines.get("thrust_per_engine_n", 0.0)) * throttle_command
+	var requested_thrust := float(running_count) * thrust_per_engine
+	var specific_impulse := float(config.get("specific_impulse_s", 330.0))
+	var requested_mass_flow := FlightModel.mass_flow_rate(requested_thrust, specific_impulse)
+	var requested_propellant := requested_mass_flow * maxf(delta, 0.0)
+	var burn_fraction := 1.0
+	if requested_propellant > propellant_remaining_kg and requested_propellant > 0.0:
+		burn_fraction = propellant_remaining_kg / requested_propellant
+
+	current_thrust_n = requested_thrust * burn_fraction
+	var actual_thrust_per_engine := thrust_per_engine * burn_fraction
+	for index in range(engine_running.size()):
+		if not engine_running[index] or actual_thrust_per_engine <= 0.0:
+			continue
+		var local_offset := engine_positions[index]
+		var world_offset := global_basis * local_offset
+		apply_force(global_basis.y * actual_thrust_per_engine, world_offset)
+
+	propellant_remaining_kg = maxf(propellant_remaining_kg - minf(requested_propellant, propellant_remaining_kg), 0.0)
+	mass = dry_mass_kg + propellant_remaining_kg
+	if propellant_remaining_kg <= 0.0:
+		for index in range(engine_running.size()):
+			engine_running[index] = false
+		current_thrust_n = 0.0
 
 	_apply_attitude_control(control)
 	_update_engine_effects()
@@ -113,8 +134,30 @@ func set_control_mode(mode: String) -> void:
 		control_mode = mode
 
 
+func get_running_engine_count() -> int:
+	var count := 0
+	for running in engine_running:
+		if running:
+			count += 1
+	return count
+
+
+func is_engine_running(index: int) -> bool:
+	return index >= 0 and index < engine_running.size() and engine_running[index]
+
+
+func set_engine_running(index: int, running: bool) -> bool:
+	if index < 0 or index >= engine_running.size():
+		return false
+	if running and propellant_remaining_kg <= 0.0:
+		return false
+	engine_running[index] = running
+	return true
+
+
 func shutdown_all_engines() -> void:
-	engines_enabled = false
+	for index in range(engine_running.size()):
+		engine_running[index] = false
 	throttle_command = 0.0
 	current_thrust_n = 0.0
 
@@ -167,7 +210,8 @@ func _build_vehicle_visuals() -> void:
 			-22.5,
 			float(position_data.get("z", 0.0))
 		)
-		engine_positions.append(Vector2(local_position.x, local_position.z))
+		engine_positions.append(local_position)
+		engine_running.append(true)
 
 		var nozzle := MeshInstance3D.new()
 		var nozzle_mesh := CylinderMesh.new()
@@ -201,22 +245,26 @@ func _build_vehicle_visuals() -> void:
 
 
 func _update_engine_effects() -> void:
-	var visible_plume := engines_enabled and throttle_command > 0.025
-	for plume in plume_nodes:
-		plume.visible = visible_plume
+	for index in range(plume_nodes.size()):
+		var visible_plume := engine_running[index] and throttle_command > 0.025
+		plume_nodes[index].visible = visible_plume
 		if visible_plume:
-			plume.scale = Vector3(1.0, maxf(throttle_command, 0.08), 1.0)
+			plume_nodes[index].scale = Vector3(1.0, maxf(throttle_command, 0.08), 1.0)
 
 
 func telemetry() -> Dictionary:
 	var altitude_m := maxf(global_position.y - 25.0, 0.0)
+	var initial_propellant := float(config.get("propellant_mass_kg", 500000.0))
 	return {
 		"altitude_m": altitude_m,
 		"speed_m_s": linear_velocity.length(),
 		"vertical_speed_m_s": linear_velocity.y,
 		"throttle": throttle_command,
 		"thrust_n": current_thrust_n,
-		"engines": nozzle_nodes.size() if engines_enabled else 0,
+		"engines": get_running_engine_count(),
+		"engine_states": engine_running.duplicate(),
+		"fuel_kg": propellant_remaining_kg,
+		"fuel_fraction": propellant_remaining_kg / maxf(initial_propellant, 0.001),
 		"mode": control_mode,
 		"mass_kg": mass
 	}
