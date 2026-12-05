@@ -21,6 +21,7 @@ Starship Flight Simulator is developed with assistance from artificial intellige
 This repository currently contains the living design and technical plan. Features described in the plan are intended/planned unless explicitly identified as implemented and tested. Do not interpret design notes, research references, or prototype code as a claim that a complete simulator or verified Android build exists.
 
 - [Master game plan](docs/GAME_PLAN.md)
+- [Cinematography and camera direction study](docs/CINEMATOGRAPHY_AND_CAMERA_DIRECTION_STUDY.md)
 - [Research sources, licences and attribution register](docs/RESEARCH_SOURCES.md)
 - [Project credits and third-party notices](CREDITS.md)
 - [In-game credits screen specification](docs/CREDITS_SCREEN_SPEC.md)
