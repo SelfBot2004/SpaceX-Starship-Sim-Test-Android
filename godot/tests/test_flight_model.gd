@@ -10,6 +10,7 @@ func _initialize() -> void:
 	_test_thrust()
 	_test_vertical_acceleration()
 	_test_vertical_hold()
+	_test_mass_flow()
 	if failures.is_empty():
 		print("PASS: all flight-model tests passed.")
 		quit(0)
@@ -54,3 +55,10 @@ func _test_vertical_hold() -> void:
 	_expect(stable.length() < 0.0001, "Vertical hold must command no torque when upright and stationary.")
 	var correcting := FlightModel.vertical_hold_torque(Vector3.RIGHT, Vector3.ZERO, 10.0, 5.0)
 	_expect(correcting.length() > 0.0, "Vertical hold must command a correction when tilted.")
+
+
+func _test_mass_flow() -> void:
+	var flow := FlightModel.mass_flow_rate(3300000.0, 330.0)
+	_expect(is_equal_approx(flow, 3300000.0 / (330.0 * 9.80665)), "Mass flow must follow thrust divided by Isp and standard gravity.")
+	_expect(is_equal_approx(FlightModel.mass_flow_rate(0.0, 330.0), 0.0), "Zero thrust must consume no propellant.")
+	_expect(is_equal_approx(FlightModel.mass_flow_rate(3300000.0, 0.0), 3300000.0 / (0.001 * 9.80665)), "Invalid Isp must be bounded away from division by zero.")
