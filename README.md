@@ -10,7 +10,7 @@ The project uses the plain title **Starship Flight Simulator** and an original h
 
 ## Android V1
 
-The repository now includes an initial native Android title-screen app scaffold. It is not yet the flight simulator. See [Android V1 details](docs/ANDROID_V1.md), and the [APK handler and verifier](tools/README_APK.md). A GitHub Actions workflow builds and verifies a development APK. The app includes user-controlled, AI-readable diagnostics exports; see [the diagnostics format](docs/AI_READABLE_DIAGNOSTICS.md).
+The repository includes a native Android beta title-screen shell and a separate Godot 4 flight-test prototype. The Godot project is not yet embedded in the Android APK; the current APK remains the menu/diagnostics shell. See [Android V1 details](docs/ANDROID_V1.md), and the [APK handler and verifier](tools/README_APK.md). A GitHub Actions workflow builds and verifies a development APK. The app includes user-controlled, AI-readable diagnostics exports; see [the diagnostics format](docs/AI_READABLE_DIAGNOSTICS.md).
 
 ## AI transparency
 
@@ -21,6 +21,7 @@ Starship Flight Simulator is developed with assistance from artificial intellige
 This repository currently contains the living design and technical plan. Features described in the plan are intended/planned unless explicitly identified as implemented and tested. Do not interpret design notes, research references, or prototype code as a claim that a complete simulator or verified Android build exists.
 
 - [Master game plan](docs/GAME_PLAN.md)
+- [Godot prototype status and limitations](docs/GODOT_PROTOTYPE_STATUS.md)
 - [Cinematography and camera direction study](docs/CINEMATOGRAPHY_AND_CAMERA_DIRECTION_STUDY.md)
 - [Research sources, licences and attribution register](docs/RESEARCH_SOURCES.md)
 - [Project credits and third-party notices](CREDITS.md)
