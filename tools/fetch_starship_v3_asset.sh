@@ -18,12 +18,20 @@ npm install --global @gltf-transform/cli@4.5.1
 # Keep semantic node hierarchy for separate ship, flap and Raptor assemblies.
 # Do not apply meshopt/Draco compression: the Godot Android importer must be
 # able to load the asset without a runtime decoder.
-gltf-transform optimize "$SOURCE" "$OUTPUT" \
+gltf-transform optimize "$SOURCE" /tmp/starship-block3-optimized.glb \
+  --simplify true \
   --simplify-ratio 0.28 \
   --simplify-error 0.01 \
   --texture-size 1024 \
   --texture-compress webp \
-  --compress false
+  --no-compress \
+  --no-instance \
+  --no-flatten \
+  --no-join
+
+# Godot 4.4 does not import KHR_mesh_quantization. Restore core glTF float
+# attributes after the optimization pass while retaining simplified geometry.
+gltf-transform dequantize /tmp/starship-block3-optimized.glb "$OUTPUT"
 
 test -s "$OUTPUT"
 sha256sum "$OUTPUT"
