@@ -1,14 +1,14 @@
 # Android V1 — Title Screen
 
-**Version:** 1.0.0 (versionCode 1)  
-**Status:** Initial Android app scaffold; title screen only.  
+**Version:** 0.1.0-beta (versionCode 2)  
+**Status:** First public-facing beta preview; interactive title/menu shell only.  
 **Package ID:** `com.selfbot.starshipflightsimulator`
 
 ## Included in V1
 
 - Native Android title screen using the plain Starship Flight Simulator title and an original staggered hexagonal heat-shield tile motif; no SpaceX logo or corporate mark.
 - App name, launcher icon and adaptive icon branding.
-- Credits and licences information dialog.
+- Interactive Start Beta, Worlds, Settings, Credits & Licences, and Diagnostics & Logs menu actions. Start/Worlds/Settings accurately explain which systems are not yet implemented.
 - In-app diagnostics menu with combined sharing and individual text-file export.
 - Three bounded UTF-8 logs: session.txt, events.txt and errors.txt; session IDs correlate records across launches and error records include a ChatGPT handoff instruction.
 - Landscape layout with Android 15+ edge-to-edge system-bar safe-area handling and scroll fallback for short displays.
@@ -18,7 +18,7 @@
 
 ## Not included
 
-No 3D scene, vehicle, flight controls, physics, worlds, save system, launch site or simulation systems are implemented in this V1. The disabled Flight Systems button is a placeholder only.
+No 3D scene, vehicle, flight controls, physics, worlds, save system, launch site or simulation systems are implemented in this V1. The Start Beta, Worlds and Settings actions are informational entry points; they do not imply that flight simulation, saves or settings systems are implemented.
 
 ## Installer identity
 
@@ -34,7 +34,7 @@ The repository deliberately contains no signing keystore or credentials. The CI 
 
 ## Build
 
-The GitHub Actions workflow at `.github/workflows/android-apk.yml` builds the debug APK and uploads it as `starship-flight-simulator-v1-debug-apk`.
+The GitHub Actions workflow at `.github/workflows/android-apk.yml` builds the debug APK and uploads it as `starship-flight-simulator-beta-debug-apk`.
 
 For a local build with Android SDK and Gradle 8.9 installed:
 
