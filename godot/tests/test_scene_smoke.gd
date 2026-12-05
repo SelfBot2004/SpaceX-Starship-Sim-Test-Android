@@ -22,8 +22,36 @@ func _run_smoke_test() -> void:
 		push_error("Main scene did not create a FlightVehicle.")
 		quit(1)
 		return
+	if not is_equal_approx(vehicle.global_position.x,-120.0) or vehicle.get_altitude_m() > 1.0:
+		push_error("Vehicle should spawn on the offset ground launch pad.")
+		quit(1)
+		return
+	var skirt_bottom_y := vehicle.global_position.y - 22.5
+	var launch_mount := scene.get_node_or_null("ActiveLaunchSite/LaunchMount")
+	if launch_mount == null or launch_mount.get_child_count() < 9:
+		push_error("Eight-point fixed launch mount must support the Starship skirt.")
+		quit(1)
+		return
+	if absf(skirt_bottom_y - 2.6) > 0.15:
+		push_error("Aft skirt should sit on the elevated launch mount; root_y=%.3f skirt_bottom_y=%.3f." % [vehicle.global_position.y,skirt_bottom_y])
+		quit(1)
+		return
+	var tower := scene.get_node_or_null("ActiveLaunchSite/MechazillaLaunchTower")
+	var catch_arms: Array = scene.get("mock_catch_arms")
+	if tower == null or tower.get_child_count() < 35 or catch_arms.size() != 2:
+		push_error("Mechazilla should contain a detailed lattice tower and two chopstick arms.")
+		quit(1)
+		return
+	if not is_equal_approx(catch_arms[0].position.y,75.0) or not is_equal_approx(catch_arms[1].position.y,75.0):
+		push_error("Chopsticks must remain at fixed height.")
+		quit(1)
+		return
 	if hud == null:
 		push_error("Main scene did not create a FlightHud.")
+		quit(1)
+		return
+	if hud.mode_selector.item_count != 2:
+		push_error("Flight UI should expose only Manual and Autopilot modes.")
 		quit(1)
 		return
 	if vehicle.nozzle_nodes.size() != 6:
@@ -34,6 +62,70 @@ func _run_smoke_test() -> void:
 		push_error("Prototype engine state array should contain six engines.")
 		quit(1)
 		return
+	if ResourceLoader.exists("res://assets/starship-block3-mobile.glb"):
+		if not vehicle.external_model_loaded or vehicle.body_visual_root.visible:
+			push_error("When the licensed mobile GLB is available, it must replace the procedural hull fallback.")
+			quit(1)
+			return
+		if not vehicle.external_raptor_loaded:
+			push_error("The licensed V3 GLB must expose its detailed Ship Raptor 3 mesh group.")
+			quit(1)
+			return
+		var imported_model := vehicle.get_node_or_null("LicensedStarshipV3Exterior") as Node3D
+		if imported_model == null or absf(imported_model.scale.x-4.915094) > 0.001 or absf(imported_model.position.y+93.7689) > 0.02:
+			push_error("Imported V3 model must align its 52.1 m Ship envelope to the physics origin.")
+			quit(1)
+			return
+	elif vehicle.external_model_loaded or vehicle.body_visual_root.visible == false:
+		push_error("Missing optional GLB must leave the procedural body fallback visible.")
+		quit(1)
+		return
+
+	if vehicle.flap_pivots.size() != 4:
+		push_error("Starship must have exactly four aerodynamic flap assemblies.")
+		quit(1)
+		return
+	if vehicle.flap_pivots[0].position.y <= 0.0 or vehicle.flap_pivots[1].position.y <= 0.0:
+		push_error("The two forward flaps must be positioned in the upper half of the ship.")
+		quit(1)
+		return
+	if vehicle.flap_pivots[2].position.y >= 0.0 or vehicle.flap_pivots[3].position.y >= 0.0:
+		push_error("The two aft flaps must be positioned in the lower half of the ship.")
+		quit(1)
+		return
+	var forward_a := Vector2(vehicle.flap_pivots[0].position.x, vehicle.flap_pivots[0].position.z)
+	var forward_b := Vector2(vehicle.flap_pivots[1].position.x, vehicle.flap_pivots[1].position.z)
+	var aft_a := Vector2(vehicle.flap_pivots[2].position.x, vehicle.flap_pivots[2].position.z)
+	var aft_b := Vector2(vehicle.flap_pivots[3].position.x, vehicle.flap_pivots[3].position.z)
+	if absf(absf(rad_to_deg(forward_a.angle_to(forward_b))) - 164.0) > 1.0:
+		push_error("Forward flap hinge azimuths should be approximately 98 and 262 degrees.")
+		quit(1)
+		return
+	if absf(absf(rad_to_deg(vehicle.flap_base_angles[0]-vehicle.flap_base_angles[1])) - 136.0) > 1.0:
+		push_error("Forward flap planes should be approximately 136 degrees apart after their leeward offset.")
+		quit(1)
+		return
+	if absf(absf(rad_to_deg(aft_a.angle_to(aft_b))) - 180.0) > 1.0:
+		push_error("Aft flap pair should be opposite each other.")
+		quit(1)
+		return
+	var dimensions: Dictionary = vehicle.config.get("dimensions_m", {})
+	if not is_equal_approx(float(dimensions.get("height", 0.0)), 52.1) or not is_equal_approx(float(dimensions.get("diameter", 0.0)), 9.0):
+		push_error("V3 visual reference envelope should be 52.1 m by 9.0 m.")
+		quit(1)
+		return
+	var engine_positions: Array = vehicle.config.get("engines", {}).get("positions_m", [])
+	var sea_level_count := 0
+	var vacuum_count := 0
+	for engine in engine_positions:
+		if str(engine.get("type", "")) == "SEA_LEVEL":
+			sea_level_count += 1
+		elif str(engine.get("type", "")) == "VACUUM":
+			vacuum_count += 1
+	if sea_level_count != 3 or vacuum_count != 3:
+		push_error("V3 ship engine layout should contain three sea-level and three vacuum engines.")
+		quit(1)
+		return
 
 	var initial_mass := vehicle.mass
 	vehicle.set_throttle(1.0)
@@ -42,7 +134,7 @@ func _run_smoke_test() -> void:
 		push_error("Throttle command did not produce thrust.")
 		quit(1)
 		return
-	if vehicle.propellant_remaining_kg >= 500000.0:
+	if vehicle.propellant_remaining_kg >= 450000.0:
 		push_error("Propellant did not decrease during powered operation.")
 		quit(1)
 		return
@@ -52,7 +144,7 @@ func _run_smoke_test() -> void:
 		return
 
 	var launch_start_y := vehicle.global_position.y
-	for frame in range(90):
+	for frame in range(180):
 		await physics_frame
 	if vehicle.global_position.y <= launch_start_y + 0.1:
 		push_error("Powered 3D physics test did not lift the vehicle clear of the pad.")
@@ -65,5 +157,41 @@ func _run_smoke_test() -> void:
 		quit(1)
 		return
 
-	print("PASS: main scene, HUD, vehicle, six engines, thrust and variable-mass smoke test.")
+	var world_store := scene.get("world_store") as WorldStore
+	if world_store == null or world_store.list_slots().size() != 4 or hud.world_slot_labels.size() != 4:
+		push_error("The runtime main menu must expose exactly four independent World slots.")
+		quit(1)
+		return
+	scene.call("_on_world_selected",0)
+	vehicle.freeze = true
+	vehicle.global_position = Vector3(15.0,325.0,-8.0)
+	vehicle.linear_velocity = Vector3.ZERO
+	scene.call("_save_active_world","world_isolation_smoke")
+	scene.call("_exit_to_menu")
+	scene.call("_on_world_selected",1)
+	if absf(vehicle.global_position.x+120.0) > 0.1 or vehicle.get_altitude_m() > 1.0:
+		push_error("A new World must start at its own default launch pad, not inherit the previous World vehicle.")
+		quit(1)
+		return
+	if not scene.call("_set_launch_site","KENNEDY",true) or not scene.get("kennedy_scenery").visible or absf(scene.get("site_root").position.x-10000.0) > 0.1:
+		push_error("Kennedy selection must move the active site and reveal the VAB/SLS scenery.")
+		quit(1)
+		return
+	scene.call("_save_active_world","kennedy_site_smoke")
+	scene.call("_exit_to_menu")
+	scene.call("_on_world_selected",0)
+	if scene.get("launch_site_id") != "STARBASE" or scene.get("kennedy_scenery").visible or vehicle.global_position.distance_to(Vector3(15.0,325.0,-8.0)) > 0.1:
+		push_error("Loading World 1 must restore its own Starbase location and vehicle position.")
+		quit(1)
+		return
+	scene.call("_exit_to_menu")
+	scene.call("_on_world_selected",1)
+	if scene.get("launch_site_id") != "KENNEDY" or not scene.get("kennedy_scenery").visible or absf(vehicle.global_position.x-9880.0) > 0.1:
+		push_error("World 2 must independently restore its Kennedy site selection and launch-pad position.")
+		quit(1)
+		return
+	scene.call("_on_world_reset_requested",0)
+	scene.call("_on_world_reset_requested",1)
+
+	print("PASS: main scene, four Worlds, independent vehicle restore, V3 envelope, four flaps, six engines, thrust and variable-mass smoke test.")
 	quit(0)

@@ -2,14 +2,27 @@ extends CanvasLayer
 class_name FlightHud
 
 signal throttle_changed(value: float)
-signal attitude_changed(pitch: float, yaw: float, roll: float)
+signal attitude_changed(pitch: float,yaw: float,roll: float)
 signal control_mode_changed(mode: String)
 signal engine_shutdown_requested
 signal engine_toggle_requested(index: int)
 signal auto_test_flight_requested
-signal auto_landing_requested
 signal atmosphere_settings_changed(settings: Dictionary)
+signal render_quality_changed(quality: String)
 signal reset_flight_requested
+signal save_debug_log_requested
+signal pause_requested
+signal resume_requested
+signal exit_to_menu_requested
+signal camera_mode_changed(mode: String)
+signal enter_flight_deck_requested
+signal ui_action(action: String, detail: String)
+signal throttle_override_reset_requested
+signal time_warp_changed(scale: float)
+signal time_warp_event_requested(event_name: String)
+signal flight_plan_requested(plan: Dictionary)
+signal world_selected(slot_index: int)
+signal world_reset_requested(slot_index: int)
 
 var telemetry_label: Label
 var throttle_slider: HSlider
@@ -18,291 +31,725 @@ var yaw_slider: HSlider
 var roll_slider: HSlider
 var mode_selector: OptionButton
 var engine_buttons: Array[Button] = []
+var engine_cutoff_button: Button
 var autopilot_status_label: Label
 var atmosphere_window: Window
 var atmosphere_sliders: Dictionary = {}
-var atmosphere_value_labels: Dictionary = {}
-
+var render_quality_selector: OptionButton
+var pause_overlay: Control
+var pause_status_label: Label
+var camera_selector: OptionButton
+var main_menu_overlay: Control
+var controls_panel: PanelContainer
+var ship_settings_button: Button
+var throttle_auto_button: Button
+var time_warp_window: Window
+var plan_flight_window: Window
+var plan_type_selector: OptionButton
+var launch_site_selector: OptionButton
+var plan_altitude_slider: HSlider
+var plan_inclination_slider: HSlider
+var warp_scale_selector: OptionButton
+var warp_event_selector: OptionButton
+var credits_window: Window
+var world_slot_labels: Array[Label] = []
+var world_slot_buttons: Array[Button] = []
+var world_reset_buttons: Array[Button] = []
+var world_reset_confirmation: ConfirmationDialog
+var pending_world_reset_slot := -1
 
 func _ready() -> void:
 	var root := Control.new()
+	root.process_mode = Node.PROCESS_MODE_ALWAYS
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(root)
-
-	var telemetry_panel := PanelContainer.new()
-	telemetry_panel.position = Vector2(18.0, 18.0)
-	telemetry_panel.custom_minimum_size = Vector2(310.0, 150.0)
-	root.add_child(telemetry_panel)
-
-	var telemetry_box := VBoxContainer.new()
-	telemetry_panel.add_child(telemetry_box)
+	var panel := PanelContainer.new()
+	panel.position = Vector2(14,14)
+	panel.custom_minimum_size = Vector2(820,235)
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.035,0.045,0.055,0.94)
+	panel_style.border_color = Color(0.26,0.31,0.35,0.95)
+	panel_style.set_border_width_all(1)
+	panel_style.set_corner_radius_all(8)
+	panel_style.content_margin_left = 12.0
+	panel_style.content_margin_right = 12.0
+	panel_style.content_margin_top = 10.0
+	panel_style.content_margin_bottom = 10.0
+	panel.add_theme_stylebox_override("panel",panel_style)
+	root.add_child(panel)
+	var box := VBoxContainer.new()
+	panel.add_child(box)
+	var title_row := HBoxContainer.new()
+	box.add_child(title_row)
 	var title := Label.new()
-	title.text = "FLIGHT TEST  /  LIVE TELEMETRY"
-	title.add_theme_color_override("font_color", Color(1.0, 0.59, 0.25))
-	title.add_theme_font_size_override("font_size", 15)
-	telemetry_box.add_child(title)
-
+	title.text = "STARSHIP FLIGHT TEST  /  TELEMETRY"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.add_theme_color_override("font_color",Color(1.0,0.59,0.25))
+	title.add_theme_font_size_override("font_size",15)
+	title_row.add_child(title)
+	camera_selector = OptionButton.new()
+	camera_selector.custom_minimum_size = Vector2(142,38)
+	for camera_mode in ["ORBITAL","CINEMATIC","FLAP CAM","ENGINE CAM","TOWER CAM"]:
+		camera_selector.add_item(camera_mode)
+	camera_selector.item_selected.connect(func(i:int):
+		var modes := ["ORBITAL","CINEMATIC","FLAP CAM","ENGINE CAM","TOWER CAM"]
+		camera_mode_changed.emit(modes[i])
+		ui_action.emit("CAMERA_MODE",modes[i]))
+	title_row.add_child(camera_selector)
+	var warp_button := Button.new()
+	warp_button.text = "TIME WARP"
+	warp_button.custom_minimum_size = Vector2(100,38)
+	warp_button.pressed.connect(_open_time_warp)
+	title_row.add_child(warp_button)
+	ship_settings_button = Button.new()
+	ship_settings_button.text = "SHIP SETTINGS"
+	ship_settings_button.custom_minimum_size = Vector2(116,38)
+	title_row.add_child(ship_settings_button)
+	ship_settings_button.pressed.connect(_toggle_ship_settings)
+	var pause_button := Button.new()
+	pause_button.text = "Ⅱ  PAUSE"
+	pause_button.custom_minimum_size = Vector2(92,38)
+	pause_button.pressed.connect(func(): ui_action.emit("PAUSE_MENU","opened"); pause_requested.emit())
+	title_row.add_child(pause_button)
 	telemetry_label = Label.new()
-	telemetry_label.text = "ALT  0 m\nSPEED  0 m/s\nTHROTTLE  0%\nENGINES  6 / 6"
-	telemetry_label.add_theme_font_size_override("font_size", 14)
-	telemetry_box.add_child(telemetry_label)
-
-	var controls_panel := PanelContainer.new()
-	controls_panel.anchor_left = 0.0
-	controls_panel.anchor_right = 1.0
-	controls_panel.anchor_top = 1.0
-	controls_panel.anchor_bottom = 1.0
-	controls_panel.offset_left = 18.0
-	controls_panel.offset_right = -18.0
-	controls_panel.offset_top = -350.0
-	controls_panel.offset_bottom = -18.0
-	root.add_child(controls_panel)
-
-	var controls_scroll := ScrollContainer.new()
-	controls_scroll.custom_minimum_size = Vector2(0.0, 315.0)
-	controls_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	controls_panel.add_child(controls_scroll)
-	var controls_box := VBoxContainer.new()
-	controls_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	controls_scroll.add_child(controls_box)
-
+	telemetry_label.add_theme_font_size_override("font_size",13)
+	telemetry_label.text = "ALT 0 m  |  VERT 0 m/s\nFUEL 100%  |  MASS 570 t"
+	box.add_child(telemetry_label)
+	controls_panel = PanelContainer.new()
+	var controls := controls_panel
+	controls.anchor_left = 0.68
+	controls.anchor_right = 1.0
+	controls.anchor_top = 0.14
+	controls.anchor_bottom = 1.0
+	controls.offset_left = 0.0
+	controls.offset_right = -14.0
+	controls.offset_top = 0.0
+	controls.offset_bottom = -14.0
+	controls.visible = false
+	root.add_child(controls)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var controls_style := StyleBoxFlat.new()
+	controls_style.bg_color = Color(0.035,0.045,0.055,0.97)
+	controls_style.border_color = Color(0.26,0.31,0.35,0.95)
+	controls_style.set_border_width_all(1)
+	controls_style.set_corner_radius_all(8)
+	controls.add_theme_stylebox_override("panel",controls_style)
+	controls.add_child(scroll)
+	var content := VBoxContainer.new()
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(content)
 	var mode_row := HBoxContainer.new()
-	controls_box.add_child(mode_row)
+	content.add_child(mode_row)
 	var mode_label := Label.new()
-	mode_label.text = "FLIGHT CONTROL"
+	mode_label.text = "FLIGHT MODE"
 	mode_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mode_row.add_child(mode_label)
-
 	mode_selector = OptionButton.new()
-	mode_selector.add_item("MANUAL")
-	mode_selector.add_item("ASSIST")
-	mode_selector.add_item("AUTOPILOT")
-	mode_selector.item_selected.connect(_on_mode_selected)
+	for mode in ["MANUAL","AUTOPILOT"]: mode_selector.add_item(mode)
+	mode_selector.item_selected.connect(func(i:int): control_mode_changed.emit(["MANUAL","AUTOPILOT"][i]))
 	mode_row.add_child(mode_selector)
-
-	var autopilot_row := HBoxContainer.new()
-	controls_box.add_child(autopilot_row)
-	var auto_flight := Button.new()
-	auto_flight.text = "AUTO TEST FLIGHT"
-	auto_flight.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	auto_flight.custom_minimum_size.y = 42.0
-	auto_flight.pressed.connect(func() -> void: auto_test_flight_requested.emit())
-	autopilot_row.add_child(auto_flight)
-	var auto_land := Button.new()
-	auto_land.text = "AUTO LAND"
-	auto_land.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	auto_land.custom_minimum_size.y = 42.0
-	auto_land.pressed.connect(func() -> void: auto_landing_requested.emit())
-	autopilot_row.add_child(auto_land)
-
+	var auto := Button.new()
+	auto.text = "LAUNCH SELECTED FLIGHT PLAN"
+	auto.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	auto.custom_minimum_size.y = 58
+	auto.add_theme_color_override("font_color",Color(1.0,0.96,0.91))
+	auto.add_theme_font_size_override("font_size",16)
+	auto.pressed.connect(func(): auto_test_flight_requested.emit())
+	content.add_child(auto)
+	var plan_button := Button.new()
+	plan_button.text = "PLAN FLIGHT  /  SUBORBITAL OR ORBITAL"
+	plan_button.custom_minimum_size.y = 42
+	plan_button.pressed.connect(_open_plan_flight)
+	content.add_child(plan_button)
+	var auto_hint := Label.new()
+	auto_hint.text = "Plan the trajectory, then launch under manual or autopilot control."
+	auto_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	auto_hint.add_theme_color_override("font_color",Color(0.68,0.74,0.78))
+	content.add_child(auto_hint)
 	autopilot_status_label = Label.new()
-	autopilot_status_label.text = "AUTOPILOT  /  STANDBY"
-	autopilot_status_label.add_theme_color_override("font_color", Color(1.0, 0.59, 0.25))
-	controls_box.add_child(autopilot_status_label)
-
-	var environment_button := Button.new()
-	environment_button.text = "ATMOSPHERE / ENVIRONMENT SETTINGS"
-	environment_button.custom_minimum_size.y = 40.0
-	environment_button.pressed.connect(_open_atmosphere_window)
-	controls_box.add_child(environment_button)
+	autopilot_status_label.text = "AUTOPILOT / STANDBY"
+	autopilot_status_label.add_theme_color_override("font_color",Color(1.0,0.59,0.25))
+	content.add_child(autopilot_status_label)
+	var env := Button.new()
+	env.text = "ATMOSPHERE / WIND SETTINGS"
+	env.custom_minimum_size.y = 40
+	env.pressed.connect(_open_atmosphere)
+	content.add_child(env)
 	_build_atmosphere_window()
-
-	throttle_slider = _add_slider(controls_box, "THROTTLE", 0.0, 1.0, 0.0, 0.01)
-	throttle_slider.value_changed.connect(func(value: float) -> void: throttle_changed.emit(value))
-
-	var attitude_row := HBoxContainer.new()
-	controls_box.add_child(attitude_row)
-	pitch_slider = _add_compact_slider(attitude_row, "PITCH")
-	yaw_slider = _add_compact_slider(attitude_row, "YAW")
-	roll_slider = _add_compact_slider(attitude_row, "ROLL")
-
-	pitch_slider.value_changed.connect(_emit_attitude)
-	yaw_slider.value_changed.connect(_emit_attitude)
-	roll_slider.value_changed.connect(_emit_attitude)
-
-	var engine_title := Label.new()
-	engine_title.text = "ENGINE CLUSTER  /  SELECT ENGINE"
-	controls_box.add_child(engine_title)
+	throttle_slider = _add_slider(content,"THROTTLE  /  PILOT OVERRIDE",0.0,1.0,0.0)
+	throttle_slider.value_changed.connect(func(v:float): throttle_changed.emit(v))
+	throttle_auto_button = Button.new()
+	throttle_auto_button.text = "RETURN TO AUTOPILOT THROTTLE"
+	throttle_auto_button.visible = false
+	throttle_auto_button.pressed.connect(func(): throttle_override_reset_requested.emit(); ui_action.emit("THROTTLE_OVERRIDE_RESET","guidance throttle restored"))
+	content.add_child(throttle_auto_button)
+	var pilot_label := Label.new()
+	pilot_label.text = "PILOT ATTITUDE INPUTS  /  ACTIVE IN BOTH MODES"
+	pilot_label.add_theme_color_override("font_color",Color(0.88,0.90,0.92))
+	content.add_child(pilot_label)
+	var axes := HBoxContainer.new()
+	content.add_child(axes)
+	pitch_slider = _add_axis(axes,"PITCH")
+	yaw_slider = _add_axis(axes,"YAW")
+	roll_slider = _add_axis(axes,"ROLL")
+	pitch_slider.value_changed.connect(_emit_axes)
+	yaw_slider.value_changed.connect(_emit_axes)
+	roll_slider.value_changed.connect(_emit_axes)
+	var engine_label := Label.new()
+	engine_label.text = "ENGINE MANUAL OVERRIDE  /  SL 1–3  ·  VAC 4–6"
+	content.add_child(engine_label)
 	var engine_row := HBoxContainer.new()
-	controls_box.add_child(engine_row)
-	for index in range(6):
-		var engine_button := Button.new()
-		engine_button.text = "E%d  ON" % (index + 1)
-		engine_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		engine_button.custom_minimum_size = Vector2(0.0, 40.0)
-		var engine_index := index
-		engine_button.pressed.connect(func() -> void: engine_toggle_requested.emit(engine_index))
-		engine_row.add_child(engine_button)
-		engine_buttons.append(engine_button)
+	content.add_child(engine_row)
+	for i in range(6):
+		var b := Button.new()
+		b.text = "E%d ON" % (i+1)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size.y = 38
+		var idx := i
+		b.pressed.connect(func(): engine_toggle_requested.emit(idx))
+		engine_row.add_child(b)
+		engine_buttons.append(b)
+	engine_cutoff_button = Button.new()
+	engine_cutoff_button.text = "MASTER ENGINE CUTOFF"
+	engine_cutoff_button.custom_minimum_size.y = 42
+	engine_cutoff_button.pressed.connect(func(): engine_shutdown_requested.emit())
+	content.add_child(engine_cutoff_button)
+	var reset := Button.new()
+	reset.text = "RESET / SPAWN"
+	reset.custom_minimum_size.y = 40
+	reset.pressed.connect(func(): ui_action.emit("RESET_FLIGHT","reset requested"); reset_flight_requested.emit())
+	content.add_child(reset)
+	_build_pause_menu(root)
+	_build_main_menu(root)
+	_build_time_warp_window()
+	_build_plan_flight_window()
+	_build_credits_window()
 
-	var cutoff := Button.new()
-	cutoff.text = "SHUT DOWN ALL ENGINES"
-	cutoff.custom_minimum_size = Vector2(0.0, 42.0)
-	cutoff.pressed.connect(func() -> void: engine_shutdown_requested.emit())
-	controls_box.add_child(cutoff)
+func show_debug_log_copied() -> void:
+	if autopilot_status_label != null:
+		autopilot_status_label.text = "FLIGHT DEBUG LOG COPIED TO CLIPBOARD"
 
-	var reset_button := Button.new()
-	reset_button.text = "RESET TEST VEHICLE"
-	reset_button.custom_minimum_size = Vector2(0.0, 38.0)
-	reset_button.pressed.connect(func() -> void: reset_flight_requested.emit())
-	controls_box.add_child(reset_button)
 
+func show_debug_log_saved(message: String) -> void:
+	if pause_status_label != null:
+		pause_status_label.text = "DEBUG LOG: " + message
+	if autopilot_status_label != null:
+		autopilot_status_label.text = "DEBUG LOG SAVED / " + message
+
+
+func show_debug_log_error(message: String) -> void:
+	if pause_status_label != null:
+		pause_status_label.text = "DEBUG LOG ERROR: " + message
+	if autopilot_status_label != null:
+		autopilot_status_label.text = "DEBUG LOG ERROR / " + message
+
+
+func show_pause_menu() -> void:
+	if pause_overlay != null:
+		pause_overlay.visible = true
+
+
+func hide_pause_menu() -> void:
+	if pause_overlay != null:
+		pause_overlay.visible = false
+
+
+func _build_main_menu(root: Control) -> void:
+	main_menu_overlay = Control.new()
+	main_menu_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	main_menu_overlay.visible = false
+	main_menu_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	root.add_child(main_menu_overlay)
+	var shade := ColorRect.new()
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.color = Color(0.005,0.01,0.02,0.88)
+	main_menu_overlay.add_child(shade)
+	world_reset_confirmation = ConfirmationDialog.new()
+	world_reset_confirmation.title = "RESET WORLD"
+	world_reset_confirmation.dialog_text = "This replaces the selected World and removes its previous recovery backup. Continue?"
+	world_reset_confirmation.confirmed.connect(func():
+		if pending_world_reset_slot >= 0:
+			world_reset_requested.emit(pending_world_reset_slot)
+		pending_world_reset_slot = -1)
+	main_menu_overlay.add_child(world_reset_confirmation)
+	var panel := PanelContainer.new()
+	panel.set_anchors_preset(Control.PRESET_CENTER)
+	panel.position = Vector2(-310,-260)
+	panel.custom_minimum_size = Vector2(620,520)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.035,0.045,0.055,0.99)
+	style.border_color = Color(0.92,0.40,0.08,0.95)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(10)
+	style.content_margin_left = 26.0
+	style.content_margin_right = 26.0
+	style.content_margin_top = 24.0
+	style.content_margin_bottom = 24.0
+	panel.add_theme_stylebox_override("panel",style)
+	main_menu_overlay.add_child(panel)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation",12)
+	panel.add_child(stack)
+	var heading := Label.new()
+	heading.text = "STARSHIP FLIGHT SIMULATOR"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_size_override("font_size",24)
+	heading.add_theme_color_override("font_color",Color(1.0,0.59,0.25))
+	stack.add_child(heading)
+	var subtitle := Label.new()
+	subtitle.text = "SANDBOX NETWORK  /  SELECT ONE OF FOUR WORLDS"
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subtitle.add_theme_color_override("font_color",Color(0.68,0.74,0.78))
+	stack.add_child(subtitle)
+	world_slot_labels.clear()
+	world_slot_buttons.clear()
+	world_reset_buttons.clear()
+	for slot_index in range(4):
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation",10)
+		var slot_label := Label.new()
+		slot_label.custom_minimum_size.x = 245.0
+		slot_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		slot_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		row.add_child(slot_label)
+		var load_button := Button.new()
+		load_button.custom_minimum_size = Vector2(130,48)
+		var captured_slot := slot_index
+		load_button.pressed.connect(func(): world_selected.emit(captured_slot))
+		row.add_child(load_button)
+		var reset_button := Button.new()
+		reset_button.text = "RESET"
+		reset_button.custom_minimum_size = Vector2(92,48)
+		reset_button.pressed.connect(func():
+			pending_world_reset_slot = captured_slot
+			world_reset_confirmation.popup_centered())
+		row.add_child(reset_button)
+		stack.add_child(row)
+		world_slot_labels.append(slot_label)
+		world_slot_buttons.append(load_button)
+		world_reset_buttons.append(reset_button)
+	var footer := Label.new()
+	footer.text = "Each World has its own persistent vehicles, facilities, damage, inventory and simulation state."
+	footer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	footer.add_theme_color_override("font_color",Color(0.68,0.74,0.78))
+	stack.add_child(footer)
+
+
+func set_world_slots(slots: Array) -> void:
+	for slot_index in range(mini(4,slots.size())):
+		var slot: Dictionary = slots[slot_index]
+		var exists := bool(slot.get("exists",false))
+		var valid := bool(slot.get("valid",false))
+		var display_name := str(slot.get("display_name","World %d" % (slot_index+1)))
+		world_slot_labels[slot_index].text = "WORLD %d  /  %s" % [slot_index+1,display_name]
+		if not exists:
+			world_slot_labels[slot_index].text += "  •  EMPTY"
+			world_slot_buttons[slot_index].text = "CREATE WORLD"
+			world_slot_buttons[slot_index].disabled = false
+		elif valid:
+			world_slot_labels[slot_index].text += "  •  SAVED"
+			world_slot_buttons[slot_index].text = "LOAD WORLD"
+			world_slot_buttons[slot_index].disabled = false
+		else:
+			world_slot_labels[slot_index].text += "  •  CORRUPT"
+			world_slot_buttons[slot_index].text = "UNAVAILABLE"
+			world_slot_buttons[slot_index].disabled = true
+		world_reset_buttons[slot_index].disabled = not exists
+
+func show_main_menu() -> void:
+	if main_menu_overlay != null:
+		main_menu_overlay.visible = true
+
+
+func hide_main_menu() -> void:
+	if main_menu_overlay != null:
+		main_menu_overlay.visible = false
+
+
+func _build_pause_menu(root: Control) -> void:
+	pause_overlay = Control.new()
+	pause_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pause_overlay.visible = false
+	pause_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	root.add_child(pause_overlay)
+	var shade := ColorRect.new()
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.color = Color(0.005,0.01,0.02,0.78)
+	pause_overlay.add_child(shade)
+	var panel := PanelContainer.new()
+	panel.set_anchors_preset(Control.PRESET_CENTER)
+	panel.position = Vector2(-210,-245)
+	panel.custom_minimum_size = Vector2(420,490)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.035,0.045,0.055,0.99)
+	style.border_color = Color(0.92,0.40,0.08,0.95)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(10)
+	style.content_margin_left = 22.0
+	style.content_margin_right = 22.0
+	style.content_margin_top = 22.0
+	style.content_margin_bottom = 22.0
+	panel.add_theme_stylebox_override("panel",style)
+	pause_overlay.add_child(panel)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation",12)
+	panel.add_child(stack)
+	var heading := Label.new()
+	heading.text = "FLIGHT PAUSED"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_size_override("font_size",22)
+	heading.add_theme_color_override("font_color",Color(1.0,0.59,0.25))
+	stack.add_child(heading)
+	pause_status_label = Label.new()
+	pause_status_label.text = "SIMULATION STATE PRESERVED"
+	pause_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pause_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	stack.add_child(pause_status_label)
+	var resume := Button.new()
+	resume.text = "RESUME GAME"
+	resume.custom_minimum_size.y = 52
+	resume.pressed.connect(func(): ui_action.emit("RESUME_GAME","resume requested"); hide_pause_menu(); resume_requested.emit())
+	stack.add_child(resume)
+	var settings := Button.new()
+	settings.text = "SETTINGS"
+	settings.custom_minimum_size.y = 48
+	settings.pressed.connect(func(): ui_action.emit("SETTINGS","atmosphere and wind settings"); _open_atmosphere())
+	stack.add_child(settings)
+	var credits := Button.new()
+	credits.text = "CREDITS / ASSET LICENCES"
+	credits.custom_minimum_size.y = 44
+	credits.pressed.connect(func(): ui_action.emit("CREDITS","asset attribution opened"); credits_window.popup_centered())
+	stack.add_child(credits)
+	var debug := Button.new()
+	debug.text = "OPEN DEBUG LOG FOLDER"
+	debug.custom_minimum_size.y = 48
+	debug.pressed.connect(func(): ui_action.emit("DEBUG_EXPORT","save and open debug folder"); save_debug_log_requested.emit())
+	stack.add_child(debug)
+	var menu := Button.new()
+	menu.text = "EXIT TO MENU"
+	menu.custom_minimum_size.y = 48
+	menu.pressed.connect(func(): ui_action.emit("EXIT_TO_MENU","return to flight test menu"); hide_pause_menu(); exit_to_menu_requested.emit())
+	stack.add_child(menu)
 
 
 func _build_atmosphere_window() -> void:
 	atmosphere_window = Window.new()
-	atmosphere_window.title = "ATMOSPHERE / ENVIRONMENT"
-	atmosphere_window.size = Vector2i(560, 470)
-	atmosphere_window.min_size = Vector2i(460, 420)
-	atmosphere_window.unresizable = false
+	atmosphere_window.title = "ENVIRONMENT / RENDER SETTINGS"
+	atmosphere_window.size = Vector2i(560,520)
+	atmosphere_window.min_size = Vector2i(440,390)
 	add_child(atmosphere_window)
-
 	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 18)
-	margin.add_theme_constant_override("margin_right", 18)
-	margin.add_theme_constant_override("margin_top", 14)
-	margin.add_theme_constant_override("margin_bottom", 14)
+	margin.add_theme_constant_override("margin_left",16)
+	margin.add_theme_constant_override("margin_right",16)
+	margin.add_theme_constant_override("margin_top",12)
+	margin.add_theme_constant_override("margin_bottom",12)
 	atmosphere_window.add_child(margin)
-
 	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", 10)
 	margin.add_child(content)
+	_add_environment_slider(content,"SEA-LEVEL DENSITY","sea_level_density_kg_m3",0.2,2.0,1.225,0.025)
+	_add_environment_slider(content,"SCALE HEIGHT","scale_height_m",3000,16000,8500,100)
+	_add_environment_slider(content,"GRAVITY","gravity_m_s2",1,15,9.81,0.1)
+	_add_environment_slider(content,"WIND SPEED","wind_speed_m_s",0,40,0,0.5)
+	_add_environment_slider(content,"WIND DIRECTION","wind_direction_degrees",0,359,0,1)
+	var quality_label := Label.new()
+	quality_label.text = "RENDER QUALITY"
+	content.add_child(quality_label)
+	render_quality_selector = OptionButton.new()
+	render_quality_selector.add_item("MOBILE BALANCED")
+	render_quality_selector.add_item("HIGH DETAIL")
+	render_quality_selector.item_selected.connect(func(i:int):
+		render_quality_changed.emit("HIGH" if i == 1 else "BALANCED")
+		ui_action.emit("RENDER_QUALITY","HIGH" if i == 1 else "BALANCED"))
+	content.add_child(render_quality_selector)
+	var quality_hint := Label.new()
+	quality_hint.text = "High Detail enables screen-space ambient occlusion and longer shadow range."
+	quality_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(quality_hint)
+	var close := Button.new()
+	close.text = "CLOSE"
+	close.pressed.connect(atmosphere_window.hide)
+	content.add_child(close)
 
-	var description := Label.new()
-	description.text = "GAMEPLAY ENVIRONMENT PARAMETERS  /  APPLY LIVE"
-	description.add_theme_color_override("font_color", Color(1.0, 0.59, 0.25))
-	content.add_child(description)
-
-	_add_atmosphere_slider(content, "SEA-LEVEL AIR DENSITY", "sea_level_density_kg_m3", 0.2, 2.0, 1.225, 0.025, "kg/m³")
-	_add_atmosphere_slider(content, "ATMOSPHERIC SCALE HEIGHT", "scale_height_m", 3000.0, 16000.0, 8500.0, 100.0, "m")
-	_add_atmosphere_slider(content, "SURFACE GRAVITY", "gravity_m_s2", 1.0, 15.0, 9.81, 0.1, "m/s²")
-	_add_atmosphere_slider(content, "WIND SPEED", "wind_speed_m_s", 0.0, 40.0, 0.0, 0.5, "m/s")
-	_add_atmosphere_slider(content, "WIND DIRECTION", "wind_direction_degrees", 0.0, 359.0, 0.0, 1.0, "°")
-
-	var note := Label.new()
-	note.text = "These are simplified sandbox settings, not a full weather or real-atmosphere model."
-	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	content.add_child(note)
-
-	var close_button := Button.new()
-	close_button.text = "CLOSE"
-	close_button.pressed.connect(atmosphere_window.hide)
-	content.add_child(close_button)
-
-
-func _add_atmosphere_slider(parent: VBoxContainer, title: String, key: String, minimum: float, maximum: float, initial: float, step: float, unit: String) -> void:
-	var heading := HBoxContainer.new()
-	parent.add_child(heading)
+func _add_environment_slider(parent: VBoxContainer,title_text:String,key:String,minimum:float,maximum:float,initial:float,step:float) -> void:
 	var label := Label.new()
-	label.text = title
-	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	heading.add_child(label)
-	var value_label := Label.new()
-	value_label.text = "%.2f %s" % [initial, unit]
-	heading.add_child(value_label)
+	label.text = title_text
+	parent.add_child(label)
 	var slider := HSlider.new()
 	slider.min_value = minimum
 	slider.max_value = maximum
 	slider.step = step
 	slider.value = initial
-	slider.custom_minimum_size.y = 28.0
+	slider.custom_minimum_size.y = 30
 	parent.add_child(slider)
 	atmosphere_sliders[key] = slider
-	atmosphere_value_labels[key] = {"label": value_label, "unit": unit}
-	slider.value_changed.connect(func(value: float) -> void:
-		value_label.text = ("%.0f %s" % [value, unit]) if step >= 1.0 else ("%.2f %s" % [value, unit])
-		_emit_atmosphere_settings()
-	)
+	slider.value_changed.connect(func(_v:float): _emit_environment())
+
+func set_launch_site_id(site_id: String) -> void:
+	if launch_site_selector != null:
+		launch_site_selector.select(1 if site_id == "KENNEDY" else 0)
 
 
-func _open_atmosphere_window() -> void:
+func set_camera_mode(mode: String) -> void:
+	if camera_selector == null:
+		return
+	var modes := ["ORBITAL","CINEMATIC","FLAP CAM","ENGINE CAM","TOWER CAM"]
+	var index := modes.find(mode)
+	if index >= 0:
+		camera_selector.select(index)
+
+
+func set_render_quality(quality: String) -> void:
+	if render_quality_selector != null:
+		render_quality_selector.select(1 if quality == "HIGH" else 0)
+
+
+func _open_atmosphere() -> void:
 	atmosphere_window.popup_centered()
 
-
-func _emit_atmosphere_settings() -> void:
-	var settings: Dictionary = {}
-	for key in atmosphere_sliders:
-		settings[key] = atmosphere_sliders[key].value
+func _emit_environment() -> void:
+	var settings := {}
+	for key in atmosphere_sliders: settings[key] = atmosphere_sliders[key].value
 	atmosphere_settings_changed.emit(settings)
 
-
-func set_atmosphere_settings(settings: Dictionary) -> void:
+func set_atmosphere_settings(settings:Dictionary) -> void:
 	for key in atmosphere_sliders:
-		if settings.has(key):
-			atmosphere_sliders[key].set_value_no_signal(float(settings[key]))
-	_emit_atmosphere_settings()
+		if settings.has(key): atmosphere_sliders[key].set_value_no_signal(float(settings[key]))
+	_emit_environment()
 
-
-func _add_slider(parent: VBoxContainer, label_text: String, minimum: float, maximum: float, initial: float, step: float) -> HSlider:
+func _add_slider(parent:VBoxContainer,title_text:String,minimum:float,maximum:float,initial:float) -> HSlider:
 	var row := HBoxContainer.new()
 	parent.add_child(row)
 	var label := Label.new()
-	label.text = label_text
-	label.custom_minimum_size.x = 105.0
+	label.text = title_text
+	label.custom_minimum_size.x = 95
 	row.add_child(label)
 	var slider := HSlider.new()
 	slider.min_value = minimum
 	slider.max_value = maximum
-	slider.step = step
+	slider.step = 0.01
 	slider.value = initial
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	slider.custom_minimum_size.y = 28.0
+	slider.custom_minimum_size.y = 46
 	row.add_child(slider)
 	return slider
 
-
-func _add_compact_slider(parent: HBoxContainer, label_text: String) -> HSlider:
-	var column := VBoxContainer.new()
-	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	parent.add_child(column)
+func _add_axis(parent:HBoxContainer,title_text:String) -> HSlider:
+	var col := VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parent.add_child(col)
 	var label := Label.new()
-	label.text = label_text
+	label.text = title_text
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(label)
+	col.add_child(label)
 	var slider := HSlider.new()
-	slider.min_value = -1.0
-	slider.max_value = 1.0
+	slider.min_value = -1
+	slider.max_value = 1
 	slider.step = 0.01
-	slider.value = 0.0
-	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	slider.custom_minimum_size.y = 34.0
-	column.add_child(slider)
+	slider.custom_minimum_size.y = 48
+	col.add_child(slider)
 	return slider
 
+func _emit_axes(_v:float=0.0) -> void:
+	attitude_changed.emit(pitch_slider.value,yaw_slider.value,roll_slider.value)
 
-func _emit_attitude(_value: float = 0.0) -> void:
-	attitude_changed.emit(pitch_slider.value, yaw_slider.value, roll_slider.value)
-
-
-func _on_mode_selected(index: int) -> void:
-	var modes := ["MANUAL", "ASSIST", "AUTOPILOT"]
-	control_mode_changed.emit(modes[index])
-
-
-func update_telemetry(data: Dictionary) -> void:
-	if telemetry_label == null:
+func _toggle_ship_settings() -> void:
+	if controls_panel == null:
 		return
-	telemetry_label.text = "ALT  %7.0f m\nSPEED  %6.1f m/s\nVERT  %+6.1f m/s\nTHROTTLE  %3.0f%%\nTHRUST  %.2f MN\nFUEL  %6.0f kg  (%3.0f%%)\nENGINES  %d / 6\nMODE  %s\nAIR  %.3f kg/m³  |  g %.2f m/s²" % [
-		float(data.get("altitude_m", 0.0)),
-		float(data.get("speed_m_s", 0.0)),
-		float(data.get("vertical_speed_m_s", 0.0)),
-		float(data.get("throttle", 0.0)) * 100.0,
-		float(data.get("thrust_n", 0.0)) / 1000000.0,
-		float(data.get("fuel_kg", 0.0)),
-		float(data.get("fuel_fraction", 0.0)) * 100.0,
-		int(data.get("engines", 0)),
-		str(data.get("mode", "MANUAL")),
-		float(data.get("air_density_kg_m3", 0.0)),
-		float(data.get("gravity_m_s2", 9.81))
+	controls_panel.visible = not controls_panel.visible
+	ship_settings_button.text = "CLOSE SETTINGS" if controls_panel.visible else "SHIP SETTINGS"
+	ui_action.emit("SHIP_SETTINGS", "opened" if controls_panel.visible else "closed")
+
+
+func _build_time_warp_window() -> void:
+	time_warp_window = Window.new()
+	time_warp_window.title = "TIME WARP / EVENT TARGET"
+	time_warp_window.size = Vector2i(460,300)
+	time_warp_window.min_size = Vector2i(420,280)
+	add_child(time_warp_window)
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left",18)
+	margin.add_theme_constant_override("margin_right",18)
+	margin.add_theme_constant_override("margin_top",16)
+	margin.add_theme_constant_override("margin_bottom",16)
+	time_warp_window.add_child(margin)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation",10)
+	margin.add_child(stack)
+	var scale_label := Label.new()
+	scale_label.text = "SIMULATION SPEED"
+	stack.add_child(scale_label)
+	warp_scale_selector = OptionButton.new()
+	for label in ["1× REAL TIME","2×","5×","10× MAX"]:
+		warp_scale_selector.add_item(label)
+	warp_scale_selector.select(0)
+	warp_scale_selector.item_selected.connect(func(i:int): time_warp_changed.emit([1.0,2.0,5.0,10.0][i]))
+	stack.add_child(warp_scale_selector)
+	var event_label := Label.new()
+	event_label.text = "FAST-FORWARD TO EVENT"
+	stack.add_child(event_label)
+	warp_event_selector = OptionButton.new()
+	for event_name in ["MECO","ORBIT INSERTION","FULL ORBIT","REENTRY","FLIP","LANDING","MECHAZILLA CATCH"]:
+		warp_event_selector.add_item(event_name)
+	stack.add_child(warp_event_selector)
+	var warp_button := Button.new()
+	warp_button.text = "WARP TO SELECTED EVENT"
+	warp_button.custom_minimum_size.y = 48
+	warp_button.pressed.connect(func(): time_warp_event_requested.emit(warp_event_selector.get_item_text(warp_event_selector.selected)))
+	stack.add_child(warp_button)
+	var close := Button.new()
+	close.text = "CLOSE"
+	close.pressed.connect(time_warp_window.hide)
+	stack.add_child(close)
+
+
+func _build_credits_window() -> void:
+	credits_window = Window.new()
+	credits_window.title = "CREDITS / THIRD-PARTY ASSETS"
+	credits_window.size = Vector2i(620,380)
+	credits_window.min_size = Vector2i(500,320)
+	add_child(credits_window)
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left",20)
+	margin.add_theme_constant_override("margin_right",20)
+	margin.add_theme_constant_override("margin_top",18)
+	margin.add_theme_constant_override("margin_bottom",18)
+	credits_window.add_child(margin)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation",12)
+	margin.add_child(stack)
+	var attribution := Label.new()
+	attribution.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	attribution.text = "Starship Block 3 exterior model: “SpaceX Starship Block 3” by Clarence365, licensed under Creative Commons Attribution 4.0 (CC BY 4.0). Source model: https://sketchfab.com/3d-models/spacex-starship-block-3-6f6c6f88a3eb4b4d822fdca66733fbb2. Retrieved through haskaomni/blueprint (https://github.com/haskaomni/blueprint). This project simplifies geometry and textures for mobile, hides the Super Heavy and flap mesh groups in the solo-Ship flight scene, and retains the detailed Ship Raptor 3 mesh group. Simulator-controlled plumes, gimbal movement, flap aerodynamics and flight-control systems are original simulator implementations. Not affiliated with or endorsed by SpaceX."
+	stack.add_child(attribution)
+	var close := Button.new()
+	close.text = "CLOSE"
+	close.pressed.connect(credits_window.hide)
+	stack.add_child(close)
+
+
+func _open_time_warp() -> void:
+	time_warp_window.popup_centered()
+
+
+func _build_plan_flight_window() -> void:
+	plan_flight_window = Window.new()
+	plan_flight_window.title = "FLIGHT PLAN"
+	plan_flight_window.size = Vector2i(520,450)
+	plan_flight_window.min_size = Vector2i(460,360)
+	add_child(plan_flight_window)
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left",18)
+	margin.add_theme_constant_override("margin_right",18)
+	margin.add_theme_constant_override("margin_top",16)
+	margin.add_theme_constant_override("margin_bottom",16)
+	plan_flight_window.add_child(margin)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation",10)
+	margin.add_child(stack)
+	var kind_label := Label.new()
+	kind_label.text = "AUTOPILOT TRAJECTORY"
+	stack.add_child(kind_label)
+	plan_type_selector = OptionButton.new()
+	plan_type_selector.add_item("SUBORBITAL TEST / RETURN TO TOWER")
+	plan_type_selector.add_item("ORBITAL INSERTION / COAST")
+	plan_type_selector.item_selected.connect(func(i:int):
+		plan_altitude_slider.min_value = 80000.0 if i == 1 else 6000.0
+		plan_altitude_slider.max_value = 200000.0 if i == 1 else 50000.0
+		plan_altitude_slider.value = 150000.0 if i == 1 else 6000.0)
+	stack.add_child(plan_type_selector)
+	var site_label := Label.new()
+	site_label.text = "LAUNCH / RECOVERY SITE"
+	stack.add_child(site_label)
+	launch_site_selector = OptionButton.new()
+	launch_site_selector.add_item("STARBASE / BOCA CHICA, TEXAS")
+	launch_site_selector.add_item("KENNEDY SPACE CENTER / CAPE CANAVERAL")
+	stack.add_child(launch_site_selector)
+	var altitude_label := Label.new()
+	altitude_label.text = "TARGET ALTITUDE: 6 km"
+	stack.add_child(altitude_label)
+	plan_altitude_slider = HSlider.new()
+	plan_altitude_slider.min_value = 6000.0
+	plan_altitude_slider.max_value = 50000.0
+	plan_altitude_slider.step = 1000.0
+	plan_altitude_slider.value = 6000.0
+	plan_altitude_slider.value_changed.connect(func(v:float): altitude_label.text = "TARGET ALTITUDE: %.0f km" % (v/1000.0))
+	stack.add_child(plan_altitude_slider)
+	var inclination_label := Label.new()
+	inclination_label.text = "ORBITAL INCLINATION: 28.5°"
+	stack.add_child(inclination_label)
+	plan_inclination_slider = HSlider.new()
+	plan_inclination_slider.min_value = 0.0
+	plan_inclination_slider.max_value = 90.0
+	plan_inclination_slider.step = 0.5
+	plan_inclination_slider.value = 28.5
+	plan_inclination_slider.value_changed.connect(func(v:float): inclination_label.text = "ORBITAL INCLINATION: %.1f°" % v)
+	stack.add_child(plan_inclination_slider)
+	var hint := Label.new()
+	hint.text = "Orbital mode uses an experimental Earth-centred gravity and tangential insertion model. It is not a validated launch vehicle trajectory."
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	stack.add_child(hint)
+	var start := Button.new()
+	start.text = "APPLY PLAN + LAUNCH"
+	start.custom_minimum_size.y = 48
+	start.pressed.connect(func():
+		flight_plan_requested.emit({"type":"ORBITAL" if plan_type_selector.selected == 1 else "SUBORBITAL","target_altitude_m":plan_altitude_slider.value,"inclination_degrees":plan_inclination_slider.value,"launch_site_id":"KENNEDY" if launch_site_selector.selected == 1 else "STARBASE"})
+		plan_flight_window.hide())
+	stack.add_child(start)
+	var close := Button.new()
+	close.text = "CANCEL"
+	close.pressed.connect(plan_flight_window.hide)
+	stack.add_child(close)
+
+
+func _open_plan_flight() -> void:
+	plan_flight_window.popup_centered()
+
+
+func update_telemetry(data:Dictionary) -> void:
+	if telemetry_label == null: return
+	telemetry_label.text = "ALT  %5.0f m  |  SPEED %5.1f m/s\nVERT %+5.1f m/s  |  MACH %.2f\nFUEL %6.0f kg  (%3.0f%%)  |  MASS %.0f t\nDRY MASS SHARE  %.2f  |  T/W %.2f\nTHROTTLE %3.0f%%  |  THRUST %.2f MN\nENGINES %d ACTIVE  |  Q %.1f kPa  (MAX %.1f)\nPLAN %s  |  TARGET %.0f km\nLANDING ERROR %.1f m  |  FUEL RESERVE %2.0f%% / %2.0f%%\nATM %.3f kg/m³  |  DRAG DECEL %.1f m/s²" % [
+		float(data.get("altitude_m",0)),float(data.get("speed_m_s",0)),float(data.get("vertical_speed_m_s",0)),
+		float(data.get("mach",0)),float(data.get("fuel_kg",0)),float(data.get("fuel_fraction",0))*100,
+		float(data.get("mass_kg",0))/1000.0,float(data.get("dry_mass_kg",0))/maxf(float(data.get("mass_kg",1)),1),
+		float(data.get("thrust_to_weight",0)),float(data.get("throttle",0))*100,float(data.get("thrust_n",0))/1000000,
+		int(data.get("engines",0)),float(data.get("dynamic_pressure_kpa",0)),float(data.get("max_q_kpa",0)),
+		str(data.get("flight_plan_type","SUBORBITAL")),float(data.get("flight_plan_target_altitude_m",6000.0))/1000.0,float(data.get("target_error_m",0)),
+		float(data.get("landing_fuel_target_fraction",0.18))*100,float(data.get("landing_fuel_floor_fraction",0.15))*100,
+		float(data.get("air_density_kg_m3",0.0)),float(data.get("drag_deceleration_m_s2",0.0))
 	]
-	if autopilot_status_label != null:
-		autopilot_status_label.text = "AUTOPILOT  /  %s" % str(data.get("autopilot_phase", "IDLE"))
-	var automatic := str(data.get("mode", "MANUAL")) == "AUTOPILOT"
-	throttle_slider.editable = not automatic
-	pitch_slider.editable = not automatic
-	yaw_slider.editable = not automatic
-	roll_slider.editable = not automatic
-	var states: Array = data.get("engine_states", [])
-	for index in range(mini(engine_buttons.size(), states.size())):
-		engine_buttons[index].text = "E%d  %s" % [index + 1, "ON" if bool(states[index]) else "OFF"]
-		engine_buttons[index].disabled = float(data.get("fuel_kg", 0.0)) <= 0.0 and not bool(states[index])
+	var phase_text := str(data.get("autopilot_phase","IDLE"))
+	if int(data.get("world_slot",0)) > 0:
+		phase_text += "  /  WORLD %d · %s" % [int(data.get("world_slot",0)),str(data.get("world_name",""))]
+	phase_text += "  /  KENNEDY" if str(data.get("launch_site_id","STARBASE")) == "KENNEDY" else "  /  STARBASE"
+	phase_text += "  /  V3 EXTERIOR" if bool(data.get("external_model_loaded",false)) else "  /  PROCEDURAL FALLBACK"
+	phase_text += "  /  RAPTOR 3 MESH" if bool(data.get("external_raptor_loaded",false)) else "  /  PROCEDURAL RAPTORS"
+	if str(data.get("flight_plan_type","SUBORBITAL")) == "ORBITAL":
+		phase_text += "  /  ORBITAL %.0f km" % (float(data.get("altitude_m",0.0))/1000.0)
+		if bool(data.get("orbital_insertion_complete",false)):
+			phase_text += "  /  PERIOD %.1f min" % (float(data.get("orbital_period_s",0.0))/60.0)
+	if bool(data.get("engine_out_triggered",false)):
+		phase_text += "  /  ENGINE OUT E%d" % (int(data.get("engine_out_index",-1)) + 1)
+	if bool(data.get("rcs_active",false)):
+		phase_text += "  /  RCS CONTROL"
+	autopilot_status_label.text = "%s / %s" % [str(data.get("mode","MANUAL")),phase_text]
+	var auto := str(data.get("mode","MANUAL")) == "AUTOPILOT"
+	mode_selector.select(1 if auto else 0)
+	throttle_slider.set_value_no_signal(float(data.get("throttle",0.0)))
+	pitch_slider.set_value_no_signal(float(data.get("pilot_pitch_input",0.0)))
+	yaw_slider.set_value_no_signal(float(data.get("pilot_yaw_input",0.0)))
+	roll_slider.set_value_no_signal(float(data.get("pilot_roll_input",0.0)))
+	throttle_slider.editable = true
+	throttle_auto_button.visible = auto
+	throttle_auto_button.disabled = not bool(data.get("pilot_throttle_override",false))
+	throttle_auto_button.text = "RETURN TO AUTOPILOT THROTTLE" if bool(data.get("pilot_throttle_override",false)) else "AUTOPILOT THROTTLE ACTIVE"
+	for button in engine_buttons:
+		button.disabled = auto
+	engine_cutoff_button.disabled = auto
+	pitch_slider.editable = true
+	yaw_slider.editable = true
+	roll_slider.editable = true
+	var states:Array = data.get("engine_states",[])
+	for i in range(mini(engine_buttons.size(),states.size())):
+		engine_buttons[i].text = "E%d %s" % [i+1,"ON" if bool(states[i]) else "OFF"]

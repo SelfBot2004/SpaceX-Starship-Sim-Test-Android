@@ -7,6 +7,7 @@ var failures: Array[String] = []
 func _initialize() -> void:
 	_test_air_density()
 	_test_drag()
+	_test_bellyflop_atmosphere()
 	_test_thrust()
 	_test_vertical_acceleration()
 	_test_vertical_hold()
@@ -39,6 +40,16 @@ func _test_drag() -> void:
 	var drag_at_200 := FlightModel.drag_magnitude(200.0, 0.0, 0.5, 10.0)
 	_expect(is_equal_approx(drag_at_200, drag_at_100 * 4.0), "Quadratic drag must scale with speed squared.")
 	_expect(is_equal_approx(FlightModel.drag_magnitude(0.0, 0.0, 0.5, 10.0), 0.0), "Zero speed must produce zero drag.")
+
+
+func _test_bellyflop_atmosphere() -> void:
+	var density_at_6km := FlightModel.air_density(6000.0)
+	_expect(density_at_6km > 0.55 and density_at_6km < 0.65, "Standard atmosphere density at 6 km should be about 0.61 kg/m^3.")
+	var descent_velocity := Vector3(0.0,-100.0,0.0)
+	var bellyflop_drag := FlightModel.aerodynamic_drag_force(descent_velocity,6000.0,1.05,420.0)
+	_expect(bellyflop_drag.y > 0.0, "Broadside bellyflop drag must act upward against a downward descent.")
+	_expect(bellyflop_drag.length() > 1000000.0, "A broadside ship at 100 m/s in the 6 km atmosphere should experience substantial deceleration.")
+	_expect(FlightModel.dynamic_pressure(100.0,6000.0) > 2500.0, "Atmospheric dynamic pressure should remain meaningful at the 6 km test altitude.")
 
 
 func _test_thrust() -> void:

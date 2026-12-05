@@ -5,9 +5,24 @@
 **Target platform:** Android, initially Samsung Galaxy A15 5G  
 **Engine direction:** Godot 4; renderer selection pending Galaxy A15 5G benchmarking (Mobile/Vulkan vs Compatibility/OpenGL ES)  
 **Status:** Design specification; features below are planned unless explicitly marked as prototype work  
-**Last consolidated:** 5 December 2026 (controls, accelerated operations, audiovisual identity and cinematography update)
+**Last consolidated:** 5 December 2026 (V3 geometry, physical catch interface, camera modes, pause menu and session diagnostics)
 
 This is the canonical reference for the project's design. Update this file when decisions change. Keep the distinction between confirmed requirements, proposed features, research-backed behaviour and implemented/tested functionality.
+
+## Current Godot prototype implementation snapshot
+
+The active implementation branch is `feature/starship-catch-flaps-cameras-pause-v2` (draft PR #5). The following are now implemented in the standalone Godot Android test scene and pass Godot 4.4.1 CI:
+
+- A 52.1 m by 9 m Ship collision envelope, an ogive profile shaped around the forward flap hinge band, and a fixed eight-point launch mount supporting the aft skirt while leaving the vacuum bells clear of the ground.
+- Four independently moving flaps: high swept forward panels with root geometry following the ogive, tiled windward/stainless leeward face treatment, tapered aft panels, longitudinal hinge rotation, four aft hinge stations, static aero strip and visible aft-hinge RCS outlet/manifold/plume proxies. A simplified low-dynamic-pressure RCS attitude-control handover is represented in the flight model.
+- A roughly 146 m procedural Mechazilla lattice tower, horizontal-only chopstick closure, separate spherical Ship catch-pin colliders and physical chopstick-pad colliders. Catch requires both pin/pad contact envelopes, low approach speed and near-upright alignment.
+- Orbital 360-degree drag orbit with pinch zoom, phase-aware Cinematic camera, Flap Cam, Engine Cam and Tower Cam.
+- Pause menu with Resume Game, Exit to Menu, Settings and Open Debug Log Folder; an in-app flight-deck menu is available after exiting.
+- Append-only app-private text logging across sessions, with app lifecycle, one-second telemetry, pilot/engine/settings controls, camera gestures, pause/menu actions and debug-export events. The pause-menu export writes a timestamped UTF-8 copy to Android Documents.
+
+These are prototype implementations, not final aerospace-validated systems. The flap force coefficients, RCS control abstraction, tower structure, pin/pad contact tolerances and flight guidance remain game-scale approximations. Android MediaStore export and folder navigation still require a real Galaxy A15 test; CI cannot verify the phone's file manager, touch ergonomics, thermal performance, frame rate or a successful full 3D landing/catch.
+
+External V3 mesh, Raptor and plume asset candidates and their licence/performance caveats are recorded in [STARSHIP_V3_VISUAL_AND_CAMERA_REFERENCE.md](STARSHIP_V3_VISUAL_AND_CAMERA_REFERENCE.md). No multi-million-triangle or unclear-licence model has been inserted into the mobile build; the current runtime vehicle remains procedural pending an optimised, properly attributed asset pipeline.
 
 ## 1. Project vision
 
@@ -1683,3 +1698,45 @@ The separate Godot Android export pipeline has succeeded. The ARM64 debug APK wa
 - APK SHA-256: `e95a65accbeec9cdc03a2dc5864d64f5bfc5d9da5101070007bd252ceae6bf31`
 
 The Android APK is a standalone Godot test app, not a merge into the original Kotlin title-screen/diagnostics app. The build was CI-exported and signature-verified; it has not yet been installed or manually tested on the Galaxy A15 5G. Device performance, touch layout, graphics correctness and real-time autopilot flight/landing remain user/device verification gates.
+
+
+## 20.28 Flight-deck camera, flight planning, time warp and V3 exterior pass (5 December 2026)
+
+This pass extends the standalone Godot Android flight test. It does not mark the full Starship Flight Simulator or Stage 0/1 complete.
+
+### Implemented in source / CI build pipeline
+- Landscape-only Godot Android export configuration.
+- Orbital camera offsets and camera-up vector are derived from the Starship body basis, so the camera follows the vehicle's attitude through bellyflop and flip rather than assuming a world-upright ship.
+- Double-tap on the unobstructed main screen resets orbital camera yaw, pitch and distance. A minimum orbit distance preserves the complete 52.1 m ship envelope in frame.
+- Ship controls are hidden behind a Ship Settings toggle by default; the normal flight view retains telemetry and clear plume visibility.
+- Manual throttle override remains live during autopilot; flight guidance still owns the phase and attitude controller. A hand-back control restores automatic throttle.
+- Flight planner exposes a suborbital tower-return profile and an experimental orbital insertion/coast profile, target altitude and an inclination/heading input.
+- Orbital prototype adds Earth-centred inverse-square gravity, radial ascent, a gradual gravity-turn attitude target, tangential velocity insertion, circular-orbit speed target, one-period coast tracking and a re-entry request.
+- Time-warp popup exposes 1×/2×/5×/10× and event fast-forward to MECO, orbital insertion, full orbit, re-entry, flip, landing and catch. Event fast-forward returns to 1× at the target phase.
+- Licensed Starship Block 3 exterior model is fetched and simplified during CI rather than stored as a large binary in the source tree. The imported hull is aligned to the 52.1 m × 9 m public envelope; procedural flaps, Raptor assemblies and plume nodes remain independent and animated. A procedural hull fallback remains available.
+- Pause menu now includes in-app CC BY 4.0 attribution for the exterior asset.
+
+### Important validation boundary
+- The orbital profile is a first point-mass/rigid-body prototype. It has not yet been demonstrated to reach a stable orbit with a realistic fuel margin, complete a full orbit, or perform a safe re-entry/return. It is not a replacement for the missing Super Heavy stage and full launch-stack simulation.
+- The 1,200 t orbital propellant load is a public-capacity assumption used for this experiment; the 120 t dry mass, 2.25 MN per-engine thrust, 330 s Isp and several engine/aero parameters remain simplified gameplay inputs.
+- The CC BY exterior model is community-made visual reference geometry, not SpaceX CAD. Raptor, flap and booster meshes from that asset are hidden where the simulator has independent procedural assemblies. No final SpaceX broadcast-render fidelity or Galaxy A15 frame rate is claimed.
+- Android asset download/import, touch camera reset, pause/settings layout, throttle override, time warp, full orbital flight and the public debug-folder action all require a fresh APK install and device test.
+
+### Next gates
+1. Get Godot parsing, scene smoke tests, flight-model tests and Android APK export green with the external model asset included.
+2. Inspect the imported exterior at multiple camera angles; fix any GLB hierarchy, scale, texture or flap overlap issues.
+3. Test double-tap camera reset, pinch zoom, landscape locking and control visibility on the Galaxy A15.
+4. Run repeatable suborbital recovery tests and record full debug logs.
+5. Validate orbital insertion/fuel reserve analytically and in integrated flight before presenting it as a successful orbit feature.
+6. Build a physically separate Super Heavy booster, hot-staging sequence, booster return and booster/Ship Mechazilla recovery loop.
+7. Continue toward the four-World sandbox, historical vehicle configurations, component damage/repair, orbital logistics/refuelling and launch-site network already specified above.
+
+### Four-World runtime integration update
+
+The standalone Godot app now starts at a main-menu selector with exactly four persistent Worlds. Each slot uses the existing checksummed, atomic WorldStore and persists its own current Ship state, propellant/engine status, flight plan/orbit state, atmosphere and camera. Saves occur on major flight events and controls, every 30 simulation seconds, and on pause/menu/background/normal close. Switching Worlds saves the outgoing slot before loading the incoming slot. Exiting to menu preserves the current flight state.
+
+This is the first runtime integration of the four-World architecture, not completion of the full sandbox network. Facility editing, barges, multiple vehicles, damage/refurbishment, logistics, orbital depots, mission systems and historical site activity remain future gameplay gates. See [WORLDS_RUNTIME_PERSISTENCE.md](WORLDS_RUNTIME_PERSISTENCE.md).
+
+### Launch-site runtime selection
+
+The flight planner now selects Starbase or Kennedy/Cape Canaveral. Each World persists its selected site. Kennedy loads a low-poly VAB landmark and a static Artemis/SLS stack as distant scenery, while the active Starship pad and Mechazilla tower remain a separate flight facility. The site switch moves the complete local launch environment and recovery target together. This is a visual/site-selection prototype; it is not a geospatially accurate KSC layout or NASA/SpaceX operations simulation.
