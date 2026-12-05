@@ -148,7 +148,7 @@ class MainActivity : Activity() {
     }
 
     private fun shareDiagnostics() {
-        DiagnosticsLogger.event("LOG_BUNDLE_SHARED")
+        DiagnosticsLogger.event("LOG_BUNDLE_SHARE_REQUESTED")
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(Intent.EXTRA_SUBJECT, "Starship Flight Simulator diagnostics")
@@ -217,11 +217,11 @@ class MainActivity : Activity() {
             .setTitle("Credits & licences")
             .setMessage(
                 "Starship Flight Simulator is an independent, unofficial fan project. " +
-                "It is not affiliated with or endorsed by SpaceX or NASA.\\n\\n" +
+                "It is not affiliated with or endorsed by SpaceX or NASA.\n\n" +
                 "V1 is an original title-screen shell. No third-party game assets or telemetry " +
                 "are bundled in this build. Research acknowledgements and licence records " +
-                "are maintained in the project's GitHub repository.\\n\\n" +
-                "AI TRANSPARENCY\\n" +
+                "are maintained in the project's GitHub repository.\n\n" +
+                "AI TRANSPARENCY\n" +
                 "AI tools assist development through brainstorming, technical planning, research assistance, code generation, debugging and documentation. AI-assisted contributions are reviewed and evaluated. AI output is not treated as authoritative: technical claims, simulation behaviour, tests, source provenance and licence requirements must be checked. AI does not replace engineering judgement or the project author's responsibility for the final product."
             )
             .setPositiveButton("Close", null)
