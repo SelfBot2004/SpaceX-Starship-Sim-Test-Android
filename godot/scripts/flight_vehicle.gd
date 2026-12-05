@@ -300,6 +300,12 @@ func _build_vehicle_visuals() -> void:
 	aft_flap_material.albedo_texture = _tile_texture
 	aft_flap_material.metallic = 0.12
 	aft_flap_material.roughness = 0.82
+	var rcs_plume_material := StandardMaterial3D.new()
+	rcs_plume_material.albedo_color = Color(0.58,0.82,1.0,0.58)
+	rcs_plume_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	rcs_plume_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	rcs_plume_material.emission_enabled = true
+	rcs_plume_material.emission = Color(0.28,0.62,1.0)
 	# The forward hinges run up the nose from ~43.3 to 48.6 m above the skirt.
 	# Their outboard tips are shorter and swept aft. The aft pair hinge from ~15 to 8.6 m.
 	var forward_outline: Array[Vector2] = [
@@ -425,6 +431,18 @@ func _build_vehicle_visuals() -> void:
 				rcs_outlet.rotation.x = PI/2.0
 				rcs_outlet.material_override = seam_material
 				pivot.add_child(rcs_outlet)
+				var rcs_plume := MeshInstance3D.new()
+				var rcs_plume_mesh := CylinderMesh.new()
+				rcs_plume_mesh.top_radius = 0.012
+				rcs_plume_mesh.bottom_radius = 0.075
+				rcs_plume_mesh.height = 0.62
+				rcs_plume.mesh = rcs_plume_mesh
+				rcs_plume.position = Vector3(outlet_side*0.20,-4.15,0.94)
+				rcs_plume.rotation.x = PI/2.0
+				rcs_plume.material_override = rcs_plume_material
+				rcs_plume.visible = false
+				pivot.add_child(rcs_plume)
+				rcs_plume_nodes.append(rcs_plume)
 		flap_pivots.append(pivot)
 		flap_base_angles.append(hinge_angle)
 
@@ -821,7 +839,9 @@ func _get_flap_commands() -> Array[float]:
 	]
 
 func _apply_attitude_stability(delta: float, control: Dictionary) -> void:
+	rcs_active = rcs_available and dynamic_pressure_pa < 2500.0
 	if control_mode == "MANUAL":
+		rcs_demand = clampf(absf(pitch_command)+absf(yaw_command)+absf(roll_command)+angular_velocity.length()*0.08,0.0,1.0)
 		apply_torque((global_basis.x * pitch_command + global_basis.z * yaw_command + global_basis.y * roll_command) * float(control.get("maximum_torque_nm",65000000.0))
 			+ (-angular_velocity * float(control.get("manual_rate_damping",12000000.0))))
 	elif control_mode == "AUTOPILOT" and autopilot_phase in ["ASCENT","ASCENT_ENGINE_OUT","BELLYFLOP","FLIP","LANDING"]:
@@ -834,6 +854,9 @@ func _apply_attitude_stability(delta: float, control: Dictionary) -> void:
 		var error_angle := 2.0 * atan2(error_axis.length(),maxf(error_q.w,0.0001))
 		var q_authority := clampf(dynamic_pressure_pa / 18000.0,0.0,1.0)
 		var attitude_gain := lerpf(65000000.0,4500000.0,q_authority)
+		if rcs_active:
+			attitude_gain = maxf(attitude_gain,52000000.0)
+		rcs_demand = clampf(error_angle + angular_velocity.length()*0.12,0.0,1.0)
 		var attitude_torque := error_axis.normalized() * error_angle * attitude_gain if error_axis.length() > 0.0001 else Vector3.ZERO
 		var pilot_torque := global_basis.x * pilot_pitch_input * 9000000.0 + global_basis.z * pilot_yaw_input * 9000000.0 + global_basis.y * pilot_roll_input * 7000000.0
 		apply_torque(attitude_torque - angular_velocity * lerpf(13000000.0,3200000.0,q_authority) + pilot_torque)
@@ -928,6 +951,8 @@ func _write_engine_out_event() -> void:
 	]
 	flight_event_sequence += 1
 func _update_visual_effects(air_speed: float, air_velocity: Vector3) -> void:
+	for rcs_plume in rcs_plume_nodes:
+		rcs_plume.visible = rcs_active and rcs_demand > 0.08
 	for i in range(plume_nodes.size()):
 		var active := engine_running[i] and throttle_command > 0.02
 		plume_nodes[i].visible = active
