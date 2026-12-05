@@ -30,12 +30,15 @@ func _run_tests() -> void:
 	var inventory: Dictionary = world_a.get("propellant_inventories", {})
 	inventory["starbase_lox_kg"] = 123456.0
 	world_a["propellant_inventories"] = inventory
+	world_a["vehicle_state"] = {"propellant_remaining_kg":321000.0,"autopilot_phase":"ASCENT","position_m":[-120.0,2500.0,0.0]}
 	_expect(store.save_world(0, world_a), "World 1 update should save.")
 	world_b = store.load_world(1)
 	_expect(world_b.get("propellant_inventories", {}).is_empty(), "World 1 changes must not leak into World 2.")
+	_expect(world_b.get("vehicle_state", {}).is_empty(), "World 1 vehicle flight state must not leak into World 2.")
 
 	var world_a_updated: Dictionary = store.load_world(0)
 	_expect(is_equal_approx(float(world_a_updated.get("propellant_inventories", {}).get("starbase_lox_kg", 0.0)), 123456.0), "World 1 inventory must round-trip.")
+	_expect(is_equal_approx(float(world_a_updated.get("vehicle_state", {}).get("propellant_remaining_kg",0.0)),321000.0), "World 1 vehicle state must round-trip independently.")
 
 	# Corrupt the newest primary snapshot. Loading must recover only this slot's previous valid backup.
 	var primary_path := "user://worlds/world_01.json"
