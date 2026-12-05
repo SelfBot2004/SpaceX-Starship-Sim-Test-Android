@@ -1,14 +1,14 @@
 # AI-readable diagnostics logs
 
-The Android app writes three small UTF-8 plain-text files into its private app storage directory at files/diagnostics/. Other apps cannot read this directory by default.
+The Android app writes three small UTF-8 plain-text files into its private app storage directory at files/diagnostics/. Other apps cannot read this directory by default. The current manifest disables Android app backup until explicit, scoped save-data backup rules are designed.
 
 ## Files
 
 | File | Purpose | Retention |
 |---|---|---|
-| session.txt | Latest app session header: app/build identity, Android version, device model/manufacturer/ABI, UTC start time and AI handoff instructions. | Replaced at each app launch. |
-| events.txt | Chronological lifecycle and user-visible diagnostic actions. | Appends; bounded to approximately 256 KiB. |
-| errors.txt | Exceptions, error names, messages, stack traces and a repeated ChatGPT handoff instruction for every error. | Appends; bounded to approximately 256 KiB. |
+| session.txt | Latest app session header: app/build identity, unique SESSION_ID, Android version, device model/manufacturer/ABI, UTC start time and AI handoff instructions. | Replaced at each app launch. |
+| events.txt | Chronological lifecycle and user-visible diagnostic actions. Each record includes SESSION_ID to correlate it with the matching session header. | Appends; bounded to approximately 256 KiB. |
+| errors.txt | Exceptions, error names, messages, stack traces, SESSION_ID and a repeated ChatGPT handoff instruction for every error. | Appends; bounded to approximately 256 KiB. |
 
 The in-app Diagnostics & logs menu can share one combined text report or export each original file separately using Android's document picker. Nothing is uploaded automatically. Sharing is always user-initiated.
 
@@ -63,4 +63,4 @@ When these files are supplied to an AI assistant:
 
 ## Privacy and limits
 
-The logger intentionally avoids GPS/location, account identifiers, advertising IDs, contacts and unrelated personal data. Device model and Android version are included because they materially affect compatibility. Logs remain app-private until exported/shared by the user. Retention is bounded; older records can be removed when the cap is reached. A crash log can contain application data embedded in an exception message, so review before sharing publicly.
+The logger is best-effort: storage failures must not prevent the app from starting or running. The logger intentionally avoids GPS/location, account identifiers, advertising IDs, contacts and unrelated personal data. Device model and Android version are included because they materially affect compatibility. Logs remain app-private until exported/shared by the user. Retention is bounded; older records can be removed when the cap is reached. A crash log can contain application data embedded in an exception message, so review before sharing publicly.
