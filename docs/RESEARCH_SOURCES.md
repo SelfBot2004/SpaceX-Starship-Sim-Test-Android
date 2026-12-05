@@ -246,3 +246,29 @@ These sources were consulted to correct the stale pre-launch wording on SpaceX's
 - **Space.com — Starship Flight 15 live updates: Starship lands from orbit for 1st time.** Reports the Ship catch and quotes webcast statements about the booster low-fuel-mass alarm and automated catch abort. https://www.space.com/news/live/spacex-starship-flight-15-live-updates-nov-14-2026-starship-first-double-landing-attempt
 
 These secondary reports do not establish the underlying root cause of the booster low-fuel-mass alarm. The simulator data therefore records the reported alarm and observed abort/divert sequence without assigning a confirmed hardware cause.
+
+
+## Cinematography, launch-camera systems and sound research (5 December 2026)
+
+These references inform original camera behaviour, shot composition, lighting, broadcast graphics and audio presentation. They are research references only. No footage, stills, music, graphics, film frames or third-party camera assets have been copied into the project.
+
+### Launch and engineering camera coverage
+- NASA, **NASA Teams Update Camera Software Ahead of Artemis II Launch** (17 September 2024). Documents 68 high-speed cameras on the mobile launcher and pad, countdown-triggered operation and use of imagery for post-launch analysis. https://www.nasa.gov/blogs/artemis/2024/09/17/nasa-teams-update-camera-software-ahead-of-artemis-ii-launch/
+- NASA, **NASA Kennedy Teams Test High-Speed Cameras for Artemis II Mission** (29 January 2024). Details the integrated camera system and high-speed coverage. https://www.nasa.gov/blogs/missions/2024/01/29/nasa-kennedy-teams-test-high-speed-cameras-for-artemis-ii-mission/
+- NASA, **Telling the NASA Story: A Look Behind the Scenes**. Describes broadcast infrastructure, UHD video routing, graphics and distributed production coordination. https://www.nasa.gov/centers-and-facilities/kennedy/telling-the-nasa-story-a-look-behind-the-scenes/
+- NASA, **Rogers Commission Appendix — Photo-Optical System Functions**. Historical engineering camera coverage, including high-speed views of ignition, release mechanisms, debris and vehicle attitude. https://www.nasa.gov/history/rogersrep/v3appn.htm
+- American Cinematographer, **Flashback: Photographing Apollo 11**. Historical launch camera placement, automatic sequencing and long-range tracking. https://theasc.com/article/flashback-photographing-apollo-11/
+- Interstellar Gateway, **Starship Flight 5 Uncut Launch + Catch**. Independent public camera sequence used to study multi-angle launch and catch coverage; not an official SpaceX camera specification. https://www.youtube.com/watch?v=tw4aWcgYWgY
+- Digital Trends, **YouTuber explains mechanics behind those amazing SpaceX rocket launch videos**. Secondary explanation of long-range tracking systems and high-speed launch imagery. https://www.digitaltrends.com/photography/shots-spacex-rocket-launches/
+
+### Feature-film cinematography
+- BAFTA, **Talking about Cinematography: BAFTA Sessions 2019**. Linus Sandgren discusses the documentary approach to *First Man*. https://www.bafta.org/stories/talking-about-cinematography-bafta-sessions-2019/
+- American Cinematographer, **Moon Walk: First Man**. Detailed cinematography, format changes, naturalistic lighting and visual references. https://theasc.com/article/moon-walk-first-man/
+- British Cinematographer, **Linus Sandgren FSF / First Man**. Lens, lighting, handheld and practical-lighting discussion. https://britishcinematographer.co.uk/linus-sandgren-fsf-first-man/
+- Screen Daily, **First Man cinematographer Linus Sandgren on creating the film's spectacular IMAX sequences**. Documentary camera placement and environmental lighting. https://www.screendaily.com/features/first-man-cinematographer-linus-sandgren-on-creating-the-films-spectacular-imax-sequences/5135775.article
+- Syfy, **Apollo 13 Cinematographer and Production Designer Reflect on Ron Howard's Inspiring Masterpiece**. Dean Cundey discusses immersive, procedural capsule point of view. https://www.syfy.com/syfy-wire/apollo-13-cinematography-production-design-interview
+- Academy of Motion Picture Arts and Sciences, **Deconstructing Gravity**. Production planning, camera/light choreography and previsualisation. https://www.oscars.org/ar/node/61101
+- CGW, **Making Space**. *Gravity* production planning and previsualisation for complex continuous camera movement. https://www.cgw.com/Press-Center/In-Focus/2013/Making-Space.aspx
+- Post Magazine, **Director's Chair: Alfonso Cuarón — Gravity**. Long-take camera choreography and virtual lighting/camera systems. https://www.postmagazine.com/publications/2013/november-1-2013/directors-chair-alfonso-cuaron-gravity/
+
+**Research boundary:** The design document translates public production discussions into original game requirements. It does not claim to reproduce confidential SpaceX production methods or any cited film's protected creative expression. All third-party media remains excluded unless separately licensed and recorded at asset level.
