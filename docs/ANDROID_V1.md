@@ -6,7 +6,7 @@
 
 ## Included in V1
 
-- Native Android title screen with original Starship-inspired graphic treatment.
+- Native Android title screen using the plain Starship Flight Simulator title and an original staggered hexagonal heat-shield tile motif; no SpaceX logo or corporate mark.
 - App name, launcher icon and adaptive icon branding.
 - Credits and licences information dialog.
 - Landscape layout.
