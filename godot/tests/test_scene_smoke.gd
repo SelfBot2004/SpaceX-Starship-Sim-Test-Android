@@ -42,7 +42,7 @@ func _run_smoke_test() -> void:
 		push_error("Throttle command did not produce thrust.")
 		quit(1)
 		return
-	if vehicle.propellant_remaining_kg >= 500000.0:
+	if vehicle.propellant_remaining_kg >= 450000.0:
 		push_error("Propellant did not decrease during powered operation.")
 		quit(1)
 		return

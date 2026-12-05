@@ -1,45 +1,37 @@
 {
-  "config_id": "gameplay_test_ship_v0",
-  "display_name": "Flight Test Vehicle",
-  "evidence_class": "GAME_DESIGN",
-  "dimensions_m": {
-    "height": 50.0,
-    "diameter": 9.0
-  },
-  "mass_kg": 1200000.0,
-  "dry_mass_kg": 700000.0,
-  "propellant_mass_kg": 500000.0,
-  "specific_impulse_s": 330.0,
+  "config_id": "starship_solo_bellyflop_test_v1",
+  "display_name": "Starship Solo Flight Test",
+  "evidence_class": "GAMEPLAY_TUNING",
+  "dimensions_m": {"height": 50.0, "diameter": 9.0},
+  "dry_mass_kg": 120000.0,
+  "propellant_mass_kg": 450000.0,
+  "specific_impulse_s": 350.0,
   "aerodynamics": {
     "drag_coefficient": 0.5,
     "reference_area_m2": 63.6,
-    "scale_height_m": 8500.0,
-    "sea_level_density_kg_m3": 1.225
+    "broadside_drag_coefficient": 1.05,
+    "broadside_area_m2": 420.0,
+    "flap_area_m2": 34.0,
+    "flap_moment_coefficient": 2.4
   },
   "engines": {
     "count": 6,
     "thrust_per_engine_n": 2250000.0,
-    "arrangement": "symmetric_placeholder_cluster",
+    "gimbal_limit_degrees": 8.0,
+    "arrangement": "six_engine_gameplay_cluster",
     "positions_m": [
-      {"x": 0.0, "z": 0.0},
-      {"x": 1.6, "z": 0.0},
-      {"x": -1.6, "z": 0.0},
-      {"x": 0.8, "z": 1.4},
-      {"x": -0.8, "z": 1.4},
-      {"x": 0.0, "z": -1.6}
+      {"x": 0.0, "z": 0.0}, {"x": 1.6, "z": 0.0}, {"x": -1.6, "z": 0.0},
+      {"x": 0.8, "z": 1.4}, {"x": -0.8, "z": 1.4}, {"x": 0.0, "z": -1.6}
     ]
   },
   "attitude_control": {
-    "maximum_torque_nm": 180000000.0,
-    "assist_rate_rad_s": 0.2,
-    "assist_gain": 2.0,
-    "vertical_hold_gain": 45000000.0,
-    "angular_damping": 90000000.0
+    "maximum_torque_nm": 65000000.0,
+    "manual_rate_damping": 12000000.0
   },
   "notes": [
-    "All mass, thrust, aerodynamic and control values in this file are gameplay tuning placeholders, not claimed Starship engineering specifications.",
-    "The engine positions are a symmetric visual/test arrangement, not a surveyed or generation-accurate Raptor layout.",
-    "Dry mass, propellant load and specific impulse are gameplay placeholders used only to exercise variable-mass behaviour.",
-    "This test vehicle is not a historically accurate SN, V1, V2, V3 or V4 configuration."
+    "Standalone Starship-like ship test; no Super Heavy booster.",
+    "Mass, fuel, thrust, Isp, aero and engine geometry are gameplay tuning values, not official Starship specifications.",
+    "Fuel is 450 tonnes and dry mass 120 tonnes for a playable test mass ratio; these are deliberately scaled test assumptions.",
+    "The 6 km ascent, belly-flop, flip and landing are simplified game physics, not flight-qualified guidance."
   ]
 }

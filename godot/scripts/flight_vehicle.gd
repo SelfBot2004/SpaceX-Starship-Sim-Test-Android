@@ -4,42 +4,48 @@ class_name FlightVehicle
 const FlightModel = preload("res://scripts/flight_model.gd")
 
 var config: Dictionary = {}
-var throttle_command: float = 0.0
-var pitch_command: float = 0.0
-var yaw_command: float = 0.0
-var roll_command: float = 0.0
-var control_mode: String = "MANUAL"
+var throttle_command := 0.0
+var pitch_command := 0.0
+var yaw_command := 0.0
+var roll_command := 0.0
+var control_mode := "MANUAL"
 var engine_running: Array[bool] = []
 var engine_positions: Array[Vector3] = []
+var nozzle_nodes: Array[Node3D] = []
 var plume_nodes: Array[MeshInstance3D] = []
-var nozzle_nodes: Array[MeshInstance3D] = []
-var current_thrust_n: float = 0.0
-var dry_mass_kg: float = 700000.0
-var propellant_remaining_kg: float = 500000.0
-var atmosphere_settings: Dictionary = {
-	"sea_level_density_kg_m3": 1.225,
-	"scale_height_m": 8500.0,
-	"gravity_m_s2": 9.81,
-	"wind_speed_m_s": 0.0,
-	"wind_direction_degrees": 0.0
-}
-var autopilot_phase: String = "IDLE"
-var autopilot_target_altitude_m: float = 180.0
-var autopilot_hold_timer_s: float = 0.0
-var autopilot_elapsed_s: float = 0.0
-var touchdown_detected: bool = false
-
+var flap_pivots: Array[Node3D] = []
+var current_thrust_n := 0.0
+var dry_mass_kg := 120000.0
+var propellant_remaining_kg := 450000.0
+var initial_propellant_kg := 450000.0
+var atmosphere_settings := {"sea_level_density_kg_m3":1.225,"scale_height_m":8500.0,"gravity_m_s2":9.81,"wind_speed_m_s":0.0,"wind_direction_degrees":0.0}
+var autopilot_phase := "IDLE"
+var autopilot_target_altitude_m := 6000.0
+var autopilot_hold_timer_s := 0.0
+var touchdown_detected := false
+var max_q_pa := 0.0
+var mach_number := 0.0
+var target_error_m := 0.0
+var target_position := Vector3.ZERO
+var dynamic_pressure_pa := 0.0
+var _flow_texture: Texture2D
+var _hull_texture: Texture2D
+var _q_ring: MeshInstance3D
+var _mach_ring: MeshInstance3D
+var _belly_flow: MeshInstance3D
+var _leg_nodes: Array[Node3D] = []
 
 func _ready() -> void:
 	_load_configuration()
-	dry_mass_kg = float(config.get("dry_mass_kg", 700000.0))
-	propellant_remaining_kg = float(config.get("propellant_mass_kg", 500000.0))
+	dry_mass_kg = float(config.get("dry_mass_kg", 120000.0))
+	initial_propellant_kg = float(config.get("propellant_mass_kg", 450000.0))
+	propellant_remaining_kg = initial_propellant_kg
 	mass = dry_mass_kg + propellant_remaining_kg
 	linear_damp = 0.0
-	angular_damp = 0.15
+	angular_damp = 0.025
 	gravity_scale = 1.0
+	_build_textures()
 	_build_vehicle_visuals()
-
 
 func _load_configuration() -> void:
 	var file := FileAccess.open("res://config/prototype_ship.json", FileAccess.READ)
@@ -52,394 +58,440 @@ func _load_configuration() -> void:
 	else:
 		push_error("Prototype vehicle configuration is invalid JSON.")
 
-
-func _physics_process(delta: float) -> void:
-	var aero: Dictionary = config.get("aerodynamics", {})
-	var engines: Dictionary = config.get("engines", {})
-	var control: Dictionary = config.get("attitude_control", {})
-
-	var altitude_m := get_altitude_m()
-	var gravity_m_s2 := float(atmosphere_settings.get("gravity_m_s2", 9.81))
-	gravity_scale = gravity_m_s2 / 9.81
-	var wind_velocity := FlightModel.atmospheric_wind_velocity(
-		float(atmosphere_settings.get("wind_speed_m_s", 0.0)),
-		float(atmosphere_settings.get("wind_direction_degrees", 0.0))
-	)
-	var air_relative_velocity := linear_velocity - wind_velocity
-	var air_relative_speed := air_relative_velocity.length()
-	if air_relative_speed > 0.01:
-		var drag_n := FlightModel.drag_magnitude(
-			air_relative_speed,
-			altitude_m,
-			float(aero.get("drag_coefficient", 0.5)),
-			float(aero.get("reference_area_m2", 63.6)),
-			float(atmosphere_settings.get("sea_level_density_kg_m3", 1.225)),
-			float(atmosphere_settings.get("scale_height_m", 8500.0))
-		)
-		apply_central_force(-air_relative_velocity.normalized() * drag_n)
-
-	var running_count := get_running_engine_count()
-	if control_mode == "AUTOPILOT" and autopilot_phase in ["ASCENT", "HOLD", "LANDING"]:
-		_update_automated_flight(delta, gravity_m_s2, running_count, float(engines.get("thrust_per_engine_n", 0.0)))
-	var thrust_per_engine := float(engines.get("thrust_per_engine_n", 0.0)) * throttle_command
-	var requested_thrust := float(running_count) * thrust_per_engine
-	var specific_impulse := float(config.get("specific_impulse_s", 330.0))
-	var requested_mass_flow := FlightModel.mass_flow_rate(requested_thrust, specific_impulse)
-	var requested_propellant := requested_mass_flow * maxf(delta, 0.0)
-	var burn_fraction := 1.0
-	if requested_propellant > propellant_remaining_kg and requested_propellant > 0.0:
-		burn_fraction = propellant_remaining_kg / requested_propellant
-
-	current_thrust_n = requested_thrust * burn_fraction
-	var actual_thrust_per_engine := thrust_per_engine * burn_fraction
-	for index in range(engine_running.size()):
-		if not engine_running[index] or actual_thrust_per_engine <= 0.0:
-			continue
-		var local_offset := engine_positions[index]
-		var world_offset := global_basis * local_offset
-		apply_force(global_basis.y * actual_thrust_per_engine, world_offset)
-
-	propellant_remaining_kg = maxf(propellant_remaining_kg - minf(requested_propellant, propellant_remaining_kg), 0.0)
-	mass = dry_mass_kg + propellant_remaining_kg
-	if propellant_remaining_kg <= 0.0:
-		for index in range(engine_running.size()):
-			engine_running[index] = false
-		current_thrust_n = 0.0
-
-	_apply_attitude_control(control)
-	_update_engine_effects()
-	_update_autopilot_touchdown()
-
-
-func _apply_attitude_control(control: Dictionary) -> void:
-	var maximum_torque := float(control.get("maximum_torque_nm", 180000000.0))
-	var assist_rate := float(control.get("assist_rate_rad_s", 0.2))
-	var assist_gain := float(control.get("assist_gain", 2.0))
-
-	var pitch_axis := global_basis.x
-	var yaw_axis := global_basis.z
-	var roll_axis := global_basis.y
-
-	if control_mode == "MANUAL":
-		var torque := pitch_axis * pitch_command + yaw_axis * yaw_command + roll_axis * roll_command
-		apply_torque(torque * maximum_torque)
-	elif control_mode == "ASSIST":
-		var pitch_rate := angular_velocity.dot(pitch_axis)
-		var yaw_rate := angular_velocity.dot(yaw_axis)
-		var roll_rate := angular_velocity.dot(roll_axis)
-		var pitch_output := clampf((pitch_command * assist_rate - pitch_rate) * assist_gain, -1.0, 1.0)
-		var yaw_output := clampf((yaw_command * assist_rate - yaw_rate) * assist_gain, -1.0, 1.0)
-		var roll_output := clampf((roll_command * assist_rate - roll_rate) * assist_gain, -1.0, 1.0)
-		apply_torque((pitch_axis * pitch_output + yaw_axis * yaw_output + roll_axis * roll_output) * maximum_torque)
-	else:
-		var hold_torque := FlightModel.vertical_hold_torque(
-			global_basis.y,
-			angular_velocity,
-			float(control.get("vertical_hold_gain", 45000000.0)),
-			float(control.get("angular_damping", 90000000.0))
-		)
-		apply_torque(hold_torque)
-
-
-func set_throttle(value: float) -> void:
-	throttle_command = clampf(value, 0.0, 1.0)
-
-
-func set_attitude_commands(pitch: float, yaw: float, roll: float) -> void:
-	pitch_command = clampf(pitch, -1.0, 1.0)
-	yaw_command = clampf(yaw, -1.0, 1.0)
-	roll_command = clampf(roll, -1.0, 1.0)
-
-
-func set_control_mode(mode: String) -> void:
-	if mode in ["MANUAL", "ASSIST", "AUTOPILOT"]:
-		control_mode = mode
-
-
-func get_running_engine_count() -> int:
-	var count := 0
-	for running in engine_running:
-		if running:
-			count += 1
-	return count
-
-
-func is_engine_running(index: int) -> bool:
-	return index >= 0 and index < engine_running.size() and engine_running[index]
-
-
-func set_engine_running(index: int, running: bool) -> bool:
-	if index < 0 or index >= engine_running.size():
-		return false
-	if running and propellant_remaining_kg <= 0.0:
-		return false
-	engine_running[index] = running
-	return true
-
-
-func shutdown_all_engines() -> void:
-	for index in range(engine_running.size()):
-		engine_running[index] = false
-	throttle_command = 0.0
-	current_thrust_n = 0.0
-
+func _build_textures() -> void:
+	var hull_image := Image.create(256, 512, false, Image.FORMAT_RGBA8)
+	for y in range(512):
+		for x in range(256):
+			var seam := (y % 64 < 2) or (x % 64 < 1)
+			var variation := 0.025 * sin(float(x) * 0.17) + 0.012 * sin(float(y) * 0.31)
+			var shade := clampf(0.78 + variation - (0.12 if seam else 0.0), 0.0, 1.0)
+			hull_image.set_pixel(x, y, Color(shade, shade * 1.015, shade * 1.04, 1.0))
+	_hull_texture = ImageTexture.create_from_image(hull_image)
+	var plume_image := Image.create(64, 256, false, Image.FORMAT_RGBA8)
+	for y in range(256):
+		var t := float(y) / 255.0
+		var alpha := pow(1.0 - t, 1.35) * 0.9
+		for x in range(64):
+			var radial := absf((float(x) / 63.0) - 0.5) * 2.0
+			var core := 1.0 - smoothstep(0.18, 1.0, radial)
+			var hot := clampf(1.0 - t * 1.4, 0.0, 1.0)
+			plume_image.set_pixel(x, y, Color(1.0, 0.42 + hot * 0.48, 0.12 + hot * 0.28, alpha * core))
+	_flow_texture = ImageTexture.create_from_image(plume_image)
 
 func _build_vehicle_visuals() -> void:
 	var hull_material := StandardMaterial3D.new()
-	hull_material.albedo_color = Color(0.68, 0.72, 0.76)
-	hull_material.metallic = 0.72
-	hull_material.roughness = 0.28
-
+	hull_material.albedo_texture = _hull_texture
+	hull_material.metallic = 0.48
+	hull_material.roughness = 0.3
+	hull_material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
 	var hull := MeshInstance3D.new()
 	var hull_mesh := CylinderMesh.new()
 	hull_mesh.top_radius = 4.5
 	hull_mesh.bottom_radius = 4.5
 	hull_mesh.height = 44.0
-	hull_mesh.radial_segments = 24
+	hull_mesh.radial_segments = 32
+	hull_mesh.rings = 8
 	hull.mesh = hull_mesh
-	hull.position.y = 0.0
 	hull.material_override = hull_material
 	add_child(hull)
-
 	var nose := MeshInstance3D.new()
 	var nose_mesh := CylinderMesh.new()
 	nose_mesh.top_radius = 0.0
 	nose_mesh.bottom_radius = 4.5
 	nose_mesh.height = 6.0
-	nose_mesh.radial_segments = 24
+	nose_mesh.radial_segments = 32
 	nose.mesh = nose_mesh
 	nose.position.y = 25.0
 	nose.material_override = hull_material
 	add_child(nose)
-
-	var dark_material := StandardMaterial3D.new()
-	dark_material.albedo_color = Color(0.13, 0.15, 0.17)
-	dark_material.metallic = 0.35
-	dark_material.roughness = 0.62
-	# Dark lower heat-shield / engine-skirt band.
+	var dark := StandardMaterial3D.new()
+	dark.albedo_color = Color(0.055,0.065,0.075)
+	dark.metallic = 0.28
+	dark.roughness = 0.7
 	var heatshield := MeshInstance3D.new()
-	var heatshield_mesh := CylinderMesh.new()
-	heatshield_mesh.top_radius = 4.48
-	heatshield_mesh.bottom_radius = 4.48
-	heatshield_mesh.height = 8.0
-	heatshield_mesh.radial_segments = 24
-	heatshield.mesh = heatshield_mesh
+	var heat_mesh := CylinderMesh.new()
+	heat_mesh.top_radius = 4.48
+	heat_mesh.bottom_radius = 4.48
+	heat_mesh.height = 8.0
+	heat_mesh.radial_segments = 32
+	heatshield.mesh = heat_mesh
 	heatshield.position.y = -18.0
-	heatshield.material_override = dark_material
+	heatshield.material_override = dark
 	add_child(heatshield)
-
-	# Four simplified aerodynamic flaps; geometry is intentionally a gameplay placeholder.
-	for side in [-1.0, 1.0]:
-		var side_flap := MeshInstance3D.new()
-		var side_mesh := BoxMesh.new()
-		side_mesh.size = Vector3(0.65, 7.0, 8.0)
-		side_flap.mesh = side_mesh
-		side_flap.position = Vector3(side * 4.3, -13.0, 0.0)
-		side_flap.material_override = dark_material
-		add_child(side_flap)
-
-		var fore_aft_flap := MeshInstance3D.new()
-		var fore_aft_mesh := BoxMesh.new()
-		fore_aft_mesh.size = Vector3(0.65, 7.0, 8.0)
-		fore_aft_flap.mesh = fore_aft_mesh
-		fore_aft_flap.position = Vector3(0.0, -13.0, side * 4.3)
-		fore_aft_flap.rotation_degrees.y = 90.0
-		fore_aft_flap.material_override = dark_material
-		add_child(fore_aft_flap)
-
-	# Subtle circumferential tank-section seams.
-	for seam_height in [-10.0, 0.0, 10.0]:
-		var seam := MeshInstance3D.new()
-		var seam_mesh := TorusMesh.new()
-		seam_mesh.inner_radius = 4.43
-		seam_mesh.outer_radius = 4.5
-		seam_mesh.ring_segments = 24
-		seam.mesh = seam_mesh
-		seam.position.y = seam_height
-		seam.rotation_degrees.x = 90.0
-		seam.material_override = dark_material
-		add_child(seam)
-
+	# Four independently animated aerodynamic flaps.
+	for i in range(4):
+		var pivot := Node3D.new()
+		var angle := TAU * float(i) / 4.0
+		pivot.position = Vector3(cos(angle) * 4.25, -13.0, sin(angle) * 4.25)
+		pivot.rotation.y = -angle
+		add_child(pivot)
+		var flap := MeshInstance3D.new()
+		var flap_mesh := BoxMesh.new()
+		flap_mesh.size = Vector3(0.7, 8.0, 7.0)
+		flap.mesh = flap_mesh
+		flap.position = Vector3(0.0, -0.8, 3.0)
+		flap.material_override = dark
+		pivot.add_child(flap)
+		flap_pivots.append(pivot)
+	# Four simple deployable landing legs and feet.
+	for i in range(4):
+		var leg := Node3D.new()
+		var a := TAU * float(i) / 4.0 + PI / 4.0
+		leg.position = Vector3(cos(a) * 3.7, -19.0, sin(a) * 3.7)
+		add_child(leg)
+		var strut := MeshInstance3D.new()
+		var strut_mesh := CylinderMesh.new()
+		strut_mesh.top_radius = 0.16
+		strut_mesh.bottom_radius = 0.22
+		strut_mesh.height = 8.5
+		strut.mesh = strut_mesh
+		strut.position = Vector3(cos(a) * 1.0, -3.8, sin(a) * 1.0)
+		strut.rotation.z = -cos(a) * 0.18
+		strut.rotation.x = sin(a) * 0.18
+		strut.material_override = dark
+		leg.add_child(strut)
+		var foot := MeshInstance3D.new()
+		var foot_mesh := BoxMesh.new()
+		foot_mesh.size = Vector3(1.3,0.25,0.8)
+		foot.mesh = foot_mesh
+		foot.position = Vector3(cos(a) * 2.0,-8.0,sin(a) * 2.0)
+		foot.material_override = dark
+		leg.add_child(foot)
+		_leg_nodes.append(leg)
 	var engines: Dictionary = config.get("engines", {})
-	var positions: Array = engines.get("positions_m", [])
-	for index in range(positions.size()):
-		var position_data: Dictionary = positions[index]
-		var local_position := Vector3(
-			float(position_data.get("x", 0.0)),
-			-22.5,
-			float(position_data.get("z", 0.0))
-		)
-		engine_positions.append(local_position)
+	for item in engines.get("positions_m", []):
+		var p := Vector3(float(item.get("x",0.0)), -22.5, float(item.get("z",0.0)))
+		engine_positions.append(p)
 		engine_running.append(true)
-
-		var nozzle := MeshInstance3D.new()
-		var nozzle_mesh := CylinderMesh.new()
-		nozzle_mesh.top_radius = 0.55
-		nozzle_mesh.bottom_radius = 0.82
-		nozzle_mesh.height = 2.0
-		nozzle.mesh = nozzle_mesh
-		nozzle.position = local_position
-		nozzle.material_override = dark_material
+		var nozzle := Node3D.new()
+		nozzle.position = p
 		add_child(nozzle)
+		var bell := MeshInstance3D.new()
+		var bell_mesh := CylinderMesh.new()
+		bell_mesh.top_radius = 0.52
+		bell_mesh.bottom_radius = 0.9
+		bell_mesh.height = 2.0
+		bell.mesh = bell_mesh
+		bell.material_override = dark
+		nozzle.add_child(bell)
 		nozzle_nodes.append(nozzle)
-
 		var plume := MeshInstance3D.new()
 		var plume_mesh := CylinderMesh.new()
-		plume_mesh.top_radius = 0.06
-		plume_mesh.bottom_radius = 0.95
-		plume_mesh.height = 12.0
+		plume_mesh.top_radius = 0.12
+		plume_mesh.bottom_radius = 1.05
+		plume_mesh.height = 16.0
+		plume_mesh.radial_segments = 12
 		plume.mesh = plume_mesh
-		plume.position = local_position + Vector3(0.0, -7.0, 0.0)
-		var plume_material := StandardMaterial3D.new()
-		plume_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		plume_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		plume_material.albedo_color = Color(1.0, 0.36, 0.08, 0.78)
-		plume_material.emission_enabled = true
-		plume_material.emission = Color(1.0, 0.19, 0.025)
-		plume_material.emission_energy_multiplier = 2.2
-		plume.material_override = plume_material
+		plume.position = Vector3(0.0,-9.0,0.0)
+		var pm := StandardMaterial3D.new()
+		pm.albedo_texture = _flow_texture
+		pm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		pm.emission_enabled = true
+		pm.emission = Color(1.0,0.32,0.08)
+		pm.emission_energy_multiplier = 2.0
+		plume.material_override = pm
 		plume.visible = false
 		add_child(plume)
 		plume_nodes.append(plume)
+	_q_ring = _make_effect_ring(Color(1.0,0.34,0.08,0.9), 5.1, 0.08)
+	_mach_ring = _make_effect_ring(Color(0.2,0.72,1.0,0.8), 5.4, 0.06)
+	_belly_flow = MeshInstance3D.new()
+	var flow_mesh := CylinderMesh.new()
+	flow_mesh.top_radius = 4.65
+	flow_mesh.bottom_radius = 4.65
+	flow_mesh.height = 30.0
+	flow_mesh.radial_segments = 24
+	_belly_flow.mesh = flow_mesh
+	var flow_mat := StandardMaterial3D.new()
+	flow_mat.albedo_color = Color(0.22,0.62,0.9,0.12)
+	flow_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	flow_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_belly_flow.material_override = flow_mat
+	_belly_flow.visible = false
+	add_child(_belly_flow)
 
+func _make_effect_ring(color: Color, radius: float, thickness: float) -> MeshInstance3D:
+	var ring := MeshInstance3D.new()
+	var mesh := TorusMesh.new()
+	mesh.inner_radius = radius
+	mesh.outer_radius = radius + thickness
+	mesh.ring_segments = 32
+	ring.mesh = mesh
+	ring.rotation.x = PI / 2.0
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.emission_enabled = true
+	mat.emission = color
+	mat.emission_energy_multiplier = 1.4
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ring.material_override = mat
+	ring.visible = false
+	add_child(ring)
+	return ring
 
-func _update_engine_effects() -> void:
-	for index in range(plume_nodes.size()):
-		var visible_plume := engine_running[index] and throttle_command > 0.025
-		plume_nodes[index].visible = visible_plume
-		if visible_plume:
-			plume_nodes[index].scale = Vector3(1.0, maxf(throttle_command, 0.08), 1.0)
+func _physics_process(delta: float) -> void:
+	var aero: Dictionary = config.get("aerodynamics", {})
+	var engines: Dictionary = config.get("engines", {})
+	var control: Dictionary = config.get("attitude_control", {})
+	var altitude := get_altitude_m()
+	var gravity := float(atmosphere_settings.gravity_m_s2)
+	gravity_scale = gravity / 9.81
+	var wind := FlightModel.atmospheric_wind_velocity(float(atmosphere_settings.wind_speed_m_s), float(atmosphere_settings.wind_direction_degrees))
+	var air_velocity := linear_velocity - wind
+	var air_speed := air_velocity.length()
+	var density := FlightModel.air_density(altitude, float(atmosphere_settings.sea_level_density_kg_m3), float(atmosphere_settings.scale_height_m))
+	dynamic_pressure_pa = 0.5 * density * air_speed * air_speed
+	max_q_pa = maxf(max_q_pa, dynamic_pressure_pa)
+	mach_number = air_speed / maxf(20.05 * sqrt(maxf(1.0, 288.15 - altitude * 0.0065)), 150.0)
+	if air_speed > 0.05:
+		var axis_alignment := absf(global_basis.y.normalized().dot(air_velocity.normalized()))
+		var broadside_area := float(aero.get("broadside_area_m2", 420.0))
+		var area := lerpf(broadside_area, float(aero.get("reference_area_m2", 63.6)), axis_alignment)
+		var cd := lerpf(float(aero.get("broadside_drag_coefficient",1.05)), float(aero.get("drag_coefficient",0.5)), axis_alignment)
+		var drag := 0.5 * density * cd * area * air_speed * air_speed
+		apply_central_force(-air_velocity.normalized() * drag)
+		# Flap authority is dynamic-pressure driven; near-vacuum inputs have almost no effect.
+		var flap_area := float(aero.get("flap_area_m2", 34.0))
+		var flap_force := dynamic_pressure_pa * flap_area * 0.85
+		var pitch_force := global_basis.x * pitch_command * flap_force
+		var yaw_force := global_basis.z * yaw_command * flap_force
+		apply_central_force(pitch_force + yaw_force)
+		var flap_torque := (global_basis.x * yaw_command + global_basis.z * pitch_command + global_basis.y * roll_command) * dynamic_pressure_pa * float(aero.get("flap_moment_coefficient", 2.4)) * 12.0
+		apply_torque(flap_torque)
+	# Automated flight commands are computed before engine forces are applied.
+	if control_mode == "AUTOPILOT":
+		_update_automated_flight(delta, gravity, float(engines.get("thrust_per_engine_n",0.0)))
+	var running := get_running_engine_count()
+	var per_engine := float(engines.get("thrust_per_engine_n",0.0)) * throttle_command
+	var requested_thrust := float(running) * per_engine
+	var isp := float(config.get("specific_impulse_s",350.0))
+	var flow := FlightModel.mass_flow_rate(requested_thrust, isp)
+	var burn := minf(flow * delta, propellant_remaining_kg)
+	var fraction := burn / maxf(flow * delta,0.000001) if flow > 0.0 else 1.0
+	current_thrust_n = requested_thrust * fraction
+	var gimbal_limit := deg_to_rad(float(engines.get("gimbal_limit_degrees",8.0)))
+	var gimbal_pitch := clampf(pitch_command * gimbal_limit,-gimbal_limit,gimbal_limit)
+	var gimbal_yaw := clampf(yaw_command * gimbal_limit,-gimbal_limit,gimbal_limit)
+	for i in range(engine_running.size()):
+		if not engine_running[i] or per_engine <= 0.0:
+			continue
+		var direction := (global_basis.y + global_basis.x * tan(gimbal_yaw) + global_basis.z * tan(gimbal_pitch)).normalized()
+		apply_force(direction * per_engine * fraction, global_basis * engine_positions[i])
+		if i < nozzle_nodes.size():
+			nozzle_nodes[i].rotation.x = gimbal_pitch
+			nozzle_nodes[i].rotation.z = -gimbal_yaw
+	propellant_remaining_kg = maxf(propellant_remaining_kg - burn,0.0)
+	mass = dry_mass_kg + propellant_remaining_kg
+	if propellant_remaining_kg <= 0.0:
+		shutdown_all_engines()
+	_apply_attitude_stability(delta, control)
+	_update_visual_effects(air_speed)
+	_update_autopilot_touchdown()
 
+func _apply_attitude_stability(delta: float, control: Dictionary) -> void:
+	if control_mode == "MANUAL":
+		apply_torque((global_basis.x * pitch_command + global_basis.z * yaw_command + global_basis.y * roll_command) * float(control.get("maximum_torque_nm",65000000.0))
+			+ (-angular_velocity * float(control.get("manual_rate_damping",12000000.0))))
+	elif control_mode == "ASSIST":
+		var desired_rate := Vector3(pitch_command,yaw_command,roll_command) * 0.22
+		var local_rate := Vector3(angular_velocity.dot(global_basis.x),angular_velocity.dot(global_basis.z),angular_velocity.dot(global_basis.y))
+		var correction := (desired_rate - local_rate) * 18000000.0
+		apply_torque(global_basis.x * correction.x + global_basis.z * correction.y + global_basis.y * correction.z - angular_velocity * 9000000.0)
+	elif autopilot_phase in ["ASCENT","BELLYFLOP","FLIP","LANDING"]:
+		var target_basis := Basis.IDENTITY
+		if autopilot_phase == "BELLYFLOP":
+			target_basis = Basis(Vector3(0.0,1.0,0.0),Vector3(-1.0,0.0,0.0),Vector3(0.0,0.0,1.0))
+		var current_q := global_basis.get_rotation_quaternion()
+		var error_q := target_basis.get_rotation_quaternion() * current_q.inverse()
+		var error_axis := Vector3(error_q.x,error_q.y,error_q.z)
+		var error_angle := 2.0 * atan2(error_axis.length(),maxf(error_q.w,0.0001))
+		var attitude_torque := error_axis.normalized() * error_angle * 85000000.0 if error_axis.length() > 0.0001 else Vector3.ZERO
+		apply_torque(attitude_torque - angular_velocity * 14000000.0)
 
-
-func get_altitude_m() -> float:
-	return maxf(global_position.y - 25.0, 0.0)
-
-
-func set_atmosphere_settings(settings: Dictionary) -> void:
-	atmosphere_settings["sea_level_density_kg_m3"] = clampf(float(settings.get("sea_level_density_kg_m3", atmosphere_settings["sea_level_density_kg_m3"])), 0.2, 2.0)
-	atmosphere_settings["scale_height_m"] = clampf(float(settings.get("scale_height_m", atmosphere_settings["scale_height_m"])), 3000.0, 16000.0)
-	atmosphere_settings["gravity_m_s2"] = clampf(float(settings.get("gravity_m_s2", atmosphere_settings["gravity_m_s2"])), 1.0, 15.0)
-	atmosphere_settings["wind_speed_m_s"] = clampf(float(settings.get("wind_speed_m_s", atmosphere_settings["wind_speed_m_s"])), 0.0, 40.0)
-	atmosphere_settings["wind_direction_degrees"] = fposmod(float(settings.get("wind_direction_degrees", atmosphere_settings["wind_direction_degrees"])), 360.0)
-
-
-func start_automated_test_flight() -> void:
-	if get_running_engine_count() <= 0 or propellant_remaining_kg <= 0.0:
-		autopilot_phase = "NO THRUST"
-		return
-	autopilot_phase = "ASCENT"
-	autopilot_hold_timer_s = 0.0
-	autopilot_elapsed_s = 0.0
-	touchdown_detected = false
-	control_mode = "AUTOPILOT"
-	pitch_command = 0.0
-	yaw_command = 0.0
-	roll_command = 0.0
-
-
-func request_automated_landing() -> void:
-	if get_altitude_m() <= 0.25 and absf(linear_velocity.y) < 0.5:
-		autopilot_phase = "LANDED"
-		touchdown_detected = true
+func _update_automated_flight(delta: float, gravity: float, thrust_per_engine: float) -> void:
+	if propellant_remaining_kg <= 0.0:
+		autopilot_phase = "NO FUEL"
 		throttle_command = 0.0
 		return
-	if get_running_engine_count() <= 0 or propellant_remaining_kg <= 0.0:
-		autopilot_phase = "NO THRUST"
-		return
-	control_mode = "AUTOPILOT"
-	autopilot_phase = "LANDING"
-	touchdown_detected = false
-
-
-func _update_automated_flight(delta: float, gravity_m_s2: float, running_count: int, thrust_per_engine_n: float) -> void:
-	if running_count <= 0 or propellant_remaining_kg <= 0.0:
-		autopilot_phase = "NO THRUST"
-		throttle_command = 0.0
-		return
-
-	autopilot_elapsed_s += delta
 	var altitude := get_altitude_m()
 	var vertical_speed := linear_velocity.y
-	var desired_vertical_speed := 0.0
-	var desired_acceleration := 0.0
-
 	match autopilot_phase:
 		"ASCENT":
-			desired_vertical_speed = clampf((autopilot_target_altitude_m - altitude) * 0.22, 0.0, 28.0)
-			desired_acceleration = clampf((desired_vertical_speed - vertical_speed) * 0.45, -2.5, 2.5)
-			if altitude >= autopilot_target_altitude_m:
-				autopilot_phase = "HOLD"
+			var target_speed := clampf((autopilot_target_altitude_m - altitude) * 0.35,0.0,380.0)
+			var accel := clampf((target_speed - vertical_speed) * 0.7,-2.0,8.0)
+			throttle_command = FlightModel.vertical_controller_throttle(mass,gravity,accel,float(get_running_engine_count()) * thrust_per_engine)
+			if altitude >= autopilot_target_altitude_m or (vertical_speed < 0.0 and altitude > 1000.0):
+				shutdown_all_engines()
+				autopilot_phase = "BELLYFLOP"
 				autopilot_hold_timer_s = 0.0
-		"HOLD":
-			desired_vertical_speed = clampf((autopilot_target_altitude_m - altitude) * 0.35, -3.0, 3.0)
-			desired_acceleration = clampf((desired_vertical_speed - vertical_speed) * 0.7, -3.0, 3.0)
-			autopilot_hold_timer_s += delta
-			if autopilot_hold_timer_s >= 3.0:
+		"BELLYFLOP":
+			throttle_command = 0.0
+			# Pitch to broadside: the hull presents its belly to the relative wind.
+			var err_x := -global_position.x
+			var err_z := -global_position.z
+			pitch_command = clampf(err_x / 220.0 - linear_velocity.x / 120.0,-0.7,0.7)
+			yaw_command = clampf(err_z / 220.0 - linear_velocity.z / 120.0,-0.7,0.7)
+			roll_command = 0.0
+			if altitude < 450.0:
+				autopilot_phase = "FLIP"
+				for i in range(engine_running.size()):
+					engine_running[i] = true
+		"FLIP":
+			pitch_command = clampf(-global_basis.z.dot(Vector3.UP) * 2.5,-1.0,1.0)
+			yaw_command = clampf(-global_basis.x.dot(Vector3.UP) * 2.5,-1.0,1.0)
+			# Controlled rotation toward the engines-down landing attitude.
+			var tilt := global_basis.y.angle_to(Vector3.UP)
+			if tilt < deg_to_rad(12.0):
 				autopilot_phase = "LANDING"
+			var brake_target := -clampf((altitude - 30.0) * 0.08,4.0,65.0)
+			var accel := clampf((brake_target - vertical_speed) * 0.45,-4.0,7.0)
+			throttle_command = FlightModel.vertical_controller_throttle(mass,gravity,accel,float(get_running_engine_count()) * thrust_per_engine)
 		"LANDING":
-			desired_vertical_speed = FlightModel.landing_descent_speed(altitude, 6.0, 0.8, 100.0)
-			desired_acceleration = clampf((desired_vertical_speed - vertical_speed) * 0.8, -4.0, 4.0)
-		_:
-			return
+			var ex := -global_position.x
+			var ez := -global_position.z
+			# Small lateral translation correction, constrained by the engine gimbal authority.
+			var lateral := Vector3(clampf(ex * 850.0 - linear_velocity.x * 18000.0,-1800000.0,1800000.0),0.0,clampf(ez * 850.0 - linear_velocity.z * 18000.0,-1800000.0,1800000.0))
+			apply_central_force(lateral)
+			pitch_command = clampf(-linear_velocity.x * 0.015,-0.25,0.25)
+			yaw_command = clampf(-linear_velocity.z * 0.015,-0.25,0.25)
+			var target_v := FlightModel.landing_descent_speed(altitude,7.0,0.7,55.0)
+			var accel := clampf((target_v - vertical_speed) * 0.8,-5.0,6.0)
+			throttle_command = FlightModel.vertical_controller_throttle(mass,gravity,accel,float(get_running_engine_count()) * thrust_per_engine)
+		"LANDED":
+			throttle_command = 0.0
 
-	var available_thrust := float(running_count) * thrust_per_engine_n
-	throttle_command = FlightModel.vertical_controller_throttle(
-		mass,
-		gravity_m_s2,
-		desired_acceleration,
-		available_thrust
-	)
+func _update_visual_effects(air_speed: float) -> void:
+	for i in range(plume_nodes.size()):
+		plume_nodes[i].visible = engine_running[i] and throttle_command > 0.02
+		if plume_nodes[i].visible:
+			plume_nodes[i].scale = Vector3(1.0,maxf(throttle_command,0.05),1.0)
+	_q_ring.visible = dynamic_pressure_pa > 18000.0
+	_q_ring.scale = Vector3.ONE * (1.0 + clampf((dynamic_pressure_pa - 18000.0) / 120000.0,0.0,0.8))
+	_mach_ring.visible = mach_number >= 1.0 and get_altitude_m() < 30000.0
+	_mach_ring.scale = Vector3.ONE * (1.0 + clampf((mach_number - 1.0) * 0.08,0.0,1.0))
+	_belly_flow.visible = dynamic_pressure_pa > 2500.0 and absf(global_basis.y.dot(linear_velocity.normalized())) < 0.7 if air_speed > 1.0 else false
+	for i in range(flap_pivots.size()):
+		var command := [pitch_command,-pitch_command,yaw_command,-yaw_command][i]
+		flap_pivots[i].rotation.x = command * 0.48
+		flap_pivots[i].rotation.z = command * 0.35
 
+func get_altitude_m() -> float:
+	return maxf(global_position.y - 25.0,0.0)
+
+func set_throttle(value: float) -> void:
+	throttle_command = clampf(value,0.0,1.0)
+
+func set_attitude_commands(pitch: float,yaw: float,roll: float) -> void:
+	pitch_command = clampf(pitch,-1.0,1.0)
+	yaw_command = clampf(yaw,-1.0,1.0)
+	roll_command = clampf(roll,-1.0,1.0)
+
+func set_control_mode(mode: String) -> void:
+	if mode in ["MANUAL","ASSIST","AUTOPILOT"]:
+		control_mode = mode
+
+func set_atmosphere_settings(settings: Dictionary) -> void:
+	for key in settings:
+		atmosphere_settings[key] = settings[key]
+	atmosphere_settings.sea_level_density_kg_m3 = clampf(float(atmosphere_settings.sea_level_density_kg_m3),0.2,2.0)
+	atmosphere_settings.scale_height_m = clampf(float(atmosphere_settings.scale_height_m),3000.0,16000.0)
+	atmosphere_settings.gravity_m_s2 = clampf(float(atmosphere_settings.gravity_m_s2),1.0,15.0)
+	atmosphere_settings.wind_speed_m_s = clampf(float(atmosphere_settings.wind_speed_m_s),0.0,40.0)
+
+func get_running_engine_count() -> int:
+	var count := 0
+	for state in engine_running:
+		if state: count += 1
+	return count
+
+func is_engine_running(index: int) -> bool:
+	return index >= 0 and index < engine_running.size() and engine_running[index]
+
+func set_engine_running(index: int,running: bool) -> bool:
+	if index < 0 or index >= engine_running.size() or (running and propellant_remaining_kg <= 0.0):
+		return false
+	engine_running[index] = running
+	return true
+
+func shutdown_all_engines() -> void:
+	for i in range(engine_running.size()):
+		engine_running[i] = false
+	throttle_command = 0.0
+	current_thrust_n = 0.0
+
+func start_automated_test_flight() -> void:
+	if get_running_engine_count() == 0 or propellant_remaining_kg <= 0.0:
+		autopilot_phase = "NO THRUST"
+		return
+	reset_flight_test()
+	control_mode = "AUTOPILOT"
+	autopilot_phase = "ASCENT"
+	autopilot_target_altitude_m = 6000.0
+	target_position = Vector3.ZERO
+	touchdown_detected = false
+	for i in range(engine_running.size()):
+		engine_running[i] = true
+
+func request_automated_landing() -> void:
+	if get_altitude_m() < 0.25 and absf(linear_velocity.y) < 0.5:
+		autopilot_phase = "LANDED"
+		touchdown_detected = true
+		return
+	control_mode = "AUTOPILOT"
+	autopilot_phase = "FLIP" if global_basis.y.angle_to(Vector3.UP) > deg_to_rad(12.0) else "LANDING"
+	for i in range(engine_running.size()):
+		engine_running[i] = true
 
 func _update_autopilot_touchdown() -> void:
 	if autopilot_phase != "LANDING":
 		return
-	if get_altitude_m() <= 0.25 and absf(linear_velocity.y) <= 1.6:
+	if get_altitude_m() <= 0.25 and absf(linear_velocity.y) <= 2.2 and linear_velocity.length() <= 3.0:
 		autopilot_phase = "LANDED"
 		touchdown_detected = true
 		throttle_command = 0.0
-		linear_velocity.y = 0.0
+		shutdown_all_engines()
+		linear_velocity = Vector3.ZERO
 		angular_velocity = Vector3.ZERO
 		sleeping = true
 
-
 func reset_flight_test() -> void:
+	freeze = true
+	global_transform = Transform3D(Basis.IDENTITY,Vector3(0.0,25.2,0.0))
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
-	global_position = Vector3(0.0, 25.2, 0.0)
-	global_rotation = Vector3.ZERO
 	sleeping = false
-	dry_mass_kg = float(config.get("dry_mass_kg", 700000.0))
-	propellant_remaining_kg = float(config.get("propellant_mass_kg", 500000.0))
+	dry_mass_kg = float(config.get("dry_mass_kg",120000.0))
+	initial_propellant_kg = float(config.get("propellant_mass_kg",450000.0))
+	propellant_remaining_kg = initial_propellant_kg
 	mass = dry_mass_kg + propellant_remaining_kg
-	for index in range(engine_running.size()):
-		engine_running[index] = true
+	for i in range(engine_running.size()):
+		engine_running[i] = true
 	throttle_command = 0.0
+	pitch_command = 0.0
+	yaw_command = 0.0
+	roll_command = 0.0
 	autopilot_phase = "IDLE"
 	autopilot_hold_timer_s = 0.0
-	autopilot_elapsed_s = 0.0
 	touchdown_detected = false
+	max_q_pa = 0.0
+	freeze = false
+	sleeping = false
 	control_mode = "MANUAL"
 
-
 func telemetry() -> Dictionary:
-	var altitude_m := maxf(global_position.y - 25.0, 0.0)
-	var initial_propellant := float(config.get("propellant_mass_kg", 500000.0))
+	var ratio := propellant_remaining_kg / maxf(mass,0.001)
+	target_error_m = Vector2(global_position.x,global_position.z).length()
 	return {
-		"altitude_m": altitude_m,
-		"speed_m_s": linear_velocity.length(),
-		"vertical_speed_m_s": linear_velocity.y,
-		"throttle": throttle_command,
-		"thrust_n": current_thrust_n,
-		"engines": get_running_engine_count(),
-		"engine_states": engine_running.duplicate(),
-		"fuel_kg": propellant_remaining_kg,
-		"fuel_fraction": propellant_remaining_kg / maxf(initial_propellant, 0.001),
-		"mode": control_mode,
-		"autopilot_phase": autopilot_phase,
-		"touchdown": touchdown_detected,
-		"gravity_m_s2": float(atmosphere_settings.get("gravity_m_s2", 9.81)),
-		"air_density_kg_m3": FlightModel.air_density(altitude_m, float(atmosphere_settings.get("sea_level_density_kg_m3", 1.225)), float(atmosphere_settings.get("scale_height_m", 8500.0))),
-		"mass_kg": mass
+		"altitude_m":get_altitude_m(),"speed_m_s":linear_velocity.length(),"vertical_speed_m_s":linear_velocity.y,
+		"throttle":throttle_command,"thrust_n":current_thrust_n,"engines":get_running_engine_count(),
+		"engine_states":engine_running.duplicate(),"fuel_kg":propellant_remaining_kg,
+		"fuel_fraction":propellant_remaining_kg / maxf(initial_propellant_kg,0.001),"mode":control_mode,
+		"autopilot_phase":autopilot_phase,"touchdown":touchdown_detected,
+		"gravity_m_s2":float(atmosphere_settings.gravity_m_s2),
+		"air_density_kg_m3":FlightModel.air_density(get_altitude_m(),float(atmosphere_settings.sea_level_density_kg_m3),float(atmosphere_settings.scale_height_m)),
+		"mass_kg":mass,"dry_mass_kg":dry_mass_kg,"propellant_ratio":ratio,
+		"thrust_to_weight":current_thrust_n / maxf(mass * float(atmosphere_settings.gravity_m_s2),0.001),
+		"dynamic_pressure_kpa":dynamic_pressure_pa / 1000.0,"max_q_kpa":max_q_pa / 1000.0,
+		"mach":mach_number,"target_error_m":target_error_m
 	}
