@@ -9,6 +9,8 @@
 - Native Android title screen using the plain Starship Flight Simulator title and an original staggered hexagonal heat-shield tile motif; no SpaceX logo or corporate mark.
 - App name, launcher icon and adaptive icon branding.
 - Credits and licences information dialog.
+- In-app diagnostics menu with combined sharing and individual text-file export.
+- Three bounded UTF-8 logs: session.txt, events.txt and errors.txt; error records include a ChatGPT handoff instruction.
 - Landscape layout.
 - Stable application ID and version metadata for future in-place updates.
 - APK inspection, signature verification, checksum verification and ADB install/update tooling.
@@ -39,4 +41,6 @@ gradle --no-daemon :app:assembleDebug
 python tools/apk_manager.py verify app/build/outputs/apk/debug/app-debug.apk
 ```
 
-See [APK handler and verifier documentation](../tools/README_APK.md).\n\nSee [AI-readable diagnostics format](AI_READABLE_DIAGNOSTICS.md) for file schemas, retention, privacy and troubleshooting instructions.
+See [APK handler and verifier documentation](../tools/README_APK.md).
+
+See [AI-readable diagnostics format](AI_READABLE_DIAGNOSTICS.md) for file schemas, retention, privacy and troubleshooting instructions.
