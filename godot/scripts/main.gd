@@ -5,6 +5,7 @@ const HudScene = preload("res://scripts/flight_hud.gd")
 
 var vehicle: FlightVehicle
 var camera: Camera3D
+var scene_environment: Environment
 var hud: FlightHud
 var shutdown_confirmation: ConfirmationDialog
 var engine_confirmation: ConfirmationDialog
@@ -37,6 +38,7 @@ func _process(delta: float) -> void:
 func _build_environment() -> void:
 	var world := WorldEnvironment.new()
 	var environment := Environment.new()
+	scene_environment = environment
 	environment.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
 	var sky_material := ProceduralSkyMaterial.new()
@@ -107,6 +109,11 @@ func _build_hud() -> void:
 	hud.attitude_changed.connect(vehicle.set_attitude_commands)
 	hud.control_mode_changed.connect(vehicle.set_control_mode)
 	hud.engine_shutdown_requested.connect(_confirm_engine_shutdown)
+	hud.auto_test_flight_requested.connect(_start_auto_test_flight)
+	hud.auto_landing_requested.connect(_start_auto_landing)
+	hud.atmosphere_settings_changed.connect(_apply_atmosphere_settings)
+	hud.reset_flight_requested.connect(_reset_test_flight)
+	hud.set_atmosphere_settings(vehicle.atmosphere_settings)
 	hud.engine_toggle_requested.connect(_confirm_engine_toggle)
 
 	shutdown_confirmation = ConfirmationDialog.new()
@@ -141,3 +148,24 @@ func _apply_engine_toggle() -> void:
 	if pending_engine_index >= 0:
 		vehicle.set_engine_running(pending_engine_index, not vehicle.is_engine_running(pending_engine_index))
 	pending_engine_index = -1
+
+
+func _start_auto_test_flight() -> void:
+	vehicle.reset_flight_test()
+	vehicle.start_automated_test_flight()
+
+
+func _start_auto_landing() -> void:
+	vehicle.request_automated_landing()
+
+
+func _reset_test_flight() -> void:
+	vehicle.reset_flight_test()
+
+
+func _apply_atmosphere_settings(settings: Dictionary) -> void:
+	vehicle.set_atmosphere_settings(settings)
+	var density := float(settings.get("sea_level_density_kg_m3", 1.225))
+	if scene_environment != null:
+		scene_environment.fog_enabled = density > 0.4
+		scene_environment.fog_density = clampf((density - 0.4) * 0.00035, 0.0, 0.00055)
