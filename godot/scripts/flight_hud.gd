@@ -150,7 +150,7 @@ func _on_mode_selected(index: int) -> void:
 func update_telemetry(data: Dictionary) -> void:
 	if telemetry_label == null:
 		return
-	telemetry_label.text = "ALT  %7.0f m\nSPEED  %6.1f m/s\nVERT  %+6.1f m/s\nTHROTTLE  %3.0f%%\nTHRUST  %.2f MN\nENGINES  %d / 6\nMODE  %s" % [
+	telemetry_label.text = "ALT  %7.0f m\nSPEED  %6.1f m/s\nVERT  %+6.1f m/s\nTHROTTLE  %3.0f%%\nTHRUST  %.2f MN\nFUEL  %6.0f kg  (%3.0f%%)\nENGINES  %d / 6\nMODE  %s" % [
 		float(data.get("altitude_m", 0.0)),
 		float(data.get("speed_m_s", 0.0)),
 		float(data.get("vertical_speed_m_s", 0.0)),
