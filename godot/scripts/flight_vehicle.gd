@@ -680,38 +680,42 @@ func _update_automated_flight(delta: float, gravity: float, thrust_per_engine: f
 				autopilot_hold_timer_s = 0.0
 		"BELLYFLOP":
 			throttle_command = 0.0
-			# Pitch to broadside: the hull presents its belly to the relative wind.
-			var err_x := -global_position.x
-			var err_z := -global_position.z
-			pitch_command = clampf(err_x / 220.0 - linear_velocity.x / 120.0,-0.7,0.7)
-			yaw_command = clampf(err_z / 220.0 - linear_velocity.z / 120.0,-0.7,0.7)
+			# Rotate broadside to the airflow while translating from the offset launch pad to the tower.
+			var lateral_error := target_position - global_position
+			var desired_x_accel := clampf(lateral_error.x * 0.10 - linear_velocity.x * 0.85,-12.0,12.0)
+			var desired_z_accel := clampf(lateral_error.z * 0.10 - linear_velocity.z * 0.85,-12.0,12.0)
+			apply_central_force(Vector3(desired_x_accel,0.0,desired_z_accel) * mass)
+			pitch_command = clampf(lateral_error.x / 180.0 - linear_velocity.x / 100.0,-0.8,0.8)
+			yaw_command = clampf(lateral_error.z / 180.0 - linear_velocity.z / 100.0,-0.8,0.8)
 			roll_command = 0.0
 			if altitude < 450.0:
 				autopilot_phase = "FLIP"
 				for i in range(engine_running.size()):
 					engine_running[i] = not engine_is_vacuum[i]
 		"FLIP":
+			# The attitude controller drives the ship's longitudinal axis back to vertical.
 			pitch_command = clampf(-global_basis.z.dot(Vector3.UP) * 2.5,-1.0,1.0)
 			yaw_command = clampf(-global_basis.x.dot(Vector3.UP) * 2.5,-1.0,1.0)
-			# Controlled rotation toward the engines-down landing attitude.
 			var tilt := global_basis.y.angle_to(Vector3.UP)
-			if tilt < deg_to_rad(12.0):
+			if tilt < deg_to_rad(8.0):
 				autopilot_phase = "LANDING"
-			var brake_target := -clampf((altitude - 30.0) * 0.08,4.0,65.0)
+			var brake_target := -clampf((altitude - 50.0) * 0.08,3.0,65.0)
 			var accel := clampf((brake_target - vertical_speed) * 0.45,-4.0,7.0)
 			throttle_command = FlightModel.vertical_controller_throttle(mass,gravity,accel,float(get_running_engine_count()) * thrust_per_engine)
 		"LANDING":
-			var ex := -global_position.x
-			var ez := -global_position.z
-			# Small lateral translation correction, constrained by the engine gimbal authority.
-			var lateral := Vector3(clampf(ex * 850.0 - linear_velocity.x * 18000.0,-1800000.0,1800000.0),0.0,clampf(ez * 850.0 - linear_velocity.z * 18000.0,-1800000.0,1800000.0))
-			apply_central_force(lateral)
+			var lateral_error := target_position - global_position
+			var lateral_force := Vector3(
+				clampf(lateral_error.x * 850.0 - linear_velocity.x * 18000.0,-1800000.0,1800000.0),
+				0.0,
+				clampf(lateral_error.z * 850.0 - linear_velocity.z * 18000.0,-1800000.0,1800000.0)
+			)
+			apply_central_force(lateral_force)
 			pitch_command = clampf(-linear_velocity.x * 0.015,-0.25,0.25)
 			yaw_command = clampf(-linear_velocity.z * 0.015,-0.25,0.25)
-			var target_v := FlightModel.landing_descent_speed(maxf(altitude - 30.0,0.0),5.0,0.0,45.0)
+			var target_v := FlightModel.landing_descent_speed(maxf(altitude - 50.0,0.0),4.0,0.8,50.0)
 			var accel := clampf((target_v - vertical_speed) * 0.8,-5.0,6.0)
 			throttle_command = FlightModel.vertical_controller_throttle(mass,gravity,accel,float(get_running_engine_count()) * thrust_per_engine)
-		"LANDED":
+		"CAUGHT","LANDED":
 			throttle_command = 0.0
 
 func _update_visual_effects(air_speed: float, air_velocity: Vector3) -> void:
@@ -757,8 +761,10 @@ func set_attitude_commands(pitch: float,yaw: float,roll: float) -> void:
 		roll_command = pilot_roll_input
 
 func set_control_mode(mode: String) -> void:
-	if mode in ["MANUAL","AUTOPILOT"]:
-		control_mode = mode
+	if mode == "AUTOPILOT" and autopilot_phase == "IDLE":
+		start_automated_test_flight()
+	elif mode == "MANUAL":
+		control_mode = "MANUAL"
 
 func set_atmosphere_settings(settings: Dictionary) -> void:
 	for key in settings:
@@ -803,6 +809,8 @@ func start_automated_test_flight() -> void:
 		engine_running[i] = not engine_is_vacuum[i]
 
 func request_automated_landing() -> void:
+	if autopilot_phase == "CAUGHT":
+		return
 	if get_altitude_m() < 0.25 and absf(linear_velocity.y) < 0.5:
 		autopilot_phase = "LANDED"
 		touchdown_detected = true
@@ -811,7 +819,7 @@ func request_automated_landing() -> void:
 	control_mode = "AUTOPILOT"
 	autopilot_phase = "FLIP" if global_basis.y.angle_to(Vector3.UP) > deg_to_rad(12.0) else "LANDING"
 	for i in range(engine_running.size()):
-		engine_running[i] = true
+		engine_running[i] = not engine_is_vacuum[i]
 
 func _update_autopilot_touchdown() -> void:
 	if autopilot_phase != "LANDING":
@@ -820,18 +828,20 @@ func _update_autopilot_touchdown() -> void:
 	var horizontal_speed := Vector2(linear_velocity.x, linear_velocity.z).length()
 	var upright_error := global_basis.y.angle_to(Vector3.UP)
 	var horizontal_error := Vector2(global_position.x - target_position.x,global_position.z - target_position.z).length()
-	if get_altitude_m() <= 30.0 and absf(linear_velocity.y) <= 2.2 and horizontal_speed <= 3.0 and horizontal_error <= 8.0 and upright_error <= deg_to_rad(10.0):
+	if get_altitude_m() >= 43.0 and get_altitude_m() <= 52.0 and absf(linear_velocity.y) <= 1.6 and horizontal_speed <= 2.0 and horizontal_error <= 4.0 and upright_error <= deg_to_rad(8.0):
 		autopilot_phase = "CAUGHT"
+		global_position.y = 75.0
 		touchdown_detected = true
 		throttle_command = 0.0
 		shutdown_all_engines()
 		linear_velocity = Vector3.ZERO
 		angular_velocity = Vector3.ZERO
+		freeze = true
 		sleeping = true
 
 func reset_flight_test() -> void:
 	freeze = true
-	global_transform = Transform3D(Basis.IDENTITY,Vector3(0.0,25.125,0.0))
+	global_transform = Transform3D(Basis.IDENTITY,Vector3(-120.0,25.125,0.0))
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	sleeping = false
