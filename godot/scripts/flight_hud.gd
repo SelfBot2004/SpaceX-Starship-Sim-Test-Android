@@ -8,6 +8,7 @@ signal engine_shutdown_requested
 signal engine_toggle_requested(index: int)
 signal auto_test_flight_requested
 signal atmosphere_settings_changed(settings: Dictionary)
+signal render_quality_changed(quality: String)
 signal reset_flight_requested
 signal save_debug_log_requested
 signal pause_requested
@@ -34,6 +35,7 @@ var engine_cutoff_button: Button
 var autopilot_status_label: Label
 var atmosphere_window: Window
 var atmosphere_sliders: Dictionary = {}
+var render_quality_selector: OptionButton
 var pause_overlay: Control
 var pause_status_label: Label
 var camera_selector: OptionButton
@@ -421,8 +423,8 @@ func _build_pause_menu(root: Control) -> void:
 
 func _build_atmosphere_window() -> void:
 	atmosphere_window = Window.new()
-	atmosphere_window.title = "ATMOSPHERE / WIND"
-	atmosphere_window.size = Vector2i(540,430)
+	atmosphere_window.title = "ENVIRONMENT / RENDER SETTINGS"
+	atmosphere_window.size = Vector2i(560,520)
 	atmosphere_window.min_size = Vector2i(440,390)
 	add_child(atmosphere_window)
 	var margin := MarginContainer.new()
@@ -438,6 +440,20 @@ func _build_atmosphere_window() -> void:
 	_add_environment_slider(content,"GRAVITY","gravity_m_s2",1,15,9.81,0.1)
 	_add_environment_slider(content,"WIND SPEED","wind_speed_m_s",0,40,0,0.5)
 	_add_environment_slider(content,"WIND DIRECTION","wind_direction_degrees",0,359,0,1)
+	var quality_label := Label.new()
+	quality_label.text = "RENDER QUALITY"
+	content.add_child(quality_label)
+	render_quality_selector = OptionButton.new()
+	render_quality_selector.add_item("MOBILE BALANCED")
+	render_quality_selector.add_item("HIGH DETAIL")
+	render_quality_selector.item_selected.connect(func(i:int):
+		render_quality_changed.emit("HIGH" if i == 1 else "BALANCED")
+		ui_action.emit("RENDER_QUALITY","HIGH" if i == 1 else "BALANCED"))
+	content.add_child(render_quality_selector)
+	var quality_hint := Label.new()
+	quality_hint.text = "High Detail enables screen-space ambient occlusion and longer shadow range."
+	quality_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(quality_hint)
 	var close := Button.new()
 	close.text = "CLOSE"
 	close.pressed.connect(atmosphere_window.hide)
@@ -456,6 +472,11 @@ func _add_environment_slider(parent: VBoxContainer,title_text:String,key:String,
 	parent.add_child(slider)
 	atmosphere_sliders[key] = slider
 	slider.value_changed.connect(func(_v:float): _emit_environment())
+
+func set_render_quality(quality: String) -> void:
+	if render_quality_selector != null:
+		render_quality_selector.select(1 if quality == "HIGH" else 0)
+
 
 func _open_atmosphere() -> void:
 	atmosphere_window.popup_centered()
