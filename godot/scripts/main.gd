@@ -413,7 +413,7 @@ func _record_debug_sample() -> void:
 		gimbal_angles.append("%.3f/%.3f" % [nozzle.rotation.x, nozzle.rotation.z])
 	var attitude: Vector3 = vehicle.global_rotation
 	var rates: Vector3 = vehicle.angular_velocity
-	debug_log.store_line("SAMPLE,%s,%.2f,%.2f,%.2f,%.1f,%.1f,%.3f,%.3f,%.1f,%d,%s,%s,%s,%.5f,%.3f,%.3f,%.3f,%.2f,%.3f/%.3f/%.3f,%.3f/%.3f/%.3f,%s,%s,%.2f,%d,%d,%s,%s,%s,%.0f,%.1f,%s" % [
+	debug_log.store_line("SAMPLE,%s,%.2f,%.2f,%.2f,%.1f,%.1f,%.3f,%.3f,%.1f,%d,%s,%s,%s,%.5f,%.3f,%.3f,%.3f,%.2f,%.3f/%.3f/%.3f,%.3f/%.3f/%.3f,%s,%s,%.2f,%d,%d,%s,%s,%s,%.0f,%.1f,%s,%s,%s" % [
 		Time.get_datetime_string_from_system(true, true),
 		float(d.get("altitude_m", 0.0)), float(d.get("speed_m_s", 0.0)),
 		float(d.get("vertical_speed_m_s", 0.0)), float(d.get("mass_kg", 0.0)),
