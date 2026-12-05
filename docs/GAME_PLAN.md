@@ -1010,3 +1010,142 @@ The package currently contains 22 vehicle/role configurations, 4 engine-family d
 
 A standard-library validator is provided at `tools/validate_game_data.py`. It checks JSON parsing, source and vehicle references, evidence-class vocabulary, duplicate IDs and the exactly-four-World invariant. The data package is committed as content and contracts; it is **not yet loaded by the Android application**. The current app remains a native Kotlin title-screen shell and no Godot runtime/data loader has been verified. Next implementation step: run the validator in CI, add automated schema tests, then integrate a runtime loader after the Godot/Android architecture decision is completed.
 
+
+
+## 20.16 High-fidelity rendering and performance engineering specification
+
+This section records the visual-quality and efficiency requirements agreed on 5 December 2026. It is a design target and engineering specification, not a statement that these features are already implemented or that the target device has passed performance tests.
+
+### Product visual target and priorities
+
+The intended presentation is between a heavily enhanced Kerbal Space Program-style simulation and the clarity, telemetry presentation and launch atmosphere of a professional launch broadcast. The game should look like a credible, interactive aerospace simulator rather than a simplified mobile arcade game.
+
+Installation size is not a primary constraint. A larger self-contained APK is acceptable if it avoids mandatory post-install downloads and supports offline play. Runtime memory, GPU load, CPU load, battery consumption and thermal throttling remain strict constraints: a large asset library must not mean loading every asset into memory at once.
+
+The primary performance objective is sustained 60 FPS on the Samsung Galaxy A15 5G target device, equivalent to a 16.67 ms frame budget. This is an objective to benchmark, not a guaranteed capability. The most demanding representative case is a launch/recovery scene with detailed vehicles, moving tower machinery, clouds, shadows, smoke/deluge, telemetry and two independently operating flight computers. Measure sustained frame times and thermal behaviour over extended sessions, not just short peak FPS.
+
+Prioritise visual spending in this order:
+1. Player-relevant Starship and Super Heavy geometry, materials, moving surfaces, engines and visible damage.
+2. Launch/recovery infrastructure and moving Mechazilla mechanisms.
+3. Atmospheric appearance, clouds, weather, sunlight and shadows.
+4. Ground/terrain detail and launch effects.
+5. Distant scenery and decorative objects.
+
+When quality must be reduced, first reduce detail that is distant, off-screen, occluded, visually insignificant or representable more cheaply. Do not compromise authoritative flight simulation merely to preserve graphical effects.
+
+### Atmosphere, clouds, weather and lighting
+
+Atmosphere is a core visual feature, not optional decoration. The rendering design should support:
+- A convincing sky and atmospheric scattering, with altitude-dependent colour, haze and a thin atmospheric limb when viewed from space.
+- Multiple cloud types/layers, including low cumulus, broad stratiform layers and high cirrus-like formations.
+- Animated cloud movement, coherent large-scale cloud coverage and cloud shadows.
+- Weather fields including wind, altitude-dependent wind, wind shear, turbulence, cloud cover, visibility, precipitation and storm/lightning conditions.
+- Time-of-day and sun-direction changes, with appropriate illumination and shadow direction.
+- Dynamic shadows for the active vehicle and important moving infrastructure; baked/static lighting for suitable fixed scenery.
+- A camera/altitude-aware representation: clouds overhead near the ground, cloud sides and interiors during ascent/descent, cloud tops and their shadows from above, and economical cloud-map representations from orbit.
+
+Weather must feed the simulation as well as the renderer. Wind, density, turbulence and visibility can affect aerodynamic forces, control authority, launch constraints and landing/recovery decisions. Visual weather and physical weather must derive from the same World-specific weather state. Weather state and relevant evolution parameters persist independently in each World.
+
+Do not require full-resolution volumetric ray marching over the entire sky on the A15. Use a scalable hybrid: layered cloud maps and procedural shading as the baseline; optional lower-resolution volumetric detail or other advanced effects only where supported by measured performance. Godot Forward+ volumetric fog must not be treated as a required feature for the Android renderer path.
+
+### Adaptive visual fidelity and LOD
+
+Adaptive detail applies to the complete rendering workload, not only mesh polygon counts. Every suitable asset/system should have distance-, screen-size- and importance-aware representations:
+- Mesh LODs for vehicles, towers, buildings, terrain props and machinery.
+- Hierarchical LOD (HLOD) for groups of buildings, industrial pipework, launch infrastructure and distant complexes.
+- Impostors or simplified silhouettes for very distant objects.
+- Texture mipmaps and suitable texture streaming/residency, with high-resolution source assets retained where useful but only appropriate mip levels resident.
+- Simplified materials, reflections, animation and shadow casting at distance.
+- Terrain quadtree or equivalent progressive terrain LOD.
+- Reduced cloud shading/resolution and simpler cloud representations with altitude and viewing distance.
+- Reduced-resolution reflections, smoke, particles and other expensive effects where visually acceptable.
+- Audio distance attenuation and sensible prioritisation of important sound sources.
+
+LOD decisions must use projected screen size and visual importance as well as world distance. Camera zoom can make a distant tower occupy a large part of the screen; it should then retain appropriate detail. Prioritisation inputs should include visibility, projected pixel coverage, distance, camera view, object motion, gameplay relevance, active mission relevance and performance budget.
+
+Avoid visible popping and unstable switching:
+- Use separate enter/exit thresholds (hysteresis) to prevent rapid LOD oscillation.
+- Cross-fade or dither between representations where practical and affordable.
+- Use mipmaps and filtering to avoid abrupt texture changes.
+- Keep transitions temporally stable; avoid changing cloud, shadow or resolution quality every frame.
+- Ensure silhouette, colour and major identifying features remain coherent across LOD levels.
+
+### Dynamic resolution and adaptive quality
+
+Dynamic resolution scaling is required as a candidate technique. It should adjust internal render resolution while retaining the device's output/display resolution. The system may also scale expensive effects independently (clouds, reflections, volumetrics, smoke and shadow maps) rather than lowering the whole frame uniformly.
+
+Use a measured feedback controller with rolling frame-time/GPU-time data, thresholds, hysteresis and cooldowns. Avoid oscillating quality settings. Where reliable GPU timing is unavailable, use conservative frame-time proxies and profile-specific fallbacks. Do not assume a particular Godot renderer or platform automatically provides a complete dynamic-resolution solution; implement and validate the required control path explicitly.
+
+Proposed profiles:
+- High Fidelity: highest practical atmosphere/cloud/shadow/lighting quality within sustained device limits.
+- Balanced: default profile, retaining strong vehicle detail and convincing atmosphere while adapting expensive effects.
+- Performance: preserves simulation fidelity and prioritises active vehicles, but reduces internal resolution, shadow distance/resolution, cloud complexity, particles and distant scenery.
+
+An optional automatic mode should adapt to sustained workload and thermal pressure. Quality changes should be gradual and should not repeatedly alter the image during short transient spikes.
+
+### Rendering and asset efficiency techniques
+
+Use applicable techniques selectively and profile their real benefit:
+- Frustum culling and selective occlusion culling.
+- Front-to-back ordering where beneficial.
+- Static batching/mesh merging only where it improves draw-call cost without destroying useful culling granularity.
+- MultiMesh/instancing for repeated pipes, lights, platforms, fasteners, vegetation and other repeated objects.
+- Shared materials, shader variants and texture atlases where appropriate.
+- Compressed GPU textures in formats supported by the selected Android renderer/device.
+- Mesh compression, sensible index/vertex formats and simplified collision meshes.
+- Baked lighting for static environments; limited real-time shadow-casting lights.
+- Restrict transparent/overdraw-heavy effects and overlapping particles.
+- Object pooling for transient effects and debris.
+- Avoid per-frame allocations, needless scene-tree churn and duplicate resource instances.
+- Stream location, vehicle and effect assets by region/mission rather than loading the complete content library at startup.
+- Preload predicted landing sites, recovery infrastructure and terrain/cloud regions along a predicted flight corridor.
+- Keep a cheap world overview representation while detailed local regions stream in.
+
+Occlusion culling is valuable around towers, buildings and enclosed infrastructure but should not be assumed to help much across open terrain or open sky. Static merging can also harm culling; choose based on measured scene behaviour.
+
+### Simulation/rendering separation and large-world precision
+
+Rendering frequency and simulation fidelity are separate concerns. The player-visible vehicle can receive full visual detail while an off-screen autonomous stage continues its authoritative simulation. The unselected stage's flight computer must never pause or lose required control updates when the player switches vehicles or cameras.
+
+Keep fixed-step physics and independently scheduled guidance, navigation, control, propulsion, thermal and structural updates. Allocate CPU time according to simulation criticality, not screen visibility. Lower-frequency updates are acceptable for non-critical distant scenery and inactive systems, not for active flight-control loops when that would compromise stability or accuracy.
+
+Use predictive streaming based on vehicle state and predicted trajectory. During launch, prioritise the pad and nearby environment; during ascent, prepare terrain/cloud representations below and ahead; during descent, prepare the landing zone and recovery tower; in orbit, switch to an orbital representation and release unnecessary ground-level detail.
+
+Use a floating-origin/local simulation frame for near-vehicle physics and rendering, while preserving global position in a higher-precision coordinate representation. Define coordinate transforms carefully so origin shifts do not alter velocities, attitude, orbital state, World persistence or inter-stage relative state.
+
+### Performance governor and profiling
+
+Build a dedicated performance manager that distinguishes GPU-bound, CPU-bound, memory-bound and thermally constrained conditions as far as the platform permits. It may adjust internal resolution, cloud/effect resolution, shadow quality/distance, particle budgets, LOD bias, distant update rates and optional post-processing. It must not reduce authoritative active-flight simulation fidelity as a graphics-quality response.
+
+Profile representative stress scenes, not only empty test scenes:
+1. Detailed Starship and Super Heavy on a launch mount.
+2. Two detailed towers with animated catch arms and service machinery.
+3. A dense launch complex with many repeated industrial assets.
+4. Layered clouds, atmospheric scattering, cloud shadows and changing sunlight.
+5. Engine plumes, deluge, smoke, debris and other overdraw-heavy effects.
+6. Two independent autonomous flight simulations, with one stage off-camera.
+7. Descent and tower catch with the player camera focused on the active vehicle.
+8. Long-duration sessions to expose memory growth, thermal throttling and battery cost.
+
+Record frame-time percentiles and spikes, CPU/GPU time where available, memory use, asset streaming stalls, thermal behaviour and simulation-step overruns. Test both Godot Mobile and Compatibility renderer paths on the actual A15 device before selecting the production renderer. Do not assume renderer names alone predict performance.
+
+### Acceptance principles
+
+- Sustained 60 FPS is the primary target, but must be reported as measured or unverified.
+- The game should degrade visual effects gracefully rather than destabilise flight simulation.
+- LOD and resolution transitions should be difficult to notice during normal play.
+- The active vehicle and important recovery machinery retain visual priority.
+- Large installation size is acceptable; uncontrolled runtime memory use is not.
+- The game should remain self-contained and playable offline.
+- Every optimisation must be validated by profiling; avoid adding complexity for theoretical gains alone.
+- Do not claim the Galaxy A15 can meet the full target until the stress-test scene has been built and run on the device for an extended period.
+
+### Research inspiration and implementation caution
+
+The design borrows publicly described principles rather than attempting to reproduce proprietary engine internals:
+- Rockstar RAGE: world streaming, asset prioritisation, persistence and scalable open-world representation.
+- Guerrilla/Decima and the Nubis cloud work: procedural cloud formation, atmospheric rendering and scalable environmental representation.
+- Insomniac: predictive world-tile streaming and temporal rendering/reconstruction techniques.
+- Godot: renderer selection, LOD, visibility ranges, instancing, occlusion and mobile profiling.
+
+These are inspiration and research directions, not proof that a particular technique will be optimal on this device. Confirm each technique against the selected Godot version, Android GPU and measured workload. Prefer built-in engine facilities when they are effective; add custom systems only to fill measured gaps.
