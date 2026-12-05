@@ -1,0 +1,117 @@
+extends Node3D
+
+const VehicleScene = preload("res://scenes/flight_vehicle.tscn")
+const HudScene = preload("res://scripts/flight_hud.gd")
+
+var vehicle: FlightVehicle
+var camera: Camera3D
+var hud: FlightHud
+var shutdown_confirmation: ConfirmationDialog
+var telemetry_accumulator: float = 0.0
+
+
+func _ready() -> void:
+	_build_environment()
+	vehicle = VehicleScene.instantiate() as FlightVehicle
+	vehicle.position = Vector3(0.0, 25.2, 0.0)
+	add_child(vehicle)
+	_build_camera()
+	_build_hud()
+
+
+func _process(delta: float) -> void:
+	if vehicle == null:
+		return
+	var target_position := vehicle.global_position + Vector3(0.0, 28.0, 92.0)
+	camera.global_position = camera.global_position.lerp(target_position, 1.0 - exp(-2.8 * delta))
+	camera.look_at(vehicle.global_position + Vector3(0.0, 12.0, 0.0), Vector3.UP)
+
+	telemetry_accumulator += delta
+	if telemetry_accumulator >= 0.12:
+		telemetry_accumulator = 0.0
+		hud.update_telemetry(vehicle.telemetry())
+
+
+func _build_environment() -> void:
+	var world := WorldEnvironment.new()
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_SKY
+	var sky := Sky.new()
+	var sky_material := ProceduralSkyMaterial.new()
+	sky_material.sky_top_color = Color(0.035, 0.075, 0.13)
+	sky_material.sky_horizon_color = Color(0.43, 0.55, 0.66)
+	sky_material.ground_bottom_color = Color(0.055, 0.065, 0.075)
+	sky_material.ground_horizon_color = Color(0.28, 0.32, 0.36)
+	sky.sky_material = sky_material
+	environment.sky = sky
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(0.55, 0.62, 0.72)
+	environment.ambient_light_energy = 0.55
+	world.environment = environment
+	add_child(world)
+
+	var sunlight := DirectionalLight3D.new()
+	sunlight.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
+	sunlight.light_energy = 1.15
+	sunlight.shadow_enabled = true
+	add_child(sunlight)
+
+	var ground_body := StaticBody3D.new()
+	ground_body.name = "Ground"
+	var ground_shape := CollisionShape3D.new()
+	ground_shape.shape = WorldBoundaryShape3D.new()
+	ground_body.add_child(ground_shape)
+	add_child(ground_body)
+
+	var ground := MeshInstance3D.new()
+	var ground_mesh := PlaneMesh.new()
+	ground_mesh.size = Vector2(5000.0, 5000.0)
+	ground.mesh = ground_mesh
+	var ground_material := StandardMaterial3D.new()
+	ground_material.albedo_color = Color(0.12, 0.15, 0.16)
+	ground_material.roughness = 0.95
+	ground.material_override = ground_material
+	ground.position.y = -0.05
+	add_child(ground)
+
+	var pad := MeshInstance3D.new()
+	var pad_mesh := CylinderMesh.new()
+	pad_mesh.top_radius = 15.0
+	pad_mesh.bottom_radius = 15.0
+	pad_mesh.height = 0.5
+	pad.mesh = pad_mesh
+	pad.position.y = -0.25
+	var pad_material := StandardMaterial3D.new()
+	pad_material.albedo_color = Color(0.22, 0.24, 0.26)
+	pad_material.metallic = 0.25
+	pad_material.roughness = 0.72
+	pad.material_override = pad_material
+	add_child(pad)
+
+
+func _build_camera() -> void:
+	camera = Camera3D.new()
+	camera.position = Vector3(0.0, 53.0, 92.0)
+	camera.fov = 55.0
+	camera.current = true
+	add_child(camera)
+	camera.look_at(Vector3(0.0, 25.0, 0.0), Vector3.UP)
+
+
+func _build_hud() -> void:
+	hud = HudScene.new() as FlightHud
+	add_child(hud)
+	hud.throttle_changed.connect(vehicle.set_throttle)
+	hud.attitude_changed.connect(vehicle.set_attitude_commands)
+	hud.control_mode_changed.connect(vehicle.set_control_mode)
+	hud.engine_shutdown_requested.connect(_confirm_engine_shutdown)
+
+	shutdown_confirmation = ConfirmationDialog.new()
+	shutdown_confirmation.title = "Engine shutdown"
+	shutdown_confirmation.dialog_text = "Shut down all running engines? The vehicle will lose powered thrust."
+	shutdown_confirmation.confirmed.connect(vehicle.shutdown_all_engines)
+	add_child(shutdown_confirmation)
+
+
+func _confirm_engine_shutdown() -> void:
+	shutdown_confirmation.popup_centered()
