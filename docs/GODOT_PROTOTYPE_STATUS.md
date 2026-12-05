@@ -50,7 +50,8 @@ Implemented:
 - KSP-style 1×/2×/5×/10× time scale and event fast-forward to MECO, orbital insertion, full orbit, re-entry, flip, landing or catch; event warp returns to 1× at the selected phase.
 - Pilot throttle override remains active while autopilot controls flight phase and attitude; a hand-back button restores guidance throttle.
 - Licensed Starship Block 3 exterior GLB fetched and optimised during CI; procedural body remains a fallback. Credits/asset licence panel included in pause menu.
-- Pause menu with Resume Game, Exit to Menu, Settings and Open Debug Log Folder; an in-app flight test menu is available after exiting to menu.
+- Main menu with exactly four World slots; create/load/reset, independent checksummed saves, per-World vehicle/atmosphere/camera state, 30-second simulation-time autosave and save-on-event/pause/menu/background.
+- Pause menu with Resume Game, Exit to Menu, Settings, Credits / Asset Licences and Open Debug Log Folder; exit to menu preserves the active World rather than resetting the vehicle.
 - Append-only session debug logging with app lifecycle, telemetry, camera gestures, pilot inputs, settings, engine controls and menu actions.
 - Procedural ground/pad/sky lighting and a textured target bullseye.
 - Procedural stainless-steel hull texture, staggered hexagonal TPS texture on the windward hull and all four flaps, and patchy frost/condensation overlays.
