@@ -12,14 +12,14 @@
 
 The additional official material adds several systems that were not covered in sufficient depth by the earlier flight-history and vehicle-variant documents:
 
-1. **Orbital propellant logistics:** NASA's HLS concept of operations involves a Starship storage depot, a fleet of more than ten tanker flights, repeated rendezvous and docking, and transfer of cryogenic propellant in low Earth orbit (LEO).
+1. **Orbital propellant logistics:** Earlier NASA HLS architecture material described a Starship storage depot, more than ten tanker flights and repeated cryogenic propellant transfer in low Earth orbit (LEO). NASA's 23 October 2026 architecture update changes the mission flow; use the dated current-architecture section below for present planning, and retain the older tanker-count/loiter figures only as historical programme context.
 2. **Cryogenic fluid management:** NASA identifies pressure control, thermal management, propellant settling, transfer-line chill-down, measurement and high-fill transfer as important technical challenges.
-3. **Long-duration mission operations:** The HLS concept includes a lander that may loiter in lunar orbit for up to 100 days after checkout. This introduces thermal, power, consumables, attitude-control and fault-management systems beyond a short suborbital flight.
-4. **Launch-site turnaround:** NASA OIG identifies a 12–24 day launch-pad turnover requirement in the planned HLS propellant-aggregation campaign. This makes ground processing and launch cadence meaningful simulation systems.
+3. **Long-duration mission operations:** Earlier HLS architecture studies included long-duration lunar-orbit loiter concepts (including a 100-day case). Do not assume that figure is a requirement of NASA's October 2026 revised mission architecture; treat it as historical planning context unless reconfirmed.
+4. **Launch-site turnaround:** NASA OIG's 12–24 day pad-turnover discussion belongs to the earlier HLS propellant-aggregation campaign baseline. Keep it as a dated historical planning assumption, not a confirmed cadence requirement for the revised October 2026 architecture.
 5. **Cape Canaveral / SLC-37:** The FAA's current project page confirms a proposed Starship/Super Heavy operation at Space Launch Complex 37, with a separate supplemental environmental review and a proposed annual ceiling of 76 launches and 152 landings. The FAA says SpaceX still needs a modified vehicle-operator licence before commercial operations there.
 6. **Environmental and airspace operations:** FAA environmental documents cover noise, debris, launch and landing corridors, temporary airspace closures, ocean landing zones and the expansion of operational cadence.
 7. **Human-rating and certification:** NASA retains responsibility for certifying HLS system design and flight readiness for crewed missions. The programme's risk model and certification gates provide a basis for advanced mission scenarios.
-8. **Recent V3-era flight details:** SpaceX's official Flight 12–15 material adds engine-out behaviour, V3 operations, orbital payload deployment, heatshield inspection cameras, revised tile retention, and a planned full two-stage return-and-catch mission.
+8. **Recent V3-era flight details:** Flight 12–15 material adds engine-out behaviour, V3 operations, orbital payload deployment, heatshield inspection cameras and revised tile retention. Flight 15 achieved the first Ship upper-stage catch, but the booster catch was aborted and diverted offshore; it was not a successful dual-stage catch.
 
 These findings are especially useful for expanding the simulator from a launch-and-landing experience into a persistent vehicle, ground-operations and orbital-logistics sandbox.
 
@@ -323,7 +323,7 @@ The dedicated Flight 15 page describes the intended full two-stage return-and-ca
 - Curved tile designs intended to reduce heating in tile gaps.
 - A return-to-launch-site decision dependent on vehicle health checks.
 
-For the simulator, treat Flight 15 as an important reference scenario for a complete reusable recovery loop. Preserve the distinction between an official launch archive record and any details that are still presented as planned in the dedicated page.
+For the simulator, Flight 15 is a reference scenario for Ship orbital return/catch and an independent booster catch-abort/ocean-divert. Do not label it a complete dual-stage recovery.
 
 ---
 
