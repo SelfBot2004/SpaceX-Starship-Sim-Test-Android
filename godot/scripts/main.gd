@@ -977,7 +977,7 @@ func _update_world_state(delta: float) -> void:
 
 
 func _save_active_world(reason: String) -> void:
-	if active_world_index < 0 or active_world.is_empty() or world_store == null or vehicle == null:
+	if not world_session_active or active_world_index < 0 or active_world.is_empty() or world_store == null or vehicle == null:
 		return
 	var vehicle_state := vehicle.get_persistent_state()
 	active_world["vehicle_state"] = vehicle_state
