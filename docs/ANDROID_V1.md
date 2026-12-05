@@ -39,4 +39,4 @@ gradle --no-daemon :app:assembleDebug
 python tools/apk_manager.py verify app/build/outputs/apk/debug/app-debug.apk
 ```
 
-See [APK handler and verifier documentation](../tools/README_APK.md).
+See [APK handler and verifier documentation](../tools/README_APK.md).\n\nSee [AI-readable diagnostics format](AI_READABLE_DIAGNOSTICS.md) for file schemas, retention, privacy and troubleshooting instructions.
