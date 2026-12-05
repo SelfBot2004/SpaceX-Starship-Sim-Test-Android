@@ -1,0 +1,191 @@
+{
+  "schema_version": 1,
+  "design_policy": "causal_fault_chains_component_level_not_single_health_bar",
+  "scenarios": [
+    {
+      "id": "sn8_header_tank_pressure_shortfall",
+      "reference": "SN8",
+      "trigger": "header_tank_pressure_below_required_range",
+      "chain": [
+        "header_tank_pressure_shortfall",
+        "landing_feed_performance_reduced",
+        "available_landing_thrust_below_required",
+        "touchdown_or_impact"
+      ],
+      "affected": [
+        "header_tank",
+        "pressurisation_system",
+        "feed_system",
+        "landing_engines"
+      ],
+      "source_ids": [
+        "ustranscom"
+      ],
+      "evidence_class": "DOCUMENTED"
+    },
+    {
+      "id": "sn9_landing_engine_no_relight",
+      "reference": "SN9",
+      "trigger": "landing_engine_relight_unavailable",
+      "chain": [
+        "engine_relight_attempt",
+        "engine_does_not_reach_stable_combustion",
+        "asymmetric_or_insufficient_thrust",
+        "landing_control_margin_lost"
+      ],
+      "affected": [
+        "engine_ignition_system",
+        "engine_controller",
+        "propellant_feed"
+      ],
+      "source_ids": [
+        "ustranscom"
+      ],
+      "evidence_class": "DOCUMENTED"
+    },
+    {
+      "id": "sn10_hard_touchdown_fire",
+      "reference": "SN10",
+      "trigger": "landing_touchdown_velocity_exceeds_structure_margin",
+      "chain": [
+        "hard_touchdown",
+        "structural_or_propellant_system_damage",
+        "post_landing_hazard",
+        "fire"
+      ],
+      "affected": [
+        "landing_structure",
+        "tank_or_feed_interfaces",
+        "aft_section"
+      ],
+      "source_ids": [
+        "ustranscom"
+      ],
+      "evidence_class": "DOCUMENTED"
+    },
+    {
+      "id": "sn11_fire_controller_hard_start",
+      "reference": "SN11",
+      "trigger": "in_flight_fire_damages_engine_controller",
+      "chain": [
+        "local_fire",
+        "controller_or_wiring_damage",
+        "engine_start_command",
+        "abnormal_hard_start",
+        "vehicle_loss"
+      ],
+      "affected": [
+        "engine_bay",
+        "electrical_harness",
+        "engine_controller",
+        "engine"
+      ],
+      "source_ids": [
+        "ustranscom"
+      ],
+      "evidence_class": "DOCUMENTED"
+    },
+    {
+      "id": "ift1_pad_and_vehicle_damage",
+      "reference": "IFT-01",
+      "trigger": "launch_vehicle_and_ground_system_anomalies",
+      "chain": [
+        "engine_or_feed_anomalies",
+        "leaks_or_fire",
+        "vehicle_control_degradation",
+        "pad_damage"
+      ],
+      "affected": [
+        "engines",
+        "feed_lines",
+        "avionics",
+        "launch_mount",
+        "deluge",
+        "ground_cabling"
+      ],
+      "source_ids": [
+        "spacex_archive"
+      ],
+      "evidence_class": "DOCUMENTED"
+    },
+    {
+      "id": "ift6_tower_abort_divert",
+      "reference": "IFT-06",
+      "trigger": "tower_health_interlock_not_satisfied",
+      "chain": [
+        "catch_system_health_check",
+        "catch_authorisation_inhibited",
+        "booster_divert_guidance",
+        "ocean_splashdown"
+      ],
+      "affected": [
+        "tower_sensors",
+        "arm_actuators",
+        "booster_navigation",
+        "booster_propellant_reserve"
+      ],
+      "source_ids": [
+        "spacex_archive"
+      ],
+      "evidence_class": "DOCUMENTED"
+    },
+    {
+      "id": "vibration_to_propellant_leak_game_chain",
+      "reference": null,
+      "trigger": "configurable_vibration_exceeds_joint_fatigue_threshold",
+      "chain": [
+        "mount_fatigue",
+        "line_joint_loosened",
+        "propellant_leak",
+        "local_ignition_or_fire",
+        "cable_damage",
+        "sensor_disagreement",
+        "engine_shutdown"
+      ],
+      "affected": [
+        "engine_mount",
+        "feed_line",
+        "valve_joint",
+        "thermal_protection",
+        "electrical_harness",
+        "flight_computer"
+      ],
+      "source_ids": [],
+      "evidence_class": "GAME_DESIGN",
+      "notes": "Illustrative causal game chain, not a claim about a specific historical flight."
+    }
+  ],
+  "component_categories": [
+    "engine",
+    "engine_mount",
+    "valve",
+    "feed_line",
+    "tank",
+    "header_tank",
+    "pressurisation",
+    "electrical_harness",
+    "flight_computer",
+    "sensor",
+    "flap_actuator",
+    "flap_surface",
+    "grid_fin_actuator",
+    "heatshield_tile",
+    "structure",
+    "catch_hardpoint",
+    "tower_arm",
+    "tower_actuator",
+    "pad_surface",
+    "ground_line",
+    "deluge_system"
+  ],
+  "condition_dimensions": [
+    "health",
+    "temperature",
+    "fatigue",
+    "leak_rate",
+    "calibration_error",
+    "availability",
+    "inspection_status",
+    "repair_status"
+  ]
+}
