@@ -19,6 +19,12 @@ EXPECTED_PACKAGE = "com.selfbot.starshipflightsimulator"
 class ApkError(RuntimeError):
     pass
 
+def _version_key(path: Path) -> tuple[int, ...]:
+    """Sort Android Build Tools versions numerically, not lexicographically."""
+    parts = re.findall(r"\d+", path.name)
+    return tuple(int(part) for part in parts) or (0,)
+
+
 def tool(name: str) -> str:
     found = shutil.which(name)
     if found:
@@ -26,11 +32,13 @@ def tool(name: str) -> str:
     sdk = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT")
     if sdk:
         suffix = ".bat" if os.name == "nt" else ""
-        candidates = [Path(sdk) / "build-tools" / version / (name + suffix)
-                      for version in sorted((Path(sdk) / "build-tools").glob("*"), reverse=True)]
+        build_tools = Path(sdk) / "build-tools"
+        candidates = [version / (name + suffix)
+                      for version in sorted((p for p in build_tools.glob("*") if p.is_dir()),
+                                            key=_version_key, reverse=True)]
         candidates += [Path(sdk) / "cmdline-tools" / "latest" / "bin" / (name + suffix)]
         for candidate in candidates:
-            if candidate.exists():
+            if candidate.is_file():
                 return str(candidate)
     raise ApkError(f"Required Android SDK tool not found: {name}. Install Android SDK Build Tools / Command-line Tools.")
 
@@ -104,15 +112,22 @@ def adb_command(serial: str | None, *args: str) -> list[str]:
         command += ["-s", serial]
     return command + list(args)
 
+def parse_installed_package_info(output: str, package: str) -> dict[str, str]:
+    """Parse dumpsys package output; keep missing metadata distinct from an absent package."""
+    version = re.search(r"\bversionName=([^\s]+)", output)
+    code = re.search(r"\bversionCode=(\d+)", output)
+    if not version and not code:
+        raise ApkError(f"Android returned no version metadata for installed package {package}")
+    return {"installed_version_name": version.group(1) if version else "unknown",
+            "installed_version_code": code.group(1) if code else "unknown"}
+
+
 def installed_package_info(serial: str | None, package: str) -> dict[str, str]:
     """Read the installed package's version metadata; Android enforces signer continuity."""
     output = run(adb_command(serial, "shell", "dumpsys", "package", package))
-    version = re.search(r"versionName=([^\\s]+)", output)
-    code = re.search(r"versionCode=(\\d+)", output)
-    if not version and not code:
-        raise ApkError(f"Package {package} is not installed or Android returned no package metadata")
-    return {"installed_version_name": version.group(1) if version else "unknown",
-            "installed_version_code": code.group(1) if code else "unknown"}
+    if f"Package [{package}]" not in output and f"Package {{{package}}}" not in output:
+        raise ApkError(f"Package {package} is not installed")
+    return parse_installed_package_info(output, package)
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Starship Flight Simulator APK handler and verifier")
