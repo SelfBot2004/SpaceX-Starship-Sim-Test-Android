@@ -1218,8 +1218,6 @@ func start_automated_test_flight() -> void:
 		orbital_coast_elapsed_s = 0.0
 		orbital_period_s = 0.0
 		orbital_insertion_complete = false
-	else:
-		autopilot_target_altitude_m = 6000.0
 	engine_out_triggered = false
 	engine_out_index = -1
 	last_flight_event = ""
