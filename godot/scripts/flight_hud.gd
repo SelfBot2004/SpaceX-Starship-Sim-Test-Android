@@ -55,6 +55,8 @@ var credits_window: Window
 var world_slot_labels: Array[Label] = []
 var world_slot_buttons: Array[Button] = []
 var world_reset_buttons: Array[Button] = []
+var world_reset_confirmation: ConfirmationDialog
+var pending_world_reset_slot := -1
 
 func _ready() -> void:
 	var root := Control.new()
@@ -263,6 +265,14 @@ func _build_main_menu(root: Control) -> void:
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.color = Color(0.005,0.01,0.02,0.88)
 	main_menu_overlay.add_child(shade)
+	world_reset_confirmation = ConfirmationDialog.new()
+	world_reset_confirmation.title = "RESET WORLD"
+	world_reset_confirmation.dialog_text = "This replaces the selected World and removes its previous recovery backup. Continue?"
+	world_reset_confirmation.confirmed.connect(func():
+		if pending_world_reset_slot >= 0:
+			world_reset_requested.emit(pending_world_reset_slot)
+		pending_world_reset_slot = -1)
+	main_menu_overlay.add_child(world_reset_confirmation)
 	var panel := PanelContainer.new()
 	panel.set_anchors_preset(Control.PRESET_CENTER)
 	panel.position = Vector2(-310,-260)
@@ -311,7 +321,9 @@ func _build_main_menu(root: Control) -> void:
 		var reset_button := Button.new()
 		reset_button.text = "RESET"
 		reset_button.custom_minimum_size = Vector2(92,48)
-		reset_button.pressed.connect(func(): world_reset_requested.emit(captured_slot))
+		reset_button.pressed.connect(func():
+			pending_world_reset_slot = captured_slot
+			world_reset_confirmation.popup_centered())
 		row.add_child(reset_button)
 		stack.add_child(row)
 		world_slot_labels.append(slot_label)
