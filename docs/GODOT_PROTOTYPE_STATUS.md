@@ -43,7 +43,13 @@ Implemented:
 - Two-mode Manual/Autopilot control; pilot attitude inputs remain available while autopilot guidance stays engaged.
 - Automated 6 km ascent, belly-flop, flip, powered descent and mock tower-catch state transitions.
 - Touch HUD, engine controls, live telemetry, atmosphere settings and reset.
-- Adaptive follow camera with Orbital, Cinematic, Flap Cam, Engine Cam and Tower Cam presets.
+- Landscape-only Android layout; ship-relative 360-degree Orbital camera with pinch zoom, double-tap recenter and full-envelope minimum zoom; Cinematic, Flap Cam, Engine Cam and Tower Cam presets.
+- Compact telemetry and hidden-by-default Ship Settings panel, preserving the main ship/plume view.
+- Suborbital and experimental orbital flight-plan selection with target altitude and heading/inclination input.
+- Experimental Earth-centred orbital gravity, radial ascent, gravity-turn attitude, tangential insertion, circular-orbit speed target, one-period coast event and manual re-entry request.
+- KSP-style 1×/2×/5×/10× time scale and event fast-forward to MECO, orbital insertion, full orbit, re-entry, flip, landing or catch; event warp returns to 1× at the selected phase.
+- Pilot throttle override remains active while autopilot controls flight phase and attitude; a hand-back button restores guidance throttle.
+- Licensed Starship Block 3 exterior GLB fetched and optimised during CI; procedural body remains a fallback. Credits/asset licence panel included in pause menu.
 - Pause menu with Resume Game, Exit to Menu, Settings and Open Debug Log Folder; an in-app flight test menu is available after exiting to menu.
 - Append-only session debug logging with app lifecycle, telemetry, camera gestures, pilot inputs, settings, engine controls and menu actions.
 - Procedural ground/pad/sky lighting and a textured target bullseye.
@@ -60,13 +66,13 @@ Still absent:
 - Variable mass distribution and centre-of-mass/inertia updates as propellant is consumed.
 - Validated per-flap aerodynamic lift/moment coefficients, hypersonic heating, TPS tile damage and structural failure. Flaps now produce physical force at their hinges, but coefficients and control laws remain simplified and unvalidated.
 - Horizontal landing guidance, landing-site selection, terrain avoidance and precision pad targeting.
-- Orbital mechanics, staging and Super Heavy; the current mock Mechazilla catch is a local solo-ship recovery demonstration only.
+- Validated orbital insertion and orbital re-entry. The new orbital mode is experimental Earth-centred point-mass gravity and a simplified tangential insertion controller; it has not yet passed a complete flight, fuel-margin or re-entry test. Booster staging, hot staging and a physically coupled Super Heavy vehicle are still absent; the current recovery is a solo-Ship demonstration.
 - Final Raptor audio, detailed engineering-grade Raptor meshes and calibrated plume/combustion effects; current engine models and plumes are procedural visual approximations.
 - Real cryogenic thermodynamics, boil-off, frost growth and vent flow; current frost and vent clouds are visual effects only.
 - Engineering-grade Mechazilla geometry, catch-pin load transfer, carriage/arm actuator dynamics, contact stress and validated catch-control tolerances. Current pin/pad collision is a game-scale contact proxy, not a structural simulation.
 - Persistent save integration with the four-World store.
 
-The current configuration retains gameplay placeholders for dry mass (120 t), propellant (450 t), per-engine thrust (2.25 MN), Isp (330 s), aerodynamic coefficients and control gains. These are not real Starship specifications. The visual engine class arrangement (three sea-level plus three vacuum) follows the public V3 architecture, but nozzle dimensions and mount coordinates are approximate.
+The suborbital configuration retains gameplay placeholders for dry mass (120 t), propellant (450 t), per-engine thrust (2.25 MN), Isp (330 s), aerodynamic coefficients and control gains. The experimental orbital plan loads 1,200 t propellant as a public-capacity assumption and uses the same simplified dry mass/thrust model; it is not a validated mass breakdown or full-stack ascent performance model. The visual engine class arrangement (three sea-level plus three vacuum) follows the public V3 architecture, but nozzle dimensions and mount coordinates are approximate.
 
 ## Verification
 
@@ -97,7 +103,8 @@ The original Kotlin beta APK remains a separate title-screen/diagnostics build. 
 2. Install and manually test on the Samsung Galaxy A15 5G.
 3. Fix any touch layout, orientation, crash, thermal or rendering issues found on-device.
 4. Validate the Ship 42 / V3 silhouette, engine-bay geometry, tile boundaries and flap profiles from multiple camera angles.
-5. Replace approximated Raptor geometry and procedural textures with photo-calibrated meshes/materials where public references permit.
-6. Calibrate per-flap aerodynamics, inertia, gimbal response, plume and cryogenic effects independently of the visual model.
-7. Replace the mock tower with measured catch-arm geometry, animated latches and contact/clearance telemetry.
-8. Integrate Godot into the main Android app only after the standalone test build is stable.
+5. Profile the imported Starship Block 3 GLB on the Galaxy A15 and tune mesh simplification, materials, reflections, plume and atmospheric effects to the mobile frame budget.
+6. Replace approximated Raptor geometry and procedural textures with photo-calibrated meshes/materials where public references permit.
+7. Calibrate per-flap aerodynamics, inertia, gimbal response, plume and cryogenic effects independently of the visual model.
+8. Replace the mock tower with measured catch-arm geometry, animated latches and contact/clearance telemetry.
+9. Integrate Godot into the main Android app only after the standalone test build is stable.
