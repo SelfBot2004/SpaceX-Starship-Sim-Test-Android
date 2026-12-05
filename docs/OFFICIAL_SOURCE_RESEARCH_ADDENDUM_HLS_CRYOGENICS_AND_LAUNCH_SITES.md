@@ -311,11 +311,17 @@ SpaceX describes Flight 14 as the first orbital Starship flight and first to del
 
 The official launch archive lists Flight 14 as an expended return. This is a useful example of an orbital mission that achieves major objectives without vehicle recovery.
 
-### Flight 15 (13 November 2026)
+### Flight 15 (13–14 November 2026)
 
-SpaceX's launch archive lists Flight 15 as a completed Starship mission from Pad 2 with Mechazilla as the return site. Its dedicated mission page still contains pre-launch wording, so the launch archive is the stronger source for the completed-mission status.
+The Ship deployed 26 Starlink V3 satellites, completed approximately 14 orbital revolutions, performed its deorbit and atmospheric return, and was successfully caught by the Starbase tower on 14 November. This was the first Starship upper-stage tower catch.
 
-The dedicated Flight 15 page describes the intended full two-stage return-and-catch profile and provides detailed countdown and mission-relative event timings. It also describes:
+Super Heavy did not complete its catch. Its boostback ended early after a low-fuel-mass alarm was reported during the webcast as an initial indication. Guidance then detected that the booster was outside the expected catch corridor, automatically aborted the tower catch and diverted offshore; the booster was lost during the divert sequence. Available post-flight reporting said the underlying cause of the low-fuel-mass alarm remained under investigation. Do not convert the alarm into a confirmed hardware root cause.
+
+The dedicated SpaceX Flight 15 page still contains stale pre-launch wording. Its planned timeline and design notes remain useful, but must not be treated as a complete post-flight outcome report. Corroborating post-flight coverage:
+- https://spaceflightnow.com/2026/11/13/live-coverage-starship-flight-15-attempts-to-recover-full-vehicle-in-double-launch-pad-catch/
+- https://www.space.com/news/live/spacex-starship-flight-15-live-updates-nov-14-2026-starship-first-double-landing-attempt
+
+The page also describes:
 - A 26-satellite Starlink V3 payload.
 - Three satellites equipped with cameras to inspect the Starship heatshield.
 - Additional tile-retention mechanisms in higher-risk areas.
