@@ -58,6 +58,7 @@ var max_q_pa := 0.0
 var mach_number := 0.0
 var target_error_m := 0.0
 var target_position := Vector3.ZERO
+var launch_site_origin := Vector3.ZERO
 var dynamic_pressure_pa := 0.0
 var aerodynamic_drag_n := 0.0
 var _flow_texture: Texture2D
