@@ -337,7 +337,7 @@ func _build_camera() -> void:
 	camera.global_position = Vector3(0.0,55.0,105.0)
 	camera.look_at(Vector3(0.0,25.0,0.0),Vector3.UP)
 
-func _input(event: InputEvent) -> void:
+func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		if event.pressed:
 			camera_touches[event.index] = event.position
