@@ -489,7 +489,7 @@ func _build_time_warp_window() -> void:
 	event_label.text = "FAST-FORWARD TO EVENT"
 	stack.add_child(event_label)
 	warp_event_selector = OptionButton.new()
-	for event_name in ["MECO","FLIP","LANDING","MECHAZILLA CATCH","FULL ORBIT","REENTRY"]:
+	for event_name in ["MECO","ORBIT INSERTION","FULL ORBIT","REENTRY","FLIP","LANDING","MECHAZILLA CATCH"]:
 		warp_event_selector.add_item(event_name)
 	stack.add_child(warp_event_selector)
 	var warp_button := Button.new()
@@ -529,6 +529,7 @@ func _build_plan_flight_window() -> void:
 	plan_type_selector.add_item("SUBORBITAL TEST / RETURN TO TOWER")
 	plan_type_selector.add_item("ORBITAL INSERTION / COAST")
 	plan_type_selector.item_selected.connect(func(i:int):
+		plan_altitude_slider.min_value = 80000.0 if i == 1 else 6000.0
 		plan_altitude_slider.value = 150000.0 if i == 1 else 6000.0)
 	stack.add_child(plan_type_selector)
 	var altitude_label := Label.new()
