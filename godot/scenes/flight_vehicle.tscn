@@ -7,7 +7,7 @@ radius = 4.5
 height = 52.1
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_catch_pin"]
-radius = 0.32
+radius = 0.20
 
 [node name="FlightTestVehicle" type="RigidBody3D"]
 mass = 570000.0
@@ -20,8 +20,8 @@ position = Vector3(0, 3.55, 0)
 
 [node name="CatchPinCollisionLeft" type="CollisionShape3D" parent="."]
 shape = SubResource("SphereShape3D_catch_pin")
-position = Vector3(-4.88, 17.0, 0.0)
+position = Vector3(-4.74, 17.0, 0.0)
 
 [node name="CatchPinCollisionRight" type="CollisionShape3D" parent="."]
 shape = SubResource("SphereShape3D_catch_pin")
-position = Vector3(4.88, 17.0, 0.0)
+position = Vector3(4.74, 17.0, 0.0)
