@@ -69,8 +69,12 @@ func _run_smoke_test() -> void:
 	var forward_b := Vector2(vehicle.flap_pivots[1].position.x, vehicle.flap_pivots[1].position.z)
 	var aft_a := Vector2(vehicle.flap_pivots[2].position.x, vehicle.flap_pivots[2].position.z)
 	var aft_b := Vector2(vehicle.flap_pivots[3].position.x, vehicle.flap_pivots[3].position.z)
-	if absf(absf(rad_to_deg(forward_a.angle_to(forward_b))) - 140.0) > 1.0:
-		push_error("Forward flap pair should be approximately 140 degrees apart.")
+	if absf(absf(rad_to_deg(forward_a.angle_to(forward_b))) - 164.0) > 1.0:
+		push_error("Forward flap hinge azimuths should be approximately 98 and 262 degrees.")
+		quit(1)
+		return
+	if absf(absf(rad_to_deg(vehicle.flap_base_angles[0]-vehicle.flap_base_angles[1])) - 136.0) > 1.0:
+		push_error("Forward flap planes should be approximately 136 degrees apart after their leeward offset.")
 		quit(1)
 		return
 	if absf(absf(rad_to_deg(aft_a.angle_to(aft_b))) - 180.0) > 1.0:
