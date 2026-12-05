@@ -3,7 +3,7 @@
 **Document type:** Living game design and technical specification  
 **Project name:** Starship Flight Simulator  
 **Target platform:** Android, initially Samsung Galaxy A15 5G  
-**Engine direction:** Godot 4, Compatibility renderer  
+**Engine direction:** Godot 4; renderer selection pending Galaxy A15 5G benchmarking (Mobile/Vulkan vs Compatibility/OpenGL ES)  
 **Status:** Design specification; features below are planned unless explicitly marked as prototype work  
 **Last consolidated:** 5 December 2026 (research integration and V4 infrastructure update)
 
@@ -49,9 +49,9 @@ Performance target: aim for 1280 × 720 internal rendering at 60 FPS while retai
 - Keep the total application memory footprint comfortably below approximately 1.2–1.5 GB on the 4 GB target device. This is a conservative engineering target, not a guaranteed Android process-kill threshold. Leave substantial headroom for Android, drivers, background services and transient allocations.
 - Add runtime quality tiers, dynamic resolution and controlled limits for particles, active entities, textures and cached assets. Record measured memory and frame-time results on the actual device.
 
-### Compatibility renderer constraints
+### Android renderer selection and Compatibility fallback constraints
 
-For Mali-G57 MC2 and Godot 4 Compatibility:
+For the Galaxy A15 5G Mali-G57 MC2 GPU, benchmark Godot Mobile (Vulkan) and Compatibility (OpenGL ES) on the actual device. If Compatibility is selected:
 
 - Avoid expensive multi-pass post-processing, real-time planar reflections and high-resolution dynamic shadows over large distances.
 - Prefer baked lighting where practical, gradient or cubemap skyboxes, limited shadow distance and a small number of important dynamic lights.
@@ -64,7 +64,7 @@ For Mali-G57 MC2 and Godot 4 Compatibility:
 
 Do not simulate the entire Solar System in one high-precision local physics space. Use a floating-origin or camera-relative coordinate strategy for local scenes, shifting the active simulation origin when the player moves beyond a configured radius. Keep authoritative orbital state in double-precision or suitably scaled logical coordinates outside the local Godot physics scene, then convert nearby objects into local coordinates. Use coordinate zones/transitions between pad-scale, regional, planetary and orbital scenes. Rebase all relevant bodies consistently and test that origin shifts do not create visible jumps, collision errors or save-state discontinuities.
 
-Use Godot 4 with the Compatibility renderer as the initial direction. Optimise for Mali-G57 and limited RAM. Use LODs, occlusion/frustum culling, bounded active entity counts, efficient particles, simplified distant terrain and ocean simulation, scalable shadows and lighting, texture budgets and selective simulation fidelity. Preserve core vehicle physics before spending resources on background detail.
+Use Godot 4 as the engine direction, but do not lock the renderer before target-device tests. Benchmark Mobile and Compatibility on the Galaxy A15 5G, then select the renderer that meets frame-time, stability, feature and thermal targets. Optimise for Mali-G57 and limited RAM. Use LODs, occlusion/frustum culling, bounded active entity counts, efficient particles, simplified distant terrain and ocean simulation, scalable shadows and lighting, texture budgets and selective simulation fidelity. Preserve core vehicle physics before spending resources on background detail.
 
 Use a landscape 16:9 gameplay viewport, scaled or letterboxed safely on the phone's 19.5:9 screen. Keep HUD controls within safe areas and avoid obstructing the 3D view. Touch controls must be practical for one-thumb and two-thumb play. Optional gyro and external controller support can be added if practical.
 
@@ -528,7 +528,7 @@ Update the research library as new flights, investigations and technical documen
 The following is a suggested order, not a claim that these systems are implemented.
 
 ### Phase 0 — Project foundation
-- Maintain Godot 4 project structure and Android Compatibility renderer.
+- Maintain Godot 4 project structure; select the Android renderer after target-device benchmarking.
 - Establish device performance profiling and touch-control foundation.
 - Create the four-World save architecture early.
 - Establish vehicle/component data models and versioned save format.
@@ -897,7 +897,7 @@ The project should be built in dependency order. Content breadth comes after the
 
 ### Stage 0 — Establish the real Android 3D project
 - Inspect and preserve the existing Kotlin title-screen shell.
-- Establish a clean Godot 4 Compatibility-renderer project and Android export pipeline.
+- Establish a clean Godot 4 Android project and export pipeline with Mobile and Compatibility test presets; select the production renderer only after target-device benchmarking.
 - Verify the project opens and exports on the available development workflow.
 - Create the first 3D test scene, touch input layer and performance instrumentation.
 - Establish the four World slots and isolation/save schema before adding complex persistent content.
