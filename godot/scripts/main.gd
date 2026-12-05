@@ -277,7 +277,7 @@ func _save_flight_debug_log() -> void:
 	var android_runtime = Engine.get_singleton("AndroidRuntime")
 	var activity = android_runtime.getActivity()
 	var ContentValues = JavaClassWrapper.wrap("android.content.ContentValues")
-	var MediaStore = JavaClassWrapper.wrap("android.provider.MediaStore")
+	var MediaStoreFiles = JavaClassWrapper.wrap("android.provider.MediaStore$Files")
 	var values = ContentValues.ContentValues()
 	var stamp := Time.get_datetime_string_from_system(true,true).replace(":","-").replace("T","_")
 	var filename := "flight_debug_%s.txt" % stamp
@@ -286,7 +286,7 @@ func _save_flight_debug_log() -> void:
 	values.put("relative_path","Documents/Starship Flight Simulator/")
 	values.put("is_pending",1)
 	var resolver = activity.getContentResolver()
-	var collection = MediaStore.Files.getContentUri("external")
+	var collection = MediaStoreFiles.getContentUri("external")
 	var file_uri = resolver.insert(collection,values)
 	if file_uri == null:
 		hud.show_debug_log_saved("SAVE FAILED")
