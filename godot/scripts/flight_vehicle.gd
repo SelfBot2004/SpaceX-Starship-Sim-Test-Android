@@ -726,7 +726,6 @@ func _update_automated_flight(delta: float, gravity: float, thrust_per_engine: f
 	var altitude := get_altitude_m()
 	var vertical_speed := linear_velocity.y
 	var reserve_kg := initial_propellant_kg * landing_fuel_target_fraction
-	var hard_floor_kg := initial_propellant_kg * landing_fuel_floor_fraction
 	var landing_flow := FlightModel.mass_flow_rate(thrust_per_engine * 2.0 * 0.72,float(config.get("specific_impulse_s",350.0)))
 	var landing_budget_kg := landing_flow * landing_burn_budget_seconds
 	var ascent_propellant_limit := reserve_kg + landing_budget_kg
@@ -770,7 +769,7 @@ func _update_automated_flight(delta: float, gravity: float, thrust_per_engine: f
 			if altitude <= 1200.0 and vertical_speed < -8.0:
 				autopilot_phase = "FLIP"
 				for i in range(engine_running.size()):
-					engine_running[i] = not engine_is_vacuum[i] and i != engine_out_index and i != engine_out_index
+					engine_running[i] = not engine_is_vacuum[i] and i != engine_out_index
 		"FLIP":
 			pitch_command = clampf(-global_basis.z.dot(Vector3.UP) * 2.5,-1.0,1.0)
 			yaw_command = clampf(-global_basis.x.dot(Vector3.UP) * 2.5,-1.0,1.0)
@@ -915,7 +914,7 @@ func request_automated_landing() -> void:
 	control_mode = "AUTOPILOT"
 	autopilot_phase = "FLIP" if global_basis.y.angle_to(Vector3.UP) > deg_to_rad(12.0) else "LANDING"
 	for i in range(engine_running.size()):
-		engine_running[i] = not engine_is_vacuum[i] and i != engine_out_index and i != engine_out_index
+		engine_running[i] = not engine_is_vacuum[i] and i != engine_out_index
 
 func _update_autopilot_touchdown() -> void:
 	if control_mode != "AUTOPILOT" or autopilot_phase != "LANDING":
