@@ -68,24 +68,33 @@ class MainActivity : Activity() {
         }
         content.addView(subtitle)
 
-        val status = label("V1.0.0  /  TITLE SCREEN BUILD", 10f, Color.rgb(242, 146, 61), true).apply {
+        val status = label("BETA 0.1.0  /  TITLE SCREEN PREVIEW", 10f, Color.rgb(242, 146, 61), true).apply {
             gravity = Gravity.CENTER
             setPadding(dp(14), dp(9), dp(14), dp(9))
             background = rounded(Color.rgb(19, 22, 26), 8)
         }
         content.addView(status)
 
-        val launchButton = Button(this).apply {
-            text = "FLIGHT SYSTEMS  ·  COMING SOON"
+        val startButton = Button(this).apply {
+            text = "ENTER BETA PREVIEW"
             isAllCaps = false
-            isEnabled = false
-            alpha = 0.78f
-            setTextColor(Color.WHITE)
-            setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(65, 72, 79)))
+            textSize = 15f
+            typeface = Typeface.create("sans-serif", Typeface.BOLD)
+            setTextColor(Color.rgb(8, 12, 16))
+            setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(242, 146, 61)))
+            setOnClickListener { showBetaNotice() }
         }
-        content.addView(launchButton, LinearLayout.LayoutParams(dp(300), dp(54)).apply {
+        content.addView(startButton, LinearLayout.LayoutParams(dp(300), dp(54)).apply {
             topMargin = dp(28)
         })
+
+        val worldsButton = menuButton("WORLDS") { showWorldsPreview() }
+        content.addView(worldsButton, LinearLayout.LayoutParams(dp(300), dp(46)).apply {
+            topMargin = dp(8)
+        })
+
+        val settingsButton = menuButton("SETTINGS") { showSettingsPreview() }
+        content.addView(settingsButton, LinearLayout.LayoutParams(dp(300), dp(46)))
 
         val creditsButton = Button(this).apply {
             text = "Credits & licences"
@@ -176,6 +185,69 @@ class MainActivity : Activity() {
     override fun onPause() {
         DiagnosticsLogger.event("APP_PAUSED")
         super.onPause()
+    }
+
+    private fun menuButton(title: String, action: () -> Unit): Button =
+        Button(this).apply {
+            text = title
+            isAllCaps = false
+            textSize = 13f
+            typeface = Typeface.create("sans-serif", Typeface.BOLD)
+            setTextColor(Color.rgb(226, 232, 237))
+            setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(29, 35, 42)))
+            setOnClickListener { action() }
+        }
+
+    private fun showBetaNotice() {
+        DiagnosticsLogger.event("BETA_PREVIEW_OPENED")
+        AlertDialog.Builder(this)
+            .setTitle("Beta preview")
+            .setMessage(
+                "This is the first Android beta: an interactive title screen and app shell.\n\n" +
+                "The 3D flight simulator, vehicle controls, launch operations and persistent Worlds " +
+                "are not part of this build yet. This button will become the entry point to the sandbox " +
+                "when those systems are ready."
+            )
+            .setPositiveButton("Understood", null)
+            .show()
+    }
+
+    private fun showWorldsPreview() {
+        DiagnosticsLogger.event("WORLDS_PREVIEW_OPENED")
+        val slots = arrayOf(
+            "WORLD 01  ·  NOT AVAILABLE IN THIS BETA",
+            "WORLD 02  ·  NOT AVAILABLE IN THIS BETA",
+            "WORLD 03  ·  NOT AVAILABLE IN THIS BETA",
+            "WORLD 04  ·  NOT AVAILABLE IN THIS BETA"
+        )
+        AlertDialog.Builder(this)
+            .setTitle("Worlds")
+            .setMessage(
+                "The game is planned to have exactly four independent persistent Worlds. " +
+                "Save creation and loading are not implemented in this title-screen preview."
+            )
+            .setItems(slots) { _, index ->
+                DiagnosticsLogger.event("WORLD_SLOT_PREVIEW_SELECTED", "slot" to (index + 1))
+                AlertDialog.Builder(this)
+                    .setTitle("World ${index + 1}")
+                    .setMessage("World save functionality is not included in this beta.")
+                    .setPositiveButton("OK", null)
+                    .show()
+            }
+            .setNegativeButton("Close", null)
+            .show()
+    }
+
+    private fun showSettingsPreview() {
+        DiagnosticsLogger.event("SETTINGS_PREVIEW_OPENED")
+        AlertDialog.Builder(this)
+            .setTitle("Settings")
+            .setMessage(
+                "Settings controls will be added alongside the systems they configure.\n\n" +
+                "Graphics, audio, touch-control and accessibility settings are not available in this preview."
+            )
+            .setPositiveButton("Close", null)
+            .show()
     }
 
     private fun showDiagnostics() {
