@@ -67,6 +67,10 @@ func _run_smoke_test() -> void:
 			push_error("When the licensed mobile GLB is available, it must replace the procedural hull fallback.")
 			quit(1)
 			return
+		if not vehicle.external_raptor_loaded:
+			push_error("The licensed V3 GLB must expose its detailed Ship Raptor 3 mesh group.")
+			quit(1)
+			return
 		var imported_model := vehicle.get_node_or_null("LicensedStarshipV3Exterior") as Node3D
 		if imported_model == null or absf(imported_model.scale.x-4.915094) > 0.001 or absf(imported_model.position.y+93.7689) > 0.02:
 			push_error("Imported V3 model must align its 52.1 m Ship envelope to the physics origin.")
