@@ -27,7 +27,7 @@ func _run_smoke_test() -> void:
 		quit(1)
 		return
 	var skirt_bottom_y := vehicle.global_position.y - 22.5
-	var launch_mount := scene.get_node_or_null("LaunchMount")
+	var launch_mount := scene.get_node_or_null("ActiveLaunchSite/LaunchMount")
 	if launch_mount == null or launch_mount.get_child_count() < 9:
 		push_error("Eight-point fixed launch mount must support the Starship skirt.")
 		quit(1)
@@ -36,7 +36,7 @@ func _run_smoke_test() -> void:
 		push_error("Aft skirt should sit on the elevated launch mount; root_y=%.3f skirt_bottom_y=%.3f." % [vehicle.global_position.y,skirt_bottom_y])
 		quit(1)
 		return
-	var tower := scene.get_node_or_null("MechazillaLaunchTower")
+	var tower := scene.get_node_or_null("ActiveLaunchSite/MechazillaLaunchTower")
 	var catch_arms: Array = scene.get("mock_catch_arms")
 	if tower == null or tower.get_child_count() < 35 or catch_arms.size() != 2:
 		push_error("Mechazilla should contain a detailed lattice tower and two chopstick arms.")
