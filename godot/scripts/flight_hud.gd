@@ -71,13 +71,13 @@ func _ready() -> void:
 	var actions := HBoxContainer.new()
 	content.add_child(actions)
 	var auto := Button.new()
-	auto.text = "AUTO 6 KM BELLYFLOP"
+	auto.text = "AUTO FLIGHT  /  6 KM → BELLYFLOP → CATCH"
 	auto.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	auto.custom_minimum_size.y = 46
 	auto.pressed.connect(func(): auto_test_flight_requested.emit())
 	actions.add_child(auto)
 	var land := Button.new()
-	land.text = "AUTO LAND"
+	land.text = "AUTOPILOT CATCH FROM HERE"
 	land.custom_minimum_size.y = 46
 	land.pressed.connect(func(): auto_landing_requested.emit())
 	actions.add_child(land)
@@ -91,8 +91,12 @@ func _ready() -> void:
 	env.pressed.connect(_open_atmosphere)
 	content.add_child(env)
 	_build_atmosphere_window()
-	throttle_slider = _add_slider(content,"THROTTLE",0.0,1.0,0.0)
+	throttle_slider = _add_slider(content,"THROTTLE  /  MANUAL ONLY",0.0,1.0,0.0)
 	throttle_slider.value_changed.connect(func(v:float): throttle_changed.emit(v))
+	var pilot_label := Label.new()
+	pilot_label.text = "PILOT ATTITUDE INPUTS  /  ACTIVE IN BOTH MODES"
+	pilot_label.add_theme_color_override("font_color",Color(0.88,0.90,0.92))
+	content.add_child(pilot_label)
 	var axes := HBoxContainer.new()
 	content.add_child(axes)
 	pitch_slider = _add_axis(axes,"PITCH")
@@ -234,6 +238,7 @@ func update_telemetry(data:Dictionary) -> void:
 	]
 	autopilot_status_label.text = "%s / %s" % [str(data.get("mode","MANUAL")), str(data.get("autopilot_phase","IDLE"))]
 	var auto := str(data.get("mode","MANUAL")) == "AUTOPILOT"
+	mode_selector.select(1 if auto else 0)
 	throttle_slider.editable = not auto
 	pitch_slider.editable = true
 	yaw_slider.editable = true
