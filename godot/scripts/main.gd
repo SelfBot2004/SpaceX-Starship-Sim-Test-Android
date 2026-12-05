@@ -15,6 +15,10 @@ var last_debug_engine_count := -1
 var mock_catch_arms: Array[Node3D] = []
 var mock_catch_amount := 0.0
 var last_catch_phase := ""
+var camera_yaw := 0.0
+var camera_pitch := 0.12
+var camera_distance := 105.0
+var camera_touches: Dictionary = {}
 
 func _ready() -> void:
 	_open_flight_debug_log()
@@ -28,9 +32,10 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if vehicle == null: return
-	var target := vehicle.global_position + Vector3(0.0,30.0,105.0)
-	camera.global_position = camera.global_position.lerp(target,1.0-exp(-2.0*delta))
-	camera.look_at(vehicle.global_position+Vector3(0.0,8.0,0.0),Vector3.UP)
+	var focus := vehicle.global_position + Vector3(0.0,8.0,0.0)
+	var orbit := Vector3(sin(camera_yaw) * cos(camera_pitch), sin(camera_pitch), cos(camera_yaw) * cos(camera_pitch)) * camera_distance
+	camera.global_position = camera.global_position.lerp(focus + orbit,1.0-exp(-5.0*delta))
+	camera.look_at(focus,Vector3.UP)
 	_update_mock_catch(delta)
 	telemetry_accumulator += delta
 	if telemetry_accumulator >= 0.12:
@@ -115,7 +120,10 @@ func _update_mock_catch(delta: float) -> void:
 	if vehicle == null or mock_catch_arms.size() != 2:
 		return
 	var caught := str(vehicle.autopilot_phase) == "CAUGHT"
-	mock_catch_amount = move_toward(mock_catch_amount,1.0 if caught else 0.0,delta * 0.75)
+	mock_catch_amount = move_toward(mock_catch_amount,1.0 if caught else 0.0,delta * 0.24)
+	if caught:
+		vehicle.global_basis = vehicle.global_basis.slerp(Basis.IDENTITY,clampf(delta * 0.32,0.0,1.0))
+		vehicle.global_position.y = move_toward(vehicle.global_position.y,55.0,delta * 1.8)
 	for i in range(mock_catch_arms.size()):
 		var side := -1.0 if i == 0 else 1.0
 		mock_catch_arms[i].position.x = side * lerpf(14.0,12.0,mock_catch_amount)
@@ -323,11 +331,42 @@ func _build_environment() -> void:
 
 func _build_camera() -> void:
 	camera = Camera3D.new()
-	camera.position = Vector3(0.0,55.0,105.0)
 	camera.fov = 58.0
 	camera.current = true
 	add_child(camera)
+	camera.global_position = Vector3(0.0,55.0,105.0)
 	camera.look_at(Vector3(0.0,25.0,0.0),Vector3.UP)
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			camera_touches[event.index] = event.position
+		else:
+			camera_touches.erase(event.index)
+	elif event is InputEventScreenDrag and camera_touches.has(event.index):
+		var previous: Vector2 = camera_touches[event.index]
+		camera_touches[event.index] = event.position
+		if camera_touches.size() >= 2:
+			var keys := camera_touches.keys()
+			var a: Vector2 = camera_touches[keys[0]]
+			var b: Vector2 = camera_touches[keys[1]]
+			var old_a := a if keys[0] != event.index else previous
+			var old_b := b if keys[1] != event.index else previous
+			var old_distance := old_a.distance_to(old_b)
+			var new_distance := a.distance_to(b)
+			if old_distance > 1.0:
+				camera_distance = clampf(camera_distance * old_distance / maxf(new_distance,1.0),42.0,190.0)
+		else:
+			camera_yaw -= (event.position.x - previous.x) * 0.008
+			camera_pitch = clampf(camera_pitch + (event.position.y - previous.y) * 0.006,-0.65,0.75)
+	elif event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			camera_distance = maxf(42.0,camera_distance * 0.88)
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			camera_distance = minf(190.0,camera_distance * 1.12)
+	elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		camera_yaw -= event.relative.x * 0.008
+		camera_pitch = clampf(camera_pitch + event.relative.y * 0.006,-0.65,0.75)
 
 func _build_hud() -> void:
 	hud = HudScene.new() as FlightHud
