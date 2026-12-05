@@ -54,6 +54,10 @@ func _run_tests() -> void:
 	corrupt.close()
 	var recovered: Dictionary = store.load_world(0)
 	_expect(recovered.get("display_name") == "Test World A", "Corruption recovery should use the previous valid snapshot from the same World.")
+	_expect(store.reset_world(0,"Reset World A"), "An explicit World reset should create a clean new slot.")
+	var reset_world: Dictionary = store.load_world(0)
+	_expect(reset_world.get("display_name") == "Reset World A" and reset_world.get("vehicle_state",{}).is_empty(), "A reset World must not retain the previous vehicle state.")
+	_expect(not FileAccess.file_exists(primary_path+".bak"), "A deliberate reset must remove the old recoverable backup.")
 
 	slots = store.list_slots()
 	_expect(slots.size() == 4, "World count must remain exactly four after writes.")
