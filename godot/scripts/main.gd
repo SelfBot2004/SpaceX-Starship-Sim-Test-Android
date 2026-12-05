@@ -904,6 +904,7 @@ func _refresh_world_menu() -> void:
 
 
 func _on_world_selected(slot_index: int) -> void:
+	_set_time_warp(1.0,"world load")
 	if active_world_index >= 0:
 		_save_active_world("world_switch")
 	var loaded: Dictionary = world_store.load_world(slot_index)
@@ -931,9 +932,15 @@ func _on_world_selected(slot_index: int) -> void:
 	var environment_state: Variant = active_world.get("environment_settings",{})
 	if environment_state is Dictionary and not environment_state.is_empty():
 		vehicle.set_atmosphere_settings(environment_state)
+		hud.set_atmosphere_settings(environment_state)
+	else:
+		var default_environment := {"sea_level_density_kg_m3":1.225,"scale_height_m":8500.0,"gravity_m_s2":9.81,"wind_speed_m_s":0.0,"wind_direction_degrees":0.0}
+		vehicle.set_atmosphere_settings(default_environment)
+		hud.set_atmosphere_settings(default_environment)
 	var sandbox_state: Variant = active_world.get("sandbox_settings",{})
 	if sandbox_state is Dictionary:
 		camera_mode = str(sandbox_state.get("camera_mode","ORBITAL"))
+		hud.set_camera_mode(camera_mode)
 		camera_yaw = float(sandbox_state.get("camera_yaw",0.0))
 		camera_pitch = float(sandbox_state.get("camera_pitch",0.12))
 		camera_distance = clampf(float(sandbox_state.get("camera_distance",96.0)),80.0,240.0)
