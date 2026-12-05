@@ -29,5 +29,5 @@ All third-party datasets, imagery, models and code require a separate licence ch
 
 ## Validation
 
-Run `python tools/validate_game_data.py` from the repository root. GitHub Actions also runs this validator when data files or the validator change. The validator checks JSON parsing, source IDs, vehicle references, evidence-class vocabulary, duplicate IDs and the exactly-four-World invariant.
+Run `python tools/validate_game_data.py` from the repository root. GitHub Actions also runs this validator when data files or the validator change. The validator checks manifest paths and counts, JSON parsing, source IDs, vehicle and engine-family references, parent-configuration references, evidence-class vocabulary, unique vehicle/engine/site/facility/recovery/flight/failure IDs, ordered flight-event indices and the exactly-four-World invariant.
 
