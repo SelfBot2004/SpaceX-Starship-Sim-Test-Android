@@ -1405,7 +1405,7 @@ func start_automated_test_flight() -> void:
 	engine_out_index = -1
 	last_flight_event = ""
 	last_flight_event_detail = ""
-	target_position = Vector3.ZERO
+	target_position = launch_site_origin
 	touchdown_detected = false
 	for i in range(engine_running.size()):
 		engine_running[i] = flight_plan_type == "ORBITAL" or not engine_is_vacuum[i]
@@ -1466,9 +1466,14 @@ func _update_autopilot_touchdown() -> void:
 		last_flight_event_detail = "left_pin_contact=true;right_pin_contact=true;ship_centre_y=58.0m;pin_plane_y=75.0m"
 		flight_event_sequence += 1
 
+func set_launch_site_origin(origin: Vector3) -> void:
+	launch_site_origin = origin
+	target_position = origin
+
+
 func reset_flight_test() -> void:
 	freeze = true
-	global_transform = Transform3D(Basis.IDENTITY,Vector3(-120.0,25.125,0.0))
+	global_transform = Transform3D(Basis.IDENTITY,launch_site_origin+Vector3(-120.0,25.125,0.0))
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	sleeping = false
@@ -1481,6 +1486,7 @@ func reset_flight_test() -> void:
 	aerodynamic_drag_n = 0.0
 	mach_number = 0.0
 	target_error_m = 0.0
+	target_position = launch_site_origin
 	for i in range(engine_running.size()):
 		engine_running[i] = true
 	throttle_command = 0.0
