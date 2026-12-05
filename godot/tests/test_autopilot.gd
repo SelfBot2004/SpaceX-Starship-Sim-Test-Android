@@ -30,21 +30,30 @@ func _run_tests() -> void:
 	_expect(vehicle.control_mode == "AUTOPILOT", "Pilot axis input must not disengage autopilot.")
 	_expect(is_equal_approx(vehicle.pilot_pitch_input,0.25) and is_equal_approx(vehicle.pilot_yaw_input,-0.35) and is_equal_approx(vehicle.pilot_roll_input,0.45), "All three pilot attitude axes should be accepted in autopilot.")
 	_expect(is_equal_approx(vehicle.autopilot_target_altitude_m,6000.0), "Auto flight target must be 6 km.")
+	vehicle.dry_mass_kg = 120000.0
+	vehicle.propellant_remaining_kg = 230000.0
+	vehicle.mass = 350000.0
+	vehicle.global_position.y = 4825.0
+	vehicle.linear_velocity = Vector3.ZERO
 	vehicle._update_automated_flight(0.02,9.81,2250000.0)
-	_expect(vehicle.throttle_command > 0.0, "Ascent guidance should command throttle.")
+	_expect(vehicle.autopilot_phase == "ASCENT_ENGINE_OUT", "A controlled engine-out should occur near 4.8 km only when two engines can still climb.")
+	_expect(vehicle.engine_out_triggered and vehicle.get_running_engine_count() == 2, "Engine-out should shut down exactly one sea-level Raptor.")
+	_expect(vehicle.last_flight_event == "ENGINE_OUT" and vehicle.flight_event_sequence == 1, "Engine-out should emit a diagnostic event.")
+	_expect(vehicle.throttle_command > 0.0 and vehicle.throttle_command <= 1.0, "Two-engine ascent guidance should continue commanding a climb.")
 	vehicle.global_position.y = 6025.0
 	vehicle.linear_velocity = Vector3(0.0,80.0,0.0)
 	vehicle._update_automated_flight(0.02,9.81,2250000.0)
 	_expect(vehicle.autopilot_phase == "BELLYFLOP", "At 6 km the autopilot should cut engines and enter belly-flop.")
 	_expect(vehicle.get_running_engine_count() == 0, "Engines should be cut during the unpowered belly-flop.")
-	vehicle.global_position.y = 425.0
+	vehicle.global_position.y = 1225.0
 	vehicle._update_automated_flight(0.02,9.81,2250000.0)
 	_expect(vehicle.autopilot_phase == "FLIP", "Low-altitude guidance should begin the flip.")
-	_expect(vehicle.get_running_engine_count() == 3, "Only the three sea-level Raptors should be available for the landing burn.")
+	_expect(vehicle.get_running_engine_count() == 2, "The failed sea-level Raptor must remain shut down for the landing burn.")
 	vehicle.global_basis = Basis.IDENTITY
 	vehicle._update_automated_flight(0.02,9.81,2250000.0)
 	_expect(vehicle.autopilot_phase == "LANDING", "Upright attitude should transition into powered landing.")
 	_expect(vehicle.throttle_command > 0.0, "Landing guidance should command powered descent.")
+	_expect(vehicle.propellant_remaining_kg / vehicle.initial_propellant_kg > 0.15, "Landing test must retain at least the 15% emergency fuel floor.")
 	vehicle.global_position = Vector3(2.0,75.0,3.0)
 	vehicle.linear_velocity = Vector3(0.0,-0.5,0.0)
 	vehicle._update_autopilot_touchdown()
