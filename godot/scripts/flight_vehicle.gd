@@ -222,6 +222,12 @@ func _build_vehicle_visuals() -> void:
 		process_material.scale_min = 0.55
 		process_material.scale_max = 1.35
 		process_material.color = Color(0.82, 0.91, 0.98, 0.34)
+		var vent_gradient := Gradient.new()
+		vent_gradient.set_color(0,Color(0.82,0.91,0.98,0.30))
+		vent_gradient.set_color(1,Color(0.82,0.91,0.98,0.0))
+		var vent_ramp := GradientTexture1D.new()
+		vent_ramp.gradient = vent_gradient
+		process_material.color_ramp = vent_ramp
 		vent.process_material = process_material
 		var puff := SphereMesh.new()
 		puff.radius = 0.42
@@ -443,21 +449,18 @@ func _make_revolved_profile(profile: Array[Vector2], segments: int) -> ArrayMesh
 			var p01 := Vector3(cos(a1) * profile[j].x, profile[j].y, sin(a1) * profile[j].x)
 			var p10 := Vector3(cos(a0) * profile[j + 1].x, profile[j + 1].y, sin(a0) * profile[j + 1].x)
 			var p11 := Vector3(cos(a1) * profile[j + 1].x, profile[j + 1].y, sin(a1) * profile[j + 1].x)
-			surface.set_uv(Vector2(float(i) / segments, float(j) / maxf(1.0, profile.size() - 1)))
-			surface.add_vertex(p00)
-			surface.set_uv(Vector2(float(i) / segments, float(j + 1) / maxf(1.0, profile.size() - 1)))
-			surface.add_vertex(p10)
-			surface.set_uv(Vector2(float(i + 1) / segments, float(j + 1) / maxf(1.0, profile.size() - 1)))
-			surface.add_vertex(p11)
-			surface.set_uv(Vector2(float(i) / segments, float(j) / maxf(1.0, profile.size() - 1)))
-			surface.add_vertex(p00)
-			surface.set_uv(Vector2(float(i + 1) / segments, float(j + 1) / maxf(1.0, profile.size() - 1)))
-			surface.add_vertex(p11)
-			surface.set_uv(Vector2(float(i + 1) / segments, float(j) / maxf(1.0, profile.size() - 1)))
-			surface.add_vertex(p01)
+			var v0 := float(j) / float(maxi(1,profile.size() - 1))
+			var v1 := float(j + 1) / float(maxi(1,profile.size() - 1))
+			var u0 := float(i) / float(segments)
+			var u1 := float(i + 1) / float(segments)
+			surface.set_uv(Vector2(u0,v0)); surface.add_vertex(p00)
+			surface.set_uv(Vector2(u0,v1)); surface.add_vertex(p10)
+			surface.set_uv(Vector2(u1,v1)); surface.add_vertex(p11)
+			surface.set_uv(Vector2(u0,v0)); surface.add_vertex(p00)
+			surface.set_uv(Vector2(u1,v1)); surface.add_vertex(p11)
+			surface.set_uv(Vector2(u1,v0)); surface.add_vertex(p01)
 	surface.generate_normals()
 	return surface.commit()
-
 
 func _make_profile_sector_mesh(profile: Array[Vector2], start_deg: float, end_deg: float, segments: int) -> ArrayMesh:
 	var surface := SurfaceTool.new()
