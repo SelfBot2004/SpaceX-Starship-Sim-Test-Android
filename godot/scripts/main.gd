@@ -107,8 +107,9 @@ func _process(delta: float) -> void:
 		_write_debug_event("TIME_WARP_EVENT_FAILED","phase=%s" % failed_phase)
 	elif not time_warp_target_phase.is_empty() and time_warp_event_elapsed_s >= time_warp_event_timeout_s:
 		var timed_out_target := time_warp_target_phase
+		var timed_out_elapsed := time_warp_event_elapsed_s
 		_set_time_warp(1.0,"event warp timeout")
-		_write_debug_event("TIME_WARP_EVENT_TIMEOUT","target=%s;elapsed_s=%.1f" % [timed_out_target,time_warp_event_elapsed_s])
+		_write_debug_event("TIME_WARP_EVENT_TIMEOUT","target=%s;elapsed_s=%.1f" % [timed_out_target,timed_out_elapsed])
 
 	_update_mock_catch(delta)
 	telemetry_accumulator += delta
