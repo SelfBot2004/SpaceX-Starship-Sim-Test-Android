@@ -6,17 +6,17 @@
 
 ## Current 3D test scene
 
-The Godot project is in `godot/`. It contains a procedural launch/test environment, mock Mechazilla catch tower, camera, flight HUD and a procedural Starship V3-inspired upper-stage test vehicle. The vehicle exterior is now being rebuilt against a **Starship V3 / Block 3 public-reference snapshot**, using Ship 42 (Flight 15 catch) and Ship 40 (Flight 13 barge recovery) as separate recent vehicle references. The model uses an approximately 52.1 m overall ship height and 9 m diameter, a multi-station ogive nose, a stainless-steel barrel, circumferential ring joints, a curved windward ceramic-tile sector, four independently animated flaps in the correct two-forward/two-aft arrangement, and a six-engine layout visually separating three sea-level bells from three larger vacuum bells.
+The Godot project is in `godot/`. It contains a launch/test environment, Mechazilla catch prototype, ship-relative/cinematic camera system, flight HUD and a licensed Starship Block 3 exterior GLB fetched and optimised during CI. A procedural body remains as a fallback when the external asset is unavailable. The vehicle exterior is now being rebuilt against a **Starship V3 / Block 3 public-reference snapshot**, using Ship 42 (Flight 15 catch) and Ship 40 (Flight 13 barge recovery) as separate recent vehicle references. The model uses an approximately 52.1 m overall ship height and 9 m diameter, a multi-station ogive nose, a stainless-steel barrel, circumferential ring joints, a curved windward ceramic-tile sector, four independently animated flaps in the correct two-forward/two-aft arrangement, and a six-engine layout visually separating three sea-level bells from three larger vacuum bells.
 
 The forward flap pair is placed high on the ogive, with its root profile following the nose taper and its panels swept toward shorter outboard tips; the aft pair is lower, opposite each other and tapers from root to tip. The forward hinge height, aft hinge band, tip reach and panel thickness are photo-derived estimates, not dimensioned SpaceX drawings. V3 aft-hinge RCS outlet/manifold and plume proxies are visible, with a simplified low-dynamic-pressure attitude-control handover; exact RCS positions and specifications are not public. The Ship collision capsule now matches the 52.1 m by 9 m public envelope, with two additional physical catch-pin collision shapes.
 
 ## Flight controls
 
-The HUD now exposes exactly two modes:
+The flight deck exposes exactly two control modes:
 - **Manual:** throttle, pitch, yaw and roll are direct pilot commands.
-- **Autopilot:** guidance controls the flight phases and throttle, while pitch, yaw and roll remain available as additive pilot torque inputs. Moving an attitude slider does not disengage autopilot. Throttle remains guidance-managed in this mode.
+- **Autopilot:** guidance controls flight phases and attitude, while pitch, yaw and roll remain additive pilot inputs. Throttle can be overridden manually without disengaging autopilot, and a hand-back control restores automatic throttle.
 
-The primary launch action starts the vehicle upright on a ground pad offset 120 m from the tower and runs a single 6 km ascent, engine cutoff, target-directed bellyflop, powered flip, landing burn and fixed-height chopstick catch sequence. Selecting Autopilot from standby starts this same sequence rather than leaving the vehicle in an idle autopilot state. The vacuum engines remain visible but are excluded from the atmospheric test profile. Around 4.8 km, one sea-level Raptor is deliberately cut only when two-engine T/W is at least 1.12 and the landing fuel budget remains protected; the reduced-thrust vehicle continues toward 6 km. If the engine-out gate is not satisfied, no forced cutoff occurs. The ascent controller reserves an 18% landing target plus a 23-second two-engine landing-burn estimate; 15% is tracked as a lower reserve floor. Actual end-of-flight reserve is not yet validated. Guidance is still a simplified experimental game controller, not flight-qualified guidance or Starship flight software.
+The app opens on exactly four World slots. Each World has independent checksummed persistence for vehicle state, propellant, engine states, flight plan, atmosphere and camera settings. The primary launch action starts the vehicle upright on a ground pad offset 120 m from the tower and runs a selected-altitude suborbital ascent, engine cutoff, target-directed bellyflop, powered flip, landing burn and fixed-height chopstick catch sequence. The flight planner also exposes an experimental Earth-centred orbital ascent/insertion/coast/re-entry profile. Selecting Autopilot from standby starts this same sequence rather than leaving the vehicle in an idle autopilot state. The vacuum engines remain visible but are excluded from the atmospheric test profile. Around 4.8 km, one sea-level Raptor is deliberately cut only when two-engine T/W is at least 1.12 and the landing fuel budget remains protected; the reduced-thrust vehicle continues toward 6 km. If the engine-out gate is not satisfied, no forced cutoff occurs. The ascent controller reserves an 18% landing target plus a 23-second two-engine landing-burn estimate; 15% is tracked as a lower reserve floor. Actual end-of-flight reserve is not yet validated. Guidance is still a simplified experimental game controller, not flight-qualified guidance or Starship flight software.
 
 ## Atmosphere and environment
 
@@ -85,6 +85,12 @@ The Godot CI workflow has successfully imported/parsed the project and run:
 
 The current test suite also checks the two-mode HUD, pilot attitude input while autopilot remains active, conditional engine-out logic, failed-engine persistence through landing, 6 km atmospheric density, upward bellyflop drag, and dynamic flap force. The Android public-folder debug export and Samsung folder-opening behaviour require device-side validation. The in-app debug log now appends across sessions; a pause-menu action exports a timestamped public copy. These tests do not replace a visual/manual flight test on the Galaxy A15 5G. No target-device FPS, thermal or touch-usability claim is made.
 
+## Flight deck and save systems
+
+The Godot app is landscape-only. Orbital camera framing follows the Ship's body basis, including bellyflop and flip attitude; double-tapping the main view resets the camera and pinch zoom has an 80 m minimum distance intended to retain the full vehicle and plume. Cinematic, Flap Cam, Engine Cam and Tower Cam presets are available. Ship controls are tucked into a right-side settings drawer. A time-warp popup provides 1×/2×/5×/10× and event fast-forward for MECO, orbital insertion, full orbit, re-entry, flip, landing and catch. The pause menu provides Resume, Exit to Menu, Settings, Credits / Asset Licences and Open Debug Log Folder.
+
+The app-private debug log records lifecycle, one-second telemetry, camera gestures, flight controls, engine changes, settings, Worlds and time-warp events. Public export targets Android's primary external Documents collection and verifies the saved row/byte count before success is reported. Samsung file-manager behaviour still requires physical-device validation.
+
 ## Android packaging
 
 A standalone ARM64 Android debug APK has now been built and published by GitHub Actions. The workflow installs the Godot 4.4.1 Android templates, Android SDK/NDK and Java 17, exports the project, verifies the APK signature and checks the package metadata. The first export issues were corrected: the workflow now uses setup-android v4, installs the complete matching template set, and enables the ETC2/ASTC texture-import setting required by Godot's Android exporter.
@@ -92,7 +98,7 @@ A standalone ARM64 Android debug APK has now been built and published by GitHub 
 - Build: [Godot Android Flight Test APK workflow](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47514416403)
 - Artifact: `starship-flight-test-android-arm64-beta` (retained for 14 days from 5 December 2026)
 - Package: `com.selfbot.starshipflightsimulator.flighttest`
-- Version: `0.2.0-beta` (versionCode 2), target SDK 34
+- Version: `0.2.0-beta` (versionCode 2), target SDK 34 (the next feature branch APK will receive a version bump after CI validation)
 - APK size: 27,014,729 bytes
 - APK SHA-256: `e95a65accbeec9cdc03a2dc5864d64f5bfc5d9da5101070007bd252ceae6bf31`
 
@@ -100,12 +106,13 @@ The original Kotlin beta APK remains a separate title-screen/diagnostics build. 
 
 ## Next engineering gates
 
-1. Complete and verify the standalone Godot Android ARM64 debug APK export.
-2. Install and manually test on the Samsung Galaxy A15 5G.
-3. Fix any touch layout, orientation, crash, thermal or rendering issues found on-device.
-4. Validate the Ship 42 / V3 silhouette, engine-bay geometry, tile boundaries and flap profiles from multiple camera angles.
-5. Profile the imported Starship Block 3 GLB on the Galaxy A15 and tune mesh simplification, materials, reflections, plume and atmospheric effects to the mobile frame budget.
-6. Replace approximated Raptor geometry and procedural textures with photo-calibrated meshes/materials where public references permit.
-7. Calibrate per-flap aerodynamics, inertia, gimbal response, plume and cryogenic effects independently of the visual model.
-8. Replace the mock tower with measured catch-arm geometry, animated latches and contact/clearance telemetry.
-9. Integrate Godot into the main Android app only after the standalone test build is stable.
+1. Get the current external-model build, orbital/World tests and Android export green.
+2. Install and manually test on the Samsung Galaxy A15 5G, including World switching, double-tap camera reset, pinch zoom, throttle override, time warp and the debug-folder button.
+3. Profile the imported Starship Block 3 GLB on the Galaxy A15 and tune simplification, materials, reflections, plume and atmospheric effects to the mobile frame budget.
+4. Replace approximated Raptor geometry and procedural plume/cryogenic effects with photo-calibrated assets where licences permit.
+5. Calibrate per-flap aerodynamics, inertia, gimbal response and atmospheric flight independently of the visual model.
+6. Replace the procedural tower approximation with measured Mechazilla geometry, carriage movement, animated latches and contact/clearance telemetry.
+7. Implement a separate Super Heavy vehicle, hot staging, booster return and independent tower catch.
+8. Add launch-site selection for Starbase and Kennedy/Cape Canaveral, including VAB scenery and separate Starship operations.
+9. Implement facility editing, historical vehicle configurations, component damage/repair, barges, propellant logistics, orbital depots, payloads and mission planning.
+10. Integrate Godot into the main Android app only after the standalone test build is stable.
