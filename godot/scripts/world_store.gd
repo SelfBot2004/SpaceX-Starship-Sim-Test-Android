@@ -38,7 +38,15 @@ func reset_world(slot_index: int, display_name: String = "") -> bool:
 	if not _valid_slot(slot_index):
 		return false
 	var world := _default_world(slot_index, display_name)
-	return save_world(slot_index, world)
+	if not save_world(slot_index, world):
+		return false
+	# A deliberate reset must not leave the old World as a recoverable backup.
+	var backup_path := _backup_path(slot_index)
+	if FileAccess.file_exists(backup_path):
+		var remove_error := DirAccess.remove_absolute(ProjectSettings.globalize_path(backup_path))
+		if remove_error != OK:
+			push_warning("Could not remove reset World backup: %s" % error_string(remove_error))
+	return true
 
 
 func save_world(slot_index: int, world: Dictionary) -> bool:
