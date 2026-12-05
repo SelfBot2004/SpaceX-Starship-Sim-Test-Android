@@ -191,13 +191,17 @@ func _build_vehicle_visuals() -> void:
 	catch_pin_material.albedo_color = Color(0.34,0.38,0.41)
 	catch_pin_material.metallic = 0.82
 	catch_pin_material.roughness = 0.3
+	var catch_pin_fairing_material := StandardMaterial3D.new()
+	catch_pin_fairing_material.albedo_texture = _tile_texture
+	catch_pin_fairing_material.metallic = 0.08
+	catch_pin_fairing_material.roughness = 0.88
 	for side in [-1.0,1.0]:
 		var pin_fairing := MeshInstance3D.new()
 		var fairing_mesh := BoxMesh.new()
 		fairing_mesh.size = Vector3(0.55,0.22,0.55)
 		pin_fairing.mesh = fairing_mesh
 		pin_fairing.position = Vector3(side*4.72,17.08,0.0)
-		pin_fairing.material_override = aft_flap_material
+		pin_fairing.material_override = catch_pin_fairing_material
 		add_child(pin_fairing)
 		var pin_bar := MeshInstance3D.new()
 		var pin_mesh := CylinderMesh.new()
