@@ -656,6 +656,9 @@ func _warp_to_event(event_name: String) -> void:
 		"MECHAZILLA CATCH":"CAUGHT",
 		"FULL ORBIT":"ORBIT_COMPLETE"
 	}
+	if event_name == "ORBIT INSERTION" and vehicle.flight_plan_type != "ORBITAL":
+		_write_debug_event("TIME_WARP_REJECTED","event=ORBIT INSERTION;reason=orbital_plan_required")
+		return
 	if event_name == "MECO" and vehicle.flight_plan_type == "ORBITAL":
 		time_warp_target_phase = "ORBITAL_COAST"
 	elif not targets.has(event_name):
