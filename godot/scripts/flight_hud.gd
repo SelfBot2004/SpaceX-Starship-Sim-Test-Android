@@ -141,6 +141,12 @@ func _ready() -> void:
 	cutoff.pressed.connect(func() -> void: engine_shutdown_requested.emit())
 	controls_box.add_child(cutoff)
 
+	var reset_button := Button.new()
+	reset_button.text = "RESET TEST VEHICLE"
+	reset_button.custom_minimum_size = Vector2(0.0, 38.0)
+	reset_button.pressed.connect(func() -> void: reset_flight_requested.emit())
+	controls_box.add_child(reset_button)
+
 
 
 func _build_atmosphere_window() -> void:
