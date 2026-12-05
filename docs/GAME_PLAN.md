@@ -1730,3 +1730,9 @@ This pass extends the standalone Godot Android flight test. It does not mark the
 5. Validate orbital insertion/fuel reserve analytically and in integrated flight before presenting it as a successful orbit feature.
 6. Build a physically separate Super Heavy booster, hot-staging sequence, booster return and booster/Ship Mechazilla recovery loop.
 7. Continue toward the four-World sandbox, historical vehicle configurations, component damage/repair, orbital logistics/refuelling and launch-site network already specified above.
+
+### Four-World runtime integration update
+
+The standalone Godot app now starts at a main-menu selector with exactly four persistent Worlds. Each slot uses the existing checksummed, atomic WorldStore and persists its own current Ship state, propellant/engine status, flight plan/orbit state, atmosphere and camera. Saves occur on major flight events and controls, every 30 simulation seconds, and on pause/menu/background/normal close. Switching Worlds saves the outgoing slot before loading the incoming slot. Exiting to menu preserves the current flight state.
+
+This is the first runtime integration of the four-World architecture, not completion of the full sandbox network. Facility editing, barges, multiple vehicles, damage/refurbishment, logistics, orbital depots, mission systems and historical site activity remain future gameplay gates. See [WORLDS_RUNTIME_PERSISTENCE.md](WORLDS_RUNTIME_PERSISTENCE.md).
