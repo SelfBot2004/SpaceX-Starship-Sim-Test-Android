@@ -288,7 +288,7 @@ func _open_flight_debug_log() -> void:
 	debug_log.store_line("GODOT_VERSION=%s" % Engine.get_version_info().get("string", "unknown"))
 	debug_log.store_line("OS=%s / %s" % [OS.get_name(), OS.get_model_name()])
 	debug_log.store_line("SESSION_STARTED_UTC=%s" % Time.get_datetime_string_from_system(true, true))
-	debug_log.store_line("FIELDS=RECORD_TYPE,UTC,ALT_M,SPEED_M_S,VERTICAL_M_S,MASS_KG,FUEL_KG,FUEL_FRACTION,THROTTLE,THRUST_N,ENGINES,ENGINE_OUT,MODE,PHASE,AIR_DENSITY,MACH,DYNAMIC_PRESSURE_KPA,MAX_Q_KPA,TARGET_ERROR_M,ATTITUDE_RAD,ANGULAR_RATE_RAD_S,FLAP_ANGLES_RAD,GIMBAL_ANGLES_RAD,WIND_M_S,FPS,MEMORY_STATIC,RCS_ACTIVE,CAMERA_MODE,FLIGHT_PLAN,TARGET_ALT_M,TIME_SCALE,EXTERNAL_MODEL")
+	debug_log.store_line("FIELDS=RECORD_TYPE,UTC,ALT_M,SPEED_M_S,VERTICAL_M_S,MASS_KG,FUEL_KG,FUEL_FRACTION,THROTTLE,THRUST_N,ENGINES,ENGINE_OUT,MODE,PHASE,AIR_DENSITY,MACH,DYNAMIC_PRESSURE_KPA,MAX_Q_KPA,TARGET_ERROR_M,ATTITUDE_RAD,ANGULAR_RATE_RAD_S,FLAP_ANGLES_RAD,GIMBAL_ANGLES_RAD,WIND_M_S,FPS,MEMORY_STATIC,RCS_ACTIVE,CAMERA_MODE,FLIGHT_PLAN,TARGET_ALT_M,TIME_SCALE,EXTERNAL_MODEL,EXTERNAL_RAPTOR")
 	debug_log.store_line("LOG_PATH=user://flight_debug.log (export through Pause > Open Debug Log Folder)")
 	debug_log.flush()
 
@@ -338,7 +338,7 @@ func _record_debug_sample() -> void:
 		attitude.x, attitude.y, attitude.z, rates.x, rates.y, rates.z,
 		";".join(flap_angles), ";".join(gimbal_angles),
 		float(vehicle.atmosphere_settings.get("wind_speed_m_s", 0.0)),
-		Engine.get_frames_per_second(), OS.get_static_memory_usage(),str(d.get("rcs_active",false)),camera_mode,vehicle.flight_plan_type,vehicle.autopilot_target_altitude_m,time_warp_level,str(d.get("external_model_loaded",false))
+		Engine.get_frames_per_second(), OS.get_static_memory_usage(),str(d.get("rcs_active",false)),camera_mode,vehicle.flight_plan_type,vehicle.autopilot_target_altitude_m,time_warp_level,str(d.get("external_model_loaded",false)),str(d.get("external_raptor_loaded",false))
 	])
 	debug_log.flush()
 	if debug_log.get_position() > 16 * 1024 * 1024:
