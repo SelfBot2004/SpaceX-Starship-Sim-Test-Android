@@ -315,9 +315,8 @@ func _build_vehicle_visuals() -> void:
 		if is_forward:
 			for outline_point in definition.outline:
 				root_offsets.append(_nose_radius_at_y(nose_profile,float(definition.y)+outline_point.x)-float(definition.radius))
-		flap.mesh = _make_flap_mesh(definition.outline,0.18 if is_forward else 0.70,0.18 if is_forward else 0.35,root_offsets)
-		# Forward flaps sit on the leeward stainless side; aft flaps carry the windward TPS treatment.
-		flap.material_override = hull_material if is_forward else aft_flap_material
+		var windward_face_side := -1 if rad_to_deg(angle) < 180.0 else 1
+		flap.mesh = _make_flap_mesh(definition.outline,0.18 if is_forward else 0.70,0.18 if is_forward else 0.35,root_offsets,windward_face_side,is_forward)
 		pivot.add_child(flap)
 		# Three visible hinge stations, with one central forward actuator or three-motor aft drive.
 		for hinge_y in [-2.35,0.0,2.35]:
@@ -596,47 +595,55 @@ func _nose_radius_at_y(profile: Array[Vector2], y_value: float) -> float:
 	return profile[-1].x
 
 
-func _make_flap_mesh(outline: Array[Vector2], root_thickness: float, tip_thickness: float, root_offsets: Array[float] = []) -> ArrayMesh:
-	var surface := SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	# Thickness tapers from the root to the outboard edge on the aft flaps.
+func _make_flap_mesh(outline: Array[Vector2],root_thickness: float,tip_thickness: float,root_offsets: Array[float] = [],windward_side: int = -1,forward_panel: bool = false) -> ArrayMesh:
+	var mesh := ArrayMesh.new()
 	var half_widths: Array[float] = []
-	for point in outline:
-		half_widths.append(lerpf(root_thickness*0.5,tip_thickness*0.5,clampf(point.y/4.0,0.0,1.0)))
 	var radial_offsets: Array[float] = []
 	for i in range(outline.size()):
+		half_widths.append(lerpf(root_thickness*0.5,tip_thickness*0.5,clampf(outline[i].y/4.0,0.0,1.0)))
 		radial_offsets.append(root_offsets[i] if i < root_offsets.size() else 0.0)
-	for i in range(1,outline.size()-1):
-		for side in [-1.0,1.0]:
+	# Build the two broad faces as separate surfaces: the windward face is tiled,
+	# while the forward-flap leeward face remains brushed stainless steel.
+	for side in [-1,1]:
+		var face := SurfaceTool.new()
+		face.begin(Mesh.PRIMITIVE_TRIANGLES)
+		if side == windward_side or not forward_panel:
+			face.set_material(aft_flap_material)
+		else:
+			face.set_material(hull_material)
+		for i in range(1,outline.size()-1):
 			var a := Vector3(side*half_widths[0],outline[0].x,outline[0].y+radial_offsets[0])
 			var b := Vector3(side*half_widths[i],outline[i].x,outline[i].y+radial_offsets[i])
 			var c := Vector3(side*half_widths[i+1],outline[i+1].x,outline[i+1].y+radial_offsets[i+1])
-			var uv_a := Vector2(outline[0].y / 4.5,(outline[0].x + 9.0) / 18.0)
-			var uv_b := Vector2(outline[i].y / 4.5,(outline[i].x + 9.0) / 18.0)
-			var uv_c := Vector2(outline[i+1].y / 4.5,(outline[i+1].x + 9.0) / 18.0)
-			if side < 0.0:
-				surface.set_uv(uv_a); surface.add_vertex(a)
-				surface.set_uv(uv_b); surface.add_vertex(b)
-				surface.set_uv(uv_c); surface.add_vertex(c)
+			if side < 0:
+				face.set_uv(Vector2(outline[0].y/4.5,(outline[0].x+9.0)/18.0)); face.add_vertex(a)
+				face.set_uv(Vector2(outline[i].y/4.5,(outline[i].x+9.0)/18.0)); face.add_vertex(b)
+				face.set_uv(Vector2(outline[i+1].y/4.5,(outline[i+1].x+9.0)/18.0)); face.add_vertex(c)
 			else:
-				surface.set_uv(uv_a); surface.add_vertex(a)
-				surface.set_uv(uv_c); surface.add_vertex(c)
-				surface.set_uv(uv_b); surface.add_vertex(b)
+				face.set_uv(Vector2(outline[0].y/4.5,(outline[0].x+9.0)/18.0)); face.add_vertex(a)
+				face.set_uv(Vector2(outline[i+1].y/4.5,(outline[i+1].x+9.0)/18.0)); face.add_vertex(c)
+				face.set_uv(Vector2(outline[i].y/4.5,(outline[i].x+9.0)/18.0)); face.add_vertex(b)
+		face.generate_normals()
+		face.commit(mesh)
+	# Thin metallic side walls and leading/trailing edges.
+	var edges := SurfaceTool.new()
+	edges.begin(Mesh.PRIMITIVE_TRIANGLES)
+	edges.set_material(seam_material)
 	for i in range(outline.size()):
-		var j := (i+1) % outline.size()
+		var j := (i+1)%outline.size()
 		var a := Vector3(-half_widths[i],outline[i].x,outline[i].y+radial_offsets[i])
 		var b := Vector3(-half_widths[j],outline[j].x,outline[j].y+radial_offsets[j])
 		var c := Vector3(half_widths[j],outline[j].x,outline[j].y+radial_offsets[j])
 		var d := Vector3(half_widths[i],outline[i].x,outline[i].y+radial_offsets[i])
-		surface.set_uv(Vector2(0.0,0.0)); surface.add_vertex(a)
-		surface.set_uv(Vector2(1.0,0.0)); surface.add_vertex(b)
-		surface.set_uv(Vector2(1.0,1.0)); surface.add_vertex(c)
-		surface.set_uv(Vector2(0.0,0.0)); surface.add_vertex(a)
-		surface.set_uv(Vector2(1.0,1.0)); surface.add_vertex(c)
-		surface.set_uv(Vector2(0.0,1.0)); surface.add_vertex(d)
-	surface.generate_normals()
-	return surface.commit()
-
+		edges.set_uv(Vector2(0.0,0.0)); edges.add_vertex(a)
+		edges.set_uv(Vector2(1.0,0.0)); edges.add_vertex(b)
+		edges.set_uv(Vector2(1.0,1.0)); edges.add_vertex(c)
+		edges.set_uv(Vector2(0.0,0.0)); edges.add_vertex(a)
+		edges.set_uv(Vector2(1.0,1.0)); edges.add_vertex(c)
+		edges.set_uv(Vector2(0.0,1.0)); edges.add_vertex(d)
+	edges.generate_normals()
+	edges.commit(mesh)
+	return mesh
 
 func _make_effect_ring(color: Color, radius: float, thickness: float) -> MeshInstance3D:
 	var ring := MeshInstance3D.new()
