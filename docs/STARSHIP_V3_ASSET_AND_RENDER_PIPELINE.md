@@ -45,3 +45,12 @@ This is an intermediate quality upgrade, not a claim of final SpaceX broadcast-r
 The Raptor 3 engine geometry in the imported full-stack GLB is now used for the Ship engine meshes after simplification. Procedural chamber/bell duplicates are hidden when the imported Raptor group is found; the simulator retains its gimbal motion, engine lights and independently animated plume nodes. No additional high-poly engine asset is copied into the APK without an optimisation and licence check.
 
 Candidate reference: https://github.com/AI-Mercenary/Raptor-3_SpaceX (the source code is MIT; the referenced Raptor geometry remains CC BY 4.0 as credited by that project).
+
+## Lighting and quality profiles
+
+The flight scene now uses filmic tone mapping, sky-based ambient/reflected light, a warm directional sun with a bounded shadow distance, a cool low-energy fill light and restrained bloom for the engine plumes. The Environment Settings window exposes two quality profiles:
+
+- **Mobile Balanced** (default): shorter shadow range and restrained glow; SSAO disabled.
+- **High Detail**: longer shadow range, stronger plume bloom and screen-space ambient occlusion.
+
+The high-detail profile is optional because the target is a mid-range Android device. Device-side frame-time, thermal and battery testing determines whether it should be enabled by default. These are mobile PBR upgrades, not a claim of final SpaceX broadcast-render quality.
