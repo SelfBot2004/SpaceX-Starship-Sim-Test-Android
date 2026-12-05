@@ -1023,13 +1023,17 @@ func _update_orbital_flight(delta: float,gravity: float,thrust_per_engine: float
 			var body_angle := deg_to_rad(88.0)*smoothstep(0.0,1.0,clampf((altitude-5000.0)/maxf(autopilot_target_altitude_m-5000.0,1.0),0.0,1.0))
 			var radial_thrust_component := maxf(cos(body_angle),0.08)
 			throttle_command = clampf(mass*(gravity+desired_radial_accel)/(maxf(total_thrust*radial_thrust_component,1.0)),0.08,1.0)
-			if altitude >= 70000.0:
-				for i in range(engine_running.size()):
-					engine_running[i] = engine_is_vacuum[i]
-			if altitude >= autopilot_target_altitude_m*0.92:
+				if altitude >= autopilot_target_altitude_m*0.92:
 				autopilot_phase = "ORBITAL_INSERTION"
 				orbital_target_speed_m_s = sqrt(EARTH_MU/maxf(EARTH_RADIUS_M+25.0+autopilot_target_altitude_m,1.0))
 		"ORBITAL_INSERTION":
+			if propellant_remaining_kg <= 0.0:
+				throttle_command = 0.0
+				autopilot_phase = "ORBITAL_INSERTION_FAILED"
+				last_flight_event = "ORBIT_INSERTION_FAILED"
+				last_flight_event_detail = "tangential_speed_m_s=%.1f;target_m_s=%.1f" % [tangential_speed,orbital_target_speed_m_s]
+				flight_event_sequence += 1
+				return
 			var desired_tangent_accel := clampf((orbital_target_speed_m_s-tangential_speed)*0.035,0.0,12.0)
 			var desired_radial_accel := clampf((120.0-radial_speed)*0.12,-1.0,1.5)
 			throttle_command = clampf(mass*(desired_tangent_accel+gravity*0.04+desired_radial_accel*0.1)/maxf(total_thrust,1.0),0.0,1.0)
