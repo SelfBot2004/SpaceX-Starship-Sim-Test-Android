@@ -1,0 +1,48 @@
+# Starship Flight Simulator
+
+A sandbox-first, fully 3D Starship and Super Heavy flight simulator project for Android, initially targeting the Samsung Galaxy A15 5G.
+
+> **Unofficial fan project.** This project is not affiliated with, endorsed by, sponsored by, or approved by SpaceX, NASA, or any other launch provider. SpaceX, Starship, Super Heavy, Raptor and related names and marks belong to their respective owners. Product names are used only to identify the real-world subject being studied.
+
+## Project status
+
+This repository currently contains the living design and technical plan. Features described in the plan are intended/planned unless explicitly identified as implemented and tested. Do not interpret design notes, research references, or prototype code as a claim that a complete simulator or verified Android build exists.
+
+- [Master game plan](docs/GAME_PLAN.md)
+- [Research sources, licences and attribution register](docs/RESEARCH_SOURCES.md)
+
+## Research and attribution
+
+The project studies publicly available flight telemetry, technical analysis, simulation approaches and mission data. We aim to credit every researcher, developer, dataset publisher, asset creator and upstream project whose work materially informs or is incorporated into this simulator.
+
+The [research register](docs/RESEARCH_SOURCES.md) records source links, authors where known, observed licence status, intended research use and restrictions. It distinguishes:
+- **Research reference:** inspected for ideas, comparisons or factual cross-checking; no source code or assets copied.
+- **Data reference:** values or trends consulted for analysis; redistribution or bundling is not assumed to be permitted.
+- **Code or asset reuse:** only allowed after checking the exact upstream licence and satisfying its conditions. Required notices and licence texts will be retained.
+- **Unclear rights:** no copying, bundling, modification or redistribution until permission/licensing is confirmed.
+
+A credit or link is not a substitute for permission. A repository being public on GitHub does not automatically make its code, data, images, models, videos or other assets free to reuse.
+
+## Technical direction
+
+- Engine direction: Godot 4, Compatibility renderer.
+- Platform: Android first; target device and performance budgets are documented in the master plan.
+- Core focus: manual and assisted flight, ascent, staging, orbital operations, re-entry, landing, booster/ship recovery, Mechazilla catches, servicing and reuse.
+- Sandbox model: exactly four independent persistent Worlds.
+- Development priority: a reliable Earth flight and recovery loop before expanding to the wider Solar System.
+
+## Accuracy and data policy
+
+Public broadcast telemetry is not the same as internal vehicle telemetry. OCR-extracted or community-estimated data may contain gaps, smoothing, unit ambiguity, transcription errors and modelling assumptions. It must be validated against independent sources and labelled by evidence class (verified, measured/estimated, inferred or game-designed).
+
+Vehicle performance values in the game plan are provisional tuning anchors unless explicitly backed by a cited public source. We do not claim access to confidential SpaceX engineering data or reproduce it.
+
+## Credits
+
+See [docs/RESEARCH_SOURCES.md](docs/RESEARCH_SOURCES.md) for the detailed, maintained credits and licence audit. When third-party material is actually incorporated, its specific attribution and licence notice will also be placed with that material where practical.
+
+## Legal and trademark notice
+
+This is an independent, unofficial fan project. It does not represent SpaceX or NASA. No affiliation or endorsement is implied. Third-party works remain the property of their respective authors and rights holders. The project will not redistribute third-party material merely because it is publicly viewable.
+
+The repository's own licence, if/when one is selected, will apply only to original project material owned by the project author; it cannot override third-party licences or grant rights in third-party material.
