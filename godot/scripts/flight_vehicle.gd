@@ -792,7 +792,8 @@ func _update_autopilot_touchdown() -> void:
 	# Prototype recovery: settle into a Mechazilla-style two-arm catch envelope, not on ground legs.
 	var horizontal_speed := Vector2(linear_velocity.x, linear_velocity.z).length()
 	var upright_error := global_basis.y.angle_to(Vector3.UP)
-	if get_altitude_m() <= 30.0 and absf(linear_velocity.y) <= 2.2 and horizontal_speed <= 3.0 and target_error_m <= 8.0 and upright_error <= deg_to_rad(10.0):
+	var horizontal_error := Vector2(global_position.x - target_position.x,global_position.z - target_position.z).length()
+	if get_altitude_m() <= 30.0 and absf(linear_velocity.y) <= 2.2 and horizontal_speed <= 3.0 and horizontal_error <= 8.0 and upright_error <= deg_to_rad(10.0):
 		autopilot_phase = "CAUGHT"
 		touchdown_detected = true
 		throttle_command = 0.0
