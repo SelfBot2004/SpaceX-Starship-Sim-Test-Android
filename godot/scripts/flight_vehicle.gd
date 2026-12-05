@@ -1216,18 +1216,24 @@ func get_persistent_state() -> Dictionary:
 func apply_persistent_state(state: Dictionary) -> void:
 	if state.is_empty():
 		return
+	# Freeze the rigid body while restoring its transform and velocities so the
+	# next physics tick cannot overwrite a partially restored World snapshot.
+	freeze = true
 	flight_plan_type = str(state.get("flight_plan_type","SUBORBITAL"))
 	dry_mass_kg = float(state.get("dry_mass_kg",dry_mass_kg))
 	initial_propellant_kg = float(state.get("initial_propellant_kg",initial_propellant_kg))
 	config["propellant_mass_kg"] = initial_propellant_kg
 	propellant_remaining_kg = clampf(float(state.get("propellant_remaining_kg",initial_propellant_kg)),0.0,initial_propellant_kg)
 	mass = dry_mass_kg+propellant_remaining_kg
+	var restored_position := global_position
+	var restored_rotation := global_rotation
 	var position_data: Array = state.get("position_m",[])
 	if position_data.size() >= 3:
-		global_position = Vector3(float(position_data[0]),float(position_data[1]),float(position_data[2]))
+		restored_position = Vector3(float(position_data[0]),float(position_data[1]),float(position_data[2]))
 	var rotation_data: Array = state.get("rotation_rad",[])
 	if rotation_data.size() >= 3:
-		global_rotation = Vector3(float(rotation_data[0]),float(rotation_data[1]),float(rotation_data[2]))
+		restored_rotation = Vector3(float(rotation_data[0]),float(rotation_data[1]),float(rotation_data[2]))
+	global_transform = Transform3D(Basis.from_euler(restored_rotation),restored_position)
 	var velocity_data: Array = state.get("linear_velocity_m_s",[])
 	if velocity_data.size() >= 3:
 		linear_velocity = Vector3(float(velocity_data[0]),float(velocity_data[1]),float(velocity_data[2]))
@@ -1270,7 +1276,8 @@ func apply_persistent_state(state: Dictionary) -> void:
 	var saved_atmosphere: Variant = state.get("atmosphere_settings",{})
 	if saved_atmosphere is Dictionary:
 		set_atmosphere_settings(saved_atmosphere)
-
+	freeze = false
+	sleeping = false
 
 
 func get_altitude_m() -> float:
