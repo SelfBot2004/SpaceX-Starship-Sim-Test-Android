@@ -313,7 +313,8 @@ func _build_vehicle_visuals() -> void:
 		var flap := MeshInstance3D.new()
 		var is_forward := str(definition.kind) == "FORWARD"
 		flap.mesh = _make_flap_mesh(definition.outline,0.18 if is_forward else 0.70,0.18 if is_forward else 0.35)
-		flap.material_override = aft_flap_material
+		# Forward flaps sit on the leeward stainless side; aft flaps carry the windward TPS treatment.
+		flap.material_override = hull_material if is_forward else aft_flap_material
 		pivot.add_child(flap)
 		# Three visible hinge stations, with one central forward actuator or three-motor aft drive.
 		for hinge_y in [-2.35,0.0,2.35]:
@@ -356,6 +357,27 @@ func _build_vehicle_visuals() -> void:
 		camera_housing.position = Vector3(0.18,0.0,0.08)
 		camera_housing.material_override = dark
 		pivot.add_child(camera_housing)
+		if not is_forward:
+			# V3 public update describes RCS outlets routed through the aft-flap hinge region.
+			# Port positions and internal plumbing are visual approximations, not published CAD.
+			var rcs_manifold := MeshInstance3D.new()
+			var manifold_mesh := BoxMesh.new()
+			manifold_mesh.size = Vector3(0.42,0.34,0.58)
+			rcs_manifold.mesh = manifold_mesh
+			rcs_manifold.position = Vector3(0.0,-0.15,0.30)
+			rcs_manifold.material_override = dark
+			pivot.add_child(rcs_manifold)
+			for outlet_side in [-1.0,1.0]:
+				var rcs_outlet := MeshInstance3D.new()
+				var outlet_mesh := CylinderMesh.new()
+				outlet_mesh.top_radius = 0.075
+				outlet_mesh.bottom_radius = 0.11
+				outlet_mesh.height = 0.24
+				rcs_outlet.mesh = outlet_mesh
+				rcs_outlet.position = Vector3(outlet_side*0.20,-0.15,0.62)
+				rcs_outlet.rotation.x = PI/2.0
+				rcs_outlet.material_override = seam_material
+				pivot.add_child(rcs_outlet)
 		flap_pivots.append(pivot)
 		flap_base_angles.append(hinge_angle)
 
