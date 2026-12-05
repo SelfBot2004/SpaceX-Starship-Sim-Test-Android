@@ -1240,6 +1240,10 @@ func _on_throttle_override_reset() -> void:
 
 
 func _on_flight_plan_requested(plan: Dictionary) -> void:
+	if vehicle.autopilot_phase not in ["IDLE","CAUGHT","LANDED","NO FUEL"]:
+		hud.show_debug_log_error("Finish the current flight or return to the pad before applying a new plan.")
+		_write_debug_event("FLIGHT_PLAN_REJECTED","phase=%s" % vehicle.autopilot_phase)
+		return
 	_set_time_warp(1.0,"new flight plan")
 	if not _set_launch_site(str(plan.get("launch_site_id",launch_site_id)),true):
 		return
