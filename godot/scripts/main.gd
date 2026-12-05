@@ -2,10 +2,16 @@ extends Node3D
 
 const VehicleScene = preload("res://scenes/flight_vehicle.tscn")
 const HudScene = preload("res://scripts/flight_hud.gd")
+const WorldStoreScript = preload("res://scripts/world_store.gd")
 var vehicle: FlightVehicle
 var camera: Camera3D
 var scene_environment: Environment
 var hud: FlightHud
+var world_store: WorldStore
+var active_world_index := -1
+var active_world: Dictionary = {}
+var world_autosave_accumulator := 0.0
+var world_session_active := false
 var telemetry_accumulator := 0.0
 var debug_log: FileAccess
 var debug_sample_accumulator := 0.0
@@ -32,6 +38,7 @@ var debug_session_started := false
 
 func _ready() -> void:
 	_open_flight_debug_log()
+	world_store = WorldStoreScript.new() as WorldStore
 	_build_environment()
 	vehicle = VehicleScene.instantiate() as FlightVehicle
 	vehicle.position = Vector3(-120.0,25.125,0.0)
@@ -83,6 +90,7 @@ func _process(delta: float) -> void:
 	else:
 		last_cinematic_phase = ""
 	camera.fov = lerpf(camera.fov,target_fov,1.0-exp(-2.8*delta))
+	_update_world_state(delta)
 	if not time_warp_target_phase.is_empty() and _warp_target_reached(vehicle.autopilot_phase,time_warp_target_phase):
 		var reached_phase := time_warp_target_phase
 		_set_time_warp(1.0,"target event reached: "+reached_phase)
@@ -458,10 +466,12 @@ func _open_public_debug_folder(android_runtime,activity) -> bool:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED:
+		_save_active_world("app_background")
 		_write_debug_event("APP_BACKGROUND","android_app_paused=true")
 	elif what == NOTIFICATION_APPLICATION_RESUMED:
 		_write_debug_event("APP_FOREGROUND","android_app_resumed=true")
 	elif what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_PREDELETE:
+		_save_active_world("app_close")
 		Engine.time_scale = 1.0
 		if debug_log != null:
 			_write_debug_event("APP_CLOSE","closing=true")
@@ -828,8 +838,109 @@ func _build_hud() -> void:
 	hud.flight_plan_requested.connect(_on_flight_plan_requested)
 	hud.throttle_override_reset_requested.connect(_on_throttle_override_reset)
 	hud.enter_flight_deck_requested.connect(_enter_flight_deck)
+	hud.world_selected.connect(_on_world_selected)
+	hud.world_reset_requested.connect(_on_world_reset_requested)
 	hud.ui_action.connect(_on_ui_action)
 	hud.set_atmosphere_settings(vehicle.atmosphere_settings)
+	_refresh_world_menu()
+	hud.show_main_menu()
+
+
+func _refresh_world_menu() -> void:
+	if hud != null and world_store != null:
+		hud.set_world_slots(world_store.list_slots())
+
+
+func _on_world_selected(slot_index: int) -> void:
+	if active_world_index >= 0:
+		_save_active_world("world_switch")
+	var loaded: Dictionary = world_store.load_world(slot_index)
+	if loaded.is_empty():
+		var slots := world_store.list_slots()
+		if slot_index >= 0 and slot_index < slots.size() and not bool(slots[slot_index].get("exists",false)):
+			if not world_store.create_world(slot_index):
+				_write_debug_event("WORLD_CREATE_FAILED","slot=%d" % slot_index)
+				hud.show_debug_log_error("Could not create this World save.")
+				return
+			loaded = world_store.load_world(slot_index)
+	if loaded.is_empty():
+		_write_debug_event("WORLD_LOAD_FAILED","slot=%d" % slot_index)
+		hud.show_debug_log_error("This World is unavailable. Use RESET on that slot to create a fresh World.")
+		_refresh_world_menu()
+		return
+	active_world_index = slot_index
+	active_world = loaded
+	world_autosave_accumulator = 0.0
+	var vehicle_state: Variant = active_world.get("vehicle_state",{})
+	if vehicle_state is Dictionary and not vehicle_state.is_empty():
+		vehicle.apply_persistent_state(vehicle_state)
+	else:
+		vehicle.reset_flight_test()
+	var environment_state: Variant = active_world.get("environment_settings",{})
+	if environment_state is Dictionary and not environment_state.is_empty():
+		vehicle.set_atmosphere_settings(environment_state)
+	var sandbox_state: Variant = active_world.get("sandbox_settings",{})
+	if sandbox_state is Dictionary:
+		camera_mode = str(sandbox_state.get("camera_mode","ORBITAL"))
+		camera_yaw = float(sandbox_state.get("camera_yaw",0.0))
+		camera_pitch = float(sandbox_state.get("camera_pitch",0.12))
+		camera_distance = clampf(float(sandbox_state.get("camera_distance",96.0)),80.0,240.0)
+	world_session_active = true
+	_write_debug_event("WORLD_LOADED","slot=%d;world_id=%s;name=%s" % [slot_index,str(active_world.get("world_id","")),str(active_world.get("display_name",""))])
+	_enter_flight_deck()
+
+
+func _on_world_reset_requested(slot_index: int) -> void:
+	if active_world_index == slot_index:
+		_save_active_world("before_world_reset")
+		active_world_index = -1
+		active_world = {}
+		world_session_active = false
+	if not world_store.reset_world(slot_index):
+		_write_debug_event("WORLD_RESET_FAILED","slot=%d" % slot_index)
+		hud.show_debug_log_error("World reset failed.")
+	else:
+		_write_debug_event("WORLD_RESET","slot=%d" % slot_index)
+	_refresh_world_menu()
+
+
+func _update_world_state(delta: float) -> void:
+	if not world_session_active or active_world_index < 0 or get_tree().paused:
+		return
+	active_world["simulation_time_s"] = float(active_world.get("simulation_time_s",0.0))+delta
+	active_world["time_acceleration"] = time_warp_level
+	world_autosave_accumulator += delta
+	if world_autosave_accumulator >= 30.0:
+		world_autosave_accumulator = 0.0
+		_save_active_world("autosave")
+
+
+func _save_active_world(reason: String) -> void:
+	if active_world_index < 0 or active_world.is_empty() or world_store == null or vehicle == null:
+		return
+	var vehicle_state := vehicle.get_persistent_state()
+	active_world["vehicle_state"] = vehicle_state
+	active_world["vehicles"] = [{
+		"vehicle_id":"ship_001",
+		"vehicle_type":"STARSHIP",
+		"variant":"V3",
+		"state":vehicle_state.duplicate(true)
+	}]
+	active_world["environment_settings"] = vehicle.atmosphere_settings.duplicate(true)
+	active_world["sandbox_settings"] = {
+		"camera_mode":camera_mode,
+		"camera_yaw":camera_yaw,
+		"camera_pitch":camera_pitch,
+		"camera_distance":camera_distance
+	}
+	active_world["time_acceleration"] = time_warp_level
+	active_world["last_saved_utc"] = Time.get_datetime_string_from_system(true)
+	if world_store.save_world(active_world_index,active_world):
+		_write_debug_event("WORLD_SAVED","slot=%d;reason=%s;simulation_time_s=%.1f" % [active_world_index,reason,float(active_world.get("simulation_time_s",0.0))])
+		_refresh_world_menu()
+	else:
+		_write_debug_event("WORLD_SAVE_FAILED","slot=%d;reason=%s" % [active_world_index,reason])
+		push_warning("Could not persist the active World snapshot.")
 
 
 func _on_throttle_changed(value: float) -> void:
@@ -887,13 +998,17 @@ func _resume_simulation() -> void:
 
 func _exit_to_menu() -> void:
 	get_tree().paused = false
-	_write_debug_event("EXIT_TO_MENU","flight_state_reset=true")
-	vehicle.reset_flight_test()
+	_set_time_warp(1.0,"exit to menu")
+	_save_active_world("exit_to_menu")
+	world_session_active = false
+	_write_debug_event("EXIT_TO_MENU","world_state_preserved=true")
+	_refresh_world_menu()
 	hud.show_main_menu()
 
 
 func _enter_flight_deck() -> void:
-	_write_debug_event("ENTER_FLIGHT_DECK","menu_to_simulation=true")
+	world_session_active = active_world_index >= 0
+	_write_debug_event("ENTER_FLIGHT_DECK","menu_to_simulation=true;world_slot=%d" % active_world_index)
 	hud.hide_main_menu()
 
 
