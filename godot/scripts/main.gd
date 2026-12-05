@@ -12,6 +12,9 @@ var debug_sample_accumulator := 0.0
 var last_debug_phase := ""
 var last_debug_mode := ""
 var last_debug_engine_count := -1
+var mock_catch_arms: Array[Node3D] = []
+var mock_catch_amount := 0.0
+var last_catch_phase := ""
 
 func _ready() -> void:
 	_open_flight_debug_log()
@@ -20,6 +23,7 @@ func _ready() -> void:
 	vehicle.position = Vector3(0.0,25.125,0.0)
 	add_child(vehicle)
 	_build_camera()
+	_build_mock_mechazilla()
 	_build_hud()
 
 func _process(delta: float) -> void:
@@ -27,6 +31,7 @@ func _process(delta: float) -> void:
 	var target := vehicle.global_position + Vector3(0.0,30.0,105.0)
 	camera.global_position = camera.global_position.lerp(target,1.0-exp(-2.0*delta))
 	camera.look_at(vehicle.global_position+Vector3(0.0,8.0,0.0),Vector3.UP)
+	_update_mock_catch(delta)
 	telemetry_accumulator += delta
 	if telemetry_accumulator >= 0.12:
 		telemetry_accumulator = 0.0
@@ -37,6 +42,86 @@ func _process(delta: float) -> void:
 	if debug_sample_accumulator >= 1.0:
 		debug_sample_accumulator = 0.0
 		_record_debug_sample()
+
+
+func _build_mock_mechazilla() -> void:
+	var steel := StandardMaterial3D.new()
+	steel.albedo_color = Color(0.20,0.23,0.26)
+	steel.metallic = 0.72
+	steel.roughness = 0.42
+	var dark_steel := StandardMaterial3D.new()
+	dark_steel.albedo_color = Color(0.075,0.09,0.11)
+	dark_steel.metallic = 0.55
+	dark_steel.roughness = 0.58
+	var hazard := StandardMaterial3D.new()
+	hazard.albedo_color = Color(0.92,0.40,0.08)
+	hazard.metallic = 0.25
+	hazard.roughness = 0.55
+	# Two tall open trusses frame the vehicle; this is a gameplay mock-up, not a scale tower.
+	for x in [-15.0,15.0]:
+		for z in [-7.0,7.0]:
+			var column := MeshInstance3D.new()
+			var column_mesh := BoxMesh.new()
+			column_mesh.size = Vector3(1.6,105.0,1.6)
+			column.mesh = column_mesh
+			column.position = Vector3(x,52.5,z)
+			column.material_override = steel
+			add_child(column)
+		var cross := MeshInstance3D.new()
+		var cross_mesh := BoxMesh.new()
+		cross_mesh.size = Vector3(1.1,92.0,1.1)
+		cross.mesh = cross_mesh
+		cross.position = Vector3(x,52.5,0.0)
+		cross.rotation.z = deg_to_rad(7.0 if x < 0.0 else -7.0)
+		cross.material_override = dark_steel
+		add_child(cross)
+	var top_beam := MeshInstance3D.new()
+	var top_mesh := BoxMesh.new()
+	top_mesh.size = Vector3(34.0,3.0,3.0)
+	top_beam.mesh = top_mesh
+	top_beam.position = Vector3(0.0,104.0,0.0)
+	top_beam.material_override = steel
+	add_child(top_beam)
+	# The two inward-facing catch arms start open and translate toward the hull on catch.
+	for side in [-1.0,1.0]:
+		var arm := Node3D.new()
+		arm.position = Vector3(side * 14.0,68.0,0.0)
+		add_child(arm)
+		var beam := MeshInstance3D.new()
+		var beam_mesh := BoxMesh.new()
+		beam_mesh.size = Vector3(7.0,2.4,3.8)
+		beam.mesh = beam_mesh
+		beam.position.x = -side * 3.5
+		beam.material_override = steel
+		arm.add_child(beam)
+		var wrist := MeshInstance3D.new()
+		var wrist_mesh := BoxMesh.new()
+		wrist_mesh.size = Vector3(2.0,4.8,4.4)
+		wrist.mesh = wrist_mesh
+		wrist.position.x = -side * 7.0
+		wrist.material_override = dark_steel
+		arm.add_child(wrist)
+		var contact_pad := MeshInstance3D.new()
+		var pad_mesh := BoxMesh.new()
+		pad_mesh.size = Vector3(1.0,3.2,4.6)
+		contact_pad.mesh = pad_mesh
+		contact_pad.position = Vector3(-side * 8.1,0.0,0.0)
+		contact_pad.material_override = hazard
+		arm.add_child(contact_pad)
+		mock_catch_arms.append(arm)
+
+
+func _update_mock_catch(delta: float) -> void:
+	if vehicle == null or mock_catch_arms.size() != 2:
+		return
+	var caught := str(vehicle.autopilot_phase) == "CAUGHT"
+	mock_catch_amount = move_toward(mock_catch_amount,1.0 if caught else 0.0,delta * 0.75)
+	for i in range(mock_catch_arms.size()):
+		var side := -1.0 if i == 0 else 1.0
+		mock_catch_arms[i].position.x = side * lerpf(14.0,12.0,mock_catch_amount)
+	if caught and last_catch_phase != "CAUGHT":
+		_write_debug_event("MOCK_MECHAZILLA_CATCH","two_arm_capture=true")
+	last_catch_phase = str(vehicle.autopilot_phase)
 
 
 func _open_flight_debug_log() -> void:
@@ -180,6 +265,34 @@ func _build_environment() -> void:
 	pm.roughness = 0.75
 	pad.material_override = pm
 	add_child(pad)
+	# High-contrast textured landing / catch bullseye with crosshair and segmented rings.
+	var target_image := Image.create(256,256,false,Image.FORMAT_RGBA8)
+	for y in range(256):
+		for x in range(256):
+			var dx := float(x) - 127.5
+			var dz := float(y) - 127.5
+			var radius := Vector2(dx,dz).length()
+			var color := Color(0.10,0.12,0.14,1.0)
+			if radius < 116.0:
+				color = Color(0.78,0.80,0.80,1.0)
+			if absf(radius - 112.0) < 3.0 or absf(radius - 76.0) < 2.0 or absf(radius - 38.0) < 2.0:
+				color = Color(0.95,0.36,0.06,1.0)
+			if absf(dx) < 2.0 or absf(dz) < 2.0:
+				color = Color(0.95,0.36,0.06,1.0)
+			if radius < 10.0:
+				color = Color(0.95,0.36,0.06,1.0)
+			target_image.set_pixel(x,y,color)
+	var target_mesh := PlaneMesh.new()
+	target_mesh.size = Vector2(26.0,26.0)
+	var target := MeshInstance3D.new()
+	target.mesh = target_mesh
+	var target_material := StandardMaterial3D.new()
+	target_material.albedo_texture = ImageTexture.create_from_image(target_image)
+	target_material.roughness = 0.92
+	target_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	target.mesh.surface_set_material(0,target_material)
+	target.position.y = 0.16
+	add_child(target)
 	# High-contrast landing bullseye / spawn-point detector.
 	for radius in [12.0,8.0,4.0]:
 		var ring := MeshInstance3D.new()
