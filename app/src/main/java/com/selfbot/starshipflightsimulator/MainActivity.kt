@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.view.Gravity
 import android.view.View
 import android.widget.Button
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.graphics.drawable.GradientDrawable
@@ -18,76 +19,83 @@ import android.graphics.drawable.GradientDrawable
 class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = Color.rgb(8, 13, 19)
-        window.navigationBarColor = Color.rgb(8, 13, 19)
+        window.statusBarColor = Color.rgb(7, 10, 15)
+        window.navigationBarColor = Color.rgb(7, 10, 15)
         setContentView(buildTitleScreen())
     }
 
     private fun buildTitleScreen(): View {
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(dp(28), dp(18), dp(28), dp(18))
-            background = GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(8, 13, 19), Color.rgb(15, 25, 36), Color.rgb(8, 13, 19))
-            )
-        }
+        val root = FrameLayout(this)
+        root.addView(HexTileBackgroundView(this), FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
+        ))
 
         val content = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-        }
-        val mark = BrandMarkView(this)
-        content.addView(mark, LinearLayout.LayoutParams(dp(190), dp(250)))
-
-        val textColumn = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(28), 0, 0, 0)
+            gravity = Gravity.CENTER
+            setPadding(dp(28), dp(24), dp(28), dp(24))
         }
-        textColumn.addView(label("STARSHIP", 17f, Color.rgb(242, 140, 40), true))
-        textColumn.addView(label("FLIGHT SIMULATOR", 34f, Color.WHITE, true))
-        textColumn.addView(label("SANDBOX FLIGHT PROGRAMME", 12f, Color.rgb(154, 168, 181), true).apply {
-            letterSpacing = 0.16f
-            setPadding(0, dp(8), 0, dp(18))
-        })
-        val status = label("V1.0.0  /  TITLE SCREEN BUILD", 11f, Color.rgb(242, 140, 40), true)
-        status.setPadding(dp(12), dp(8), dp(12), dp(8))
-        status.background = rounded(Color.rgb(38, 35, 30), 8)
-        textColumn.addView(status)
+
+        val eyebrow = label("STARSHIP", 18f, Color.rgb(242, 146, 61), true).apply {
+            gravity = Gravity.CENTER
+            letterSpacing = 0.34f
+        }
+        content.addView(eyebrow)
+
+        val title = label("FLIGHT SIMULATOR", 30f, Color.WHITE, true).apply {
+            gravity = Gravity.CENTER
+            letterSpacing = 0.075f
+            setShadowLayer(12f, 0f, 2f, Color.BLACK)
+            setPadding(0, dp(5), 0, dp(2))
+        }
+        content.addView(title)
+
+        val subtitle = label("SANDBOX FLIGHT PROGRAMME", 11f, Color.rgb(185, 194, 202), true).apply {
+            gravity = Gravity.CENTER
+            letterSpacing = 0.20f
+            setPadding(0, dp(10), 0, dp(24))
+        }
+        content.addView(subtitle)
+
+        val status = label("V1.0.0  /  TITLE SCREEN BUILD", 10f, Color.rgb(242, 146, 61), true).apply {
+            gravity = Gravity.CENTER
+            setPadding(dp(14), dp(9), dp(14), dp(9))
+            background = rounded(Color.rgb(19, 22, 26), 8)
+        }
+        content.addView(status)
 
         val launchButton = Button(this).apply {
             text = "FLIGHT SYSTEMS  ·  COMING SOON"
             isAllCaps = false
             isEnabled = false
-            alpha = 0.72f
+            alpha = 0.78f
             setTextColor(Color.WHITE)
-            setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(75, 83, 91)))
+            setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(65, 72, 79)))
         }
-        textColumn.addView(launchButton, LinearLayout.LayoutParams(dp(310), dp(54)).apply {
-            topMargin = dp(22)
+        content.addView(launchButton, LinearLayout.LayoutParams(dp(300), dp(54)).apply {
+            topMargin = dp(28)
         })
 
         val creditsButton = Button(this).apply {
             text = "Credits & licences"
             isAllCaps = false
-            setTextColor(Color.rgb(242, 140, 40))
+            setTextColor(Color.rgb(242, 146, 61))
             setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.TRANSPARENT))
             setOnClickListener { showCredits() }
         }
-        textColumn.addView(creditsButton, LinearLayout.LayoutParams(dp(310), dp(48)))
+        content.addView(creditsButton, LinearLayout.LayoutParams(dp(300), dp(48)))
 
-        content.addView(textColumn, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        root.addView(content, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
+        root.addView(content, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
         ))
 
-        val footer = label("UNOFFICIAL FAN PROJECT  •  ANDROID EDITION", 10f, Color.rgb(113, 128, 141), true)
-        footer.gravity = Gravity.CENTER
-        footer.letterSpacing = 0.12f
-        root.addView(footer, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, dp(30)
+        val footer = label("UNOFFICIAL FAN PROJECT  •  ANDROID EDITION", 9f, Color.rgb(175, 184, 192), true).apply {
+            gravity = Gravity.CENTER
+            letterSpacing = 0.12f
+            setShadowLayer(8f, 0f, 1f, Color.BLACK)
+        }
+        root.addView(footer, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, dp(34), Gravity.BOTTOM
         ))
         return root
     }
@@ -103,7 +111,7 @@ class MainActivity : Activity() {
     private fun rounded(colour: Int, radius: Int) = GradientDrawable().apply {
         setColor(colour)
         cornerRadius = dp(radius).toFloat()
-        setStroke(dp(1), Color.rgb(92, 76, 57))
+        setStroke(dp(1), Color.rgb(75, 68, 59))
     }
 
     private fun showCredits() {
@@ -111,11 +119,11 @@ class MainActivity : Activity() {
             .setTitle("Credits & licences")
             .setMessage(
                 "Starship Flight Simulator is an independent, unofficial fan project. " +
-                "It is not affiliated with or endorsed by SpaceX or NASA.\n\n" +
+                "It is not affiliated with or endorsed by SpaceX or NASA.\\n\\n" +
                 "V1 is an original title-screen shell. No third-party game assets or telemetry " +
                 "are bundled in this build. Research acknowledgements and licence records " +
-                "are maintained in the project's GitHub repository.\n\n" +
-                "AI TRANSPARENCY\n" +
+                "are maintained in the project's GitHub repository.\\n\\n" +
+                "AI TRANSPARENCY\\n" +
                 "AI tools assist development through brainstorming, technical planning, research assistance, code generation, debugging and documentation. AI-assisted contributions are reviewed and evaluated. AI output is not treated as authoritative: technical claims, simulation behaviour, tests, source provenance and licence requirements must be checked. AI does not replace engineering judgement or the project author's responsibility for the final product."
             )
             .setPositiveButton("Close", null)
@@ -125,50 +133,62 @@ class MainActivity : Activity() {
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 }
 
-private class BrandMarkView(context: android.content.Context) : View(context) {
+/** Procedural dark ceramic heat-shield background; no third-party image asset required. */
+private class HexTileBackgroundView(context: android.content.Context) : View(context) {
     private val tilePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
-    private val edgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.rgb(8, 13, 19); style = Paint.Style.STROKE; strokeWidth = 2.4f
+    private val seamPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.rgb(3, 5, 8)
+        style = Paint.Style.STROKE
+        strokeJoin = Paint.Join.ROUND
+        strokeWidth = 5f
+    }
+    private val highlightPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.argb(90, 151, 166, 178)
+        style = Paint.Style.STROKE
+        strokeWidth = 1.15f
+    }
+    private val shadePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.argb(125, 0, 0, 0)
+        style = Paint.Style.FILL
     }
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        val scale = minOf(width / 190f, height / 250f)
-        canvas.save()
-        canvas.translate((width - 156f * scale) / 2f, (height - 132f * scale) / 2f)
-        canvas.scale(scale, scale)
+        canvas.drawColor(Color.rgb(5, 8, 12))
+        val side = 28f
+        val hexW = side * 2f
+        val hexH = (Math.sqrt(3.0) * side).toFloat()
+        val colStep = hexW * 0.75f
+        val rowStep = hexH
+        val rows = (height / rowStep).toInt() + 3
+        val cols = (width / colStep).toInt() + 3
 
-        // Flat-top hexagonal ceramic tiles in alternating, interlocking rows.
-        val palette = intArrayOf(
-            Color.rgb(86, 98, 109), Color.rgb(116, 128, 138), Color.rgb(71, 83, 94),
-            Color.rgb(137, 146, 153), Color.rgb(94, 106, 116), Color.rgb(61, 73, 84),
-            Color.rgb(125, 135, 143), Color.rgb(78, 90, 101), Color.rgb(105, 116, 125),
-            Color.rgb(242, 140, 40), Color.rgb(83, 95, 105), Color.rgb(126, 136, 144),
-            Color.rgb(66, 78, 89), Color.rgb(104, 115, 124), Color.rgb(82, 94, 104),
-            Color.rgb(135, 144, 151), Color.rgb(72, 84, 95), Color.rgb(108, 119, 128),
-            Color.rgb(91, 103, 113), Color.rgb(124, 134, 142), Color.rgb(67, 79, 90)
-        )
-        var index = 0
-        for (row in 0 until 5) {
-            val offsetX = if (row % 2 == 0) 0f else 16f
-            for (col in 0 until 4) {
-                val left = offsetX + col * 32f
-                val top = row * 25f
-                val hex = Path().apply {
-                    moveTo(left, top + 8f)
-                    lineTo(left + 16f, top)
-                    lineTo(left + 32f, top + 8f)
-                    lineTo(left + 32f, top + 24f)
-                    lineTo(left + 16f, top + 32f)
-                    lineTo(left, top + 24f)
+        for (row in -1 until rows) {
+            for (col in -1 until cols) {
+                val cx = col * colStep + if (row % 2 == 0) 0f else colStep / 2f
+                val cy = row * rowStep
+                val path = Path().apply {
+                    for (point in 0 until 6) {
+                        val angle = Math.toRadians(60.0 * point)
+                        val x = cx + side * Math.cos(angle).toFloat()
+                        val y = cy + side * Math.sin(angle).toFloat()
+                        if (point == 0) moveTo(x, y) else lineTo(x, y)
+                    }
                     close()
                 }
-                tilePaint.color = palette[index % palette.size]
-                canvas.drawPath(hex, tilePaint)
-                canvas.drawPath(hex, edgePaint)
-                index++
+                val variation = ((row * 17 + col * 31) and 7) * 3
+                val base = 25 + variation
+                tilePaint.color = Color.rgb(base, base + 4, base + 8)
+                canvas.drawPath(path, tilePaint)
+                canvas.drawPath(path, seamPaint)
+                canvas.drawPath(path, highlightPaint)
             }
         }
-        canvas.restore()
+
+        // A restrained central vignette keeps the title legible without obscuring the tiles.
+        val vignette = Path().apply {
+            addRect(0f, 0f, width.toFloat(), height.toFloat(), Path.Direction.CW)
+        }
+        canvas.drawPath(vignette, shadePaint)
     }
 }
