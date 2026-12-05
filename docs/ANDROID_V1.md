@@ -10,8 +10,8 @@
 - App name, launcher icon and adaptive icon branding.
 - Credits and licences information dialog.
 - In-app diagnostics menu with combined sharing and individual text-file export.
-- Three bounded UTF-8 logs: session.txt, events.txt and errors.txt; error records include a ChatGPT handoff instruction.
-- Landscape layout.
+- Three bounded UTF-8 logs: session.txt, events.txt and errors.txt; session IDs correlate records across launches and error records include a ChatGPT handoff instruction.
+- Landscape layout with Android 15+ edge-to-edge system-bar safe-area handling.
 - Stable application ID and version metadata for future in-place updates.
 - APK inspection, signature verification, checksum verification and ADB install/update tooling.
 - GitHub Actions workflow that builds a debug APK, verifies it and publishes it as a workflow artifact.
@@ -30,7 +30,7 @@ Do not change the application ID after users install V1. Keep the same signing c
 
 The repository deliberately contains no signing keystore or credentials. The CI workflow creates a debug-signed APK for development testing. A production release workflow should use a private signing key stored in GitHub Actions secrets, after the owner has created and securely backed up that key.
 
-**CI debug-build limitation:** GitHub-hosted runners are disposable, so the default Android debug keystore can differ between workflow runs. Unless a stable debug signing key is configured securely for CI, a later APK may not update an earlier installation in place. Uninstalling first will remove app-private data. The current V1 has no World saves yet, but this must be resolved before users rely on persistent save data or frequent in-place updates.
+**CI debug-build limitation:** GitHub-hosted runners are disposable, so the default Android debug keystore can differ between workflow runs. Unless a stable debug signing key is configured securely for CI, a later APK may not update an earlier installation in place. Uninstalling first will remove app-private data. The current V1 has no World saves yet, but this must be resolved before users rely on persistent save data or frequent in-place updates. Android app backup is currently disabled so diagnostic logs are not included in automatic backup; add explicit backup rules for World saves while continuing to exclude diagnostics when persistence is implemented.
 
 ## Build
 
