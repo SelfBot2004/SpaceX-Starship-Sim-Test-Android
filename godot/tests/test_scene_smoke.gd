@@ -26,6 +26,10 @@ func _run_smoke_test() -> void:
 		push_error("Main scene did not create a FlightHud.")
 		quit(1)
 		return
+	if hud.mode_selector.item_count != 2:
+		push_error("Flight UI should expose only Manual and Autopilot modes.")
+		quit(1)
+		return
 	if vehicle.nozzle_nodes.size() != 6:
 		push_error("Prototype vehicle should create six configured engine nozzles.")
 		quit(1)
@@ -107,5 +111,5 @@ func _run_smoke_test() -> void:
 		quit(1)
 		return
 
-	print("PASS: main scene, V3 envelope, four-flap placement, six-engine classes, thrust and variable-mass smoke test.")
+	print("PASS: main scene, two-mode HUD, V3 envelope, four-flap placement, six-engine classes, thrust and variable-mass smoke test.")
 	quit(0)
