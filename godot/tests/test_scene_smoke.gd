@@ -55,7 +55,7 @@ func _run_smoke_test() -> void:
 		push_error("Forward flap pair should be approximately 140 degrees apart.")
 		quit(1)
 		return
-	if absf(rad_to_deg(aft_a.angle_to(aft_b)) - 180.0) > 1.0:
+	if absf(absf(rad_to_deg(aft_a.angle_to(aft_b))) - 180.0) > 1.0:
 		push_error("Aft flap pair should be opposite each other.")
 		quit(1)
 		return
