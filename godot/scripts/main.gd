@@ -311,8 +311,14 @@ func _open_public_debug_folder(android_runtime,activity) -> void:
 	var folder_uri = Uri.parse("content://com.android.externalstorage.documents/document/primary%3ADocuments%2FStarship%20Flight%20Simulator")
 	var intent = Intent.Intent(Intent.ACTION_VIEW)
 	intent.setDataAndType(folder_uri,"vnd.android.document/directory")
-	intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-	activity.startActivity(intent)
+	if intent.resolveActivity(activity.getPackageManager()) != null:
+		activity.startActivity(intent)
+	else:
+		# Android's system document picker is the safe fallback if no file manager
+		# advertises direct directory viewing.
+		var picker = Intent.Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+		picker.putExtra("android.provider.extra.INITIAL_URI",folder_uri)
+		activity.startActivity(picker)
 
 
 func _notification(what: int) -> void:
