@@ -7,6 +7,8 @@ var vehicle: FlightVehicle
 var camera: Camera3D
 var hud: FlightHud
 var shutdown_confirmation: ConfirmationDialog
+var engine_confirmation: ConfirmationDialog
+var pending_engine_index: int = -1
 var telemetry_accumulator: float = 0.0
 
 
@@ -105,6 +107,7 @@ func _build_hud() -> void:
 	hud.attitude_changed.connect(vehicle.set_attitude_commands)
 	hud.control_mode_changed.connect(vehicle.set_control_mode)
 	hud.engine_shutdown_requested.connect(_confirm_engine_shutdown)
+	hud.engine_toggle_requested.connect(_confirm_engine_toggle)
 
 	shutdown_confirmation = ConfirmationDialog.new()
 	shutdown_confirmation.title = "Engine shutdown"
@@ -112,6 +115,29 @@ func _build_hud() -> void:
 	shutdown_confirmation.confirmed.connect(vehicle.shutdown_all_engines)
 	add_child(shutdown_confirmation)
 
+	engine_confirmation = ConfirmationDialog.new()
+	engine_confirmation.title = "Engine control"
+	engine_confirmation.confirmed.connect(_apply_engine_toggle)
+	add_child(engine_confirmation)
+
 
 func _confirm_engine_shutdown() -> void:
 	shutdown_confirmation.popup_centered()
+
+
+func _confirm_engine_toggle(index: int) -> void:
+	pending_engine_index = index
+	var next_state := not vehicle.is_engine_running(index)
+	engine_confirmation.dialog_text = ("Restart" if next_state else "Shut down") + " engine %d?" % (index + 1)
+	if next_state and vehicle.propellant_remaining_kg <= 0.0:
+		engine_confirmation.dialog_text = "No propellant remains. Engine restart is unavailable."
+		engine_confirmation.get_ok_button().disabled = true
+	else:
+		engine_confirmation.get_ok_button().disabled = false
+	engine_confirmation.popup_centered()
+
+
+func _apply_engine_toggle() -> void:
+	if pending_engine_index >= 0:
+		vehicle.set_engine_running(pending_engine_index, not vehicle.is_engine_running(pending_engine_index))
+	pending_engine_index = -1
