@@ -168,11 +168,21 @@ func _build_mock_mechazilla() -> void:
 		arm.add_child(wrist)
 		var contact_pad := MeshInstance3D.new()
 		var pad_mesh := BoxMesh.new()
-		pad_mesh.size = Vector3(1.5,2.0,2.2)
+		pad_mesh.size = Vector3(1.2,1.6,2.0)
 		contact_pad.mesh = pad_mesh
 		contact_pad.position = Vector3(0.0,-0.4,0.0)
 		contact_pad.material_override = hazard
 		arm.add_child(contact_pad)
+		# Physical chopstick contact pad: the ship's two spherical catch-pin colliders must meet these.
+		var pad_body := StaticBody3D.new()
+		pad_body.name = "ChopstickContactCollider"
+		var pad_collider := CollisionShape3D.new()
+		var pad_shape := BoxShape3D.new()
+		pad_shape.size = Vector3(1.2,1.6,2.0)
+		pad_collider.shape = pad_shape
+		pad_collider.position = Vector3(0.0,-0.4,0.0)
+		pad_body.add_child(pad_collider)
+		arm.add_child(pad_body)
 		mock_catch_arms.append(arm)
 
 
@@ -184,7 +194,7 @@ func _update_mock_catch(delta: float) -> void:
 	var horizontal_error := Vector2(vehicle.global_position.x-vehicle.target_position.x,vehicle.global_position.z-vehicle.target_position.z).length()
 	var approach_ready := phase == "LANDING" and altitude >= 25.0 and altitude <= 43.0 and horizontal_error <= 18.0
 	var caught := phase == "CAUGHT"
-	mock_catch_amount = move_toward(mock_catch_amount,1.0 if (approach_ready or caught) else 0.0,delta * (0.72 if approach_ready or caught else 0.45))
+	mock_catch_amount = move_toward(mock_catch_amount,1.0 if (approach_ready or caught) else 0.0,delta * (0.50 if approach_ready or caught else 0.45))
 	vehicle.catch_arms_ready = mock_catch_amount >= 0.98
 	if caught:
 		vehicle.global_basis = vehicle.global_basis.slerp(Basis.IDENTITY,clampf(delta*0.55,0.0,1.0))
@@ -247,7 +257,7 @@ func _record_debug_sample() -> void:
 	var d: Dictionary = vehicle.telemetry()
 	var flap_angles := PackedStringArray()
 	for flap in vehicle.flap_pivots:
-		flap_angles.append("%.3f/%.3f" % [flap.rotation.x, flap.rotation.z])
+		flap_angles.append("%.3f/%.3f/%.3f" % [flap.rotation.x, flap.rotation.y, flap.rotation.z])
 	var gimbal_angles := PackedStringArray()
 	for nozzle in vehicle.nozzle_nodes:
 		gimbal_angles.append("%.3f/%.3f" % [nozzle.rotation.x, nozzle.rotation.z])
