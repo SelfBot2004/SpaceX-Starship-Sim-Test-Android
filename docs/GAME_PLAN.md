@@ -14,7 +14,7 @@ This is the canonical reference for the project's design. Update this file when 
 The active implementation branch is `feature/starship-catch-flaps-cameras-pause-v2` (draft PR #5). The following are now implemented in the standalone Godot Android test scene and pass Godot 4.4.1 CI:
 
 - A 52.1 m by 9 m Ship collision envelope, an ogive profile shaped around the forward flap hinge band, and a fixed eight-point launch mount supporting the aft skirt while leaving the vacuum bells clear of the ground.
-- Four independently moving flaps: high swept forward panels with root geometry following the ogive, tapered aft panels, longitudinal hinge rotation, separate surface treatments and visible aft-hinge RCS outlet/manifold proxies.
+- Four independently moving flaps: high swept forward panels with root geometry following the ogive, tiled windward/stainless leeward face treatment, tapered aft panels, longitudinal hinge rotation, four aft hinge stations, static aero strip and visible aft-hinge RCS outlet/manifold/plume proxies. A simplified low-dynamic-pressure RCS attitude-control handover is represented in the flight model.
 - A roughly 146 m procedural Mechazilla lattice tower, horizontal-only chopstick closure, separate spherical Ship catch-pin colliders and physical chopstick-pad colliders. Catch requires both pin/pad contact envelopes, low approach speed and near-upright alignment.
 - Orbital 360-degree drag orbit with pinch zoom, phase-aware Cinematic camera, Flap Cam, Engine Cam and Tower Cam.
 - Pause menu with Resume Game, Exit to Menu, Settings and Open Debug Log Folder; an in-app flight-deck menu is available after exiting.
