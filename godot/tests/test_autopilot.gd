@@ -10,7 +10,8 @@ func _run_tests() -> void:
 	root.add_child(vehicle)
 	await process_frame
 	await physics_frame
-	_expect(vehicle.engine_running.size() == 6, "Solo ship must have six independently controllable test engines.")
+	_expect(vehicle.engine_running.size() == 6, "Ship model must retain all six independently controllable engines.")
+	_expect(vehicle.engine_is_vacuum.size() == 6, "All engines must retain their sea-level or vacuum classification.")
 	_expect(vehicle._landing_leg_colliders.size() == 4, "All four landing legs must have physical contact colliders.")
 	_expect(vehicle.plume_nodes.size() == 6, "Each engine must have its own plume mesh.")
 	_expect(vehicle.plume_nodes[0].get_parent() == vehicle.nozzle_nodes[0], "Each plume must be attached to its own gimballed nozzle.")
@@ -18,6 +19,8 @@ func _run_tests() -> void:
 	vehicle.start_automated_test_flight()
 	_expect(vehicle.control_mode == "AUTOPILOT", "Auto flight must engage autopilot.")
 	_expect(vehicle.autopilot_phase == "ASCENT", "Auto flight begins in ascent.")
+	_expect(vehicle.get_running_engine_count() == 3, "6 km autopilot ascent must use only three sea-level Raptors.")
+	_expect(not vehicle.engine_running[3] and not vehicle.engine_running[4] and not vehicle.engine_running[5], "Vacuum Raptors must remain installed but excluded from the automated test roster.")
 	vehicle.set_attitude_commands(0.25,-0.35,0.45)
 	_expect(vehicle.control_mode == "AUTOPILOT", "Pilot axis input must not disengage autopilot.")
 	_expect(is_equal_approx(vehicle.pilot_pitch_input,0.25) and is_equal_approx(vehicle.pilot_yaw_input,-0.35) and is_equal_approx(vehicle.pilot_roll_input,0.45), "All three pilot attitude axes should be accepted in autopilot.")
@@ -32,7 +35,7 @@ func _run_tests() -> void:
 	vehicle.global_position.y = 425.0
 	vehicle._update_automated_flight(0.02,9.81,2250000.0)
 	_expect(vehicle.autopilot_phase == "FLIP", "Low-altitude guidance should begin the flip.")
-	_expect(vehicle.get_running_engine_count() == 6, "Engines should be made available for the landing burn.")
+	_expect(vehicle.get_running_engine_count() == 3, "Only the three sea-level Raptors should be available for the landing burn.")
 	vehicle.global_basis = Basis.IDENTITY
 	vehicle._update_automated_flight(0.02,9.81,2250000.0)
 	_expect(vehicle.autopilot_phase == "LANDING", "Upright attitude should transition into powered landing.")
@@ -49,7 +52,7 @@ func _run_tests() -> void:
 	_expect(vehicle.autopilot_phase == "IDLE","Reset should clear autopilot.")
 	_expect(is_equal_approx(vehicle.propellant_remaining_kg,450000.0),"Reset should restore the 450 tonne propellant load.")
 	if failures.is_empty():
-		print("PASS: solo Starship 6 km ascent/belly-flop/flip/Mechazilla catch phase logic, pilot input in autopilot, fuel calibration and atmosphere.")
+		print("PASS: solo Starship 6 km sea-level-Raptor ascent/belly-flop/flip/Mechazilla catch phase logic, pilot input in autopilot, fuel calibration and atmosphere.")
 		quit(0)
 	else:
 		for failure in failures: push_error(failure)
