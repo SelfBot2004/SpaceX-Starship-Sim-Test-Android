@@ -5,6 +5,7 @@ on:
     branches: [ main ]
     paths:
       - 'godot/**'
+      - 'tools/fetch_starship_v3_asset.sh'
       - '.github/workflows/godot-android-apk.yml'
   pull_request:
     branches: [ main ]
@@ -96,6 +97,13 @@ jobs:
           test -f "$ANDROID_HOME/platforms/android-34/android.jar"
           test -s "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_debug.apk"
           test -s "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_release.apk"
+      - name: Fetch and optimise licensed Starship V3 model
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare mobile Starship model
+        run: bash tools/fetch_starship_v3_asset.sh
+
       - name: Import Godot project
         run: |
           /tmp/godot-editor/Godot_v4.4.1-stable_linux.x86_64 \
