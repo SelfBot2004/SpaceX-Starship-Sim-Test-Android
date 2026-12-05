@@ -346,13 +346,15 @@ func _save_flight_debug_log() -> void:
 		return
 	_write_debug_event("DEBUG_EXPORT_COMPLETED","file=%s;path=Documents/Starship Flight Simulator/" % filename)
 	debug_log.flush()
-	_open_public_debug_folder(android_runtime,activity)
-	hud.show_debug_log_saved("Documents/Starship Flight Simulator/" + filename)
+	var folder_opened := _open_public_debug_folder(android_runtime,activity)
+	if folder_opened:
+		hud.show_debug_log_saved("Documents/Starship Flight Simulator/" + filename)
+	else:
+		hud.show_debug_log_error("File saved, but Android could not open the folder. Use My Files > Internal storage > Documents > Starship Flight Simulator.")
 
 
-func _open_public_debug_folder(android_runtime,activity) -> void:
+func _open_public_debug_folder(android_runtime,activity) -> bool:
 	var Intent = JavaClassWrapper.wrap("android.content.Intent")
-	var Uri = JavaClassWrapper.wrap("android.net.Uri")
 	var DocumentsContract = JavaClassWrapper.wrap("android.provider.DocumentsContract")
 	var folder_uri = DocumentsContract.buildDocumentUri("com.android.externalstorage.documents","primary:Documents/Starship Flight Simulator")
 	var intent = Intent.Intent(Intent.ACTION_VIEW)
@@ -360,11 +362,19 @@ func _open_public_debug_folder(android_runtime,activity) -> void:
 	intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
 	if intent.resolveActivity(activity.getPackageManager()) != null:
 		activity.startActivity(intent)
-	else:
-		var picker = Intent.Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
-		var initial_uri = DocumentsContract.buildDocumentUri("com.android.externalstorage.documents","primary:Documents")
-		picker.putExtra("android.provider.extra.INITIAL_URI",initial_uri)
-		activity.startActivity(picker)
+		var direct_error = JavaClassWrapper.get_exception()
+		if direct_error == null:
+			return true
+		push_warning("Direct folder open failed; falling back to Android document picker: %s" % str(direct_error))
+	var picker = Intent.Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+	var initial_uri = DocumentsContract.buildDocumentUri("com.android.externalstorage.documents","primary:Documents")
+	picker.putExtra("android.provider.extra.INITIAL_URI",initial_uri)
+	activity.startActivity(picker)
+	var picker_error = JavaClassWrapper.get_exception()
+	if picker_error != null:
+		push_error("Android could not open the debug folder or document picker: %s" % str(picker_error))
+		return false
+	return true
 
 
 func _notification(what: int) -> void:
