@@ -978,7 +978,7 @@ func _orbital_radial_up() -> Vector3:
 
 
 func _orbital_tangent(radial_up: Vector3) -> Vector3:
-	var tangent := orbital_plane_normal.cross(radial_up).normalized()
+	var tangent := radial_up.cross(orbital_plane_normal).normalized()
 	if tangent.length_squared() < 0.001:
 		tangent = Vector3.RIGHT
 	return tangent
@@ -995,7 +995,7 @@ func _orbital_target_basis() -> Basis:
 	elif autopilot_phase == "REENTRY":
 		turn_angle = deg_to_rad(90.0)
 	var body_axis := (radial_up*cos(turn_angle)+tangent*sin(turn_angle)).normalized()
-	var z_axis := tangent.cross(body_axis).normalized()
+	var z_axis := orbital_plane_normal.normalized()
 	var x_axis := body_axis.cross(z_axis).normalized()
 	return Basis(x_axis,body_axis,z_axis).orthonormalized()
 
@@ -1209,7 +1209,7 @@ func start_automated_test_flight() -> void:
 			engine_running[i] = true
 		var radial_up := (global_position-EARTH_CENTRE).normalized()
 		var heading := Vector3(cos(deg_to_rad(flight_plan_inclination_degrees)),0.0,sin(deg_to_rad(flight_plan_inclination_degrees))).normalized()
-		orbital_plane_normal = radial_up.cross(heading).normalized()
+		orbital_plane_normal = heading.cross(radial_up).normalized()
 		orbital_coast_elapsed_s = 0.0
 		orbital_period_s = 0.0
 		orbital_insertion_complete = false
