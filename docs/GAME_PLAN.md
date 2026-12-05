@@ -896,12 +896,15 @@ Loading, resetting or deleting one World must never mutate another. Autosave sho
 The project should be built in dependency order. Content breadth comes after the simulation foundation.
 
 ### Stage 0 — Establish the real Android 3D project
-- Inspect and preserve the existing Kotlin title-screen shell.
-- Establish a clean Godot 4 Android project and export pipeline with Mobile and Compatibility test presets; select the production renderer only after target-device benchmarking.
-- Verify the project opens and exports on the available development workflow.
-- Create the first 3D test scene, touch input layer and performance instrumentation.
-- Establish the four World slots and isolation/save schema before adding complex persistent content.
-- Record actual build results; do not call a source archive or editor preview an Android build.
+- [x] Preserve the native Kotlin title-screen shell and publish a beta debug APK.
+- [x] Create a separate Godot 4.4.1 project, a procedural 3D test environment, a first rigid-body vehicle and a touch flight HUD.
+- [x] Add a pinned headless Godot validation workflow and initial flight-model regression tests.
+- [ ] Integrate the Godot runtime into the Android application and establish a reproducible Godot Android export pipeline.
+- [ ] Benchmark Mobile and Compatibility renderers on the Galaxy A15 5G before selecting the production renderer.
+- [ ] Implement and test exactly four independent persistent Worlds in the runtime.
+- [ ] Record target-device frame-time, memory and thermal measurements; CI/editor success is not device verification.
+
+The current Godot prototype is a separate project and is not yet part of the Android APK. Its initial rigid-body flight model is a gameplay prototype, not a validated 6-DOF simulator.
 
 **Exit gate:** reproducible Android debug APK; 3D scene boots on target hardware; input works; four Worlds can be created, saved, loaded and reset independently; memory and frame-time measurements recorded.
 
@@ -1603,3 +1606,35 @@ These are technique studies, not instructions to copy any film's exact shots, gr
 - Cinematic effects are optional and do not obscure vehicle/telemetry.
 - Audio propagation follows the environment and remains performant on the target device.
 
+
+
+## 20.25 First Godot prototype implementation status (5 December 2026)
+
+The repository now contains a separate Godot 4.4.1 prototype under [godot/](../godot/). This is an implementation milestone, not completion of Stage 0 or Stage 1.
+
+### Implemented in source
+- Godot project configuration pinned to a known 4.4.1 release for CI validation; Compatibility/OpenGL renderer selected provisionally for the prototype only.
+- Procedural test environment with a ground collision boundary, launch pad, directional sunlight and sky.
+- A procedural low-poly cylindrical test vehicle with a capsule rigid-body collision shape, engine nozzle cluster and throttle-driven placeholder plume meshes.
+- A gameplay-tuned configuration file separating test mass, engine thrust, aerodynamic coefficients and control tuning from code.
+- A basic force model for gravity (Godot physics), exponential atmospheric-density approximation, quadratic drag and summed engine thrust.
+- Manual direct-torque controls, Assist angular-rate nudging and an Autopilot vertical-attitude hold demonstration.
+- Touchscreen HUD sliders for throttle, pitch, yaw and roll; mode selector; telemetry; guarded master engine shutdown confirmation.
+- A damped adaptive follow camera.
+- Initial headless regression tests for atmosphere, drag scaling, thrust summation, thrust-to-weight and vertical-hold correction.
+- A dedicated GitHub Actions workflow to import/parse the Godot project and run those tests.
+
+### Explicit limitations
+- This is a generic gameplay test vehicle, not an accurate historical Starship configuration. Its 1,200,000 kg mass, 2.25 MN per-engine thrust, aerodynamic coefficients, engine positions and control gains are explicitly game-tuned placeholders.
+- The first model is not yet a complete six-degree-of-freedom, mass-varying, propellant-fed engine/vehicle simulation. It does not yet model tank/feed dynamics, changing mass/inertia, detailed aerodynamic moments, gimbal geometry, flap aerodynamics, engine transients, thermal loads, failure propagation or orbital mechanics.
+- The plume is a low-cost placeholder visual, not a physically calibrated exhaust simulation. Engine audio is not yet implemented.
+- The current Android APK is still the native Kotlin title-screen and diagnostics app. The Godot prototype is not yet embedded or exported into that APK.
+- No Galaxy A15 device performance or touch usability claim is made until the user installs and tests an integrated build.
+
+### Next engineering gates
+1. Get the Godot headless workflow green and fix all parser/test issues.
+2. Add deterministic fixed-step model tests and explicit physics/control bounds.
+3. Replace the placeholder vehicle with data-driven vehicle/engine configuration and component states.
+4. Implement fuel mass flow and changing mass properties before claiming powered-flight fidelity.
+5. Integrate Godot Android export/runtime into the existing app and retain diagnostics, title screen and Worlds entry point.
+6. Install and profile on the Galaxy A15; do not infer device performance from desktop CI.
