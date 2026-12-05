@@ -1,7 +1,12 @@
 # Godot Flight Test — Quick Start
 
 **Build target:** Standalone Android ARM64 debug APK  
-**Status:** Test instructions for the Godot prototype; APK publication is tracked in the Godot Android workflow.
+**Current build:** 0.2.0-beta, versionCode 2  
+**Workflow:** [Download the published flight-test artifact](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47514416403) (artifact retention is 14 days).
+
+## Install the beta
+
+Download `StarshipFlightTest.apk` from the ChatGPT attachment or open the workflow link above, scroll to **Artifacts**, and download `starship-flight-test-android-arm64-beta`. Extract the ZIP and install the APK on the Android device. Android may ask you to allow installation from the browser or file manager used to open it. This is a debug-signed test build, not a Play Store release. Its package ID is `com.selfbot.starshipflightsimulator.flighttest`, so it installs separately from the original Kotlin menu app.
 
 ## First flight
 
