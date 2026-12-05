@@ -54,7 +54,7 @@ func _ready() -> void:
 	add_child(root)
 	var panel := PanelContainer.new()
 	panel.position = Vector2(14,14)
-	panel.custom_minimum_size = Vector2(360,245)
+	panel.custom_minimum_size = Vector2(610,235)
 	var panel_style := StyleBoxFlat.new()
 	panel_style.bg_color = Color(0.035,0.045,0.055,0.94)
 	panel_style.border_color = Color(0.26,0.31,0.35,0.95)
@@ -528,6 +528,8 @@ func _build_plan_flight_window() -> void:
 	plan_type_selector = OptionButton.new()
 	plan_type_selector.add_item("SUBORBITAL TEST / RETURN TO TOWER")
 	plan_type_selector.add_item("ORBITAL INSERTION / COAST")
+	plan_type_selector.item_selected.connect(func(i:int):
+		plan_altitude_slider.value = 150000.0 if i == 1 else 6000.0)
 	stack.add_child(plan_type_selector)
 	var altitude_label := Label.new()
 	altitude_label.text = "TARGET ALTITUDE: 6 km"
@@ -572,7 +574,7 @@ func _open_plan_flight() -> void:
 
 func update_telemetry(data:Dictionary) -> void:
 	if telemetry_label == null: return
-	telemetry_label.text = "ALT  %5.0f m  |  SPEED %5.1f m/s\nVERT %+5.1f m/s  |  MACH %.2f\nFUEL %6.0f kg  (%3.0f%%)  |  MASS %.0f t\nDRY MASS SHARE  %.2f  |  T/W %.2f\nTHROTTLE %3.0f%%  |  THRUST %.2f MN\nENGINES %d ACTIVE  |  Q %.1f kPa  (MAX %.1f)\nLANDING TARGET ERROR  %.1f m\nLANDING FUEL TARGET  %2.0f%%  /  FLOOR %2.0f%%\nATM DENSITY %.3f kg/m³  |  DRAG DECEL %.1f m/s²" % [
+	telemetry_label.text = "ALT  %5.0f m  |  SPEED %5.1f m/s\nVERT %+5.1f m/s  |  MACH %.2f\nFUEL %6.0f kg  (%3.0f%%)  |  MASS %.0f t\nDRY MASS SHARE  %.2f  |  T/W %.2f\nTHROTTLE %3.0f%%  |  THRUST %.2f MN\nENGINES %d ACTIVE  |  Q %.1f kPa  (MAX %.1f)\nPLAN %s  |  TARGET %.0f km\nLANDING ERROR %.1f m  |  FUEL RESERVE %2.0f%% / %2.0f%%\nATM %.3f kg/m³  |  DRAG DECEL %.1f m/s²" % [
 		float(data.get("altitude_m",0)),float(data.get("speed_m_s",0)),float(data.get("vertical_speed_m_s",0)),
 		float(data.get("mach",0)),float(data.get("fuel_kg",0)),float(data.get("fuel_fraction",0))*100,
 		float(data.get("mass_kg",0))/1000.0,float(data.get("dry_mass_kg",0))/maxf(float(data.get("mass_kg",1)),1),
@@ -582,6 +584,10 @@ func update_telemetry(data:Dictionary) -> void:
 		float(data.get("air_density_kg_m3",0.0)),float(data.get("drag_deceleration_m_s2",0.0))
 	]
 	var phase_text := str(data.get("autopilot_phase","IDLE"))
+	if str(data.get("flight_plan_type","SUBORBITAL")) == "ORBITAL":
+		phase_text += "  /  ORBITAL %.0f km" % (float(data.get("altitude_m",0.0))/1000.0)
+		if bool(data.get("orbital_insertion_complete",false)):
+			phase_text += "  /  PERIOD %.1f min" % (float(data.get("orbital_period_s",0.0))/60.0)
 	if bool(data.get("engine_out_triggered",false)):
 		phase_text += "  /  ENGINE OUT E%d" % (int(data.get("engine_out_index",-1)) + 1)
 	if bool(data.get("rcs_active",false)):
