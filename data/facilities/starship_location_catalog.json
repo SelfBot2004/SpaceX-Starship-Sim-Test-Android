@@ -1,0 +1,220 @@
+{
+  "schema_version": "1.0.0",
+  "units": "SI",
+  "evidence_policy": "Locations are selectable scene destinations only when a usable coordinate/reference definition exists. Planned or conceptual facilities must be visibly labelled and must not be represented as operational.",
+  "locations": [
+    {
+      "id": "boca_chica_suborbital_pad_a",
+      "name": "Boca Chica Suborbital Pad A",
+      "region": "Starbase, Texas, USA",
+      "type": "historic_launch_site",
+      "roles": [
+        "launch",
+        "landing"
+      ],
+      "era": "2019-2021",
+      "status": "historic",
+      "notes": "Starhopper and early SN hop/high-altitude test flights."
+    },
+    {
+      "id": "starbase_orbital_pad_a",
+      "name": "Starbase Orbital Launch Pad A",
+      "region": "Starbase, Texas, USA",
+      "type": "orbital_launch_pad",
+      "roles": [
+        "launch",
+        "booster_catch",
+        "tower_operations"
+      ],
+      "era": "2023 onward",
+      "status": "operational_reference",
+      "notes": "Original integrated Starship launch and booster tower-catch site."
+    },
+    {
+      "id": "starbase_pad_2",
+      "name": "Starbase Pad 2",
+      "region": "Starbase, Texas, USA",
+      "type": "orbital_launch_pad",
+      "roles": [
+        "launch",
+        "booster_catch",
+        "tower_operations"
+      ],
+      "era": "2026",
+      "status": "operational_reference",
+      "notes": "Second Starship orbital pad; SpaceX flight records list Pad 2 for later flights."
+    },
+    {
+      "id": "starbase_mechazilla_a",
+      "name": "Mechazilla Tower A",
+      "region": "Starbase, Texas, USA",
+      "type": "catch_tower",
+      "roles": [
+        "booster_catch",
+        "ship_catch",
+        "tower_servicing"
+      ],
+      "status": "operational_reference",
+      "notes": "Vehicle catches must be physics/contact driven; only confirmed compatible configurations should enable catch missions."
+    },
+    {
+      "id": "starbase_mechazilla_b",
+      "name": "Mechazilla Tower B",
+      "region": "Starbase, Texas, USA",
+      "type": "catch_tower",
+      "roles": [
+        "booster_catch",
+        "ship_catch",
+        "tower_servicing"
+      ],
+      "status": "operational_reference",
+      "notes": "Separate tower and pad geometry; don't assume dimensions identical to Tower A."
+    },
+    {
+      "id": "starbase_masseys",
+      "name": "Massey's Test Site",
+      "region": "Starbase, Texas, USA",
+      "type": "test_facility",
+      "roles": [
+        "engine_test",
+        "tank_test",
+        "static_fire"
+      ],
+      "status": "test_site",
+      "notes": "Ground testing only; not an orbital launch or catch site."
+    },
+    {
+      "id": "starbase_production",
+      "name": "Starbase Production and Mega Bay Complex",
+      "region": "Starbase, Texas, USA",
+      "type": "manufacturing_facility",
+      "roles": [
+        "vehicle_assembly",
+        "storage",
+        "servicing"
+      ],
+      "status": "operational_reference",
+      "notes": "Mega Bays, High Bay and production/assembly areas represented as scenery and service locations."
+    },
+    {
+      "id": "mcgregor_test",
+      "name": "McGregor Rocket Development Facility",
+      "region": "McGregor, Texas, USA",
+      "type": "engine_test_facility",
+      "roles": [
+        "engine_test"
+      ],
+      "status": "test_site",
+      "notes": "Engine testing and development; no Starship launch/catch gameplay."
+    },
+    {
+      "id": "kennedy_lc39a",
+      "name": "Kennedy Space Center LC-39A",
+      "region": "Merritt Island, Florida, USA",
+      "type": "launch_complex",
+      "roles": [
+        "launch",
+        "future_starship_launch"
+      ],
+      "status": "existing_site_future_starship_facility",
+      "notes": "Model existing historic complex accurately; any Starship pad/tower must be labelled planned or simulated unless operational evidence is verified."
+    },
+    {
+      "id": "kennedy_spacex_starship",
+      "name": "Kennedy/Cape Canaveral Starship Operations Facility",
+      "region": "Kennedy Space Center / Cape Canaveral, Florida, USA",
+      "type": "simulated_starship_facility",
+      "roles": [
+        "launch",
+        "booster_catch",
+        "ship_catch",
+        "servicing"
+      ],
+      "status": "gameplay_simulation",
+      "notes": "Separate SpaceX Starship complex requested by user. Clearly distinguish actual infrastructure from fictional/gameplay additions."
+    },
+    {
+      "id": "kennedy_vab",
+      "name": "NASA Vehicle Assembly Building",
+      "region": "Kennedy Space Center, Florida, USA",
+      "type": "landmark",
+      "roles": [
+        "scenery"
+      ],
+      "status": "existing_landmark",
+      "notes": "Recognisable VAB with static low-poly Artemis/SLS stack; no playable SLS simulation."
+    },
+    {
+      "id": "cocoa_mk2_factory",
+      "name": "Cocoa Starship Construction Site",
+      "region": "Cocoa, Florida, USA",
+      "type": "historic_manufacturing_site",
+      "roles": [
+        "historical_vehicle_context"
+      ],
+      "status": "historic",
+      "notes": "Historical Mk2 construction location; not a launch/catch site."
+    },
+    {
+      "id": "gulf_splashdown",
+      "name": "Gulf of Mexico Starship Splashdown Zone",
+      "region": "Gulf of Mexico, USA",
+      "type": "ocean_recovery_zone",
+      "roles": [
+        "ship_splashdown",
+        "booster_splashdown"
+      ],
+      "status": "mission_dependent",
+      "notes": "Historical/suborbital and integrated flight splashdown zones; exact coordinates are mission-specific."
+    },
+    {
+      "id": "indian_ocean_splashdown",
+      "name": "Indian Ocean Starship Splashdown Zone",
+      "region": "Indian Ocean",
+      "type": "ocean_recovery_zone",
+      "roles": [
+        "ship_splashdown"
+      ],
+      "status": "mission_dependent",
+      "notes": "Mission-specific ship splashdown zone; do not hard-code a single coordinate for every flight."
+    },
+    {
+      "id": "pacific_ocean_splashdown",
+      "name": "Pacific Ocean Splashdown Zone",
+      "region": "Pacific Ocean",
+      "type": "ocean_recovery_zone",
+      "roles": [
+        "ship_splashdown",
+        "booster_splashdown"
+      ],
+      "status": "mission_dependent",
+      "notes": "Generic scenario zone for appropriate mission profiles, not a claim of a fixed operational landing site."
+    },
+    {
+      "id": "droneship_generic",
+      "name": "Offshore Recovery Vessel / Barge",
+      "region": "Mission-dependent ocean location",
+      "type": "recovery_vessel",
+      "roles": [
+        "booster_recovery",
+        "ship_recovery"
+      ],
+      "status": "gameplay_simulation",
+      "notes": "Starship-specific catch/recovery barge only if a documented design is added; do not copy Falcon droneship operations as if they were Starship's normal recovery method."
+    }
+  ],
+  "scale_rules": {
+    "world_units_per_metre": 1,
+    "authoritative_unit": "metre",
+    "coordinate_system": "Documented right-handed world frame; each imported asset records source axes and conversion transform.",
+    "no_visual_rescaling": true,
+    "unknown_dimensions": "Keep null until measured; may use labelled estimate with uncertainty bounds.",
+    "v4_tower": "Create a separate V4-capable tower study sized from the estimated V4 stack envelope and clearance requirements. Do not reuse V1/V3 tower geometry without revalidation.",
+    "catch_clearance": "Catch envelope, carriage travel, arm geometry and vehicle pin spacing must be checked against each vehicle variant."
+  },
+  "source_urls": [
+    "https://www.spacex.com/launches/starship-flight-1",
+    "https://www.spacex.com/launches/sl-8",
+    "https://science.nasa.gov/3d-resources/vehicle-assembly-building/"
+  ]
+}
