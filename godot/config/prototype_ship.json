@@ -5,7 +5,13 @@
   "vehicle_generation": "V3 / Block 3 exterior reference snapshot (May 2026 SpaceX update)",
   "dimensions_m": {
     "height": 52.1,
-    "diameter": 9
+    "diameter": 9,
+    "barrel_length": 38.4,
+    "nosecone_length": 13.7,
+    "catch_pin_height_above_skirt_m": 39.5,
+    "catch_pin_protrusion_m": 0.44,
+    "catch_pin_fairing_width_m": 0.55,
+    "catch_pin_fairing_height_m": 0.15
   },
   "dry_mass_kg": 120000,
   "propellant_mass_kg": 450000,
@@ -21,6 +27,8 @@
     "forward_flap_hinge_height_above_skirt_m": [43.3, 48.6],
     "aft_flap_hinge_height_above_skirt_m": [8.6, 15.0],
     "aft_flap_tip_to_tip_span_m": 17.0,
+    "aft_flap_hinge_station_count": 4,
+    "forward_flap_hinge_station_count": 3,
     "heatshield_windward_wrap_degrees": 210
   },
   "engines": {
@@ -79,7 +87,8 @@
     "The V3 improved RCS is represented with aft-hinge outlet details; exact thruster count, thrust, propellant routing and coordinates are not publicly disclosed.",
     "Public envelope target is approximately 52.1 m ship height and 9.0 m diameter; unpublished panel outlines and internal geometry are approximated from public imagery.",
     "The 3 sea-level plus 3 vacuum engine bell sizes and positions are visual approximations; exact engine mount coordinates are not publicly specified.",
+    "Catch-pin location and protrusion are photo-derived reference estimates; the spherical collision proxy and pad tolerances are gameplay geometry.",
     "Mass, propellant, thrust, Isp, aerodynamic coefficients and flight-control values remain gameplay tuning values, not official Starship specifications.",
-    "Four contact feet are retained only as optional prototype test hardware and are not depicted as operational V3 landing equipment."
+    "No Starship landing legs are modeled. An eight-point fixed launch mount supports the aft skirt at the pad while preserving vacuum-bell ground clearance."
   ]
 }
