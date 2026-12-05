@@ -26,6 +26,11 @@ func _run_smoke_test() -> void:
 		push_error("Vehicle should spawn on the offset ground launch pad.")
 		quit(1)
 		return
+	var skirt_bottom_y := vehicle.global_position.y - 22.5
+	if absf(skirt_bottom_y - (-0.025)) > 0.15:
+		push_error("Aft skirt should start in contact with the launch-pad surface, not float above it.")
+		quit(1)
+		return
 	var tower := scene.get_node_or_null("MechazillaLaunchTower")
 	var catch_arms: Array = scene.get("mock_catch_arms")
 	if tower == null or tower.get_child_count() < 35 or catch_arms.size() != 2:
