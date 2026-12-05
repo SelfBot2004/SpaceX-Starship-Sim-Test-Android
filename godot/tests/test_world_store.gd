@@ -1,0 +1,71 @@
+extends SceneTree
+
+const WorldStoreScript = preload("res://scripts/world_store.gd")
+
+
+func _initialize() -> void:
+	call_deferred("_run_tests")
+
+
+func _run_tests() -> void:
+	var store = WorldStoreScript.new()
+	for slot in range(WorldStoreScript.WORLD_COUNT):
+		store.delete_world(slot)
+
+	var slots: Array = store.list_slots()
+	_expect(slots.size() == 4, "World store must expose exactly four slots.")
+	_expect(not store.create_world(4), "A fifth World slot must be rejected.")
+	_expect(store.load_world(-1).is_empty(), "Invalid World indices must not load data.")
+
+	_expect(store.create_world(0, "Test World A"), "World 1 should be creatable.")
+	_expect(store.create_world(1, "Test World B"), "World 2 should be creatable.")
+	_expect(not store.create_world(0, "Duplicate"), "Creating an existing World must not overwrite it.")
+
+	var world_a: Dictionary = store.load_world(0)
+	var world_b: Dictionary = store.load_world(1)
+	_expect(world_a.get("display_name") == "Test World A", "World 1 name must persist.")
+	_expect(world_b.get("display_name") == "Test World B", "World 2 name must persist.")
+	_expect(world_a.get("world_id") != world_b.get("world_id"), "Each World must have an independent identity.")
+
+	var inventory: Dictionary = world_a.get("propellant_inventories", {})
+	inventory["starbase_lox_kg"] = 123456.0
+	world_a["propellant_inventories"] = inventory
+	_expect(store.save_world(0, world_a), "World 1 update should save.")
+	world_b = store.load_world(1)
+	_expect(world_b.get("propellant_inventories", {}).is_empty(), "World 1 changes must not leak into World 2.")
+
+	var world_a_updated: Dictionary = store.load_world(0)
+	_expect(is_equal_approx(float(world_a_updated.get("propellant_inventories", {}).get("starbase_lox_kg", 0.0)), 123456.0), "World 1 inventory must round-trip.")
+
+	# Corrupt the newest primary snapshot. Loading must recover only this slot's previous valid backup.
+	var primary_path := "user://worlds/world_01.json"
+	var corrupt := FileAccess.open(primary_path, FileAccess.WRITE)
+	corrupt.store_string("{ definitely not valid json")
+	corrupt.close()
+	var recovered: Dictionary = store.load_world(0)
+	_expect(recovered.get("display_name") == "World 1", "Corruption recovery should use the previous valid snapshot from the same World.")
+
+	slots = store.list_slots()
+	_expect(slots.size() == 4, "World count must remain exactly four after writes.")
+	_expect(store.delete_world(0), "World 1 should be deletable.")
+	_expect(not store.load_world(0).is_empty() == false, "Deleted World 1 should no longer load.")
+	_expect(store.load_world(1).get("display_name") == "Test World B", "Deleting World 1 must not affect World 2.")
+
+	for slot in range(WorldStoreScript.WORLD_COUNT):
+		store.delete_world(slot)
+
+	if failures.is_empty():
+		print("PASS: four-slot World persistence, isolation, checksum recovery and deletion.")
+		quit(0)
+	else:
+		for failure in failures:
+			push_error(failure)
+		quit(1)
+
+
+var failures: Array[String] = []
+
+
+func _expect(condition: bool, message: String) -> void:
+	if not condition:
+		failures.append(message)
