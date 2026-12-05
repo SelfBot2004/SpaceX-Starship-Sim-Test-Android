@@ -33,7 +33,8 @@
     "Historical vehicle configurations are immutable; custom configurations use new IDs and explicit overrides.",
     "Mission elapsed time is seconds from liftoff; approximate event times must include precision metadata.",
     "Coordinates must declare frame, datum, handedness and axis convention.",
-    "No proprietary SpaceX flight-control law or internal command trace is assumed public."
+    "No proprietary SpaceX flight-control law or internal command trace is assumed public.",
+    "Source-reported values may retain their original explicitly labelled unit; store a separate SI conversion for runtime calculations. Do not use a non-SI source unit as an internal simulation value."
   ],
   "coordinate_conventions": {
     "world_frame": "right_handed",
