@@ -473,6 +473,15 @@ func _add_environment_slider(parent: VBoxContainer,title_text:String,key:String,
 	atmosphere_sliders[key] = slider
 	slider.value_changed.connect(func(_v:float): _emit_environment())
 
+func set_camera_mode(mode: String) -> void:
+	if camera_selector == null:
+		return
+	var modes := ["ORBITAL","CINEMATIC","FLAP CAM","ENGINE CAM","TOWER CAM"]
+	var index := modes.find(mode)
+	if index >= 0:
+		camera_selector.select(index)
+
+
 func set_render_quality(quality: String) -> void:
 	if render_quality_selector != null:
 		render_quality_selector.select(1 if quality == "HIGH" else 0)
