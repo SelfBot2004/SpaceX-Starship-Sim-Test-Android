@@ -784,7 +784,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			var old_distance := old_a.distance_to(old_b)
 			var new_distance := a.distance_to(b)
 			if old_distance > 1.0:
-				camera_distance = clampf(camera_distance * old_distance / maxf(new_distance,1.0),68.0,240.0)
+				camera_distance = clampf(camera_distance * old_distance / maxf(new_distance,1.0),80.0,240.0)
 				_write_debug_event("CAMERA_PINCH_ZOOM","distance=%.2f" % camera_distance)
 		else:
 			var drag_delta: Vector2 = event.position - previous
@@ -796,7 +796,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_reset_orbital_camera("double_click")
 	elif event is InputEventMouseButton and event.pressed and camera_mode == "ORBITAL":
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
-			camera_distance = maxf(68.0,camera_distance * 0.88)
+			camera_distance = maxf(80.0,camera_distance * 0.88)
 			_write_debug_event("CAMERA_ZOOM","distance=%.2f" % camera_distance)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			camera_distance = minf(240.0,camera_distance * 1.12)
