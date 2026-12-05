@@ -795,9 +795,7 @@ func _update_automated_flight(delta: float, gravity: float, thrust_per_engine: f
 			var target_v := FlightModel.landing_descent_speed(maxf(altitude - 50.0,0.0),5.0,0.7,70.0)
 			var accel := clampf((target_v - vertical_speed) * 0.8,-3.0,7.0)
 			throttle_command = FlightModel.vertical_controller_throttle(mass,gravity,accel,float(get_running_engine_count()) * thrust_per_engine)
-			# Never spend the protected landing floor on ascent/coast. Landing may consume into the 15% floor only to avoid an unsafe shutdown.
-			if propellant_remaining_kg <= hard_floor_kg and altitude > 55.0:
-				throttle_command = minf(throttle_command,0.0)
+			# The 15% value is a reserve target, not an unsafe engine cutoff; landing guidance retains thrust authority.
 		"CAUGHT","LANDED":
 			throttle_command = 0.0
 
@@ -985,6 +983,9 @@ func telemetry() -> Dictionary:
 		"flight_event_sequence":flight_event_sequence,"last_flight_event":last_flight_event,"last_flight_event_detail":last_flight_event_detail,
 		"flap_deflections_rad":current_flap_deflections.duplicate(),
 		"landing_fuel_target_fraction":landing_fuel_target_fraction,"landing_fuel_floor_fraction":landing_fuel_floor_fraction,
+		"fuel_reserve_target_kg":initial_propellant_kg * landing_fuel_target_fraction,
+		"fuel_reserve_floor_kg":initial_propellant_kg * landing_fuel_floor_fraction,
+		"fuel_reserve_target_met":propellant_remaining_kg >= initial_propellant_kg * landing_fuel_target_fraction,
 		"engine_states":engine_running.duplicate(),"fuel_kg":propellant_remaining_kg,
 		"fuel_fraction":propellant_remaining_kg / maxf(initial_propellant_kg,0.001),"mode":control_mode,
 		"autopilot_phase":autopilot_phase,"touchdown":touchdown_detected,"catch_state":"CAUGHT" if autopilot_phase == "CAUGHT" else "APPROACH",
