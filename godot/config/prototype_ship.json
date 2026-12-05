@@ -24,7 +24,7 @@
     "count": 6,
     "thrust_per_engine_n": 2250000,
     "gimbal_limit_degrees": 8,
-    "arrangement": "3 compact sea-level Raptor 3 engines in a central triangular cluster + 3 larger Raptor Vacuum 3 engines in an outer triangular cluster",
+    "arrangement": "3 compact sea-level Raptor 3 engines in an equilateral central triangular cluster + 3 larger Raptor Vacuum 3 engines in an outer triangular cluster",
     "positions_m": [
       {
         "x": 0,
