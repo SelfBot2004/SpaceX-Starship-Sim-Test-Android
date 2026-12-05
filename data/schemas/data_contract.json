@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "package_id": "starship_flight_simulator_content",
+  "units": "SI",
+  "evidence_classes": [
+    "PRIMARY_PUBLISHED",
+    "DOCUMENTED",
+    "DIRECTLY_OBSERVED",
+    "MACHINE_EXTRACTED",
+    "RECONSTRUCTED",
+    "ESTIMATED",
+    "INFERRED",
+    "GAME_DESIGN",
+    "UNKNOWN"
+  ],
+  "value_record": {
+    "value": null,
+    "unit": null,
+    "evidence_class": "UNKNOWN",
+    "source_ids": [],
+    "uncertainty": null,
+    "notes": "Null means unknown, not zero."
+  },
+  "rules": [
+    "Use metres, seconds, kilograms, newtons, pascals, kelvin, radians and kilograms_per_second internally.",
+    "Never convert approximate source values into falsely precise values.",
+    "Keep source-reported, derived, estimated and game-tuned values distinguishable.",
+    "Every source_id must resolve in this package or the linked research source register.",
+    "Historical vehicle configurations are immutable; custom configurations use new IDs and explicit overrides.",
+    "Mission elapsed time is seconds from liftoff; approximate event times must include precision metadata.",
+    "Coordinates must declare frame, datum, handedness and axis convention.",
+    "No proprietary SpaceX flight-control law or internal command trace is assumed public."
+  ],
+  "coordinate_conventions": {
+    "world_frame": "right_handed",
+    "local_ground_frame": "ENU",
+    "vehicle_body_frame": "forward_right_down",
+    "attitude_representation": "quaternion_xyzw",
+    "altitude_datum": "source_declared"
+  },
+  "sources": {
+    "spacex_archive": {
+      "publisher": "SpaceX",
+      "title": "Starship launch archive and mission reports",
+      "url": "https://www.spacex.com/launches/",
+      "type": "primary",
+      "accessed": "2026-12-05"
+    },
+    "spacex_updates": {
+      "publisher": "SpaceX",
+      "title": "Starship development updates",
+      "url": "https://www.spacex.com/updates/",
+      "type": "primary",
+      "accessed": "2026-12-05"
+    },
+    "ustranscom": {
+      "publisher": "USTRANSCOM",
+      "title": "Summary of Starship high-altitude tests (FOIA)",
+      "url": "https://www.ustranscom.mil/foia/docs/USTRANSCOM%20update--SpaceX___Redacted.pdf",
+      "type": "government_primary",
+      "accessed": "2026-12-05"
+    },
+    "nasa_oig": {
+      "publisher": "NASA Office of Inspector General",
+      "title": "NASA's Management of the Human Landing System Contracts, IG-26-004",
+      "url": "https://oig.nasa.gov/wp-content/uploads/2026/03/final-report-ig-26-004-nasas-management-of-the-human-landing-system-contracts.pdf",
+      "type": "government_primary",
+      "accessed": "2026-12-05"
+    },
+    "nasa_hls_2026": {
+      "publisher": "NASA",
+      "title": "NASA Partners Accelerate Lander Development for 2028 Moon Missions",
+      "url": "https://www.nasa.gov/missions/artemis/nasa-partners-accelerate-lander-development-for-2028-moon-missions/",
+      "type": "government_primary",
+      "accessed": "2026-12-05"
+    },
+    "nasa_techport": {
+      "publisher": "NASA TechPort",
+      "title": "On-Orbit Large-Scale Cryogenic Propellant Management and Transfer Demonstration, project 116764",
+      "url": "https://techport.nasa.gov/projects/116764",
+      "type": "government_primary",
+      "accessed": "2026-12-05"
+    },
+    "faa_lc39a": {
+      "publisher": "FAA",
+      "title": "SpaceX Starship at Kennedy Space Center / LC-39A",
+      "url": "https://www.faa.gov/space/stakeholder_engagement/spacex_starship_ksc",
+      "type": "government_primary",
+      "accessed": "2026-12-05"
+    },
+    "faa_slc37": {
+      "publisher": "FAA",
+      "title": "SpaceX Starship at Cape Canaveral / SLC-37",
+      "url": "https://www.faa.gov/space/stakeholder_engagement/spacex_starship_ccsfs",
+      "type": "government_primary",
+      "accessed": "2026-12-05"
+    },
+    "gao": {
+      "publisher": "U.S. Government Accountability Office",
+      "title": "GAO-26-108556 Major Projects",
+      "url": "https://files.gao.gov/assets/gao-26-108556.pdf",
+      "type": "government_primary",
+      "accessed": "2026-12-05"
+    },
+    "apogee": {
+      "publisher": "David T. Phung",
+      "title": "APOGEE Starship Flight Profiles",
+      "url": "https://apogee.davidtphung.com/",
+      "type": "third_party_reconstruction",
+      "accessed": "2026-12-05"
+    },
+    "telemetry_ocr": {
+      "publisher": "osajus",
+      "title": "Starship telemetry OCR project",
+      "url": "https://github.com/osajus/starship_telemetry",
+      "type": "third_party_tool",
+      "accessed": "2026-12-05"
+    },
+    "faa_eis_pdf": {
+      "publisher": "FAA",
+      "title": "SpaceX Starship-Super Heavy LC-39A Final EIS, Volume I",
+      "url": "https://www.faa.gov/space/stakeholder_engagement/spacex_starship_ksc/SpaceX-SSH-LC-39A-Final-EIS-Volume-I.pdf",
+      "type": "government_primary",
+      "accessed": "2026-12-05"
+    }
+  }
+}
