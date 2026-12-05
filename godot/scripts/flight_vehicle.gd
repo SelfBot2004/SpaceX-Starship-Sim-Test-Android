@@ -761,8 +761,11 @@ func set_attitude_commands(pitch: float,yaw: float,roll: float) -> void:
 		roll_command = pilot_roll_input
 
 func set_control_mode(mode: String) -> void:
-	if mode == "AUTOPILOT" and autopilot_phase == "IDLE":
-		start_automated_test_flight()
+	if mode == "AUTOPILOT":
+		if autopilot_phase == "IDLE":
+			start_automated_test_flight()
+		else:
+			control_mode = "AUTOPILOT"
 	elif mode == "MANUAL":
 		control_mode = "MANUAL"
 
@@ -784,6 +787,8 @@ func is_engine_running(index: int) -> bool:
 	return index >= 0 and index < engine_running.size() and engine_running[index]
 
 func set_engine_running(index: int,running: bool) -> bool:
+	if control_mode == "AUTOPILOT":
+		return false
 	if index < 0 or index >= engine_running.size() or (running and propellant_remaining_kg <= 0.0):
 		return false
 	engine_running[index] = running
@@ -822,7 +827,7 @@ func request_automated_landing() -> void:
 		engine_running[i] = not engine_is_vacuum[i]
 
 func _update_autopilot_touchdown() -> void:
-	if autopilot_phase != "LANDING":
+	if control_mode != "AUTOPILOT" or autopilot_phase != "LANDING":
 		return
 	# Prototype recovery: settle into a Mechazilla-style two-arm catch envelope, not on ground legs.
 	var horizontal_speed := Vector2(linear_velocity.x, linear_velocity.z).length()
