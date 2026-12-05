@@ -238,7 +238,7 @@ func _open_flight_debug_log() -> void:
 	debug_log.store_line("GODOT_VERSION=%s" % Engine.get_version_info().get("string", "unknown"))
 	debug_log.store_line("OS=%s / %s" % [OS.get_name(), OS.get_model_name()])
 	debug_log.store_line("SESSION_STARTED_UTC=%s" % Time.get_datetime_string_from_system(true, true))
-	debug_log.store_line("FIELDS=RECORD_TYPE,UTC,ALT_M,SPEED_M_S,VERTICAL_M_S,MASS_KG,FUEL_KG,FUEL_FRACTION,THROTTLE,THRUST_N,ENGINES,ENGINE_OUT,MODE,PHASE,AIR_DENSITY,MACH,DYNAMIC_PRESSURE_KPA,MAX_Q_KPA,TARGET_ERROR_M,ATTITUDE_RAD,ANGULAR_RATE_RAD_S,FLAP_ANGLES_RAD,GIMBAL_ANGLES_RAD,WIND_M_S,FPS,MEMORY_STATIC,RCS_ACTIVE,CAMERA_MODE")
+	debug_log.store_line("FIELDS=RECORD_TYPE,UTC,ALT_M,SPEED_M_S,VERTICAL_M_S,MASS_KG,FUEL_KG,FUEL_FRACTION,THROTTLE,THRUST_N,ENGINES,ENGINE_OUT,MODE,PHASE,AIR_DENSITY,MACH,DYNAMIC_PRESSURE_KPA,MAX_Q_KPA,TARGET_ERROR_M,ATTITUDE_RAD,ANGULAR_RATE_RAD_S,FLAP_ANGLES_RAD,GIMBAL_ANGLES_RAD,WIND_M_S,FPS,MEMORY_STATIC,RCS_ACTIVE,CAMERA_MODE,FLIGHT_PLAN,TARGET_ALT_M,TIME_SCALE")
 	debug_log.store_line("LOG_PATH=user://flight_debug.log (export through Pause > Open Debug Log Folder)")
 	debug_log.flush()
 
@@ -699,7 +699,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			var old_distance := old_a.distance_to(old_b)
 			var new_distance := a.distance_to(b)
 			if old_distance > 1.0:
-				camera_distance = clampf(camera_distance * old_distance / maxf(new_distance,1.0),28.0,240.0)
+				camera_distance = clampf(camera_distance * old_distance / maxf(new_distance,1.0),68.0,240.0)
 				_write_debug_event("CAMERA_PINCH_ZOOM","distance=%.2f" % camera_distance)
 		else:
 			var drag_delta: Vector2 = event.position - previous
@@ -707,9 +707,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			camera_pitch = clampf(camera_pitch + drag_delta.y * 0.006,-0.65,0.75)
 			if drag_delta.length() > 2.0:
 				_write_debug_event("CAMERA_ORBIT_DRAG","dx=%.1f;dy=%.1f" % [drag_delta.x,drag_delta.y])
+	elif event is InputEventMouseButton and event.pressed and event.double_click and event.button_index == MOUSE_BUTTON_LEFT:
+		_reset_orbital_camera("double_click")
 	elif event is InputEventMouseButton and event.pressed and camera_mode == "ORBITAL":
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
-			camera_distance = maxf(28.0,camera_distance * 0.88)
+			camera_distance = maxf(68.0,camera_distance * 0.88)
 			_write_debug_event("CAMERA_ZOOM","distance=%.2f" % camera_distance)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			camera_distance = minf(240.0,camera_distance * 1.12)
