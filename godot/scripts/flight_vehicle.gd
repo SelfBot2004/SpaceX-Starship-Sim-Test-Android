@@ -1171,6 +1171,108 @@ func _update_visual_effects(air_speed: float, air_velocity: Vector3) -> void:
 		current_flap_deflections[i] = deflection
 		flap_pivots[i].rotation.y = flap_base_angles[i] + deflection
 
+
+func get_persistent_state() -> Dictionary:
+	return {
+		"position_m":[global_position.x,global_position.y,global_position.z],
+		"rotation_rad":[global_rotation.x,global_rotation.y,global_rotation.z],
+		"linear_velocity_m_s":[linear_velocity.x,linear_velocity.y,linear_velocity.z],
+		"angular_velocity_rad_s":[angular_velocity.x,angular_velocity.y,angular_velocity.z],
+		"dry_mass_kg":dry_mass_kg,
+		"initial_propellant_kg":initial_propellant_kg,
+		"propellant_remaining_kg":propellant_remaining_kg,
+		"engine_running":engine_running.duplicate(),
+		"control_mode":control_mode,
+		"autopilot_phase":autopilot_phase,
+		"flight_plan_type":flight_plan_type,
+		"flight_plan_inclination_degrees":flight_plan_inclination_degrees,
+		"orbital_plane_normal":[orbital_plane_normal.x,orbital_plane_normal.y,orbital_plane_normal.z],
+		"orbital_coast_elapsed_s":orbital_coast_elapsed_s,
+		"orbital_period_s":orbital_period_s,
+		"orbital_target_speed_m_s":orbital_target_speed_m_s,
+		"orbital_insertion_complete":orbital_insertion_complete,
+		"autopilot_target_altitude_m":autopilot_target_altitude_m,
+		"throttle_command":throttle_command,
+		"pilot_throttle_override":pilot_throttle_override,
+		"pilot_throttle_command":pilot_throttle_command,
+		"pitch_command":pitch_command,
+		"yaw_command":yaw_command,
+		"roll_command":roll_command,
+		"pilot_pitch_input":pilot_pitch_input,
+		"pilot_yaw_input":pilot_yaw_input,
+		"pilot_roll_input":pilot_roll_input,
+		"engine_out_triggered":engine_out_triggered,
+		"engine_out_index":engine_out_index,
+		"catch_arms_ready":catch_arms_ready,
+		"target_position_m":[target_position.x,target_position.y,target_position.z],
+		"flight_event_sequence":flight_event_sequence,
+		"last_flight_event":last_flight_event,
+		"last_flight_event_detail":last_flight_event_detail,
+		"touchdown_detected":touchdown_detected,
+		"atmosphere_settings":atmosphere_settings.duplicate(true)
+	}
+
+
+func apply_persistent_state(state: Dictionary) -> void:
+	if state.is_empty():
+		return
+	flight_plan_type = str(state.get("flight_plan_type","SUBORBITAL"))
+	dry_mass_kg = float(state.get("dry_mass_kg",dry_mass_kg))
+	initial_propellant_kg = float(state.get("initial_propellant_kg",initial_propellant_kg))
+	config["propellant_mass_kg"] = initial_propellant_kg
+	propellant_remaining_kg = clampf(float(state.get("propellant_remaining_kg",initial_propellant_kg)),0.0,initial_propellant_kg)
+	mass = dry_mass_kg+propellant_remaining_kg
+	var position_data: Array = state.get("position_m",[])
+	if position_data.size() >= 3:
+		global_position = Vector3(float(position_data[0]),float(position_data[1]),float(position_data[2]))
+	var rotation_data: Array = state.get("rotation_rad",[])
+	if rotation_data.size() >= 3:
+		global_rotation = Vector3(float(rotation_data[0]),float(rotation_data[1]),float(rotation_data[2]))
+	var velocity_data: Array = state.get("linear_velocity_m_s",[])
+	if velocity_data.size() >= 3:
+		linear_velocity = Vector3(float(velocity_data[0]),float(velocity_data[1]),float(velocity_data[2]))
+	var angular_data: Array = state.get("angular_velocity_rad_s",[])
+	if angular_data.size() >= 3:
+		angular_velocity = Vector3(float(angular_data[0]),float(angular_data[1]),float(angular_data[2]))
+	var saved_engines: Array = state.get("engine_running",[])
+	for i in range(mini(engine_running.size(),saved_engines.size())):
+		engine_running[i] = bool(saved_engines[i])
+	control_mode = str(state.get("control_mode","MANUAL"))
+	autopilot_phase = str(state.get("autopilot_phase","IDLE"))
+	flight_plan_inclination_degrees = float(state.get("flight_plan_inclination_degrees",28.5))
+	var plane_data: Array = state.get("orbital_plane_normal",[])
+	if plane_data.size() >= 3:
+		orbital_plane_normal = Vector3(float(plane_data[0]),float(plane_data[1]),float(plane_data[2])).normalized()
+	orbital_coast_elapsed_s = float(state.get("orbital_coast_elapsed_s",0.0))
+	orbital_period_s = float(state.get("orbital_period_s",0.0))
+	orbital_target_speed_m_s = float(state.get("orbital_target_speed_m_s",0.0))
+	orbital_insertion_complete = bool(state.get("orbital_insertion_complete",false))
+	autopilot_target_altitude_m = float(state.get("autopilot_target_altitude_m",6000.0))
+	throttle_command = clampf(float(state.get("throttle_command",0.0)),0.0,1.0)
+	pilot_throttle_override = bool(state.get("pilot_throttle_override",false))
+	pilot_throttle_command = clampf(float(state.get("pilot_throttle_command",0.0)),0.0,1.0)
+	pitch_command = float(state.get("pitch_command",0.0))
+	yaw_command = float(state.get("yaw_command",0.0))
+	roll_command = float(state.get("roll_command",0.0))
+	pilot_pitch_input = float(state.get("pilot_pitch_input",0.0))
+	pilot_yaw_input = float(state.get("pilot_yaw_input",0.0))
+	pilot_roll_input = float(state.get("pilot_roll_input",0.0))
+	engine_out_triggered = bool(state.get("engine_out_triggered",false))
+	engine_out_index = int(state.get("engine_out_index",-1))
+	catch_arms_ready = bool(state.get("catch_arms_ready",false))
+	var target_data: Array = state.get("target_position_m",[])
+	if target_data.size() >= 3:
+		target_position = Vector3(float(target_data[0]),float(target_data[1]),float(target_data[2]))
+	flight_event_sequence = int(state.get("flight_event_sequence",0))
+	last_flight_event = str(state.get("last_flight_event",""))
+	last_flight_event_detail = str(state.get("last_flight_event_detail",""))
+	touchdown_detected = bool(state.get("touchdown_detected",false))
+	var saved_atmosphere: Variant = state.get("atmosphere_settings",{})
+	if saved_atmosphere is Dictionary:
+		set_atmosphere_settings(saved_atmosphere)
+
+
+
 func get_altitude_m() -> float:
 	if flight_plan_type == "ORBITAL" and autopilot_phase not in ["IDLE"]:
 		return maxf((global_position-EARTH_CENTRE).length()-EARTH_RADIUS_M-25.0,0.0)
