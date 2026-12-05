@@ -51,6 +51,12 @@
       "x": "east",
       "y": "north",
       "z": "up"
+    },
+    "vehicle_body_frame_axes": {
+      "x": "forward",
+      "y": "right",
+      "z": "down",
+      "notes": "Right-handed body frame. Convert to the engine/render frame through an explicit documented transform."
     }
   },
   "sources": {
