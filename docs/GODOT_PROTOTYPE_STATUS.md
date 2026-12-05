@@ -2,7 +2,7 @@
 
 **Date:** 5 December 2026  
 **Engine:** Godot 4.4.1  
-**Status:** 3D flight-test prototype implemented in source; standalone Android APK export pipeline under CI validation. Not yet integrated into the original Kotlin title-screen app or device-tested.
+**Status:** Standalone Godot ARM64 Android beta APK successfully exported, signature-verified and published. Not yet integrated into the original Kotlin title-screen app or device-tested.
 
 ## Current 3D test scene
 
@@ -69,9 +69,16 @@ These tests do not replace a visual/manual flight test on the Galaxy A15 5G. No 
 
 ## Android packaging
 
-A separate Godot ARM64 Android debug APK pipeline has been added. It is intended to produce a standalone flight-test app so the user can test the 3D scene without waiting for the Godot runtime to be merged into the original Kotlin title-screen/diagnostics shell. The first export attempt failed because the Android SDK setup action requested Google's removed `tools` package; the workflow has been updated to setup-android v4 and is being rerun. Until a successful artifact is published, no Godot APK is available.
+A standalone ARM64 Android debug APK has now been built and published by GitHub Actions. The workflow installs the Godot 4.4.1 Android templates, Android SDK/NDK and Java 17, exports the project, verifies the APK signature and checks the package metadata. The first export issues were corrected: the workflow now uses setup-android v4, installs the complete matching template set, and enables the ETC2/ASTC texture-import setting required by Godot's Android exporter.
 
-The original Kotlin beta APK remains a separate title-screen/diagnostics build. The Godot test APK uses a distinct Android package ID and will install alongside it.
+- Build: [Godot Android Flight Test APK workflow](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47514416403)
+- Artifact: `starship-flight-test-android-arm64-beta` (retained for 14 days from 5 December 2026)
+- Package: `com.selfbot.starshipflightsimulator.flighttest`
+- Version: `0.2.0-beta` (versionCode 2), target SDK 34
+- APK size: 27,014,729 bytes
+- APK SHA-256: `e95a65accbeec9cdc03a2dc5864d64f5bfc5d9da5101070007bd252ceae6bf31`
+
+The original Kotlin beta APK remains a separate title-screen/diagnostics build. The Godot test APK uses a distinct Android package ID and can be installed alongside it. This is not yet a merged Godot runtime inside the original Kotlin app.
 
 ## Next engineering gates
 
