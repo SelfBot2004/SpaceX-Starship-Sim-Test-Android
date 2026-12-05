@@ -1153,5 +1153,5 @@ func telemetry() -> Dictionary:
 		"mass_kg":mass,"dry_mass_kg":dry_mass_kg,"propellant_ratio":ratio,
 		"thrust_to_weight":current_thrust_n / maxf(mass * float(atmosphere_settings.gravity_m_s2),0.001),
 		"dynamic_pressure_kpa":dynamic_pressure_pa / 1000.0,"max_q_kpa":max_q_pa / 1000.0,
-		"mach":mach_number,"target_error_m":target_error_m
+		"mach":mach_number,"target_error_m":target_error_m,"rcs_active":rcs_active,"rcs_demand":rcs_demand
 	}
