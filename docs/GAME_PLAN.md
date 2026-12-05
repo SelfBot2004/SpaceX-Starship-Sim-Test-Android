@@ -1,0 +1,503 @@
+# Starship Flight Simulator — Master Game Plan
+
+**Document type:** Living game design and technical specification  
+**Project name:** Starship Flight Simulator  
+**Target platform:** Android, initially Samsung Galaxy A15 5G  
+**Engine direction:** Godot 4, Compatibility renderer  
+**Status:** Design specification; features below are planned unless explicitly marked as prototype work  
+**Last consolidated:** 5 December 2026
+
+This is the canonical reference for the project's design. Update this file when decisions change. Keep the distinction between confirmed requirements, proposed features, research-backed behaviour and implemented/tested functionality.
+
+## 1. Project vision
+
+Build a fully 3D, sandbox-first Starship flight simulator centred on flying, landing, catching, reusing and operating Starship and Super Heavy. The experience should combine the freedom of a spaceflight sandbox with the handling and systems depth of a flight simulator, while remaining usable on a mid-range Android phone.
+
+The game is not a career, tycoon or management progression game. Players should be free to spawn vehicles, configure missions, fly, fail, recover, repair, refuel, restack and fly again. The Earth environment and later the wider Solar System should be explorable in 3D.
+
+The defining gameplay loop is:
+
+1. Configure a vehicle and mission.
+2. Prepare and launch, or spawn into an existing flight.
+3. Fly manually, use assistance, or hand phases to autopilot.
+4. Complete the mission or deploy payloads.
+5. Recover Starship and Super Heavy independently where applicable.
+6. Catch, secure, inspect, service and restack vehicles.
+7. Preserve the resulting state in the current World and fly again.
+
+The game should be physically coherent and believable, but need not reproduce confidential SpaceX engineering data. Where exact data is unavailable, use documented evidence, defensible estimates or clearly labelled gameplay abstractions.
+
+## 2. Platform and performance requirements
+
+Initial target device: Samsung Galaxy A15 5G (SM-A156U1), with the following user-provided specifications:
+
+- MediaTek Dimensity 6100+ (6 nm)
+- CPU: 2 × Cortex-A76 at 2.2 GHz and 6 × Cortex-A55 at 2.0 GHz
+- GPU: Mali-G57 MC2
+- 4 GB LPDDR4X RAM
+- 128 GB UFS 2.2 storage
+- 1080 × 2340 display, 90 Hz
+- Gyroscope, accelerometer and compass; no barometer
+
+Performance target: aim for 1280 × 720 internal rendering at 60 FPS while retaining good visual quality. This is a target, not a verified result or guarantee. A stable 30 FPS fallback and dynamic resolution/scalable quality options should be available.
+
+Use Godot 4 with the Compatibility renderer as the initial direction. Optimise for Mali-G57 and limited RAM. Use LODs, occlusion/frustum culling, bounded active entity counts, efficient particles, simplified distant terrain and ocean simulation, scalable shadows and lighting, texture budgets and selective simulation fidelity. Preserve core vehicle physics before spending resources on background detail.
+
+Use a landscape 16:9 gameplay viewport, scaled or letterboxed safely on the phone's 19.5:9 screen. Keep HUD controls within safe areas and avoid obstructing the 3D view. Touch controls must be practical for one-thumb and two-thumb play. Optional gyro and external controller support can be added if practical.
+
+## 3. Core simulation and flight model
+
+Both Starship (upper stage) and Super Heavy (booster) must be independently flyable and simulated.
+
+The flight model should include, at a coherent level:
+
+- Gravity, atmospheric density, drag and lift.
+- Aerodynamic control surfaces and changing aerodynamic authority.
+- Thrust, throttle response, engine state and fuel consumption.
+- Changing vehicle mass, centre of mass and inertia as propellant is consumed.
+- Angular momentum, attitude response and control authority.
+- Wind, turbulence and atmospheric conditions.
+- Orbital velocity, insertion, coast, rendezvous and de-orbit.
+- Atmospheric entry, heating and planet-specific conditions.
+- Planet-specific gravity and atmospheric models where supported.
+
+The model can use simplifications to fit mobile performance, but simplifications must be consistent and should be documented. Do not describe game-scaled or approximate physics as aerospace-validated.
+
+### Flight phases
+
+Support playable flight phases including:
+
+- Pre-launch preparation and propellant loading.
+- Engine start, ignition, hold-down release and ascent.
+- Max Q and ascent guidance.
+- Stage separation.
+- Super Heavy boostback, entry, landing burn and tower approach.
+- Starship orbital insertion and mission operations.
+- De-orbit and atmospheric re-entry.
+- Belly-flop descent, landing flip and landing burn.
+- Tower approach, alignment and catch.
+- Offshore recovery and emergency landing.
+
+Belly-flop, landing flip, landing burn and catch approaches must be interactive, not merely cinematic scripted sequences.
+
+### Controls
+
+Provide manual pitch, yaw, roll, throttle, engine start/shutdown, relevant flap controls, brakes and camera controls. Make touch controls customisable. Support optional gyro/controller input if feasible.
+
+Offer assistance modes such as attitude stabilisation, heading/speed/altitude hold, orbital insertion and maintenance, boostback, atmospheric descent, belly-flop, landing flip, landing burn, tower approach and autonomous recovery.
+
+Autopilot is an intelligent flight assistant, not just a canned animation. It must respond to current vehicle state, fuel, damage, weather, trajectory and available control authority. Manual override must always be available.
+
+## 4. Dual-vehicle control and autonomy
+
+Starship and Super Heavy continue to exist and simulate simultaneously after separation.
+
+- Each vehicle has its own flight computer, telemetry, fuel state, damage state, trajectory and recovery plan.
+- At separation, the vehicle not under direct player control transfers to its own independent autopilot.
+- The player can switch between Starship and Super Heavy at practically any point without a loading screen.
+- Switching control gives the player direct control of the selected vehicle and hands the previously controlled vehicle back to its autopilot.
+- Autopilot reassesses the live state and replans when control is handed back; it must not resume a stale plan.
+- Both vehicles continue to consume fuel and respond to gravity, atmosphere, weather, damage and other live conditions while the player controls the other.
+- Camera selection and vehicle-control selection are separate systems.
+
+Provide live dual-vehicle telemetry: altitude, velocity, vertical speed, acceleration, fuel, engine status, orientation, flight phase, autopilot state, destination and recovery progress.
+
+## 5. Damage, failures and vehicle condition
+
+Implement a component-level damage and failure simulation. Failure should not mean instant explosion or automatic mission failure. The player should be able to deliberately trigger failures, encounter random failures in configured modes, or fly with healthy systems.
+
+Example gameplay requirement: during Starship's landing flip, the player can deliberately shut down one landing engine. The flight computer detects the engine-out, assesses remaining thrust and fuel, and attempts to compensate. The vehicle may need a longer hover or altered descent. A successful landing should remain possible if enough thrust, fuel and control authority remain.
+
+### Component systems
+
+Track individual condition for:
+
+- Raptor engines: shutdown, ignition failure, reduced or unstable thrust, overheating and complete failure.
+- Engine gimbals and steering actuators.
+- Starship flaps: slow movement, jam, partial damage or complete failure.
+- Super Heavy grid fins and their actuators.
+- Heat-shield tiles and localised re-entry damage.
+- Propellant tanks, plumbing, pressure and leaks.
+- RCS thrusters and attitude-control systems.
+- Landing/navigation sensors and inaccurate measurements.
+- Hydraulic/actuator systems and response speed.
+- Landing legs, if a vehicle configuration uses them.
+- Structural areas and relevant attachment points.
+
+Use condition states such as operational, degraded, failed/inoperative and critical. Model localised damage: a damaged flap should not automatically damage every other flap.
+
+### Failure controls and recovery
+
+Provide a Failure & Damage scenario editor. It should allow selection of vehicle, component, failure type, severity and timing. Timing can be immediate or tied to phases such as ascent, re-entry, landing flip or landing burn. Support multiple simultaneous failures.
+
+Include scenarios such as engine-out landing, damaged-flap re-entry, emergency booster recovery and degraded-control tower approach.
+
+Emergency autopilot should assess available thrust, propellant, trajectory, asymmetric thrust, control authority and landing options. It should decide whether to continue, divert, hold, abort or attempt an emergency landing. Manual override remains available.
+
+Damage, wear, fuel state and vehicle condition persist in each World. Repairs and inspections should be required where appropriate. Include post-flight inspection and localised airframe history/condition, without artificial progression bonuses or vehicle personality stats.
+
+## 6. Reusable recovery loop and Mechazilla
+
+The full reusable two-stage loop is a core requirement. Both Super Heavy and Starship must be capable of autonomous return and Mechazilla catch, with manual override.
+
+### Super Heavy recovery
+
+Model stage separation, reorientation, boostback, atmospheric descent, grid-fin guidance, landing burn, tower approach, position and velocity correction, catch authorisation, chopstick capture, securing, servicing and readiness for reuse.
+
+### Starship recovery
+
+Model mission completion, de-orbit, re-entry, belly-flop, landing flip, landing burn, tower alignment, final approach, chopstick catch, securing, inspection and servicing.
+
+### Physical Mechazilla operation
+
+Mechazilla is an interactive physical system, not a simple animation:
+
+- Two animated chopstick arms with opening/closing, raising/lowering and vehicle lifting.
+- Player-adjustable arm position, opening and catch height.
+- Tower tracking and vehicle alignment.
+- Catch profile options such as soft catch, harder catch or wave-off.
+- Live tower readiness, faults and operating limits.
+- Approach and capture tolerances based on position, velocity and orientation.
+- Missed approaches and failed catches are possible.
+- Post-catch settling and load transfer.
+- Reposition vehicles for servicing, restacking and launch preparation.
+
+The player can operate the system manually or delegate it to automation. Recovery operations should be physically readable from tower, ground and vehicle cameras.
+
+### Reuse and restacking
+
+After catch, vehicles should be inspected and serviced. The chopsticks lift Starship, position it above Super Heavy, align and stack it, secure the stack, move it to the launch mount, connect ground services and prepare for propellant loading. Operations can be manual or automated; routine minor maintenance may be abstracted.
+
+Include alignment tolerances, post-catch settling and load transfer. Refuelling and relaunch should complete the reuse loop.
+
+## 7. Launch infrastructure and locations
+
+Every operational land facility should have a recognisable launch/recovery identity, including catch tower, Mechazilla, modern orbital launch mount (OLM), deluge, servicing, fuel storage, control facilities, vehicle spawn and recovery/restacking support.
+
+### Starbase, Boca Chica, Texas
+
+The primary reference facility. Use a modern Pad 2-style OLM and support structure, not the old raised platform known as the Milk Stool as the active mount. Include steel deck, hold-downs, water-cooled deck/structure, bidirectional flame diverter, exhaust/heat protection, deluge, methane/LOX connections and associated ground infrastructure. Model a realistic lattice tower, platforms, access, piping, lighting and service details. Avoid unsupported claims about exact Pad 2 engineering details; use research-backed or clearly approximate construction.
+
+Older Pad 1 may appear as historical/optional scenery, not as the active modern mount.
+
+### Global fictional land network
+
+The planned simulator network has eight land-based recovery towers:
+
+- Boca Chica, Texas: 2 towers.
+- California: 2 towers.
+- United Kingdom: 2 towers.
+- Australia: 2 towers.
+
+These are fictional simulator facilities, not claims about existing SpaceX sites. Each location should have its own weather, operating conditions, infrastructure condition, availability and service facilities. The player can spawn Starship, Super Heavy or a full stack at a facility, select recovery destinations and fly between locations.
+
+### Kennedy Space Center / Cape Canaveral, Florida
+
+Add a dedicated Florida location with distinct NASA and SpaceX areas:
+
+- Iconic NASA Vehicle Assembly Building (VAB) as a major recognisable landmark.
+- Low-poly Artemis/SLS stack visible as distant background scenery or a static activity prop; it is not initially a fully simulated playable vehicle.
+- Separate SpaceX-oriented facility for Starship-related operations, with suitable launch/recovery infrastructure.
+- Keep NASA VAB/Artemis scenery visually distinct from the fictional Starship facility.
+
+The Starship facility is a fictional game addition and must not be presented as an existing operational Starship launch-and-catch complex at Kennedy.
+
+### Offshore barges
+
+Support two classes of offshore platform:
+
+1. Dedicated catch barges with compact catch tower/Mechazilla-style chopsticks, dynamic positioning, stabilisation, sea-state monitoring, recovery and securing. They do not require launch equipment.
+2. Full launch/recovery barges with tower, Mechazilla, modern OLM, flame diverter, deluge, propellant infrastructure, assembly, servicing, launch and recovery.
+
+Fictional network: 9 catch barges plus 1 launch/recovery barge:
+- Atlantic: 2 catch barges.
+- Pacific: 3 catch barges.
+- Indian Ocean: 2 catch barges.
+- Southern Ocean: 1 catch barge.
+- Gulf of Mexico: 1 launch/recovery barge.
+
+Barges have names/IDs, positions, navigation, weather, waves/sea state, availability, recovery state, fuel and servicing supplies. Players can move and assign them. Offshore recovery is harder because of wind, waves and vessel motion.
+
+The planned network therefore contains 8 land towers and 10 barges, for 18 recovery/launch locations.
+
+## 8. Payloads, satellites and deployment
+
+Payload operations should be a complete physical gameplay system. Payloads are actual objects loaded into Starship, not menu selections that magically appear in orbit. Payload mass, dimensions and centre of gravity affect vehicle performance. Payloads persist in each World after deployment.
+
+### Starship payload hardware and configurations
+
+- **PEZ-style dispenser:** For batches of compact flat-panel satellites. Include internal stacking, release mechanism, individual or batch deployment, configurable timing/spacing and separation direction/velocity.
+- **Standard release rack:** For small individual satellites.
+- **Large payload opening/flap:** A selectable Starship configuration for larger satellites, telescopes and bulky spacecraft. Include physically animated door, cargo clearance, mounting rails, supports and release systems. Door must not close through obstructing cargo.
+- **Heavy-duty cargo rails:** For station modules and heavy equipment.
+- **Robotic deployment arm:** For delicate or awkward payloads.
+- **Orbital assembly fixtures:** For structures assembled in orbit.
+
+Payload bay cameras should show the cargo and deployment process. Player can orient Starship, open the door, release payload, verify separation, track it and close the bay.
+
+### Recognisable real-world payload catalogue
+
+Use real spacecraft as reference-inspired payload options. Where recreating a specific spacecraft, distinguish a faithful educational recreation from a fictional payload inspired by it.
+
+1. Starlink-style flat-panel communications satellite batches — PEZ dispenser.
+2. GPS-style navigation satellites — small payload carrier and constellation deployment.
+3. Landsat-style Earth observation satellites — imaging and mapping.
+4. Hubble Space Telescope-inspired observatory — large cargo bay.
+5. James Webb Space Telescope-inspired observatory — large cargo bay, folded mirror and multi-layer deployable sunshield.
+6. Voyager-style deep-space probe — large bay, antenna, science booms and outer Solar System trajectory.
+7. ISS-inspired station modules — large cargo bay and orbital assembly.
+8. NASA Gateway-inspired lunar station modules — large cargo bay and lunar-orbit assembly.
+9. Large communications satellites with deployable solar arrays and antennas.
+10. Lunar landers, Mars orbiters, relay satellites and science probes.
+
+### Original fictional payload catalogue
+
+- **Atlas Modular Space Station:** Multiple habitation, laboratory, docking and power modules assembled in orbit.
+- **Helios Solar Power Array:** Large deployable solar-energy platform assembled from multiple launches.
+- **Orbital Fuel Depot:** Propellant storage, docking, thermal management and transfer systems.
+- **DeepSight Observatory:** Large segmented-mirror telescope with deployable instrument booms.
+- **Mars Communications Network:** Relay constellation around Mars for landers, rovers and crewed missions.
+- **Solar Shield Platform:** Experimental large deployable shade structure; clearly fictional.
+- **Expandable Orbital Habitat:** Compact launch configuration that expands into a larger pressurised habitat in orbit.
+
+### Payload loading and processing
+
+Add payload integration facilities at launch sites. The player can select a payload, process/configure it, install mounting hardware, load it into the vehicle and inspect the payload bay. Operations may be manual or automated. This should make launch facilities feel like real spaceflight complexes rather than spawn menus.
+
+### Payload design editor
+
+Allow custom payload construction and configuration:
+
+- Body dimensions, shape, mass and centre of gravity.
+- Solar panels and deployment mechanisms.
+- Antennas and communications equipment.
+- Propulsion, propellant and RCS.
+- Batteries and power generation.
+- Sensors and scientific instruments.
+- Docking ports and deployment interfaces.
+
+The editor should validate payload dimensions, mass limits, mount compatibility and deployment clearance for the selected Starship variant.
+
+## 9. Starship vehicle variants and crew
+
+Starship should support selectable vehicle configurations with different forward sections, internal layouts and mission hardware.
+
+- **Starship PEZ:** High-volume small-satellite deployment.
+- **Starship Heavy Cargo:** Large payload opening, increased cargo volume and heavy mounting/deployment equipment.
+- **Starship Crew:** Pressurised cabin, seats/restraints, life support, crew stations, displays, windows, emergency systems and docking interfaces.
+- **Starship Tanker:** Propellant transfer equipment, docking connections and tanker-specific plumbing.
+- **Starship Depot:** Orbital propellant storage, transfer, thermal management and docking infrastructure.
+- **Starship Lunar / HLS-inspired configuration:** Distinct lunar mission variant with landing systems, docking equipment and external access arrangements.
+
+Crew systems should include cabin pressure, oxygen, temperature, CO2 monitoring, life support, internal lighting, crew displays, emergency lighting/procedures, docking hatch and optional airlock. Support crewed missions to orbit, rendezvous, station docking, crew transfer and Earth return. Crew capacity and internal arrangement should be configurable within the design.
+
+**Open design decision:** Whether the crew cabin should initially be fully walkable/explorable or begin as a detailed seated cockpit/cabin. Do not silently treat this as decided.
+
+Crew is an optional sandbox mission type, not a career or progression system.
+
+## 10. Orbit and wider Solar System
+
+Earth flight and recovery are the initial core. Expand later to a fully explorable 3D Solar System:
+
+- Earth, Moon, Mars, Phobos, Jupiter, Europa, Saturn and Titan as planned destinations.
+- 3D globes/terrain, oceans, atmosphere, clouds, day/night and weather where appropriate.
+- Orbital mechanics, transfer windows, planet-specific gravity and atmospheres.
+- Lunar/Martian landing and return.
+- Orbital refuelling, docking, ship-to-ship transfer and fuel depots.
+- Stations, satellite deployment, cargo and lunar/interplanetary infrastructure.
+
+This is a later development phase after Earth flight, recovery, damage and reuse are working reliably.
+
+## 11. Mission-control interface, cameras and audio
+
+Create an original mission-control/broadcast interface inspired by the public Starship livestream presentation, without copying proprietary graphics.
+
+Visual direction: dark, minimal technical HUD; white typography; subtle orange highlights; prominent countdown; concise telemetry; uncluttered 3D view.
+
+Include:
+- T-minus countdown and elapsed time.
+- Altitude, velocity, acceleration, throttle and fuel.
+- Engine indicators and individual engine state.
+- Stage and flight-phase status.
+- Autopilot state and trajectory.
+- Recovery destination and recovery status.
+- Tower, Mechazilla and OLM status.
+- Customisable telemetry layout.
+- Predictive burn calculator and optional ghost trajectory overlay.
+
+### Flight Director audio philosophy
+
+Do not make the game text-heavy or clicky. Flight Director should communicate through optional audio callouts, not chat-like text commentary, scrolling messages or unnecessary popups.
+
+- Optional callouts for major events: ignition, Max Q, separation, boostback, landing burn, catch, warnings and mission milestones.
+- Modes: all callouts, critical only, or off.
+- Separate volume channels for Flight Director, vehicle alerts, engines and mission-control ambience.
+- Context-aware callouts when switching between Starship and Super Heavy.
+- No mandatory subtitles or popups.
+- Retain concise instrument telemetry, indicators and essential status information.
+- Warnings can use concise visual indicators, alarms and optional spoken alerts.
+- No constant chatter.
+
+### Camera system
+
+Include free external, chase, cockpit, engine, belly, landing, tower, booster onboard, Starship onboard, ground tracking, orbital and cinematic views. Switch instantly. Add automatic broadcast camera direction and camera feeds for major flight/recovery events.
+
+## 12. Four independent persistent Worlds
+
+The game must have exactly four save slots, named **Worlds**. Each World is a separate persistent Earth/sandbox instance with independent state.
+
+Each World stores:
+- Facility locations, tower positions, condition and availability.
+- Mechazilla arm positions and condition.
+- OLM and launch infrastructure state.
+- Vehicle positions, fuel, payload, configuration, damage and condition.
+- Barge positions, conditions, availability and supplies.
+- Catches, failures, servicing and recovery state.
+- Restacking state.
+- Deployed satellites, payloads, stations and orbital objects.
+- Environment, weather, time and applicable settings.
+- Player location and currently selected vehicle.
+
+Loading one World must never alter another. Save continuously/automatically. Vehicles and objects remain where left. Damage, fuel, deployed payloads, barges and facilities persist. Simulation may pause when the player leaves a World rather than running continuously in the background.
+
+World selection UI: exactly World 01–04, with name, save status, thumbnail and last-played information. No additional quick-save slots, replay system or career mode at this stage.
+
+## 13. Sandbox activities and quality of life
+
+Optional sandbox challenges can include hover control, precision landing, belly-flop, landing flip, booster catch, Starship catch, offshore catch, emergency landing and cross-country flight. Scoring may be optional, but there are no unlocks or progression rewards.
+
+Additional useful features:
+- Performance presets.
+- Configurable telemetry.
+- One-thumb/custom touch controls.
+- Optional gyro/controller support.
+- Relative navigation display.
+- Autopilot hand-off briefing kept concise.
+- Barge dynamic positioning.
+- Propellant boil-off where justified and performance allows.
+- Ground-effect and plume/surface interaction.
+- Ice build-up and shedding where supported by evidence.
+- Post-catch settling/load transfer.
+- Chopstick compliance/force feedback, simplified appropriately for mobile.
+- Site-specific environmental constraints.
+- Post-flight inspection and airframe condition history.
+
+Avoid multiplayer, career/tycoon progression, replay system and complex background GSE logistics in the initial scope. Do not add unnecessary crew consequence systems before crewed vehicles are implemented.
+
+## 14. Real-world engineering research programme
+
+Maintain a research library to ground the simulator in public evidence. Sources should include:
+
+- FAA mishap investigation records and corrective-action summaries.
+- FAA launch licensing, environmental assessments, records of decision and infrastructure filings.
+- NASA engineering, technical and investigation reports.
+- NTSB reports where relevant.
+- SpaceX public flight updates and technical material.
+- Public launch/re-entry footage and available telemetry.
+- Independent flight reconstructions, clearly identified as independent analysis.
+
+Research topics include flight profiles, engine sequences, staging, trajectories, re-entry attitude, landing manoeuvres, failure modes, damage, wear, inspection, maintenance, refurbishment, launch-pad effects, plume interactions, recovery and corrective actions.
+
+Every research-derived mechanic should have traceability: source, date, evidence type, confidence and implementation notes. Classify claims as:
+
+- **Verified:** explicitly documented by an authoritative source.
+- **Measured/estimated:** reconstructed from footage or published telemetry.
+- **Inferred:** plausible engineering behaviour derived from evidence.
+- **Game-designed:** deliberately simplified or invented for gameplay.
+
+Do not invent confidential internal engineering data or claim access to private telemetry. Public FAA investigation findings may not include raw telemetry or the full underlying technical analysis; describe investigation roles and evidence accurately. Historical events can inspire optional scenarios, but distinguish documented events from fictional variations.
+
+Update the research library as new flights, investigations and technical documents become public.
+
+## 15. Development phases and priorities
+
+The following is a suggested order, not a claim that these systems are implemented.
+
+### Phase 0 — Project foundation
+- Maintain Godot 4 project structure and Android Compatibility renderer.
+- Establish device performance profiling and touch-control foundation.
+- Create the four-World save architecture early.
+- Establish vehicle/component data models and versioned save format.
+
+### Phase 1 — Core Earth flight
+- Build Starship and Super Heavy 3D models.
+- Implement coherent atmospheric flight and basic orbital mechanics.
+- Manual controls, HUD, cameras and basic autopilot.
+- Implement flight phases, staging and dual-vehicle control.
+- Profile and optimise on target Android hardware.
+
+### Phase 2 — Recovery and reuse
+- Implement boostback, descent, landing burns and tower approaches.
+- Build interactive Mechazilla and catch physics.
+- Implement both Starship and Super Heavy catches.
+- Add inspection, servicing, restacking, refuelling and relaunch.
+
+### Phase 3 — Damage and persistent sandbox
+- Component-level condition, player-triggered and random failures.
+- Emergency autopilot and manual recovery.
+- Failure scenario editor.
+- Persistent facilities, vehicles, damage, barges and weather across four Worlds.
+
+### Phase 4 — Launch network and environments
+- Starbase, California, UK and Australia fictional sites.
+- Kennedy/Cape Canaveral with VAB and Artemis/SLS scenery plus separate fictional Starship facility.
+- Offshore catch and launch/recovery barges.
+- Weather, sea state, site conditions and facility availability.
+
+### Phase 5 — Payloads and spacecraft configurations
+- PEZ dispenser and standard satellite deployment.
+- Large payload door and heavy cargo systems.
+- Payload processing/loading.
+- Initial real-world-inspired payload catalogue.
+- Payload design editor and original fictional payloads.
+- Crew, tanker, depot and lunar vehicle variants.
+
+### Phase 6 — Wider Solar System
+- Expand orbital operations, lunar/Martian missions and destinations.
+- Orbital stations, depots, refuelling and interplanetary payloads.
+
+Prioritise a reliable, playable Earth flight/recovery/reuse loop over breadth. Do not sacrifice core simulation quality or mobile performance to add distant scenery or excessive background systems.
+
+## 16. Existing prototype and implementation status
+
+A basic Godot 4 prototype source archive was previously created as **starship_flight_simulator_source.zip**. It contained:
+- project.godot
+- scenes/main.tscn
+- scripts/main.gd
+- scripts/starship.gd
+- scripts/hud.gd
+- README.md
+
+The prototype included a basic 3D Starship-shaped hull, placeholder celestial bodies, a RigidBody3D, throttle/fuel, pitch/yaw/roll, brake, game-scaled gravity/drag, touch and keyboard controls, a HUD and two camera modes.
+
+This is only a rudimentary prototype. Its physics are game-scaled and not aerospace-validated. It was not verified as an Android APK and was not confirmed tested on the target phone. Do not claim otherwise. Future code changes should build on it where practical, with actual build and device-test status recorded separately.
+
+## 17. Project rules and decision control
+
+1. Sandbox-first; no career mode or tycoon progression.
+2. Exactly four persistent Worlds.
+3. No replay system for now.
+4. Both Starship and Super Heavy must be independently flyable and recoverable.
+5. Both stages must be capable of Mechazilla catch.
+6. Manual control and immediate manual override remain available.
+7. Autopilot must respond to live vehicle conditions.
+8. Failures should create recoverable challenges where physically plausible, not automatic game-over states.
+9. Flight Director is optional audio, not text-heavy commentary.
+10. Kennedy's VAB/Artemis scenery is separate from the fictional Starship facility.
+11. Real-world evidence and game-designed abstractions must be clearly distinguished.
+12. Mobile performance is a core constraint, not an afterthought.
+13. Treat feature ideas as proposals until accepted; mark unresolved decisions as open.
+14. Never label a feature implemented until it exists in the project and has been tested to the stated level.
+
+## 18. Open decisions / future specification work
+
+- Whether crew interiors are fully walkable from the first crew release or initially detailed seated spaces.
+- Exact initial payload mass/volume limits and deployment mechanics, to be researched and tuned.
+- Which fictional land sites receive exact geographic placements and final visual identities.
+- Which simulation systems run at full fidelity when distant from the player.
+- Detailed satellite orbital lifetime, collision/traffic and debris rules.
+- The final balance between physical restacking interaction and one-command automation.
+
+---
+
+**Canonical instruction:** This file is the master design reference. When new decisions are made, update the relevant section, preserve earlier constraints unless explicitly changed, and add a dated entry to the project change history or commit message. Keep implementation status separate from design intent.
