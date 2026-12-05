@@ -18,6 +18,8 @@ var engine_positions: Array[Vector3] = []
 var nozzle_nodes: Array[Node3D] = []
 var plume_nodes: Array[MeshInstance3D] = []
 var flap_pivots: Array[Node3D] = []
+var flap_base_angles: Array[float] = []
+var catch_arms_ready := false
 var current_thrust_n := 0.0
 var dry_mass_kg := 120000.0
 var propellant_remaining_kg := 450000.0
@@ -184,6 +186,32 @@ func _build_vehicle_visuals() -> void:
 	aft_skirt.material_override = dark
 	add_child(aft_skirt)
 
+	# V3 catch-pin visual proxies. Their exact internal fittings are not public;
+	# the pair is placed at the documented catch-pin/tile-transition height.
+	var catch_pin_material := StandardMaterial3D.new()
+	catch_pin_material.albedo_color = Color(0.34,0.38,0.41)
+	catch_pin_material.metallic = 0.82
+	catch_pin_material.roughness = 0.3
+	for side in [-1.0,1.0]:
+		var pin := MeshInstance3D.new()
+		var pin_mesh := CylinderMesh.new()
+		pin_mesh.top_radius = 0.24
+		pin_mesh.bottom_radius = 0.24
+		pin_mesh.height = 0.72
+		pin.mesh = pin_mesh
+		pin.rotation.z = PI / 2.0
+		pin.position = Vector3(side * 4.55,17.0,0.0)
+		pin.material_override = catch_pin_material
+		add_child(pin)
+		var pin_cap := MeshInstance3D.new()
+		var cap_mesh := SphereMesh.new()
+		cap_mesh.radius = 0.27
+		cap_mesh.height = 0.54
+		pin_cap.mesh = cap_mesh
+		pin_cap.position = Vector3(side * 4.88,17.0,0.0)
+		pin_cap.material_override = dark
+		add_child(pin_cap)
+
 	# Windward thermal-protection coverage: a curved ~210-degree barrel sector plus the nose.
 	var tile_material := StandardMaterial3D.new()
 	tile_material.albedo_texture = _tile_texture
@@ -259,50 +287,77 @@ func _build_vehicle_visuals() -> void:
 	aft_flap_material.albedo_texture = _tile_texture
 	aft_flap_material.metallic = 0.12
 	aft_flap_material.roughness = 0.82
+	# The forward hinges run up the nose from ~43.3 to 48.6 m above the skirt.
+	# Their outboard tips are shorter and swept aft. The aft pair hinge from ~15 to 8.6 m.
 	var forward_outline: Array[Vector2] = [
-		Vector2(-1.7, 0.0), Vector2(2.65, 0.0), Vector2(3.65, 3.8), Vector2(-0.75, 3.8)
+		Vector2(-2.8,0.0), Vector2(2.5,0.0), Vector2(-1.7,3.7), Vector2(-3.7,3.7)
 	]
 	var aft_outline: Array[Vector2] = [
-		Vector2(-4.4, 0.0), Vector2(2.0, 0.0), Vector2(4.2, 4.0), Vector2(-2.45, 4.0)
+		Vector2(0.0,0.0), Vector2(-6.4,0.0), Vector2(-8.8,4.0), Vector2(-3.0,4.0)
 	]
 	var flap_definitions := [
-		{"kind":"FORWARD","angle":110.0,"y":14.2,"outline":forward_outline},
-		{"kind":"FORWARD","angle":250.0,"y":14.2,"outline":forward_outline},
-		{"kind":"AFT","angle":90.0,"y":-14.2,"outline":aft_outline},
-		{"kind":"AFT","angle":270.0,"y":-14.2,"outline":aft_outline}
+		{"kind":"FORWARD","angle":98.0,"leeward_offset":14.0,"radius":3.1,"y":23.45,"outline":forward_outline},
+		{"kind":"FORWARD","angle":262.0,"leeward_offset":-14.0,"radius":3.1,"y":23.45,"outline":forward_outline},
+		{"kind":"AFT","angle":90.0,"leeward_offset":0.0,"radius":4.34,"y":-7.5,"outline":aft_outline},
+		{"kind":"AFT","angle":270.0,"leeward_offset":0.0,"radius":4.34,"y":-7.5,"outline":aft_outline}
 	]
 	for definition in flap_definitions:
 		var angle_deg := float(definition.angle)
 		var angle := deg_to_rad(angle_deg)
-		var radial := Vector3(sin(angle), 0.0, cos(angle))
+		var radial := Vector3(sin(angle),0.0,cos(angle))
 		var pivot := Node3D.new()
-		pivot.position = radial * 4.34 + Vector3(0.0, float(definition.y), 0.0)
-		pivot.rotation.y = angle
+		var hinge_angle := angle + deg_to_rad(float(definition.get("leeward_offset",0.0)))
+		pivot.position = radial * float(definition.radius) + Vector3(0.0,float(definition.y),0.0)
+		pivot.rotation.y = hinge_angle
 		add_child(pivot)
 		var flap := MeshInstance3D.new()
-		flap.mesh = _make_flap_mesh(definition.outline, 0.30 if definition.kind == "FORWARD" else 0.48)
+		var is_forward := str(definition.kind) == "FORWARD"
+		flap.mesh = _make_flap_mesh(definition.outline,0.18 if is_forward else 0.70,0.18 if is_forward else 0.35)
 		flap.material_override = aft_flap_material
 		pivot.add_child(flap)
-		# Longitudinal hinge barrel and small actuator fairing.
-		var hinge := MeshInstance3D.new()
-		var hinge_mesh := CylinderMesh.new()
-		hinge_mesh.top_radius = 0.16
-		hinge_mesh.bottom_radius = 0.16
-		hinge_mesh.height = 1.35 if definition.kind == "FORWARD" else 1.8
-		hinge.mesh = hinge_mesh
-		hinge.material_override = dark
-		pivot.add_child(hinge)
-		var actuator := MeshInstance3D.new()
-		var actuator_mesh := CylinderMesh.new()
-		actuator_mesh.top_radius = 0.07
-		actuator_mesh.bottom_radius = 0.10
-		actuator_mesh.height = 1.2
-		actuator.mesh = actuator_mesh
-		actuator.position = Vector3(0.0, 0.0, 0.55)
-		actuator.rotation.x = deg_to_rad(24.0)
-		actuator.material_override = seam_material
-		pivot.add_child(actuator)
+		# Three visible hinge stations, with one central forward actuator or three-motor aft drive.
+		for hinge_y in [-2.35,0.0,2.35]:
+			var hinge := MeshInstance3D.new()
+			var hinge_mesh := CylinderMesh.new()
+			hinge_mesh.top_radius = 0.095 if is_forward else 0.14
+			hinge_mesh.bottom_radius = hinge_mesh.top_radius
+			hinge_mesh.height = 0.58
+			hinge.mesh = hinge_mesh
+			hinge.position.y = hinge_y
+			hinge.material_override = dark
+			pivot.add_child(hinge)
+			if not is_forward:
+				var motor := MeshInstance3D.new()
+				var motor_mesh := CylinderMesh.new()
+				motor_mesh.top_radius = 0.12
+				motor_mesh.bottom_radius = 0.12
+				motor_mesh.height = 0.42
+				motor.mesh = motor_mesh
+				motor.position = Vector3(0.18,hinge_y,0.22)
+				motor.material_override = seam_material
+				pivot.add_child(motor)
+		if is_forward:
+			var actuator := MeshInstance3D.new()
+			var actuator_mesh := CylinderMesh.new()
+			actuator_mesh.top_radius = 0.065
+			actuator_mesh.bottom_radius = 0.09
+			actuator_mesh.height = 1.0
+			actuator.mesh = actuator_mesh
+			actuator.position = Vector3(0.12,0.0,0.45)
+			actuator.rotation.x = deg_to_rad(24.0)
+			actuator.material_override = seam_material
+			pivot.add_child(actuator)
+		# Small static-wick tips and hinge camera housings.
+		var camera_housing := MeshInstance3D.new()
+		var camera_mesh := SphereMesh.new()
+		camera_mesh.radius = 0.13
+		camera_mesh.height = 0.26
+		camera_housing.mesh = camera_mesh
+		camera_housing.position = Vector3(0.18,0.0,0.08)
+		camera_housing.material_override = dark
+		pivot.add_child(camera_housing)
 		flap_pivots.append(pivot)
+		flap_base_angles.append(hinge_angle)
 
 	# Test-only contact feet remain a prototype aid; they are not represented as V3 flight hardware.
 	for i in range(4):
@@ -539,20 +594,22 @@ func _make_cylinder_sector_mesh(radius: float, y_min: float, y_max: float, start
 	return surface.commit()
 
 
-func _make_flap_mesh(outline: Array[Vector2], thickness: float) -> ArrayMesh:
+func _make_flap_mesh(outline: Array[Vector2], root_thickness: float, tip_thickness: float) -> ArrayMesh:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var half := thickness * 0.5
-	# Front and rear faces of a tapered, swept flap panel.
-	for i in range(1, outline.size() - 1):
-		for x in [-half, half]:
-			var a := Vector3(x, outline[0].x, outline[0].y)
-			var b := Vector3(x, outline[i].x, outline[i].y)
-			var c := Vector3(x, outline[i + 1].x, outline[i + 1].y)
-			var uv_a := Vector2(outline[0].y / 4.5, (outline[0].x + 5.0) / 10.0)
-			var uv_b := Vector2(outline[i].y / 4.5, (outline[i].x + 5.0) / 10.0)
-			var uv_c := Vector2(outline[i + 1].y / 4.5, (outline[i + 1].x + 5.0) / 10.0)
-			if x < 0.0:
+	# Thickness tapers from the root to the outboard edge on the aft flaps.
+	var half_widths: Array[float] = []
+	for point in outline:
+		half_widths.append(lerpf(root_thickness * 0.5,tip_thickness * 0.5,clampf(point.y / 4.0,0.0,1.0)))
+	for i in range(1,outline.size()-1):
+		for side in [-1.0,1.0]:
+			var a := Vector3(side * half_widths[0],outline[0].x,outline[0].y)
+			var b := Vector3(side * half_widths[i],outline[i].x,outline[i].y)
+			var c := Vector3(side * half_widths[i+1],outline[i+1].x,outline[i+1].y)
+			var uv_a := Vector2(outline[0].y / 4.5,(outline[0].x + 9.0) / 18.0)
+			var uv_b := Vector2(outline[i].y / 4.5,(outline[i].x + 9.0) / 18.0)
+			var uv_c := Vector2(outline[i+1].y / 4.5,(outline[i+1].x + 9.0) / 18.0)
+			if side < 0.0:
 				surface.set_uv(uv_a); surface.add_vertex(a)
 				surface.set_uv(uv_b); surface.add_vertex(b)
 				surface.set_uv(uv_c); surface.add_vertex(c)
@@ -561,17 +618,17 @@ func _make_flap_mesh(outline: Array[Vector2], thickness: float) -> ArrayMesh:
 				surface.set_uv(uv_c); surface.add_vertex(c)
 				surface.set_uv(uv_b); surface.add_vertex(b)
 	for i in range(outline.size()):
-		var j := (i + 1) % outline.size()
-		var a := Vector3(-half, outline[i].x, outline[i].y)
-		var b := Vector3(-half, outline[j].x, outline[j].y)
-		var c := Vector3(half, outline[j].x, outline[j].y)
-		var d := Vector3(half, outline[i].x, outline[i].y)
-		surface.set_uv(Vector2(0.0, 0.0)); surface.add_vertex(a)
-		surface.set_uv(Vector2(1.0, 0.0)); surface.add_vertex(b)
-		surface.set_uv(Vector2(1.0, 1.0)); surface.add_vertex(c)
-		surface.set_uv(Vector2(0.0, 0.0)); surface.add_vertex(a)
-		surface.set_uv(Vector2(1.0, 1.0)); surface.add_vertex(c)
-		surface.set_uv(Vector2(0.0, 1.0)); surface.add_vertex(d)
+		var j := (i+1) % outline.size()
+		var a := Vector3(-half_widths[i],outline[i].x,outline[i].y)
+		var b := Vector3(-half_widths[j],outline[j].x,outline[j].y)
+		var c := Vector3(half_widths[j],outline[j].x,outline[j].y)
+		var d := Vector3(half_widths[i],outline[i].x,outline[i].y)
+		surface.set_uv(Vector2(0.0,0.0)); surface.add_vertex(a)
+		surface.set_uv(Vector2(1.0,0.0)); surface.add_vertex(b)
+		surface.set_uv(Vector2(1.0,1.0)); surface.add_vertex(c)
+		surface.set_uv(Vector2(0.0,0.0)); surface.add_vertex(a)
+		surface.set_uv(Vector2(1.0,1.0)); surface.add_vertex(c)
+		surface.set_uv(Vector2(0.0,1.0)); surface.add_vertex(d)
 	surface.generate_normals()
 	return surface.commit()
 
@@ -671,22 +728,24 @@ func _physics_process(delta: float) -> void:
 
 
 func _apply_flap_aerodynamics(air_direction: Vector3,q_pa: float,total_flap_area_m2: float) -> void:
-	if q_pa < 25.0 or flap_pivots.is_empty():
+	if flap_pivots.is_empty():
 		return
 	var commands := _get_flap_commands()
 	var area_each := total_flap_area_m2 / float(maxi(flap_pivots.size(),1))
 	for i in range(mini(flap_pivots.size(),commands.size())):
-		var deflection := commands[i] * deg_to_rad(28.0)
+		var deflection := commands[i] * deg_to_rad(30.0)
 		current_flap_deflections[i] = deflection
-		var pivot := flap_pivots[i]
-		var base_orientation := global_basis * Basis(Vector3.UP,pivot.rotation.y)
-		var local_normal := base_orientation * Vector3(0.0,sin(deflection),cos(deflection))
-		var force_normal := local_normal - air_direction * local_normal.dot(air_direction)
-		if force_normal.length_squared() < 0.0001:
+		flap_pivots[i].rotation.y = flap_base_angles[i] + deflection
+		if q_pa < 25.0:
 			continue
-		var signed_authority := sin(deflection) * 2.0
-		var force_n := q_pa * area_each * clampf(signed_authority,-1.0,1.0)
-		apply_force(force_normal.normalized() * force_n,pivot.global_position - global_position)
+		# Approximate panel normal and centre of pressure from the same hinge rotation used visually.
+		var panel_normal := (global_basis * Basis(Vector3.UP,flap_base_angles[i] + deflection) * Vector3.RIGHT).normalized()
+		var incidence := panel_normal.dot(air_direction)
+		if absf(incidence) < 0.015:
+			continue
+		var force_n := -signf(incidence) * q_pa * area_each * clampf(absf(incidence) * 1.6,0.0,1.15)
+		var centre_of_pressure := flap_pivots[i].global_position + flap_pivots[i].global_basis * Vector3(0.0,0.0,2.0)
+		apply_force(panel_normal * force_n,centre_of_pressure - global_position)
 
 
 func _get_flap_commands() -> Array[float]:
@@ -694,14 +753,14 @@ func _get_flap_commands() -> Array[float]:
 	var yaw := yaw_command
 	var roll := roll_command
 	if control_mode == "AUTOPILOT" and autopilot_phase == "BELLYFLOP":
-		# Keep all four surfaces actively trimming the broadside descent, with differential control.
 		pitch = clampf(pitch + pilot_pitch_input * 0.25,-1.0,1.0)
 		yaw = clampf(yaw + pilot_yaw_input * 0.25,-1.0,1.0)
+	# Forward pair controls pitch/yaw authority; aft pair adds differential roll/yaw trim.
 	return [
-		clampf(pitch * 0.70 + yaw * 0.30,-1.0,1.0),
-		clampf(-pitch * 0.70 + yaw * 0.30,-1.0,1.0),
-		clampf(-pitch * 0.60 - yaw * 0.40 + roll * 0.20,-1.0,1.0),
-		clampf(pitch * 0.60 - yaw * 0.40 - roll * 0.20,-1.0,1.0)
+		clampf(pitch * 0.72 + yaw * 0.28,-1.0,1.0),
+		clampf(-pitch * 0.72 + yaw * 0.28,-1.0,1.0),
+		clampf(-pitch * 0.48 - yaw * 0.32 + roll * 0.38,-1.0,1.0),
+		clampf(pitch * 0.48 - yaw * 0.32 - roll * 0.38,-1.0,1.0)
 	]
 
 func _apply_attitude_stability(delta: float, control: Dictionary) -> void:
@@ -829,9 +888,9 @@ func _update_visual_effects(air_speed: float, air_velocity: Vector3) -> void:
 	# Display the same per-surface deflection used by the aerodynamic force model.
 	var flap_commands := _get_flap_commands()
 	for i in range(mini(flap_pivots.size(),flap_commands.size())):
-		var deflection := flap_commands[i] * deg_to_rad(28.0)
+		var deflection := flap_commands[i] * deg_to_rad(30.0)
 		current_flap_deflections[i] = deflection
-		flap_pivots[i].rotation.x = deflection
+		flap_pivots[i].rotation.y = flap_base_angles[i] + deflection
 
 func get_altitude_m() -> float:
 	return maxf(global_position.y - 25.0,0.0)
@@ -921,15 +980,23 @@ func request_automated_landing() -> void:
 		engine_running[i] = not engine_is_vacuum[i] and i != engine_out_index
 
 func _update_autopilot_touchdown() -> void:
-	if control_mode != "AUTOPILOT" or autopilot_phase != "LANDING":
+	if control_mode != "AUTOPILOT" or autopilot_phase != "LANDING" or not catch_arms_ready:
 		return
-	# Prototype recovery: settle into a Mechazilla-style two-arm catch envelope, not on ground legs.
-	var horizontal_speed := Vector2(linear_velocity.x, linear_velocity.z).length()
+	# The Ship origin is 17 m below its catch-pin plane; the tower contact pads sit at 75 m.
+	# Both independent pin points must be inside their corresponding closed chopstick pads.
+	var horizontal_speed := Vector2(linear_velocity.x,linear_velocity.z).length()
 	var upright_error := global_basis.y.angle_to(Vector3.UP)
-	var horizontal_error := Vector2(global_position.x - target_position.x,global_position.z - target_position.z).length()
-	if get_altitude_m() >= 43.0 and get_altitude_m() <= 52.0 and absf(linear_velocity.y) <= 1.6 and horizontal_speed <= 2.0 and horizontal_error <= 4.0 and upright_error <= deg_to_rad(8.0):
+	var horizontal_error := Vector2(global_position.x-target_position.x,global_position.z-target_position.z).length()
+	var pin_y := global_position.y + 17.0
+	var left_pin := global_transform * Vector3(-4.88,17.0,0.0)
+	var right_pin := global_transform * Vector3(4.88,17.0,0.0)
+	var left_pad := target_position + Vector3(-5.25,75.0,0.0)
+	var right_pad := target_position + Vector3(5.25,75.0,0.0)
+	var left_contact := absf(left_pin.x-left_pad.x) <= 1.0 and absf(left_pin.y-left_pad.y) <= 1.1 and absf(left_pin.z-left_pad.z) <= 1.25
+	var right_contact := absf(right_pin.x-right_pad.x) <= 1.0 and absf(right_pin.y-right_pad.y) <= 1.1 and absf(right_pin.z-right_pad.z) <= 1.25
+	if left_contact and right_contact and absf(pin_y-75.0) <= 1.1 and absf(global_position.y-58.0) <= 1.1 and absf(linear_velocity.y) <= 1.2 and horizontal_speed <= 1.0 and horizontal_error <= 1.0 and upright_error <= deg_to_rad(5.0):
 		autopilot_phase = "CAUGHT"
-		global_position.y = 75.0
+		global_position = Vector3(target_position.x,58.0,target_position.z)
 		touchdown_detected = true
 		throttle_command = 0.0
 		shutdown_all_engines()
@@ -937,6 +1004,9 @@ func _update_autopilot_touchdown() -> void:
 		angular_velocity = Vector3.ZERO
 		freeze = true
 		sleeping = true
+		last_flight_event = "TOWER_CATCH_CONTACT"
+		last_flight_event_detail = "left_pin_contact=true;right_pin_contact=true;ship_centre_y=58.0m;pin_plane_y=75.0m"
+		flight_event_sequence += 1
 
 func reset_flight_test() -> void:
 	freeze = true
@@ -967,6 +1037,9 @@ func reset_flight_test() -> void:
 	last_flight_event = ""
 	last_flight_event_detail = ""
 	current_flap_deflections = [0.0,0.0,0.0,0.0]
+	for i in range(mini(flap_pivots.size(),flap_base_angles.size())):
+		flap_pivots[i].rotation.y = flap_base_angles[i]
+	catch_arms_ready = false
 	touchdown_detected = false
 	max_q_pa = 0.0
 	freeze = false
