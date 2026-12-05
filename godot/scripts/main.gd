@@ -12,6 +12,11 @@ var active_world_index := -1
 var active_world: Dictionary = {}
 var world_autosave_accumulator := 0.0
 var world_session_active := false
+var world_environment: WorldEnvironment
+var scene_environment: Environment
+var sun_light: DirectionalLight3D
+var fill_light: DirectionalLight3D
+var render_quality := "BALANCED"
 var telemetry_accumulator := 0.0
 var debug_log: FileAccess
 var debug_sample_accumulator := 0.0
@@ -495,16 +500,39 @@ func _build_environment() -> void:
 	sm.ground_horizon_color = Color(0.28,0.32,0.36)
 	sky.sky_material = sm
 	env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.55,0.62,0.72)
-	env.ambient_light_energy = 0.6
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_color = Color(0.38,0.45,0.56)
+	env.ambient_light_energy = 0.82
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_exposure = 1.0
+	env.glow_enabled = true
+	env.glow_intensity = 0.30
+	env.glow_strength = 0.75
+	env.glow_bloom = 0.04
+	env.glow_hdr_threshold = 1.15
+	env.ssao_enabled = false
+	env.ssr_enabled = false
+	scene_environment = env
 	world.environment = env
+	world_environment = world
 	add_child(world)
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-48.0,-32.0,0.0)
-	sun.light_energy = 1.2
-	sun.shadow_enabled = false
-	add_child(sun)
+	sun_light = DirectionalLight3D.new()
+	sun_light.rotation_degrees = Vector3(-48.0,-32.0,0.0)
+	sun_light.light_color = Color(1.0,0.94,0.82)
+	sun_light.light_energy = 1.55
+	sun_light.shadow_enabled = true
+	sun_light.directional_shadow_max_distance = 150.0
+	sun_light.shadow_bias = 0.035
+	sun_light.shadow_normal_bias = 1.0
+	add_child(sun_light)
+	fill_light = DirectionalLight3D.new()
+	fill_light.rotation_degrees = Vector3(-18.0,142.0,0.0)
+	fill_light.light_color = Color(0.42,0.58,0.78)
+	fill_light.light_energy = 0.16
+	fill_light.shadow_enabled = false
+	add_child(fill_light)
+	_apply_render_quality(render_quality)
 	var ground_body := StaticBody3D.new()
 	var ground_shape := CollisionShape3D.new()
 	ground_shape.shape = WorldBoundaryShape3D.new()
@@ -636,6 +664,26 @@ func _build_environment() -> void:
 		line.position.y = 0.13
 		line.material_override = cross_mat
 		add_child(line)
+
+func _apply_render_quality(quality: String) -> void:
+	render_quality = "HIGH" if quality == "HIGH" else "BALANCED"
+	if scene_environment == null:
+		return
+	var high_detail := render_quality == "HIGH"
+	scene_environment.glow_enabled = true
+	scene_environment.glow_intensity = 0.48 if high_detail else 0.26
+	scene_environment.glow_strength = 0.82 if high_detail else 0.68
+	scene_environment.glow_bloom = 0.06 if high_detail else 0.03
+	scene_environment.ssao_enabled = high_detail
+	scene_environment.ssao_radius = 1.6 if high_detail else 1.0
+	scene_environment.ssao_intensity = 1.35 if high_detail else 0.7
+	if sun_light != null:
+		sun_light.shadow_enabled = true
+		sun_light.directional_shadow_max_distance = 220.0 if high_detail else 120.0
+		sun_light.shadow_bias = 0.035 if high_detail else 0.045
+	if fill_light != null:
+		fill_light.light_energy = 0.22 if high_detail else 0.14
+
 
 func _build_camera() -> void:
 	camera = Camera3D.new()
