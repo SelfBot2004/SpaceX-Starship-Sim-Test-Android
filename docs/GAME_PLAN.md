@@ -1326,3 +1326,108 @@ Recommended order:
 ### Evidence and caveats
 
 The cited documentation describes engine/platform capabilities and general best practices. It does not prove that each technique improves this project's specific scene or Galaxy A15 build. Godot 4.4 documentation is used as a concrete reference baseline; verify APIs and renderer behaviour against the exact Godot version selected for production. ASTC support and quality must be checked on the target device and fallback path. MultiMesh reduces draw submissions but lacks per-instance frustum culling, so partitioning is essential. Batching, multithreading, lower tick rates, lower precision and aggressive caching can all make performance or correctness worse if applied without profiling. The authoritative rule remains: preserve simulation correctness, measure the actual bottleneck, apply the smallest targeted change, and rerun visual, physics, memory and thermal tests.
+
+
+## 20.18 Self-optimisation, safe runtime patching and update architecture
+
+The proposed self-patching capability lets the game diagnose its own performance, tune configurable systems safely and accept small verified resource/content patches. It must not rewrite its executable, download arbitrary native code or mutate authoritative physics while a World is active.
+
+### Three patch layers
+
+**Layer A — automatic runtime adaptation**
+- A performance governor samples frame time, CPU/GPU timings where available, memory pressure, streaming stalls and Android thermal signals.
+- It adjusts prevalidated settings: internal resolution, cloud/effect resolution, shadow distance/resolution, particle budgets, LOD bias, reflection quality, streaming radius and non-critical update cadence.
+- It changes settings gradually with hysteresis and cooldowns, and records whether a change measurably improved sustained performance.
+- It preserves simulation correctness. Active flight computers, propulsion, guidance, control surfaces and collision-critical recovery logic never lose required updates because of camera distance or graphics load.
+- It may run a short calibration workload on first launch or after a major renderer update, with user consent and safeguards against unnecessary heat.
+- It stores device/profile-specific tuning results and provides reset-to-default and manual graphics controls.
+
+**Layer B — signed resource/configuration patches**
+- Godot PCK resource packs or validated data bundles can deliver updated scenes, shaders, textures, meshes, audio, vehicle/facility definitions, weather presets and non-executable tuning tables.
+- The base installation remains self-contained and playable offline. Optional patches may be downloaded when connected; core gameplay must not depend on a patch server.
+- Each patch manifest records patch ID/version, compatible game build, data schema, renderer/features, file list, sizes, hashes, dependencies, provenance and rollback target.
+- Verify publisher authenticity with a public-key signature embedded in the app, and verify each file hash. A checksum alone detects corruption but does not prove who published the patch.
+- Download to a staging directory. Validate signature, hashes, schema, references, size limits and compatibility before activation. Never overwrite the active pack in place.
+- Activate only at a safe boundary such as the title screen or before loading a World, never during launch, staging, landing, catch, orbital transfer or a save transaction.
+- Retain the previous known-good patch set. If validation, startup checks or a stability test fails, deactivate the candidate and restore the previous set.
+- Keep pack order deterministic and record active pack versions in save metadata. Never silently replace a resource used by an existing World without a migration plan.
+- Prefer modular patches over long delta-patch chains. Godot documents that delta encoding can reduce patch size but can increase load time and depends on exact base-pack ordering; periodically consolidate to a clean baseline.
+- PCK packs can contain scripts as well as assets. The production patch channel should allowlist approved resource/data types and reject arbitrary third-party scripts.
+
+**Layer C — official application updates**
+- Changes to native libraries, engine binaries, Android permissions, the Godot runtime or embedded plugins ship through a normal signed application update.
+- For Google Play distribution, follow its update and executable-code rules. Do not download and replace APK, DEX, JAR or native shared-library code outside the Play update mechanism.
+- For direct APK distribution, use the normal signed installer/update flow and require explicit user consent. Never silently install or replace the application.
+
+### Self-diagnostic profiler
+
+An optional diagnostics mode can capture frame-time distributions, missed-frame bursts, CPU main/physics/script/worker timings, GPU pass timings where available, draw calls, geometry/overdraw proxies, resident and peak memory, allocation rates, streaming stalls, thermal status/headroom, session duration, renderer, device/GPU/driver identifiers and active patch versions.
+
+Keep summaries compact and bounded. Do not collect personal information, precise location, account identifiers or unrelated device data. Diagnostic upload is opt-in, discloses exactly what is sent and permits local export/deletion. Diagnostics should identify a repeatable bottleneck, not trigger blind generic optimisation.
+
+### Safe optimisation loop
+
+1. Observe a representative workload and identify the dominant bottleneck.
+2. Select a preapproved optimisation action for that bottleneck.
+3. Apply it through a reversible configuration layer.
+4. Compare equivalent rolling windows or run a short repeatable validation workload.
+5. Check performance, visual quality, memory, thermal trend and simulation regression indicators.
+6. Keep the change only if it produces a stable measurable improvement within visual and physics limits.
+7. Otherwise revert automatically and record the failed experiment.
+8. Do not run expensive benchmarks continuously during normal play.
+
+Distinguish "setting changed", "improvement observed" and "improvement confirmed over a sustained test". Never claim a speed-up without measurement.
+
+### World integrity, rollback and simulation safety
+
+- All four Worlds remain isolated. Patching must never delete, reset or merge World data.
+- Before a schema/content migration, create a verified backup of affected World data. Migrate with versioned, testable transformations; if migration fails, preserve the original save and restore the prior compatible pack set.
+- Use atomic activation: write a new active-set pointer only after full validation; retain a last-known-good pointer.
+- Provide a safe mode that starts with optional patches disabled if normal startup fails.
+- Flight-critical configuration is immutable during an active mission. Changes to engine maps, aerodynamics, mass properties, control laws, collision geometry or catch interfaces require versioned configuration and regression tests, and should apply to a new mission or explicit sandbox edit.
+- Never change an active flight's authoritative state merely to recover performance.
+- Reject malformed, oversized or unsupported assets safely.
+
+### What may and may not self-optimise
+
+Allowed automatically: graphics settings within user-selected limits, dynamic resolution, LOD bias, streaming prefetch/cache limits, cloud/shadow/reflection/particle budgets, cosmetic effects, non-critical scenery cadence, cache eviction and display-only HUD refresh cadence.
+
+Requires developer patching, regression suites and safe activation: physics integration parameters, propulsion/aerodynamic data, GNC algorithms, collision/catch geometry, save schemas and World simulation rules.
+
+Never automatic: rewriting native executable code, downloading arbitrary native libraries, changing active-flight physics to recover FPS, deleting World data, bypassing Android's package manager/signature model or installing an update without normal platform/user consent.
+
+### User controls
+
+Provide Automatic Optimisation On/Off; Graphics Adaptation Automatic/Manual; maximum visual-quality preference; Thermal Protection On/Off with a clear warning; Stable patch channel by default with an opt-in test channel; patch history and rollback status; diagnostics Off by default with local-only or opt-in sharing; and reset optimisation profile/clear nonessential caches.
+
+Explain changes plainly, e.g. "Cloud rendering reduced one step because sustained GPU frame time exceeded target." Do not claim the game "repaired itself" when it merely changed a setting.
+
+### Android and Godot implementation notes
+
+- Godot supports loading additional PCK/ZIP resource packs at runtime and exporting patch packs. Test this with the selected engine version and Android export template.
+- Load packs early enough that resources/scenes are not already preloaded from the old pack. Isolate resource paths to avoid accidental overrides.
+- PCK packs may contain executable scripts; do not treat a PCK as inherently safe. Restrict production patches to allowlisted resources/data and verify publisher signatures.
+- Use Android ADPF thermal/performance signals where supported, combined with in-engine profiling. Scale individual settings gradually rather than making drastic preset jumps.
+- If Google Play is selected, use its normal application and asset-delivery/update mechanisms as appropriate. Play Asset Delivery is a possible later option; the current product preference remains a self-contained offline installation unless distribution/size needs justify asset packs.
+- Confirm Android storage behaviour, app-private patch directories, signature handling and resource-pack loading on the actual target device before implementation.
+
+### Primary technical references
+
+- Godot — PCK packs and patches: https://docs.godotengine.org/en/stable/tutorials/export/exporting_pcks.html
+- Godot — runtime file loading: https://docs.godotengine.org/en/stable/tutorials/io/runtime_file_loading_and_saving.html
+- Android — ADPF overview: https://developer.android.com/games/optimize/adpf
+- Android — ADPF best practices: https://developer.android.com/games/optimize/adpf/best-practices-adpf
+- Android — Thermal API: https://developer.android.com/games/optimize/adpf/thermal
+- Google Play — Asset Delivery: https://developer.android.com/guide/playcore/asset-delivery
+- Google Play — policy on app self-updates/executable code: https://support.google.com/googleplay/android-developer/answer/16559646
+
+### Acceptance criteria
+
+- Automatic graphics adaptation uses measured conditions and remains bounded by player preferences.
+- All automatic changes are reversible.
+- Resource patches are signed, hash-verified, compatibility-checked, staged and rollback-capable.
+- Patches activate only at safe boundaries and cannot corrupt an active World or mission.
+- Physics/GNC changes are versioned and regression-tested, not self-tuned opportunistically.
+- Native executable updates use the platform's normal signed update mechanism.
+- The base game remains playable offline.
+- Every claimed optimisation is supported by before/after measurements on representative hardware.
