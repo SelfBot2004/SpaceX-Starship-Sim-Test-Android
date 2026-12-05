@@ -127,36 +127,46 @@ class MainActivity : Activity() {
 
 private class BrandMarkView(context: android.content.Context) : View(context) {
     private val tilePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
-    private val gapPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.rgb(8, 13, 19); style = Paint.Style.FILL
-    }
-    private val outline = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(100, 220, 235, 248); style = Paint.Style.STROKE; strokeWidth = 1.2f
+    private val edgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.rgb(8, 13, 19); style = Paint.Style.STROKE; strokeWidth = 2.4f
     }
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val scale = minOf(width / 190f, height / 250f)
         canvas.save()
-        canvas.translate((width - 160f * scale) / 2f, (height - 160f * scale) / 2f)
+        canvas.translate((width - 156f * scale) / 2f, (height - 132f * scale) / 2f)
         canvas.scale(scale, scale)
-        val tile = 34f
-        val gap = 7f
-        val colours = intArrayOf(
-            Color.rgb(226, 234, 242), Color.rgb(183, 201, 219), Color.rgb(69, 139, 205), Color.rgb(26, 94, 163),
-            Color.rgb(206, 218, 231), Color.rgb(151, 180, 207), Color.rgb(42, 119, 190), Color.rgb(20, 73, 133),
-            Color.rgb(174, 194, 214), Color.rgb(110, 153, 192), Color.rgb(34, 103, 171), Color.rgb(15, 57, 109),
-            Color.rgb(242, 140, 40), Color.rgb(210, 220, 230), Color.rgb(73, 133, 186), Color.rgb(19, 75, 133)
+
+        // Flat-top hexagonal ceramic tiles in alternating, interlocking rows.
+        val palette = intArrayOf(
+            Color.rgb(86, 98, 109), Color.rgb(116, 128, 138), Color.rgb(71, 83, 94),
+            Color.rgb(137, 146, 153), Color.rgb(94, 106, 116), Color.rgb(61, 73, 84),
+            Color.rgb(125, 135, 143), Color.rgb(78, 90, 101), Color.rgb(105, 116, 125),
+            Color.rgb(242, 140, 40), Color.rgb(83, 95, 105), Color.rgb(126, 136, 144),
+            Color.rgb(66, 78, 89), Color.rgb(104, 115, 124), Color.rgb(82, 94, 104),
+            Color.rgb(135, 144, 151), Color.rgb(72, 84, 95), Color.rgb(108, 119, 128),
+            Color.rgb(91, 103, 113), Color.rgb(124, 134, 142), Color.rgb(67, 79, 90)
         )
-        for (row in 0 until 4) {
+        var index = 0
+        for (row in 0 until 5) {
+            val offsetX = if (row % 2 == 0) 0f else 16f
             for (col in 0 until 4) {
-                val index = row * 4 + col
-                val left = col * (tile + gap)
-                val top = row * (tile + gap)
-                tilePaint.color = colours[index]
-                val rect = android.graphics.RectF(left, top, left + tile, top + tile)
-                canvas.drawRoundRect(rect, 5f, 5f, tilePaint)
-                canvas.drawRoundRect(rect, 5f, 5f, outline)
+                val left = offsetX + col * 32f
+                val top = row * 25f
+                val hex = Path().apply {
+                    moveTo(left, top + 8f)
+                    lineTo(left + 16f, top)
+                    lineTo(left + 32f, top + 8f)
+                    lineTo(left + 32f, top + 24f)
+                    lineTo(left + 16f, top + 32f)
+                    lineTo(left, top + 24f)
+                    close()
+                }
+                tilePaint.color = palette[index % palette.size]
+                canvas.drawPath(hex, tilePaint)
+                canvas.drawPath(hex, edgePaint)
+                index++
             }
         }
         canvas.restore()
