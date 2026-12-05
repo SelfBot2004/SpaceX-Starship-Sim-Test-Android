@@ -161,6 +161,20 @@ func _build_mock_mechazilla() -> void:
 	var leg_z := [-25.0, -7.0]
 	for x in leg_x:
 		for z in leg_z:
+			var footing := MeshInstance3D.new()
+			var footing_mesh := BoxMesh.new()
+			footing_mesh.size = Vector3(4.8,2.4,4.8)
+			footing.mesh = footing_mesh
+			footing.position = Vector3(x,1.0,z)
+			footing.material_override = dark_steel
+			tower.add_child(footing)
+			var base_plate := MeshInstance3D.new()
+			var plate_mesh := BoxMesh.new()
+			plate_mesh.size = Vector3(3.2,0.35,3.2)
+			base_plate.mesh = plate_mesh
+			base_plate.position = Vector3(x,2.35,z)
+			base_plate.material_override = hazard
+			tower.add_child(base_plate)
 			var column := MeshInstance3D.new()
 			var column_mesh := BoxMesh.new()
 			column_mesh.size = Vector3(1.9,146.0,1.9)
@@ -208,6 +222,46 @@ func _build_mock_mechazilla() -> void:
 	for x in [-10.0,-5.0,5.0,10.0]:
 		_add_tower_beam(tower,Vector3(x,75.0,-18.0),Vector3(x,91.0,-18.0),1.1,dark_steel)
 
+	# Service decks, safety rails and vertical access ladders break up the tall lattice.
+	for deck_y in [30.0,58.0,88.0,118.0]:
+		var deck := MeshInstance3D.new()
+		var deck_mesh := BoxMesh.new()
+		deck_mesh.size = Vector3(29.0,0.75,21.0)
+		deck.mesh = deck_mesh
+		deck.position = Vector3(0.0,deck_y,-16.0)
+		deck.material_override = dark_steel
+		tower.add_child(deck)
+		for rail_y in [1.25,2.05]:
+			for z in [-26.2,-5.8]:
+				_add_tower_beam(tower,Vector3(-13.0,deck_y+rail_y,z),Vector3(13.0,deck_y+rail_y,z),0.18,steel)
+			for x in [-13.0,13.0]:
+				_add_tower_beam(tower,Vector3(x,deck_y+rail_y,-26.2),Vector3(x,deck_y+rail_y,-5.8),0.18,steel)
+		for x in [-13.0,-6.5,0.0,6.5,13.0]:
+			_add_tower_beam(tower,Vector3(x,deck_y+0.35,-26.2),Vector3(x,deck_y+2.05,-26.2),0.14,hazard)
+			_add_tower_beam(tower,Vector3(x,deck_y+0.35,-5.8),Vector3(x,deck_y+2.05,-5.8),0.14,hazard)
+	# Vertical cable/utility trunks and ladder cages run up the outer faces.
+	for x in [-13.6,13.6]:
+		_add_tower_beam(tower,Vector3(x,4.0,-16.0),Vector3(x,140.0,-16.0),0.34,dark_steel)
+		for ladder_y in range(5,140,3):
+			_add_tower_beam(tower,Vector3(x-0.65,float(ladder_y),-16.0),Vector3(x+0.65,float(ladder_y),-16.0),0.10,hazard)
+	# Lightning mast and obstruction beacons above the upper crosshead.
+	var lightning_mast := MeshInstance3D.new()
+	var mast_mesh := CylinderMesh.new()
+	mast_mesh.top_radius = 0.08
+	mast_mesh.bottom_radius = 0.18
+	mast_mesh.height = 12.0
+	lightning_mast.mesh = mast_mesh
+	lightning_mast.position = Vector3(0.0,151.0,-16.0)
+	lightning_mast.material_override = dark_steel
+	tower.add_child(lightning_mast)
+	for beacon_x in [-12.0,12.0]:
+		var beacon := OmniLight3D.new()
+		beacon.light_color = Color(1.0,0.12,0.06)
+		beacon.light_energy = 0.7
+		beacon.omni_range = 16.0
+		beacon.position = Vector3(beacon_x,147.0,-16.0)
+		tower.add_child(beacon)
+
 	# Parallel chopsticks project out from the carriage. They translate horizontally only.
 	for side in [-1.0,1.0]:
 		var arm := Node3D.new()
@@ -228,6 +282,28 @@ func _build_mock_mechazilla() -> void:
 		underside.position = Vector3(0.0,-1.55,-13.0)
 		underside.material_override = dark_steel
 		arm.add_child(underside)
+		# Paired hydraulic ram housings and sliding rods are carried by the arm.
+		for ram_side in [-1.0,1.0]:
+			var ram := MeshInstance3D.new()
+			var ram_mesh := CylinderMesh.new()
+			ram_mesh.top_radius = 0.32
+			ram_mesh.bottom_radius = 0.42
+			ram_mesh.height = 7.0
+			ram.mesh = ram_mesh
+			ram.position = Vector3(ram_side*0.85,-1.1,-11.0)
+			ram.rotation.z = PI/2.0
+			ram.material_override = dark_steel
+			arm.add_child(ram)
+			var ram_rod := MeshInstance3D.new()
+			var rod_mesh := CylinderMesh.new()
+			rod_mesh.top_radius = 0.14
+			rod_mesh.bottom_radius = 0.14
+			rod_mesh.height = 4.0
+			ram_rod.mesh = rod_mesh
+			ram_rod.position = Vector3(ram_side*1.05,-1.1,-6.0)
+			ram_rod.rotation.z = PI/2.0
+			ram_rod.material_override = steel
+			arm.add_child(ram_rod)
 		var wrist := MeshInstance3D.new()
 		var wrist_mesh := BoxMesh.new()
 		wrist_mesh.size = Vector3(2.0,3.0,3.0)
