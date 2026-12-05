@@ -171,7 +171,7 @@ Sources:
 
 ### 2.5 Flight 15 source-status discipline
 
-SpaceX's dedicated Flight 15 page contains pre-launch language and a planned mission timeline even though its date is in the past. SpaceX's launch archive lists Flight 15 on 13 November 2026 with Pad 2 as the launch site and Mechazilla as the return site. Use the archive for the completed-mission listing and the mission page for its published planned profile and design details. Do not silently treat stale future-tense page text as a final post-flight report.
+SpaceX's dedicated Flight 15 page still contains stale pre-launch language. Corroborated post-flight reporting establishes that the Ship deployed 26 Starlink V3 satellites, completed its orbital return and was caught at Starbase; the Super Heavy booster ended boostback early after a low-fuel-mass alarm was reported as an initial indication, then correctly aborted the catch after it was outside the expected corridor and diverted offshore. The precise root cause of the booster fuel alarm remained under investigation in the available reports. Do not copy the page's planned dual-catch profile as the actual outcome.
 
 Sources:
 - https://www.spacex.com/launches/starship-flight-15
@@ -179,7 +179,7 @@ Sources:
 
 ### 2.6 The repository is not yet a 3D simulator
 
-The current Android V1 is a native Kotlin title-screen shell. It does not yet contain a 3D scene, vehicle, physics, flight controls, Worlds or a simulation save system. The README identifies Godot 4 with the Compatibility renderer as the intended engine direction, but the current Android app module is not yet a Godot project.
+The current Android V1 is a native Kotlin title-screen shell. It does not yet contain a 3D scene, vehicle, physics, flight controls, Worlds or a simulation save system. The master plan identifies Godot 4 as the engine direction, but renderer selection is deliberately open pending Mobile-versus-Compatibility benchmarking on the Galaxy A15 5G. The current Android app module is not yet a Godot project.
 
 **Architecture decision required before substantive game coding:** establish the Godot project and Android export pipeline, or explicitly choose another 3D engine. Do not try to grow the flight simulator as a large custom Android Canvas application. Keep the native Android shell only if there is a deliberate, tested plan for integrating or hosting the game engine.
 
@@ -1677,7 +1677,7 @@ The research creates a tempting list of dozens of features. The correct order is
 
 ### Phase 0 — engine and project foundation
 
-1. Confirm Godot 4 Compatibility as the engine.
+1. Confirm Godot 4 as the engine and benchmark Mobile versus Compatibility renderer on the target device before selecting one.
 2. Create the actual Godot project structure.
 3. Establish Android export/build pipeline.
 4. Verify landscape input and UI safe areas.
