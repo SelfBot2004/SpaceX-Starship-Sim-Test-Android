@@ -681,7 +681,7 @@ func _update_automated_flight(delta: float, gravity: float, thrust_per_engine: f
 			apply_central_force(lateral)
 			pitch_command = clampf(-linear_velocity.x * 0.015,-0.25,0.25)
 			yaw_command = clampf(-linear_velocity.z * 0.015,-0.25,0.25)
-			var target_v := FlightModel.landing_descent_speed(altitude,7.0,0.7,55.0)
+			var target_v := FlightModel.landing_descent_speed(maxf(altitude - 30.0,0.0),5.0,0.0,45.0)
 			var accel := clampf((target_v - vertical_speed) * 0.8,-5.0,6.0)
 			throttle_command = FlightModel.vertical_controller_throttle(mass,gravity,accel,float(get_running_engine_count()) * thrust_per_engine)
 		"LANDED":
@@ -789,8 +789,11 @@ func request_automated_landing() -> void:
 func _update_autopilot_touchdown() -> void:
 	if autopilot_phase != "LANDING":
 		return
-	if get_altitude_m() <= 0.25 and absf(linear_velocity.y) <= 2.2 and linear_velocity.length() <= 3.0:
-		autopilot_phase = "LANDED"
+	# Prototype recovery: settle into a Mechazilla-style two-arm catch envelope, not on ground legs.
+	var horizontal_speed := Vector2(linear_velocity.x, linear_velocity.z).length()
+	var upright_error := global_basis.y.angle_to(Vector3.UP)
+	if get_altitude_m() <= 30.0 and absf(linear_velocity.y) <= 2.2 and horizontal_speed <= 3.0 and target_error_m <= 8.0 and upright_error <= deg_to_rad(10.0):
+		autopilot_phase = "CAUGHT"
 		touchdown_detected = true
 		throttle_command = 0.0
 		shutdown_all_engines()
@@ -837,7 +840,7 @@ func telemetry() -> Dictionary:
 		"throttle":throttle_command,"thrust_n":current_thrust_n,"engines":get_running_engine_count(),
 		"engine_states":engine_running.duplicate(),"fuel_kg":propellant_remaining_kg,
 		"fuel_fraction":propellant_remaining_kg / maxf(initial_propellant_kg,0.001),"mode":control_mode,
-		"autopilot_phase":autopilot_phase,"touchdown":touchdown_detected,
+		"autopilot_phase":autopilot_phase,"touchdown":touchdown_detected,"catch_state":"CAUGHT" if autopilot_phase == "CAUGHT" else "APPROACH",
 		"gravity_m_s2":float(atmosphere_settings.gravity_m_s2),
 		"air_density_kg_m3":FlightModel.air_density(get_altitude_m(),float(atmosphere_settings.sea_level_density_kg_m3),float(atmosphere_settings.scale_height_m)),
 		"mass_kg":mass,"dry_mass_kg":dry_mass_kg,"propellant_ratio":ratio,
