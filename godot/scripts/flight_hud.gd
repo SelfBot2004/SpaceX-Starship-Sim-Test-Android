@@ -618,6 +618,7 @@ func update_telemetry(data:Dictionary) -> void:
 		float(data.get("air_density_kg_m3",0.0)),float(data.get("drag_deceleration_m_s2",0.0))
 	]
 	var phase_text := str(data.get("autopilot_phase","IDLE"))
+	phase_text += "  /  V3 EXTERIOR" if bool(data.get("external_model_loaded",false)) else "  /  PROCEDURAL FALLBACK"
 	if str(data.get("flight_plan_type","SUBORBITAL")) == "ORBITAL":
 		phase_text += "  /  ORBITAL %.0f km" % (float(data.get("altitude_m",0.0))/1000.0)
 		if bool(data.get("orbital_insertion_complete",false)):
