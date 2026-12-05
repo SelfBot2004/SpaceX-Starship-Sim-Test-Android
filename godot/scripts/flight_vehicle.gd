@@ -195,6 +195,7 @@ func _build_vehicle_visuals() -> void:
 	hull_mesh.top_radius = 4.5
 	hull_mesh.bottom_radius = 4.5
 	hull_mesh.height = 44.0
+	hull_mesh.radial_segments = 24
 	hull.mesh = hull_mesh
 	hull.position.y = 0.0
 	hull.material_override = hull_material
@@ -205,6 +206,7 @@ func _build_vehicle_visuals() -> void:
 	nose_mesh.top_radius = 0.0
 	nose_mesh.bottom_radius = 4.5
 	nose_mesh.height = 6.0
+	nose_mesh.radial_segments = 24
 	nose.mesh = nose_mesh
 	nose.position.y = 25.0
 	nose.material_override = hull_material
@@ -214,14 +216,49 @@ func _build_vehicle_visuals() -> void:
 	dark_material.albedo_color = Color(0.13, 0.15, 0.17)
 	dark_material.metallic = 0.35
 	dark_material.roughness = 0.62
+	# Dark lower heat-shield / engine-skirt band.
+	var heatshield := MeshInstance3D.new()
+	var heatshield_mesh := CylinderMesh.new()
+	heatshield_mesh.top_radius = 4.48
+	heatshield_mesh.bottom_radius = 4.48
+	heatshield_mesh.height = 8.0
+	heatshield_mesh.radial_segments = 24
+	heatshield.mesh = heatshield_mesh
+	heatshield.position.y = -18.0
+	heatshield.material_override = dark_material
+	add_child(heatshield)
+
+	# Four simplified aerodynamic flaps; geometry is intentionally a gameplay placeholder.
 	for side in [-1.0, 1.0]:
-		var flap := MeshInstance3D.new()
-		var flap_mesh := BoxMesh.new()
-		flap_mesh.size = Vector3(0.65, 7.0, 8.0)
-		flap.mesh = flap_mesh
-		flap.position = Vector3(side * 4.3, -13.0, 0.0)
-		flap.material_override = dark_material
-		add_child(flap)
+		var side_flap := MeshInstance3D.new()
+		var side_mesh := BoxMesh.new()
+		side_mesh.size = Vector3(0.65, 7.0, 8.0)
+		side_flap.mesh = side_mesh
+		side_flap.position = Vector3(side * 4.3, -13.0, 0.0)
+		side_flap.material_override = dark_material
+		add_child(side_flap)
+
+		var fore_aft_flap := MeshInstance3D.new()
+		var fore_aft_mesh := BoxMesh.new()
+		fore_aft_mesh.size = Vector3(0.65, 7.0, 8.0)
+		fore_aft_flap.mesh = fore_aft_mesh
+		fore_aft_flap.position = Vector3(0.0, -13.0, side * 4.3)
+		fore_aft_flap.rotation_degrees.y = 90.0
+		fore_aft_flap.material_override = dark_material
+		add_child(fore_aft_flap)
+
+	# Subtle circumferential tank-section seams.
+	for seam_height in [-10.0, 0.0, 10.0]:
+		var seam := MeshInstance3D.new()
+		var seam_mesh := TorusMesh.new()
+		seam_mesh.inner_radius = 4.43
+		seam_mesh.outer_radius = 4.5
+		seam_mesh.ring_segments = 24
+		seam.mesh = seam_mesh
+		seam.position.y = seam_height
+		seam.rotation_degrees.x = 90.0
+		seam.material_override = dark_material
+		add_child(seam)
 
 	var engines: Dictionary = config.get("engines", {})
 	var positions: Array = engines.get("positions_m", [])
