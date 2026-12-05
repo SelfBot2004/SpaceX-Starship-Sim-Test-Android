@@ -69,10 +69,13 @@ func _build_textures() -> void:
 	var hull_image := Image.create(256, 512, false, Image.FORMAT_RGBA8)
 	for y in range(512):
 		for x in range(256):
-			var seam := (y % 64 < 2) or (x % 64 < 1)
-			var variation := 0.025 * sin(float(x) * 0.17) + 0.012 * sin(float(y) * 0.31)
-			var shade := clampf(0.78 + variation - (0.12 if seam else 0.0), 0.0, 1.0)
-			hull_image.set_pixel(x, y, Color(shade, shade * 1.015, shade * 1.04, 1.0))
+			var circumferential_weld := (y % 64 < 2) or (y % 64 > 61)
+			var longitudinal_weld := (x % 64 < 1)
+			var brushed_grain := 0.010 * sin(float(x) * 2.7) + 0.004 * sin(float(x) * 9.1 + float(y) * 0.04)
+			var broad_reflection := 0.018 * sin(float(x) * 0.11) + 0.009 * cos(float(y) * 0.17)
+			var weathering := 0.012 * sin(float(x) * 0.37 + float(y) * 0.021)
+			var shade := clampf(0.79 + brushed_grain + broad_reflection + weathering - (0.13 if circumferential_weld else 0.0) - (0.055 if longitudinal_weld else 0.0), 0.0, 1.0)
+			hull_image.set_pixel(x, y, Color(shade, shade * 1.012, shade * 1.035, 1.0))
 	_hull_texture = ImageTexture.create_from_image(hull_image)
 	var plume_image := Image.create(64, 256, false, Image.FORMAT_RGBA8)
 	for y in range(256):
@@ -207,6 +210,7 @@ func _build_vehicle_visuals() -> void:
 		var vent := GPUParticles3D.new()
 		vent.position = vent_position
 		vent.amount = 28
+		vent.emitting = true
 		vent.lifetime = 3.8
 		vent.randomness = 0.72
 		var process_material := ParticleProcessMaterial.new()
