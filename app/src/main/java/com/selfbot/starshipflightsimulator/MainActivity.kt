@@ -22,6 +22,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        pendingExportName = savedInstanceState?.getString(STATE_PENDING_EXPORT)
         DiagnosticsLogger.initialise(this)
         DiagnosticsLogger.event("MAIN_ACTIVITY_CREATED")
         window.statusBarColor = Color.rgb(7, 10, 15)
@@ -114,6 +115,11 @@ class MainActivity : Activity() {
         return root
     }
 
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString(STATE_PENDING_EXPORT, pendingExportName)
+        super.onSaveInstanceState(outState)
+    }
 
     override fun onResume() {
         super.onResume()
@@ -232,6 +238,7 @@ class MainActivity : Activity() {
 
     companion object {
         private const val REQUEST_EXPORT_LOG = 4102
+        private const val STATE_PENDING_EXPORT = "pending_diagnostics_export"
     }
 }
 
