@@ -10,8 +10,12 @@ func list_slots() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for slot_index in range(WORLD_COUNT):
 		var path := _world_path(slot_index)
-		var exists := FileAccess.file_exists(path)
-		var loaded := _read_world_path(path) if exists else {"ok": false}
+		var primary_exists := FileAccess.file_exists(path)
+		var backup_exists := FileAccess.file_exists(_backup_path(slot_index))
+		var loaded := _read_world_path(path) if primary_exists else {"ok": false}
+		if not bool(loaded.get("ok", false)) and backup_exists:
+			loaded = _read_world_path(_backup_path(slot_index))
+		var exists := primary_exists or backup_exists
 		var world: Dictionary = loaded.get("world", {})
 		result.append({
 			"slot_index": slot_index,
@@ -91,7 +95,7 @@ func _default_world(slot_index: int, display_name: String) -> Dictionary:
 	return {
 		"schema_version": SCHEMA_VERSION,
 		"slot_index": slot_index,
-		"world_id": "world_%d_%d_%d" % [slot_index + 1, Time.get_unix_time_from_system(), rng.randi()],
+		"world_id": "world_%d_%d_%d" % [slot_index + 1, int(Time.get_unix_time_from_system()), rng.randi()],
 		"display_name": resolved_name,
 		"simulation_time_s": 0.0,
 		"time_acceleration": 1.0,
@@ -172,8 +176,7 @@ func _write_atomic(slot_index: int, contents: String) -> bool:
 		push_error("Could not commit new World snapshot: %s" % error_string(commit_error))
 		return false
 
-	if FileAccess.file_exists(backup):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(backup))
+	# Keep one previous valid snapshot as same-World corruption recovery.
 	return true
 
 
