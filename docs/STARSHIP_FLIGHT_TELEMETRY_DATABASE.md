@@ -164,7 +164,7 @@ Flights 7–11 introduced the next Ship generation and further developed booster
 
 **Flight 14:** first orbital Starship flight and first meaningful payload delivery, according to SpaceX. Booster had one engine shutdown during ascent; 31 of 33 planned engines relit for boostback. SpaceX described the boostback as intentionally using remaining LOX to test booster performance limits ahead of future return-to-launch-site missions. Do not misclassify an intentional experimental trajectory as a failed tower catch attempt. Primary source: https://www.spacex.com/launches/starship-flight-14
 
-**Flight 15:** maintain a separate V3 reference case. Verify post-flight outcomes using current official updates and corroborated footage; do not rely on stale prelaunch wording on a launch page as evidence of the actual result.
+**Flight 15:** the Ship deployed 26 Starlink V3 satellites and completed the first Starship upper-stage tower catch at Starbase. The booster ended boostback early after a low-fuel-mass alarm was reported as an initial indication; guidance then correctly aborted the catch after detecting an off-corridor state and diverted the booster offshore, where it was lost. The low-fuel alarm's underlying cause remained under investigation in available reporting. Preserve this as a distinct two-stage outcome. The SpaceX mission page contains stale prelaunch wording; corroborate actual outcomes with post-flight coverage. Sources: https://spaceflightnow.com/2026/11/13/live-coverage-starship-flight-15-attempts-to-recover-full-vehicle-in-double-launch-pad-catch/ and https://www.space.com/news/live/spacex-starship-flight-15-live-updates-nov-14-2026-starship-first-double-landing-attempt.
 
 ## 6. Reconstruction work packages
 
