@@ -30,18 +30,18 @@ The handoff instruction is included in session.txt, the combined share bundle an
 - Event/error records: one metadata line with stable TYPE and NAME fields followed by key=value fields.
 - Newlines and backslashes inside field values are escaped as \\n, \\r and \\\\.
 - Error records include MESSAGE, STACK_TRACE_BEGIN, stack trace lines and STACK_TRACE_END.
-- session.txt uses one KEY=value field per line.
+- session.txt contains repeated SESSION_RECORD_BEGIN / SESSION_RECORD_END blocks, with one KEY=value field per line inside each block.
 - FORMAT_VERSION=1 identifies this schema. Keep field names stable; add fields rather than renaming existing ones.
 
 Example event (one line):
 
-    TIME_UTC=2026-12-05T12:34:56Z TYPE=EVENT NAME=APP_RESUMED
+    TIME_UTC=2026-12-05T12:34:56Z SESSION_ID=example-session-id TYPE=EVENT NAME=APP_RESUMED
 
 Example error:
 
     PRIMARY_CODING_ASSISTANT=ChatGPT
     AI_HANDOFF_REQUIRED=Attach all three diagnostics files to ChatGPT; ChatGPT is the primary coding assistant for this project.
-    TIME_UTC=2026-12-05T12:35:02Z TYPE=ERROR NAME=UNCAUGHT_EXCEPTION thread=main exception=java.lang.IllegalStateException
+    TIME_UTC=2026-12-05T12:35:02Z SESSION_ID=example-session-id TYPE=ERROR NAME=UNCAUGHT_EXCEPTION thread=main exception=java.lang.IllegalStateException
     MESSAGE=Example failure
     STACK_TRACE_BEGIN
     java.lang.IllegalStateException: Example failure
