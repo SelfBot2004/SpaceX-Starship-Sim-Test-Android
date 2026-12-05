@@ -1023,7 +1023,7 @@ func _update_orbital_flight(delta: float,gravity: float,thrust_per_engine: float
 			var body_angle := deg_to_rad(88.0)*smoothstep(0.0,1.0,clampf((altitude-5000.0)/maxf(autopilot_target_altitude_m-5000.0,1.0),0.0,1.0))
 			var radial_thrust_component := maxf(cos(body_angle),0.08)
 			throttle_command = clampf(mass*(gravity+desired_radial_accel)/(maxf(total_thrust*radial_thrust_component,1.0)),0.08,1.0)
-				if altitude >= autopilot_target_altitude_m*0.92:
+			if altitude >= autopilot_target_altitude_m*0.92:
 				autopilot_phase = "ORBITAL_INSERTION"
 				orbital_target_speed_m_s = sqrt(EARTH_MU/maxf(EARTH_RADIUS_M+25.0+autopilot_target_altitude_m,1.0))
 		"ORBITAL_INSERTION":
