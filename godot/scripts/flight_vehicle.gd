@@ -318,8 +318,10 @@ func _build_vehicle_visuals() -> void:
 		var windward_face_side := -1 if rad_to_deg(angle) < 180.0 else 1
 		flap.mesh = _make_flap_mesh(definition.outline,0.18 if is_forward else 0.70,0.18 if is_forward else 0.35,root_offsets,windward_face_side,is_forward)
 		pivot.add_child(flap)
-		# Three visible hinge stations, with one central forward actuator or three-motor aft drive.
-		for hinge_y in [-2.35,0.0,2.35]:
+		# Forward pair: three hinge stations and one actuator. Aft pair: four hinges,
+		# with the third-from-top hinge carrying the bulkier central drive assembly.
+		var hinge_stations: Array[float] = [-2.35,0.0,2.35] if is_forward else [-0.55,-2.25,-4.15,-5.85]
+		for hinge_y in hinge_stations:
 			var hinge := MeshInstance3D.new()
 			var hinge_mesh := CylinderMesh.new()
 			hinge_mesh.top_radius = 0.095 if is_forward else 0.14
@@ -329,16 +331,16 @@ func _build_vehicle_visuals() -> void:
 			hinge.position.y = hinge_y
 			hinge.material_override = dark
 			pivot.add_child(hinge)
-			if not is_forward:
-				var motor := MeshInstance3D.new()
-				var motor_mesh := CylinderMesh.new()
-				motor_mesh.top_radius = 0.12
-				motor_mesh.bottom_radius = 0.12
-				motor_mesh.height = 0.42
-				motor.mesh = motor_mesh
-				motor.position = Vector3(0.18,hinge_y,0.22)
-				motor.material_override = seam_material
-				pivot.add_child(motor)
+			if not is_forward and is_equal_approx(hinge_y,-4.15):
+				var central_drive := MeshInstance3D.new()
+				var drive_mesh := CylinderMesh.new()
+				drive_mesh.top_radius = 0.22
+				drive_mesh.bottom_radius = 0.22
+				drive_mesh.height = 0.82
+				central_drive.mesh = drive_mesh
+				central_drive.position = Vector3(0.20,hinge_y,0.28)
+				central_drive.material_override = seam_material
+				pivot.add_child(central_drive)
 		if is_forward:
 			var actuator := MeshInstance3D.new()
 			var actuator_mesh := CylinderMesh.new()
@@ -350,7 +352,22 @@ func _build_vehicle_visuals() -> void:
 			actuator.rotation.x = deg_to_rad(24.0)
 			actuator.material_override = seam_material
 			pivot.add_child(actuator)
-		# Small static-wick tips and hinge camera housings.
+		else:
+			var static_aero_strip := MeshInstance3D.new()
+			var strip_mesh := BoxMesh.new()
+			strip_mesh.size = Vector3(0.34,6.4,0.75)
+			static_aero_strip.mesh = strip_mesh
+			static_aero_strip.position = Vector3(0.0,-3.2,0.20)
+			static_aero_strip.material_override = aft_flap_material
+			pivot.add_child(static_aero_strip)
+			var leading_edge_cap := MeshInstance3D.new()
+			var cap_mesh := BoxMesh.new()
+			cap_mesh.size = Vector3(0.8,1.2,0.5)
+			leading_edge_cap.mesh = cap_mesh
+			leading_edge_cap.position = Vector3(0.0,0.55,0.36)
+			leading_edge_cap.material_override = aft_flap_material
+			pivot.add_child(leading_edge_cap)
+		# Static-wick tip and hinge camera housing details.
 		var camera_housing := MeshInstance3D.new()
 		var camera_mesh := SphereMesh.new()
 		camera_mesh.radius = 0.13
@@ -359,6 +376,16 @@ func _build_vehicle_visuals() -> void:
 		camera_housing.position = Vector3(0.18,0.0,0.08)
 		camera_housing.material_override = dark
 		pivot.add_child(camera_housing)
+		var static_wick := MeshInstance3D.new()
+		var wick_mesh := CylinderMesh.new()
+		wick_mesh.top_radius = 0.035
+		wick_mesh.bottom_radius = 0.035
+		wick_mesh.height = 0.48
+		static_wick.mesh = wick_mesh
+		static_wick.rotation.z = PI/2.0
+		static_wick.position = Vector3(0.0,-2.7 if is_forward else -5.9,3.7 if is_forward else 4.0)
+		static_wick.material_override = seam_material
+		pivot.add_child(static_wick)
 		if not is_forward:
 			# V3 public update describes RCS outlets routed through the aft-flap hinge region.
 			# Port positions and internal plumbing are visual approximations, not published CAD.
