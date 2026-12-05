@@ -849,6 +849,29 @@ func _build_kennedy_scenery() -> void:
 	kennedy_scenery.add_child(capsule)
 
 
+func _set_launch_site(site_id: String, reset_vehicle: bool = true, force: bool = false) -> bool:
+	var normalized_site := "KENNEDY" if site_id == "KENNEDY" else "STARBASE"
+	if normalized_site != launch_site_id and not force and vehicle.autopilot_phase not in ["IDLE","CAUGHT","LANDED","NO FUEL"]:
+		hud.show_debug_log_error("Return to the pad or finish recovery before changing launch sites.")
+		hud.set_launch_site_id(launch_site_id)
+		_write_debug_event("LAUNCH_SITE_CHANGE_REJECTED","requested=%s;phase=%s" % [normalized_site,vehicle.autopilot_phase])
+		return false
+	launch_site_id = normalized_site
+	var origin := Vector3(10000.0,0.0,0.0) if launch_site_id == "KENNEDY" else Vector3.ZERO
+	if site_root != null:
+		site_root.position = origin
+	if kennedy_scenery != null:
+		kennedy_scenery.visible = launch_site_id == "KENNEDY"
+	if vehicle != null:
+		vehicle.set_launch_site_origin(origin)
+		if reset_vehicle:
+			vehicle.reset_flight_test()
+	if hud != null:
+		hud.set_launch_site_id(launch_site_id)
+	_write_debug_event("LAUNCH_SITE_SELECTED","site=%s;origin=%s" % [launch_site_id,str(origin)])
+	return true
+
+
 func _apply_render_quality(quality: String) -> void:
 	render_quality = "HIGH" if quality == "HIGH" else "BALANCED"
 	if scene_environment == null:
@@ -1114,6 +1137,9 @@ func _on_world_selected(slot_index: int) -> void:
 	active_world_index = slot_index
 	active_world = loaded
 	world_autosave_accumulator = 0.0
+	var sandbox_state: Variant = active_world.get("sandbox_settings",{})
+	var saved_site := str(sandbox_state.get("launch_site_id","STARBASE")) if sandbox_state is Dictionary else "STARBASE"
+	_set_launch_site(saved_site,false,true)
 	var vehicle_state: Variant = active_world.get("vehicle_state",{})
 	if vehicle_state is Dictionary and not vehicle_state.is_empty():
 		vehicle.apply_persistent_state(vehicle_state)
@@ -1127,7 +1153,6 @@ func _on_world_selected(slot_index: int) -> void:
 		var default_environment := {"sea_level_density_kg_m3":1.225,"scale_height_m":8500.0,"gravity_m_s2":9.81,"wind_speed_m_s":0.0,"wind_direction_degrees":0.0}
 		vehicle.set_atmosphere_settings(default_environment)
 		hud.set_atmosphere_settings(default_environment)
-	var sandbox_state: Variant = active_world.get("sandbox_settings",{})
 	if sandbox_state is Dictionary:
 		camera_mode = str(sandbox_state.get("camera_mode","ORBITAL"))
 		hud.set_camera_mode(camera_mode)
@@ -1181,6 +1206,7 @@ func _save_active_world(reason: String) -> void:
 	active_world["environment_settings"] = vehicle.atmosphere_settings.duplicate(true)
 	active_world["sandbox_settings"] = {
 		"camera_mode":camera_mode,
+		"launch_site_id":launch_site_id,
 		"camera_yaw":camera_yaw,
 		"camera_pitch":camera_pitch,
 		"camera_distance":camera_distance,
@@ -1214,6 +1240,8 @@ func _on_throttle_override_reset() -> void:
 
 func _on_flight_plan_requested(plan: Dictionary) -> void:
 	_set_time_warp(1.0,"new flight plan")
+	if not _set_launch_site(str(plan.get("launch_site_id",launch_site_id)),true):
+		return
 	vehicle.start_planned_flight(plan)
 	_write_debug_event("FLIGHT_PLAN_APPLIED","plan=%s" % JSON.stringify(plan))
 	_save_active_world("flight_plan")
