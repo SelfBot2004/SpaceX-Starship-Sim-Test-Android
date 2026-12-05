@@ -9,6 +9,9 @@ var pitch_command := 0.0
 var yaw_command := 0.0
 var roll_command := 0.0
 var control_mode := "MANUAL"
+var pilot_pitch_input := 0.0
+var pilot_yaw_input := 0.0
+var pilot_roll_input := 0.0
 var engine_running: Array[bool] = []
 var engine_positions: Array[Vector3] = []
 var nozzle_nodes: Array[Node3D] = []
@@ -621,12 +624,7 @@ func _apply_attitude_stability(delta: float, control: Dictionary) -> void:
 	if control_mode == "MANUAL":
 		apply_torque((global_basis.x * pitch_command + global_basis.z * yaw_command + global_basis.y * roll_command) * float(control.get("maximum_torque_nm",65000000.0))
 			+ (-angular_velocity * float(control.get("manual_rate_damping",12000000.0))))
-	elif control_mode == "ASSIST":
-		var desired_rate := Vector3(pitch_command,yaw_command,roll_command) * 0.22
-		var local_rate := Vector3(angular_velocity.dot(global_basis.x),angular_velocity.dot(global_basis.z),angular_velocity.dot(global_basis.y))
-		var correction := (desired_rate - local_rate) * 18000000.0
-		apply_torque(global_basis.x * correction.x + global_basis.z * correction.y + global_basis.y * correction.z - angular_velocity * 9000000.0)
-	elif autopilot_phase in ["ASCENT","BELLYFLOP","FLIP","LANDING"]:
+	elif control_mode == "AUTOPILOT" and autopilot_phase in ["ASCENT","BELLYFLOP","FLIP","LANDING"]:
 		var target_basis := Basis.IDENTITY
 		if autopilot_phase == "BELLYFLOP":
 			target_basis = Basis(Vector3(0.0,1.0,0.0),Vector3(-1.0,0.0,0.0),Vector3(0.0,0.0,1.0))
@@ -635,7 +633,7 @@ func _apply_attitude_stability(delta: float, control: Dictionary) -> void:
 		var error_axis := Vector3(error_q.x,error_q.y,error_q.z)
 		var error_angle := 2.0 * atan2(error_axis.length(),maxf(error_q.w,0.0001))
 		var attitude_torque := error_axis.normalized() * error_angle * 85000000.0 if error_axis.length() > 0.0001 else Vector3.ZERO
-		apply_torque(attitude_torque - angular_velocity * 14000000.0)
+		apply_torque(attitude_torque - angular_velocity * 14000000.0 + global_basis.x * pilot_pitch_input * 18000000.0 + global_basis.z * pilot_yaw_input * 18000000.0 + global_basis.y * pilot_roll_input * 14000000.0)
 
 func _update_automated_flight(delta: float, gravity: float, thrust_per_engine: float) -> void:
 	if propellant_remaining_kg <= 0.0:
@@ -721,12 +719,18 @@ func set_throttle(value: float) -> void:
 	throttle_command = clampf(value,0.0,1.0)
 
 func set_attitude_commands(pitch: float,yaw: float,roll: float) -> void:
-	pitch_command = clampf(pitch,-1.0,1.0)
-	yaw_command = clampf(yaw,-1.0,1.0)
-	roll_command = clampf(roll,-1.0,1.0)
+	pilot_pitch_input = clampf(pitch,-1.0,1.0)
+	pilot_yaw_input = clampf(yaw,-1.0,1.0)
+	pilot_roll_input = clampf(roll,-1.0,1.0)
+	# Manual axes directly command the vehicle; in autopilot they are pilot torque inputs
+	# layered over guidance and never change the active flight mode.
+	if control_mode == "MANUAL":
+		pitch_command = pilot_pitch_input
+		yaw_command = pilot_yaw_input
+		roll_command = pilot_roll_input
 
 func set_control_mode(mode: String) -> void:
-	if mode in ["MANUAL","ASSIST","AUTOPILOT"]:
+	if mode in ["MANUAL","AUTOPILOT"]:
 		control_mode = mode
 
 func set_atmosphere_settings(settings: Dictionary) -> void:
@@ -821,6 +825,9 @@ func reset_flight_test() -> void:
 	freeze = false
 	sleeping = false
 	control_mode = "MANUAL"
+	pilot_pitch_input = 0.0
+	pilot_yaw_input = 0.0
+	pilot_roll_input = 0.0
 
 func telemetry() -> Dictionary:
 	var ratio := propellant_remaining_kg / maxf(mass,0.001)
