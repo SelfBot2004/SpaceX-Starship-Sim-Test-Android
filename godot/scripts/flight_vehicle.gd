@@ -13,6 +13,7 @@ var pilot_pitch_input := 0.0
 var pilot_yaw_input := 0.0
 var pilot_roll_input := 0.0
 var engine_running: Array[bool] = []
+var engine_is_vacuum: Array[bool] = []
 var engine_positions: Array[Vector3] = []
 var nozzle_nodes: Array[Node3D] = []
 var plume_nodes: Array[MeshInstance3D] = []
@@ -342,6 +343,7 @@ func _build_vehicle_visuals() -> void:
 		var is_vacuum := str(item.get("type", "SEA_LEVEL")) == "VACUUM"
 		engine_positions.append(p)
 		engine_running.append(true)
+		engine_is_vacuum.append(is_vacuum)
 		var nozzle := Node3D.new()
 		nozzle.position = p
 		add_child(nozzle)
@@ -687,7 +689,7 @@ func _update_automated_flight(delta: float, gravity: float, thrust_per_engine: f
 			if altitude < 450.0:
 				autopilot_phase = "FLIP"
 				for i in range(engine_running.size()):
-					engine_running[i] = true
+					engine_running[i] = not engine_is_vacuum[i]
 		"FLIP":
 			pitch_command = clampf(-global_basis.z.dot(Vector3.UP) * 2.5,-1.0,1.0)
 			yaw_command = clampf(-global_basis.x.dot(Vector3.UP) * 2.5,-1.0,1.0)
@@ -788,8 +790,8 @@ func shutdown_all_engines() -> void:
 	current_thrust_n = 0.0
 
 func start_automated_test_flight() -> void:
-	if get_running_engine_count() == 0 or propellant_remaining_kg <= 0.0:
-		autopilot_phase = "NO THRUST"
+	if propellant_remaining_kg <= 0.0:
+		autopilot_phase = "NO FUEL"
 		return
 	reset_flight_test()
 	control_mode = "AUTOPILOT"
@@ -798,7 +800,7 @@ func start_automated_test_flight() -> void:
 	target_position = Vector3.ZERO
 	touchdown_detected = false
 	for i in range(engine_running.size()):
-		engine_running[i] = true
+		engine_running[i] = not engine_is_vacuum[i]
 
 func request_automated_landing() -> void:
 	if get_altitude_m() < 0.25 and absf(linear_velocity.y) < 0.5:
