@@ -53,7 +53,7 @@ object DiagnosticsLogger {
     @Synchronized
     fun event(name: String, vararg fields: Pair<String, String>) {
         if (!initialised) return
-        append("events.txt", record("EVENT", name, fields))
+        append("events.txt", record("EVENT", name, fields.toList()))
     }
 
     @Synchronized
@@ -95,7 +95,7 @@ object DiagnosticsLogger {
         val text = buildString {
             append("FORMAT_VERSION=1\n")
             append("APP_ID=com.selfbot.starshipflightsimulator\n")
-            append("APP_VERSION=").append(BuildConfig.VERSION_NAME).append('\n')
+            append("APP_VERSION=").append(appContext.packageManager.getPackageInfo(appContext.packageName, 0).versionName ?: "unknown").append('\n')
             append("SESSION_STARTED_UTC=").append(now()).append('\n')
             append("ANDROID_RELEASE=").append(clean(Build.VERSION.RELEASE ?: "unknown")).append('\n')
             append("ANDROID_SDK=").append(Build.VERSION.SDK_INT).append('\n')
@@ -107,7 +107,7 @@ object DiagnosticsLogger {
         write("session.txt", text)
     }
 
-    private fun record(type: String, name: String, fields: Array<out Pair<String, String>>): String =
+    private fun record(type: String, name: String, fields: List<Pair<String, String>>): String =
         buildString {
             append("TIME_UTC=").append(now())
             append(" TYPE=").append(clean(type))
