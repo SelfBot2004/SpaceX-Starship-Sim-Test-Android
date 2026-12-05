@@ -70,6 +70,7 @@ var _mach_ring: MeshInstance3D
 var _belly_flow: MeshInstance3D
 var body_visual_root: Node3D
 var external_model_loaded := false
+var external_raptor_loaded := false
 
 func _ready() -> void:
 	_load_configuration()
@@ -153,7 +154,7 @@ func _find_visual_node(root: Node, token: String) -> Node:
 
 func _hide_external_subassembly(node: Node) -> void:
 	var clean_name := node.name.to_lower().replace(" ","_").replace(".","")
-	if clean_name.contains("superheavy") or clean_name.contains("raptor") or clean_name.contains("foward_flap") or clean_name.contains("aft_flaps"):
+	if clean_name.contains("superheavy") or clean_name.contains("foward_flap") or clean_name.contains("aft_flaps"):
 		if node is Node3D:
 			(node as Node3D).visible = false
 	for child in node.get_children():
@@ -182,6 +183,17 @@ func _load_external_visual_asset() -> void:
 	add_child(imported_stack)
 	body_visual_root.visible = false
 	external_model_loaded = true
+	var imported_raptor := _find_visual_node(imported_stack,"raptor")
+	if imported_raptor != null:
+		external_raptor_loaded = true
+		# Keep the detailed CC BY Raptor 3 engine meshes and retain simulator-controlled
+		# plume/light nodes plus the procedural gimbal ring/actuator animation.
+		for nozzle in nozzle_nodes:
+			for component in nozzle.get_children():
+				if component is MeshInstance3D and not plume_nodes.has(component):
+					var component_name := component.name.to_lower()
+					if component_name in ["proceduralchamber","proceduralinjector","proceduralbell","proceduralnozzlelip","proceduralfeedline"]:
+						component.visible = false
 
 
 func _build_vehicle_visuals() -> void:
@@ -427,6 +439,7 @@ func _build_vehicle_visuals() -> void:
 				pivot.add_child(central_drive)
 		if is_forward:
 			var actuator := MeshInstance3D.new()
+			actuator.name = "ProceduralGimbalActuator"
 			var actuator_mesh := CylinderMesh.new()
 			actuator_mesh.top_radius = 0.065
 			actuator_mesh.bottom_radius = 0.09
@@ -526,6 +539,7 @@ func _build_vehicle_visuals() -> void:
 		add_child(nozzle)
 		# Raptor 3-inspired exposed engine assembly: compact chamber, injector head and bell.
 		var chamber := MeshInstance3D.new()
+		chamber.name = "ProceduralChamber"
 		var chamber_mesh := CylinderMesh.new()
 		chamber_mesh.top_radius = 0.38 if not is_vacuum else 0.48
 		chamber_mesh.bottom_radius = 0.32 if not is_vacuum else 0.40
@@ -536,6 +550,7 @@ func _build_vehicle_visuals() -> void:
 		chamber.material_override = seam_material
 		nozzle.add_child(chamber)
 		var injector := MeshInstance3D.new()
+		injector.name = "ProceduralInjector"
 		var injector_mesh := CylinderMesh.new()
 		injector_mesh.top_radius = 0.43 if not is_vacuum else 0.52
 		injector_mesh.bottom_radius = 0.43 if not is_vacuum else 0.52
@@ -546,6 +561,7 @@ func _build_vehicle_visuals() -> void:
 		injector.material_override = dark
 		nozzle.add_child(injector)
 		var gimbal_ring := MeshInstance3D.new()
+		gimbal_ring.name = "ProceduralGimbalRing"
 		var gimbal_mesh := TorusMesh.new()
 		gimbal_mesh.inner_radius = 0.46 if not is_vacuum else 0.58
 		gimbal_mesh.outer_radius = 0.52 if not is_vacuum else 0.64
@@ -567,6 +583,7 @@ func _build_vehicle_visuals() -> void:
 			actuator.material_override = dark
 			nozzle.add_child(actuator)
 		var bell := MeshInstance3D.new()
+		bell.name = "ProceduralBell"
 		var bell_profile: Array[Vector2]
 		if is_vacuum:
 			bell_profile = [Vector2(0.94,-2.75),Vector2(0.88,-2.55),Vector2(0.68,-1.85),Vector2(0.43,-0.95),Vector2(0.34,-0.25),Vector2(0.36,-0.02)]
@@ -576,6 +593,7 @@ func _build_vehicle_visuals() -> void:
 		bell.material_override = dark
 		nozzle.add_child(bell)
 		var lip := MeshInstance3D.new()
+		lip.name = "ProceduralNozzleLip"
 		var lip_mesh := TorusMesh.new()
 		lip_mesh.inner_radius = 0.59 if not is_vacuum else 0.90
 		lip_mesh.outer_radius = 0.65 if not is_vacuum else 0.96
@@ -587,6 +605,7 @@ func _build_vehicle_visuals() -> void:
 		nozzle.add_child(lip)
 		for side in [-1.0,1.0]:
 			var feed_line := MeshInstance3D.new()
+			feed_line.name = "ProceduralFeedLine"
 			var feed_mesh := CylinderMesh.new()
 			feed_mesh.top_radius = 0.045
 			feed_mesh.bottom_radius = 0.045
@@ -598,6 +617,7 @@ func _build_vehicle_visuals() -> void:
 			nozzle.add_child(feed_line)
 		nozzle_nodes.append(nozzle)
 		var plume := MeshInstance3D.new()
+		plume.name = "EnginePlume"
 		var plume_profile: Array[Vector2] = [Vector2(0.12,0.0),Vector2(0.42,-1.5),Vector2(0.78,-5.5),Vector2(1.02,-11.0),Vector2(0.78,-16.0)]
 		if is_vacuum:
 			plume_profile = [Vector2(0.16,0.0),Vector2(0.62,-2.0),Vector2(1.05,-7.0),Vector2(1.38,-14.0),Vector2(1.0,-20.0)]
@@ -608,6 +628,7 @@ func _build_vehicle_visuals() -> void:
 		nozzle.add_child(plume)
 		plume_nodes.append(plume)
 		var engine_light := OmniLight3D.new()
+		engine_light.name = "EngineLight"
 		engine_light.light_color = Color(1.0,0.34,0.12)
 		engine_light.light_energy = 0.0
 		engine_light.omni_range = 14.0
@@ -1493,6 +1514,7 @@ func telemetry() -> Dictionary:
 		"altitude_m":get_altitude_m(),"speed_m_s":linear_velocity.length(),"vertical_speed_m_s":linear_velocity.y,
 		"throttle":throttle_command,"thrust_n":current_thrust_n,"engines":get_running_engine_count(),
 		"external_model_loaded":external_model_loaded,
+		"external_raptor_loaded":external_raptor_loaded,
 		"flight_plan_type":flight_plan_type,"flight_plan_target_altitude_m":autopilot_target_altitude_m,
 		"orbital_target_speed_m_s":orbital_target_speed_m_s,"orbital_coast_elapsed_s":orbital_coast_elapsed_s,
 		"orbital_period_s":orbital_period_s,"orbital_insertion_complete":orbital_insertion_complete,
