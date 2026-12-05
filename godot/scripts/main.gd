@@ -451,6 +451,7 @@ func _build_environment() -> void:
 	mount_ring_mesh.outer_radius = 5.35
 	mount_ring_mesh.ring_segments = 64
 	mount_ring.mesh = mount_ring_mesh
+	mount_ring.rotation.x = PI/2.0
 	mount_ring.position.y = 2.28
 	mount_ring.material_override = mount_steel
 	launch_mount.add_child(mount_ring)
