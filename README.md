@@ -37,9 +37,17 @@ Public broadcast telemetry is not the same as internal vehicle telemetry. OCR-ex
 
 Vehicle performance values in the game plan are provisional tuning anchors unless explicitly backed by a cited public source. We do not claim access to confidential SpaceX engineering data or reproduce it.
 
-## Credits
+## Research sources and credits
 
-See [docs/RESEARCH_SOURCES.md](docs/RESEARCH_SOURCES.md) for the detailed, maintained credits and licence audit. When third-party material is actually incorporated, its specific attribution and licence notice will also be placed with that material where practical.
+The research programme includes:
+- NASA Technical Reports Server (NTRS) and NASA public technical publications.
+- NASA public media, imagery, scientific datasets and 3D resources, subject to item-level usage checks.
+- FAA licensing, environmental and public mishap-investigation records.
+- SpaceX official public Starship updates and flight-test materials, used as factual references unless reuse rights are explicitly granted.
+- Community telemetry extraction projects and independent simulation/physics repositories.
+- Individually licensed 3D models, textures, UI assets, fonts, sound effects and music.
+
+See [docs/RESEARCH_SOURCES.md](docs/RESEARCH_SOURCES.md) for the detailed source bibliography, licence status, asset-attribution template and usage rules. The in-game credits page and release-package notices will be populated from this register as material is actually incorporated. A source being listed here does not mean its files have been copied or approved for redistribution.
 
 ## Legal and trademark notice
 
