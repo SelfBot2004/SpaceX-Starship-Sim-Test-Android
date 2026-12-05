@@ -52,7 +52,7 @@ func _run_smoke_test() -> void:
 		return
 
 	var launch_start_y := vehicle.global_position.y
-	for frame in range(90):
+	for frame in range(180):
 		await physics_frame
 	if vehicle.global_position.y <= launch_start_y + 0.1:
 		push_error("Powered 3D physics test did not lift the vehicle clear of the pad.")

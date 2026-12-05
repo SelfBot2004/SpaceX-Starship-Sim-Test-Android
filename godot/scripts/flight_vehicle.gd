@@ -143,9 +143,9 @@ func _build_vehicle_visuals() -> void:
 		var strut_mesh := CylinderMesh.new()
 		strut_mesh.top_radius = 0.16
 		strut_mesh.bottom_radius = 0.22
-		strut_mesh.height = 8.5
+		strut_mesh.height = 5.5
 		strut.mesh = strut_mesh
-		strut.position = Vector3(cos(a) * 1.0, -3.8, sin(a) * 1.0)
+		strut.position = Vector3(cos(a) * 1.0, -3.0, sin(a) * 1.0)
 		strut.rotation.z = -cos(a) * 0.18
 		strut.rotation.x = sin(a) * 0.18
 		strut.material_override = dark
@@ -154,7 +154,7 @@ func _build_vehicle_visuals() -> void:
 		var foot_mesh := BoxMesh.new()
 		foot_mesh.size = Vector3(1.3,0.25,0.8)
 		foot.mesh = foot_mesh
-		foot.position = Vector3(cos(a) * 2.0,-8.0,sin(a) * 2.0)
+		foot.position = Vector3(cos(a) * 2.0,-6.1,sin(a) * 2.0)
 		foot.material_override = dark
 		leg.add_child(foot)
 		_leg_nodes.append(leg)
@@ -277,7 +277,10 @@ func _physics_process(delta: float) -> void:
 		if not engine_running[i] or per_engine <= 0.0:
 			continue
 		var direction := (global_basis.y + global_basis.x * tan(gimbal_yaw) + global_basis.z * tan(gimbal_pitch)).normalized()
-		apply_force(direction * per_engine * fraction, global_basis * engine_positions[i])
+		var engine_force := direction * per_engine * fraction
+		apply_central_force(engine_force)
+		# Explicit thrust-vector moment about each engine's mount point.
+		apply_torque((global_basis * engine_positions[i]).cross(engine_force))
 		if i < nozzle_nodes.size():
 			nozzle_nodes[i].rotation.x = gimbal_pitch
 			nozzle_nodes[i].rotation.z = -gimbal_yaw
