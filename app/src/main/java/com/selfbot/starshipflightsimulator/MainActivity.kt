@@ -227,7 +227,7 @@ class MainActivity : Activity() {
                 "Save creation and loading are not implemented in this title-screen preview."
             )
             .setItems(slots) { _, index ->
-                DiagnosticsLogger.event("WORLD_SLOT_PREVIEW_SELECTED", "slot" to (index + 1))
+                DiagnosticsLogger.event("WORLD_SLOT_PREVIEW_SELECTED", "slot" to (index + 1).toString())
                 AlertDialog.Builder(this)
                     .setTitle("World ${index + 1}")
                     .setMessage("World save functionality is not included in this beta.")
