@@ -137,6 +137,7 @@ object DiagnosticsLogger {
             "unknown"
         }
         val text = buildString {
+            append("SESSION_RECORD_BEGIN\n")
             append("FORMAT_VERSION=1\n")
             append("APP_ID=com.selfbot.starshipflightsimulator\n")
             append("APP_VERSION=").append(clean(versionName)).append('\n')
@@ -150,8 +151,9 @@ object DiagnosticsLogger {
             append("LOG_FORMAT=key=value; UTF-8; UTC timestamps\n")
             append("PRIMARY_CODING_ASSISTANT=ChatGPT\n")
             append("AI_HANDOFF_REQUIRED=").append(HANDOFF_INSTRUCTION).append('\n')
+            append("SESSION_RECORD_END\n\n")
         }
-        write("session.txt", text)
+        append("session.txt", text)
     }
 
     private fun record(type: String, name: String, fields: List<Pair<String, String>>): String =
