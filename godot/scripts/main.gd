@@ -289,8 +289,6 @@ func _open_flight_debug_log() -> void:
 
 
 func _record_flight_state(data: Dictionary) -> void:
-	if debug_log == null:
-		return
 	var phase := str(data.get("autopilot_phase", "IDLE"))
 	var mode := str(data.get("mode", "MANUAL"))
 	var engine_count := int(data.get("engines", 0))
@@ -307,6 +305,7 @@ func _record_flight_state(data: Dictionary) -> void:
 	if event_sequence != last_debug_event_sequence:
 		_write_debug_event(str(data.get("last_flight_event","FLIGHT_EVENT")),str(data.get("last_flight_event_detail","")))
 		last_debug_event_sequence = event_sequence
+		_save_active_world("flight_event")
 
 
 func _record_debug_sample() -> void:
@@ -959,6 +958,7 @@ func _on_flight_plan_requested(plan: Dictionary) -> void:
 	_set_time_warp(1.0,"new flight plan")
 	vehicle.start_planned_flight(plan)
 	_write_debug_event("FLIGHT_PLAN_APPLIED","plan=%s" % JSON.stringify(plan))
+	_save_active_world("flight_plan")
 
 
 func _on_attitude_changed(pitch: float,yaw: float,roll: float) -> void:
@@ -975,12 +975,14 @@ func _on_launch_requested() -> void:
 	_set_time_warp(1.0,"new launch")
 	_write_debug_event("LAUNCH_COMMAND","plan=%s;target_altitude_m=%.0f" % [vehicle.flight_plan_type,vehicle.autopilot_target_altitude_m])
 	vehicle.start_automated_test_flight()
+	_save_active_world("launch")
 
 
 func _on_reset_requested() -> void:
 	_set_time_warp(1.0,"flight reset")
 	_write_debug_event("RESET_COMMAND","flight_test_reset=true")
 	vehicle.reset_flight_test()
+	_save_active_world("flight_reset")
 
 
 func _on_ui_action(action: String,detail: String) -> void:
@@ -1025,10 +1027,12 @@ func _toggle_engine(index: int) -> void:
 	var next_state: bool = not vehicle.is_engine_running(index)
 	_write_debug_event("ENGINE_TOGGLE","engine=%d;running=%s" % [index+1,str(next_state)])
 	vehicle.set_engine_running(index,next_state)
+	_save_active_world("engine_toggle")
 
 func _apply_atmosphere_settings(settings: Dictionary) -> void:
 	_write_debug_event("ATMOSPHERE_SETTINGS","settings=%s" % JSON.stringify(settings))
 	vehicle.set_atmosphere_settings(settings)
+	_save_active_world("atmosphere_settings")
 	var density := float(settings.get("sea_level_density_kg_m3",1.225))
 	scene_environment.fog_enabled = density > 0.4
 	scene_environment.fog_density = clampf((density-0.4)*0.00035,0.0,0.00055)
