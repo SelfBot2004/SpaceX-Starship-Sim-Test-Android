@@ -16,6 +16,9 @@ var world_environment: WorldEnvironment
 var sun_light: DirectionalLight3D
 var fill_light: DirectionalLight3D
 var render_quality := "BALANCED"
+var site_root: Node3D
+var kennedy_scenery: Node3D
+var launch_site_id := "STARBASE"
 var telemetry_accumulator := 0.0
 var debug_log: FileAccess
 var debug_sample_accumulator := 0.0
@@ -615,11 +618,14 @@ func _build_environment() -> void:
 	fill_light.shadow_enabled = false
 	add_child(fill_light)
 	_apply_render_quality(render_quality)
+	site_root = Node3D.new()
+	site_root.name = "ActiveLaunchSite"
+	add_child(site_root)
 	var ground_body := StaticBody3D.new()
 	var ground_shape := CollisionShape3D.new()
 	ground_shape.shape = WorldBoundaryShape3D.new()
 	ground_body.add_child(ground_shape)
-	add_child(ground_body)
+	site_root.add_child(ground_body)
 	var ground := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(6000.0,6000.0)
@@ -629,7 +635,7 @@ func _build_environment() -> void:
 	gm.roughness = 0.96
 	ground.material_override = gm
 	ground.position.y = -0.1
-	add_child(ground)
+	site_root.add_child(ground)
 	var pad := MeshInstance3D.new()
 	var pad_mesh := CylinderMesh.new()
 	pad_mesh.top_radius = 20.0
@@ -642,13 +648,13 @@ func _build_environment() -> void:
 	pm.metallic = 0.2
 	pm.roughness = 0.75
 	pad.material_override = pm
-	add_child(pad)
+	site_root.add_child(pad)
 	# Fixed launch mount: eight support pedestals hold the aft-skirt ring above the flame path.
 	# This replaces generic landing feet; the vacuum bells remain clear of the ground.
 	var launch_mount := Node3D.new()
 	launch_mount.name = "LaunchMount"
 	launch_mount.position = Vector3(-120.0,0.0,0.0)
-	add_child(launch_mount)
+	site_root.add_child(launch_mount)
 	var mount_steel := StandardMaterial3D.new()
 	mount_steel.albedo_color = Color(0.28,0.31,0.34)
 	mount_steel.metallic = 0.82
@@ -718,7 +724,7 @@ func _build_environment() -> void:
 	target_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	target.material_override = target_material
 	target.position.y = 0.16
-	add_child(target)
+	site_root.add_child(target)
 	# High-contrast landing bullseye / spawn-point detector.
 	for radius in [12.0,8.0,4.0]:
 		var ring := MeshInstance3D.new()
@@ -735,7 +741,7 @@ func _build_environment() -> void:
 		mat.emission = Color(1.0,0.18,0.02)
 		mat.emission_energy_multiplier = 0.8
 		ring.material_override = mat
-		add_child(ring)
+		site_root.add_child(ring)
 	var cross_mat := StandardMaterial3D.new()
 	cross_mat.albedo_color = Color(0.92,0.92,0.92)
 	for axis in [Vector3(1.0,0.0,0.0),Vector3(0.0,0.0,1.0)]:
@@ -745,7 +751,103 @@ func _build_environment() -> void:
 		line.mesh = box
 		line.position.y = 0.13
 		line.material_override = cross_mat
-		add_child(line)
+		site_root.add_child(line)
+	_build_kennedy_scenery()
+
+func _build_kennedy_scenery() -> void:
+	kennedy_scenery = Node3D.new()
+	kennedy_scenery.name = "KennedyVABAndSLSStaticScenery"
+	kennedy_scenery.visible = false
+	site_root.add_child(kennedy_scenery)
+	var vab_concrete := StandardMaterial3D.new()
+	vab_concrete.albedo_color = Color(0.58,0.61,0.63)
+	vab_concrete.roughness = 0.92
+	var vab_trim := StandardMaterial3D.new()
+	vab_trim.albedo_color = Color(0.34,0.38,0.41)
+	vab_trim.roughness = 0.82
+	var vab_door := StandardMaterial3D.new()
+	vab_door.albedo_color = Color(0.20,0.24,0.27)
+	vab_door.roughness = 0.88
+	# Low-poly VAB landmark: 160 m high, 160 m wide and roughly 218 m long.
+	var vab := MeshInstance3D.new()
+	vab.name = "VehicleAssemblyBuilding"
+	var vab_mesh := BoxMesh.new()
+	vab_mesh.size = Vector3(160.0,160.0,218.0)
+	vab.mesh = vab_mesh
+	vab.position = Vector3(330.0,80.0,-570.0)
+	vab.material_override = vab_concrete
+	kennedy_scenery.add_child(vab)
+	var front_door := MeshInstance3D.new()
+	var door_mesh := BoxMesh.new()
+	door_mesh.size = Vector3(78.0,126.0,1.2)
+	front_door.mesh = door_mesh
+	front_door.position = Vector3(330.0,64.0,-459.0)
+	front_door.material_override = vab_door
+	kennedy_scenery.add_child(front_door)
+	for rib_x in [-76.0,-40.0,0.0,40.0,76.0]:
+		_add_tower_beam(kennedy_scenery,Vector3(330.0+rib_x,3.0,-458.0),Vector3(330.0+rib_x,157.0,-458.0),0.65,vab_trim)
+	for band_y in [40.0,80.0,120.0,158.0]:
+		_add_tower_beam(kennedy_scenery,Vector3(250.0,band_y,-458.0),Vector3(410.0,band_y,-458.0),0.75,vab_trim)
+	# Static Artemis/SLS display stack: orange core, twin white boosters and capsule.
+	var sls_core_material := StandardMaterial3D.new()
+	sls_core_material.albedo_color = Color(0.76,0.36,0.13)
+	sls_core_material.roughness = 0.72
+	var sls_white := StandardMaterial3D.new()
+	sls_white.albedo_color = Color(0.82,0.84,0.84)
+	sls_white.roughness = 0.58
+	var sls_dark := StandardMaterial3D.new()
+	sls_dark.albedo_color = Color(0.18,0.20,0.22)
+	sls_dark.roughness = 0.7
+	var sls_origin := Vector3(330.0,0.0,-315.0)
+	var core := MeshInstance3D.new()
+	core.name = "StaticSLSCoreStage"
+	var core_mesh := CylinderMesh.new()
+	core_mesh.top_radius = 4.2
+	core_mesh.bottom_radius = 4.2
+	core_mesh.height = 64.0
+	core.mesh = core_mesh
+	core.position = sls_origin+Vector3(0.0,33.0,0.0)
+	core.material_override = sls_core_material
+	kennedy_scenery.add_child(core)
+	for booster_side in [-1.0,1.0]:
+		var booster := MeshInstance3D.new()
+		booster.name = "StaticSLSBooster"
+		var booster_mesh := CylinderMesh.new()
+		booster_mesh.top_radius = 1.45
+		booster_mesh.bottom_radius = 1.75
+		booster_mesh.height = 63.0
+		booster.mesh = booster_mesh
+		booster.position = sls_origin+Vector3(booster_side*6.0,32.5,0.0)
+		booster.material_override = sls_white
+		kennedy_scenery.add_child(booster)
+	var interstage := MeshInstance3D.new()
+	var interstage_mesh := CylinderMesh.new()
+	interstage_mesh.top_radius = 3.7
+	interstage_mesh.bottom_radius = 4.2
+	interstage_mesh.height = 5.0
+	interstage.mesh = interstage_mesh
+	interstage.position = sls_origin+Vector3(0.0,67.5,0.0)
+	interstage.material_override = sls_dark
+	kennedy_scenery.add_child(interstage)
+	var upper_stage := MeshInstance3D.new()
+	var upper_mesh := CylinderMesh.new()
+	upper_mesh.top_radius = 2.8
+	upper_mesh.bottom_radius = 3.7
+	upper_mesh.height = 15.0
+	upper_stage.mesh = upper_mesh
+	upper_stage.position = sls_origin+Vector3(0.0,77.5,0.0)
+	upper_stage.material_override = sls_white
+	kennedy_scenery.add_child(upper_stage)
+	var capsule := MeshInstance3D.new()
+	var capsule_mesh := CylinderMesh.new()
+	capsule_mesh.top_radius = 0.0
+	capsule_mesh.bottom_radius = 2.5
+	capsule_mesh.height = 7.0
+	capsule.mesh = capsule_mesh
+	capsule.position = sls_origin+Vector3(0.0,88.5,0.0)
+	capsule.material_override = sls_white
+	kennedy_scenery.add_child(capsule)
+
 
 func _apply_render_quality(quality: String) -> void:
 	render_quality = "HIGH" if quality == "HIGH" else "BALANCED"
