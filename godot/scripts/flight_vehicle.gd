@@ -30,6 +30,7 @@ var target_position := Vector3.ZERO
 var dynamic_pressure_pa := 0.0
 var _flow_texture: Texture2D
 var _hull_texture: Texture2D
+var _tile_texture: Texture2D
 var _q_ring: MeshInstance3D
 var _mach_ring: MeshInstance3D
 var _belly_flow: MeshInstance3D
@@ -78,63 +79,157 @@ func _build_textures() -> void:
 			var hot := clampf(1.0 - t * 1.4, 0.0, 1.0)
 			plume_image.set_pixel(x, y, Color(1.0, 0.42 + hot * 0.48, 0.12 + hot * 0.28, alpha * core))
 	_flow_texture = ImageTexture.create_from_image(plume_image)
+	# Procedural ceramic tile texture: staggered hex-like cells, deliberately subtle at flight-camera distance.
+	var tile_image := Image.create(256, 256, false, Image.FORMAT_RGBA8)
+	for y in range(256):
+		for x in range(256):
+			var row := int(floor(float(y) / 18.0))
+			var shifted_x := float(x) + (9.0 if row % 2 == 1 else 0.0)
+			var cell_x := fposmod(shifted_x, 20.0)
+			var cell_y := fposmod(float(y), 18.0)
+			var edge := cell_x < 1.0 or cell_x > 19.0 or cell_y < 1.0 or cell_y > 17.0 or (cell_y < 2.0 and cell_x > 9.0)
+			var tone := 0.105 + 0.018 * sin(float(x) * 0.31 + float(y) * 0.17)
+			if edge:
+				tone *= 0.48
+			tile_image.set_pixel(x, y, Color(tone, tone * 1.015, tone * 1.04, 1.0))
+	_tile_texture = ImageTexture.create_from_image(tile_image)
 
 func _build_vehicle_visuals() -> void:
 	var hull_material := StandardMaterial3D.new()
 	hull_material.albedo_texture = _hull_texture
-	hull_material.metallic = 0.48
-	hull_material.roughness = 0.3
+	hull_material.metallic = 0.58
+	hull_material.roughness = 0.27
 	hull_material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
+
+	# V3 public-envelope target: 9 m diameter and approximately 52.1 m overall ship height.
+	# Barrel runs from -22.5 m to +22.5 m; the ogive continues to +29.6 m.
 	var hull := MeshInstance3D.new()
 	var hull_mesh := CylinderMesh.new()
 	hull_mesh.top_radius = 4.5
 	hull_mesh.bottom_radius = 4.5
-	hull_mesh.height = 44.0
-	hull_mesh.radial_segments = 32
-	hull_mesh.rings = 8
+	hull_mesh.height = 45.0
+	hull_mesh.radial_segments = 64
+	hull_mesh.rings = 12
 	hull.mesh = hull_mesh
 	hull.material_override = hull_material
 	add_child(hull)
+
+	var nose_profile: Array[Vector2] = [
+		Vector2(4.5, 22.45), Vector2(4.46, 23.0), Vector2(4.30, 24.0),
+		Vector2(3.98, 25.0), Vector2(3.48, 26.0), Vector2(2.78, 27.0),
+		Vector2(1.90, 28.0), Vector2(0.92, 28.9), Vector2(0.0, 29.6)
+	]
 	var nose := MeshInstance3D.new()
-	var nose_mesh := CylinderMesh.new()
-	nose_mesh.top_radius = 0.0
-	nose_mesh.bottom_radius = 4.5
-	nose_mesh.height = 6.0
-	nose_mesh.radial_segments = 32
-	nose.mesh = nose_mesh
-	nose.position.y = 25.0
+	nose.mesh = _make_revolved_profile(nose_profile, 64)
 	nose.material_override = hull_material
 	add_child(nose)
+
+	# Fine circumferential ring joints, not oversized cartoon stripes.
+	var seam_material := StandardMaterial3D.new()
+	seam_material.albedo_color = Color(0.42, 0.45, 0.47)
+	seam_material.metallic = 0.65
+	seam_material.roughness = 0.42
+	for y in [-18.0, -10.0, -2.0, 6.0, 14.0, 21.8]:
+		var seam := MeshInstance3D.new()
+		var seam_mesh := TorusMesh.new()
+		seam_mesh.inner_radius = 4.475
+		seam_mesh.outer_radius = 4.505
+		seam_mesh.ring_segments = 64
+		seam.mesh = seam_mesh
+		seam.rotation.x = PI / 2.0
+		seam.position.y = y
+		seam.material_override = seam_material
+		add_child(seam)
+
 	var dark := StandardMaterial3D.new()
-	dark.albedo_color = Color(0.055,0.065,0.075)
-	dark.metallic = 0.28
-	dark.roughness = 0.7
-	var heatshield := MeshInstance3D.new()
-	var heat_mesh := CylinderMesh.new()
-	heat_mesh.top_radius = 4.48
-	heat_mesh.bottom_radius = 4.48
-	heat_mesh.height = 8.0
-	heat_mesh.radial_segments = 32
-	heatshield.mesh = heat_mesh
-	heatshield.position.y = -18.0
-	heatshield.material_override = dark
-	add_child(heatshield)
-	# Four independently animated aerodynamic flaps.
-	for i in range(4):
+	dark.albedo_color = Color(0.045, 0.052, 0.060)
+	dark.metallic = 0.32
+	dark.roughness = 0.66
+	var aft_skirt := MeshInstance3D.new()
+	var skirt_mesh := CylinderMesh.new()
+	skirt_mesh.top_radius = 4.48
+	skirt_mesh.bottom_radius = 4.42
+	skirt_mesh.height = 3.6
+	skirt_mesh.radial_segments = 64
+	aft_skirt.mesh = skirt_mesh
+	aft_skirt.position.y = -20.7
+	aft_skirt.material_override = dark
+	add_child(aft_skirt)
+
+	# Windward thermal-protection coverage: a curved ~210-degree barrel sector plus the nose.
+	var tile_material := StandardMaterial3D.new()
+	tile_material.albedo_texture = _tile_texture
+	tile_material.metallic = 0.08
+	tile_material.roughness = 0.88
+	tile_material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	var barrel_tiles := MeshInstance3D.new()
+	barrel_tiles.mesh = _make_cylinder_sector_mesh(4.535, -22.35, 22.35, -105.0, 105.0, 64)
+	barrel_tiles.material_override = tile_material
+	add_child(barrel_tiles)
+	var tiled_nose_profile: Array[Vector2] = []
+	for profile_point in nose_profile:
+		tiled_nose_profile.append(Vector2(profile_point.x + 0.035, profile_point.y))
+	var nose_tiles := MeshInstance3D.new()
+	nose_tiles.mesh = _make_profile_sector_mesh(tiled_nose_profile, -128.0, 128.0, 48)
+	nose_tiles.material_override = tile_material
+	add_child(nose_tiles)
+
+	# Exactly four aerodynamic flaps: two small forward flaps, two large aft flaps.
+	# Forward pair is on the leeward side (~140 degrees apart); aft pair are opposite.
+	var flap_material := StandardMaterial3D.new()
+	flap_material.albedo_color = Color(0.68, 0.71, 0.73)
+	flap_material.metallic = 0.5
+	flap_material.roughness = 0.38
+	var aft_flap_material := StandardMaterial3D.new()
+	aft_flap_material.albedo_texture = _tile_texture
+	aft_flap_material.metallic = 0.12
+	aft_flap_material.roughness = 0.82
+	var forward_outline: Array[Vector2] = [
+		Vector2(-1.7, 0.0), Vector2(2.65, 0.0), Vector2(3.65, 3.8), Vector2(-0.75, 3.8)
+	]
+	var aft_outline: Array[Vector2] = [
+		Vector2(-4.4, 0.0), Vector2(2.0, 0.0), Vector2(4.2, 4.0), Vector2(-2.45, 4.0)
+	]
+	var flap_definitions := [
+		{"kind":"FORWARD","angle":110.0,"y":14.2,"outline":forward_outline},
+		{"kind":"FORWARD","angle":250.0,"y":14.2,"outline":forward_outline},
+		{"kind":"AFT","angle":90.0,"y":-14.2,"outline":aft_outline},
+		{"kind":"AFT","angle":270.0,"y":-14.2,"outline":aft_outline}
+	]
+	for definition in flap_definitions:
+		var angle_deg := float(definition.angle)
+		var angle := deg_to_rad(angle_deg)
+		var radial := Vector3(sin(angle), 0.0, cos(angle))
 		var pivot := Node3D.new()
-		var angle := TAU * float(i) / 4.0
-		pivot.position = Vector3(cos(angle) * 4.25, -13.0, sin(angle) * 4.25)
-		pivot.rotation.y = -angle
+		pivot.position = radial * 4.34 + Vector3(0.0, float(definition.y), 0.0)
+		pivot.rotation.y = angle
 		add_child(pivot)
 		var flap := MeshInstance3D.new()
-		var flap_mesh := BoxMesh.new()
-		flap_mesh.size = Vector3(0.7, 8.0, 7.0)
-		flap.mesh = flap_mesh
-		flap.position = Vector3(0.0, -0.8, 3.0)
-		flap.material_override = dark
+		flap.mesh = _make_flap_mesh(definition.outline, 0.30 if definition.kind == "FORWARD" else 0.48)
+		flap.material_override = flap_material if definition.kind == "FORWARD" else aft_flap_material
 		pivot.add_child(flap)
+		# Longitudinal hinge barrel and small actuator fairing.
+		var hinge := MeshInstance3D.new()
+		var hinge_mesh := CylinderMesh.new()
+		hinge_mesh.top_radius = 0.16
+		hinge_mesh.bottom_radius = 0.16
+		hinge_mesh.height = 1.35 if definition.kind == "FORWARD" else 1.8
+		hinge.mesh = hinge_mesh
+		hinge.material_override = dark
+		pivot.add_child(hinge)
+		var actuator := MeshInstance3D.new()
+		var actuator_mesh := CylinderMesh.new()
+		actuator_mesh.top_radius = 0.07
+		actuator_mesh.bottom_radius = 0.10
+		actuator_mesh.height = 1.2
+		actuator.mesh = actuator_mesh
+		actuator.position = Vector3(0.0, 0.0, 0.55)
+		actuator.rotation.x = deg_to_rad(24.0)
+		actuator.material_override = seam_material
+		pivot.add_child(actuator)
 		flap_pivots.append(pivot)
-	# Four simple deployable landing legs and feet.
+
+	# Test-only contact feet remain a prototype aid; they are not represented as V3 flight hardware.
 	for i in range(4):
 		var leg := Node3D.new()
 		var a := TAU * float(i) / 4.0 + PI / 4.0
@@ -153,9 +248,9 @@ func _build_vehicle_visuals() -> void:
 		leg.add_child(strut)
 		var foot := MeshInstance3D.new()
 		var foot_mesh := BoxMesh.new()
-		foot_mesh.size = Vector3(1.3,0.25,0.8)
+		foot_mesh.size = Vector3(1.3, 0.25, 0.8)
 		foot.mesh = foot_mesh
-		foot.position = Vector3(cos(a) * 2.0,-6.1,sin(a) * 2.0)
+		foot.position = Vector3(cos(a) * 2.0, -6.1, sin(a) * 2.0)
 		foot.material_override = dark
 		leg.add_child(foot)
 		_leg_nodes.append(leg)
@@ -167,16 +262,19 @@ func _build_vehicle_visuals() -> void:
 		leg_contact.rotation.y = -a
 		add_child(leg_contact)
 		_landing_leg_colliders.append(leg_contact)
+
+	# V3-style six-engine ship cluster: three sea-level engines and three larger vacuum bells.
 	var engines: Dictionary = config.get("engines", {})
 	var plume_material := StandardMaterial3D.new()
 	plume_material.albedo_texture = _flow_texture
 	plume_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	plume_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	plume_material.emission_enabled = true
-	plume_material.emission = Color(1.0,0.32,0.08)
+	plume_material.emission = Color(1.0, 0.32, 0.08)
 	plume_material.emission_energy_multiplier = 2.0
 	for item in engines.get("positions_m", []):
-		var p := Vector3(float(item.get("x",0.0)), -22.5, float(item.get("z",0.0)))
+		var p := Vector3(float(item.get("x", 0.0)), -22.35, float(item.get("z", 0.0)))
+		var is_vacuum := str(item.get("type", "SEA_LEVEL")) == "VACUUM"
 		engine_positions.append(p)
 		engine_running.append(true)
 		var nozzle := Node3D.new()
@@ -184,29 +282,32 @@ func _build_vehicle_visuals() -> void:
 		add_child(nozzle)
 		var bell := MeshInstance3D.new()
 		var bell_mesh := CylinderMesh.new()
-		bell_mesh.top_radius = 0.52
-		bell_mesh.bottom_radius = 0.9
-		bell_mesh.height = 2.0
+		bell_mesh.top_radius = 0.42 if not is_vacuum else 0.62
+		bell_mesh.bottom_radius = 0.66 if not is_vacuum else 1.08
+		bell_mesh.height = 1.65 if not is_vacuum else 2.85
+		bell_mesh.radial_segments = 24
 		bell.mesh = bell_mesh
+		bell.position.y = -0.82 if not is_vacuum else -1.42
 		bell.material_override = dark
 		nozzle.add_child(bell)
 		nozzle_nodes.append(nozzle)
 		var plume := MeshInstance3D.new()
 		var plume_mesh := CylinderMesh.new()
 		plume_mesh.top_radius = 0.12
-		plume_mesh.bottom_radius = 1.05
+		plume_mesh.bottom_radius = 0.82 if not is_vacuum else 1.2
 		plume_mesh.height = 16.0
 		plume_mesh.radial_segments = 12
 		plume.mesh = plume_mesh
-		plume.position = Vector3(0.0,-9.0,0.0)
+		plume.position = Vector3(0.0, -9.0, 0.0)
 		plume.material_override = plume_material
 		plume.visible = false
 		nozzle.add_child(plume)
 		plume_nodes.append(plume)
-	_q_ring = _make_effect_ring(Color(1.0,0.34,0.08,0.9), 5.1, 0.08)
-	_q_ring.position.y = 25.5
-	_mach_ring = _make_effect_ring(Color(0.2,0.72,1.0,0.8), 5.4, 0.06)
-	_mach_ring.position.y = 26.0
+
+	_q_ring = _make_effect_ring(Color(1.0, 0.34, 0.08, 0.9), 5.1, 0.08)
+	_q_ring.position.y = 29.8
+	_mach_ring = _make_effect_ring(Color(0.2, 0.72, 1.0, 0.8), 5.4, 0.06)
+	_mach_ring.position.y = 30.2
 	_belly_flow = MeshInstance3D.new()
 	var flow_mesh := CylinderMesh.new()
 	flow_mesh.top_radius = 4.65
@@ -215,12 +316,124 @@ func _build_vehicle_visuals() -> void:
 	flow_mesh.radial_segments = 24
 	_belly_flow.mesh = flow_mesh
 	var flow_mat := StandardMaterial3D.new()
-	flow_mat.albedo_color = Color(0.22,0.62,0.9,0.12)
+	flow_mat.albedo_color = Color(0.22, 0.62, 0.9, 0.12)
 	flow_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	flow_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_belly_flow.material_override = flow_mat
 	_belly_flow.visible = false
 	add_child(_belly_flow)
+
+
+func _make_revolved_profile(profile: Array[Vector2], segments: int) -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for j in range(profile.size() - 1):
+		for i in range(segments):
+			var a0 := TAU * float(i) / float(segments)
+			var a1 := TAU * float(i + 1) / float(segments)
+			var p00 := Vector3(cos(a0) * profile[j].x, profile[j].y, sin(a0) * profile[j].x)
+			var p01 := Vector3(cos(a1) * profile[j].x, profile[j].y, sin(a1) * profile[j].x)
+			var p10 := Vector3(cos(a0) * profile[j + 1].x, profile[j + 1].y, sin(a0) * profile[j + 1].x)
+			var p11 := Vector3(cos(a1) * profile[j + 1].x, profile[j + 1].y, sin(a1) * profile[j + 1].x)
+			surface.add_uv(Vector2(float(i) / segments, float(j) / maxf(1.0, profile.size() - 1)))
+			surface.add_vertex(p00)
+			surface.add_uv(Vector2(float(i) / segments, float(j + 1) / maxf(1.0, profile.size() - 1)))
+			surface.add_vertex(p10)
+			surface.add_uv(Vector2(float(i + 1) / segments, float(j + 1) / maxf(1.0, profile.size() - 1)))
+			surface.add_vertex(p11)
+			surface.add_uv(Vector2(float(i) / segments, float(j) / maxf(1.0, profile.size() - 1)))
+			surface.add_vertex(p00)
+			surface.add_uv(Vector2(float(i + 1) / segments, float(j + 1) / maxf(1.0, profile.size() - 1)))
+			surface.add_vertex(p11)
+			surface.add_uv(Vector2(float(i + 1) / segments, float(j) / maxf(1.0, profile.size() - 1)))
+			surface.add_vertex(p01)
+	surface.generate_normals()
+	return surface.commit()
+
+
+func _make_profile_sector_mesh(profile: Array[Vector2], start_deg: float, end_deg: float, segments: int) -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for j in range(profile.size() - 1):
+		for i in range(segments):
+			var a0 := lerpf(deg_to_rad(start_deg), deg_to_rad(end_deg), float(i) / segments)
+			var a1 := lerpf(deg_to_rad(start_deg), deg_to_rad(end_deg), float(i + 1) / segments)
+			var p00 := Vector3(cos(a0) * profile[j].x, profile[j].y, sin(a0) * profile[j].x)
+			var p01 := Vector3(cos(a1) * profile[j].x, profile[j].y, sin(a1) * profile[j].x)
+			var p10 := Vector3(cos(a0) * profile[j + 1].x, profile[j + 1].y, sin(a0) * profile[j + 1].x)
+			var p11 := Vector3(cos(a1) * profile[j + 1].x, profile[j + 1].y, sin(a1) * profile[j + 1].x)
+			surface.add_uv(Vector2(float(i) / segments, float(j) / maxf(1.0, profile.size() - 1)))
+			surface.add_vertex(p00)
+			surface.add_uv(Vector2(float(i) / segments, float(j + 1) / maxf(1.0, profile.size() - 1)))
+			surface.add_vertex(p10)
+			surface.add_uv(Vector2(float(i + 1) / segments, float(j + 1) / maxf(1.0, profile.size() - 1)))
+			surface.add_vertex(p11)
+			surface.add_uv(Vector2(float(i) / segments, float(j) / maxf(1.0, profile.size() - 1)))
+			surface.add_vertex(p00)
+			surface.add_uv(Vector2(float(i + 1) / segments, float(j + 1) / maxf(1.0, profile.size() - 1)))
+			surface.add_vertex(p11)
+			surface.add_uv(Vector2(float(i + 1) / segments, float(j) / maxf(1.0, profile.size() - 1)))
+			surface.add_vertex(p01)
+	surface.generate_normals()
+	return surface.commit()
+
+
+func _make_cylinder_sector_mesh(radius: float, y_min: float, y_max: float, start_deg: float, end_deg: float, segments: int) -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in range(segments):
+		var a0 := lerpf(deg_to_rad(start_deg), deg_to_rad(end_deg), float(i) / segments)
+		var a1 := lerpf(deg_to_rad(start_deg), deg_to_rad(end_deg), float(i + 1) / segments)
+		var p00 := Vector3(cos(a0) * radius, y_min, sin(a0) * radius)
+		var p01 := Vector3(cos(a1) * radius, y_min, sin(a1) * radius)
+		var p10 := Vector3(cos(a0) * radius, y_max, sin(a0) * radius)
+		var p11 := Vector3(cos(a1) * radius, y_max, sin(a1) * radius)
+		surface.add_uv(Vector2(float(i) / segments, 0.0)); surface.add_vertex(p00)
+		surface.add_uv(Vector2(float(i) / segments, 1.0)); surface.add_vertex(p10)
+		surface.add_uv(Vector2(float(i + 1) / segments, 1.0)); surface.add_vertex(p11)
+		surface.add_uv(Vector2(float(i) / segments, 0.0)); surface.add_vertex(p00)
+		surface.add_uv(Vector2(float(i + 1) / segments, 1.0)); surface.add_vertex(p11)
+		surface.add_uv(Vector2(float(i + 1) / segments, 0.0)); surface.add_vertex(p01)
+	surface.generate_normals()
+	return surface.commit()
+
+
+func _make_flap_mesh(outline: Array[Vector2], thickness: float) -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var half := thickness * 0.5
+	# Front and rear faces of a tapered, swept flap panel.
+	for i in range(1, outline.size() - 1):
+		for x in [-half, half]:
+			var a := Vector3(x, outline[0].x, outline[0].y)
+			var b := Vector3(x, outline[i].x, outline[i].y)
+			var c := Vector3(x, outline[i + 1].x, outline[i + 1].y)
+			var uv_a := Vector2(outline[0].y / 4.5, (outline[0].x + 5.0) / 10.0)
+			var uv_b := Vector2(outline[i].y / 4.5, (outline[i].x + 5.0) / 10.0)
+			var uv_c := Vector2(outline[i + 1].y / 4.5, (outline[i + 1].x + 5.0) / 10.0)
+			if x < 0.0:
+				surface.add_uv(uv_a); surface.add_vertex(a)
+				surface.add_uv(uv_b); surface.add_vertex(b)
+				surface.add_uv(uv_c); surface.add_vertex(c)
+			else:
+				surface.add_uv(uv_a); surface.add_vertex(a)
+				surface.add_uv(uv_c); surface.add_vertex(c)
+				surface.add_uv(uv_b); surface.add_vertex(b)
+	for i in range(outline.size()):
+		var j := (i + 1) % outline.size()
+		var a := Vector3(-half, outline[i].x, outline[i].y)
+		var b := Vector3(-half, outline[j].x, outline[j].y)
+		var c := Vector3(half, outline[j].x, outline[j].y)
+		var d := Vector3(half, outline[i].x, outline[i].y)
+		surface.add_uv(Vector2(0.0, 0.0)); surface.add_vertex(a)
+		surface.add_uv(Vector2(1.0, 0.0)); surface.add_vertex(b)
+		surface.add_uv(Vector2(1.0, 1.0)); surface.add_vertex(c)
+		surface.add_uv(Vector2(0.0, 0.0)); surface.add_vertex(a)
+		surface.add_uv(Vector2(1.0, 1.0)); surface.add_vertex(c)
+		surface.add_uv(Vector2(0.0, 1.0)); surface.add_vertex(d)
+	surface.generate_normals()
+	return surface.commit()
+
 
 func _make_effect_ring(color: Color, radius: float, thickness: float) -> MeshInstance3D:
 	var ring := MeshInstance3D.new()
@@ -385,10 +598,15 @@ func _update_visual_effects(air_speed: float, air_velocity: Vector3) -> void:
 	_mach_ring.visible = mach_number >= 1.0 and get_altitude_m() < 30000.0
 	_mach_ring.scale = Vector3.ONE * (1.0 + clampf((mach_number - 1.0) * 0.08,0.0,1.0))
 	_belly_flow.visible = dynamic_pressure_pa > 2500.0 and absf(global_basis.y.dot(air_velocity.normalized())) < 0.7 if air_speed > 1.0 else false
-	for i in range(flap_pivots.size()):
-		var command: float = [pitch_command,-pitch_command,yaw_command,-yaw_command][i]
-		flap_pivots[i].rotation.x = command * 0.48
-		flap_pivots[i].rotation.z = command * 0.35
+	# Each pair is independently driven; forward and aft geometry no longer share a bottom-only layout.
+	var flap_commands := [
+		clampf(pitch_command * 0.70 + yaw_command * 0.30, -1.0, 1.0),
+		clampf(-pitch_command * 0.70 + yaw_command * 0.30, -1.0, 1.0),
+		clampf(-pitch_command * 0.60 - yaw_command * 0.40 + roll_command * 0.20, -1.0, 1.0),
+		clampf(pitch_command * 0.60 - yaw_command * 0.40 - roll_command * 0.20, -1.0, 1.0)
+	]
+	for i in range(mini(flap_pivots.size(), flap_commands.size())):
+		flap_pivots[i].rotation.x = flap_commands[i] * deg_to_rad(27.0)
 
 func get_altitude_m() -> float:
 	return maxf(global_position.y - 25.0,0.0)
