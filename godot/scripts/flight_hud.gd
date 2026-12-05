@@ -429,6 +429,8 @@ func update_telemetry(data:Dictionary) -> void:
 	var phase_text := str(data.get("autopilot_phase","IDLE"))
 	if bool(data.get("engine_out_triggered",false)):
 		phase_text += "  /  ENGINE OUT E%d" % (int(data.get("engine_out_index",-1)) + 1)
+	if bool(data.get("rcs_active",false)):
+		phase_text += "  /  RCS CONTROL"
 	autopilot_status_label.text = "%s / %s" % [str(data.get("mode","MANUAL")),phase_text]
 	var auto := str(data.get("mode","MANUAL")) == "AUTOPILOT"
 	mode_selector.select(1 if auto else 0)
