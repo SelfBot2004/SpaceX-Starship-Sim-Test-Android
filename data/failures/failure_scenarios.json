@@ -61,7 +61,8 @@
       "source_ids": [
         "ustranscom"
       ],
-      "evidence_class": "DOCUMENTED"
+      "evidence_class": "INFERRED",
+      "notes": "The hard touchdown and subsequent post-landing fire are documented observations. The intervening structural or propellant-system damage mechanism is not established here and remains an inferred game fault chain, not a confirmed historical root cause."
     },
     {
       "id": "sn11_fire_controller_hard_start",
