@@ -2,7 +2,7 @@ name: Godot Prototype Validation
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, 'phase/**', 'feature/**', 'fix/**' ]
     paths:
       - 'godot/**'
       - 'tools/fetch_starship_v3_asset.sh'
