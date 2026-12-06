@@ -12,19 +12,31 @@
     "failures": "failures/failure_scenarios.json",
     "orbital_operations": "orbital/orbital_operations.json",
     "worlds": "worlds/world_schema.json",
-    "simulation_systems": "simulation/simulation_systems.json"
+    "simulation_systems": "simulation/simulation_systems.json",
+    "historical_ships": "vehicles/historical_ship_catalog.json",
+    "vehicle_profiles": "vehicles/vehicle_profiles.json",
+    "locations": "facilities/starship_location_catalog.json",
+    "capture_systems": "facilities/dual_capture_systems.json"
   },
   "counts": {
     "vehicle_configurations": 22,
     "engine_families": 4,
     "sites": 3,
+    "facility_records": 7,
     "flight_and_prototype_records": 20,
     "recovery_profiles": 7,
     "failure_scenarios": 8,
-    "world_slots": 4
+    "world_slots": 4,
+    "historical_ship_variants": 8,
+    "historical_test_flight_presets": 9,
+    "vehicle_profiles": 11,
+    "locations": 17,
+    "capture_systems": 2
   },
   "notes": [
     "Counts are initial catalog entries, not claims of exhaustive historical coverage.",
-    "Telemetry time-series samples have not yet been digitised; see docs/STARSHIP_FLIGHT_TELEMETRY_DATABASE.md."
+    "Telemetry time-series samples have not yet been digitised; see docs/STARSHIP_FLIGHT_TELEMETRY_DATABASE.md.",
+    "The historical ship catalogue, runtime vehicle profiles, location catalogue and dual-capture systems are separate, registered content catalogues. Their identifiers represent different domains and must not be treated as interchangeable.",
+    "The package is validated but is not yet loaded by the Godot runtime."
   ]
 }
