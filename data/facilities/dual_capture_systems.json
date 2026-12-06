@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0.0",
+  "units": "SI",
+  "principles": [
+    "Two independent capture bays on opposite sides of the tower structure.",
+    "Each bay has its own arm pair, carriage/rail, travel envelope, speed limits, contact pads, load limits, interlocks and telemetry.",
+    "Arm spacing is configured from the selected vehicle's measured capture-pin span and body clearance, not guessed from diameter alone.",
+    "Arm opening/closing is animated by real kinematic actuator motion; capture itself is decided by rigid-body contact, relative velocity, alignment and structural constraints.",
+    "No snap-to-position, teleport, velocity zeroing or success based solely on coordinate proximity."
+  ],
+  "systems": [
+    {
+      "id": "starship_wide_pair",
+      "name": "Wide Starship capture pair",
+      "bay": "A",
+      "tower_side": "primary",
+      "supported_families": [
+        "starship"
+      ],
+      "nominal_body_diameter_m": 9,
+      "arm_spacing_mode": "vehicle_profile_driven",
+      "spacing_limits_m": {
+        "min": 9.5,
+        "max": 15
+      },
+      "arm_length_m": null,
+      "evidence": "ESTIMATED",
+      "notes": "Dedicated wide arms sized for Starship/ Super Heavy catch-pin geometry. Actual spacing and arm length to be derived from verified vehicle pin locations and tower CAD/reference geometry."
+    },
+    {
+      "id": "falcon_narrow_pair",
+      "name": "Narrow Falcon-derived capture pair",
+      "bay": "B",
+      "tower_side": "opposite",
+      "supported_families": [
+        "falcon",
+        "falcon_simulation_test"
+      ],
+      "nominal_body_diameter_m": 3.7,
+      "arm_spacing_mode": "vehicle_profile_driven",
+      "spacing_limits_m": {
+        "min": 4,
+        "max": 7
+      },
+      "arm_length_m": null,
+      "evidence": "ESTIMATED",
+      "notes": "Separate smaller pair on opposite tower side for 3.7 m Falcon-derived booster test article. These arms are not the Starship arms scaled by eye; they have independent structure, actuator travel, pad geometry and load envelope."
+    }
+  ],
+  "interlocks": [
+    "Only one capture attempt per bay at a time unless swept-volume analysis proves simultaneous operation safe.",
+    "Prevent arm movement through a vehicle, tower, crane, adjacent arm pair or exclusion volume.",
+    "Reject incompatible vehicle/capture-system combinations before launch or recovery setup.",
+    "Validate full swept volume at all commanded widths and elevations.",
+    "Check contact point alignment, closing velocity, impulse, sustained loads, bending moment and constraint stability.",
+    "A failed or overloaded catch triggers defined hold/release/abort behaviour; never silently declares success."
+  ],
+  "required_tests": [
+    "spacing_extremes",
+    "vehicle_profile_compatibility",
+    "swept_volume_clearance",
+    "arm_to_arm_interference",
+    "cross_bay_interference",
+    "contact_only_capture",
+    "relative_velocity_envelope",
+    "structural_load_limit",
+    "failed_contact_release",
+    "simultaneous_vehicle_camera_and_controls",
+    "save_restore_arm_positions"
+  ]
+}
