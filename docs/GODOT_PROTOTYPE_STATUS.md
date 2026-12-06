@@ -71,7 +71,7 @@ Still absent:
 - Final Raptor audio, detailed engineering-grade Raptor meshes and calibrated plume/combustion effects; current engine models and plumes are procedural visual approximations.
 - Real cryogenic thermodynamics, boil-off, frost growth and vent flow; current frost and vent clouds are visual effects only.
 - Engineering-grade Mechazilla geometry, catch-pin load transfer, carriage/arm actuator dynamics, contact stress and validated catch-control tolerances. Current pin/pad collision is a game-scale contact proxy, not a structural simulation.
-- Persistent save integration with the four-World store.
+- Full persistence of the expanded sandbox object graph is still absent. The four-slot store is integrated for one Starship test vehicle plus atmosphere/camera/site/flight state; facilities, multiple vehicles, damage/repair, orbital depots, payload logistics, weather progression and complete mission objects remain schema-ready rather than fully interactive.
 
 The suborbital configuration retains gameplay placeholders for dry mass (120 t), propellant (450 t), per-engine thrust (2.25 MN), Isp (330 s), aerodynamic coefficients and control gains. The experimental orbital plan loads 1,200 t propellant as a public-capacity assumption and uses the same simplified dry mass/thrust model; it is not a validated mass breakdown or full-stack ascent performance model. The visual engine class arrangement (three sea-level plus three vacuum) follows the public V3 architecture, but nozzle dimensions and mount coordinates are approximate.
 
