@@ -21,6 +21,7 @@ Starship Flight Simulator is developed with assistance from artificial intellige
 This repository currently contains the living design and technical plan. Features described in the plan are intended/planned unless explicitly identified as implemented and tested. Do not interpret design notes, research references, or prototype code as a claim that a complete simulator or verified Android build exists.
 
 - [Master game plan](docs/GAME_PLAN.md)
+- [Boca Chica visual direction and site layout](docs/BOCA_CHICA_VISUAL_DIRECTION_AND_SITE_LAYOUT.md)
 - [Godot prototype status and limitations](docs/GODOT_PROTOTYPE_STATUS.md)
 - [Godot flight test quick start](docs/GODOT_TEST_FLIGHT_GUIDE.md)
 - [Cinematography and camera direction study](docs/CINEMATOGRAPHY_AND_CAMERA_DIRECTION_STUDY.md)
