@@ -53,3 +53,48 @@ The mobile performance target remains a stable 60 FPS at 720p-equivalent renderi
 - No launch complex is called operational until its controller, pad services, collision geometry, launch sequence and recovery sequence have passed automated tests.
 - No Android control layout is called accepted until checked on the target phone in landscape with multi-touch.
 - No atmosphere or space model is called physically validated until compared with reference equations/data and documented with its limitations.
+
+
+## Visual environment pass (implemented prototype)
+
+The main scene now has a lightweight environment controller with:
+- Accelerated automatic day/night cycle (a complete game day in approximately ten real minutes).
+- Manually cycled dawn, noon, sunset, night and early-night time presets through the always-visible TIME button.
+- Sun elevation/azimuth and warm/cool light colour changes, ambient fill changes and a low-energy moonlight directional fill.
+- Procedural sky colour transitions, twilight warmth and night starfield.
+- Low-poly drifting cloud clusters with CLEAR, CLOUDY, OVERCAST, FOG and STORM presets.
+- Distance fog tuned per weather preset.
+- A bounded 320-particle rain effect for STORM.
+- Weather and game-time readout in the flight HUD.
+
+The cloud and rain effects are deliberately non-volumetric and mobile-oriented. This is a visual weather layer, not a meteorological simulation: cloud formation, precipitation physics, lightning, wind shear and local weather fronts remain future work. The current rain is a visual particle effect and does not yet alter aerodynamic wind or wet-surface friction.
+
+## Atmosphere and thermal pass (implemented prototype)
+
+The FlightModel atmosphere_state function now provides temperature, configurable exponential density, pressure derived from rho-R-T, and speed of sound. The vehicle uses this state for Mach calculation and records pressure/temperature telemetry. A Sutton-Graves-style Earth-air stagnation heating trend proxy is added, with peak heat-flux telemetry and a lumped TPS surface-temperature / damage accumulator with radiative cooling.
+
+These are useful simulator approximations, not a validated real-time CFD or thermal-protection solver. Density scale height remains configurable and exponential; the current atmosphere does not yet model the full layered ISA, humidity, composition, ionisation, plasma blackout, shock-layer chemistry, spatial weather fields or detailed tile-by-tile heat conduction. The TPS scalar state must not be interpreted as flight-certification data.
+
+## Development phase tracking
+
+| Phase | Work | Status |
+|---|---|---|
+| 1 | Core vehicle and flight-model regression baseline | Existing prototype; further calibration required |
+| 2 | Day/night, weather presentation and mobile visual budget | First implementation committed; device review outstanding |
+| 3 | Atmosphere pressure, temperature, Mach and heat-flux telemetry | First implementation committed; reference validation outstanding |
+| 4 | Seven independent Starbase facility profiles and selection | Not complete |
+| 5 | Facility-specific launch/catch controller, actuator and structural load model | Not complete |
+| 6 | Full Super Heavy stage, staging and recovery simulation | Not complete |
+| 7 | Orbital/re-entry validation and robust landing fuel planning | Not complete |
+| 8 | Android interaction, safe-area and sustained performance testing | Automated APK pipeline exists; physical-device review outstanding |
+| 9 | Mission progression, tutorials, challenges, save polish and final UI/UX | Not complete |
+
+## Immediate next engineering priorities
+
+1. Add automated tests for the new atmosphere and thermal functions, then validate their outputs at sea level, tropopause, high-altitude ascent and re-entry conditions.
+2. Make weather presets reproducible and test transitions at day/night boundaries, while preventing cloud materials or particle systems from being recreated every frame.
+3. Add data-driven launch-facility definitions and selection; the seven new Starbase structures must not be advertised as operational until they use real controllers and pass pad-specific tests.
+4. Correct catch physics and implement a constraint/load-transfer model rather than relying on a frozen vehicle state.
+5. Split the simulated vehicle into Starship and Super Heavy with independent mass, thrust, fuel and staging.
+6. Improve orbital integration and re-entry guidance using energy and orbital-state checks rather than altitude-only triggers.
+7. Profile the complete game on the target Android handset and tune quality tiers against sustained frame time, memory and thermal throttling.
