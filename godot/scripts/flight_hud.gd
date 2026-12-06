@@ -906,9 +906,6 @@ func update_telemetry(data:Dictionary) -> void:
 	var auto := str(data.get("mode","MANUAL")) == "AUTOPILOT"
 	mode_selector.select(1 if auto else 0)
 	throttle_slider.set_value_no_signal(float(data.get("throttle",0.0)))
-	pitch_slider.set_value_no_signal(float(data.get("pilot_pitch_input",0.0)))
-	yaw_slider.set_value_no_signal(float(data.get("pilot_yaw_input",0.0)))
-	roll_slider.set_value_no_signal(float(data.get("pilot_roll_input",0.0)))
 	throttle_slider.editable = true
 	throttle_auto_button.visible = auto
 	throttle_auto_button.disabled = not bool(data.get("pilot_throttle_override",false))
@@ -916,9 +913,6 @@ func update_telemetry(data:Dictionary) -> void:
 	for button in engine_buttons:
 		button.disabled = auto
 	engine_cutoff_button.disabled = auto
-	pitch_slider.editable = true
-	yaw_slider.editable = true
-	roll_slider.editable = true
 	var states:Array = data.get("engine_states",[])
 	for i in range(mini(engine_buttons.size(),states.size())):
 		engine_buttons[i].text = "E%d %s" % [i+1,"ON" if bool(states[i]) else "OFF"]
