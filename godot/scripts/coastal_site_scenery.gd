@@ -66,7 +66,7 @@ static func _scrub(parent: Node3D, position: Vector3, scale: float, green: Mater
 	crown.material_override = green
 	parent.add_child(crown)
 
-static func build_starbase(parent: Node3D) -> void:
+static func build_starbase(parent: Node3D) -> Node3D:
 	var site := Node3D.new()
 	site.name = "BocaChicaStarbaseIndustrialAndCoastalScenery"
 	parent.add_child(site)
@@ -164,6 +164,7 @@ static func build_starbase(parent: Node3D) -> void:
 
 	# Seven additional pads / stands extend the active game-world property boundary.
 	_build_expanded_launch_complexes(site)
+	return site
 
 
 static func _build_expanded_launch_complexes(site: Node3D) -> void:
