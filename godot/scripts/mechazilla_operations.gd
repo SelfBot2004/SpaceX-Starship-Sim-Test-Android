@@ -71,7 +71,7 @@ func _beam(parent: Node3D, a: Vector3, b: Vector3, thickness: float, material: M
 	node.material_override = material
 	parent.add_child(node)
 	var direction := (b-a).normalized()
-	node.look_at(b, Vector3.FORWARD if absf(direction.dot(Vector3.UP)) > 0.98 else Vector3.UP)
+	node.basis = Basis.looking_at(direction,Vector3.FORWARD if absf(direction.dot(Vector3.UP)) > 0.98 else Vector3.UP)
 
 func _build_installation() -> void:
 	tower_root = self
