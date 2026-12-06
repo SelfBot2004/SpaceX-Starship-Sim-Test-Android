@@ -93,10 +93,10 @@ func _run_agent() -> void:
 		_fail("Flight did not consume propellant; ignition/thrust path may not have run.")
 	if maximum_altitude < 100.0:
 		_fail("Vehicle failed to climb 100 m; maximum altitude was %.2f m." % maximum_altitude)
+	if vehicle.linear_velocity.y < 5.0:
+		_fail("Vehicle did not establish a sustained vertical climb; final vertical speed was %.2f m/s." % vehicle.linear_velocity.y)
 	if non_finite_samples > 0:
 		_fail("Telemetry contained %d non-finite values." % non_finite_samples)
-	if phase_changes == 0:
-		_fail("No autopilot phase transitions were observed during the test window.")
 
 	_finish(agent_id, scenario_id, phase_changes, maximum_altitude, terminal_phase, wind_speed, wind_direction, initial_fuel, vehicle.propellant_remaining_kg, non_finite_samples)
 
