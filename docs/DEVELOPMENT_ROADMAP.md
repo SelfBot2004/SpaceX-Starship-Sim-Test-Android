@@ -338,3 +338,30 @@ Acceptance adds day/night and multiple-distance visual reviews, separate render/
 - The Boca Chica catch-arm must have its own foundation, handling apron, vehicle-specific capture geometry, load limits and exclusion envelope, clear of Starship launch/catch operations.
 - Keep Florida launch facilities, Boca Chica experimental recovery equipment and NASA's VAB/Artemis landmark as distinct site entities and clearly label their roles.
 
+
+
+## New workstream — Mission Flight Planner, Recovery Profiles and Multi-Agent QA
+
+### Delivered on feature branch (code and CI implementation; validation still in progress)
+
+- Added a data-driven flight preset catalogue with stable IDs, descriptions, trajectory settings, coast duration and recovery method.
+- Added playable Starship profiles for suborbital tower catch, suborbital water splashdown, orbital coast, orbital water return and orbital tower return.
+- Reworked the flight-plan window into a mission profile selector with target altitude, launch site, orbital inclination and coast-duration controls.
+- Added plan validation before application and included active profile/recovery data in persistent vehicle state and telemetry.
+- Added unpowered broadside water-approach guidance and a simulated splashdown contact endpoint with a hard-impact failure state.
+- Added automatic orbital coast completion and automatic re-entry for profiles with a selected recovery destination.
+- Added planner/recovery contract tests and expanded the GitHub Actions flight farm to five separate full-scene Godot instances, each assigned a distinct flight plan.
+- Test artifacts are retained in GitHub Actions; Cloudflare upload remains optional until credentials are configured.
+
+### Explicit limitation — two-stage staging
+
+The Super Heavy + Starship profile is shown as locked, not playable. The current prototype has a standalone Starship upper-stage vehicle only. Do not implement a cosmetic-only stage separation or claim a two-stage flight. The physical booster, stack assembly, stage coupling, separation dynamics, independent booster control and booster recovery need to be implemented in the vehicle/recovery workstream first.
+
+### Next acceptance gates
+
+1. Pass Godot import, existing regression suite, planner/recovery contract tests and Android APK build.
+2. Inspect each flight-agent report and tune test duration/acceptance thresholds from actual observed phase progression; do not mark a profile complete from launch-only telemetry.
+3. Validate suborbital catch and splashdown through their terminal states; validate orbital insertion/coast/re-entry separately with adequate simulation duration.
+4. Add the physical Super Heavy entity and two-stage mission director; only then unlock stage separation and booster recovery QA.
+5. Configure Cloudflare Worker URL/token secrets and verify live D1/R2 ingestion without losing GitHub artifacts.
+6. Expand from five mission agents to the planned 40-agent matrix after the profiles and acceptance criteria are stable.
