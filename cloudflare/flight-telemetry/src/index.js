@@ -167,7 +167,7 @@ async function ingestBug(request, env) {
   const fingerprintInput = [scenarioId.toLowerCase(), subsystem.toLowerCase(), title.toLowerCase(), expected.toLowerCase(), actual.toLowerCase()].join("|");
   const fingerprint = await sha256(fingerprintInput);
   const now = new Date().toISOString();
-  const occurrenceId = await sha256([fingerprint, runId, agentId, seed, now].join("|"));
+  const occurrenceId = await sha256([fingerprint, runId, agentId, seed, now, crypto.randomUUID()].join("|"));
 
   await env.DB.prepare(
     "INSERT INTO bug_reports (fingerprint, title, severity, subsystem, scenario_id, expected, actual, build_sha, reproduction_seed, first_seen, last_seen, occurrence_count) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1) ON CONFLICT(fingerprint) DO UPDATE SET last_seen = excluded.last_seen, occurrence_count = bug_reports.occurrence_count + 1, severity = CASE WHEN excluded.severity = 'critical' THEN 'critical' WHEN excluded.severity = 'high' AND bug_reports.severity NOT IN ('critical') THEN 'high' ELSE bug_reports.severity END"
