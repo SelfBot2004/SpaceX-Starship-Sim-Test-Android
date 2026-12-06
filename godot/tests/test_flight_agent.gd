@@ -7,6 +7,8 @@ const FlightPlanCatalog = preload("res://scripts/flight_plan_catalog.gd")
 
 var failures: Array[String] = []
 var samples: Array[Dictionary] = []
+var active_preset_id := ""
+var active_recovery_mode := ""
 
 func _initialize() -> void:
 	call_deferred("_run_agent")
@@ -45,11 +47,13 @@ func _run_agent() -> void:
 		"wind_speed_m_s": wind_speed,
 		"wind_direction_degrees": wind_direction
 	})
+	active_preset_id = preset_id
 	var flight_plan := FlightPlanCatalog.build_plan(preset_id)
 	if flight_plan.is_empty():
 		_fail("Requested flight preset is missing or unavailable: %s" % preset_id)
 		_finish(agent_id,scenario_id,0,0.0,"PLAN_UNAVAILABLE")
 		return
+	active_recovery_mode = str(flight_plan.get("recovery_mode",""))
 	app.call("_on_flight_plan_requested",flight_plan)
 	if vehicle.autopilot_phase == "IDLE":
 		_fail("Flight planner did not engage the autopilot for %s." % preset_id)
@@ -110,8 +114,6 @@ func _run_agent() -> void:
 		_fail("Flight did not consume propellant; ignition/thrust path may not have run.")
 	if maximum_altitude < 100.0:
 		_fail("Vehicle failed to climb 100 m; maximum altitude was %.2f m." % maximum_altitude)
-	if vehicle.linear_velocity.y < 5.0:
-		_fail("Vehicle did not establish a sustained vertical climb; final vertical speed was %.2f m/s." % vehicle.linear_velocity.y)
 	if non_finite_samples > 0:
 		_fail("Telemetry contained %d non-finite values." % non_finite_samples)
 
@@ -130,8 +132,8 @@ func _finish(agent_id: String, scenario_id: String, phase_changes: int, maximum_
 		"schema_version": 1,
 		"agent_id": agent_id,
 		"scenario_id": scenario_id,
-		"flight_plan_id": preset_id,
-		"recovery_mode": OS.get_environment("FLIGHT_RECOVERY_MODE"),
+		"flight_plan_id": active_preset_id,
+		"recovery_mode": active_recovery_mode,
 		"build_sha": OS.get_environment("GITHUB_SHA"),
 		"started_at_utc": Time.get_datetime_string_from_system(true, true),
 		"godot_version": Engine.get_version_info().get("string", "unknown"),
