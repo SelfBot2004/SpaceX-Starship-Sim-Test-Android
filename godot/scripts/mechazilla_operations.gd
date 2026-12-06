@@ -78,15 +78,25 @@ func _build_installation() -> void:
 	var steel := _mat(Color(0.25,0.30,0.33),0.82)
 	var dark := _mat(Color(0.07,0.09,0.11),0.72)
 	var hazard := _mat(Color(0.95,0.38,0.07),0.35)
+	var leg_index := 0
 	for x in [-12.0,12.0]:
 		for z in [-25.0,-7.0]:
+			var leg_body := StaticBody3D.new()
+			leg_body.name = "TowerLegCollisionBody_%02d" % leg_index
+			leg_body.position = Vector3(x,tower_height_m*0.5,z)
+			var leg_shape := CollisionShape3D.new()
+			var leg_box := BoxShape3D.new()
+			leg_box.size = Vector3(2.0,tower_height_m,2.0)
+			leg_shape.shape = leg_box
+			leg_body.add_child(leg_shape)
 			var leg := MeshInstance3D.new()
-			var box := BoxMesh.new()
-			box.size = Vector3(2.0,tower_height_m,2.0)
-			leg.mesh = box
-			leg.position = Vector3(x,tower_height_m*0.5,z)
+			var leg_mesh := BoxMesh.new()
+			leg_mesh.size = Vector3(2.0,tower_height_m,2.0)
+			leg.mesh = leg_mesh
 			leg.material_override = steel
-			tower_root.add_child(leg)
+			leg_body.add_child(leg)
+			tower_root.add_child(leg_body)
+			leg_index += 1
 		for level in range(int(ceil(tower_height_m/14.6))):
 			var y0 := float(level)*14.6
 			var y1 := minf(y0+14.6,tower_height_m)
