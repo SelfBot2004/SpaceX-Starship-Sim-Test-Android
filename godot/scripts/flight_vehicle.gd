@@ -1455,7 +1455,9 @@ func _update_autopilot_touchdown() -> void:
 	var right_contact := absf(right_pin.x-right_pad.x) <= 1.0 and absf(right_pin.y-right_pad.y) <= 1.1 and absf(right_pin.z-right_pad.z) <= 1.25
 	if left_contact and right_contact and absf(pin_y-75.0) <= 1.1 and absf(global_position.y-58.0) <= 1.1 and absf(linear_velocity.y) <= 1.2 and horizontal_speed <= 1.0 and horizontal_error <= 1.0 and upright_error <= deg_to_rad(5.0):
 		autopilot_phase = "CAUGHT"
-		global_position = Vector3(target_position.x,58.0,target_position.z)
+		# Capture only after both catch pins have physically entered their pad envelopes.
+		# Do not teleport the vehicle to a nominal catch transform: the latch transfers
+		# the remaining small residual motion into a locked tower-supported state.
 		touchdown_detected = true
 		throttle_command = 0.0
 		shutdown_all_engines()
@@ -1464,7 +1466,7 @@ func _update_autopilot_touchdown() -> void:
 		freeze = true
 		sleeping = true
 		last_flight_event = "TOWER_CATCH_CONTACT"
-		last_flight_event_detail = "left_pin_contact=true;right_pin_contact=true;ship_centre_y=58.0m;pin_plane_y=75.0m"
+		last_flight_event_detail = "left_pin_contact=true;right_pin_contact=true;position_preserved=true;residual_velocity_damped_by_latch=true"
 		flight_event_sequence += 1
 
 func set_launch_site_origin(origin: Vector3) -> void:
