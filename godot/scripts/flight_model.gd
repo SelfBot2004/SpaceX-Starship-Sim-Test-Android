@@ -71,3 +71,22 @@ static func landing_descent_speed(altitude_m: float, terminal_speed_m_s: float =
 static func atmospheric_wind_velocity(speed_m_s: float, direction_degrees: float) -> Vector3:
 	var radians := deg_to_rad(direction_degrees)
 	return Vector3(sin(radians), 0.0, cos(radians)) * maxf(speed_m_s, 0.0)
+
+
+static func atmosphere_state(altitude_m: float, sea_level_density_kg_m3: float = 1.225, scale_height_m: float = 8500.0) -> Dictionary:
+	# Compact ISA-inspired temperature profile with a configurable exponential density profile.
+	# Pressure is derived from rho*R*T so the returned state is internally consistent.
+	var altitude := maxf(altitude_m,0.0)
+	var temperature := maxf(216.65,288.15-0.0065*minf(altitude,11000.0))
+	var density := air_density(altitude,sea_level_density_kg_m3,scale_height_m)
+	var pressure := density*287.05*temperature
+	var sound_speed := sqrt(1.4*287.05*temperature)
+	return {"temperature_k":temperature,"density_kg_m3":density,"pressure_pa":pressure,"speed_of_sound_m_s":sound_speed}
+
+
+static func convective_heat_flux(speed_m_s: float, density_kg_m3: float, nose_radius_m: float = 4.5) -> float:
+	# Sutton-Graves-style Earth-air stagnation heating trend proxy; not a TPS certification model.
+	var speed := maxf(speed_m_s,0.0)
+	var density := maxf(density_kg_m3,0.0)
+	var radius := maxf(nose_radius_m,0.05)
+	return 1.83e-4*sqrt(density/radius)*speed*speed*speed
