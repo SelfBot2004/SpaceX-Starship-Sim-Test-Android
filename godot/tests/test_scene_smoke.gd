@@ -52,6 +52,16 @@ func _run_smoke_test() -> void:
 		push_error("Main scene did not create a FlightHud.")
 		quit(1)
 		return
+	var princess_operations: MechazillaOperations = scene.get("princess_mechazilla")
+	var princess_scenery: Node3D = scene.get("princess_scenery")
+	if princess_operations == null or princess_operations.launch_enabled or not princess_operations.catch_enabled or absf(rad_to_deg(princess_operations.arm_sweep_yaw)+90.0) > 0.1:
+		push_error("Princess House must use landing-only Mechazilla with its arms oriented toward the town-centre side.")
+		quit(1)
+		return
+	if princess_scenery == null or princess_scenery.get_node_or_null("PrincessHouse/BuildingCollision_PrincessHouse") == null or princess_scenery.get_node_or_null("NeighbouringTowerBlockNorth/BuildingCollision_NeighbouringTowerBlockNorth") == null or princess_scenery.get_node_or_null("NeighbouringTowerBlockSouth/BuildingCollision_NeighbouringTowerBlockSouth") == null:
+		push_error("Princess House and both neighbouring tower blocks must retain building collision bodies.")
+		quit(1)
+		return
 	if hud.mode_selector.item_count != 2:
 		push_error("Flight UI should expose only Manual and Autopilot modes.")
 		quit(1)
