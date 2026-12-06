@@ -111,3 +111,19 @@
 - Four-World persistence code and scene smoke tests exist, but the complete expanded object graph still requires integration and isolation coverage.
 - The CI workflow previously triggered Godot validation only on `main` pushes and pull requests targeting `main`; development-branch push validation is being enabled.
 - No Galaxy A15 physical test is claimed by this document.
+
+
+### Phase 2A — Data-driven vehicle selection and camera adaptation
+- Add a vehicle registry independent of scene scripts: vehicle family, role, variant, dimensions, mass/propellant/engine configuration, mesh/collider resources, capture compatibility, camera bounds and evidence labels.
+- Selector supports individual Ship, Super Heavy, full stack, HLS, historical articles, V1/V2/V3 and estimated V4, plus Falcon-derived test article. Support active vehicle switching, separate controlled vehicle, and switching between saved instances without losing state.
+- Rebuild camera framing from measured imported bounds and plume/fin/flap extents after every swap. Preserve 360° orbit, vertical orbit, pinch zoom, one-finger drag, double-tap recenter and manual camera override.
+- HLS uses its own lander geometry and lunar operating context; it is not treated as an Earth-return Starship.
+
+### Phase 2B — Dual capture tower architecture
+- Two capture bays on opposite tower sides: wide Starship/Super Heavy arms and a separate narrow Falcon-derived pair.
+- Each pair has independent spacing, opening/closing speed, carriage/elevation travel, contact geometry, actuator limits, swept-volume and structural load envelopes.
+- Set arm spacing from measured catch-pin span plus clearance, not nominal body diameter alone. Vehicle profiles declare compatible capture systems.
+- Validate both systems at travel extremes and test cross-bay interference, arm/tower clearance, vehicle contact, relative velocity, impulses and structural loads.
+- The Falcon nose-cone configuration is a clearly labelled simulator-only test article, not a claim about a standard operational Falcon Heavy booster.
+
+**Phase 2A/2B exit gate:** vehicle swaps preserve state; all cameras correctly frame all supported vehicle families; no incompatible vehicle can be assigned to a capture bay; both arm pairs pass swept-volume and physical-contact tests at all configured widths; no capture can succeed without contact and load checks.
