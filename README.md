@@ -84,7 +84,4 @@ The initial data-driven content package is in [`data/`](data/README.md). It incl
 
 ## Deep planning and repository audit preparation
 
-The following documents are prepared as empty working frameworks for a future deep-planning session. They do not contain completed findings or claim additional functionality:
-- [Ultimate Feature Implementation Masterplan](docs/ULTIMATE_FEATURE_IMPLEMENTATION_MASTERPLAN.md)
-- [Repository Health and Completion Audit](docs/REPOSITORY_HEALTH_AND_COMPLETION_AUDIT.md)
-- [Development Session Checklist](docs/DEVELOPMENT_SESSION_CHECKLIST.md)
+The [Ultimate Feature Implementation Masterplan](docs/ULTIMATE_FEATURE_IMPLEMENTATION_MASTERPLAN.md) now contains a 405-item idea bank across 27 simulator systems. It is a proposal backlog, not a claim that these features exist or are approved for implementation. The [Repository Health and Completion Audit](docs/REPOSITORY_HEALTH_AND_COMPLETION_AUDIT.md) and [Development Session Checklist](docs/DEVELOPMENT_SESSION_CHECKLIST.md) are prepared for the subsequent evidence-led audit and planning work.
