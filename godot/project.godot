@@ -4,6 +4,7 @@ config_version=5
 config/name="Starship Flight Simulator"
 config/version="0.3.0-beta"
 run/main_scene="res://scenes/main.tscn"
+config/icon="res://starship_app_icon.svg"
 
 [display]
 window/size/viewport_width=1280
