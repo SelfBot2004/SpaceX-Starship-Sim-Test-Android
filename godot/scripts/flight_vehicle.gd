@@ -66,6 +66,7 @@ var dynamic_pressure_pa := 0.0
 var ambient_pressure_pa := 101325.0
 var ambient_temperature_k := 288.15
 var convective_heat_flux_w_m2 := 0.0
+var space_thermal_flux_w_m2 := 0.0
 var peak_convective_heat_flux_w_m2 := 0.0
 var tps_surface_temperature_k := 290.0
 var tps_damage_fraction := 0.0
@@ -847,10 +848,22 @@ func _physics_process(delta: float) -> void:
 	mach_number = air_speed / maxf(speed_of_sound,1.0)
 	convective_heat_flux_w_m2 = FlightModel.convective_heat_flux(air_speed,density,4.5)
 	peak_convective_heat_flux_w_m2 = maxf(peak_convective_heat_flux_w_m2,convective_heat_flux_w_m2)
-	# Single-node TPS thermal inertia approximation with radiative cooling; visual/gameplay telemetry only.
-	var radiative_loss := 0.82*5.670374419e-8*(pow(tps_surface_temperature_k,4.0)-pow(ambient_temperature_k,4.0))
-	var thermal_net_flux := convective_heat_flux_w_m2-radiative_loss
-	tps_surface_temperature_k = clampf(tps_surface_temperature_k+thermal_net_flux*delta/350000.0,ambient_temperature_k,2600.0)
+	# Lumped TPS thermal state: convection in atmosphere, radiation plus solar/Earth IR in near-vacuum.
+	var radiative_sink_k := ambient_temperature_k
+	space_thermal_flux_w_m2 = 0.0
+	if altitude >= 80000.0:
+		radiative_sink_k = 3.0
+		var earth_relative := global_position-EARTH_CENTRE
+		var earth_distance := maxf(earth_relative.length(),EARTH_RADIUS_M)
+		var radial_up := earth_relative/earth_distance
+		var sun_direction := -global_transform.basis.z.normalized()
+		var sunlit := radial_up.dot(sun_direction) > 0.0
+		var solar_absorbed := 885.0 if sunlit else 0.0
+		var earth_infrared := 185.0*pow(EARTH_RADIUS_M/earth_distance,2.0)
+		space_thermal_flux_w_m2 = solar_absorbed+earth_infrared
+	var radiative_loss := 0.82*5.670374419e-8*(pow(tps_surface_temperature_k,4.0)-pow(radiative_sink_k,4.0))
+	var thermal_net_flux := convective_heat_flux_w_m2+space_thermal_flux_w_m2-radiative_loss
+	tps_surface_temperature_k = clampf(tps_surface_temperature_k+thermal_net_flux*delta/350000.0,3.0,2600.0)
 	if tps_surface_temperature_k > 1750.0:
 		tps_damage_fraction = clampf(tps_damage_fraction+delta*(tps_surface_temperature_k-1750.0)/180000.0,0.0,1.0)
 
@@ -1519,6 +1532,7 @@ func reset_flight_test() -> void:
 	ambient_pressure_pa = 101325.0
 	ambient_temperature_k = 288.15
 	convective_heat_flux_w_m2 = 0.0
+	space_thermal_flux_w_m2 = 0.0
 	peak_convective_heat_flux_w_m2 = 0.0
 	tps_surface_temperature_k = 290.0
 	tps_damage_fraction = 0.0
@@ -1580,7 +1594,7 @@ func telemetry() -> Dictionary:
 		"gravity_m_s2":float(atmosphere_settings.gravity_m_s2),
 		"air_density_kg_m3":FlightModel.air_density(get_altitude_m(),float(atmosphere_settings.sea_level_density_kg_m3),float(atmosphere_settings.scale_height_m)),
 		"ambient_pressure_pa":ambient_pressure_pa,"ambient_temperature_k":ambient_temperature_k,"speed_of_sound_m_s":sqrt(1.4*287.05*ambient_temperature_k),
-		"convective_heat_flux_w_m2":convective_heat_flux_w_m2,"peak_convective_heat_flux_w_m2":peak_convective_heat_flux_w_m2,
+		"convective_heat_flux_w_m2":convective_heat_flux_w_m2,"peak_convective_heat_flux_w_m2":peak_convective_heat_flux_w_m2,"space_thermal_flux_w_m2":space_thermal_flux_w_m2,
 		"tps_surface_temperature_k":tps_surface_temperature_k,"tps_damage_fraction":tps_damage_fraction,
 		"mass_kg":mass,"dry_mass_kg":dry_mass_kg,"propellant_ratio":ratio,
 		"thrust_to_weight":current_thrust_n / maxf(mass * float(atmosphere_settings.gravity_m_s2),0.001),
