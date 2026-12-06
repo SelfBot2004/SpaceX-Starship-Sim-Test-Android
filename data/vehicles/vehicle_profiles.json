@@ -1,0 +1,188 @@
+{
+  "schema_version": "1.0.0",
+  "units": "SI",
+  "selection_contract": {
+    "selector_modes": [
+      "single_vehicle",
+      "two_stage_stack",
+      "vehicle_pair",
+      "saved_world_vehicle"
+    ],
+    "selectable_roles": [
+      "ship",
+      "booster",
+      "upper_stage",
+      "complete_stack",
+      "lander",
+      "test_article"
+    ],
+    "switching_rules": [
+      "Selection changes the active vehicle configuration without mutating the vehicle catalogue.",
+      "Switching a live vehicle requires an explicit action: store current vehicle in the World, despawn with confirmation, or swap the active controlled vehicle; never silently discard flight state.",
+      "Each vehicle instance has a stable instance_id and independent persistent state.",
+      "Ship and booster can be selected and controlled independently while the other remains autonomous.",
+      "Vehicle selector filters compatible pads, towers, arm systems, payloads, cameras and mission profiles."
+    ],
+    "variant_data_driven": true,
+    "unknown_values": "Remain null; do not silently inherit physical performance values from another variant."
+  },
+  "camera_contract": {
+    "auto_frame_fields": [
+      "overall_height_m",
+      "maximum_width_m",
+      "bounding_radius_m",
+      "plume_extent_m",
+      "flap_or_fin_sweep_m",
+      "capture_pin_span_m"
+    ],
+    "framing_modes": [
+      "vehicle_full_body",
+      "vehicle_and_plume",
+      "engine_closeup",
+      "flap_or_fin_closeup",
+      "tower_approach",
+      "catch_contact",
+      "wide_tracking",
+      "orbital_wide"
+    ],
+    "rules": [
+      "Recalculate framing after every vehicle or variant switch.",
+      "Use actual visual bounds, not only nominal body dimensions.",
+      "Keep a configurable safety margin and avoid clipping nose, fins, flaps, engines and plume.",
+      "Maintain 360-degree orbit, vertical orbit, pinch zoom, one-finger drag and double-tap recenter across all vehicle families.",
+      "Camera target and distance must transition smoothly without changing vehicle state or flight controls.",
+      "Store camera preferences per World and allow manual override at all times."
+    ]
+  },
+  "profiles": [
+    {
+      "id": "starship_v1_ship",
+      "family": "starship",
+      "role": "ship",
+      "name": "Starship V1 Ship",
+      "diameter_m": 9,
+      "height_m": 50.3,
+      "evidence": "RECONSTRUCTED",
+      "capture_system": "starship_wide_pair",
+      "camera_bounds_source": "imported_mesh_or_verified_collision_bounds",
+      "notes": "Variant-specific geometry; reconstructed community dimension."
+    },
+    {
+      "id": "starship_v2_ship",
+      "family": "starship",
+      "role": "ship",
+      "name": "Starship V2 Ship",
+      "diameter_m": 9,
+      "height_m": 52.1,
+      "evidence": "RECONSTRUCTED",
+      "capture_system": "starship_wide_pair",
+      "camera_bounds_source": "imported_mesh_or_verified_collision_bounds",
+      "notes": "Distinct upper-stage configuration."
+    },
+    {
+      "id": "starship_v3_ship",
+      "family": "starship",
+      "role": "ship",
+      "name": "Starship V3 Ship",
+      "diameter_m": 9,
+      "height_m": 52.1,
+      "evidence": "RECONSTRUCTED",
+      "capture_system": "starship_wide_pair",
+      "camera_bounds_source": "imported_mesh_or_verified_collision_bounds",
+      "notes": "Current reference profile; reconstructed dimensions."
+    },
+    {
+      "id": "starship_v4_ship_estimate",
+      "family": "starship",
+      "role": "ship",
+      "name": "Starship V4 Ship — estimated scale study",
+      "diameter_m": 9,
+      "height_m": 61,
+      "evidence": "ESTIMATED",
+      "capture_system": "starship_wide_pair",
+      "camera_bounds_source": "imported_mesh_or_verified_collision_bounds",
+      "notes": "Speculative future study; not a confirmed production vehicle. All mass, propulsion, aero and performance data remain separately estimated."
+    },
+    {
+      "id": "super_heavy_v1_booster",
+      "family": "starship",
+      "role": "booster",
+      "name": "Super Heavy V1",
+      "diameter_m": 9,
+      "height_m": 71,
+      "evidence": "RECONSTRUCTED",
+      "capture_system": "starship_wide_pair",
+      "camera_bounds_source": "imported_mesh_or_verified_collision_bounds"
+    },
+    {
+      "id": "super_heavy_v2_booster",
+      "family": "starship",
+      "role": "booster",
+      "name": "Super Heavy V2",
+      "diameter_m": 9,
+      "height_m": 71,
+      "evidence": "RECONSTRUCTED",
+      "capture_system": "starship_wide_pair",
+      "camera_bounds_source": "imported_mesh_or_verified_collision_bounds"
+    },
+    {
+      "id": "super_heavy_v3_booster",
+      "family": "starship",
+      "role": "booster",
+      "name": "Super Heavy V3",
+      "diameter_m": 9,
+      "height_m": 72.3,
+      "evidence": "RECONSTRUCTED",
+      "capture_system": "starship_wide_pair",
+      "camera_bounds_source": "imported_mesh_or_verified_collision_bounds"
+    },
+    {
+      "id": "starship_v4_stack_estimate",
+      "family": "starship",
+      "role": "complete_stack",
+      "name": "Starship V4 stack — estimated scale study",
+      "diameter_m": 9,
+      "height_m": 142,
+      "evidence": "ESTIMATED",
+      "capture_system": null,
+      "camera_bounds_source": "imported_mesh_or_verified_collision_bounds",
+      "notes": "61 m Ship + 81 m booster. Estimated concept only."
+    },
+    {
+      "id": "starship_hls_lander",
+      "family": "starship_hls",
+      "role": "lander",
+      "name": "Starship HLS",
+      "diameter_m": 9,
+      "height_m": 50,
+      "evidence": "PRIMARY_PUBLISHED",
+      "capture_system": null,
+      "camera_bounds_source": "imported_mesh_or_verified_collision_bounds",
+      "notes": "NASA-published approximate height; lander-specific geometry, landing systems and no Earth-return flaps/thermal protection assumptions unless separately modelled. Not a standard tower-catch vehicle."
+    },
+    {
+      "id": "falcon_heavy_side_core",
+      "family": "falcon",
+      "role": "booster",
+      "name": "Falcon Heavy side-core booster",
+      "diameter_m": 3.7,
+      "height_m": 42.6,
+      "evidence": "PRIMARY_PUBLISHED",
+      "capture_system": "falcon_narrow_pair",
+      "camera_bounds_source": "imported_mesh_or_verified_collision_bounds",
+      "notes": "The standard side core has a forward nosecone/interstage connection region and grid fins; this is a side-core booster, not the complete three-core Falcon Heavy stack."
+    },
+    {
+      "id": "falcon_heavy_side_core_nosecone_test",
+      "family": "falcon_simulation_test",
+      "role": "test_article",
+      "name": "Falcon-derived narrow booster with nose-cone test article",
+      "diameter_m": 3.7,
+      "height_m": null,
+      "evidence": "INFERRED",
+      "capture_system": "falcon_narrow_pair",
+      "camera_bounds_source": "imported_mesh_or_verified_collision_bounds",
+      "notes": "Simulator-only test configuration requested for narrow-arm recovery experiments. Geometry and overall height must come from the selected imported model; do not label it a standard operational Falcon Heavy booster."
+    }
+  ]
+}
