@@ -21,6 +21,7 @@ Starship Flight Simulator is developed with assistance from artificial intellige
 This repository currently contains the living design and technical plan. Features described in the plan are intended/planned unless explicitly identified as implemented and tested. Do not interpret design notes, research references, or prototype code as a claim that a complete simulator or verified Android build exists.
 
 - [Master game plan](docs/GAME_PLAN.md)
+- [Boca Chica visual direction and site layout](docs/BOCA_CHICA_VISUAL_DIRECTION_AND_SITE_LAYOUT.md)
 - [Godot prototype status and limitations](docs/GODOT_PROTOTYPE_STATUS.md)
 - [Godot flight test quick start](docs/GODOT_TEST_FLIGHT_GUIDE.md)
 - [Cinematography and camera direction study](docs/CINEMATOGRAPHY_AND_CAMERA_DIRECTION_STUDY.md)
@@ -81,3 +82,8 @@ The practical task queue and phone installation procedure are tracked in [the De
 The complete catalogue inventory, cross-catalogue findings, runtime gaps and integration sequence are recorded in the [Content Library Audit](docs/CONTENT_LIBRARY_AUDIT_2026-12-06.md). All current JSON catalogues are registered in the data manifest and checked by the content validator; this does not mean they are loaded by the Godot runtime yet.
 
 The initial data-driven content package is in [`data/`](data/README.md). It includes vehicle and engine catalogs, launch complexes, recovery profiles, historical flight records, failure scenarios, orbital operations, simulation-system definitions and the four-World persistence contract. See [`docs/GAME_PLAN.md`](docs/GAME_PLAN.md) and [`docs/STARSHIP_FLIGHT_TELEMETRY_DATABASE.md`](docs/STARSHIP_FLIGHT_TELEMETRY_DATABASE.md) for implementation and evidence rules. The data is not yet loaded by the Android app; it is a structured development asset awaiting runtime integration. See the [repository logic audit and bug-fix record](docs/REPOSITORY_AUDIT_AND_BUGFIXES_2026-12-05.md) for confirmed defects, corrections and remaining engineering gates.
+
+
+## Deep planning and repository audit preparation
+
+The [Ultimate Feature Implementation Masterplan](docs/ULTIMATE_FEATURE_IMPLEMENTATION_MASTERPLAN.md) now contains a 405-item idea bank across 27 simulator systems. It is a proposal backlog, not a claim that these features exist or are approved for implementation. The [Repository Health and Completion Audit](docs/REPOSITORY_HEALTH_AND_COMPLETION_AUDIT.md) and [Development Session Checklist](docs/DEVELOPMENT_SESSION_CHECKLIST.md) are prepared for the subsequent evidence-led audit and planning work.

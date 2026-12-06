@@ -1,0 +1,18 @@
+{
+  "run_id": "local-smoke-001",
+  "scenario_id": "suborbital-nominal",
+  "build_sha": "local-development",
+  "sequence": 0,
+  "samples": [
+    {
+      "sim_time_s": 0.0,
+      "phase": "PAD",
+      "altitude_m": 0.0,
+      "speed_m_s": 0.0,
+      "vertical_speed_m_s": 0.0,
+      "throttle": 0.0,
+      "fuel_kg": 450000.0,
+      "dynamic_pressure_kpa": 0.0
+    }
+  ]
+}

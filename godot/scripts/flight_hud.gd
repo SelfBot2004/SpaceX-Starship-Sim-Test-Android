@@ -1,6 +1,8 @@
 extends CanvasLayer
 class_name FlightHud
 
+const FlightPlanCatalog = preload("res://scripts/flight_plan_catalog.gd")
+
 signal throttle_changed(value: float)
 signal attitude_changed(pitch: float,yaw: float,roll: float)
 signal control_mode_changed(mode: String)
@@ -46,6 +48,8 @@ var throttle_auto_button: Button
 var time_warp_window: Window
 var plan_flight_window: Window
 var plan_type_selector: OptionButton
+var plan_description_label: Label
+var plan_coast_slider: HSlider
 var launch_site_selector: OptionButton
 var plan_altitude_slider: HSlider
 var plan_inclination_slider: HSlider
@@ -635,9 +639,9 @@ func _open_time_warp() -> void:
 
 func _build_plan_flight_window() -> void:
 	plan_flight_window = Window.new()
-	plan_flight_window.title = "FLIGHT PLAN"
-	plan_flight_window.size = Vector2i(520,450)
-	plan_flight_window.min_size = Vector2i(460,360)
+	plan_flight_window.title = "MISSION FLIGHT PLANNER"
+	plan_flight_window.size = Vector2i(560,650)
+	plan_flight_window.min_size = Vector2i(480,560)
 	add_child(plan_flight_window)
 	var margin := MarginContainer.new()
 	margin.add_theme_constant_override("margin_left",18)
@@ -646,26 +650,34 @@ func _build_plan_flight_window() -> void:
 	margin.add_theme_constant_override("margin_bottom",16)
 	plan_flight_window.add_child(margin)
 	var stack := VBoxContainer.new()
-	stack.add_theme_constant_override("separation",10)
+	stack.add_theme_constant_override("separation",8)
 	margin.add_child(stack)
+
 	var kind_label := Label.new()
-	kind_label.text = "AUTOPILOT TRAJECTORY"
+	kind_label.text = "MISSION PROFILE  /  GUIDANCE SEQUENCE"
 	stack.add_child(kind_label)
 	plan_type_selector = OptionButton.new()
-	plan_type_selector.add_item("SUBORBITAL TEST / RETURN TO TOWER")
-	plan_type_selector.add_item("ORBITAL INSERTION / COAST")
-	plan_type_selector.item_selected.connect(func(i:int):
-		plan_altitude_slider.min_value = 80000.0 if i == 1 else 6000.0
-		plan_altitude_slider.max_value = 200000.0 if i == 1 else 50000.0
-		plan_altitude_slider.value = 150000.0 if i == 1 else 6000.0)
+	for preset in FlightPlanCatalog.get_presets():
+		plan_type_selector.add_item(str(preset.get("name","FLIGHT PROFILE")))
+		var item_index := plan_type_selector.item_count - 1
+		plan_type_selector.set_item_metadata(item_index,str(preset.get("id","")))
+		plan_type_selector.set_item_disabled(item_index,not bool(preset.get("available",false)))
 	stack.add_child(plan_type_selector)
+
+	plan_description_label = Label.new()
+	plan_description_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	plan_description_label.custom_minimum_size.y = 64
+	plan_description_label.add_theme_color_override("font_color",Color(0.72,0.78,0.82))
+	stack.add_child(plan_description_label)
+
 	var site_label := Label.new()
-	site_label.text = "LAUNCH / RECOVERY SITE"
+	site_label.text = "LAUNCH SITE"
 	stack.add_child(site_label)
 	launch_site_selector = OptionButton.new()
 	launch_site_selector.add_item("STARBASE / BOCA CHICA, TEXAS")
 	launch_site_selector.add_item("KENNEDY SPACE CENTER / CAPE CANAVERAL")
 	stack.add_child(launch_site_selector)
+
 	var altitude_label := Label.new()
 	altitude_label.text = "TARGET ALTITUDE: 6 km"
 	stack.add_child(altitude_label)
@@ -676,6 +688,7 @@ func _build_plan_flight_window() -> void:
 	plan_altitude_slider.value = 6000.0
 	plan_altitude_slider.value_changed.connect(func(v:float): altitude_label.text = "TARGET ALTITUDE: %.0f km" % (v/1000.0))
 	stack.add_child(plan_altitude_slider)
+
 	var inclination_label := Label.new()
 	inclination_label.text = "ORBITAL INCLINATION: 28.5°"
 	stack.add_child(inclination_label)
@@ -686,21 +699,70 @@ func _build_plan_flight_window() -> void:
 	plan_inclination_slider.value = 28.5
 	plan_inclination_slider.value_changed.connect(func(v:float): inclination_label.text = "ORBITAL INCLINATION: %.1f°" % v)
 	stack.add_child(plan_inclination_slider)
-	var hint := Label.new()
-	hint.text = "Orbital mode uses an experimental Earth-centred gravity and tangential insertion model. It is not a validated launch vehicle trajectory."
-	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	stack.add_child(hint)
-	var start := Button.new()
-	start.text = "APPLY PLAN + LAUNCH"
-	start.custom_minimum_size.y = 48
-	start.pressed.connect(func():
-		flight_plan_requested.emit({"type":"ORBITAL" if plan_type_selector.selected == 1 else "SUBORBITAL","target_altitude_m":plan_altitude_slider.value,"inclination_degrees":plan_inclination_slider.value,"launch_site_id":"KENNEDY" if launch_site_selector.selected == 1 else "STARBASE"})
-		plan_flight_window.hide())
-	stack.add_child(start)
+
+	var coast_label := Label.new()
+	coast_label.text = "ORBITAL COAST: 30 min"
+	stack.add_child(coast_label)
+	plan_coast_slider = HSlider.new()
+	plan_coast_slider.min_value = 0.0
+	plan_coast_slider.max_value = 5400.0
+	plan_coast_slider.step = 300.0
+	plan_coast_slider.value = 1800.0
+	plan_coast_slider.value_changed.connect(func(v:float): coast_label.text = "ORBITAL COAST: %.0f min" % (v/60.0))
+	stack.add_child(plan_coast_slider)
+
+	var sequence_hint := Label.new()
+	sequence_hint.text = "AUTOMATIC SEQUENCE  /  Pre-launch checks → ignition → ascent guidance → trajectory target → coast or descent → selected recovery. Two-stage Super Heavy separation is shown as a future profile until the booster vehicle is implemented."
+	sequence_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	sequence_hint.add_theme_color_override("font_color",Color(0.68,0.74,0.78))
+	stack.add_child(sequence_hint)
+
+	plan_type_selector.item_selected.connect(func(i:int):
+		_update_selected_flight_preset()
+	)
+	_update_selected_flight_preset()
+
+	var start_button := Button.new()
+	start_button.text = "APPLY FLIGHT PLAN + ARM AUTOPILOT"
+	start_button.custom_minimum_size.y = 50
+	start_button.pressed.connect(func():
+		var preset_id := str(plan_type_selector.get_item_metadata(plan_type_selector.selected))
+		var plan := FlightPlanCatalog.build_plan(preset_id,{
+			"target_altitude_m":plan_altitude_slider.value,
+			"inclination_degrees":plan_inclination_slider.value,
+			"coast_duration_s":plan_coast_slider.value,
+			"launch_site_id":"KENNEDY" if launch_site_selector.selected == 1 else "STARBASE"
+		})
+		if not plan.is_empty():
+			flight_plan_requested.emit(plan)
+			plan_flight_window.hide()
+	)
+	stack.add_child(start_button)
 	var close := Button.new()
 	close.text = "CANCEL"
 	close.pressed.connect(plan_flight_window.hide)
 	stack.add_child(close)
+
+
+func _update_selected_flight_preset() -> void:
+	if plan_type_selector == null or plan_type_selector.item_count == 0:
+		return
+	var preset_id := str(plan_type_selector.get_item_metadata(plan_type_selector.selected))
+	var preset := FlightPlanCatalog.get_preset(preset_id)
+	if preset.is_empty():
+		return
+	plan_description_label.text = str(preset.get("description",""))
+	var orbital := str(preset.get("type","SUBORBITAL")) == "ORBITAL"
+	plan_altitude_slider.min_value = 80000.0 if orbital else 6000.0
+	plan_altitude_slider.max_value = 200000.0 if orbital else 50000.0
+	plan_altitude_slider.value = float(preset.get("target_altitude_m",6000.0))
+	plan_inclination_slider.value = float(preset.get("inclination_degrees",28.5))
+	plan_coast_slider.value = float(preset.get("coast_duration_s",0.0))
+	launch_site_selector.select(1 if str(preset.get("launch_site_id","STARBASE")) == "KENNEDY" else 0)
+	plan_altitude_slider.editable = bool(preset.get("available",false))
+	plan_inclination_slider.editable = bool(preset.get("available",false)) and orbital
+	plan_coast_slider.editable = bool(preset.get("available",false)) and orbital
+	launch_site_selector.disabled = not bool(preset.get("available",false))
 
 
 func _open_plan_flight() -> void:
@@ -720,6 +782,7 @@ func update_telemetry(data:Dictionary) -> void:
 		float(data.get("air_density_kg_m3",0.0)),float(data.get("drag_deceleration_m_s2",0.0))
 	]
 	var phase_text := str(data.get("autopilot_phase","IDLE"))
+	phase_text += "  /  PROFILE %s  /  RECOVERY %s" % [str(data.get("flight_plan_id","")),str(data.get("recovery_mode",""))]
 	if int(data.get("world_slot",0)) > 0:
 		phase_text += "  /  WORLD %d · %s" % [int(data.get("world_slot",0)),str(data.get("world_name",""))]
 	phase_text += "  /  KENNEDY" if str(data.get("launch_site_id","STARBASE")) == "KENNEDY" else "  /  STARBASE"

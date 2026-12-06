@@ -1860,3 +1860,50 @@ The preview must show both the full external vehicle and a useful payload-bay/st
 Deployment is a physical event: the release mechanism separates the satellite from its carrier with configured relative velocity and direction. Validate clearances and collision risk against the vehicle and other payloads. Once deployed, each satellite becomes a persistent orbital object with its own identity, state, orbit and inspect/track controls. Payload manifests, adapter/carrier assembly, deployment status and orbital objects must be saved and restored independently within the active World. No cross-World payload leakage is permitted.
 
 **Acceptance criteria:** satellites can be selected and assembled from physical 3D parts; interfaces and clearances are validated; multiple payloads are supported; mass and centre-of-mass changes affect flight; unsupported configurations are blocked or explicitly warned; deployment produces persistent orbital objects; and payload state survives save/reload and route-planner navigation.
+
+
+## Boca Chica primary launch complex and authored visual direction
+
+Boca Chica / Starbase is the default main launch and recovery location. It receives a redesigned, game-authored site layout informed by public references, with clear separation between factual reference features, estimates and gameplay-only additions. The visual quality bar is intentional placement: every asset has a function, deliberate location, coherent scale/material treatment, provenance/licence and performance/collision policy. Empty space is retained where it supports safe operating envelopes and believable circulation; random prop scatter and arbitrary duplication are prohibited.
+
+The site is built groundwork-first: extend the terrain and coastal ground footprint, establish the local datum and elevation, then construct graded hardstand, roads, drainage, berms, pad aprons, safety zones, utility corridors, propellant compounds, production/storage buildings and support areas. Only after this site plan is coherent should the tower roster and small environmental details be added.
+
+The tower roster is configurable. The primary tower is a full-size Starship Mechazilla. A separately located second full-size tower is supported where clearances and logistics justify it. An alternative compact Falcon-derived Chopstick tower is also supported; it is a distinct archetype with smaller structural massing, narrower capture geometry, its own foundation and explicit compatible vehicle profiles. It must not be created by uniformly shrinking the Starship tower mesh, and it must reject incompatible Starship/Super Heavy assignments. Two complete towers must never be placed at identical coordinates; any future shared dual-bay tower requires its own engineered archetype and clearance/structural validation. Any Falcon-derived test article or non-operational facility is labelled simulator-designed.
+
+See [Boca Chica Visual Direction and Site Layout](BOCA_CHICA_VISUAL_DIRECTION_AND_SITE_LAYOUT.md) for the full zone plan, authoring standards, implementation order and acceptance gates. This is a design decision, not a claim that the redesign or additional towers have already been implemented.
+
+
+
+## Falcon 9 location and Boca Chica experimental catch-arm clarification
+
+The dedicated Falcon 9 launch site is in Florida, in the Kennedy Space Center / Cape Canaveral area. It is a separate launch and processing complex with its own pad, transporter/erector, integration facilities, propellant/utilities and support infrastructure, based on verified public references.
+
+Boca Chica is not to receive a dedicated Falcon 9 launch site or full Falcon 9 launch tower. Boca Chica remains the primary Starship/Super Heavy complex. It may include only a separate, compact Falcon 9 booster catch-arm installation as a clearly labelled simulator-designed experimental recovery feature. This is not a launch tower and must be positioned on a dedicated recovery/handling apron without interfering with Starship operations. Its geometry, contact interfaces, load limits and vehicle compatibility must be designed specifically for the selected Falcon 9 booster test article and physically validated. Do not imply this is an existing SpaceX operational recovery method.
+
+The site allocation and acceptance criteria are detailed in [Boca Chica Visual Direction and Site Layout](BOCA_CHICA_VISUAL_DIRECTION_AND_SITE_LAYOUT.md).
+
+
+## Mission Flight Planner and Automatic Flight Profiles (December 2026)
+
+The flight planner is being expanded from a simple suborbital/orbital selector into a data-driven mission-profile system. Each selectable profile defines trajectory type, target altitude, launch site, coast duration and recovery mode. The selected profile is persisted with the vehicle/World state and reported in mission telemetry.
+
+Initial playable profiles:
+- Starship suborbital ascent → belly-flop → flip → powered return → Starbase tower catch.
+- Starship suborbital ascent → broadside unpowered water approach → simulated splashdown.
+- Starship orbital insertion → orbital coast, remaining in orbit for manual follow-up.
+- Starship orbital insertion → timed coast → automatic re-entry → simulated water splashdown.
+- Starship orbital insertion → timed coast → automatic re-entry → terminal flip and tower-catch approach.
+
+The planner validates profile IDs and recovery methods before launch. The HUD exposes profile selection, launch site, target altitude, orbital inclination and orbital coast duration. The mission-control telemetry identifies the active profile, recovery mode, flight phase and mission events.
+
+### Two-stage mission sequence and current implementation boundary
+
+The integrated Super Heavy + Starship profile is deliberately visible but locked. The current playable vehicle is a standalone Starship upper-stage prototype; there is not yet a physical Super Heavy vehicle entity, a two-body launch stack, booster engine model, interstage/hot-staging geometry, separation impulse model or independent booster recovery controller. The game must not report stage separation as completed or simulate a fake separation event until those systems exist.
+
+The next two-stage implementation must provide a coordinated mission director with explicit, testable events: pre-launch and propellant readiness; booster and ship ignition sequencing; liftoff; ascent guidance; throttle/engine management; hot-stage preparation; physical separation and independent body/velocity states; Starship engine start and upper-stage continuation; booster boostback, entry, landing burn and tower catch; Starship orbital/suborbital mission, re-entry and selected recovery. Every event needs a timestamp, telemetry marker, abort/hold conditions, vehicle ownership and deterministic QA coverage.
+
+Water splashdown is currently a gameplay-level recovery endpoint, not validated hydrodynamics, flotation, structural impact or a real SpaceX flight profile. Orbital guidance and return remain experimental approximations. Do not label these systems flight-certified or operationally accurate.
+
+### QA expansion
+
+The GitHub flight farm now runs separate headless instances against the actual main scene, with each agent assigned a different mission profile and wind condition. A planner/recovery contract test checks profile availability, stage-stack gating, water approach/contact and timed orbital return. Each agent writes an independent JSON report with flight-plan ID, recovery mode, phase history, vehicle telemetry and events. Local GitHub artifacts remain authoritative; Cloudflare upload is optional and fail-soft until Worker secrets are configured.

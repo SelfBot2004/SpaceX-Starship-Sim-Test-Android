@@ -228,3 +228,140 @@ Documentation, a catalogue entry, a passing JSON validator, a desktop test or an
 ### Current next task
 
 **A5 — install the verified development-branch APK on the Galaxy A15.** Download the artifact from [workflow run 47598524550](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47598524550), follow `docs/ANDROID_INSTALL_AND_DEVICE_TEST_CHECKLIST.md`, and record the first device smoke test. Do not start the full Super Heavy or payload implementation before the current build/install path is repeatable.
+
+
+## Flight Test Farm and remote telemetry — new workstream
+
+The Cloudflare receiver scaffold is committed on `feature/flight-test-farm-cloudflare`; it is **not deployed or connected to Godot/Actions yet**.
+
+1. [x] **D0 — Cloudflare service scaffold.** Add Worker ingestion API, R2 object storage binding, D1 batch/run index schema, sample payload, local secret exclusions and account/deployment runbook.
+2. [ ] **D1 — Cloudflare account provisioning.** Create the R2 bucket and D1 database, apply schema, configure Worker secret and deploy. Requires the account owner to sign in and approve setup.
+3. [ ] **D2 — Ingestion smoke test.** Verify health endpoint, authenticated upload, duplicate retry behaviour, D1 index and R2 object retrieval.
+4. [ ] **D3 — Deterministic Godot test harness.** Run the actual Godot scene headlessly with repeatable scenario IDs/seeds; export timestamped telemetry samples and per-flight summaries.
+5. [ ] **D4 — 40–80 scenario flight matrix.** Add bounded parallelism, nominal/edge/fault/recovery/performance scenarios and clear timeout/failure classification.
+6. [ ] **D5 — Durable dual output.** Always upload local GitHub Actions artifacts first; forward batches to Cloudflare only when secrets exist. Remote errors must never discard local test results.
+7. [ ] **D6 — Playability scoring.** Evaluate mission completion, controllability, stability, landing/catch outcomes, recoverability, frame/physics performance and regression thresholds. Keep physics correctness separate from game-feel scores.
+8. [ ] **D7 — Results dashboard.** Add run comparison, telemetry plots, scenario filters, failure clustering and build-to-build regression view. Protect non-health routes; do not publish a shared ingest credential to browsers.
+
+**Telemetry sampling rule:** capture dense samples during important flight phases and lower-rate samples during long coast periods. Upload in bounded batches rather than one request per physics frame. R2 stores full sample files; D1 stores only searchable summaries and batch metadata.
+
+**Google Drive note:** Drive is suitable as a secondary export/archive destination for completed CSV/JSON/Parquet reports, but not as the primary live telemetry ingestion/database layer. Google Drive is currently unavailable as a connected plugin in this ChatGPT workspace, so Cloudflare is the active setup path. A Drive export can be revisited later if the connector becomes available.
+
+## Automated QA and bug discovery — Flight Test Farm extension
+
+**Status:** API and D1 schema foundation implemented on `feature/flight-test-farm-cloudflare`; live deployment and runtime integration remain pending.
+
+The 40–80 test agents are not interchangeable repeat loops. Each run is assigned a test role and a deterministic scenario/seed. The initial 40-agent allocation is:
+
+- Agents 01–05: pad, ignition, launch and liftoff.
+- Agents 06–10: booster ascent, engine events and stage separation.
+- Agents 11–15: Ship ascent, orbital control and mission profile.
+- Agents 16–20: re-entry, heating abstractions, flaps and aerodynamic control.
+- Agents 21–25: booster return, approach geometry and tower catch.
+- Agents 26–30: Ship return, approach geometry and tower catch.
+- Agents 31–35: landing precision, servicing and turnaround.
+- Agents 36–40: stress, fault injection, edge conditions and performance.
+
+Agents must vary declared parameters (mass, fuel, wind, damage, timing and control mode) around a stable seed. A result must record its build SHA, scenario ID, seed, agent ID, expected outcome, actual outcome and relevant telemetry/evidence references. Agent count is a target configuration, not a claim that 40 workers are running.
+
+### Bug discovery and confirmation loop
+
+1. Detect an anomaly using explicit scenario assertions and telemetry thresholds; do not label every unusual but valid flight as a bug.
+2. Submit a structured report with severity, subsystem, scenario, expected/actual behaviour, build SHA, seed, run and evidence references.
+3. Group exact matching reports by deterministic fingerprint and count independent occurrences.
+4. Assign other agents to reproduce the same seed, then vary one parameter at a time to find the failure boundary.
+5. Human triage confirms, rejects or marks the report as duplicate; severity and status remain visible in the index.
+6. Create a proposed fix on a separate branch, run the baseline and regression matrix, and require human review before merge.
+
+The Cloudflare schema now includes `test_agents`, `bug_reports`, `bug_occurrences`, `improvement_runs` and `regression_results`. The Worker exposes authenticated `POST /v1/bugs` and `GET /v1/bugs`. Telemetry batches carry a SHA-256 payload digest: identical retries are duplicates; a changed payload reusing a run/sequence is rejected with HTTP 409. If an R2 object exists but D1 indexing was interrupted, an identical retry repairs the missing index rows.
+
+### Guardrails and acceptance gates
+
+- Test agents may report and reproduce defects; they must never silently edit the game, merge a patch or approve their own fix.
+- Preserve local GitHub Actions artifacts before optional Cloudflare forwarding.
+- Do not expose the ingest token in a browser dashboard. A separate read-only dashboard credential is required before public/shared dashboard access.
+- Keep raw time-series and evidence in private R2; keep searchable summaries and indexes in D1.
+- Deduplicate exact reports only. Similar-but-not-identical reports remain separate until human or later semantic triage.
+- Do not claim agent activity, bug counts, playability scores or improvements until real Godot scenarios have run and results have been ingested.
+
+**QA workstream acceptance:** schema applies to the provisioned D1 database; Worker contract checks pass; authenticated telemetry and bug smoke tests pass; duplicate/conflict behaviour is verified; local artifacts survive remote failure; the deterministic Godot harness runs at least one real scenario before expanding to 40–80; regression results are tied to exact baseline/candidate build SHAs.
+
+
+## Phase 4A — Boca Chica primary site redesign and authored environment
+
+**Design specification:** [Boca Chica Visual Direction and Site Layout](BOCA_CHICA_VISUAL_DIRECTION_AND_SITE_LAYOUT.md).
+
+Boca Chica is the main/default launch and recovery site. Treat it as a redesigned, game-authored interpretation informed by public references; do not imply the proposed layout is the real facility's exact arrangement.
+
+Implementation order is deliberately groundwork-first:
+1. Establish site datum, scale, north/orientation, elevation baseline and playable boundary.
+2. Extend the terrain/coastline and ground footprint around the existing playable area.
+3. Lay out graded hardstand, roads, turning radii, drainage, berms, pad aprons and marked keep-out zones.
+4. Establish surveyed foundations, pad centres and vehicle/tower alignment.
+5. Add coherent utility corridors, propellant compounds, production/storage buildings and support facilities.
+6. Place the primary full-size Starship tower and a separately located secondary tower.
+7. Add small props, surface wear, lighting, markings and vegetation only after the site plan is accepted.
+
+### Configurable tower roster
+
+- Support one or more independently identified tower facilities in the site configuration and persistent World state.
+- The primary archetype is a full-size Starship Mechazilla tower.
+- Support a second full-size Starship tower where the site-clearance plan supports it.
+- Support an alternative compact Falcon-derived Chopstick tower with a deliberately smaller structural design, narrower capture span, its own foundations and compatible vehicle profiles.
+- Do not place two complete Mechazilla scenes at the same coordinates or treat duplicate towers as a valid dual-arm design. A future shared dual-bay tower must be engineered and represented as its own explicit archetype.
+- The compact tower must reject incompatible Starship/Super Heavy profiles. Any Falcon-derived test article and its facility must be labelled simulator-designed unless supported by evidence.
+
+### Authored-asset quality gate
+
+Every placed asset requires a defined function, deliberate placement, scale/pivot, material rationale, provenance/licence, collision/LOD policy and performance budget. Avoid arbitrary prop scatter, repeated identical clusters, floating/intersecting objects, generic sci-fi decoration and pseudo-text. Intentional negative space and clear operational circulation are part of the visual design.
+
+**Exit gate:** overhead and ground-level site-plan reviews pass; roads and vehicle routes connect; tower foundations and swept volumes clear; no duplicate/intersecting structures; each facility has a unique persistent ID; terrain, utilities and support zones read as one coherent coastal industrial campus; Android LOD and performance budgets are measured.
+
+**Status:** design specified; no new terrain, tower or site scene is claimed as implemented.
+
+
+
+### Tower siting and architectural finish (Phase 4A detail)
+
+Tower placement is a constrained site-planning decision, not manual prop placement. Compare candidate positions using operational alignment, plume/keep-out envelopes, arm swept volumes, foundations/terrain, drainage, transport access, utility routing, emergency circulation, camera sightlines and overall visual composition. Safety and collision constraints are hard pass/fail gates; visual quality cannot compensate for a failed clearance. Record the selected location and why alternatives were rejected.
+
+The full-size Starship towers should use an authored, render-inspired cladded industrial architecture: a readable load-bearing frame with selected broad panelled faces, enclosed service/lift cores, aligned panel bays, access doors, vents and maintenance openings. Keep chopsticks, carriage, catch interfaces and essential moving mechanisms exposed and readable. The compact Falcon-derived tower receives a lighter, smaller cladding treatment and distinct silhouette. Cladding is visual architecture only: it must not alter capture geometry or intersect operating systems.
+
+Acceptance adds day/night and multiple-distance visual reviews, separate render/collision/operating-envelope validation, and mobile LOD/draw-call checks. Exact real-world structural clearances must be sourced or explicitly labelled gameplay assumptions.
+
+
+### Falcon 9 site allocation correction
+
+- Put the dedicated Falcon 9 launch and processing complex in Florida (Kennedy Space Center / Cape Canaveral), as a separate location with a verified pad/layout reference and its own support infrastructure.
+- Do not build a Falcon 9 launch site or complete Falcon 9 tower at Boca Chica.
+- Boca Chica may contain a standalone, compact Falcon 9 booster catch-arm installation only. Treat it as a simulator-designed experimental recovery feature, not a launch tower or existing operational SpaceX system.
+- The Boca Chica catch-arm must have its own foundation, handling apron, vehicle-specific capture geometry, load limits and exclusion envelope, clear of Starship launch/catch operations.
+- Keep Florida launch facilities, Boca Chica experimental recovery equipment and NASA's VAB/Artemis landmark as distinct site entities and clearly label their roles.
+
+
+
+## New workstream — Mission Flight Planner, Recovery Profiles and Multi-Agent QA
+
+### Delivered on feature branch (code and CI implementation; validation still in progress)
+
+- Added a data-driven flight preset catalogue with stable IDs, descriptions, trajectory settings, coast duration and recovery method.
+- Added playable Starship profiles for suborbital tower catch, suborbital water splashdown, orbital coast, orbital water return and orbital tower return.
+- Reworked the flight-plan window into a mission profile selector with target altitude, launch site, orbital inclination and coast-duration controls.
+- Added plan validation before application and included active profile/recovery data in persistent vehicle state and telemetry.
+- Added unpowered broadside water-approach guidance and a simulated splashdown contact endpoint with a hard-impact failure state.
+- Added automatic orbital coast completion and automatic re-entry for profiles with a selected recovery destination.
+- Added planner/recovery contract tests and expanded the GitHub Actions flight farm to five separate full-scene Godot instances, each assigned a distinct flight plan.
+- Test artifacts are retained in GitHub Actions; Cloudflare upload remains optional until credentials are configured.
+
+### Explicit limitation — two-stage staging
+
+The Super Heavy + Starship profile is shown as locked, not playable. The current prototype has a standalone Starship upper-stage vehicle only. Do not implement a cosmetic-only stage separation or claim a two-stage flight. The physical booster, stack assembly, stage coupling, separation dynamics, independent booster control and booster recovery need to be implemented in the vehicle/recovery workstream first.
+
+### Next acceptance gates
+
+1. Pass Godot import, existing regression suite, planner/recovery contract tests and Android APK build.
+2. Inspect each flight-agent report and tune test duration/acceptance thresholds from actual observed phase progression; do not mark a profile complete from launch-only telemetry.
+3. Validate suborbital catch and splashdown through their terminal states; validate orbital insertion/coast/re-entry separately with adequate simulation duration.
+4. Add the physical Super Heavy entity and two-stage mission director; only then unlock stage separation and booster recovery QA.
+5. Configure Cloudflare Worker URL/token secrets and verify live D1/R2 ingestion without losing GitHub artifacts.
+6. Expand from five mission agents to the planned 40-agent matrix after the profiles and acceptance criteria are stable.

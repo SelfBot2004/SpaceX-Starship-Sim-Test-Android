@@ -1,0 +1,40 @@
+name: Flight Telemetry Worker Validation
+
+on:
+  push:
+    branches: [ main, 'phase/**', 'feature/**' ]
+    paths:
+      - 'cloudflare/flight-telemetry/**'
+      - 'scripts/validate-flight-telemetry.mjs'
+      - '.github/workflows/flight-telemetry-worker.yml'
+  pull_request:
+    branches: [ main, 'phase/**' ]
+    paths:
+      - 'cloudflare/flight-telemetry/**'
+      - 'scripts/validate-flight-telemetry.mjs'
+      - '.github/workflows/flight-telemetry-worker.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-worker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check Worker JavaScript syntax
+        run: node --check cloudflare/flight-telemetry/src/index.js
+      - name: Check required deployment files
+        run: |
+          test -s cloudflare/flight-telemetry/wrangler.toml
+          test -s cloudflare/flight-telemetry/schema.sql
+          test -s cloudflare/flight-telemetry/sample-batch.json
+          test -s docs/FLIGHT_TEST_FARM_CLOUDFLARE_SETUP.md
+      - name: Validate Worker and database contracts
+        run: node scripts/validate-flight-telemetry.mjs
+      - name: Run Worker behaviour tests
+        run: node --test cloudflare/flight-telemetry/test/worker.test.mjs

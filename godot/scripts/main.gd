@@ -1,5 +1,7 @@
 extends Node3D
 
+const FlightPlanCatalog = preload("res://scripts/flight_plan_catalog.gd")
+
 const VehicleScene = preload("res://scenes/flight_vehicle.tscn")
 const HudScene = preload("res://scripts/flight_hud.gd")
 const WorldStoreScript = preload("res://scripts/world_store.gd")
@@ -17,6 +19,7 @@ var sun_light: DirectionalLight3D
 var fill_light: DirectionalLight3D
 var render_quality := "BALANCED"
 var site_root: Node3D
+var water_recovery_surface: MeshInstance3D
 var kennedy_scenery: Node3D
 var launch_site_id := "STARBASE"
 var telemetry_accumulator := 0.0
@@ -1148,6 +1151,10 @@ func _on_world_selected(slot_index: int) -> void:
 		vehicle.apply_persistent_state(vehicle_state)
 	else:
 		vehicle.reset_flight_test()
+	if vehicle.recovery_mode == "WATER_SPLASHDOWN":
+		_set_water_recovery_surface(true,vehicle.target_position)
+	else:
+		_set_water_recovery_surface(false,Vector3.ZERO)
 	var environment_state: Variant = active_world.get("environment_settings",{})
 	if environment_state is Dictionary and not environment_state.is_empty():
 		vehicle.set_atmosphere_settings(environment_state)
@@ -1242,7 +1249,12 @@ func _on_throttle_override_reset() -> void:
 
 
 func _on_flight_plan_requested(plan: Dictionary) -> void:
-	if vehicle.autopilot_phase not in ["IDLE","CAUGHT","LANDED","NO FUEL"]:
+	var validation := FlightPlanCatalog.validate_plan(plan)
+	if not bool(validation.get("valid",false)):
+		hud.show_debug_log_error(str(validation.get("reason","Flight plan is invalid.")))
+		_write_debug_event("FLIGHT_PLAN_REJECTED","reason=%s;plan=%s" % [str(validation.get("reason","")),JSON.stringify(plan)])
+		return
+	if vehicle.autopilot_phase not in ["IDLE","CAUGHT","LANDED","NO FUEL","SPLASHDOWN","SPLASHDOWN_HARD"]:
 		hud.show_debug_log_error("Finish the current flight or return to the pad before applying a new plan.")
 		_write_debug_event("FLIGHT_PLAN_REJECTED","phase=%s" % vehicle.autopilot_phase)
 		return
@@ -1250,8 +1262,37 @@ func _on_flight_plan_requested(plan: Dictionary) -> void:
 	if not _set_launch_site(str(plan.get("launch_site_id",launch_site_id)),true):
 		return
 	vehicle.start_planned_flight(plan)
+	if vehicle.recovery_mode == "WATER_SPLASHDOWN":
+		# The splashdown zone is deliberately offset from the launch pad into the site perimeter.
+		vehicle.target_position = vehicle.launch_site_origin + Vector3(0.0,0.0,-2200.0)
+		_set_water_recovery_surface(true,vehicle.target_position)
+	else:
+		_set_water_recovery_surface(false,Vector3.ZERO)
 	_write_debug_event("FLIGHT_PLAN_APPLIED","plan=%s" % JSON.stringify(plan))
 	_save_active_world("flight_plan")
+
+
+func _set_water_recovery_surface(enabled: bool,center: Vector3) -> void:
+	if is_instance_valid(water_recovery_surface):
+		water_recovery_surface.queue_free()
+		water_recovery_surface = null
+	if not enabled or not is_instance_valid(site_root):
+		return
+	water_recovery_surface = MeshInstance3D.new()
+	water_recovery_surface.name = "PlannedWaterSplashdownZone"
+	var water_mesh := PlaneMesh.new()
+	water_mesh.size = Vector2(2400.0,2400.0)
+	water_recovery_surface.mesh = water_mesh
+	var water_material := StandardMaterial3D.new()
+	water_material.albedo_color = Color(0.025,0.13,0.19,1.0)
+	water_material.metallic = 0.22
+	water_material.roughness = 0.24
+	water_material.clearcoat_enabled = true
+	water_material.clearcoat = 0.35
+	water_material.clearcoat_roughness = 0.18
+	water_recovery_surface.material_override = water_material
+	water_recovery_surface.position = Vector3(center.x,0.015,center.z)
+	site_root.add_child(water_recovery_surface)
 
 
 func _on_attitude_changed(pitch: float,yaw: float,roll: float) -> void:
