@@ -1,0 +1,55 @@
+# Starbase Expansion and Landscape Touch Controls
+
+Status: first implementation pass committed; automated validation is running. The new launch complexes are low-poly scenery/layout prototypes, not yet seven independently selectable and operational launch facilities.
+
+## Boca Chica / Starbase campus expansion
+
+The existing Starbase coastal scenery now adds seven separate launch/recovery complex prototypes beyond the original pad:
+
+| Complex | Type | Distinguishing structures |
+|---|---|---|
+| OLM Complex North | Modern OLM-style | Elevated launch mount, service columns, fluid pipes, QD arms, chopsticks |
+| OLM Complex East | Modern OLM-style | OLM deck, flame-deflector apron, service gantry and tank cluster |
+| OLM Complex South | Modern OLM-style | OLM deck, QD structures, catch-arm silhouette |
+| OLM Complex Coast | Modern OLM-style | OLM deck, service tower and local tank farm |
+| Legacy Test Stand A | Older test stand | Open steel frame, instrument deck and static test mount; no OLM |
+| Catch Tower West | Catch-only | Open vehicle bay and paired catch arms; no OLM |
+| Catch Tower East | Catch-only | Open vehicle bay and paired catch arms; no OLM |
+
+The campus boundary has been extended to include the new complexes, with perimeter markers and security gatehouse proxies. The complexes are distributed over an expanded game-world coastal site to make room for their approach and service aprons. Their locations are design approximations, not surveyed SpaceX property coordinates. Publicly available maps and permits are references; no third-party satellite tiles have been bundled.
+
+Each complex has a coarse collision envelope for flight-clearance prototyping. These envelopes need refinement into separate tower, arm, hardstand and service-vehicle colliders before they can be used for final trajectory validation.
+
+### Operational gap
+
+The existing reusable Mechazilla controller remains bound to the currently active primary facility. The seven new structures are not yet individually selectable, independently animated, or wired to their own launch/catch operations. The next facility pass must introduce a data-driven facility registry, select an active complex in the flight-plan UI, instantiate the correct operational controller, and test the same launch/recovery state machine against each facility's dimensions. Do not describe the seven additions as seven completed operational Mechazillas.
+
+## Landscape touch controls
+
+The flight HUD now has a **PILOT UI** toggle. It opens/closes the right-side flight-control panel and a compact lower-left touch pad. The touch pad uses press-and-hold buttons for pitch, yaw and roll; releasing a button returns that axis input to zero. The old attitude sliders have been removed from the visible control panel. Throttle remains a slider for continuous fine control.
+
+The touch pad uses a transparent dark panel and larger buttons intended for 16:9 landscape use on the Galaxy A15 5G. It is hidden by default so the vehicle and camera remain visible. The panel still contains advanced controls for users who want them.
+
+Device acceptance remains outstanding. Test on the physical Galaxy A15 at native landscape resolution, check Android safe areas, simultaneous multi-touch, button release when the app loses focus, and ensure touch controls do not obstruct the vehicle during camera-critical manoeuvres.
+
+## Physics and engine development sequence
+
+The project must not claim engineering-grade fidelity based only on visually plausible effects. The next development sequence is:
+
+1. **Flight-model verification:** independently validate mass properties, centre of mass, inertia tensor, thrust curves, engine throttle limits, gimbal response, propellant consumption, aerodynamic drag/lift, flap authority, RCS and angular damping.
+2. **Atmosphere model:** altitude-dependent density, pressure, temperature, speed of sound, viscosity/Reynolds effects where justified, wind profiles, dynamic pressure and heating proxies. Use documented reference atmospheres and explicitly label game-tuning assumptions.
+3. **Thermal model:** convective heating trends, radiative cooling, material temperature states, thermal protection limits and damage accumulation. Keep a bounded real-time approximation suitable for mobile hardware.
+4. **Space environment:** vacuum drag suppression, near-zero ambient pressure, solar illumination/shadow, radiative heat exchange and thermal inertia. Space is not represented as a volume of air at a very low temperature; exposed surfaces heat and cool according to radiation and absorbed energy.
+5. **Orbital mechanics:** inertial/world reference frames, gravitational acceleration, atmosphere transition, orbital energy, angular momentum, numerical integration stability and re-entry interface.
+6. **Staging and recovery:** independently simulated Super Heavy, separation impulses, boostback, entry, landing burn, vehicle-to-tower relative motion, contact constraints and load transfer.
+7. **Facility operations:** selectable launch complex, pad-specific collision meshes, quick disconnects, deluge, propellant service, hold-down/release, catch arm motion, actuator limits and fault states.
+8. **QA and device profiling:** deterministic unit tests, parameter sweeps, Monte Carlo dispersions, long-duration stability tests, Android APK validation, thermal/performance profiling and physical-device play tests.
+
+The mobile performance target remains a stable 60 FPS at 720p-equivalent rendering where feasible. Prefer deterministic low-poly geometry, instancing, LOD, culling and bounded particle counts over dense unoptimised scene meshes. High-detail rendering must remain optional.
+
+## Acceptance gates
+
+- No flight profile is called reliable until repeated nominal runs and off-nominal cases pass without fuel starvation, ground penetration, collision-envelope violations or unstable numerical behaviour.
+- No launch complex is called operational until its controller, pad services, collision geometry, launch sequence and recovery sequence have passed automated tests.
+- No Android control layout is called accepted until checked on the target phone in landscape with multi-touch.
+- No atmosphere or space model is called physically validated until compared with reference equations/data and documented with its limitations.
