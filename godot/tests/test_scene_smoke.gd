@@ -231,7 +231,11 @@ func _run_smoke_test() -> void:
 		push_error("Kennedy selection must move the active site and reveal the VAB/SLS scenery.")
 		quit(1)
 		return
-	scene.call("_save_active_world","kennedy_site_smoke")
+	if not scene.call("_set_launch_site","OLM_COMPLEX_NORTH",true):
+		push_error("Secondary OLM must remain selectable after Kennedy operations.")
+		quit(1)
+		return
+	scene.call("_save_active_world","secondary_facility_persistence")
 	scene.call("_exit_to_menu")
 	scene.call("_on_world_selected",0)
 	if scene.get("launch_site_id") != "STARBASE" or scene.get("kennedy_scenery").visible or vehicle.global_position.distance_to(Vector3(15.0,325.0,-8.0)) > 0.1:
@@ -240,8 +244,8 @@ func _run_smoke_test() -> void:
 		return
 	scene.call("_exit_to_menu")
 	scene.call("_on_world_selected",1)
-	if scene.get("launch_site_id") != "KENNEDY" or not scene.get("kennedy_scenery").visible or absf(vehicle.global_position.x-9880.0) > 0.1:
-		push_error("World 2 must independently restore its Kennedy site selection and launch-pad position.")
+	if scene.get("launch_site_id") != "OLM_COMPLEX_NORTH" or scene.get("kennedy_scenery").visible or vehicle.global_position.distance_to(Vector3(-1100.0,25.125,180.0)) > 0.1:
+		push_error("World 2 must independently restore its secondary OLM facility selection and launch-pad position.")
 		quit(1)
 		return
 	scene.call("_on_world_reset_requested",0)
