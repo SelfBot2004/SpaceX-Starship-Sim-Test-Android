@@ -77,6 +77,8 @@ The suborbital configuration retains gameplay placeholders for dry mass (120 t),
 
 ## Verification
 
+The project now includes a dedicated SVG application icon configured in `project.godot`. The latest Android ARM64 workflow exported and signature-verified the APK (v2 and v3 schemes). Headless GLB import still emits a non-fatal null-texture warning that remains under investigation.
+
 The Godot CI workflow has successfully imported/parsed the project and run:
 - Flight-model calculation tests.
 - Main-scene and vehicle smoke test, including a 3D rigid-body powered lift-off check.
