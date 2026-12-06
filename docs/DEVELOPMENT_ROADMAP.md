@@ -183,8 +183,8 @@ Each checkbox is a separate small task/commit where practical.
 
 1. [x] **A1 — Make Android build CI follow the development branch.** The Godot Android APK workflow now runs on `main` and `phase/**` pushes, with pull-request coverage for both.
 2. [x] **A2 — Put the same headless test gates in the APK workflow.** Project import, flight-model, scene smoke, autopilot and World-store tests now run before export.
-3. [ ] **A3 — Export and verify the development-branch APK.** Current workflow run: [47598524550](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47598524550) — in progress at the time of this update. Confirm ARM64 ABI, package ID, versionCode, signature, file size and SHA-256 in the workflow summary.
-4. [ ] **A4 — Make the artifact easy to find.** Publish the APK as a clearly named, short-retention Actions artifact initially; move to a versioned GitHub Release only after a stable signing identity and release process are in place.
+3. [x] **A3 — Export and verify the development-branch APK.** Run [47598524550](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47598524550) completed successfully for build commit `f099b2b`; all four Godot test suites, ARM64 APK export and signature/package verification passed. Artifact size: 37,891,387 bytes; GitHub artifact SHA-256: `0793d9f3f62e683a717a4fa1947662aff2d372aa6627224e12d9661e67536799`.
+4. [x] **A4 — Make the artifact easy to find.** Published as `starship-flight-test-android-arm64-beta`; the artifact is available until 20 December 2026. Keep it as an Actions artifact until stable signing/release management is in place.
 5. [ ] **A5 — Install on the Galaxy A15.** Download the artifact ZIP using the phone browser, extract the APK, open it from Downloads and approve Android's install-from-this-source prompt if Android asks. Launch it and record the result.
 6. [ ] **A6 — Run the first phone smoke test.** Check cold launch, landscape layout, four World menu, start/stop flight, manual inputs, autopilot, camera orbit/zoom, pause/resume, exit/reopen and debug-log export. Record device model, Android version, build SHA and any issues.
 7. [ ] **A7 — Capture performance evidence.** Record average/low frame rate, memory use, device temperature/throttling and any crashes during a repeatable flight session. Do not choose the final renderer/quality preset from desktop CI alone.
@@ -227,4 +227,4 @@ Documentation, a catalogue entry, a passing JSON validator, a desktop test or an
 
 ### Current next task
 
-**A3 — run the Godot Android APK workflow on the current development HEAD.** The workflow now triggers on `phase/**` pushes and runs the four Godot test suites before exporting. Confirm a green run and download its artifact before starting the physical-phone smoke test. Do not start the full Super Heavy or payload implementation before the current build/install path is repeatable.
+**A5 — install the verified development-branch APK on the Galaxy A15.** Download the artifact from [workflow run 47598524550](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47598524550), follow `docs/ANDROID_INSTALL_AND_DEVICE_TEST_CHECKLIST.md`, and record the first device smoke test. Do not start the full Super Heavy or payload implementation before the current build/install path is repeatable.
