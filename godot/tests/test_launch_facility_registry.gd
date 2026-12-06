@@ -65,5 +65,21 @@ func _initialize() -> void:
 		push_error("Catch-only tower must reject launch countdown and servicing commands.")
 		quit(1)
 		return
+	var leg_collision_count := 0
+	for child in operations.get_children():
+		if child is StaticBody3D and str(child.name).begins_with("TowerLegCollisionBody_"):
+			leg_collision_count += 1
+			if child.get_child_count() == 0 or not child.get_child(0) is CollisionShape3D:
+				push_error("Every active tower leg must have a collision shape.")
+				quit(1)
+				return
+	if leg_collision_count != 4:
+		push_error("Active Mechazilla must expose four physical tower-leg collision bodies.")
+		quit(1)
+		return
+	if not is_equal_approx(operations.tower_height_m,112.0) or not is_equal_approx(operations.carriage_max_m,100.0):
+		push_error("Facility-specific tower and carriage heights were not applied.")
+		quit(1)
+		return
 	print("PASS: 9 facility profiles, four added OLM sites, legacy no-OLM test stand, two catch-only towers, Kennedy profile and Princess House launch exclusion.")
 	quit(0)
