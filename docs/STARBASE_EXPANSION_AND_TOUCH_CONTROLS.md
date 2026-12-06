@@ -1,6 +1,6 @@
 # Starbase Expansion and Landscape Touch Controls
 
-Status: first implementation pass committed; automated validation is running. The new launch complexes are low-poly scenery/layout prototypes, not yet seven independently selectable and operational launch facilities.
+Status: first operational-selection pass implemented on the development branch. A data-driven registry now exposes the original Starbase pad, four additional OLM facilities, one legacy no-OLM test stand, two catch-only towers and Kennedy. The seven new Starbase structures remain low-poly prototypes; active operations are supplied by a shared site-configurable controller, not independent engineering-grade machinery.
 
 ## Boca Chica / Starbase campus expansion
 
@@ -20,9 +20,11 @@ The campus boundary has been extended to include the new complexes, with perimet
 
 Each complex has a coarse collision envelope for flight-clearance prototyping. These envelopes need refinement into separate tower, arm, hardstand and service-vehicle colliders before they can be used for final trajectory validation.
 
-### Operational gap
+### Operational selection pass
 
-The existing reusable Mechazilla controller remains bound to the currently active primary facility. The seven new structures are not yet individually selectable, independently animated, or wired to their own launch/catch operations. The next facility pass must introduce a data-driven facility registry, select an active complex in the flight-plan UI, instantiate the correct operational controller, and test the same launch/recovery state machine against each facility's dimensions. Do not describe the seven additions as seven completed operational Mechazillas.
+The flight-plan UI now lists the original Starbase pad, all four added OLM complexes, the legacy test stand, both catch-only towers and Kennedy. Selecting a facility moves the active launch origin, reconstructs the shared Mechazilla controller using that facility profile, and persists the selected ID with the World save. The selected static tower prototype is hidden and its coarse collision envelope disabled while the active controller is in use. Catch-only towers reject PREPARE and COUNTDOWN; the legacy stand can prepare for launch but does not advertise a catch capability. Princess House remains a separate landing-only destination and is deliberately excluded from the launch registry.
+
+This is an operational-selection foundation, not seven independent fully modelled Mechazillas. All facilities currently share the same procedural controller implementation with different height/capability settings. Pad-specific arm geometry, deluge, hold-down/release mechanics, separate actuator models, fine collision meshes, load transfer and per-facility full-flight trajectory QA remain unfinished. The site coordinates and dimensions are simulator layout assumptions, not surveyed SpaceX data.
 
 ## Landscape touch controls
 
@@ -82,7 +84,7 @@ These are useful simulator approximations, not a validated real-time CFD or ther
 | 1 | Core vehicle and flight-model regression baseline | Existing prototype; further calibration required |
 | 2 | Day/night, weather presentation and mobile visual budget | First implementation committed; device review outstanding |
 | 3 | Atmosphere pressure, temperature, Mach and heat-flux telemetry | First implementation committed; reference validation outstanding |
-| 4 | Seven independent Starbase facility profiles and selection | Not complete |
+| 4 | Seven Starbase facility profiles and selection | Registry and flight-plan selection implemented; pad-specific validation outstanding |
 | 5 | Facility-specific launch/catch controller, actuator and structural load model | Not complete |
 | 6 | Full Super Heavy stage, staging and recovery simulation | Not complete |
 | 7 | Orbital/re-entry validation and robust landing fuel planning | Not complete |
@@ -93,7 +95,7 @@ These are useful simulator approximations, not a validated real-time CFD or ther
 
 1. Add automated tests for the new atmosphere and thermal functions, then validate their outputs at sea level, tropopause, high-altitude ascent and re-entry conditions.
 2. Make weather presets reproducible and test transitions at day/night boundaries, while preventing cloud materials or particle systems from being recreated every frame.
-3. Add data-driven launch-facility definitions and selection; the seven new Starbase structures must not be advertised as operational until they use real controllers and pass pad-specific tests.
+3. Validate all nine facility profiles with pad-specific launch/catch trajectories, collision envelopes and Android visual review; current shared-controller profiles are an initial operational-selection pass.
 4. Correct catch physics and implement a constraint/load-transfer model rather than relying on a frozen vehicle state.
 5. Split the simulated vehicle into Starship and Super Heavy with independent mass, thrust, fuel and staging.
 6. Improve orbital integration and re-entry guidance using energy and orbital-state checks rather than altitude-only triggers.
