@@ -5,11 +5,13 @@ on:
     branches: [ main, 'phase/**', 'feature/**' ]
     paths:
       - 'cloudflare/flight-telemetry/**'
+      - 'scripts/validate-flight-telemetry.mjs'
       - '.github/workflows/flight-telemetry-worker.yml'
   pull_request:
     branches: [ main, 'phase/**' ]
     paths:
       - 'cloudflare/flight-telemetry/**'
+      - 'scripts/validate-flight-telemetry.mjs'
       - '.github/workflows/flight-telemetry-worker.yml'
   workflow_dispatch:
 
@@ -32,5 +34,5 @@ jobs:
           test -s cloudflare/flight-telemetry/schema.sql
           test -s cloudflare/flight-telemetry/sample-batch.json
           test -s docs/FLIGHT_TEST_FARM_CLOUDFLARE_SETUP.md
-      - name: Validate sample telemetry JSON
-        run: node -e "JSON.parse(require('node:fs').readFileSync('cloudflare/flight-telemetry/sample-batch.json', 'utf8'))"
+      - name: Validate Worker and database contracts
+        run: node scripts/validate-flight-telemetry.mjs
