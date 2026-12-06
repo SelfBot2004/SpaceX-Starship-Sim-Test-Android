@@ -1,7 +1,7 @@
 extends CanvasLayer
+class_name FlightHud
 
 const FlightPlanCatalog = preload("res://scripts/flight_plan_catalog.gd")
-class_name FlightHud
 
 signal throttle_changed(value: float)
 signal attitude_changed(pitch: float,yaw: float,roll: float)
