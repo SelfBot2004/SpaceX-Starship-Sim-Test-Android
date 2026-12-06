@@ -98,3 +98,6 @@ These are useful simulator approximations, not a validated real-time CFD or ther
 5. Split the simulated vehicle into Starship and Super Heavy with independent mass, thrust, fuel and staging.
 6. Improve orbital integration and re-entry guidance using energy and orbital-state checks rather than altitude-only triggers.
 7. Profile the complete game on the target Android handset and tune quality tiers against sustained frame time, memory and thermal throttling.
+
+
+The near-vacuum thermal approximation now switches from atmospheric convection to radiative cooling with a 3 K radiative sink plus approximate absorbed sunlight and Earth infrared loading. The vehicle receives the world-space solar direction from the environment controller so the simplified Earth-shadow test depends on orbital position rather than vehicle attitude. This is a first-order gameplay model only; it omits attitude-dependent panel absorptivity, Earth albedo geometry, eclipses through a full orbital ephemeris, internal heat paths and detailed TPS layers.
