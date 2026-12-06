@@ -1,6 +1,6 @@
 # Flight Test Farm — Cloudflare telemetry setup
 
-Status: **SCAFFOLDED — awaiting account setup and deployment**  
+Status: **CLOUDFLARE RESOURCES PROVISIONED — schema application, secret setup and deployment still pending**  
 Repository branch: `feature/flight-test-farm-cloudflare`
 
 This service is the optional remote sink for automated Godot flight-test telemetry. GitHub Actions remains the test runner and must retain a local artifact copy so a Cloudflare outage or quota limit never loses a test batch.
@@ -38,7 +38,7 @@ Use the official dashboard: https://dash.cloudflare.com/
 1. Sign in or create a Cloudflare account.
 2. Open **Workers & Pages** and confirm that Workers are available on the account.
 3. Open **R2 Object Storage** and enable it if prompted. If Cloudflare requests billing details to activate R2, review the displayed terms before proceeding; do not upgrade to a paid plan for this setup.
-4. Open **D1 SQL Database**.
+4. The existing R2 bucket is `appdebugtest` and the existing D1 database is `debugtest`; these are configured in `wrangler.toml`.
 5. Keep the account on the Free plan. Do not add a paid Workers plan or paid add-ons for this initial setup.
 
 Cloudflare free allowances and limits can change. Check the current official pages before enabling services:
@@ -55,13 +55,13 @@ The user currently works from an Android phone. The Cloudflare dashboard can be 
 In the terminal, from the repository root:
 
 ```bash
-npx wrangler@latest r2 bucket create starship-flight-telemetry
+(Already created) R2 bucket: `appdebugtest`. Do not create another bucket.
 ```
 
 ### 2. Create the D1 database
 
 ```bash
-npx wrangler@latest d1 create starship-flight-telemetry
+(Already created) D1 database: `debugtest`. Do not create another database. Its ID is already configured in `wrangler.toml`.
 ```
 
 Cloudflare prints a database UUID. Copy that UUID into `cloudflare/flight-telemetry/wrangler.toml`, replacing `REPLACE_WITH_D1_DATABASE_ID`. The UUID is an identifier, not a secret.
@@ -69,7 +69,7 @@ Cloudflare prints a database UUID. Copy that UUID into `cloudflare/flight-teleme
 ### 3. Apply the schema
 
 ```bash
-npx wrangler@latest d1 execute starship-flight-telemetry --remote --file=cloudflare/flight-telemetry/schema.sql
+npx wrangler@latest d1 execute debugtest --remote --file=cloudflare/flight-telemetry/schema.sql
 ```
 
 ### 4. Create a strong ingestion secret
