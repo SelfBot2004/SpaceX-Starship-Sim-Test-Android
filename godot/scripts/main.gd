@@ -1454,8 +1454,14 @@ func _on_flight_plan_requested(plan: Dictionary) -> void:
 		hud.show_debug_log_error("Finish the current flight or return to the pad before applying a new plan.")
 		_write_debug_event("FLIGHT_PLAN_REJECTED","phase=%s" % vehicle.autopilot_phase)
 		return
+	var requested_site_id := str(plan.get("launch_site_id",launch_site_id))
+	var requested_facility := LaunchFacilityRegistry.get_facility(requested_site_id)
+	if not requested_facility.is_empty() and not bool(requested_facility.get("launch_enabled",false)):
+		hud.show_debug_log_error("This is a recovery-only facility. Select a launch-capable pad before starting a flight.")
+		_write_debug_event("FLIGHT_PLAN_REJECTED","facility=%s;launch_enabled=false" % requested_site_id)
+		return
 	_set_time_warp(1.0,"new flight plan")
-	if not _set_launch_site(str(plan.get("launch_site_id",launch_site_id)),true):
+	if not _set_launch_site(requested_site_id,true):
 		return
 	vehicle.start_planned_flight(plan)
 	vehicle.landing_destination_id = str(plan.get("destination_id","LAUNCH_SITE"))
@@ -1475,6 +1481,10 @@ func _on_master_cutoff() -> void:
 
 
 func _on_launch_requested() -> void:
+	if mechazilla != null and not mechazilla.launch_enabled:
+		hud.show_debug_log_error("This is a recovery-only facility. Launch operations are disabled.")
+		_write_debug_event("LAUNCH_REJECTED","facility=%s;launch_enabled=false" % launch_site_id)
+		return
 	_set_time_warp(1.0,"new launch")
 	_write_debug_event("LAUNCH_COMMAND","plan=%s;target_altitude_m=%.0f" % [vehicle.flight_plan_type,vehicle.autopilot_target_altitude_m])
 	vehicle.start_automated_test_flight()
