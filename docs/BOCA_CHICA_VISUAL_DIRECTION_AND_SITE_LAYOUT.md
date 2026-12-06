@@ -132,3 +132,62 @@ Boca Chica is not considered visually complete until:
 - Real-world references, estimates and simulator-only additions are labelled accurately.
 
 **Current status:** This is an approved design direction and implementation specification. It does not mean the terrain extension, new towers or revised Boca Chica scene have already been built.
+
+
+## 7. Tower siting: optimise the whole composition, not just spacing
+
+Tower locations must be selected from a coordinated site-plan study. Do not place towers by eye in the first available empty patch, and do not assume symmetrical spacing automatically looks or functions best.
+
+For every candidate tower position, evaluate the following together:
+
+1. **Operational geometry:** launch mount alignment, vehicle transport approach, stacking/erection access, chopstick reach, carriage travel, service connections and emergency access.
+2. **Safety and separation:** plume and flame-management zones, debris/keep-out envelopes, tower-arm swept volumes, vehicle fall/tilt envelopes and separation from occupied buildings, storage and public/viewing areas.
+3. **Ground and foundations:** terrain elevation, bearing/groundwork assumptions, drainage, flood/coastal exposure, foundation footprint and utility trench routes.
+4. **Logistics:** direct road access, turning radii for long vehicles, crane setup, maintenance access and non-conflicting routes between production, storage and pads.
+5. **Visual composition:** clear skyline silhouette, readable separation between tower profiles, purposeful foreground/background layering, sightlines from the launch camera and player approach routes, and a recognisable overall site silhouette.
+6. **World usability:** player spawn points, vehicle staging, camera framing, navigable routes and enough open space to understand the complex at a glance.
+
+Use a documented weighted site-selection score to compare candidate positions, but treat hard safety/clearance constraints as pass/fail gates rather than allowing a high visual score to compensate for an unsafe layout. Record the chosen position, rejected alternatives and reasons. Do not invent exact real-world engineering clearances; use sourced values where available and labelled conservative gameplay envelopes where they are not.
+
+### Recommended layout logic
+
+- The primary full-size tower occupies the visually dominant launch position and is aligned directly with its own mount and service apron.
+- A second full-size tower, if selected, is offset as a genuinely independent pad complex. Its position should create a clear two-pad composition from aerial and ground-level camera views while preserving separate plume, access and vehicle movement zones.
+- If the compact Falcon-derived tower is selected instead, place it in a smaller test/secondary operations area with a distinct vehicle access route and a clear visual hierarchy. It should read as a deliberately smaller facility, not a competing primary tower.
+- Do not force the towers into a straight row or mirror-image arrangement unless the site geometry and logistics genuinely support it.
+- Keep production and high-bay facilities connected to the pads by believable wide-load routes, but outside the critical tower operating and plume envelopes.
+- Preserve the coastal horizon and meaningful open ground around the launch complexes. Avoid crowding every visible part of the map with buildings.
+
+A placement is accepted only after overhead plan review, ground-level approach review, launch/catch camera review and collision/swept-volume validation. The best-looking position is the best position that also passes the operational constraints.
+
+## 8. Tower cladding and architectural treatment
+
+The full-size launch towers should take visual cues from the more finished, architectural launch-tower render aesthetic: substantial, deliberately panelled and industrial, rather than a bare generic lattice or a simple stack of exposed beams. The exact design remains original to this project and must not copy a third-party render or protected design wholesale.
+
+### Full-size Starship tower treatment
+
+- Retain a legible load-bearing steel framework and believable structural depth. Cladding must not make the tower read as a solid featureless monolith.
+- Add large-scale modular cladding to selected faces and service-core volumes: broad steel/composite panels, enclosed lift/stair/service cores, equipment screens and weather-protected access sections.
+- Use a restrained palette: warm off-white or light industrial grey panels, darker structural steel, stainless details and limited safety-orange/yellow accents at operational edges. Final colours should be checked against reference renders and the overall Boca Chica palette.
+- Break up long elevations with intentional panel bays, seams, access doors, maintenance hatches, vents and service openings. Panel rhythm should align with structural bays and floor/platform levels.
+- Keep chopstick arms, carriage, catch interfaces, critical mechanisms and required maintenance access visually exposed and mechanically readable. Do not hide moving parts behind decorative skins.
+- Use selective open sections or glazed/mesh screens where visibility into the structure improves readability; avoid large areas of transparent glass on an exposed industrial tower without a functional reason.
+- Add restrained lighting integrated into access and safety systems. No excessive neon strips or arbitrary emissive decoration.
+- Cladding must have thickness, edge returns, believable attachment points and collision/clearance treatment. It must not intersect the carriage, arms, vehicle, service lines or maintenance platforms.
+
+### Compact Falcon-derived tower treatment
+
+- Use a lighter, narrower architectural language and a visibly smaller silhouette.
+- Cladding panels should be fewer/smaller and scaled to its structure, with a simpler service core and proportionate access platforms.
+- Preserve the same family resemblance through material palette and panel detailing, while keeping the compact tower unmistakably distinct from the Starship tower.
+
+### Render and performance standards
+
+- Build cladding as modular authored geometry/material sections, not a single noisy texture pasted over a primitive.
+- Use normal/roughness detail sparingly; large-scale silhouette and panel breaks must carry the design.
+- Provide near, medium and distant LODs. At distance, merge panel detail into simplified surfaces and preserve the tower silhouette and arm state.
+- Avoid excessive transparent materials, unique draw calls per panel and dense internal geometry invisible to the player.
+- Render mesh, collision mesh and operational clearance envelope are separate authored representations with a validation report. Decorative cladding must never alter the physical catch geometry or conceal an invalid clearance.
+- Review the tower in daylight, dusk/night, storm/haze and against both sky and terrain backgrounds.
+
+**Cladding acceptance:** the tower looks intentional and substantial from gameplay camera distances; structural hierarchy and moving mechanisms remain understandable; no panel intersects operational systems; the compact variant is clearly distinct; mobile LOD and draw-call budgets pass.
