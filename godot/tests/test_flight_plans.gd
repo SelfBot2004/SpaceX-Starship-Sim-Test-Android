@@ -42,6 +42,7 @@ func _run_tests() -> void:
 	_expect(vehicle.control_mode == "AUTOPILOT","Applying a valid plan should engage the autopilot.")
 	vehicle.reset_flight_test()
 	vehicle.recovery_mode = "WATER_SPLASHDOWN"
+	vehicle.control_mode = "AUTOPILOT"
 	vehicle.autopilot_phase = "BELLYFLOP"
 	vehicle.global_position.y = 25.0 + 1190.0
 	vehicle.linear_velocity = Vector3(0.0,-12.0,0.0)
