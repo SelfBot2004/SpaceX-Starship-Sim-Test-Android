@@ -5,6 +5,10 @@ const MechazillaScript = preload("res://scripts/mechazilla_operations.gd")
 const VehicleScript = preload("res://scripts/flight_vehicle.gd")
 
 func _initialize() -> void:
+	call_deferred("_run_tests")
+
+
+func _run_tests() -> void:
 	var facilities := Registry.all_facilities()
 	if facilities.size() != 9:
 		push_error("Expected original Starbase, seven added Starbase facilities and Kennedy.")
