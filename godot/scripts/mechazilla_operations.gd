@@ -13,6 +13,9 @@ var service_boom: Node3D
 var service_hose: MeshInstance3D
 var arm_extension := 0.0
 var carriage_height := 75.0
+var tower_height_m := 146.0
+var catch_height_m := 75.0
+var carriage_max_m := 132.0
 var operations_state := "IDLE"
 var last_phase := ""
 var catch_alignment := 0.0
@@ -26,14 +29,18 @@ var arm_sweep_direction := Vector3.FORWARD
 var arm_sweep_yaw := 0.0
 var residential_mode := false
 
-const TOWER_HEIGHT := 146.0
-const CATCH_HEIGHT := 75.0
-const CARRIAGE_MIN := 58.0
-const CARRIAGE_MAX := 132.0
 
-func configure(parent: Node3D, bound_vehicle: FlightVehicle, selected_site: String) -> void:
+
+func configure(parent: Node3D, bound_vehicle: FlightVehicle, selected_site: String, install_position: Vector3 = Vector3.ZERO, install_yaw: float = 0.0, is_residential: bool = false) -> void:
 	vehicle = bound_vehicle
 	site_id = selected_site
+	residential_mode = is_residential
+	tower_height_m = 65.0 if residential_mode else 146.0
+	catch_height_m = 47.0 if residential_mode else 75.0
+	carriage_max_m = 58.0 if residential_mode else 132.0
+	carriage_height = catch_height_m
+	position = install_position
+	rotation.y = install_yaw
 	name = "MechazillaOperations_" + site_id
 	parent.add_child(self)
 	_build_installation()
@@ -67,14 +74,14 @@ func _build_installation() -> void:
 		for z in [-25.0,-7.0]:
 			var leg := MeshInstance3D.new()
 			var box := BoxMesh.new()
-			box.size = Vector3(2.0,TOWER_HEIGHT,2.0)
+			box.size = Vector3(2.0,tower_height_m,2.0)
 			leg.mesh = box
-			leg.position = Vector3(x,TOWER_HEIGHT*0.5,z)
+			leg.position = Vector3(x,tower_height_m*0.5,z)
 			leg.material_override = steel
 			tower_root.add_child(leg)
-		for level in range(10):
+		for level in range(int(ceil(tower_height_m/14.6))):
 			var y0 := float(level)*14.6
-			var y1 := y0+14.6
+			var y1 := minf(y0+14.6,tower_height_m)
 			_beam(tower_root,Vector3(x,y0,-25.0),Vector3(x,y0,-7.0),0.9,dark)
 			_beam(tower_root,Vector3(x,y0,-25.0),Vector3(x,y1,-7.0),0.65,steel)
 			_beam(tower_root,Vector3(x,y0,-7.0),Vector3(x,y1,-25.0),0.65,steel)
@@ -98,7 +105,7 @@ func _build_installation() -> void:
 	# Carriage is a real moving scene node on the tower rails.
 	carriage = Node3D.new()
 	carriage.name = "MovingCatchCarriage"
-	carriage.position = Vector3(0.0,CATCH_HEIGHT,-16.0)
+	carriage.position = Vector3(0.0,catch_height_m,-16.0)
 	tower_root.add_child(carriage)
 	var platform := MeshInstance3D.new()
 	var platform_mesh := BoxMesh.new()
@@ -150,6 +157,7 @@ func _build_installation() -> void:
 	service_boom = Node3D.new()
 	service_boom.name = "RetractableQuickDisconnectBoom"
 	service_boom.position = Vector3(-120.0,18.0,0.0)
+	service_boom.visible = not residential_mode
 	add_child(service_boom)
 	var boom := MeshInstance3D.new()
 	var boom_mesh := BoxMesh.new()
@@ -171,7 +179,7 @@ func _build_installation() -> void:
 	beacon.light_color = Color(1.0,0.16,0.05)
 	beacon.light_energy = 0.8
 	beacon.omni_range = 18.0
-	beacon.position = Vector3(0.0,TOWER_HEIGHT+3.0,-16.0)
+	beacon.position = Vector3(0.0,tower_height_m+3.0,-16.0)
 	tower_root.add_child(beacon)
 
 func update_system(delta: float, active_vehicle: FlightVehicle) -> void:
@@ -199,21 +207,21 @@ func update_system(delta: float, active_vehicle: FlightVehicle) -> void:
 		countdown_seconds = -1.0
 		launch_release_complete = true
 		arm_extension = move_toward(arm_extension,0.0,delta*0.9)
-		carriage_height = move_toward(carriage_height,CARRIAGE_MAX,delta*4.0)
+		carriage_height = move_toward(carriage_height,carriage_max_m,delta*4.0)
 	elif phase in ["BELLYFLOP","FLIP","REENTRY"]:
 		operations_state = "ARMS_STOWED"
 		arm_extension = move_toward(arm_extension,0.0,delta*0.7)
-		carriage_height = move_toward(carriage_height,CATCH_HEIGHT,delta*2.5)
+		carriage_height = move_toward(carriage_height,catch_height_m,delta*2.5)
 	elif recovery_window:
 		operations_state = "CATCH_POSITIONING" if capture_window else "RECOVERY_HOLD"
-		carriage_height = move_toward(carriage_height,CATCH_HEIGHT,delta*3.0)
+		carriage_height = move_toward(carriage_height,catch_height_m,delta*3.0)
 		arm_extension = move_toward(arm_extension,1.0 if capture_window else 0.0,delta*(0.45 if capture_window else 0.7))
 		catch_alignment = clampf(1.0-horizontal_error/18.0,0.0,1.0)*clampf(1.0-speed/24.0,0.0,1.0)*clampf(1.0-upright_error/deg_to_rad(18.0),0.0,1.0)
 	elif phase == "CAUGHT":
 		operations_state = "CAPTURE_LOCKED"
 		catch_locked = true
 		arm_extension = 1.0
-		carriage_height = CATCH_HEIGHT
+		carriage_height = catch_height_m
 		catch_load_estimate_n = vehicle.mass*float(vehicle.atmosphere_settings.get("gravity_m_s2",9.81))
 	elif phase in ["IDLE","LANDED","NO FUEL"]:
 		operations_state = "SERVICING_READY"
@@ -229,7 +237,7 @@ func update_system(delta: float, active_vehicle: FlightVehicle) -> void:
 	for i in range(arm_pivots.size()):
 		var side := -1.0 if i == 0 else 1.0
 		arm_pivots[i].position.x = side*lerpf(11.5,5.25,arm_extension)
-		arm_pivots[i].rotation.y = side*deg_to_rad(lerpf(8.0,0.0,arm_extension))
+		arm_pivots[i].rotation.y = side*deg_to_rad(lerpf(42.0 if residential_mode else 8.0,0.0,arm_extension))
 	carriage.position.y = carriage_height
 	service_boom.rotation.y = deg_to_rad(18.0 if fuel_service_active else -72.0)
 	if service_hose != null:
