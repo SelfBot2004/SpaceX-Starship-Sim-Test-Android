@@ -119,6 +119,8 @@ func _process(delta: float) -> void:
 	camera.fov = lerpf(camera.fov,target_fov,1.0-exp(-2.8*delta))
 	_update_world_state(delta)
 	_update_day_night_weather(delta)
+	if vehicle != null and sun_light != null:
+		vehicle.solar_direction_world = -sun_light.global_basis.z.normalized()
 	if rain_particles != null:
 		rain_particles.global_position = vehicle.global_position + Vector3(0.0,75.0,0.0)
 	if not time_warp_target_phase.is_empty():
