@@ -866,7 +866,9 @@ func _open_plan_flight() -> void:
 
 func update_telemetry(data:Dictionary) -> void:
 	if telemetry_label == null: return
-	telemetry_label.text = "ALT  %5.0f m  |  SPEED %5.1f m/s\nVERT %+5.1f m/s  |  MACH %.2f\nFUEL %6.0f kg  (%3.0f%%)  |  MASS %.0f t\nDRY MASS SHARE  %.2f  |  T/W %.2f\nTHROTTLE %3.0f%%  |  THRUST %.2f MN\nENGINES %d ACTIVE  |  Q %.1f kPa  (MAX %.1f)\nPLAN %s  |  TARGET %.0f km\nLANDING ERROR %.1f m  |  FUEL RESERVE %2.0f%% / %2.0f%%\nATM %.3f kg/m³  |  DRAG DECEL %.1f m/s²" % [
+	var fuel_time_s := float(data.get("fuel_time_to_empty_s",-1.0))
+	var fuel_time_text := "N/A" if fuel_time_s < 0.0 else "%.0f s" % fuel_time_s
+	telemetry_label.text = "ALT  %5.0f m  |  SPEED %5.1f m/s\nVERT %+5.1f m/s  |  MACH %.2f\nFUEL %6.0f kg  (%3.0f%%)  |  MASS %.0f t\nDRY MASS SHARE  %.2f  |  T/W %.2f\nTHROTTLE %3.0f%%  |  THRUST %.2f MN\nENGINES %d ACTIVE  |  Q %.1f kPa  (MAX %.1f)\nPLAN %s  |  TARGET %.0f km\nLANDING ERROR %.1f m  |  FUEL RESERVE %2.0f%% / %2.0f%%\nFUEL MARGIN %.0f kg  |  %s  |  BURN TIME %s\nATM %.3f kg/m³  |  DRAG DECEL %.1f m/s²" % [
 		float(data.get("altitude_m",0)),float(data.get("speed_m_s",0)),float(data.get("vertical_speed_m_s",0)),
 		float(data.get("mach",0)),float(data.get("fuel_kg",0)),float(data.get("fuel_fraction",0))*100,
 		float(data.get("mass_kg",0))/1000.0,float(data.get("dry_mass_kg",0))/maxf(float(data.get("mass_kg",1)),1),
@@ -874,9 +876,12 @@ func update_telemetry(data:Dictionary) -> void:
 		int(data.get("engines",0)),float(data.get("dynamic_pressure_kpa",0)),float(data.get("max_q_kpa",0)),
 		str(data.get("flight_plan_type","SUBORBITAL")),float(data.get("flight_plan_target_altitude_m",6000.0))/1000.0,float(data.get("target_error_m",0)),
 		float(data.get("landing_fuel_target_fraction",0.18))*100,float(data.get("landing_fuel_floor_fraction",0.15))*100,
+		float(data.get("fuel_reserve_margin_kg",0.0)),str(data.get("fuel_reserve_status","UNKNOWN")),fuel_time_text,
 		float(data.get("air_density_kg_m3",0.0)),float(data.get("drag_deceleration_m_s2",0.0))
 	]
 	var phase_text := str(data.get("autopilot_phase","IDLE"))
+	if str(data.get("fuel_reserve_status","")) == "LOW":
+		phase_text += "  /  LOW FUEL RESERVE"
 	if int(data.get("world_slot",0)) > 0:
 		phase_text += "  /  WORLD %d · %s" % [int(data.get("world_slot",0)),str(data.get("world_name",""))]
 	phase_text += "  /  %s" % str(data.get("facility_label",data.get("launch_site_id","STARBASE")))
