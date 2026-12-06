@@ -734,7 +734,17 @@ func _build_princess_house_scenery() -> void:
 	# Residential adaptation: a compact tower beside the centre block, with a
 	# high catch carriage and arms sweeping toward the town-centre-facing side.
 	princess_mechazilla = MechazillaScript.new() as MechazillaOperations
-	princess_mechazilla.configure(princess_scenery,vehicle,"PRINCESS_HOUSE",Vector3.ZERO,0.0,true)
+	var princess_facility_config := {
+		"label":"PRINCESS HOUSE / TOWN-CENTRE-FACING RECOVERY",
+		"launch_enabled":false,
+		"catch_enabled":true,
+		"has_olm":false,
+		"tower_height_m":65.0,
+		"catch_height_m":47.0,
+		"carriage_max_m":58.0,
+		"arm_sweep_yaw":-90.0
+	}
+	princess_mechazilla.configure(princess_scenery,vehicle,"PRINCESS_HOUSE",Vector3.ZERO,0.0,true,princess_facility_config)
 
 
 func _build_kennedy_scenery() -> void:
