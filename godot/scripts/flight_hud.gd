@@ -882,7 +882,7 @@ func update_telemetry(data:Dictionary) -> void:
 	if bool(data.get("rcs_active",false)):
 		phase_text += "  /  RCS CONTROL"
 	var game_hour := float(data.get("day_time_hours",12.0))
-	var time_text := "%02d:%02d" % [int(floor(game_hour)),int(round(fposmod(game_hour,1.0)*60.0))]
+	var time_text := "%02d:%02d" % [int(floor(game_hour)),mini(59,int(floor(fposmod(game_hour,1.0)*60.0)))]
 	phase_text += "  /  %s %s" % [str(data.get("weather_preset","CLEAR")),time_text]
 	phase_text += "  /  TPS %.0f K" % float(data.get("tps_surface_temperature_k",290.0))
 	autopilot_status_label.text = "%s / %s" % [str(data.get("mode","MANUAL")),phase_text]
