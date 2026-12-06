@@ -1800,3 +1800,21 @@ The Falcon-derived narrow booster with nose-cone test article is a simulator-onl
 HLS is a distinct lander configuration, not a Starship Ship skin. NASA material describes it at approximately 50 m tall and 9 m diameter; its lunar landing legs, elevator, crew/cargo geometry and mission systems differ from an Earth-return Ship. It should use dedicated camera bounds and lunar mission/camera presets. Do not offer tower catch by default unless a user deliberately enables a clearly labelled experimental scenario.
 
 **Acceptance tests:** switch among all supported vehicle profiles without stale geometry or lost state; verify camera framing and all gestures on each family; validate 9 m and 3.7 m capture systems at min/max width; prove no cross-bay interference; and demonstrate physical catches with contacts, relative motion and structural loads. V4 remains estimated and HLS/Falcon catch scenarios remain explicitly optional/simulated.
+
+
+## 20.31 Mandatory pre-flight vehicle preview and route-planner flow
+
+Every flight must start with a dedicated vehicle-selection screen. Once a Ship, booster, stack, lander or test article is selected, the screen presents a full-vehicle estimation render before the player proceeds. The render must show the complete selected configuration—not a cropped thumbnail—with adaptive framing based on the profile dimensions and the imported model's measured bounds. It must accommodate the taller estimated V4, complete two-stage stacks, HLS landing-leg geometry and narrow Falcon-derived test articles. The camera may offer orbit and zoom, but must retain a one-tap full-vehicle recenter/framing action.
+
+The preview panel displays the selected vehicle/variant name, role, principal dimensions and evidence classification. Confirmed/published, reconstructed, estimated, inferred and simulator-only data must remain visibly distinct. If a model has not yet been imported, use a clearly labelled procedural silhouette/estimation render based on the available profile data; never show a blank preview or imply that a placeholder is a finished asset.
+
+The mandatory navigation sequence is:
+
+1. **Vehicle selection:** choose an individual vehicle, a two-stage stack, a vehicle pair or a saved-World vehicle instance, subject to compatibility.
+2. **Full-vehicle preview:** inspect the selected configuration and verify its identity, dimensions and evidence status. Changing the selection refreshes the render and all displayed metadata.
+3. **Route planner:** configure the launch/recovery location, mission profile, destination, waypoints, heading/inclination, target altitude and vehicle-specific constraints. The exact selected vehicle profile is carried into the planner.
+4. **Flight confirmation and spawn:** show the final vehicle/route summary, then spawn only after explicit confirmation.
+
+Back navigation from the route planner returns to the preview while preserving the selected vehicle and its configuration. For a two-stage mission, show the complete stack in the main render and provide a stage-inspection option for Ship and Super Heavy. The player must not accidentally change a stack mission into a single-stage flight while inspecting a component. A selected saved-World vehicle must retain its instance identity and state; selecting a new configuration must not silently overwrite or despawn a live vehicle.
+
+**Acceptance criteria:** all flight-start entry points enforce Vehicle Select → Full Preview → Route Planner → Flight Confirmation; every supported vehicle profile is fully visible without clipping; variant changes refresh geometry and evidence labels; navigation preserves state; route planning receives the exact selected profile; and no vehicle is spawned before final confirmation.
