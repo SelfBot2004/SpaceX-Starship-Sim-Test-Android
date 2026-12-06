@@ -1009,7 +1009,8 @@ func _update_automated_flight(delta: float, gravity: float, thrust_per_engine: f
 			pitch_command = clampf(lateral_error.x / 240.0 - linear_velocity.x / 140.0,-0.65,0.65)
 			yaw_command = clampf(lateral_error.z / 240.0 - linear_velocity.z / 140.0,-0.65,0.65)
 			roll_command = 0.0
-			if altitude <= 1200.0 and vertical_speed < -8.0:
+			var required_flip_altitude := FlightModel.flip_initiation_altitude_m(vertical_speed,gravity)
+			if altitude <= required_flip_altitude and vertical_speed < -8.0:
 				autopilot_phase = "FLIP"
 				for i in range(engine_running.size()):
 					engine_running[i] = not engine_is_vacuum[i] and i != engine_out_index

@@ -39,6 +39,8 @@ var last_tap_msec := -1000
 var last_tap_position := Vector2.ZERO
 var camera_reset_count := 0
 var camera_focus_velocity := Vector3.ZERO
+var camera_smoothed_target := Vector3.ZERO
+var camera_target_initialized := false
 var time_warp_level := 1.0
 var time_warp_target_phase := ""
 var time_warp_event_elapsed_s := 0.0
@@ -59,18 +61,18 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if vehicle == null: return
-	# Keep the camera target attached to the vehicle's local body frame. During bellyflop
-	# the ship rotates nearly 90 degrees; a world-up-only target previously let it leave frame.
-	var focus: Vector3 = vehicle.global_transform * Vector3(0.0,4.0,0.0)
+	# Track the vehicle centre while keeping orbital camera orientation world-relative.
+	# Both camera position and look target are damped; ship roll never rotates the horizon.
+	var focus: Vector3 = vehicle.global_position + vehicle.global_basis * Vector3(0.0,3.0,0.0)
 	var desired_camera := _camera_position_for_mode(focus)
-	camera.global_position = camera.global_position.lerp(desired_camera,1.0-exp(-5.5*delta))
-	var look_target := _camera_look_target(focus)
-	var camera_up := Vector3.UP
-	if camera_mode in ["ORBITAL","FLAP CAM","ENGINE CAM"]:
-		camera_up = vehicle.global_basis.y.normalized()
-	if absf(camera_up.dot((look_target-camera.global_position).normalized())) > 0.96:
-		camera_up = Vector3.UP
-	camera.look_at(look_target,camera_up)
+	camera.global_position = camera.global_position.lerp(desired_camera,1.0-exp(-4.2*delta))
+	var desired_target := _camera_look_target(focus)
+	if not camera_target_initialized:
+		camera_smoothed_target = desired_target
+		camera_target_initialized = true
+	else:
+		camera_smoothed_target = camera_smoothed_target.lerp(desired_target,1.0-exp(-7.0*delta))
+	camera.look_at(camera_smoothed_target,Vector3.UP)
 	var target_fov := 52.0
 	if camera_mode == "CINEMATIC":
 		match vehicle.autopilot_phase:
@@ -909,7 +911,7 @@ func _build_camera() -> void:
 func _reset_orbital_camera(reason: String = "double_tap") -> void:
 	camera_yaw = 0.0
 	camera_pitch = 0.12
-	camera_distance = 96.0
+	camera_distance = 118.0
 	camera_reset_count += 1
 	_write_debug_event("CAMERA_RESET","reason=%s;distance=%.1f;vehicle_tilt_deg=%.1f" % [reason,camera_distance,rad_to_deg(vehicle.global_basis.y.angle_to(Vector3.UP))])
 
@@ -920,11 +922,12 @@ func _camera_position_for_mode(focus: Vector3) -> Vector3:
 	var ship_basis: Basis = vehicle.global_basis.orthonormalized()
 	match camera_mode:
 		"ORBITAL":
-			# Orbit in ship-local axes, not world axes: keep the full 52 m body framed
-			# through the bellyflop, flip and roll while retaining a coherent horizon.
-			var local_offset := Vector3(sin(camera_yaw)*cos(camera_pitch),sin(camera_pitch),cos(camera_yaw)*cos(camera_pitch))*camera_distance
-			var broadside_factor := 1.0 + 0.16 * absf(ship_basis.y.dot(Vector3.UP))
-			return focus + ship_basis * (local_offset * broadside_factor)
+			# World-relative orbit: ship roll changes the view, not the horizon.
+			# Broadside attitude receives extra range to keep the full hull visible.
+			var orbit_direction := Vector3(sin(camera_yaw)*cos(camera_pitch),sin(camera_pitch),cos(camera_yaw)*cos(camera_pitch)).normalized()
+			var broadside_factor := 1.0 + 0.22 * (1.0-absf(ship_basis.y.dot(Vector3.UP)))
+			var safe_distance := clampf(camera_distance*broadside_factor,78.0,420.0)
+			return focus + orbit_direction*safe_distance
 		"CINEMATIC":
 			match phase:
 				"ASCENT","ASCENT_ENGINE_OUT":
@@ -1060,7 +1063,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			var old_distance := old_a.distance_to(old_b)
 			var new_distance := a.distance_to(b)
 			if old_distance > 1.0:
-				camera_distance = clampf(camera_distance * old_distance / maxf(new_distance,1.0),80.0,240.0)
+				camera_distance = clampf(camera_distance * old_distance / maxf(new_distance,1.0),78.0,420.0)
 				_write_debug_event("CAMERA_PINCH_ZOOM","distance=%.2f" % camera_distance)
 		else:
 			var drag_delta: Vector2 = event.position - previous
@@ -1072,10 +1075,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_reset_orbital_camera("double_click")
 	elif event is InputEventMouseButton and event.pressed and camera_mode == "ORBITAL":
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
-			camera_distance = maxf(80.0,camera_distance * 0.88)
+			camera_distance = maxf(78.0,camera_distance * 0.88)
 			_write_debug_event("CAMERA_ZOOM","distance=%.2f" % camera_distance)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			camera_distance = minf(240.0,camera_distance * 1.12)
+			camera_distance = minf(420.0,camera_distance * 1.12)
 			_write_debug_event("CAMERA_ZOOM","distance=%.2f" % camera_distance)
 	elif event is InputEventMouseMotion and camera_mode == "ORBITAL" and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		camera_yaw -= event.relative.x * 0.008
@@ -1161,7 +1164,7 @@ func _on_world_selected(slot_index: int) -> void:
 		hud.set_camera_mode(camera_mode)
 		camera_yaw = float(sandbox_state.get("camera_yaw",0.0))
 		camera_pitch = float(sandbox_state.get("camera_pitch",0.12))
-		camera_distance = clampf(float(sandbox_state.get("camera_distance",96.0)),80.0,240.0)
+		camera_distance = clampf(float(sandbox_state.get("camera_distance",118.0)),78.0,420.0)
 		render_quality = str(sandbox_state.get("render_quality","BALANCED"))
 		_apply_render_quality(render_quality)
 		hud.set_render_quality(render_quality)

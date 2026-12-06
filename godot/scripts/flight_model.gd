@@ -52,6 +52,16 @@ static func vertical_controller_throttle(mass_kg: float, gravity_m_s2: float, de
 	return clampf(required_thrust / safe_available, 0.0, 1.0)
 
 
+static func flip_initiation_altitude_m(vertical_speed_m_s: float, gravity_m_s2: float = 9.81, rotation_time_s: float = 3.5, braking_accel_m_s2: float = 4.0, margin_m: float = 180.0) -> float:
+	# Conservative kinematic estimate: braking distance plus altitude lost while rotating.
+	var descent_speed := absf(minf(vertical_speed_m_s,0.0))
+	var safe_braking_accel := maxf(braking_accel_m_s2,0.5)
+	var braking_distance := descent_speed*descent_speed/(2.0*safe_braking_accel)
+	var rotation_distance := descent_speed*maxf(rotation_time_s,0.0)
+	var gravity_margin := maxf(gravity_m_s2,0.0)*maxf(rotation_time_s,0.0)*maxf(rotation_time_s,0.0)*0.08
+	return clampf(maxf(1200.0,braking_distance+rotation_distance+maxf(margin_m,0.0)+gravity_margin),1200.0,2200.0)
+
+
 static func landing_descent_speed(altitude_m: float, terminal_speed_m_s: float = 6.0, touchdown_speed_m_s: float = 0.8, flare_height_m: float = 35.0) -> float:
 	var altitude := maxf(altitude_m, 0.0)
 	var blend := clampf(altitude / maxf(flare_height_m, 0.1), 0.0, 1.0)
