@@ -138,17 +138,16 @@ The machine-readable `data/manifest.json` and `tools/validate_game_data.py` vali
 - Content validation passed at commit `3f23dd77`, workflow run 21.
 - A standalone Godot ARM64 APK was previously exported and verified on feature branch commit `eff351fa`, workflow run 220. The artifact was approximately 37.9 MB and had 14-day retention.
 - The Godot Android APK workflow has now been updated to run on `main` and `phase/**` pushes and pull requests, and to run the same four headless test suites before export.
-- Development-branch APK workflow run `47598524550` was started for commit `f099b2b`. At the time of this audit update, project import and the flight-model regression test had passed; the scene smoke test and remaining export/signature/artifact steps were still running. Do not mark the current build complete until the run concludes successfully.
+- Development-branch APK workflow run `47598524550` completed successfully for commit `f099b2b`. Project import, flight-model, scene smoke, autopilot and four-World persistence tests passed; ARM64 export, package/signature verification and artifact publication passed. The artifact is `starship-flight-test-android-arm64-beta` (37,891,387 bytes), GitHub artifact SHA-256 `0793d9f3f62e683a717a4fa1947662aff2d372aa6627224e12d9661e67536799`, expiring 20 December 2026. Physical-device installation remains outstanding.
 - Standalone Godot APK identity: `com.selfbot.starshipflightsimulator.flighttest`, version `0.3.0-beta`, versionCode 3, ARM64 only. Kotlin V1 identity: `com.selfbot.starshipflightsimulator`. These are separate applications.
 - The Godot Android workflow generates a fresh debug keystore per run. In-place updates between runs are not guaranteed until a stable development signing identity is configured securely. Never store signing keys/passwords in Git.
 - The APK export workflow and physical Galaxy A15 install/test remain separate gates.
 
 ### Follow-up priorities
 
-1. Complete and inspect the development-branch APK workflow run.
-2. Install the resulting artifact on the Galaxy A15 and record the first device smoke test.
-3. Replace the catch coordinate-envelope snap/freeze routine with actual contact-driven physics and update the tests.
-4. Register all current Phase 1 catalogues in the manifest and validator; add the satellite/payload catalogue only when its schema and evidence fields are defined.
-5. Implement a runtime data loader and connect vehicle/facility profiles to runtime instances.
-6. Add the independent Super Heavy rigid body, staging and two-stage recovery only after the solo-Ship path and test/build loop are repeatable.
-7. Expand World persistence object-by-object with migration and four-slot isolation tests.
+1. Install the verified artifact on the Galaxy A15 and record the first device smoke test.
+2. Replace the catch coordinate-envelope snap/freeze routine with actual contact-driven physics and update the tests.
+3. Register all current Phase 1 catalogues in the manifest and validator; add the satellite/payload catalogue only when its schema and evidence fields are defined.
+4. Implement a runtime data loader and connect vehicle/facility profiles to runtime instances.
+5. Add the independent Super Heavy rigid body, staging and two-stage recovery only after the solo-Ship path and test/build loop are repeatable.
+6. Expand World persistence object-by-object with migration and four-slot isolation tests.
