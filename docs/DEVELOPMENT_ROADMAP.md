@@ -227,4 +227,4 @@ Documentation, a catalogue entry, a passing JSON validator, a desktop test or an
 
 ### Current next task
 
-**A1 — make the Godot Android APK workflow run on `phase/**` pushes.** This is the smallest useful engineering change that makes every subsequent tested milestone straightforward to install on the phone. Do not start the full Super Heavy or payload implementation before the current build/install path is repeatable.
+**A3 — run the Godot Android APK workflow on the current development HEAD.** The workflow now triggers on `phase/**` pushes and runs the four Godot test suites before exporting. Confirm a green run and download its artifact before starting the physical-phone smoke test. Do not start the full Super Heavy or payload implementation before the current build/install path is repeatable.
