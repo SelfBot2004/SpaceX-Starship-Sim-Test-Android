@@ -228,3 +228,21 @@ Documentation, a catalogue entry, a passing JSON validator, a desktop test or an
 ### Current next task
 
 **A5 — install the verified development-branch APK on the Galaxy A15.** Download the artifact from [workflow run 47598524550](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47598524550), follow `docs/ANDROID_INSTALL_AND_DEVICE_TEST_CHECKLIST.md`, and record the first device smoke test. Do not start the full Super Heavy or payload implementation before the current build/install path is repeatable.
+
+
+## Flight Test Farm and remote telemetry — new workstream
+
+The Cloudflare receiver scaffold is committed on `feature/flight-test-farm-cloudflare`; it is **not deployed or connected to Godot/Actions yet**.
+
+1. [x] **D0 — Cloudflare service scaffold.** Add Worker ingestion API, R2 object storage binding, D1 batch/run index schema, sample payload, local secret exclusions and account/deployment runbook.
+2. [ ] **D1 — Cloudflare account provisioning.** Create the R2 bucket and D1 database, apply schema, configure Worker secret and deploy. Requires the account owner to sign in and approve setup.
+3. [ ] **D2 — Ingestion smoke test.** Verify health endpoint, authenticated upload, duplicate retry behaviour, D1 index and R2 object retrieval.
+4. [ ] **D3 — Deterministic Godot test harness.** Run the actual Godot scene headlessly with repeatable scenario IDs/seeds; export timestamped telemetry samples and per-flight summaries.
+5. [ ] **D4 — 40–80 scenario flight matrix.** Add bounded parallelism, nominal/edge/fault/recovery/performance scenarios and clear timeout/failure classification.
+6. [ ] **D5 — Durable dual output.** Always upload local GitHub Actions artifacts first; forward batches to Cloudflare only when secrets exist. Remote errors must never discard local test results.
+7. [ ] **D6 — Playability scoring.** Evaluate mission completion, controllability, stability, landing/catch outcomes, recoverability, frame/physics performance and regression thresholds. Keep physics correctness separate from game-feel scores.
+8. [ ] **D7 — Results dashboard.** Add run comparison, telemetry plots, scenario filters, failure clustering and build-to-build regression view. Protect non-health routes; do not publish a shared ingest credential to browsers.
+
+**Telemetry sampling rule:** capture dense samples during important flight phases and lower-rate samples during long coast periods. Upload in bounded batches rather than one request per physics frame. R2 stores full sample files; D1 stores only searchable summaries and batch metadata.
+
+**Google Drive note:** Drive is suitable as a secondary export/archive destination for completed CSV/JSON/Parquet reports, but not as the primary live telemetry ingestion/database layer. Google Drive is currently unavailable as a connected plugin in this ChatGPT workspace, so Cloudflare is the active setup path. A Drive export can be revisited later if the connector becomes available.
