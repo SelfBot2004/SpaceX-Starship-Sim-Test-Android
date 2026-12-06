@@ -84,6 +84,7 @@ func _initialize() -> void:
 		return
 	var launch_facility := Registry.get_facility("OLM_COMPLEX_NORTH")
 	var launch_vehicle := VehicleScript.new() as FlightVehicle
+	parent.add_child(launch_vehicle)
 	var full_fuel_telemetry := launch_vehicle.telemetry()
 	if str(full_fuel_telemetry.get("fuel_reserve_status","")) != "ON TARGET" or float(full_fuel_telemetry.get("fuel_reserve_margin_kg",0.0)) <= 0.0:
 		push_error("Full tanks must report a positive reserve margin.")
