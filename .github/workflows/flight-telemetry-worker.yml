@@ -36,3 +36,5 @@ jobs:
           test -s docs/FLIGHT_TEST_FARM_CLOUDFLARE_SETUP.md
       - name: Validate Worker and database contracts
         run: node scripts/validate-flight-telemetry.mjs
+      - name: Run Worker behaviour tests
+        run: node --test cloudflare/flight-telemetry/test/worker.test.mjs
