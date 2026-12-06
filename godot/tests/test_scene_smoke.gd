@@ -227,6 +227,12 @@ func _run_smoke_test() -> void:
 		push_error("Catch-only facility must support recovery while rejecting launch servicing and countdown.")
 		quit(1)
 		return
+	scene.call("_on_flight_plan_requested",{"type":"SUBORBITAL","launch_site_id":"CATCH_TOWER_WEST","destination_id":"LAUNCH_SITE"})
+	scene.call("_on_launch_requested")
+	if vehicle.autopilot_phase != "IDLE" or scene.get("mechazilla").site_id != "CATCH_TOWER_WEST":
+		push_error("Recovery-only facilities must reject both flight-plan launch and direct launch requests.")
+		quit(1)
+		return
 	if not scene.call("_set_launch_site","KENNEDY",true) or not scene.get("kennedy_scenery").visible or absf(scene.get("site_root").position.x-10000.0) > 0.1:
 		push_error("Kennedy selection must move the active site and reveal the VAB/SLS scenery.")
 		quit(1)
