@@ -32,6 +32,8 @@ jobs:
           /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --version
       - name: Import project resources
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --editor --path godot --quit
+      - name: Run launch facility registry and interlock tests
+        run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_launch_facility_registry.gd
       - name: Run ten gameplay QA scenarios
         shell: bash
         run: |
