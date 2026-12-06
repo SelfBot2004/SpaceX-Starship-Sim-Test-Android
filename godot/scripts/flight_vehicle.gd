@@ -1025,8 +1025,13 @@ func _update_automated_flight(delta: float, gravity: float, thrust_per_engine: f
 			var water_x_accel := clampf(water_lateral_error.x * 0.012 - linear_velocity.x * 0.08,-1.2,1.2)
 			var water_z_accel := clampf(water_lateral_error.z * 0.012 - linear_velocity.z * 0.08,-1.2,1.2)
 			apply_central_force(Vector3(water_x_accel,0.0,water_z_accel) * mass)
-			pitch_command = clampf(-global_basis.z.dot(Vector3.UP) * 0.8,-0.35,0.35)
-			yaw_command = clampf(-global_basis.x.dot(Vector3.UP) * 0.8,-0.35,0.35)
+			var water_forward := Vector3(linear_velocity.x,0.0,linear_velocity.z).normalized()
+			if water_forward.length_squared() < 0.01:
+				water_forward = Vector3.FORWARD
+			var water_attitude_error := global_basis.y.normalized().cross(water_forward)
+			apply_torque(water_attitude_error * 180000000.0 - angular_velocity * 14000000.0)
+			pitch_command = 0.0
+			yaw_command = 0.0
 			roll_command = 0.0
 		"FLIP":
 			pitch_command = clampf(-global_basis.z.dot(Vector3.UP) * 2.5,-1.0,1.0)
@@ -1149,9 +1154,17 @@ func _update_orbital_flight(delta: float,gravity: float,thrust_per_engine: float
 		"REENTRY":
 			throttle_command = 0.0
 			if altitude <= 1200.0 and radial_speed < -8.0:
-				autopilot_phase = "FLIP"
-				for i in range(engine_running.size()):
-					engine_running[i] = not engine_is_vacuum[i] and i != engine_out_index
+				autopilot_phase = "WATER_APPROACH" if recovery_mode == "WATER_SPLASHDOWN" else "FLIP"
+				if recovery_mode != "WATER_SPLASHDOWN":
+					for i in range(engine_running.size()):
+						engine_running[i] = not engine_is_vacuum[i] and i != engine_out_index
+		"WATER_APPROACH":
+			throttle_command = 0.0
+			var water_forward := Vector3(linear_velocity.x,0.0,linear_velocity.z).normalized()
+			if water_forward.length_squared() < 0.01:
+				water_forward = Vector3.FORWARD
+			var water_attitude_error := global_basis.y.normalized().cross(water_forward)
+			apply_torque(water_attitude_error * 180000000.0 - angular_velocity * 14000000.0)
 		"FLIP","LANDING":
 			# Reuse the terminal guidance controller after orbital re-entry.
 			var saved_plan := flight_plan_type
