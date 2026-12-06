@@ -1571,6 +1571,10 @@ func reset_flight_test() -> void:
 
 func telemetry() -> Dictionary:
 	var ratio := propellant_remaining_kg / maxf(mass,0.001)
+	var fuel_fraction := propellant_remaining_kg / maxf(initial_propellant_kg,0.001)
+	var current_flow_kg_s := FlightModel.mass_flow_rate(current_thrust_n,float(config.get("specific_impulse_s",350.0))) if current_thrust_n > 0.0 else 0.0
+	var fuel_time_to_empty_s := propellant_remaining_kg / current_flow_kg_s if current_flow_kg_s > 0.001 else -1.0
+	var reserve_status := "LOW" if fuel_fraction < landing_fuel_floor_fraction else ("BELOW TARGET" if fuel_fraction < landing_fuel_target_fraction else "ON TARGET")
 	target_error_m = Vector2(global_position.x - target_position.x,global_position.z - target_position.z).length()
 	return {
 		"altitude_m":get_altitude_m(),"speed_m_s":linear_velocity.length(),"vertical_speed_m_s":linear_velocity.y,
@@ -1588,9 +1592,13 @@ func telemetry() -> Dictionary:
 		"landing_fuel_target_fraction":landing_fuel_target_fraction,"landing_fuel_floor_fraction":landing_fuel_floor_fraction,
 		"fuel_reserve_target_kg":initial_propellant_kg * landing_fuel_target_fraction,
 		"fuel_reserve_floor_kg":initial_propellant_kg * landing_fuel_floor_fraction,
+		"fuel_reserve_margin_kg":propellant_remaining_kg-initial_propellant_kg*landing_fuel_floor_fraction,
+		"fuel_reserve_status":reserve_status,
+		"fuel_time_to_empty_s":fuel_time_to_empty_s,
+		"propellant_flow_kg_s":current_flow_kg_s,
 		"fuel_reserve_target_met":propellant_remaining_kg >= initial_propellant_kg * landing_fuel_target_fraction,
 		"engine_states":engine_running.duplicate(),"fuel_kg":propellant_remaining_kg,
-		"fuel_fraction":propellant_remaining_kg / maxf(initial_propellant_kg,0.001),"mode":control_mode,
+		"fuel_fraction":fuel_fraction,"mode":control_mode,
 		"autopilot_phase":autopilot_phase,"touchdown":touchdown_detected,"catch_state":"CAUGHT" if autopilot_phase == "CAUGHT" else "APPROACH",
 		"gravity_m_s2":float(atmosphere_settings.gravity_m_s2),
 		"air_density_kg_m3":FlightModel.air_density(get_altitude_m(),float(atmosphere_settings.sea_level_density_kg_m3),float(atmosphere_settings.scale_height_m)),
