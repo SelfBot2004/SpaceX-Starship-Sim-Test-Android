@@ -21,6 +21,8 @@ Existing pull request: #7 (open, draft). This work is intentionally unmerged.
 - Catch-only facilities reject servicing, countdown, flight-plan launch and direct launch. Legacy test stand remains launch-only.
 - Added a hard 95% propellant interlock before countdown. Existing fuel servicing rate is 8,000 kg/s.
 - Added live fuel telemetry for reserve margin, reserve-floor status and estimated time-to-empty at current thrust. The HUD warns when the reserve floor is breached.
+- Added a dedicated Starship simulator SVG application icon and configured it in `project.godot`, resolving the Android export's missing-project-icon warning.
+- Expanded flight-model regression coverage for atmosphere density/pressure/temperature through 80 km, custom density and scale-height inputs, pressure consistency, and convective-heating sensitivity to speed, density and nose radius.
 - Kept Princess House separate from launch facilities and landing-only. Its Mechazilla arms use a -90 degree sweep yaw toward the simulator's +X town-centre-facing side. Princess House and both neighbouring tower blocks retain collision bodies.
 - Fixed stale HUD updates to removed attitude sliders, off-tree 3D orientation calls, duplicate static tower visibility handling and countdown warning string formatting.
 
@@ -35,7 +37,7 @@ Latest confirmed gameplay QA run on the Princess House implementation passed:
 
 Earlier scene-smoke coverage also passed for all nine facility selections, facility dimensions and origins, active static-prototype collision handoff, and per-World persistence of a secondary OLM selection. Recovery-only launch rejection and Princess House arm orientation/building collision checks are included in the latest smoke test.
 
-The Android ARM64 export workflow was still running for the latest Princess House commit at the end of this session. An earlier Android export on the preceding facility/persistence implementation passed.
+The latest Android ARM64 export completed successfully and the APK signature verified with APK Signature Scheme v2 and v3. The latest ten-scenario gameplay QA run passed 10/10, with the facility/interlock, flight-model, autopilot and scene-smoke suites also passing. A non-fatal `texture_2d_get` null-texture warning still appears during headless GLB import and should be investigated separately; the missing-project-icon warning has been fixed.
 
 ## Known limitations — do not overstate completion
 
