@@ -280,7 +280,7 @@ func begin_countdown(seconds: float = 10.0) -> bool:
 		return false
 	var fuel_fraction := vehicle.propellant_remaining_kg / maxf(vehicle.initial_propellant_kg,0.001)
 	if fuel_fraction < 0.95:
-		fault_reason = "Propellant servicing must reach 95% before countdown (current %.1f%%)." % (fuel_fraction*100.0)
+		fault_reason = "Propellant servicing must reach 95%% before countdown (current %.1f%%)." % (fuel_fraction*100.0)
 		return false
 	fault_reason = ""
 	countdown_seconds = clampf(seconds,1.0,60.0)
