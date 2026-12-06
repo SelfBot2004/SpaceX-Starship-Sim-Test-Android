@@ -37,6 +37,11 @@ var atmosphere_settings := {"sea_level_density_kg_m3":1.225,"scale_height_m":850
 var autopilot_phase := "IDLE"
 var autopilot_target_altitude_m := 6000.0
 var flight_plan_type := "SUBORBITAL"
+var flight_plan_id := "STARSHIP_SUBORBITAL_CATCH"
+var recovery_mode := "TOWER_CATCH"
+var coast_duration_s := 0.0
+var stage_separation_required := false
+var stage_separation_complete := false
 var flight_plan_inclination_degrees := 28.5
 var orbital_plane_normal := Vector3(0.0,0.0,-1.0)
 var orbital_coast_elapsed_s := 0.0
@@ -1010,9 +1015,19 @@ func _update_automated_flight(delta: float, gravity: float, thrust_per_engine: f
 			yaw_command = clampf(lateral_error.z / 240.0 - linear_velocity.z / 140.0,-0.65,0.65)
 			roll_command = 0.0
 			if altitude <= 1200.0 and vertical_speed < -8.0:
-				autopilot_phase = "FLIP"
-				for i in range(engine_running.size()):
-					engine_running[i] = not engine_is_vacuum[i] and i != engine_out_index
+				autopilot_phase = "WATER_APPROACH" if recovery_mode == "WATER_SPLASHDOWN" else "FLIP"
+				if recovery_mode != "WATER_SPLASHDOWN":
+					for i in range(engine_running.size()):
+						engine_running[i] = not engine_is_vacuum[i] and i != engine_out_index
+		"WATER_APPROACH":
+			throttle_command = 0.0
+			var water_lateral_error := target_position - global_position
+			var water_x_accel := clampf(water_lateral_error.x * 0.012 - linear_velocity.x * 0.08,-1.2,1.2)
+			var water_z_accel := clampf(water_lateral_error.z * 0.012 - linear_velocity.z * 0.08,-1.2,1.2)
+			apply_central_force(Vector3(water_x_accel,0.0,water_z_accel) * mass)
+			pitch_command = clampf(-global_basis.z.dot(Vector3.UP) * 0.8,-0.35,0.35)
+			yaw_command = clampf(-global_basis.x.dot(Vector3.UP) * 0.8,-0.35,0.35)
+			roll_command = 0.0
 		"FLIP":
 			pitch_command = clampf(-global_basis.z.dot(Vector3.UP) * 2.5,-1.0,1.0)
 			yaw_command = clampf(-global_basis.x.dot(Vector3.UP) * 2.5,-1.0,1.0)
@@ -1122,11 +1137,15 @@ func _update_orbital_flight(delta: float,gravity: float,thrust_per_engine: float
 		"ORBITAL_COAST","ORBIT_COMPLETE":
 			throttle_command = 0.0
 			orbital_coast_elapsed_s += delta
-			if orbital_period_s > 0.0 and orbital_coast_elapsed_s >= orbital_period_s and autopilot_phase == "ORBITAL_COAST":
-				autopilot_phase = "ORBIT_COMPLETE"
-				last_flight_event = "FULL_ORBIT_COMPLETE"
-				last_flight_event_detail = "period_s=%.1f;altitude_m=%.1f" % [orbital_period_s,altitude]
-				flight_event_sequence += 1
+			var coast_target := coast_duration_s if coast_duration_s > 0.0 else orbital_period_s
+			if coast_target > 0.0 and orbital_coast_elapsed_s >= coast_target and autopilot_phase == "ORBITAL_COAST":
+				if recovery_mode != "NONE":
+					request_reentry()
+				else:
+					autopilot_phase = "ORBIT_COMPLETE"
+					last_flight_event = "FULL_ORBIT_COMPLETE"
+					last_flight_event_detail = "coast_s=%.1f;period_s=%.1f;altitude_m=%.1f" % [orbital_coast_elapsed_s,orbital_period_s,altitude]
+					flight_event_sequence += 1
 		"REENTRY":
 			throttle_command = 0.0
 			if altitude <= 1200.0 and radial_speed < -8.0:
@@ -1207,6 +1226,11 @@ func get_persistent_state() -> Dictionary:
 		"control_mode":control_mode,
 		"autopilot_phase":autopilot_phase,
 		"flight_plan_type":flight_plan_type,
+		"flight_plan_id":flight_plan_id,
+		"recovery_mode":recovery_mode,
+		"coast_duration_s":coast_duration_s,
+		"stage_separation_required":stage_separation_required,
+		"stage_separation_complete":stage_separation_complete,
 		"flight_plan_inclination_degrees":flight_plan_inclination_degrees,
 		"orbital_plane_normal":[orbital_plane_normal.x,orbital_plane_normal.y,orbital_plane_normal.z],
 		"orbital_coast_elapsed_s":orbital_coast_elapsed_s,
@@ -1242,6 +1266,11 @@ func apply_persistent_state(state: Dictionary) -> void:
 	# next physics tick cannot overwrite a partially restored World snapshot.
 	freeze = true
 	flight_plan_type = str(state.get("flight_plan_type","SUBORBITAL"))
+	flight_plan_id = str(state.get("flight_plan_id","STARSHIP_SUBORBITAL_CATCH"))
+	recovery_mode = str(state.get("recovery_mode","TOWER_CATCH"))
+	coast_duration_s = maxf(float(state.get("coast_duration_s",0.0)),0.0)
+	stage_separation_required = bool(state.get("stage_separation_required",false))
+	stage_separation_complete = bool(state.get("stage_separation_complete",false))
 	dry_mass_kg = float(state.get("dry_mass_kg",dry_mass_kg))
 	initial_propellant_kg = float(state.get("initial_propellant_kg",initial_propellant_kg))
 	config["propellant_mass_kg"] = initial_propellant_kg
@@ -1370,7 +1399,16 @@ func shutdown_all_engines() -> void:
 	current_thrust_n = 0.0
 
 func start_planned_flight(plan: Dictionary) -> void:
+	var validation := FlightPlanCatalog.validate_plan(plan)
+	if not bool(validation.get("valid",false)):
+		push_error("Flight plan rejected: %s" % str(validation.get("reason","Invalid plan.")))
+		return
+	flight_plan_id = str(plan.get("preset_id","STARSHIP_SUBORBITAL_CATCH"))
 	flight_plan_type = "ORBITAL" if str(plan.get("type","SUBORBITAL")) == "ORBITAL" else "SUBORBITAL"
+	recovery_mode = str(plan.get("recovery_mode","TOWER_CATCH"))
+	coast_duration_s = maxf(float(plan.get("coast_duration_s",0.0)),0.0)
+	stage_separation_required = int(plan.get("stage_count",1)) > 1
+	stage_separation_complete = false
 	flight_plan_inclination_degrees = clampf(float(plan.get("inclination_degrees",28.5)),0.0,90.0)
 	var maximum_target_altitude := 200000.0 if flight_plan_type == "ORBITAL" else 50000.0
 	autopilot_target_altitude_m = clampf(float(plan.get("target_altitude_m",6000.0)),80000.0 if flight_plan_type == "ORBITAL" else 6000.0,maximum_target_altitude)
@@ -1438,7 +1476,32 @@ func request_automated_landing() -> void:
 		engine_running[i] = not engine_is_vacuum[i] and i != engine_out_index
 
 func _update_autopilot_touchdown() -> void:
-	if control_mode != "AUTOPILOT" or autopilot_phase != "LANDING" or not catch_arms_ready:
+	if control_mode != "AUTOPILOT":
+		return
+	if autopilot_phase == "WATER_APPROACH" and recovery_mode == "WATER_SPLASHDOWN":
+		var water_altitude := get_altitude_m()
+		var water_horizontal_speed := Vector2(linear_velocity.x,linear_velocity.z).length()
+		var water_descent_speed := maxf(-linear_velocity.y,0.0)
+		var body_verticality := absf(global_basis.y.normalized().dot(Vector3.UP))
+		if water_altitude <= 0.5:
+			var soft_splashdown := water_descent_speed <= 18.0 and water_horizontal_speed <= 20.0 and body_verticality <= 0.65
+			if soft_splashdown:
+				autopilot_phase = "SPLASHDOWN"
+				last_flight_event = "WATER_SPLASHDOWN"
+				last_flight_event_detail = "vertical_speed_m_s=%.2f;horizontal_speed_m_s=%.2f;body_verticality=%.3f" % [water_descent_speed,water_horizontal_speed,body_verticality]
+			else:
+				autopilot_phase = "SPLASHDOWN_HARD"
+				last_flight_event = "WATER_IMPACT_EXCESSIVE_ENERGY"
+				last_flight_event_detail = "vertical_speed_m_s=%.2f;horizontal_speed_m_s=%.2f;body_verticality=%.3f" % [water_descent_speed,water_horizontal_speed,body_verticality]
+			flight_event_sequence += 1
+			throttle_command = 0.0
+			shutdown_all_engines()
+			linear_velocity = Vector3.ZERO
+			angular_velocity = Vector3.ZERO
+			freeze = true
+			sleeping = true
+		return
+	if autopilot_phase != "LANDING" or not catch_arms_ready:
 		return
 	# The Ship origin is 17 m below its catch-pin plane; the tower contact pads sit at 75 m.
 	# Both independent pin points must be inside their corresponding closed chopstick pads.
@@ -1496,6 +1559,11 @@ func reset_flight_test() -> void:
 	yaw_command = 0.0
 	roll_command = 0.0
 	autopilot_phase = "IDLE"
+	orbital_coast_elapsed_s = 0.0
+	orbital_period_s = 0.0
+	orbital_target_speed_m_s = 0.0
+	orbital_insertion_complete = false
+	stage_separation_complete = false
 	autopilot_hold_timer_s = 0.0
 	engine_out_triggered = false
 	engine_out_index = -1
@@ -1523,7 +1591,7 @@ func telemetry() -> Dictionary:
 		"throttle":throttle_command,"thrust_n":current_thrust_n,"engines":get_running_engine_count(),
 		"external_model_loaded":external_model_loaded,
 		"external_raptor_loaded":external_raptor_loaded,
-		"flight_plan_type":flight_plan_type,"flight_plan_target_altitude_m":autopilot_target_altitude_m,
+		"flight_plan_type":flight_plan_type,"flight_plan_id":flight_plan_id,"recovery_mode":recovery_mode,"coast_duration_s":coast_duration_s,"stage_separation_required":stage_separation_required,"stage_separation_complete":stage_separation_complete,"flight_plan_target_altitude_m":autopilot_target_altitude_m,
 		"orbital_target_speed_m_s":orbital_target_speed_m_s,"orbital_coast_elapsed_s":orbital_coast_elapsed_s,
 		"orbital_period_s":orbital_period_s,"orbital_insertion_complete":orbital_insertion_complete,
 		"pilot_throttle_override":pilot_throttle_override,"pilot_throttle_command":pilot_throttle_command,
