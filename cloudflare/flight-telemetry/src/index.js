@@ -54,18 +54,10 @@ async function readJson(request) {
 }
 
 async function indexBatch(env, values) {
-  const { runId, scenarioId, buildSha, sequence, samples, objectKey, payloadHash, now } = values;
-  await env.DB.prepare(
-    "INSERT OR IGNORE INTO flight_runs (run_id, scenario_id, build_sha, status, batch_count, sample_count, started_at, updated_at) VALUES (?, ?, ?, 'RUNNING', 0, 0, ?, ?)"
-  ).bind(runId, scenarioId, buildSha, now, now).run();
-
+  const { runId, scenarioId, buildSha, sequence, samples, objectKey, now } = values;
   const insert = await env.DB.prepare(
     "INSERT OR IGNORE INTO telemetry_batches (run_id, sequence, scenario_id, build_sha, object_key, sample_count, received_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
   ).bind(runId, sequence, scenarioId, buildSha, objectKey, samples.length, now).run();
-
-  await env.DB.prepare(
-    "INSERT OR IGNORE INTO telemetry_batch_digests (run_id, sequence, payload_sha256) VALUES (?, ?, ?)"
-  ).bind(runId, sequence, payloadHash).run();
 
   if (insert.meta.changes > 0) {
     await env.DB.prepare(
@@ -97,18 +89,6 @@ async function ingestBatch(request, env) {
   const objectKey = `runs/${runId}/batches/${String(sequence).padStart(8, "0")}.json`;
   const canonical = JSON.stringify({ run_id: runId, scenario_id: scenarioId, build_sha: buildSha, sequence, samples });
   const payloadHash = await sha256(canonical);
-  const existing = await env.FLIGHT_DATA.get(objectKey);
-  if (existing) {
-    let stored;
-    try { stored = await existing.json(); } catch { return json({ error: "Existing batch object is unreadable; refusing overwrite" }, 409); }
-    if (stored.payload_sha256 !== payloadHash) {
-      return json({ error: "Sequence conflict: this run/sequence already contains different telemetry" }, 409);
-    }
-    const now = new Date().toISOString();
-    await indexBatch(env, { runId, scenarioId, buildSha, sequence, samples, objectKey, payloadHash, now });
-    return json({ accepted: true, duplicate: true, run_id: runId, sequence, sample_count: samples.length, object_key: objectKey }, 202);
-  }
-
   const now = new Date().toISOString();
   const payload = {
     schema_version: 1, payload_sha256: payloadHash, received_at: now,
@@ -116,13 +96,49 @@ async function ingestBatch(request, env) {
     sequence, sample_count: samples.length, samples,
   };
 
-  await env.FLIGHT_DATA.put(objectKey, JSON.stringify(payload), {
-    httpMetadata: { contentType: "application/json" },
-    customMetadata: { run_id: runId, scenario_id: scenarioId, sequence: String(sequence), payload_sha256: payloadHash },
-  });
+  // Reserve the run/sequence in D1 before writing R2. The unique key prevents
+  // concurrent requests with different payloads from racing to overwrite one object.
+  await env.DB.prepare(
+    "INSERT OR IGNORE INTO flight_runs (run_id, scenario_id, build_sha, status, batch_count, sample_count, started_at, updated_at) VALUES (?, ?, ?, 'RUNNING', 0, 0, ?, ?)"
+  ).bind(runId, scenarioId, buildSha, now, now).run();
 
-  const inserted = await indexBatch(env, { runId, scenarioId, buildSha, sequence, samples, objectKey, payloadHash, now });
-  return json({ accepted: true, duplicate: !inserted, run_id: runId, sequence, sample_count: samples.length, object_key: objectKey }, 202);
+  const reservation = await env.DB.prepare(
+    "INSERT OR IGNORE INTO telemetry_batch_digests (run_id, sequence, payload_sha256) VALUES (?, ?, ?)"
+  ).bind(runId, sequence, payloadHash).run();
+
+  if (reservation.meta.changes === 0) {
+    const saved = await env.DB.prepare(
+      "SELECT payload_sha256 FROM telemetry_batch_digests WHERE run_id = ? AND sequence = ?"
+    ).bind(runId, sequence).first();
+    if (!saved || saved.payload_sha256 !== payloadHash) {
+      return json({ error: "Sequence conflict: this run/sequence is reserved for different telemetry" }, 409);
+    }
+  }
+
+  const existing = await env.FLIGHT_DATA.get(objectKey);
+  if (existing) {
+    let stored;
+    try { stored = await existing.json(); }
+    catch { return json({ error: "Existing batch object is unreadable; refusing overwrite" }, 409); }
+    if (stored.payload_sha256 !== payloadHash) {
+      return json({ error: "Sequence conflict: existing R2 object has different telemetry" }, 409);
+    }
+  } else {
+    await env.FLIGHT_DATA.put(objectKey, JSON.stringify(payload), {
+      httpMetadata: { contentType: "application/json" },
+      customMetadata: { run_id: runId, scenario_id: scenarioId, sequence: String(sequence), payload_sha256: payloadHash },
+    });
+  }
+
+  const inserted = await indexBatch(env, { runId, scenarioId, buildSha, sequence, samples, objectKey, now });
+  return json({
+    accepted: true,
+    duplicate: reservation.meta.changes === 0 && !inserted,
+    run_id: runId,
+    sequence,
+    sample_count: samples.length,
+    object_key: objectKey,
+  }, 202);
 }
 
 async function ingestBug(request, env) {
