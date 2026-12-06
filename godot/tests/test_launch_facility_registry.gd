@@ -114,5 +114,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	launch_operations.command("ABORT")
+	launch_vehicle.free()
+	parent.free()
 	print("PASS: 9 facility profiles, four added OLM sites, legacy no-OLM test stand, two catch-only towers, Kennedy, Princess House exclusion, tower-leg colliders, live fuel telemetry and 95 percent countdown interlock.")
 	quit(0)
