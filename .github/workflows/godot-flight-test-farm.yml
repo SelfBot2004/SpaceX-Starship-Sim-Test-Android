@@ -7,11 +7,6 @@ on:
       - 'godot/**'
       - 'tools/fetch_starship_v3_asset.sh'
       - '.github/workflows/godot-flight-test-farm.yml'
-  pull_request:
-    branches: [ main, 'phase/**' ]
-    paths:
-      - 'godot/**'
-      - '.github/workflows/godot-flight-test-farm.yml'
   workflow_dispatch:
 
 permissions:
@@ -90,6 +85,7 @@ jobs:
         env:
           STARSHIP_TELEMETRY_URL: ${{ secrets.STARSHIP_TELEMETRY_URL }}
           STARSHIP_TELEMETRY_TOKEN: ${{ secrets.STARSHIP_TELEMETRY_TOKEN }}
+        continue-on-error: true
         run: |
           for report in godot/test-results/*.json; do
             [ -f "$report" ] || continue
