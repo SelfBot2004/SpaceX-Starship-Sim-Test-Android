@@ -27,6 +27,7 @@ var weather_preset := "CLEAR"
 var day_time_hours := 14.0
 var day_cycle_enabled := true
 var weather_clouds: Array[Node3D] = []
+var rain_particles: GPUParticles3D
 var render_quality := "BALANCED"
 var site_root: Node3D
 var kennedy_scenery: Node3D
@@ -68,6 +69,7 @@ func _ready() -> void:
 	vehicle.position = Vector3(-120.0,25.125,0.0)
 	add_child(vehicle)
 	_build_camera()
+	_build_weather_particles()
 	_build_mock_mechazilla()
 	_build_hud()
 	_write_debug_event("APP_OPENED","scene=StarshipFlightTest;device=%s" % OS.get_model_name())
@@ -116,6 +118,8 @@ func _process(delta: float) -> void:
 	camera.fov = lerpf(camera.fov,target_fov,1.0-exp(-2.8*delta))
 	_update_world_state(delta)
 	_update_day_night_weather(delta)
+	if rain_particles != null:
+		rain_particles.global_position = vehicle.global_position + Vector3(0.0,75.0,0.0)
 	if not time_warp_target_phase.is_empty():
 		time_warp_event_elapsed_s += delta
 	if not time_warp_target_phase.is_empty() and _warp_target_reached(vehicle.autopilot_phase,time_warp_target_phase):
@@ -873,7 +877,7 @@ func _update_day_night_weather(delta: float) -> void:
 	var top_noon := Color(0.12,0.34,0.62)
 	var horizon_day := Color(0.70,0.79,0.88)
 	var horizon_night := Color(0.012,0.022,0.055)
-	var top_color := top_night if false else top_day.lerp(top_noon,daylight)
+	var top_color := top_day.lerp(top_noon,daylight)
 	var horizon_color := horizon_night.lerp(horizon_day,daylight)
 	if twilight > 0.0:
 		horizon_color = horizon_color.lerp(Color(0.95,0.39,0.20),twilight*0.42)
@@ -891,7 +895,7 @@ func _update_day_night_weather(delta: float) -> void:
 		"FOG": cloud_alpha = 0.58
 		"STORM": cloud_alpha = 0.92
 	if cloud_root != null:
-		cloud_root.visible = weather_preset != "CLEAR" or true
+		cloud_root.visible = true
 		for cloud in weather_clouds:
 			cloud.visible = weather_preset != "CLEAR" or int(cloud.name.get_slice("_",1)) % 5 == 0
 			cloud.position.x += float(cloud.get_meta("drift_speed",1.0))*delta
@@ -911,6 +915,8 @@ func _update_day_night_weather(delta: float) -> void:
 	scene_environment.fog_light_color = horizon_color
 	scene_environment.glow_enabled = true
 	scene_environment.glow_intensity = 0.30 if daylight > 0.35 else 0.42
+	if rain_particles != null:
+		rain_particles.emitting = weather_preset == "STORM"
 
 
 func _set_weather_preset(preset: String) -> void:
@@ -952,6 +958,40 @@ func _apply_render_quality(quality: String) -> void:
 		sun_light.shadow_bias = 0.035 if high_detail else 0.045
 	if fill_light != null:
 		fill_light.light_energy = 0.22 if high_detail else 0.14
+
+
+
+func _build_weather_particles() -> void:
+	rain_particles = GPUParticles3D.new()
+	rain_particles.name = "MobileRainParticles"
+	rain_particles.amount = 650
+	rain_particles.lifetime = 1.6
+	rain_particles.explosiveness = 0.0
+	rain_particles.randomness = 0.35
+	rain_particles.emitting = false
+	var particle_material := ParticleProcessMaterial.new()
+	particle_material.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	particle_material.emission_box_extents = Vector3(150.0,75.0,150.0)
+	particle_material.direction = Vector3(0.0,-1.0,0.0)
+	particle_material.gravity = Vector3(0.0,-12.0,0.0)
+	particle_material.initial_velocity_min = 52.0
+	particle_material.initial_velocity_max = 68.0
+	particle_material.scale_min = 0.045
+	particle_material.scale_max = 0.075
+	particle_material.color = Color(0.58,0.72,0.88,0.52)
+	rain_particles.process_material = particle_material
+	var streak := CylinderMesh.new()
+	streak.top_radius = 0.018
+	streak.bottom_radius = 0.018
+	streak.height = 1.8
+	streak.radial_segments = 4
+	var rain_material := StandardMaterial3D.new()
+	rain_material.albedo_color = Color(0.58,0.72,0.88,0.62)
+	rain_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	rain_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	streak.material = rain_material
+	rain_particles.draw_pass_1 = streak
+	add_child(rain_particles)
 
 
 func _build_camera() -> void:
