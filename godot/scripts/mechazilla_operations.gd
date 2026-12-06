@@ -227,7 +227,7 @@ func update_system(delta: float, active_vehicle: FlightVehicle) -> void:
 		operations_state = "SERVICING_READY"
 		fuel_service_active = phase == "IDLE"
 		arm_extension = move_toward(arm_extension,0.0,delta*0.8)
-		carriage_height = move_toward(carriage_height,CATCH_HEIGHT,delta*2.0)
+		carriage_height = move_toward(carriage_height,catch_height_m,delta*2.0)
 		if phase != "CAUGHT":
 			catch_locked = false
 	else:
@@ -290,7 +290,7 @@ func command(command_name: String) -> bool:
 			abort_operations("operator_reset")
 			catch_locked = false
 			catch_alignment = 0.0
-			carriage_height = CATCH_HEIGHT
+			carriage_height = catch_height_m
 			return true
 	return false
 
