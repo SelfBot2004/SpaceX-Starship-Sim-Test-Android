@@ -48,6 +48,8 @@ var time_warp_window: Window
 var plan_flight_window: Window
 var plan_type_selector: OptionButton
 var launch_site_selector: OptionButton
+var destination_selector: OptionButton
+var facility_status_label: Label
 var plan_altitude_slider: HSlider
 var plan_inclination_slider: HSlider
 var warp_scale_selector: OptionButton
@@ -122,6 +124,11 @@ func _ready() -> void:
 	telemetry_label.add_theme_font_size_override("font_size",13)
 	telemetry_label.text = "ALT 0 m  |  VERT 0 m/s\nFUEL 100%  |  MASS 570 t"
 	box.add_child(telemetry_label)
+	facility_status_label = Label.new()
+	facility_status_label.text = "MECHAZILLA  /  STANDBY"
+	facility_status_label.add_theme_font_size_override("font_size",12)
+	facility_status_label.add_theme_color_override("font_color",Color(0.85,0.78,0.62))
+	box.add_child(facility_status_label)
 	controls_panel = PanelContainer.new()
 	var controls := controls_panel
 	controls.anchor_left = 0.68
@@ -678,7 +685,7 @@ func _open_operations() -> void:
 func _build_plan_flight_window() -> void:
 	plan_flight_window = Window.new()
 	plan_flight_window.title = "FLIGHT PLAN"
-	plan_flight_window.size = Vector2i(520,450)
+	plan_flight_window.size = Vector2i(540,520)
 	plan_flight_window.min_size = Vector2i(460,360)
 	add_child(plan_flight_window)
 	var margin := MarginContainer.new()
@@ -708,6 +715,13 @@ func _build_plan_flight_window() -> void:
 	launch_site_selector.add_item("STARBASE / BOCA CHICA, TEXAS")
 	launch_site_selector.add_item("KENNEDY SPACE CENTER / CAPE CANAVERAL")
 	stack.add_child(launch_site_selector)
+	var destination_label := Label.new()
+	destination_label.text = "LANDING DESTINATION"
+	stack.add_child(destination_label)
+	destination_selector = OptionButton.new()
+	destination_selector.add_item("RETURN TO SELECTED LAUNCH SITE")
+	destination_selector.add_item("PRINCESS HOUSE / SCUNTHORPE — LANDING ONLY")
+	stack.add_child(destination_selector)
 	var altitude_label := Label.new()
 	altitude_label.text = "TARGET ALTITUDE: 6 km"
 	stack.add_child(altitude_label)
@@ -736,7 +750,7 @@ func _build_plan_flight_window() -> void:
 	start.text = "APPLY PLAN + LAUNCH"
 	start.custom_minimum_size.y = 48
 	start.pressed.connect(func():
-		flight_plan_requested.emit({"type":"ORBITAL" if plan_type_selector.selected == 1 else "SUBORBITAL","target_altitude_m":plan_altitude_slider.value,"inclination_degrees":plan_inclination_slider.value,"launch_site_id":"KENNEDY" if launch_site_selector.selected == 1 else "STARBASE"})
+		flight_plan_requested.emit({"type":"ORBITAL" if plan_type_selector.selected == 1 else "SUBORBITAL","target_altitude_m":plan_altitude_slider.value,"inclination_degrees":plan_inclination_slider.value,"launch_site_id":"KENNEDY" if launch_site_selector.selected == 1 else "STARBASE","destination_id":"PRINCESS_HOUSE" if destination_selector.selected == 1 else "LAUNCH_SITE"})
 		plan_flight_window.hide())
 	stack.add_child(start)
 	var close := Button.new()
@@ -776,6 +790,14 @@ func update_telemetry(data:Dictionary) -> void:
 	if bool(data.get("rcs_active",false)):
 		phase_text += "  /  RCS CONTROL"
 	autopilot_status_label.text = "%s / %s" % [str(data.get("mode","MANUAL")),phase_text]
+	var facility: Dictionary = data.get("mechazilla_status",{})
+	if facility_status_label != null and not facility.is_empty():
+		facility_status_label.text = "MECHAZILLA  /  %s  /  CARRIAGE %.1f m  /  ARMS %d%%  /  CATCH %s" % [
+			str(facility.get("state","STANDBY")),
+			float(facility.get("carriage_height_m",0.0)),
+			int(float(facility.get("arm_extension",0.0))*100.0),
+			"LOCKED" if bool(facility.get("catch_locked",false)) else "ARMED"
+		]
 	var auto := str(data.get("mode","MANUAL")) == "AUTOPILOT"
 	mode_selector.select(1 if auto else 0)
 	throttle_slider.set_value_no_signal(float(data.get("throttle",0.0)))
