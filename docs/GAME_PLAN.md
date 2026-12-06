@@ -1881,3 +1881,29 @@ The dedicated Falcon 9 launch site is in Florida, in the Kennedy Space Center / 
 Boca Chica is not to receive a dedicated Falcon 9 launch site or full Falcon 9 launch tower. Boca Chica remains the primary Starship/Super Heavy complex. It may include only a separate, compact Falcon 9 booster catch-arm installation as a clearly labelled simulator-designed experimental recovery feature. This is not a launch tower and must be positioned on a dedicated recovery/handling apron without interfering with Starship operations. Its geometry, contact interfaces, load limits and vehicle compatibility must be designed specifically for the selected Falcon 9 booster test article and physically validated. Do not imply this is an existing SpaceX operational recovery method.
 
 The site allocation and acceptance criteria are detailed in [Boca Chica Visual Direction and Site Layout](BOCA_CHICA_VISUAL_DIRECTION_AND_SITE_LAYOUT.md).
+
+
+## Mission Flight Planner and Automatic Flight Profiles (December 2026)
+
+The flight planner is being expanded from a simple suborbital/orbital selector into a data-driven mission-profile system. Each selectable profile defines trajectory type, target altitude, launch site, coast duration and recovery mode. The selected profile is persisted with the vehicle/World state and reported in mission telemetry.
+
+Initial playable profiles:
+- Starship suborbital ascent → belly-flop → flip → powered return → Starbase tower catch.
+- Starship suborbital ascent → broadside unpowered water approach → simulated splashdown.
+- Starship orbital insertion → orbital coast, remaining in orbit for manual follow-up.
+- Starship orbital insertion → timed coast → automatic re-entry → simulated water splashdown.
+- Starship orbital insertion → timed coast → automatic re-entry → terminal flip and tower-catch approach.
+
+The planner validates profile IDs and recovery methods before launch. The HUD exposes profile selection, launch site, target altitude, orbital inclination and orbital coast duration. The mission-control telemetry identifies the active profile, recovery mode, flight phase and mission events.
+
+### Two-stage mission sequence and current implementation boundary
+
+The integrated Super Heavy + Starship profile is deliberately visible but locked. The current playable vehicle is a standalone Starship upper-stage prototype; there is not yet a physical Super Heavy vehicle entity, a two-body launch stack, booster engine model, interstage/hot-staging geometry, separation impulse model or independent booster recovery controller. The game must not report stage separation as completed or simulate a fake separation event until those systems exist.
+
+The next two-stage implementation must provide a coordinated mission director with explicit, testable events: pre-launch and propellant readiness; booster and ship ignition sequencing; liftoff; ascent guidance; throttle/engine management; hot-stage preparation; physical separation and independent body/velocity states; Starship engine start and upper-stage continuation; booster boostback, entry, landing burn and tower catch; Starship orbital/suborbital mission, re-entry and selected recovery. Every event needs a timestamp, telemetry marker, abort/hold conditions, vehicle ownership and deterministic QA coverage.
+
+Water splashdown is currently a gameplay-level recovery endpoint, not validated hydrodynamics, flotation, structural impact or a real SpaceX flight profile. Orbital guidance and return remain experimental approximations. Do not label these systems flight-certified or operationally accurate.
+
+### QA expansion
+
+The GitHub flight farm now runs separate headless instances against the actual main scene, with each agent assigned a different mission profile and wind condition. A planner/recovery contract test checks profile availability, stage-stack gating, water approach/contact and timed orbital return. Each agent writes an independent JSON report with flight-plan ID, recovery mode, phase history, vehicle telemetry and events. Local GitHub artifacts remain authoritative; Cloudflare upload is optional and fail-soft until Worker secrets are configured.
