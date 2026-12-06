@@ -61,6 +61,9 @@ var world_reset_buttons: Array[Button] = []
 var world_reset_confirmation: ConfirmationDialog
 var operations_window: Window
 var pending_world_reset_slot := -1
+var attitude_pad: PanelContainer
+var held_attitude: Dictionary = {}
+var pilot_ui_visible := false
 
 func _ready() -> void:
 	var root := Control.new()
@@ -91,6 +94,16 @@ func _ready() -> void:
 	title.add_theme_color_override("font_color",Color(1.0,0.59,0.25))
 	title.add_theme_font_size_override("font_size",15)
 	title_row.add_child(title)
+	var pilot_ui_button := Button.new()
+	pilot_ui_button.text = "PILOT UI"
+	pilot_ui_button.custom_minimum_size = Vector2(82,38)
+	pilot_ui_button.pressed.connect(func():
+		pilot_ui_visible = not pilot_ui_visible
+		controls_panel.visible = pilot_ui_visible
+		if attitude_pad != null:
+			attitude_pad.visible = pilot_ui_visible
+		pilot_ui_button.text = "HIDE UI" if pilot_ui_visible else "PILOT UI")
+	title_row.add_child(pilot_ui_button)
 	camera_selector = OptionButton.new()
 	camera_selector.custom_minimum_size = Vector2(142,38)
 	for camera_mode in ["ORBITAL","CINEMATIC","FLAP CAM","ENGINE CAM","TOWER CAM"]:
@@ -199,17 +212,14 @@ func _ready() -> void:
 	throttle_auto_button.pressed.connect(func(): throttle_override_reset_requested.emit(); ui_action.emit("THROTTLE_OVERRIDE_RESET","guidance throttle restored"))
 	content.add_child(throttle_auto_button)
 	var pilot_label := Label.new()
-	pilot_label.text = "PILOT ATTITUDE INPUTS  /  ACTIVE IN BOTH MODES"
+	pilot_label.text = "ATTITUDE  /  ON-SCREEN BUTTONS"
 	pilot_label.add_theme_color_override("font_color",Color(0.88,0.90,0.92))
 	content.add_child(pilot_label)
-	var axes := HBoxContainer.new()
-	content.add_child(axes)
-	pitch_slider = _add_axis(axes,"PITCH")
-	yaw_slider = _add_axis(axes,"YAW")
-	roll_slider = _add_axis(axes,"ROLL")
-	pitch_slider.value_changed.connect(_emit_axes)
-	yaw_slider.value_changed.connect(_emit_axes)
-	roll_slider.value_changed.connect(_emit_axes)
+	var pilot_hint := Label.new()
+	pilot_hint.text = "Hold the directional buttons to command pitch, yaw and roll. Release to centre the input."
+	pilot_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	pilot_hint.add_theme_color_override("font_color",Color(0.68,0.74,0.78))
+	content.add_child(pilot_hint)
 	var engine_label := Label.new()
 	engine_label.text = "ENGINE MANUAL OVERRIDE  /  SL 1–3  ·  VAC 4–6"
 	content.add_child(engine_label)
@@ -234,12 +244,73 @@ func _ready() -> void:
 	reset.custom_minimum_size.y = 40
 	reset.pressed.connect(func(): ui_action.emit("RESET_FLIGHT","reset requested"); reset_flight_requested.emit())
 	content.add_child(reset)
+	_build_attitude_pad(root)
 	_build_pause_menu(root)
 	_build_main_menu(root)
 	_build_time_warp_window()
 	_build_operations_window()
 	_build_plan_flight_window()
 	_build_credits_window()
+
+
+func _build_attitude_pad(root: Control) -> void:
+	attitude_pad = PanelContainer.new()
+	attitude_pad.name = "TouchAttitudePad"
+	attitude_pad.anchor_left = 0.02
+	attitude_pad.anchor_right = 0.30
+	attitude_pad.anchor_top = 0.64
+	attitude_pad.anchor_bottom = 0.98
+	attitude_pad.offset_left = 0.0
+	attitude_pad.offset_right = 0.0
+	attitude_pad.offset_top = 0.0
+	attitude_pad.offset_bottom = 0.0
+	attitude_pad.visible = false
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.025,0.035,0.045,0.78)
+	style.border_color = Color(0.34,0.40,0.44,0.8)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(10)
+	style.content_margin_left = 8.0
+	style.content_margin_right = 8.0
+	style.content_margin_top = 8.0
+	style.content_margin_bottom = 8.0
+	attitude_pad.add_theme_stylebox_override("panel",style)
+	root.add_child(attitude_pad)
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation",6)
+	grid.add_theme_constant_override("v_separation",6)
+	attitude_pad.add_child(grid)
+	_add_attitude_hold_button(grid,"PITCH +","pitch",1.0)
+	_add_attitude_hold_button(grid,"YAW LEFT","yaw",-1.0)
+	_add_attitude_hold_button(grid,"ROLL LEFT","roll",-1.0)
+	_add_attitude_hold_button(grid,"PITCH −","pitch",-1.0)
+	_add_attitude_hold_button(grid,"YAW RIGHT","yaw",1.0)
+	_add_attitude_hold_button(grid,"ROLL RIGHT","roll",1.0)
+
+func _add_attitude_hold_button(parent: GridContainer, label_text: String, axis: String, value: float) -> void:
+	var button := Button.new()
+	button.text = label_text
+	button.custom_minimum_size = Vector2(82.0,54.0)
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	button.add_theme_font_size_override("font_size",13)
+	var key := axis + (".positive" if value > 0.0 else ".negative")
+	button.button_down.connect(func():
+		held_attitude[key] = true
+		_emit_held_attitude())
+	button.button_up.connect(func():
+		held_attitude.erase(key)
+		_emit_held_attitude())
+	parent.add_child(button)
+
+func _emit_held_attitude() -> void:
+	var pitch := float(held_attitude.get("pitch.positive",false))-float(held_attitude.get("pitch.negative",false))
+	var yaw := float(held_attitude.get("yaw.positive",false))-float(held_attitude.get("yaw.negative",false))
+	var roll := float(held_attitude.get("roll.positive",false))-float(held_attitude.get("roll.negative",false))
+	attitude_changed.emit(pitch,yaw,roll)
 
 func show_debug_log_copied() -> void:
 	if autopilot_status_label != null:
