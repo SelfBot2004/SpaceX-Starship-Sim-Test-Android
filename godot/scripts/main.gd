@@ -206,7 +206,7 @@ func _apply_facility_prototype_visibility(facility_id: String) -> void:
 		if str(facility.get("id","")) == facility_id:
 			for child in prototype.get_children():
 				var child_name := str(child.name)
-				if child_name in ["TowerLeg","TowerCrossMember","TowerSideMember","TowerDiagonal","TowerServiceDeck","ChopstickCatchArm","ChopstickTip","OpenCatchArm","CatchContactHead","LegacyInstrumentDeck"]:
+				if child_name in ["TowerLeg","TowerCrossMember","TowerSideMember","TowerDiagonal","TowerServiceDeck","TowerCrownBridge","ChopstickCatchArm","ChopstickTip","OpenCatchArm","CatchContactHead","LegacyInstrumentDeck"]:
 					child.visible = false
 				if child is CollisionObject3D and child.name == "LaunchComplexCollisionEnvelope":
 					child.collision_layer = 0
