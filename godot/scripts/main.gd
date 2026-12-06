@@ -1170,16 +1170,7 @@ func _on_mechazilla_command(command_name: String) -> void:
 	if not accepted:
 		hud.show_debug_log_error(selected_system.fault_reason if not selected_system.fault_reason.is_empty() else "Mechazilla interlock rejected that command.")
 
-func _on_flight_plan_requested(plan: Dictionary) -> void:
-	if vehicle.autopilot_phase not in ["IDLE","CAUGHT","LANDED","NO FUEL"]:
-		hud.show_debug_log_error("Finish the current flight or return to the pad before applying a new plan.")
-		_write_debug_event("FLIGHT_PLAN_REJECTED","phase=%s" % vehicle.autopilot_phase)
-		return
-	_set_time_warp(1.0,"new flight plan")
-	if not _set_launch_site(str(plan.get("launch_site_id",launch_site_id)),true):
-		return
-	vehicle.start_planned_flight(plan)
-	vehicle.landing_destination_id = str(plan.get("destination_id","LAUNCH_SITE"))
+func _restore_destination_target() -> void:
 	if vehicle.landing_destination_id == "PRINCESS_HOUSE" and princess_mechazilla != null:
 		princess_scenery.visible = true
 		vehicle.target_position = princess_mechazilla.global_position
@@ -1191,6 +1182,19 @@ func _on_flight_plan_requested(plan: Dictionary) -> void:
 		vehicle.target_position = vehicle.launch_site_origin
 		vehicle.catch_height_m = 75.0
 		vehicle.catch_body_origin_m = 58.0
+
+
+func _on_flight_plan_requested(plan: Dictionary) -> void:
+	if vehicle.autopilot_phase not in ["IDLE","CAUGHT","LANDED","NO FUEL"]:
+		hud.show_debug_log_error("Finish the current flight or return to the pad before applying a new plan.")
+		_write_debug_event("FLIGHT_PLAN_REJECTED","phase=%s" % vehicle.autopilot_phase)
+		return
+	_set_time_warp(1.0,"new flight plan")
+	if not _set_launch_site(str(plan.get("launch_site_id",launch_site_id)),true):
+		return
+	vehicle.start_planned_flight(plan)
+	vehicle.landing_destination_id = str(plan.get("destination_id","LAUNCH_SITE"))
+	_restore_destination_target()
 	_write_debug_event("FLIGHT_PLAN_APPLIED","destination=%s;plan=%s" % [vehicle.landing_destination_id,JSON.stringify(plan)])
 	_save_active_world("flight_plan")
 
@@ -1209,6 +1213,7 @@ func _on_launch_requested() -> void:
 	_set_time_warp(1.0,"new launch")
 	_write_debug_event("LAUNCH_COMMAND","plan=%s;target_altitude_m=%.0f" % [vehicle.flight_plan_type,vehicle.autopilot_target_altitude_m])
 	vehicle.start_automated_test_flight()
+	_restore_destination_target()
 	_save_active_world("launch")
 
 
@@ -1216,6 +1221,7 @@ func _on_reset_requested() -> void:
 	_set_time_warp(1.0,"flight reset")
 	_write_debug_event("RESET_COMMAND","flight_test_reset=true")
 	vehicle.reset_flight_test()
+	_restore_destination_target()
 	_save_active_world("flight_reset")
 
 
