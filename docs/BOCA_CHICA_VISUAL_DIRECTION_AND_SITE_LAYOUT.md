@@ -191,3 +191,23 @@ The full-size launch towers should take visual cues from the more finished, arch
 - Review the tower in daylight, dusk/night, storm/haze and against both sky and terrain backgrounds.
 
 **Cladding acceptance:** the tower looks intentional and substantial from gameplay camera distances; structural hierarchy and moving mechanisms remain understandable; no panel intersects operational systems; the compact variant is clearly distinct; mobile LOD and draw-call budgets pass.
+
+
+## 9. Falcon 9 site allocation — Florida launch site, Boca Chica booster-catch installation only
+
+**This section supersedes any earlier wording that suggested a dedicated Falcon 9 launch site or complete compact Falcon launch tower at Boca Chica.**
+
+- The dedicated Falcon 9 launch complex belongs in Florida, at the Kennedy Space Center / Cape Canaveral area. It is a separate location with its own launch pad, transporter/erector, integration and processing facilities, propellant/utility infrastructure, support buildings and local road layout. Its exact pad identity and arrangement must be selected from verified public references before modelling.
+- Boca Chica remains the primary Starship/Super Heavy launch complex. Do not add a second, full Falcon 9 launch campus there.
+- Boca Chica may have a **standalone compact Falcon 9 booster catch-arm installation** as a simulator-designed experimental recovery facility. This is a catch/recovery mechanism only, not a Falcon 9 launch tower, launch pad or full Chopsticks tower.
+- Site the catch-arm installation near an appropriate recovery/handling apron with its own foundation, access, servicing and exclusion envelope. It must be visually subordinate to the Starship launch tower and must not obstruct Starship operations, tower arm travel, vehicle routes or plume/safety zones.
+- The catch mechanism must be designed around the selected Falcon 9 booster test article's actual declared geometry and capture interfaces. Do not assume a Starship-sized pair of chopsticks can catch it. Its support structure, arm span, contact surfaces, movement, load limits and approach corridor require their own design and physics validation.
+- This is a clearly labelled gameplay/experimental concept. Do not imply SpaceX currently catches Falcon 9 boosters with chopsticks at Boca Chica or that this is an established operational Falcon 9 recovery method.
+- Normal Falcon 9 launch and booster recovery operations belong to the Florida site and the appropriate documented recovery methods. The Boca Chica catch-arm scenario is an optional sandbox experiment.
+
+### Updated site roster
+
+1. **Boca Chica / Starbase:** main Starship and Super Heavy launch, landing, catch, servicing and production complex; optional standalone Falcon 9 booster catch-arm experiment only.
+2. **Florida / Kennedy Space Center–Cape Canaveral:** dedicated Falcon 9 launch and processing complex; NASA VAB and static Artemis/SLS landmark remain separate contextual elements, with the distinct simulated Starship facilities retained as previously specified.
+
+Acceptance requires the Florida Falcon 9 launch site and Boca Chica experimental catch installation to be separate location/facility records, each with its own site layout, vehicle compatibility, collision envelope and evidence labels.
