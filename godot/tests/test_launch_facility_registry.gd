@@ -2,6 +2,7 @@ extends SceneTree
 
 const Registry = preload("res://scripts/launch_facility_registry.gd")
 const MechazillaScript = preload("res://scripts/mechazilla_operations.gd")
+const VehicleScript = preload("res://scripts/flight_vehicle.gd")
 
 func _initialize() -> void:
 	var facilities := Registry.all_facilities()
@@ -81,5 +82,21 @@ func _initialize() -> void:
 		push_error("Facility-specific tower and carriage heights were not applied.")
 		quit(1)
 		return
-	print("PASS: 9 facility profiles, four added OLM sites, legacy no-OLM test stand, two catch-only towers, Kennedy profile and Princess House launch exclusion.")
+	var launch_facility := Registry.get_facility("OLM_COMPLEX_NORTH")
+	var launch_vehicle := VehicleScript.new() as FlightVehicle
+	var launch_operations := MechazillaScript.new() as MechazillaOperations
+	launch_operations.configure(parent,launch_vehicle,"OLM_COMPLEX_NORTH",launch_facility.position,0.0,false,launch_facility)
+	launch_vehicle.propellant_remaining_kg = launch_vehicle.initial_propellant_kg*0.94
+	if launch_operations.begin_countdown() or not launch_operations.fault_reason.contains("95%"):
+		push_error("Countdown must reject a vehicle below the 95 percent propellant interlock.")
+		quit(1)
+		return
+	launch_vehicle.propellant_remaining_kg = launch_vehicle.initial_propellant_kg*0.95
+	launch_vehicle.mass = launch_vehicle.dry_mass_kg+launch_vehicle.propellant_remaining_kg
+	if not launch_operations.begin_countdown():
+		push_error("Countdown should accept a secured vehicle at the 95 percent propellant threshold.")
+		quit(1)
+		return
+	launch_operations.command("ABORT")
+	print("PASS: 9 facility profiles, four added OLM sites, legacy no-OLM test stand, two catch-only towers, Kennedy, Princess House exclusion, four tower-leg colliders and 95 percent countdown interlock.")
 	quit(0)
