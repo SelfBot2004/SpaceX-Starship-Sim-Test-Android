@@ -181,9 +181,9 @@ This section is the short operational queue. Work from the top down; keep each t
 
 Each checkbox is a separate small task/commit where practical.
 
-1. [ ] **A1 — Make Android build CI follow the development branch.** Add `phase/**` push coverage to `.github/workflows/godot-android-apk.yml`; keep manual dispatch available. The current Godot Android APK workflow automatically builds on `main`, not on this development branch.
-2. [ ] **A2 — Put the same headless test gates in the APK workflow.** Run project import, flight-model, scene smoke, autopilot and World-store tests before export. A green APK export must not bypass simulation tests.
-3. [ ] **A3 — Export and verify the development-branch APK.** Confirm ARM64 ABI, package ID, versionCode, signature, file size and SHA-256 in the workflow summary.
+1. [x] **A1 — Make Android build CI follow the development branch.** The Godot Android APK workflow now runs on `main` and `phase/**` pushes, with pull-request coverage for both.
+2. [x] **A2 — Put the same headless test gates in the APK workflow.** Project import, flight-model, scene smoke, autopilot and World-store tests now run before export.
+3. [ ] **A3 — Export and verify the development-branch APK.** Current workflow run: [47598524550](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47598524550) — in progress at the time of this update. Confirm ARM64 ABI, package ID, versionCode, signature, file size and SHA-256 in the workflow summary.
 4. [ ] **A4 — Make the artifact easy to find.** Publish the APK as a clearly named, short-retention Actions artifact initially; move to a versioned GitHub Release only after a stable signing identity and release process are in place.
 5. [ ] **A5 — Install on the Galaxy A15.** Download the artifact ZIP using the phone browser, extract the APK, open it from Downloads and approve Android's install-from-this-source prompt if Android asks. Launch it and record the result.
 6. [ ] **A6 — Run the first phone smoke test.** Check cold launch, landscape layout, four World menu, start/stop flight, manual inputs, autopilot, camera orbit/zoom, pause/resume, exit/reopen and debug-log export. Record device model, Android version, build SHA and any issues.
