@@ -925,6 +925,7 @@ func _build_hud() -> void:
 	hud.time_warp_changed.connect(_set_time_warp)
 	hud.time_warp_event_requested.connect(_warp_to_event)
 	hud.flight_plan_requested.connect(_on_flight_plan_requested)
+	hud.mechazilla_command_requested.connect(_on_mechazilla_command)
 	hud.throttle_override_reset_requested.connect(_on_throttle_override_reset)
 	hud.enter_flight_deck_requested.connect(_enter_flight_deck)
 	hud.world_selected.connect(_on_world_selected)
@@ -1063,6 +1064,14 @@ func _on_throttle_override_reset() -> void:
 	vehicle.clear_throttle_override()
 	_write_debug_event("THROTTLE_OVERRIDE_RESET","autopilot_guidance_restored=true")
 
+
+func _on_mechazilla_command(command_name: String) -> void:
+	if mechazilla == null:
+		return
+	var accepted := mechazilla.command(command_name)
+	_write_debug_event("MECHAZILLA_OPERATOR_COMMAND","command=%s;accepted=%s;state=%s;fault=%s" % [command_name,str(accepted),mechazilla.operations_state,mechazilla.fault_reason])
+	if not accepted:
+		hud.show_debug_log_error(mechazilla.fault_reason if not mechazilla.fault_reason.is_empty() else "Mechazilla interlock rejected that command.")
 
 func _on_flight_plan_requested(plan: Dictionary) -> void:
 	if vehicle.autopilot_phase not in ["IDLE","CAUGHT","LANDED","NO FUEL"]:
