@@ -30,16 +30,25 @@ var fuel_transferred_this_session_kg := 0.0
 var arm_sweep_direction := Vector3.FORWARD
 var arm_sweep_yaw := 0.0
 var residential_mode := false
+var launch_enabled := true
+var catch_enabled := true
+var has_olm := true
+var arm_sweep_yaw := 0.0
+var facility_label := ""
 
 
-
-func configure(parent: Node3D, bound_vehicle: FlightVehicle, selected_site: String, install_position: Vector3 = Vector3.ZERO, install_yaw: float = 0.0, is_residential: bool = false) -> void:
+func configure(parent: Node3D, bound_vehicle: FlightVehicle, selected_site: String, install_position: Vector3 = Vector3.ZERO, install_yaw: float = 0.0, is_residential: bool = false, facility_config: Dictionary = {}) -> void:
 	vehicle = bound_vehicle
 	site_id = selected_site
 	residential_mode = is_residential
-	tower_height_m = 65.0 if residential_mode else 146.0
-	catch_height_m = 47.0 if residential_mode else 75.0
-	carriage_max_m = 58.0 if residential_mode else 132.0
+	facility_label = str(facility_config.get("label",selected_site))
+	launch_enabled = bool(facility_config.get("launch_enabled",not residential_mode))
+	catch_enabled = bool(facility_config.get("catch_enabled",true))
+	has_olm = bool(facility_config.get("has_olm",not residential_mode))
+	tower_height_m = float(facility_config.get("tower_height_m",65.0 if residential_mode else 146.0))
+	catch_height_m = float(facility_config.get("catch_height_m",47.0 if residential_mode else 75.0))
+	carriage_max_m = float(facility_config.get("carriage_max_m",58.0 if residential_mode else 132.0))
+	arm_sweep_yaw = deg_to_rad(float(facility_config.get("arm_sweep_yaw",0.0)))
 	carriage_height = catch_height_m
 	position = install_position
 	rotation.y = install_yaw
@@ -157,7 +166,7 @@ func _build_installation() -> void:
 	service_boom = Node3D.new()
 	service_boom.name = "RetractableQuickDisconnectBoom"
 	service_boom.position = Vector3(-120.0,18.0,0.0)
-	service_boom.visible = not residential_mode
+	service_boom.visible = not residential_mode and launch_enabled
 	add_child(service_boom)
 	var boom := MeshInstance3D.new()
 	var boom_mesh := BoxMesh.new()
@@ -204,7 +213,7 @@ func update_system(delta: float, active_vehicle: FlightVehicle) -> void:
 	var horizontal_error := Vector2(offset.x,offset.z).length()
 	var speed := vehicle.linear_velocity.length()
 	var upright_error := vehicle.global_basis.y.angle_to(Vector3.UP)
-	var recovery_window := phase == "LANDING" and altitude <= 48.0 and altitude >= 18.0
+	var recovery_window := catch_enabled and phase == "LANDING" and altitude <= 48.0 and altitude >= 18.0
 	var capture_window := recovery_window and horizontal_error <= 18.0 and speed <= 24.0 and upright_error <= deg_to_rad(18.0)
 
 	if phase in ["ASCENT","ASCENT_ENGINE_OUT"]:
@@ -244,7 +253,7 @@ func update_system(delta: float, active_vehicle: FlightVehicle) -> void:
 		var side := -1.0 if i == 0 else 1.0
 		arm_pivots[i].position.x = side*lerpf(11.5,5.25,arm_extension)
 		arm_pivots[i].position.y = carriage_height
-		arm_pivots[i].rotation.y = side*deg_to_rad(lerpf(42.0 if residential_mode else 8.0,0.0,arm_extension))
+		arm_pivots[i].rotation.y = arm_sweep_yaw + side*deg_to_rad(lerpf(42.0 if residential_mode else 8.0,0.0,arm_extension))
 	carriage.position.y = carriage_height
 	service_boom.rotation.y = deg_to_rad(18.0 if fuel_service_active else -72.0)
 	if service_hose != null:
@@ -253,8 +262,8 @@ func update_system(delta: float, active_vehicle: FlightVehicle) -> void:
 		last_phase = phase
 
 func begin_countdown(seconds: float = 10.0) -> bool:
-	if residential_mode:
-		fault_reason = "This installation is configured for landing and recovery only."
+	if not launch_enabled:
+		fault_reason = "This facility is configured for recovery only; launch operations are disabled."
 		return false
 	if vehicle == null or vehicle.autopilot_phase not in ["IDLE","LANDED"]:
 		fault_reason = "Vehicle must be secured at the pad before countdown."
@@ -278,8 +287,8 @@ func tick_countdown(delta: float) -> bool:
 func command(command_name: String) -> bool:
 	match command_name:
 		"PREPARE":
-			if residential_mode:
-				fault_reason = "Residential Mechazilla is a landing-only installation; launch servicing is disabled."
+			if not launch_enabled:
+				fault_reason = "This facility is configured for recovery only; launch servicing is disabled."
 				return false
 			if vehicle == null or vehicle.autopilot_phase not in ["IDLE","LANDED"]:
 				fault_reason = "Vehicle must be on the launch mount to prepare."
@@ -294,7 +303,7 @@ func command(command_name: String) -> bool:
 			abort_operations("operator_abort")
 			return true
 		"ARMS_OPEN":
-			if vehicle != null and vehicle.autopilot_phase == "LANDING":
+			if catch_enabled and vehicle != null and vehicle.autopilot_phase == "LANDING":
 				arm_extension = 0.0
 				operations_state = "ARMS_OPEN"
 				return true
@@ -317,6 +326,10 @@ func abort_operations(reason: String = "operator_abort") -> void:
 func get_status() -> Dictionary:
 	return {
 		"site_id":site_id,
+		"facility_label":facility_label,
+		"launch_enabled":launch_enabled,
+		"catch_enabled":catch_enabled,
+		"has_olm":has_olm,
 		"state":operations_state,
 		"arm_extension":arm_extension,
 		"carriage_height_m":carriage_height,
