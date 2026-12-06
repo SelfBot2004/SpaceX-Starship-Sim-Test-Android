@@ -897,8 +897,10 @@ func update_telemetry(data:Dictionary) -> void:
 	autopilot_status_label.text = "%s / %s" % [str(data.get("mode","MANUAL")),phase_text]
 	var facility: Dictionary = data.get("mechazilla_status",{})
 	if facility_status_label != null and not facility.is_empty():
-		facility_status_label.text = "MECHAZILLA  /  %s  /  CARRIAGE %.1f m  /  ARMS %d%%  /  CATCH %s" % [
-			str(facility.get("state","STANDBY")),
+		var operation_capability := "LAUNCH + RECOVERY" if bool(facility.get("launch_enabled",false)) and bool(facility.get("catch_enabled",false)) else ("RECOVERY ONLY" if bool(facility.get("catch_enabled",false)) else "LAUNCH ONLY")
+		var mount_type := "OLM" if bool(facility.get("has_olm",false)) else "NO OLM"
+		facility_status_label.text = "MECHAZILLA  /  %s  /  %s  /  %s  /  CARRIAGE %.1f m  /  ARMS %d%%  /  CATCH %s" % [
+			str(facility.get("state","STANDBY")),operation_capability,mount_type,
 			float(facility.get("carriage_height_m",0.0)),
 			int(float(facility.get("arm_extension",0.0))*100.0),
 			"LOCKED" if bool(facility.get("catch_locked",false)) else "ARMED"
