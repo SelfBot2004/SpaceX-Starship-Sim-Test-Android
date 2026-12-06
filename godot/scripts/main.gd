@@ -904,7 +904,7 @@ func _update_day_night_weather(delta: float) -> void:
 			for puff in cloud.get_children():
 				if puff is MeshInstance3D and puff.material_override is StandardMaterial3D:
 					var material := puff.material_override as StandardMaterial3D
-					material.albedo_color.a = cloud_alpha
+					material.albedo_color = Color(material.albedo_color.r,material.albedo_color.g,material.albedo_color.b,cloud_alpha)
 	var fog_base := 0.00008
 	match weather_preset:
 		"CLOUDY": fog_base = 0.00012
