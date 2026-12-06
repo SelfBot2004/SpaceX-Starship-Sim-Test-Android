@@ -28,6 +28,7 @@ var day_time_hours := 14.0
 var day_cycle_enabled := true
 var weather_clouds: Array[Node3D] = []
 var rain_particles: GPUParticles3D
+var starfield: MultiMeshInstance3D
 var render_quality := "BALANCED"
 var site_root: Node3D
 var kennedy_scenery: Node3D
@@ -882,6 +883,9 @@ func _update_day_night_weather(delta: float) -> void:
 	if twilight > 0.0:
 		horizon_color = horizon_color.lerp(Color(0.95,0.39,0.20),twilight*0.42)
 	procedural_sky.sky_top_color = top_color
+	if starfield != null:
+		starfield.global_position = camera.global_position
+		starfield.visible = daylight < 0.22 or vehicle.get_altitude_m() > 45000.0
 	procedural_sky.sky_horizon_color = horizon_color
 	procedural_sky.ground_bottom_color = Color(0.008,0.012,0.025).lerp(Color(0.055,0.065,0.075),daylight)
 	procedural_sky.ground_horizon_color = horizon_color.darkened(0.30)
@@ -964,7 +968,7 @@ func _apply_render_quality(quality: String) -> void:
 func _build_weather_particles() -> void:
 	rain_particles = GPUParticles3D.new()
 	rain_particles.name = "MobileRainParticles"
-	rain_particles.amount = 650
+	rain_particles.amount = 320
 	rain_particles.lifetime = 1.6
 	rain_particles.explosiveness = 0.0
 	rain_particles.randomness = 0.35
@@ -1003,6 +1007,37 @@ func _build_camera() -> void:
 	add_child(camera)
 	camera.global_position = Vector3(0.0,55.0,96.0)
 	camera.look_at(Vector3(0.0,29.0,0.0),Vector3.UP)
+	_build_sky_starfield()
+
+
+func _build_sky_starfield() -> void:
+	starfield = MultiMeshInstance3D.new()
+	starfield.name = "ProceduralNightSkyStars"
+	var star_mesh := SphereMesh.new()
+	star_mesh.radius = 2.2
+	star_mesh.height = 4.4
+	star_mesh.radial_segments = 5
+	star_mesh.rings = 3
+	var star_material := StandardMaterial3D.new()
+	star_material.albedo_color = Color(0.72,0.82,1.0)
+	star_material.emission_enabled = true
+	star_material.emission = Color(0.72,0.82,1.0)
+	star_material.emission_energy_multiplier = 1.6
+	star_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	star_mesh.material = star_material
+	var multi := MultiMesh.new()
+	multi.transform_format = MultiMesh.TRANSFORM_3D
+	multi.mesh = star_mesh
+	multi.instance_count = 150
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 90210
+	for i in range(multi.instance_count):
+		var direction := Vector3(rng.randf_range(-1.0,1.0),rng.randf_range(-0.25,1.0),rng.randf_range(-1.0,1.0)).normalized()
+		var scale := rng.randf_range(0.45,1.25)
+		multi.set_instance_transform(i,Transform3D(Basis.from_scale(Vector3.ONE*scale),direction*6200.0))
+	starfield.multimesh = multi
+	starfield.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(starfield)
 
 
 func _reset_orbital_camera(reason: String = "double_tap") -> void:
