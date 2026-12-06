@@ -328,3 +328,13 @@ Tower placement is a constrained site-planning decision, not manual prop placeme
 The full-size Starship towers should use an authored, render-inspired cladded industrial architecture: a readable load-bearing frame with selected broad panelled faces, enclosed service/lift cores, aligned panel bays, access doors, vents and maintenance openings. Keep chopsticks, carriage, catch interfaces and essential moving mechanisms exposed and readable. The compact Falcon-derived tower receives a lighter, smaller cladding treatment and distinct silhouette. Cladding is visual architecture only: it must not alter capture geometry or intersect operating systems.
 
 Acceptance adds day/night and multiple-distance visual reviews, separate render/collision/operating-envelope validation, and mobile LOD/draw-call checks. Exact real-world structural clearances must be sourced or explicitly labelled gameplay assumptions.
+
+
+### Falcon 9 site allocation correction
+
+- Put the dedicated Falcon 9 launch and processing complex in Florida (Kennedy Space Center / Cape Canaveral), as a separate location with a verified pad/layout reference and its own support infrastructure.
+- Do not build a Falcon 9 launch site or complete Falcon 9 tower at Boca Chica.
+- Boca Chica may contain a standalone, compact Falcon 9 booster catch-arm installation only. Treat it as a simulator-designed experimental recovery feature, not a launch tower or existing operational SpaceX system.
+- The Boca Chica catch-arm must have its own foundation, handling apron, vehicle-specific capture geometry, load limits and exclusion envelope, clear of Starship launch/catch operations.
+- Keep Florida launch facilities, Boca Chica experimental recovery equipment and NASA's VAB/Artemis landmark as distinct site entities and clearly label their roles.
+
