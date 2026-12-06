@@ -98,3 +98,57 @@ The Android V1 document now lists the implemented diagnostics functions and expl
 ## 6. Audit policy
 
 Keep confirmed facts, observed behaviour, estimates, inferred mechanisms, game-design choices and unknowns distinct. A successful CI build is not a physical-device test. A passing content validator is not a flight-physics validation. Do not mark a finding resolved until the corresponding code/data change is committed and the relevant test has passed.
+
+
+## 7. Follow-up Git and Godot audit — 6 December 2026
+
+**Authoritative branch:** `phase/01-scale-and-asset-foundation`  
+**Reviewed HEAD before this audit's documentation updates:** `18be54804886cf4f48d657a898f22c29828c0006`  
+**Repository tree:** 109 entries; recursive Git tree was complete (not truncated).  
+**Relationship to main:** 287 commits ahead, 0 behind at the reviewed snapshot.  
+**Branch protection:** GitHub branch metadata reported the branch as unprotected, with required checks disabled. Keep the development branch isolated and review before any merge to `main`.
+
+### Recent Git history
+
+The latest commits on the reviewed branch add, in order, separate wide/narrow capture systems, data-driven vehicle profiles, vehicle-selection/full-preview/route-planner requirements, and satellite/payload planning requirements. These are predominantly data/documentation foundations; they do not mean the corresponding runtime systems have been implemented.
+
+Four pull requests remain open (#1, #3, #4 and #5); PR #5 is a draft flight-deck summary and the master plan explicitly says it is not the active development branch. PRs should be compared against the current phase branch before merging; do not merge old feature branches just because they contain earlier implementation work. PR #2 is closed. No open issues were returned by the repository issue search.
+
+### Godot source architecture reviewed
+
+- `godot/project.godot`: Godot 4.4.1 project, version 0.3.0-beta, Mobile renderer configured, 60 FPS cap, 60 Hz physics and 85% 3D render scale. Renderer choice remains provisional until Galaxy A15 measurements.
+- `godot/scripts/main.gd`: main scene orchestration, procedural site/tower, HUD wiring, camera, World save/load and diagnostics. At approximately 1,333 lines it is a large central coordinator.
+- `godot/scripts/flight_vehicle.gd`: one `RigidBody3D` Starship test vehicle, procedural/external visuals, atmospheric forces, engine and flap controls, simplified guidance, orbital experiment and persistence. At approximately 1,548 lines it contains several systems that should eventually be separated behind tested interfaces.
+- `godot/scripts/flight_hud.gd`: programmatic HUD, flight controls, planner, menus, settings, World selection and camera/time-warp controls.
+- `godot/scripts/world_store.gd`: four-slot checksummed JSON envelope, temporary write/readback, atomic rename and one same-slot backup. This is a useful foundation, but the live main scene currently persists one Ship plus its flight/environment/camera/site state, not the complete sandbox object graph.
+- `godot/config/prototype_ship.json`: the active runtime configuration is a single prototype Ship profile; the broader catalogues are not yet wired to runtime selection.
+- `godot/tests/`: flight-model, scene smoke, autopilot and World-store tests. These cover useful deterministic behaviours but do not establish physical catch loads, real-device touch ergonomics or flight-model fidelity.
+
+### Confirmed implementation boundary
+
+The current catch path in `_update_autopilot_touchdown()` computes pin and pad coordinate envelopes. When the conditions pass, it sets a fixed Ship position, zeros linear/angular velocity and freezes the rigid body. The chopstick pads have collision shapes, but this success path does not verify an actual physics contact event or calculate impulses/load transfer. The flight guide has been corrected to state this accurately. The catch test currently expects the snap/freeze behaviour and must be rewritten when the implementation changes.
+
+The four-World store is implemented for the prototype's single active Ship and associated settings. Facility placement, multiple active vehicle instances, damage/repair, servicing, weather progression, payloads and orbital objects are not fully interactive/persisted.
+
+The machine-readable `data/manifest.json` and `tools/validate_game_data.py` validate the original content-package files. The newer historical Ship catalogue, vehicle profiles, expanded Starship location catalogue and dual-capture-system catalogue are separate files not yet registered in the manifest/validator. The new satellite/payload catalogue described by the latest commits is not yet present as a data file. Extend manifest and validation before treating these catalogues as runtime-ready.
+
+### CI and Android install path
+
+- Godot prototype validation passed at commit `ed135279`, workflow run 251, including project import and the four Godot test scripts.
+- Content validation passed at commit `3f23dd77`, workflow run 21.
+- A standalone Godot ARM64 APK was previously exported and verified on feature branch commit `eff351fa`, workflow run 220. The artifact was approximately 37.9 MB and had 14-day retention.
+- The Godot Android APK workflow has now been updated to run on `main` and `phase/**` pushes and pull requests, and to run the same four headless test suites before export.
+- Development-branch APK workflow run `47598524550` was started for commit `f099b2b`. At the time of this audit update, project import and the flight-model regression test had passed; the scene smoke test and remaining export/signature/artifact steps were still running. Do not mark the current build complete until the run concludes successfully.
+- Standalone Godot APK identity: `com.selfbot.starshipflightsimulator.flighttest`, version `0.3.0-beta`, versionCode 3, ARM64 only. Kotlin V1 identity: `com.selfbot.starshipflightsimulator`. These are separate applications.
+- The Godot Android workflow generates a fresh debug keystore per run. In-place updates between runs are not guaranteed until a stable development signing identity is configured securely. Never store signing keys/passwords in Git.
+- The APK export workflow and physical Galaxy A15 install/test remain separate gates.
+
+### Follow-up priorities
+
+1. Complete and inspect the development-branch APK workflow run.
+2. Install the resulting artifact on the Galaxy A15 and record the first device smoke test.
+3. Replace the catch coordinate-envelope snap/freeze routine with actual contact-driven physics and update the tests.
+4. Register all current Phase 1 catalogues in the manifest and validator; add the satellite/payload catalogue only when its schema and evidence fields are defined.
+5. Implement a runtime data loader and connect vehicle/facility profiles to runtime instances.
+6. Add the independent Super Heavy rigid body, staging and two-stage recovery only after the solo-Ship path and test/build loop are repeatable.
+7. Expand World persistence object-by-object with migration and four-slot isolation tests.
