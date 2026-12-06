@@ -178,6 +178,12 @@ func update_system(delta: float, active_vehicle: FlightVehicle) -> void:
 	if active_vehicle == null:
 		return
 	vehicle = active_vehicle
+	if operations_state == "COUNTDOWN":
+		countdown_seconds = maxf(countdown_seconds-delta,0.0)
+		if countdown_seconds <= 0.0:
+			fuel_service_active = false
+			operations_state = "LAUNCH_RELEASE"
+			vehicle.start_automated_test_flight()
 	var phase := str(vehicle.autopilot_phase)
 	var altitude := vehicle.get_altitude_m()
 	var offset := vehicle.global_position-vehicle.target_position
@@ -249,6 +255,35 @@ func tick_countdown(delta: float) -> bool:
 		fuel_service_active = false
 		operations_state = "RELEASE"
 		return true
+	return false
+
+func command(command_name: String) -> bool:
+	match command_name:
+		"PREPARE":
+			if vehicle == null or vehicle.autopilot_phase not in ["IDLE","LANDED"]:
+				fault_reason = "Vehicle must be on the launch mount to prepare."
+				return false
+			fuel_service_active = true
+			operations_state = "SERVICING"
+			arm_extension = 0.0
+			return true
+		"COUNTDOWN":
+			return begin_countdown(10.0)
+		"ABORT":
+			abort_operations("operator_abort")
+			return true
+		"ARMS_OPEN":
+			if vehicle != null and vehicle.autopilot_phase == "LANDING":
+				arm_extension = 0.0
+				operations_state = "ARMS_OPEN"
+				return true
+			return false
+		"RESET":
+			abort_operations("operator_reset")
+			catch_locked = false
+			catch_alignment = 0.0
+			carriage_height = CATCH_HEIGHT
+			return true
 	return false
 
 func abort_operations(reason: String = "operator_abort") -> void:
