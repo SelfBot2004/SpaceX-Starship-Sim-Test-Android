@@ -201,7 +201,7 @@ Each checkbox is a separate small task/commit where practical.
 
 ### Queue C — build the simulator systems in dependency order
 
-1. [ ] **C1 — Runtime data loader.** Load the validated JSON package in Godot, check schema/version and fail visibly on missing or incompatible content. The Android app does not currently load the repository's `data/` package.
+1. [ ] **C1 — Runtime data loader and manifest coverage.** Register the newer historical Ship, vehicle-profile, expanded location and dual-capture catalogues in `data/manifest.json` and `tools/validate_game_data.py`, then load the validated JSON package in Godot, check schema/version and fail visibly on missing or incompatible content. The Android app does not currently load the repository's `data/` package; the satellite/payload catalogue described in the latest commits still needs a real data file.
 2. [ ] **C2 — Vehicle registry and selector.** Connect catalogue/profile data to runtime vehicle instances without mutating catalogue definitions.
 3. [ ] **C3 — Full vehicle preview and planner handoff.** Implement Vehicle Select → full preview → route planner → flight confirmation before spawning. This is documented but not implemented in the current flight HUD.
 4. [ ] **C4 — Independent Super Heavy rigid body.** Add booster mass, engines, propellant, guidance, telemetry, failure state and persistence independently from Ship.
