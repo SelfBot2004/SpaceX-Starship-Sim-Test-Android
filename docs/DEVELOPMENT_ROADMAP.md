@@ -127,3 +127,15 @@
 - The Falcon nose-cone configuration is a clearly labelled simulator-only test article, not a claim about a standard operational Falcon Heavy booster.
 
 **Phase 2A/2B exit gate:** vehicle swaps preserve state; all cameras correctly frame all supported vehicle families; no incompatible vehicle can be assigned to a capture bay; both arm pairs pass swept-volume and physical-contact tests at all configured widths; no capture can succeed without contact and load checks.
+
+
+### Pre-flight vehicle preview and route-planner handoff
+- Every flight-start flow opens a dedicated vehicle selection screen before entering the route planner. This is mandatory for every new flight, not an optional menu shortcut.
+- Selecting a vehicle/variant opens a full-vehicle estimation render in the same selection flow. Frame the complete selected configuration from nose to engine bells, with a neutral presentation angle and controls to orbit/zoom where practical. Do not crop tall vehicles or stacks.
+- Generate preview framing from the selected profile and imported model bounds, including full height, maximum width, appendages, landing legs, flaps/fins and other geometry that materially changes the silhouette. Recompute immediately when the selection changes; use a safe fallback framing when an imported model is unavailable.
+- Show the vehicle name, role/configuration, key dimensions and evidence status (confirmed/published, reconstructed, estimated, inferred or simulator-only). Never present an estimated V4 or custom Falcon-derived test article as confirmed hardware.
+- Confirming the selection advances directly to the route planner with the chosen vehicle identity/configuration carried forward. The route planner then configures launch/recovery site, mission profile, destination/waypoints, heading/inclination, target altitude and applicable vehicle-specific constraints. Back navigation returns to the preview without losing the selection.
+- For two-stage missions, preview the complete stack and clearly identify Ship and Super Heavy; allow inspection of each stage without changing the selected mission configuration.
+- Persist the selected vehicle/configuration and preview-relevant settings in the active World. Do not spawn or start a flight until the route plan is confirmed.
+
+**Acceptance gate:** every flight-start entry point follows Vehicle Select → Full Vehicle Preview → Route Planner → Flight Confirmation/Spawn; all supported profiles frame completely without clipping; switching variants refreshes render, dimensions and evidence labels; Back/Continue preserve selection; route planner receives the exact selected profile; no flight begins from an incomplete or stale selection.
