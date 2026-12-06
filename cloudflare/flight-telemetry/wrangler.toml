@@ -2,12 +2,13 @@ name = "starship-flight-telemetry"
 main = "src/index.js"
 compatibility_date = "2026-12-06"
 workers_dev = true
+account_id = "4f621cb44aa2812da1f708e6529b9085"
 
 [[r2_buckets]]
 binding = "FLIGHT_DATA"
-bucket_name = "starship-flight-telemetry"
+bucket_name = "appdebugtest"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "starship-flight-telemetry"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_name = "debugtest"
+database_id = "5f5216b5-a800-4c2d-9da8-3412aa2e74f8"
