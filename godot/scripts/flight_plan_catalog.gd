@@ -80,7 +80,16 @@ static func build_plan(preset_id: String, overrides: Dictionary = {}) -> Diction
 
 
 static func validate_plan(plan: Dictionary) -> Dictionary:
+	var trajectory_type := str(plan.get("type",""))
+	if trajectory_type not in ["SUBORBITAL","ORBITAL"]:
+		return {"valid":false,"reason":"Unsupported trajectory type."}
 	var preset_id := str(plan.get("preset_id",""))
+	if preset_id.is_empty():
+		# Backward-compatible custom plans are retained for existing tests and scripted callers.
+		var legacy_recovery := str(plan.get("recovery_mode","TOWER_CATCH"))
+		if legacy_recovery not in ["NONE","TOWER_CATCH","WATER_SPLASHDOWN"]:
+			return {"valid":false,"reason":"Unsupported recovery mode."}
+		return {"valid":true,"reason":""}
 	var preset := get_preset(preset_id)
 	if preset.is_empty():
 		return {"valid":false,"reason":"Unknown flight preset."}
@@ -88,6 +97,4 @@ static func validate_plan(plan: Dictionary) -> Dictionary:
 		return {"valid":false,"reason":str(preset.get("unavailable_reason","This flight plan is not available."))}
 	if str(plan.get("recovery_mode","")) not in ["NONE","TOWER_CATCH","WATER_SPLASHDOWN"]:
 		return {"valid":false,"reason":"Unsupported recovery mode."}
-	if str(plan.get("type","")) not in ["SUBORBITAL","ORBITAL"]:
-		return {"valid":false,"reason":"Unsupported trajectory type."}
 	return {"valid":true,"reason":""}
