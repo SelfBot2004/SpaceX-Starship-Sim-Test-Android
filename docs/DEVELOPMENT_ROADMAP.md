@@ -246,3 +246,42 @@ The Cloudflare receiver scaffold is committed on `feature/flight-test-farm-cloud
 **Telemetry sampling rule:** capture dense samples during important flight phases and lower-rate samples during long coast periods. Upload in bounded batches rather than one request per physics frame. R2 stores full sample files; D1 stores only searchable summaries and batch metadata.
 
 **Google Drive note:** Drive is suitable as a secondary export/archive destination for completed CSV/JSON/Parquet reports, but not as the primary live telemetry ingestion/database layer. Google Drive is currently unavailable as a connected plugin in this ChatGPT workspace, so Cloudflare is the active setup path. A Drive export can be revisited later if the connector becomes available.
+
+## Automated QA and bug discovery — Flight Test Farm extension
+
+**Status:** API and D1 schema foundation implemented on `feature/flight-test-farm-cloudflare`; live deployment and runtime integration remain pending.
+
+The 40–80 test agents are not interchangeable repeat loops. Each run is assigned a test role and a deterministic scenario/seed. The initial 40-agent allocation is:
+
+- Agents 01–05: pad, ignition, launch and liftoff.
+- Agents 06–10: booster ascent, engine events and stage separation.
+- Agents 11–15: Ship ascent, orbital control and mission profile.
+- Agents 16–20: re-entry, heating abstractions, flaps and aerodynamic control.
+- Agents 21–25: booster return, approach geometry and tower catch.
+- Agents 26–30: Ship return, approach geometry and tower catch.
+- Agents 31–35: landing precision, servicing and turnaround.
+- Agents 36–40: stress, fault injection, edge conditions and performance.
+
+Agents must vary declared parameters (mass, fuel, wind, damage, timing and control mode) around a stable seed. A result must record its build SHA, scenario ID, seed, agent ID, expected outcome, actual outcome and relevant telemetry/evidence references. Agent count is a target configuration, not a claim that 40 workers are running.
+
+### Bug discovery and confirmation loop
+
+1. Detect an anomaly using explicit scenario assertions and telemetry thresholds; do not label every unusual but valid flight as a bug.
+2. Submit a structured report with severity, subsystem, scenario, expected/actual behaviour, build SHA, seed, run and evidence references.
+3. Group exact matching reports by deterministic fingerprint and count independent occurrences.
+4. Assign other agents to reproduce the same seed, then vary one parameter at a time to find the failure boundary.
+5. Human triage confirms, rejects or marks the report as duplicate; severity and status remain visible in the index.
+6. Create a proposed fix on a separate branch, run the baseline and regression matrix, and require human review before merge.
+
+The Cloudflare schema now includes `test_agents`, `bug_reports`, `bug_occurrences`, `improvement_runs` and `regression_results`. The Worker exposes authenticated `POST /v1/bugs` and `GET /v1/bugs`. Telemetry batches carry a SHA-256 payload digest: identical retries are duplicates; a changed payload reusing a run/sequence is rejected with HTTP 409. If an R2 object exists but D1 indexing was interrupted, an identical retry repairs the missing index rows.
+
+### Guardrails and acceptance gates
+
+- Test agents may report and reproduce defects; they must never silently edit the game, merge a patch or approve their own fix.
+- Preserve local GitHub Actions artifacts before optional Cloudflare forwarding.
+- Do not expose the ingest token in a browser dashboard. A separate read-only dashboard credential is required before public/shared dashboard access.
+- Keep raw time-series and evidence in private R2; keep searchable summaries and indexes in D1.
+- Deduplicate exact reports only. Similar-but-not-identical reports remain separate until human or later semantic triage.
+- Do not claim agent activity, bug counts, playability scores or improvements until real Godot scenarios have run and results have been ingested.
+
+**QA workstream acceptance:** schema applies to the provisioned D1 database; Worker contract checks pass; authenticated telemetry and bug smoke tests pass; duplicate/conflict behaviour is verified; local artifacts survive remote failure; the deterministic Godot harness runs at least one real scenario before expanding to 40–80; regression results are tied to exact baseline/candidate build SHAs.
