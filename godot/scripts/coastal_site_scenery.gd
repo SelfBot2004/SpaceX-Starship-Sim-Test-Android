@@ -46,7 +46,8 @@ static func _road(parent: Node3D, name: String, start: Vector3, finish: Vector3,
 	road.mesh = mesh
 	road.position = (start+finish)*0.5
 	road.position.y = 0.025
-	road.look_at(Vector3(finish.x,road.position.y,finish.z),Vector3.UP)
+	var road_direction := Vector3(finish.x-start.x,0.0,finish.z-start.z).normalized()
+	road.basis = Basis.looking_at(road_direction,Vector3.UP)
 	road.material_override = material
 	parent.add_child(road)
 
