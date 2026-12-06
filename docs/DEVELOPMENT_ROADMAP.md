@@ -285,3 +285,37 @@ The Cloudflare schema now includes `test_agents`, `bug_reports`, `bug_occurrence
 - Do not claim agent activity, bug counts, playability scores or improvements until real Godot scenarios have run and results have been ingested.
 
 **QA workstream acceptance:** schema applies to the provisioned D1 database; Worker contract checks pass; authenticated telemetry and bug smoke tests pass; duplicate/conflict behaviour is verified; local artifacts survive remote failure; the deterministic Godot harness runs at least one real scenario before expanding to 40–80; regression results are tied to exact baseline/candidate build SHAs.
+
+
+## Phase 4A — Boca Chica primary site redesign and authored environment
+
+**Design specification:** [Boca Chica Visual Direction and Site Layout](BOCA_CHICA_VISUAL_DIRECTION_AND_SITE_LAYOUT.md).
+
+Boca Chica is the main/default launch and recovery site. Treat it as a redesigned, game-authored interpretation informed by public references; do not imply the proposed layout is the real facility's exact arrangement.
+
+Implementation order is deliberately groundwork-first:
+1. Establish site datum, scale, north/orientation, elevation baseline and playable boundary.
+2. Extend the terrain/coastline and ground footprint around the existing playable area.
+3. Lay out graded hardstand, roads, turning radii, drainage, berms, pad aprons and marked keep-out zones.
+4. Establish surveyed foundations, pad centres and vehicle/tower alignment.
+5. Add coherent utility corridors, propellant compounds, production/storage buildings and support facilities.
+6. Place the primary full-size Starship tower and a separately located secondary tower.
+7. Add small props, surface wear, lighting, markings and vegetation only after the site plan is accepted.
+
+### Configurable tower roster
+
+- Support one or more independently identified tower facilities in the site configuration and persistent World state.
+- The primary archetype is a full-size Starship Mechazilla tower.
+- Support a second full-size Starship tower where the site-clearance plan supports it.
+- Support an alternative compact Falcon-derived Chopstick tower with a deliberately smaller structural design, narrower capture span, its own foundations and compatible vehicle profiles.
+- Do not place two complete Mechazilla scenes at the same coordinates or treat duplicate towers as a valid dual-arm design. A future shared dual-bay tower must be engineered and represented as its own explicit archetype.
+- The compact tower must reject incompatible Starship/Super Heavy profiles. Any Falcon-derived test article and its facility must be labelled simulator-designed unless supported by evidence.
+
+### Authored-asset quality gate
+
+Every placed asset requires a defined function, deliberate placement, scale/pivot, material rationale, provenance/licence, collision/LOD policy and performance budget. Avoid arbitrary prop scatter, repeated identical clusters, floating/intersecting objects, generic sci-fi decoration and pseudo-text. Intentional negative space and clear operational circulation are part of the visual design.
+
+**Exit gate:** overhead and ground-level site-plan reviews pass; roads and vehicle routes connect; tower foundations and swept volumes clear; no duplicate/intersecting structures; each facility has a unique persistent ID; terrain, utilities and support zones read as one coherent coastal industrial campus; Android LOD and performance budgets are measured.
+
+**Status:** design specified; no new terrain, tower or site scene is claimed as implemented.
+
