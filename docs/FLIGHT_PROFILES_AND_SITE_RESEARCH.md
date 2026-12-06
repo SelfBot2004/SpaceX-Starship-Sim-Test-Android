@@ -92,3 +92,10 @@ Do not bundle Google Maps / Google Earth tiles or other imagery without checking
 - The current code models only the Starship upper stage; independent Super Heavy dynamics, hot staging and a physical booster catch remain separate work.
 - The current landing/catch path must be validated with continuous physics runs before any profile is called successful.
 - A scenery screenshot / Android device review is required before calling the camera and environment visually accepted.
+
+
+## Residential landing-only demonstration: Princess House, Scunthorpe
+
+Princess House is exposed as a **landing destination only**, not as a launch-site choice. The current prototype uses a procedural 20-storey / approximately 56.4 m central tower-block massing with two neighbouring blocks as collision obstacles. A compact residential Mechazilla configuration is placed alongside the central block; its chopsticks animate through a wider town-centre-facing sweep and its carriage catch plane is set to 47 m. The game uses an offset approach waypoint and a minimum 220 m flip-initiation altitude to keep the flip away from the building cluster.
+
+This is a game-scale approximation, not a real-world engineering proposal or a survey-accurate model. The residential block and surrounding obstacles currently use simple collision volumes. The approach profile requires full trajectory testing; the 220 m gate is a conservative game-design starting value, not a real Starship flight rule. The destination must not be selectable as a launch origin.
