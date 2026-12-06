@@ -72,6 +72,10 @@ This is an independent, unofficial fan project. It does not represent SpaceX or 
 
 The repository's own licence, if/when one is selected, will apply only to original project material owned by the project author; it cannot override third-party licences or grant rights in third-party material.
 
+## Development and Android test build
+
+The practical task queue and phone installation procedure are tracked in [the Development Roadmap](docs/DEVELOPMENT_ROADMAP.md#immediate-build-and-install-runway-small-verifiable-tasks). The current Godot flight-test APK is a separate ARM64 test application; see [the Godot test-flight guide](docs/GODOT_TEST_FLIGHT_GUIDE.md) and [the Android V1 notes](docs/ANDROID_V1.md) before installing or updating it.
+
 ## Machine-readable simulation data
 
 The initial data-driven content package is in [`data/`](data/README.md). It includes vehicle and engine catalogs, launch complexes, recovery profiles, historical flight records, failure scenarios, orbital operations, simulation-system definitions and the four-World persistence contract. See [`docs/GAME_PLAN.md`](docs/GAME_PLAN.md) and [`docs/STARSHIP_FLIGHT_TELEMETRY_DATABASE.md`](docs/STARSHIP_FLIGHT_TELEMETRY_DATABASE.md) for implementation and evidence rules. The data is not yet loaded by the Android app; it is a structured development asset awaiting runtime integration. See the [repository logic audit and bug-fix record](docs/REPOSITORY_AUDIT_AND_BUGFIXES_2026-12-05.md) for confirmed defects, corrections and remaining engineering gates.
