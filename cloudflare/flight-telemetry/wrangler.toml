@@ -1,0 +1,13 @@
+name = "starship-flight-telemetry"
+main = "src/index.js"
+compatibility_date = "2026-12-06"
+workers_dev = true
+
+[[r2_buckets]]
+binding = "FLIGHT_DATA"
+bucket_name = "starship-flight-telemetry"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "starship-flight-telemetry"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
