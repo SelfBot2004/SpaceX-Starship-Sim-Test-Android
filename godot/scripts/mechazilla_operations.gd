@@ -213,7 +213,7 @@ func update_system(delta: float, active_vehicle: FlightVehicle) -> void:
 	var horizontal_error := Vector2(offset.x,offset.z).length()
 	var speed := vehicle.linear_velocity.length()
 	var upright_error := vehicle.global_basis.y.angle_to(Vector3.UP)
-	var recovery_window := catch_enabled and phase == "LANDING" and altitude <= 48.0 and altitude >= 18.0
+	var recovery_window := catch_enabled and phase == "LANDING" and altitude <= catch_height_m-27.0 and altitude >= maxf(catch_height_m-57.0,8.0)
 	var capture_window := recovery_window and horizontal_error <= 18.0 and speed <= 24.0 and upright_error <= deg_to_rad(18.0)
 
 	if phase in ["ASCENT","ASCENT_ENGINE_OUT"]:
