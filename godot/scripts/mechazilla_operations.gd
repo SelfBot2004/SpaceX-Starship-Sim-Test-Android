@@ -94,14 +94,15 @@ func _build_installation() -> void:
 			_beam(tower_root,Vector3(x,y0,-25.0),Vector3(x,y1,-7.0),0.65,steel)
 			_beam(tower_root,Vector3(x,y0,-7.0),Vector3(x,y1,-25.0),0.65,steel)
 	for z in [-25.0,-7.0]:
-		for level in range(10):
-			var y := float(level)*14.6
-			_beam(tower_root,Vector3(-12.0,y,z),Vector3(12.0,y,z),0.9,dark)
-			_beam(tower_root,Vector3(-12.0,y,z),Vector3(12.0,y+14.6,z),0.65,steel)
-			_beam(tower_root,Vector3(12.0,y,z),Vector3(-12.0,y+14.6,z),0.65,steel)
+		for level in range(int(ceil(tower_height_m/14.6))):
+			var y0 := float(level)*14.6
+			var y1 := minf(y0+14.6,tower_height_m)
+			_beam(tower_root,Vector3(-12.0,y0,z),Vector3(12.0,y0,z),0.9,dark)
+			_beam(tower_root,Vector3(-12.0,y0,z),Vector3(12.0,y1,z),0.65,steel)
+			_beam(tower_root,Vector3(12.0,y0,z),Vector3(-12.0,y1,z),0.65,steel)
 	for x in [-12.0,12.0]:
-		_beam(tower_root,Vector3(x,4.0,-16.0),Vector3(x,140.0,-16.0),0.35,dark)
-	for y in [30.0,58.0,88.0,118.0]:
+		_beam(tower_root,Vector3(x,4.0,-16.0),Vector3(x,tower_height_m-4.0,-16.0),0.35,dark)
+	for y in [tower_height_m*0.22,tower_height_m*0.42,tower_height_m*0.62,tower_height_m*0.82]:
 		var deck := MeshInstance3D.new()
 		var deck_mesh := BoxMesh.new()
 		deck_mesh.size = Vector3(29.0,0.7,21.0)
@@ -238,7 +239,7 @@ func update_system(delta: float, active_vehicle: FlightVehicle) -> void:
 		carriage_height = catch_height_m
 		catch_load_estimate_n = vehicle.mass*float(vehicle.atmosphere_settings.get("gravity_m_s2",9.81))
 	elif phase in ["IDLE","LANDED","NO FUEL"]:
-		operations_state = "SERVICING_READY"
+		operations_state = "SERVICING_READY" if launch_enabled else "RECOVERY_STANDBY"
 		fuel_service_active = phase == "IDLE" and launch_enabled
 		arm_extension = move_toward(arm_extension,0.0,delta*0.8)
 		carriage_height = move_toward(carriage_height,catch_height_m,delta*2.0)
