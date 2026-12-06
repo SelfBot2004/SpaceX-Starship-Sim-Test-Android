@@ -1151,6 +1151,10 @@ func _on_world_selected(slot_index: int) -> void:
 		vehicle.apply_persistent_state(vehicle_state)
 	else:
 		vehicle.reset_flight_test()
+	if vehicle.recovery_mode == "WATER_SPLASHDOWN":
+		_set_water_recovery_surface(true,vehicle.target_position)
+	else:
+		_set_water_recovery_surface(false,Vector3.ZERO)
 	var environment_state: Variant = active_world.get("environment_settings",{})
 	if environment_state is Dictionary and not environment_state.is_empty():
 		vehicle.set_atmosphere_settings(environment_state)
