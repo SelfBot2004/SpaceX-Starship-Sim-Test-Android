@@ -161,3 +161,93 @@ static func build_starbase(parent: Node3D) -> void:
 		dune.position = Vector3(-1350.0+float(i)*225.0,1.0,1350.0+float(i%3)*105.0)
 		dune.material_override = dune_mat
 		site.add_child(dune)
+
+	# Seven additional pads / stands extend the active game-world property boundary.
+	_build_expanded_launch_complexes(site)
+
+
+static func _build_expanded_launch_complexes(site: Node3D) -> void:
+	var concrete := _material(Color(0.38,0.41,0.42),0.92)
+	var dark := _material(Color(0.08,0.11,0.13),0.78,0.35)
+	var steel := _material(Color(0.28,0.34,0.37),0.5,0.72)
+	var white := _material(Color(0.72,0.75,0.74),0.7,0.18)
+	var hazard := _material(Color(0.95,0.36,0.07),0.62,0.2)
+	var amber := _material(Color(0.95,0.58,0.12),0.68,0.12)
+	var facilities := [
+		{"id":"OLM_COMPLEX_NORTH","position":Vector3(-980.0,0.0,180.0),"modern":true,"height":145.0},
+		{"id":"OLM_COMPLEX_EAST","position":Vector3(-420.0,0.0,780.0),"modern":true,"height":145.0},
+		{"id":"OLM_COMPLEX_SOUTH","position":Vector3(420.0,0.0,780.0),"modern":true,"height":145.0},
+		{"id":"OLM_COMPLEX_COAST","position":Vector3(1030.0,0.0,260.0),"modern":true,"height":145.0},
+		{"id":"LEGACY_TEST_STAND_A","position":Vector3(-1250.0,0.0,1050.0),"modern":false,"height":82.0},
+		{"id":"CATCH_TOWER_WEST","position":Vector3(-250.0,0.0,1390.0),"modern":false,"height":112.0},
+		{"id":"CATCH_TOWER_EAST","position":Vector3(850.0,0.0,1260.0),"modern":false,"height":112.0}
+	]
+	for facility in facilities:
+		var id := str(facility.id)
+		var origin: Vector3 = facility.position
+		var modern := bool(facility.modern)
+		var height := float(facility.height)
+		var complex := Node3D.new()
+		complex.name = id
+		complex.position = origin
+		site.add_child(complex)
+		_box(complex,"ReinforcedLaunchHardstand",Vector3(0.0,0.0,0.0),Vector3(150.0,0.8,150.0),concrete)
+		_box(complex,"FlameTrenchApron",Vector3(0.0,0.2,48.0),Vector3(54.0,0.5,70.0),dark)
+		_box(complex,"ServiceApron",Vector3(-92.0,0.1,-15.0),Vector3(42.0,0.4,110.0),concrete)
+		# Each new complex has a low-poly structural tower and a distinct top silhouette.
+		for x in [-18.0,18.0]:
+			for z in [-22.0,22.0]:
+				_box(complex,"TowerLeg",Vector3(x,height*0.5,z),Vector3(2.6,height,2.6),steel)
+		for level in range(int(ceil(height/14.0))):
+			var y := minf(float(level)*14.0,height)
+			for z in [-22.0,22.0]:
+				_box(complex,"TowerCrossMember",Vector3(0.0,y,z),Vector3(39.0,0.9,0.9),dark)
+			for x in [-18.0,18.0]:
+				_box(complex,"TowerSideMember",Vector3(x,y,0.0),Vector3(0.9,0.9,46.0),dark)
+				_box(complex,"TowerDiagonal",Vector3(x,y+6.0,0.0),Vector3(0.65,13.0,0.65),steel)
+		for deck_y in [height*0.25,height*0.5,height*0.75]:
+			_box(complex,"TowerServiceDeck",Vector3(0.0,deck_y,-22.0),Vector3(43.0,0.9,49.0),dark)
+		if modern:
+			# Modern OLM-style mount: support ring, pipework, fluid interfaces and twin service towers.
+			_box(complex,"OrbitalLaunchMountDeck",Vector3(0.0,7.0,0.0),Vector3(34.0,3.0,34.0),steel)
+			_box(complex,"FlameDeflector",Vector3(0.0,1.0,42.0),Vector3(42.0,1.4,38.0),dark)
+			for x in [-15.0,15.0]:
+				_box(complex,"OLMServiceColumn",Vector3(x,18.0,-3.0),Vector3(2.4,28.0,2.4),steel)
+				_box(complex,"QuickDisconnectArm",Vector3(x*1.8,34.0,-9.0),Vector3(2.0,2.0,20.0),amber)
+			for pipe_x in [-27.0,-22.0,22.0,27.0]:
+				_cylinder(complex,"OLMFluidPipe",Vector3(pipe_x,9.0,-4.0),0.65,18.0,white)
+			for arm_side in [-1.0,1.0]:
+				_box(complex,"ChopstickCatchArm",Vector3(arm_side*24.0,height-5.0,-17.0),Vector3(2.8,3.0,45.0),hazard)
+				_box(complex,"ChopstickTip",Vector3(arm_side*24.0,height-5.0,-39.0),Vector3(4.0,4.0,4.0),amber)
+			_box(complex,"TowerCrownBridge",Vector3(0.0,height-2.0,-22.0),Vector3(43.0,3.0,3.0),steel)
+		else:
+			# Legacy test stands and catch-only towers: no OLM deck or vehicle hold-down mount.
+			# Their open centre is retained for a vehicle suspended in the catch envelope.
+			for side in [-1.0,1.0]:
+				_box(complex,"OpenCatchArm",Vector3(side*23.0,height-4.0,-17.0),Vector3(3.0,3.4,48.0),steel)
+				_box(complex,"CatchContactHead",Vector3(side*23.0,height-4.0,-40.0),Vector3(4.5,4.0,5.0),hazard)
+			_box(complex,"LegacyInstrumentDeck",Vector3(0.0,height*0.42,-22.0),Vector3(48.0,1.2,48.0),dark)
+			if id == "LEGACY_TEST_STAND_A":
+				_box(complex,"LegacyStaticTestMount",Vector3(0.0,5.0,0.0),Vector3(18.0,8.0,18.0),steel)
+		# Low-detail service buildings and tank clusters distinguish each operating area.
+		_box(complex,"EquipmentShelter",Vector3(-62.0,5.0,-48.0),Vector3(32.0,10.0,24.0),white)
+		for tank_index in range(3):
+			_cylinder(complex,"LocalCryogenicTank_%d"%tank_index,Vector3(62.0+float(tank_index)*13.0,8.0,-42.0),5.0,16.0,white)
+		var collision := StaticBody3D.new()
+		collision.name = "LaunchComplexCollisionEnvelope"
+		var collision_shape := CollisionShape3D.new()
+		var collision_box := BoxShape3D.new()
+		collision_box.size = Vector3(155.0,height+8.0,155.0)
+		collision_shape.shape = collision_box
+		collision_shape.position.y = (height+8.0)*0.5
+		collision.add_child(collision_shape)
+		complex.add_child(collision)
+	# Extend the simulated property boundary around the expanded coastal campus.
+	var fence_mat := _material(Color(0.24,0.29,0.30),0.82,0.45)
+	var fence_points := [Vector3(-1600.0,0.0,-520.0),Vector3(1550.0,0.0,-520.0),Vector3(1550.0,0.0,1580.0),Vector3(-1600.0,0.0,1580.0)]
+	for i in range(fence_points.size()):
+		var a: Vector3 = fence_points[i]
+		var b: Vector3 = fence_points[(i+1)%fence_points.size()]
+		_road(site,"ExpandedPropertyPerimeter_%d"%i,a+Vector3(0.0,2.0,0.0),b+Vector3(0.0,2.0,0.0),0.45,fence_mat)
+	for gate_pos in [Vector3(-1400.0,3.0,-520.0),Vector3(340.0,3.0,-520.0),Vector3(1500.0,3.0,700.0)]:
+		_box(site,"SecurityGatehouse",gate_pos,Vector3(18.0,6.0,12.0),white)
