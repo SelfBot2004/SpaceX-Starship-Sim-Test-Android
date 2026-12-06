@@ -1872,3 +1872,12 @@ The tower roster is configurable. The primary tower is a full-size Starship Mech
 
 See [Boca Chica Visual Direction and Site Layout](BOCA_CHICA_VISUAL_DIRECTION_AND_SITE_LAYOUT.md) for the full zone plan, authoring standards, implementation order and acceptance gates. This is a design decision, not a claim that the redesign or additional towers have already been implemented.
 
+
+
+## Falcon 9 location and Boca Chica experimental catch-arm clarification
+
+The dedicated Falcon 9 launch site is in Florida, in the Kennedy Space Center / Cape Canaveral area. It is a separate launch and processing complex with its own pad, transporter/erector, integration facilities, propellant/utilities and support infrastructure, based on verified public references.
+
+Boca Chica is not to receive a dedicated Falcon 9 launch site or full Falcon 9 launch tower. Boca Chica remains the primary Starship/Super Heavy complex. It may include only a separate, compact Falcon 9 booster catch-arm installation as a clearly labelled simulator-designed experimental recovery feature. This is not a launch tower and must be positioned on a dedicated recovery/handling apron without interfering with Starship operations. Its geometry, contact interfaces, load limits and vehicle compatibility must be designed specifically for the selected Falcon 9 booster test article and physically validated. Do not imply this is an existing SpaceX operational recovery method.
+
+The site allocation and acceptance criteria are detailed in [Boca Chica Visual Direction and Site Layout](BOCA_CHICA_VISUAL_DIRECTION_AND_SITE_LAYOUT.md).
