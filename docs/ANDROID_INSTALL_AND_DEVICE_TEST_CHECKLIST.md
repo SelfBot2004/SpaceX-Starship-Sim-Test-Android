@@ -11,7 +11,7 @@ This runbook is for installing the Godot flight-test APK directly on an Android 
 The Godot Android workflow is `.github/workflows/godot-android-apk.yml`.
 
 - The workflow has a manual `workflow_dispatch` trigger. In GitHub Actions, open **Godot Android Flight Test APK**, choose **Run workflow**, select `phase/01-scale-and-asset-foundation`, and run it.
-- The automatic push trigger currently targets `main`; roadmap task A1 is to add the development branch pattern so future branch commits build automatically.
+- The workflow now runs automatically on pushes to `main` and `phase/**`, and on pull requests targeting either. The workflow runs the four headless Godot test suites before exporting the APK. This CI change is committed; the current development HEAD still needs a fresh successful run.
 - Wait for the workflow to finish successfully. Open the run and download the artifact named `starship-flight-test-android-arm64-beta`.
 - The artifact is a ZIP containing the APK. Actions artifacts currently have a 14-day retention period.
 - Do not use an APK from an older commit without checking its commit SHA and build notes.
