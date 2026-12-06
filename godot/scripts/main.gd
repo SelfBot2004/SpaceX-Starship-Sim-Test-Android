@@ -7,6 +7,8 @@ const CoastalSiteScenery = preload("res://scripts/coastal_site_scenery.gd")
 const MechazillaScript = preload("res://scripts/mechazilla_operations.gd")
 var vehicle: FlightVehicle
 var mechazilla: MechazillaOperations
+var princess_mechazilla: MechazillaOperations
+var princess_scenery: Node3D
 var camera: Camera3D
 var scene_environment: Environment
 var hud: FlightHud
@@ -121,7 +123,9 @@ func _process(delta: float) -> void:
 		_set_time_warp(1.0,"event warp timeout")
 		_write_debug_event("TIME_WARP_EVENT_TIMEOUT","target=%s;elapsed_s=%.1f" % [timed_out_target,timed_out_elapsed])
 
-	if mechazilla != null:
+	if vehicle.landing_destination_id == "PRINCESS_HOUSE" and princess_mechazilla != null:
+		princess_mechazilla.update_system(delta,vehicle)
+	elif mechazilla != null:
 		mechazilla.update_system(delta,vehicle)
 	telemetry_accumulator += delta
 	if telemetry_accumulator >= 0.12:
@@ -130,6 +134,10 @@ func _process(delta: float) -> void:
 		flight_data["world_slot"] = active_world_index+1 if active_world_index >= 0 else 0
 		flight_data["world_name"] = str(active_world.get("display_name","")) if active_world_index >= 0 else "NO WORLD"
 		flight_data["launch_site_id"] = launch_site_id
+		if vehicle.landing_destination_id == "PRINCESS_HOUSE" and princess_mechazilla != null:
+			flight_data["mechazilla_status"] = princess_mechazilla.get_status()
+		elif mechazilla != null:
+			flight_data["mechazilla_status"] = mechazilla.get_status()
 		hud.update_telemetry(flight_data)
 		_record_flight_state(flight_data)
 	debug_sample_accumulator += delta
@@ -576,6 +584,91 @@ func _build_environment() -> void:
 		site_root.add_child(line)
 	_build_kennedy_scenery()
 	CoastalSiteScenery.build_starbase(site_root)
+	_build_princess_house_scenery()
+
+func _build_princess_house_scenery() -> void:
+	princess_scenery = Node3D.new()
+	princess_scenery.name = "ScunthorpeResidentialTowerBlockDistrict"
+	princess_scenery.position = Vector3(1200.0,0.0,800.0)
+	princess_scenery.visible = false
+	site_root.add_child(princess_scenery)
+	var concrete := StandardMaterial3D.new()
+	concrete.albedo_color = Color(0.57,0.58,0.55)
+	concrete.roughness = 0.96
+	var dark_concrete := StandardMaterial3D.new()
+	dark_concrete.albedo_color = Color(0.36,0.39,0.39)
+	dark_concrete.roughness = 0.94
+	var glazing := StandardMaterial3D.new()
+	glazing.albedo_color = Color(0.12,0.19,0.23)
+	glazing.metallic = 0.18
+	glazing.roughness = 0.32
+	var roof_material := StandardMaterial3D.new()
+	roof_material.albedo_color = Color(0.28,0.30,0.30)
+	roof_material.roughness = 0.92
+	var block_specs := [
+		{"name":"PrincessHouse","position":Vector3(35.0,0.0,0.0),"height":56.4,"floors":20,"width":28.0,"depth":18.0},
+		{"name":"NeighbouringTowerBlockNorth","position":Vector3(35.0,0.0,-104.0),"height":52.0,"floors":18,"width":27.0,"depth":18.0},
+		{"name":"NeighbouringTowerBlockSouth","position":Vector3(35.0,0.0,104.0),"height":52.0,"floors":18,"width":27.0,"depth":18.0}
+	]
+	for spec in block_specs:
+		var block := Node3D.new()
+		block.name = str(spec.name)
+		block.position = spec.position
+		princess_scenery.add_child(block)
+		var width := float(spec.width)
+		var depth := float(spec.depth)
+		var height := float(spec.height)
+		var floors := int(spec.floors)
+		var shell_body := StaticBody3D.new()
+		shell_body.name = "BuildingCollision_" + str(spec.name)
+		var shell_shape := CollisionShape3D.new()
+		var shell_box := BoxShape3D.new()
+		shell_box.size = Vector3(width,height,depth)
+		shell_shape.shape = shell_box
+		shell_shape.position.y = height*0.5
+		shell_body.add_child(shell_shape)
+		block.add_child(shell_body)
+		var shell := MeshInstance3D.new()
+		var shell_mesh := BoxMesh.new()
+		shell_mesh.size = Vector3(width,height,depth)
+		shell.mesh = shell_mesh
+		shell.position.y = height*0.5
+		shell.material_override = concrete
+		block.add_child(shell)
+		var floor_height := height/float(floors)
+		for floor_index in range(floors):
+			var y := floor_height*(float(floor_index)+0.55)
+			for face in range(4):
+				var glazing_strip := MeshInstance3D.new()
+				var strip := BoxMesh.new()
+				if face < 2:
+					strip.size = Vector3(width-2.0,1.05,0.18)
+					glazing_strip.position = Vector3(0.0,y,(-1.0 if face == 0 else 1.0)*(depth*0.5+0.10))
+				else:
+					strip.size = Vector3(0.18,1.05,depth-2.0)
+					glazing_strip.position = Vector3((-1.0 if face == 2 else 1.0)*(width*0.5+0.10),y,0.0)
+				glazing_strip.mesh = strip
+				glazing_strip.material_override = glazing
+				block.add_child(glazing_strip)
+			var slab := MeshInstance3D.new()
+			var slab_mesh := BoxMesh.new()
+			slab_mesh.size = Vector3(width+0.25,0.20,depth+0.25)
+			slab.mesh = slab_mesh
+			slab.position.y = floor_height*float(floor_index+1)
+			slab.material_override = dark_concrete
+			block.add_child(slab)
+		var roof := MeshInstance3D.new()
+		var roof_mesh := BoxMesh.new()
+		roof_mesh.size = Vector3(width+1.2,1.0,depth+1.2)
+		roof.mesh = roof_mesh
+		roof.position.y = height+0.5
+		roof.material_override = roof_material
+		block.add_child(roof)
+	# Residential adaptation: a compact tower beside the centre block, with a
+	# high catch carriage and arms sweeping toward the town-centre-facing side.
+	princess_mechazilla = MechazillaScript.new() as MechazillaOperations
+	princess_mechazilla.configure(princess_scenery,vehicle,"PRINCESS_HOUSE",Vector3.ZERO,0.0,true)
+
 
 func _build_kennedy_scenery() -> void:
 	kennedy_scenery = Node3D.new()
@@ -1068,10 +1161,13 @@ func _on_throttle_override_reset() -> void:
 func _on_mechazilla_command(command_name: String) -> void:
 	if mechazilla == null:
 		return
-	var accepted := mechazilla.command(command_name)
-	_write_debug_event("MECHAZILLA_OPERATOR_COMMAND","command=%s;accepted=%s;state=%s;fault=%s" % [command_name,str(accepted),mechazilla.operations_state,mechazilla.fault_reason])
+	var selected_system: MechazillaOperations = princess_mechazilla if vehicle.landing_destination_id == "PRINCESS_HOUSE" else mechazilla
+	if selected_system == null:
+		return
+	var accepted := selected_system.command(command_name)
+	_write_debug_event("MECHAZILLA_OPERATOR_COMMAND","command=%s;accepted=%s;state=%s;fault=%s" % [command_name,str(accepted),selected_system.operations_state,selected_system.fault_reason])
 	if not accepted:
-		hud.show_debug_log_error(mechazilla.fault_reason if not mechazilla.fault_reason.is_empty() else "Mechazilla interlock rejected that command.")
+		hud.show_debug_log_error(selected_system.fault_reason if not selected_system.fault_reason.is_empty() else "Mechazilla interlock rejected that command.")
 
 func _on_flight_plan_requested(plan: Dictionary) -> void:
 	if vehicle.autopilot_phase not in ["IDLE","CAUGHT","LANDED","NO FUEL"]:
@@ -1082,7 +1178,19 @@ func _on_flight_plan_requested(plan: Dictionary) -> void:
 	if not _set_launch_site(str(plan.get("launch_site_id",launch_site_id)),true):
 		return
 	vehicle.start_planned_flight(plan)
-	_write_debug_event("FLIGHT_PLAN_APPLIED","plan=%s" % JSON.stringify(plan))
+	vehicle.landing_destination_id = str(plan.get("destination_id","LAUNCH_SITE"))
+	if vehicle.landing_destination_id == "PRINCESS_HOUSE" and princess_mechazilla != null:
+		princess_scenery.visible = true
+		vehicle.target_position = princess_mechazilla.global_position
+		vehicle.catch_height_m = 47.0
+		vehicle.catch_body_origin_m = 30.0
+	else:
+		princess_scenery.visible = false
+		vehicle.landing_destination_id = "LAUNCH_SITE"
+		vehicle.target_position = vehicle.launch_site_origin
+		vehicle.catch_height_m = 75.0
+		vehicle.catch_body_origin_m = 58.0
+	_write_debug_event("FLIGHT_PLAN_APPLIED","destination=%s;plan=%s" % [vehicle.landing_destination_id,JSON.stringify(plan)])
 	_save_active_world("flight_plan")
 
 
