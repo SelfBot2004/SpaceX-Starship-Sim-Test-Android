@@ -7,7 +7,6 @@ on:
       - 'godot/**'
       - 'tools/fetch_starship_v3_asset.sh'
       - '.github/workflows/godot-flight-test-farm.yml'
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -20,28 +19,37 @@ jobs:
   flight-agent:
     name: "${{ matrix.agent_id }} — ${{ matrix.scenario }}"
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       max-parallel: 4
       matrix:
         include:
           - agent_id: agent-01
-            scenario: nominal-ascent
+            scenario: suborbital-tower-catch
+            preset: STARSHIP_SUBORBITAL_CATCH
             wind_speed: 0
             wind_direction: 0
           - agent_id: agent-02
-            scenario: coastal-crosswind
+            scenario: suborbital-water-splashdown
+            preset: STARSHIP_SUBORBITAL_SPLASHDOWN
             wind_speed: 8
             wind_direction: 90
           - agent_id: agent-03
-            scenario: strong-crosswind
-            wind_speed: 16
+            scenario: orbital-insertion-coast
+            preset: STARSHIP_ORBITAL_COAST
+            wind_speed: 0
             wind_direction: 180
           - agent_id: agent-04
-            scenario: gusty-coastal-wind
-            wind_speed: 22
+            scenario: orbital-water-return
+            preset: STARSHIP_ORBITAL_SPLASHDOWN
+            wind_speed: 12
             wind_direction: 270
+          - agent_id: agent-05
+            scenario: orbital-tower-return
+            preset: STARSHIP_ORBITAL_TOWER_RETURN
+            wind_speed: 4
+            wind_direction: 45
 
     steps:
       - name: Check out simulator
@@ -59,10 +67,17 @@ jobs:
       - name: Import actual Godot application
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --editor --path godot --quit
 
-      - name: Run independent full-scene flight agent
+      - name: Run flight planner and recovery contract tests
+        run: |
+          /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 \
+            --headless --path godot \
+            --script res://tests/test_flight_plans.gd
+
+      - name: Run independent full-scene mission flight agent
         env:
           FLIGHT_AGENT_ID: ${{ matrix.agent_id }}
           FLIGHT_SCENARIO: ${{ matrix.scenario }}
+          FLIGHT_PRESET: ${{ matrix.preset }}
           FLIGHT_WIND_SPEED: ${{ matrix.wind_speed }}
           FLIGHT_WIND_DIRECTION: ${{ matrix.wind_direction }}
           GITHUB_SHA: ${{ github.sha }}
@@ -71,11 +86,11 @@ jobs:
             --headless --path godot \
             --script res://tests/test_flight_agent.gd
 
-      - name: Preserve flight telemetry and report
+      - name: Preserve mission telemetry and QA report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: flight-test-${{ matrix.agent_id }}-${{ github.run_id }}
+          name: mission-flight-${{ matrix.agent_id }}-${{ github.run_id }}
           path: godot/test-results/*.json
           if-no-files-found: warn
           retention-days: 30
