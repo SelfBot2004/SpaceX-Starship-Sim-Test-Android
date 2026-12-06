@@ -58,8 +58,19 @@ var max_q_pa := 0.0
 var mach_number := 0.0
 var target_error_m := 0.0
 var target_position := Vector3.ZERO
+var landing_destination_id := "LAUNCH_SITE"
+var catch_height_m := 75.0
+var catch_body_origin_m := 58.0
 var launch_site_origin := Vector3.ZERO
 var dynamic_pressure_pa := 0.0
+var ambient_pressure_pa := 101325.0
+var ambient_temperature_k := 288.15
+var convective_heat_flux_w_m2 := 0.0
+var space_thermal_flux_w_m2 := 0.0
+var solar_direction_world := Vector3(1.0,0.0,0.0)
+var peak_convective_heat_flux_w_m2 := 0.0
+var tps_surface_temperature_k := 290.0
+var tps_damage_fraction := 0.0
 var aerodynamic_drag_n := 0.0
 var _flow_texture: Texture2D
 var _hull_texture: Texture2D
@@ -828,12 +839,34 @@ func _physics_process(delta: float) -> void:
 	var wind := FlightModel.atmospheric_wind_velocity(float(atmosphere_settings.wind_speed_m_s),float(atmosphere_settings.wind_direction_degrees))
 	var air_velocity := linear_velocity - wind
 	var air_speed := air_velocity.length()
-	var density := FlightModel.air_density(altitude,float(atmosphere_settings.sea_level_density_kg_m3),float(atmosphere_settings.scale_height_m))
+	var atmosphere := FlightModel.atmosphere_state(altitude,float(atmosphere_settings.sea_level_density_kg_m3),float(atmosphere_settings.scale_height_m))
+	var density := float(atmosphere.density_kg_m3)
+	ambient_pressure_pa = float(atmosphere.pressure_pa)
+	ambient_temperature_k = float(atmosphere.temperature_k)
 	dynamic_pressure_pa = 0.5 * density * air_speed * air_speed
 	max_q_pa = maxf(max_q_pa,dynamic_pressure_pa)
-	var local_temperature := maxf(216.65,288.15 - 0.0065 * minf(altitude,11000.0))
-	var speed_of_sound := sqrt(1.4 * 287.05 * local_temperature)
+	var speed_of_sound := float(atmosphere.speed_of_sound_m_s)
 	mach_number = air_speed / maxf(speed_of_sound,1.0)
+	convective_heat_flux_w_m2 = FlightModel.convective_heat_flux(air_speed,density,4.5)
+	peak_convective_heat_flux_w_m2 = maxf(peak_convective_heat_flux_w_m2,convective_heat_flux_w_m2)
+	# Lumped TPS thermal state: convection in atmosphere, radiation plus solar/Earth IR in near-vacuum.
+	var radiative_sink_k := ambient_temperature_k
+	space_thermal_flux_w_m2 = 0.0
+	if altitude >= 80000.0:
+		radiative_sink_k = 3.0
+		var earth_relative := global_position-EARTH_CENTRE
+		var earth_distance := maxf(earth_relative.length(),EARTH_RADIUS_M)
+		var radial_up := earth_relative/earth_distance
+		var sun_direction := solar_direction_world.normalized()
+		var sunlit := radial_up.dot(sun_direction) > 0.0
+		var solar_absorbed := 885.0 if sunlit else 0.0
+		var earth_infrared := 185.0*pow(EARTH_RADIUS_M/earth_distance,2.0)
+		space_thermal_flux_w_m2 = solar_absorbed+earth_infrared
+	var radiative_loss := 0.82*5.670374419e-8*(pow(tps_surface_temperature_k,4.0)-pow(radiative_sink_k,4.0))
+	var thermal_net_flux := convective_heat_flux_w_m2+space_thermal_flux_w_m2-radiative_loss
+	tps_surface_temperature_k = clampf(tps_surface_temperature_k+thermal_net_flux*delta/350000.0,3.0,2600.0)
+	if tps_surface_temperature_k > 1750.0:
+		tps_damage_fraction = clampf(tps_damage_fraction+delta*(tps_surface_temperature_k-1750.0)/180000.0,0.0,1.0)
 
 	# Guidance runs before aerodynamics so flap and thrust-vector commands affect this physics step.
 	if control_mode == "AUTOPILOT":
@@ -1002,14 +1035,20 @@ func _update_automated_flight(delta: float, gravity: float, thrust_per_engine: f
 		"BELLYFLOP":
 			throttle_command = 0.0
 			# Aerodynamic drag, not an artificial downward-speed clamp, brakes the broadside descent.
-			var lateral_error := target_position - global_position
+			var guidance_target := target_position
+			if landing_destination_id == "PRINCESS_HOUSE" and altitude > 140.0:
+				guidance_target += Vector3(-250.0,0.0,0.0)
+			var lateral_error := guidance_target - global_position
 			var desired_x_accel := clampf(lateral_error.x * 0.025 - linear_velocity.x * 0.12,-1.8,1.8)
 			var desired_z_accel := clampf(lateral_error.z * 0.025 - linear_velocity.z * 0.12,-1.8,1.8)
 			apply_central_force(Vector3(desired_x_accel,0.0,desired_z_accel) * mass)
 			pitch_command = clampf(lateral_error.x / 240.0 - linear_velocity.x / 140.0,-0.65,0.65)
 			yaw_command = clampf(lateral_error.z / 240.0 - linear_velocity.z / 140.0,-0.65,0.65)
 			roll_command = 0.0
-			if altitude <= 1200.0 and vertical_speed < -8.0:
+			var required_flip_altitude := FlightModel.flip_initiation_altitude_m(vertical_speed,gravity)
+			if landing_destination_id == "PRINCESS_HOUSE":
+				required_flip_altitude = maxf(required_flip_altitude,220.0)
+			if altitude <= required_flip_altitude and vertical_speed < -8.0:
 				autopilot_phase = "FLIP"
 				for i in range(engine_running.size()):
 					engine_running[i] = not engine_is_vacuum[i] and i != engine_out_index
@@ -1227,6 +1266,9 @@ func get_persistent_state() -> Dictionary:
 		"engine_out_index":engine_out_index,
 		"catch_arms_ready":catch_arms_ready,
 		"target_position_m":[target_position.x,target_position.y,target_position.z],
+		"landing_destination_id":landing_destination_id,
+		"catch_height_m":catch_height_m,
+		"catch_body_origin_m":catch_body_origin_m,
 		"flight_event_sequence":flight_event_sequence,
 		"last_flight_event":last_flight_event,
 		"last_flight_event_detail":last_flight_event_detail,
@@ -1291,6 +1333,9 @@ func apply_persistent_state(state: Dictionary) -> void:
 	var target_data: Array = state.get("target_position_m",[])
 	if target_data.size() >= 3:
 		target_position = Vector3(float(target_data[0]),float(target_data[1]),float(target_data[2]))
+	landing_destination_id = str(state.get("landing_destination_id","LAUNCH_SITE"))
+	catch_height_m = float(state.get("catch_height_m",75.0))
+	catch_body_origin_m = float(state.get("catch_body_origin_m",58.0))
 	flight_event_sequence = int(state.get("flight_event_sequence",0))
 	last_flight_event = str(state.get("last_flight_event",""))
 	last_flight_event_detail = str(state.get("last_flight_event_detail",""))
@@ -1448,13 +1493,15 @@ func _update_autopilot_touchdown() -> void:
 	var pin_y := global_position.y + 17.0
 	var left_pin := global_transform * Vector3(-4.74,17.0,0.0)
 	var right_pin := global_transform * Vector3(4.74,17.0,0.0)
-	var left_pad := target_position + Vector3(-5.25,75.0,0.0)
-	var right_pad := target_position + Vector3(5.25,75.0,0.0)
+	var left_pad := target_position + Vector3(-5.25,catch_height_m,0.0)
+	var right_pad := target_position + Vector3(5.25,catch_height_m,0.0)
 	var left_contact := absf(left_pin.x-left_pad.x) <= 1.0 and absf(left_pin.y-left_pad.y) <= 1.1 and absf(left_pin.z-left_pad.z) <= 1.25
 	var right_contact := absf(right_pin.x-right_pad.x) <= 1.0 and absf(right_pin.y-right_pad.y) <= 1.1 and absf(right_pin.z-right_pad.z) <= 1.25
-	if left_contact and right_contact and absf(pin_y-75.0) <= 1.1 and absf(global_position.y-58.0) <= 1.1 and absf(linear_velocity.y) <= 1.2 and horizontal_speed <= 1.0 and horizontal_error <= 1.0 and upright_error <= deg_to_rad(5.0):
+	if left_contact and right_contact and absf(pin_y-catch_height_m) <= 1.1 and absf(global_position.y-catch_body_origin_m) <= 1.1 and absf(linear_velocity.y) <= 1.2 and horizontal_speed <= 1.0 and horizontal_error <= 1.0 and upright_error <= deg_to_rad(5.0):
 		autopilot_phase = "CAUGHT"
-		global_position = Vector3(target_position.x,58.0,target_position.z)
+		# Capture only after both catch pins have physically entered their pad envelopes.
+		# Do not teleport the vehicle to a nominal catch transform: the latch transfers
+		# the remaining small residual motion into a locked tower-supported state.
 		touchdown_detected = true
 		throttle_command = 0.0
 		shutdown_all_engines()
@@ -1463,7 +1510,7 @@ func _update_autopilot_touchdown() -> void:
 		freeze = true
 		sleeping = true
 		last_flight_event = "TOWER_CATCH_CONTACT"
-		last_flight_event_detail = "left_pin_contact=true;right_pin_contact=true;ship_centre_y=58.0m;pin_plane_y=75.0m"
+		last_flight_event_detail = "left_pin_contact=true;right_pin_contact=true;position_preserved=true;residual_velocity_damped_by_latch=true"
 		flight_event_sequence += 1
 
 func set_launch_site_origin(origin: Vector3) -> void:
@@ -1483,6 +1530,13 @@ func reset_flight_test() -> void:
 	mass = dry_mass_kg + propellant_remaining_kg
 	current_thrust_n = 0.0
 	dynamic_pressure_pa = 0.0
+	ambient_pressure_pa = 101325.0
+	ambient_temperature_k = 288.15
+	convective_heat_flux_w_m2 = 0.0
+	space_thermal_flux_w_m2 = 0.0
+	peak_convective_heat_flux_w_m2 = 0.0
+	tps_surface_temperature_k = 290.0
+	tps_damage_fraction = 0.0
 	aerodynamic_drag_n = 0.0
 	mach_number = 0.0
 	target_error_m = 0.0
@@ -1540,6 +1594,9 @@ func telemetry() -> Dictionary:
 		"autopilot_phase":autopilot_phase,"touchdown":touchdown_detected,"catch_state":"CAUGHT" if autopilot_phase == "CAUGHT" else "APPROACH",
 		"gravity_m_s2":float(atmosphere_settings.gravity_m_s2),
 		"air_density_kg_m3":FlightModel.air_density(get_altitude_m(),float(atmosphere_settings.sea_level_density_kg_m3),float(atmosphere_settings.scale_height_m)),
+		"ambient_pressure_pa":ambient_pressure_pa,"ambient_temperature_k":ambient_temperature_k,"speed_of_sound_m_s":sqrt(1.4*287.05*ambient_temperature_k),
+		"convective_heat_flux_w_m2":convective_heat_flux_w_m2,"peak_convective_heat_flux_w_m2":peak_convective_heat_flux_w_m2,"space_thermal_flux_w_m2":space_thermal_flux_w_m2,
+		"tps_surface_temperature_k":tps_surface_temperature_k,"tps_damage_fraction":tps_damage_fraction,
 		"mass_kg":mass,"dry_mass_kg":dry_mass_kg,"propellant_ratio":ratio,
 		"thrust_to_weight":current_thrust_n / maxf(mass * float(atmosphere_settings.gravity_m_s2),0.001),
 		"dynamic_pressure_kpa":dynamic_pressure_pa / 1000.0,"max_q_kpa":max_q_pa / 1000.0,

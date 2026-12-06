@@ -23,6 +23,7 @@ signal time_warp_event_requested(event_name: String)
 signal flight_plan_requested(plan: Dictionary)
 signal world_selected(slot_index: int)
 signal world_reset_requested(slot_index: int)
+signal mechazilla_command_requested(command_name: String)
 
 var telemetry_label: Label
 var throttle_slider: HSlider
@@ -47,6 +48,8 @@ var time_warp_window: Window
 var plan_flight_window: Window
 var plan_type_selector: OptionButton
 var launch_site_selector: OptionButton
+var destination_selector: OptionButton
+var facility_status_label: Label
 var plan_altitude_slider: HSlider
 var plan_inclination_slider: HSlider
 var warp_scale_selector: OptionButton
@@ -56,7 +59,11 @@ var world_slot_labels: Array[Label] = []
 var world_slot_buttons: Array[Button] = []
 var world_reset_buttons: Array[Button] = []
 var world_reset_confirmation: ConfirmationDialog
+var operations_window: Window
 var pending_world_reset_slot := -1
+var attitude_pad: PanelContainer
+var held_attitude: Dictionary = {}
+var pilot_ui_visible := false
 
 func _ready() -> void:
 	var root := Control.new()
@@ -87,6 +94,22 @@ func _ready() -> void:
 	title.add_theme_color_override("font_color",Color(1.0,0.59,0.25))
 	title.add_theme_font_size_override("font_size",15)
 	title_row.add_child(title)
+	var pilot_ui_button := Button.new()
+	pilot_ui_button.text = "PILOT UI"
+	pilot_ui_button.custom_minimum_size = Vector2(82,38)
+	pilot_ui_button.pressed.connect(func():
+		pilot_ui_visible = not pilot_ui_visible
+		controls_panel.visible = pilot_ui_visible
+		if attitude_pad != null:
+			attitude_pad.visible = pilot_ui_visible
+		pilot_ui_button.text = "HIDE UI" if pilot_ui_visible else "PILOT UI")
+	title_row.add_child(pilot_ui_button)
+	var time_button := Button.new()
+	time_button.text = "TIME"
+	time_button.custom_minimum_size = Vector2(64,38)
+	time_button.tooltip_text = "Cycle dawn, noon, sunset, night"
+	time_button.pressed.connect(func(): ui_action.emit("TIME_OF_DAY_CYCLE","manual_cycle"))
+	title_row.add_child(time_button)
 	camera_selector = OptionButton.new()
 	camera_selector.custom_minimum_size = Vector2(142,38)
 	for camera_mode in ["ORBITAL","CINEMATIC","FLAP CAM","ENGINE CAM","TOWER CAM"]:
@@ -96,6 +119,11 @@ func _ready() -> void:
 		camera_mode_changed.emit(modes[i])
 		ui_action.emit("CAMERA_MODE",modes[i]))
 	title_row.add_child(camera_selector)
+	var facility_button := Button.new()
+	facility_button.text = "MECHAZILLA OPS"
+	facility_button.custom_minimum_size = Vector2(116,38)
+	facility_button.pressed.connect(_open_operations)
+	title_row.add_child(facility_button)
 	var warp_button := Button.new()
 	warp_button.text = "TIME WARP"
 	warp_button.custom_minimum_size = Vector2(100,38)
@@ -115,6 +143,11 @@ func _ready() -> void:
 	telemetry_label.add_theme_font_size_override("font_size",13)
 	telemetry_label.text = "ALT 0 m  |  VERT 0 m/s\nFUEL 100%  |  MASS 570 t"
 	box.add_child(telemetry_label)
+	facility_status_label = Label.new()
+	facility_status_label.text = "MECHAZILLA  /  STANDBY"
+	facility_status_label.add_theme_font_size_override("font_size",12)
+	facility_status_label.add_theme_color_override("font_color",Color(0.85,0.78,0.62))
+	box.add_child(facility_status_label)
 	controls_panel = PanelContainer.new()
 	var controls := controls_panel
 	controls.anchor_left = 0.68
@@ -176,6 +209,21 @@ func _ready() -> void:
 	env.custom_minimum_size.y = 40
 	env.pressed.connect(_open_atmosphere)
 	content.add_child(env)
+	var weather_label := Label.new()
+	weather_label.text = "WORLD WEATHER"
+	content.add_child(weather_label)
+	var weather_selector := OptionButton.new()
+	for weather_name in ["CLEAR","CLOUDY","OVERCAST","FOG","STORM"]:
+		weather_selector.add_item(weather_name)
+	weather_selector.item_selected.connect(func(index:int):
+		var presets := ["CLEAR","CLOUDY","OVERCAST","FOG","STORM"]
+		ui_action.emit("WEATHER_PRESET",presets[index]))
+	content.add_child(weather_selector)
+	var cycle_button := Button.new()
+	cycle_button.text = "TOGGLE AUTOMATIC DAY / NIGHT"
+	cycle_button.custom_minimum_size.y = 38
+	cycle_button.pressed.connect(func(): ui_action.emit("DAY_CYCLE_TOGGLE","user_toggle"))
+	content.add_child(cycle_button)
 	_build_atmosphere_window()
 	throttle_slider = _add_slider(content,"THROTTLE  /  PILOT OVERRIDE",0.0,1.0,0.0)
 	throttle_slider.value_changed.connect(func(v:float): throttle_changed.emit(v))
@@ -185,17 +233,14 @@ func _ready() -> void:
 	throttle_auto_button.pressed.connect(func(): throttle_override_reset_requested.emit(); ui_action.emit("THROTTLE_OVERRIDE_RESET","guidance throttle restored"))
 	content.add_child(throttle_auto_button)
 	var pilot_label := Label.new()
-	pilot_label.text = "PILOT ATTITUDE INPUTS  /  ACTIVE IN BOTH MODES"
+	pilot_label.text = "ATTITUDE  /  ON-SCREEN BUTTONS"
 	pilot_label.add_theme_color_override("font_color",Color(0.88,0.90,0.92))
 	content.add_child(pilot_label)
-	var axes := HBoxContainer.new()
-	content.add_child(axes)
-	pitch_slider = _add_axis(axes,"PITCH")
-	yaw_slider = _add_axis(axes,"YAW")
-	roll_slider = _add_axis(axes,"ROLL")
-	pitch_slider.value_changed.connect(_emit_axes)
-	yaw_slider.value_changed.connect(_emit_axes)
-	roll_slider.value_changed.connect(_emit_axes)
+	var pilot_hint := Label.new()
+	pilot_hint.text = "Hold the directional buttons to command pitch, yaw and roll. Release to centre the input."
+	pilot_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	pilot_hint.add_theme_color_override("font_color",Color(0.68,0.74,0.78))
+	content.add_child(pilot_hint)
 	var engine_label := Label.new()
 	engine_label.text = "ENGINE MANUAL OVERRIDE  /  SL 1–3  ·  VAC 4–6"
 	content.add_child(engine_label)
@@ -220,11 +265,73 @@ func _ready() -> void:
 	reset.custom_minimum_size.y = 40
 	reset.pressed.connect(func(): ui_action.emit("RESET_FLIGHT","reset requested"); reset_flight_requested.emit())
 	content.add_child(reset)
+	_build_attitude_pad(root)
 	_build_pause_menu(root)
 	_build_main_menu(root)
 	_build_time_warp_window()
+	_build_operations_window()
 	_build_plan_flight_window()
 	_build_credits_window()
+
+
+func _build_attitude_pad(root: Control) -> void:
+	attitude_pad = PanelContainer.new()
+	attitude_pad.name = "TouchAttitudePad"
+	attitude_pad.anchor_left = 0.02
+	attitude_pad.anchor_right = 0.30
+	attitude_pad.anchor_top = 0.64
+	attitude_pad.anchor_bottom = 0.98
+	attitude_pad.offset_left = 0.0
+	attitude_pad.offset_right = 0.0
+	attitude_pad.offset_top = 0.0
+	attitude_pad.offset_bottom = 0.0
+	attitude_pad.visible = false
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.025,0.035,0.045,0.78)
+	style.border_color = Color(0.34,0.40,0.44,0.8)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(10)
+	style.content_margin_left = 8.0
+	style.content_margin_right = 8.0
+	style.content_margin_top = 8.0
+	style.content_margin_bottom = 8.0
+	attitude_pad.add_theme_stylebox_override("panel",style)
+	root.add_child(attitude_pad)
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation",6)
+	grid.add_theme_constant_override("v_separation",6)
+	attitude_pad.add_child(grid)
+	_add_attitude_hold_button(grid,"PITCH +","pitch",1.0)
+	_add_attitude_hold_button(grid,"YAW LEFT","yaw",-1.0)
+	_add_attitude_hold_button(grid,"ROLL LEFT","roll",-1.0)
+	_add_attitude_hold_button(grid,"PITCH −","pitch",-1.0)
+	_add_attitude_hold_button(grid,"YAW RIGHT","yaw",1.0)
+	_add_attitude_hold_button(grid,"ROLL RIGHT","roll",1.0)
+
+func _add_attitude_hold_button(parent: GridContainer, label_text: String, axis: String, value: float) -> void:
+	var button := Button.new()
+	button.text = label_text
+	button.custom_minimum_size = Vector2(82.0,54.0)
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	button.add_theme_font_size_override("font_size",13)
+	var key := axis + (".positive" if value > 0.0 else ".negative")
+	button.button_down.connect(func():
+		held_attitude[key] = true
+		_emit_held_attitude())
+	button.button_up.connect(func():
+		held_attitude.erase(key)
+		_emit_held_attitude())
+	parent.add_child(button)
+
+func _emit_held_attitude() -> void:
+	var pitch := float(held_attitude.get("pitch.positive",false))-float(held_attitude.get("pitch.negative",false))
+	var yaw := float(held_attitude.get("yaw.positive",false))-float(held_attitude.get("yaw.negative",false))
+	var roll := float(held_attitude.get("roll.positive",false))-float(held_attitude.get("roll.negative",false))
+	attitude_changed.emit(pitch,yaw,roll)
 
 func show_debug_log_copied() -> void:
 	if autopilot_status_label != null:
@@ -633,10 +740,44 @@ func _open_time_warp() -> void:
 	time_warp_window.popup_centered()
 
 
+func _build_operations_window() -> void:
+	operations_window = Window.new()
+	operations_window.title = "MECHAZILLA / FACILITY OPERATIONS"
+	operations_window.size = Vector2i(480,360)
+	operations_window.min_size = Vector2i(420,320)
+	add_child(operations_window)
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left",18)
+	margin.add_theme_constant_override("margin_right",18)
+	margin.add_theme_constant_override("margin_top",16)
+	margin.add_theme_constant_override("margin_bottom",16)
+	operations_window.add_child(margin)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation",10)
+	margin.add_child(stack)
+	var description := Label.new()
+	description.text = "Operate the launch mount, quick-disconnect service boom, countdown and recovery arms. Interlocks prevent launch preparation during flight."
+	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	stack.add_child(description)
+	for item in [{"label":"PREPARE / SERVICE VEHICLE","command":"PREPARE"},{"label":"START 10 SECOND COUNTDOWN","command":"COUNTDOWN"},{"label":"ABORT / SAFE FACILITY","command":"ABORT"},{"label":"OPEN ARMS (LANDING ONLY)","command":"ARMS_OPEN"},{"label":"RESET FACILITY STATE","command":"RESET"}]:
+		var button := Button.new()
+		button.text = item.label
+		button.custom_minimum_size.y = 42
+		var command_name: String = item.command
+		button.pressed.connect(func(): mechazilla_command_requested.emit(command_name))
+		stack.add_child(button)
+	var close := Button.new()
+	close.text = "CLOSE"
+	close.pressed.connect(operations_window.hide)
+	stack.add_child(close)
+
+func _open_operations() -> void:
+	operations_window.popup_centered()
+
 func _build_plan_flight_window() -> void:
 	plan_flight_window = Window.new()
 	plan_flight_window.title = "FLIGHT PLAN"
-	plan_flight_window.size = Vector2i(520,450)
+	plan_flight_window.size = Vector2i(540,520)
 	plan_flight_window.min_size = Vector2i(460,360)
 	add_child(plan_flight_window)
 	var margin := MarginContainer.new()
@@ -666,6 +807,13 @@ func _build_plan_flight_window() -> void:
 	launch_site_selector.add_item("STARBASE / BOCA CHICA, TEXAS")
 	launch_site_selector.add_item("KENNEDY SPACE CENTER / CAPE CANAVERAL")
 	stack.add_child(launch_site_selector)
+	var destination_label := Label.new()
+	destination_label.text = "LANDING DESTINATION"
+	stack.add_child(destination_label)
+	destination_selector = OptionButton.new()
+	destination_selector.add_item("RETURN TO SELECTED LAUNCH SITE")
+	destination_selector.add_item("PRINCESS HOUSE / SCUNTHORPE — LANDING ONLY")
+	stack.add_child(destination_selector)
 	var altitude_label := Label.new()
 	altitude_label.text = "TARGET ALTITUDE: 6 km"
 	stack.add_child(altitude_label)
@@ -694,7 +842,7 @@ func _build_plan_flight_window() -> void:
 	start.text = "APPLY PLAN + LAUNCH"
 	start.custom_minimum_size.y = 48
 	start.pressed.connect(func():
-		flight_plan_requested.emit({"type":"ORBITAL" if plan_type_selector.selected == 1 else "SUBORBITAL","target_altitude_m":plan_altitude_slider.value,"inclination_degrees":plan_inclination_slider.value,"launch_site_id":"KENNEDY" if launch_site_selector.selected == 1 else "STARBASE"})
+		flight_plan_requested.emit({"type":"ORBITAL" if plan_type_selector.selected == 1 else "SUBORBITAL","target_altitude_m":plan_altitude_slider.value,"inclination_degrees":plan_inclination_slider.value,"launch_site_id":"KENNEDY" if launch_site_selector.selected == 1 else "STARBASE","destination_id":"PRINCESS_HOUSE" if destination_selector.selected == 1 else "LAUNCH_SITE"})
 		plan_flight_window.hide())
 	stack.add_child(start)
 	var close := Button.new()
@@ -733,7 +881,19 @@ func update_telemetry(data:Dictionary) -> void:
 		phase_text += "  /  ENGINE OUT E%d" % (int(data.get("engine_out_index",-1)) + 1)
 	if bool(data.get("rcs_active",false)):
 		phase_text += "  /  RCS CONTROL"
+	var game_hour := float(data.get("day_time_hours",12.0))
+	var time_text := "%02d:%02d" % [int(floor(game_hour)),mini(59,int(floor(fposmod(game_hour,1.0)*60.0)))]
+	phase_text += "  /  %s %s" % [str(data.get("weather_preset","CLEAR")),time_text]
+	phase_text += "  /  TPS %.0f K" % float(data.get("tps_surface_temperature_k",290.0))
 	autopilot_status_label.text = "%s / %s" % [str(data.get("mode","MANUAL")),phase_text]
+	var facility: Dictionary = data.get("mechazilla_status",{})
+	if facility_status_label != null and not facility.is_empty():
+		facility_status_label.text = "MECHAZILLA  /  %s  /  CARRIAGE %.1f m  /  ARMS %d%%  /  CATCH %s" % [
+			str(facility.get("state","STANDBY")),
+			float(facility.get("carriage_height_m",0.0)),
+			int(float(facility.get("arm_extension",0.0))*100.0),
+			"LOCKED" if bool(facility.get("catch_locked",false)) else "ARMED"
+		]
 	var auto := str(data.get("mode","MANUAL")) == "AUTOPILOT"
 	mode_selector.select(1 if auto else 0)
 	throttle_slider.set_value_no_signal(float(data.get("throttle",0.0)))

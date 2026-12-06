@@ -15,6 +15,8 @@ func _initialize() -> void:
 	_test_vertical_controller()
 	_test_landing_profile()
 	_test_atmospheric_wind()
+	_test_atmosphere_state()
+	_test_convective_heating()
 	if failures.is_empty():
 		print("PASS: all flight-model tests passed.")
 		quit(0)
@@ -101,3 +103,19 @@ func _test_atmospheric_wind() -> void:
 	var crosswind := FlightModel.atmospheric_wind_velocity(10.0, 90.0)
 	_expect(calm.length() < 0.0001, "Zero wind speed should produce a zero wind vector.")
 	_expect(is_equal_approx(crosswind.length(), 10.0), "Wind vector magnitude should match the configured speed.")
+
+
+func _test_atmosphere_state() -> void:
+	var sea := FlightModel.atmosphere_state(0.0)
+	var high := FlightModel.atmosphere_state(11000.0)
+	_expect(is_equal_approx(float(sea.temperature_k),288.15),"Sea-level atmosphere temperature should match the ISA reference.")
+	_expect(float(high.temperature_k) < float(sea.temperature_k),"Tropospheric temperature must decrease with altitude.")
+	_expect(float(high.pressure_pa) < float(sea.pressure_pa),"Atmospheric pressure must decrease with altitude.")
+	_expect(float(sea.speed_of_sound_m_s) > 330.0 and float(sea.speed_of_sound_m_s) < 350.0,"Sea-level speed of sound should be physically plausible.")
+
+
+func _test_convective_heating() -> void:
+	var slow := FlightModel.convective_heat_flux(1000.0,0.1,4.5)
+	var fast := FlightModel.convective_heat_flux(2000.0,0.1,4.5)
+	_expect(fast > slow*7.9 and fast < slow*8.1,"Stagnation heating proxy should scale approximately with speed cubed.")
+	_expect(is_equal_approx(FlightModel.convective_heat_flux(1000.0,0.0),0.0),"No atmosphere should produce no convective heating.")
