@@ -782,6 +782,7 @@ func update_telemetry(data:Dictionary) -> void:
 		float(data.get("air_density_kg_m3",0.0)),float(data.get("drag_deceleration_m_s2",0.0))
 	]
 	var phase_text := str(data.get("autopilot_phase","IDLE"))
+	phase_text += "  /  PROFILE %s  /  RECOVERY %s" % [str(data.get("flight_plan_id","")),str(data.get("recovery_mode",""))]
 	if int(data.get("world_slot",0)) > 0:
 		phase_text += "  /  WORLD %d · %s" % [int(data.get("world_slot",0)),str(data.get("world_name",""))]
 	phase_text += "  /  KENNEDY" if str(data.get("launch_site_id","STARBASE")) == "KENNEDY" else "  /  STARBASE"
