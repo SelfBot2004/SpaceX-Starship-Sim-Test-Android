@@ -35,9 +35,11 @@ class MemoryDB {
           return { meta: { changes: 1 } };
         }
         if (sql.includes("UPDATE flight_runs")) {
-          const run = db.runs.get(a[2]);
-          run.batch_count += 1;
-          run.sample_count += a[0];
+          const runId = a[0];
+          const run = db.runs.get(runId);
+          const rows = [...db.batches.values()].filter(row => row.run_id === runId);
+          run.batch_count = rows.length;
+          run.sample_count = rows.reduce((sum, row) => sum + row.sample_count, 0);
           return { meta: { changes: 1 } };
         }
         if (sql.includes("INSERT INTO bug_reports")) {
