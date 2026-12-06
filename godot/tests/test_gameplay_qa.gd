@@ -55,7 +55,8 @@ func _run() -> void:
 	root.add_child(restored)
 	await process_frame
 	restored.apply_persistent_state(saved)
-	var restore_ok := restored.global_position.distance_to(vehicle.global_position) < 0.01 and is_equal_approx(restored.propellant_remaining_kg,vehicle.propellant_remaining_kg)
+	var saved_position := Vector3(float(saved.get("position_m",[0.0,0.0,0.0])[0]),float(saved.get("position_m",[0.0,0.0,0.0])[1]),float(saved.get("position_m",[0.0,0.0,0.0])[2]))
+	var restore_ok := restored.global_position.distance_to(saved_position) < 0.01 and is_equal_approx(restored.propellant_remaining_kg,float(saved.get("propellant_remaining_kg",-1.0)))
 	_case("10_controls_and_world_restore", override_ok and restore_ok, "Manual throttle override and World vehicle-state restoration work.")
 
 	vehicle.queue_free()
