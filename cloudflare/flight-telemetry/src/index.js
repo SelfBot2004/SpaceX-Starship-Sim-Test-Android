@@ -85,14 +85,19 @@ export default {
         customMetadata: { run_id: runId, scenario_id: scenarioId, sequence: String(sequence) },
       });
 
+      // Create the parent run row before the batch row (foreign-key order).
+      await env.DB.prepare(
+        "INSERT OR IGNORE INTO flight_runs (run_id, scenario_id, build_sha, status, batch_count, sample_count, started_at, updated_at) VALUES (?, ?, ?, 'RUNNING', 0, 0, ?, ?)"
+      ).bind(runId, scenarioId, buildSha, now, now).run();
+
       const insert = await env.DB.prepare(
         "INSERT OR IGNORE INTO telemetry_batches (run_id, sequence, scenario_id, build_sha, object_key, sample_count, received_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
       ).bind(runId, sequence, scenarioId, buildSha, objectKey, samples.length, now).run();
 
       if (insert.meta.changes > 0) {
         await env.DB.prepare(
-          "INSERT INTO flight_runs (run_id, scenario_id, build_sha, status, batch_count, sample_count, started_at, updated_at) VALUES (?, ?, ?, 'RUNNING', 1, ?, ?, ?) ON CONFLICT(run_id) DO UPDATE SET batch_count = batch_count + 1, sample_count = sample_count + excluded.sample_count, updated_at = excluded.updated_at"
-        ).bind(runId, scenarioId, buildSha, samples.length, now, now).run();
+          "UPDATE flight_runs SET batch_count = batch_count + 1, sample_count = sample_count + ?, updated_at = ? WHERE run_id = ?"
+        ).bind(samples.length, now, runId).run();
       }
 
       return json({
