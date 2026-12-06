@@ -23,6 +23,7 @@ var fill_light: DirectionalLight3D
 var render_quality := "BALANCED"
 var site_root: Node3D
 var kennedy_scenery: Node3D
+var starbase_scenery: Node3D
 var launch_site_id := "STARBASE"
 var telemetry_accumulator := 0.0
 var debug_log: FileAccess
@@ -584,7 +585,7 @@ func _build_environment() -> void:
 		line.material_override = cross_mat
 		site_root.add_child(line)
 	_build_kennedy_scenery()
-	CoastalSiteScenery.build_starbase(site_root)
+	starbase_scenery = CoastalSiteScenery.build_starbase(site_root)
 	_build_princess_house_scenery()
 
 func _build_princess_house_scenery() -> void:
@@ -781,6 +782,8 @@ func _set_launch_site(site_id: String, reset_vehicle: bool = true, force: bool =
 		site_root.position = origin
 	if kennedy_scenery != null:
 		kennedy_scenery.visible = launch_site_id == "KENNEDY"
+	if starbase_scenery != null:
+		starbase_scenery.visible = launch_site_id == "STARBASE"
 	if vehicle != null:
 		vehicle.set_launch_site_origin(origin)
 		if reset_vehicle:
