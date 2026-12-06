@@ -4,10 +4,15 @@ This directory contains machine-readable, versioned content definitions for Star
 
 ## Files
 
+- `manifest.json` — package entry point, file registry and expected record counts.
 - `schemas/data_contract.json` — shared schema conventions, provenance, units and validation rules.
 - `vehicles/vehicle_catalog.json` — prototype, Ship, booster and mission-role vehicle configurations.
+- `vehicles/vehicle_profiles.json` — selectable runtime geometry/role profiles, camera-bound and capture-system compatibility contracts.
+- `vehicles/historical_ship_catalog.json` — historical Ship variants, article directories and test-flight presets.
 - `engines/engine_catalog.json` — engine-family data and explicit unknown performance fields.
 - `facilities/launch_complexes.json` — Starbase, Florida complexes, tower systems and legacy test areas.
+- `facilities/starship_location_catalog.json` — selectable destination/location catalogue, including historical, operational-reference and explicitly simulated locations.
+- `facilities/dual_capture_systems.json` — independent wide Starship and narrow Falcon-derived capture-system contracts.
 - `recovery/recovery_profiles.json` — ocean, tower catch, divert and prototype landing profiles.
 - `flight_profiles/flight_manifest.json` — historical flight index and sourced high-level stage outcomes.
 - `failures/failure_scenarios.json` — component-level fault scenarios and propagation chains.
@@ -19,15 +24,25 @@ This directory contains machine-readable, versioned content definitions for Star
 
 Every record has a stable ID and schema version. Runtime and derived numeric values use SI units. Original source-reported units may be retained when explicitly labelled, with a separate SI conversion for simulation use. Values that are not known are omitted or `null`; they are never filled with plausible-looking invented values. Each value that matters to vehicle or facility behaviour has an evidence class and source references. Real-world facts, derived estimates and game-tuned assumptions remain distinct.
 
+The catalogues deliberately have different scopes:
+- The vehicle configuration catalogue describes engineering/configuration records and mission-role variants.
+- Vehicle profiles describe selectable runtime geometry/role presets. A profile ID is not a vehicle-configuration ID.
+- The historical Ship catalogue is a chronology/reference index; it is not a complete per-serial-number 3D asset library.
+- Launch complexes describe site-level infrastructure; the location catalogue describes scene destinations and activity locations.
+- Capture-system profiles define compatibility and constraints; they are not proof that the Godot prototype currently simulates those mechanisms.
+
+Do not merge IDs across these domains or infer equivalence from similar names. Add explicit cross-catalogue references when runtime integration needs them.
+
 ## Integration notes
 
-The Android app is currently a native Kotlin title-screen shell; the repository does not yet contain an integrated Godot runtime or game data loader. These JSON files are content contracts and initial content, not proof that the app currently loads them. The next code task is to add parsers, schema validation and tests, then connect the data to simulation systems once the Godot/Android architecture is established.
+The Android app is currently a native Kotlin title-screen shell and the Godot project is a separate flight-test prototype. The JSON files are validated content contracts and initial content, not proof that the app currently loads them. The next code task is to add a Godot content loader, typed resource models, schema/version handling and runtime validation, then connect vehicle/facility profiles to instantiated simulation objects.
 
 All third-party datasets, imagery, models and code require a separate licence check before redistribution. A public URL is not permission to bundle the material.
 
-- `manifest.json` — package entry point and record counts.
-
 ## Validation
 
-Run `python tools/validate_game_data.py` from the repository root. GitHub Actions also runs this validator when data files or the validator change. The validator checks manifest paths and counts, JSON parsing, source IDs, vehicle and engine-family references, parent-configuration references, evidence-class vocabulary, unique vehicle/engine/site/facility/recovery/flight/failure IDs, ordered flight-event indices and the exactly-four-World invariant.
+Run `python tools/validate_game_data.py` from the repository root. GitHub Actions runs this validator when data files or the validator change. It checks registered manifest paths and counts, JSON parsing, source IDs, vehicle/engine/capture-system references, profile-family compatibility, historical preset references, evidence vocabulary, unique IDs across catalogues, ordered flight-event indices and the exactly-four-World invariant.
 
+## Known integration gaps
+
+See [the full content-library audit](../docs/CONTENT_LIBRARY_AUDIT_2026-12-06.md). In particular, current runtime selection still uses a single prototype configuration; the location entries do not yet provide a complete coordinate/scene binding; item-level provenance and cross-catalogue IDs need strengthening; and the live catch implementation still uses a coordinate-envelope snap/freeze path rather than contact-driven physics.
