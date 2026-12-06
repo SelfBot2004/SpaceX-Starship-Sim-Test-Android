@@ -1,6 +1,8 @@
 extends CanvasLayer
 class_name FlightHud
 
+const LaunchFacilityRegistry = preload("res://scripts/launch_facility_registry.gd")
+
 signal throttle_changed(value: float)
 signal attitude_changed(pitch: float,yaw: float,roll: float)
 signal control_mode_changed(mode: String)
@@ -594,8 +596,13 @@ func _add_environment_slider(parent: VBoxContainer,title_text:String,key:String,
 	slider.value_changed.connect(func(_v:float): _emit_environment())
 
 func set_launch_site_id(site_id: String) -> void:
-	if launch_site_selector != null:
-		launch_site_selector.select(1 if site_id == "KENNEDY" else 0)
+	if launch_site_selector == null:
+		return
+	for index in range(launch_site_selector.item_count):
+		if str(launch_site_selector.get_item_metadata(index)) == site_id:
+			launch_site_selector.select(index)
+			return
+	launch_site_selector.select(0)
 
 
 func set_camera_mode(mode: String) -> void:
@@ -801,11 +808,13 @@ func _build_plan_flight_window() -> void:
 		plan_altitude_slider.value = 150000.0 if i == 1 else 6000.0)
 	stack.add_child(plan_type_selector)
 	var site_label := Label.new()
-	site_label.text = "LAUNCH / RECOVERY SITE"
+	site_label.text = "ACTIVE LAUNCH FACILITY  /  PRINCESS HOUSE IS DESTINATION ONLY"
 	stack.add_child(site_label)
 	launch_site_selector = OptionButton.new()
-	launch_site_selector.add_item("STARBASE / BOCA CHICA, TEXAS")
-	launch_site_selector.add_item("KENNEDY SPACE CENTER / CAPE CANAVERAL")
+	for facility in LaunchFacilityRegistry.all_facilities():
+		launch_site_selector.add_item(str(facility.get("label",facility.get("id","FACILITY"))))
+		launch_site_selector.set_item_metadata(launch_site_selector.item_count-1,str(facility.get("id","STARBASE")))
+	launch_site_selector.select(0)
 	stack.add_child(launch_site_selector)
 	var destination_label := Label.new()
 	destination_label.text = "LANDING DESTINATION"
@@ -842,7 +851,7 @@ func _build_plan_flight_window() -> void:
 	start.text = "APPLY PLAN + LAUNCH"
 	start.custom_minimum_size.y = 48
 	start.pressed.connect(func():
-		flight_plan_requested.emit({"type":"ORBITAL" if plan_type_selector.selected == 1 else "SUBORBITAL","target_altitude_m":plan_altitude_slider.value,"inclination_degrees":plan_inclination_slider.value,"launch_site_id":"KENNEDY" if launch_site_selector.selected == 1 else "STARBASE","destination_id":"PRINCESS_HOUSE" if destination_selector.selected == 1 else "LAUNCH_SITE"})
+		flight_plan_requested.emit({"type":"ORBITAL" if plan_type_selector.selected == 1 else "SUBORBITAL","target_altitude_m":plan_altitude_slider.value,"inclination_degrees":plan_inclination_slider.value,"launch_site_id":str(launch_site_selector.get_item_metadata(launch_site_selector.selected)),"destination_id":"PRINCESS_HOUSE" if destination_selector.selected == 1 else "LAUNCH_SITE"})
 		plan_flight_window.hide())
 	stack.add_child(start)
 	var close := Button.new()
@@ -870,7 +879,7 @@ func update_telemetry(data:Dictionary) -> void:
 	var phase_text := str(data.get("autopilot_phase","IDLE"))
 	if int(data.get("world_slot",0)) > 0:
 		phase_text += "  /  WORLD %d · %s" % [int(data.get("world_slot",0)),str(data.get("world_name",""))]
-	phase_text += "  /  KENNEDY" if str(data.get("launch_site_id","STARBASE")) == "KENNEDY" else "  /  STARBASE"
+	phase_text += "  /  %s" % str(data.get("facility_label",data.get("launch_site_id","STARBASE")))
 	phase_text += "  /  V3 EXTERIOR" if bool(data.get("external_model_loaded",false)) else "  /  PROCEDURAL FALLBACK"
 	phase_text += "  /  RAPTOR 3 MESH" if bool(data.get("external_raptor_loaded",false)) else "  /  PROCEDURAL RAPTORS"
 	if str(data.get("flight_plan_type","SUBORBITAL")) == "ORBITAL":
