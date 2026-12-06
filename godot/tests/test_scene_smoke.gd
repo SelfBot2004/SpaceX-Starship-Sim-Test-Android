@@ -173,6 +173,28 @@ func _run_smoke_test() -> void:
 		push_error("A new World must start at its own default launch pad, not inherit the previous World vehicle.")
 		quit(1)
 		return
+	if not scene.call("_set_launch_site","OLM_COMPLEX_NORTH",true):
+		push_error("A secondary OLM facility must be selectable.")
+		quit(1)
+		return
+	var north_facility: MechazillaOperations = scene.get("mechazilla")
+	if north_facility == null or north_facility.site_id != "OLM_COMPLEX_NORTH" or not north_facility.launch_enabled or not north_facility.catch_enabled or absf(vehicle.launch_site_origin.x+980.0) > 0.1:
+		push_error("Selecting OLM North must bind the matching operational controller and pad origin.")
+		quit(1)
+		return
+	if not scene.call("_set_launch_site","CATCH_TOWER_WEST",true):
+		push_error("Catch-only facility must be selectable.")
+		quit(1)
+		return
+	var catch_facility: MechazillaOperations = scene.get("mechazilla")
+	if catch_facility == null or catch_facility.launch_enabled or not catch_facility.catch_enabled or catch_facility.begin_countdown() or catch_facility.command("PREPARE"):
+		push_error("Catch-only facility must operate recovery controls while rejecting launch preparation and countdown.")
+		quit(1)
+		return
+	if not scene.call("_set_launch_site","STARBASE",true):
+		push_error("The original Starbase facility must remain selectable after facility switching.")
+		quit(1)
+		return
 	if not scene.call("_set_launch_site","KENNEDY",true) or not scene.get("kennedy_scenery").visible or absf(scene.get("site_root").position.x-10000.0) > 0.1:
 		push_error("Kennedy selection must move the active site and reveal the VAB/SLS scenery.")
 		quit(1)
