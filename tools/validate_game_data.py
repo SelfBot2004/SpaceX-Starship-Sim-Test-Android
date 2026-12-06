@@ -55,6 +55,10 @@ def main() -> int:
         orbital = load(files["orbital_operations"])
         worlds = load(files["worlds"])
         systems = load(files["simulation_systems"])
+        historical_ships = load(files["historical_ships"])
+        vehicle_profiles = load(files["vehicle_profiles"])
+        locations = load(files["locations"])
+        capture_systems = load(files["capture_systems"])
     except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as exc:
         print(f"ERROR: package could not be loaded: {exc}")
         return 1
@@ -67,6 +71,15 @@ def main() -> int:
     recovery_ids = unique_ids(recovery.get("profiles", []), "recovery catalog", errors)
     flight_ids = unique_ids(flights.get("records", []), "flight manifest", errors)
     failure_ids = unique_ids(failures.get("scenarios", []), "failure catalog", errors)
+    historical_variant_ids = unique_ids(
+        historical_ships.get("variants", []), "historical ship variants", errors
+    )
+    historical_preset_ids = unique_ids(
+        historical_ships.get("test_flight_presets", []), "historical test-flight presets", errors
+    )
+    profile_ids = unique_ids(vehicle_profiles.get("profiles", []), "vehicle profiles", errors)
+    location_ids = unique_ids(locations.get("locations", []), "location catalog", errors)
+    capture_ids = unique_ids(capture_systems.get("systems", []), "capture systems", errors)
 
     facility_entries = [
         facility
@@ -86,6 +99,10 @@ def main() -> int:
         "orbital": orbital,
         "worlds": worlds,
         "systems": systems,
+        "historical_ships": historical_ships,
+        "vehicle_profiles": vehicle_profiles,
+        "locations": locations,
+        "capture_systems": capture_systems,
     }
 
     def walk(value: Any, location: str = "$") -> None:
@@ -110,6 +127,8 @@ def main() -> int:
 
             if "evidence_class" in value and value["evidence_class"] not in evidence_classes:
                 fail(errors, f"{location}: unknown evidence_class {value['evidence_class']}")
+            if "evidence" in value and value["evidence"] not in evidence_classes:
+                fail(errors, f"{location}: unknown evidence {value['evidence']}")
 
             for key, child in value.items():
                 walk(child, f"{location}.{key}")
@@ -121,12 +140,54 @@ def main() -> int:
         walk(value, name)
 
     for vehicle in vehicles.get("entries", []):
-        engine_family = vehicle.get("propulsion", {}).get("engine_family")
+        propulsion = vehicle.get("propulsion") or {}
+        engine_family = propulsion.get("engine_family")
         if engine_family and engine_family not in engine_ids:
             fail(errors, f"vehicle {vehicle.get('id')}: unknown engine_family {engine_family}")
-        parent_id = vehicle.get("parent_configuration_id")
-        if parent_id and parent_id not in vehicle_ids:
-            fail(errors, f"vehicle {vehicle.get('id')}: unknown parent_configuration_id {parent_id}")
+        for key in ("parent_configuration_id", "ship_configuration_id", "booster_configuration_id"):
+            reference = vehicle.get(key)
+            if reference and reference not in vehicle_ids:
+                fail(errors, f"vehicle {vehicle.get('id')}: unknown {key} {reference}")
+
+    capture_by_id = {
+        item.get("id"): item for item in capture_systems.get("systems", [])
+    }
+    profile_families = {
+        profile.get("family") for profile in vehicle_profiles.get("profiles", [])
+        if profile.get("family")
+    }
+    for profile in vehicle_profiles.get("profiles", []):
+        capture_id = profile.get("capture_system")
+        if capture_id:
+            capture = capture_by_id.get(capture_id)
+            if capture is None:
+                fail(errors, f"vehicle profile {profile.get('id')}: unknown capture_system {capture_id}")
+            elif profile.get("family") not in capture.get("supported_families", []):
+                fail(
+                    errors,
+                    f"vehicle profile {profile.get('id')}: family {profile.get('family')} "
+                    f"is not supported by capture system {capture_id}",
+                )
+
+    for capture in capture_systems.get("systems", []):
+        supported = capture.get("supported_families", [])
+        if not isinstance(supported, list) or not supported:
+            fail(errors, f"capture system {capture.get('id')}: supported_families must be a non-empty array")
+        else:
+            for family in supported:
+                if family not in profile_families:
+                    fail(errors, f"capture system {capture.get('id')}: no vehicle profile uses family {family}")
+
+    historical_vehicle_names = {
+        variant.get("name") for variant in historical_ships.get("variants", [])
+    }
+    for key, values in historical_ships.get("ship_articles", {}).items():
+        if isinstance(values, list):
+            historical_vehicle_names.update(values)
+    for preset in historical_ships.get("test_flight_presets", []):
+        vehicle_name = preset.get("vehicle")
+        if vehicle_name and vehicle_name not in historical_vehicle_names:
+            fail(errors, f"historical preset {preset.get('id')}: unknown vehicle/article {vehicle_name}")
 
     for record in flights.get("records", []):
         events = record.get("events", [])
@@ -149,10 +210,16 @@ def main() -> int:
         "vehicle_configurations": len(vehicles.get("entries", [])),
         "engine_families": len(engines.get("entries", [])),
         "sites": len(facilities.get("sites", [])),
+        "facility_records": len(facility_ids),
         "flight_and_prototype_records": len(flights.get("records", [])),
         "recovery_profiles": len(recovery.get("profiles", [])),
         "failure_scenarios": len(failures.get("scenarios", [])),
         "world_slots": len(slots),
+        "historical_ship_variants": len(historical_ships.get("variants", [])),
+        "historical_test_flight_presets": len(historical_ships.get("test_flight_presets", [])),
+        "vehicle_profiles": len(vehicle_profiles.get("profiles", [])),
+        "locations": len(locations.get("locations", [])),
+        "capture_systems": len(capture_ids),
     }
     for key, actual in expected_counts.items():
         declared = manifest.get("counts", {}).get(key)
@@ -167,8 +234,12 @@ def main() -> int:
     print("Content package validation passed.")
     for label, count in expected_counts.items():
         print(f"{label}: {count}")
-    print(f"Facilities: {len(facility_ids)}")
     print(f"Source records: {len(source_ids)}")
+    print(f"Historical ship variants: {len(historical_variant_ids)}")
+    print(f"Historical test-flight presets: {len(historical_preset_ids)}")
+    print(f"Vehicle profiles: {len(profile_ids)}")
+    print(f"Locations: {len(location_ids)}")
+    print(f"Capture systems: {len(capture_ids)}")
     return 0
 
 
