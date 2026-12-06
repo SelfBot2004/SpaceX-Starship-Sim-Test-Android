@@ -28,7 +28,6 @@ var catch_load_estimate_n := 0.0
 var fuel_transfer_rate_kg_s := 8000.0
 var fuel_transferred_this_session_kg := 0.0
 var arm_sweep_direction := Vector3.FORWARD
-var arm_sweep_yaw := 0.0
 var residential_mode := false
 var launch_enabled := true
 var catch_enabled := true
@@ -240,7 +239,7 @@ func update_system(delta: float, active_vehicle: FlightVehicle) -> void:
 		catch_load_estimate_n = vehicle.mass*float(vehicle.atmosphere_settings.get("gravity_m_s2",9.81))
 	elif phase in ["IDLE","LANDED","NO FUEL"]:
 		operations_state = "SERVICING_READY"
-		fuel_service_active = phase == "IDLE"
+		fuel_service_active = phase == "IDLE" and launch_enabled
 		arm_extension = move_toward(arm_extension,0.0,delta*0.8)
 		carriage_height = move_toward(carriage_height,catch_height_m,delta*2.0)
 		if phase != "CAUGHT":
