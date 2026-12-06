@@ -148,6 +148,8 @@ func _process(delta: float) -> void:
 		flight_data["world_slot"] = active_world_index+1 if active_world_index >= 0 else 0
 		flight_data["world_name"] = str(active_world.get("display_name","")) if active_world_index >= 0 else "NO WORLD"
 		flight_data["launch_site_id"] = launch_site_id
+		flight_data["weather_preset"] = weather_preset
+		flight_data["day_time_hours"] = day_time_hours
 		if vehicle.landing_destination_id == "PRINCESS_HOUSE" and princess_mechazilla != null:
 			flight_data["mechazilla_status"] = princess_mechazilla.get_status()
 		elif mechazilla != null:
