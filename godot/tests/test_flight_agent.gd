@@ -131,7 +131,7 @@ func _finish(agent_id: String, scenario_id: String, phase_changes: int, maximum_
 		"agent_id": agent_id,
 		"scenario_id": scenario_id,
 		"flight_plan_id": preset_id,
-		"recovery_mode": str(vehicle.recovery_mode) if is_instance_valid(vehicle) else "",
+		"recovery_mode": OS.get_environment("FLIGHT_RECOVERY_MODE"),
 		"build_sha": OS.get_environment("GITHUB_SHA"),
 		"started_at_utc": Time.get_datetime_string_from_system(true, true),
 		"godot_version": Engine.get_version_info().get("string", "unknown"),
