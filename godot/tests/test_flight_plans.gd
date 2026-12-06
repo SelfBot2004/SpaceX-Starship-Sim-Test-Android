@@ -40,6 +40,15 @@ func _run_tests() -> void:
 	_expect(vehicle.flight_plan_id == "STARSHIP_SUBORBITAL_SPLASHDOWN","Vehicle should retain the selected preset ID.")
 	_expect(vehicle.recovery_mode == "WATER_SPLASHDOWN","Vehicle should receive the recovery method.")
 	_expect(vehicle.control_mode == "AUTOPILOT","Applying a valid plan should engage the autopilot.")
+	_expect(vehicle.autopilot_phase == "PRELAUNCH_CHECKS","Planned flights should begin with automatic preflight checks.")
+	_expect(vehicle.get_running_engine_count() == 0,"Engines must remain shut down during preflight checks.")
+	vehicle._update_automated_flight(2.1,9.81,2250000.0)
+	_expect(vehicle.autopilot_phase == "COUNTDOWN","Successful preflight should enter the ten-second countdown.")
+	vehicle._update_automated_flight(10.1,9.81,2250000.0)
+	_expect(vehicle.autopilot_phase == "IGNITION","Countdown completion should start engine ignition.")
+	_expect(vehicle.get_running_engine_count() == 3,"Suborbital ignition should start the three sea-level engines only.")
+	vehicle._update_automated_flight(3.1,9.81,2250000.0)
+	_expect(vehicle.autopilot_phase == "ASCENT","Ignition sequence should hand over to ascent guidance.")
 	vehicle.reset_flight_test()
 	vehicle.recovery_mode = "WATER_SPLASHDOWN"
 	vehicle.control_mode = "AUTOPILOT"
