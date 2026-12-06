@@ -41,7 +41,7 @@ func configure(parent: Node3D, bound_vehicle: FlightVehicle, selected_site: Stri
 	carriage_height = catch_height_m
 	position = install_position
 	rotation.y = install_yaw
-	name = "MechazillaOperations_" + site_id
+	name = "ResidentialMechazilla" if residential_mode else "MechazillaLaunchTower"
 	parent.add_child(self)
 	_build_installation()
 
@@ -64,9 +64,7 @@ func _beam(parent: Node3D, a: Vector3, b: Vector3, thickness: float, material: M
 	node.look_at(b, Vector3.FORWARD if absf(direction.dot(Vector3.UP)) > 0.98 else Vector3.UP)
 
 func _build_installation() -> void:
-	tower_root = Node3D.new()
-	tower_root.name = "OperationalLatticeTower"
-	add_child(tower_root)
+	tower_root = self
 	var steel := _mat(Color(0.25,0.30,0.33),0.82)
 	var dark := _mat(Color(0.07,0.09,0.11),0.72)
 	var hazard := _mat(Color(0.95,0.38,0.07),0.35)
@@ -116,8 +114,8 @@ func _build_installation() -> void:
 	for side in [-1.0,1.0]:
 		var arm := Node3D.new()
 		arm.name = "ChopstickArmLeft" if side < 0.0 else "ChopstickArmRight"
-		arm.position = Vector3(side*11.5,0.0,0.0)
-		carriage.add_child(arm)
+		arm.position = Vector3(side*11.5,catch_height_m,0.0)
+		tower_root.add_child(arm)
 		var beam := MeshInstance3D.new()
 		var beam_mesh := BoxMesh.new()
 		beam_mesh.size = Vector3(1.8,2.4,28.0)
@@ -237,6 +235,7 @@ func update_system(delta: float, active_vehicle: FlightVehicle) -> void:
 	for i in range(arm_pivots.size()):
 		var side := -1.0 if i == 0 else 1.0
 		arm_pivots[i].position.x = side*lerpf(11.5,5.25,arm_extension)
+		arm_pivots[i].position.y = carriage_height
 		arm_pivots[i].rotation.y = side*deg_to_rad(lerpf(42.0 if residential_mode else 8.0,0.0,arm_extension))
 	carriage.position.y = carriage_height
 	service_boom.rotation.y = deg_to_rad(18.0 if fuel_service_active else -72.0)
