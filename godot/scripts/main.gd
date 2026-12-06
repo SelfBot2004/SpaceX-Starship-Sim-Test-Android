@@ -162,6 +162,7 @@ func _add_tower_beam(parent: Node3D, start: Vector3, finish: Vector3, thickness:
 func _build_mock_mechazilla() -> void:
 	mechazilla = MechazillaScript.new() as MechazillaOperations
 	mechazilla.configure(site_root,vehicle,launch_site_id)
+	mock_catch_arms = mechazilla.arm_pivots
 
 
 func _update_mock_catch(delta: float) -> void:
