@@ -67,6 +67,7 @@ var ambient_pressure_pa := 101325.0
 var ambient_temperature_k := 288.15
 var convective_heat_flux_w_m2 := 0.0
 var space_thermal_flux_w_m2 := 0.0
+var solar_direction_world := Vector3(1.0,0.0,0.0)
 var peak_convective_heat_flux_w_m2 := 0.0
 var tps_surface_temperature_k := 290.0
 var tps_damage_fraction := 0.0
@@ -856,7 +857,7 @@ func _physics_process(delta: float) -> void:
 		var earth_relative := global_position-EARTH_CENTRE
 		var earth_distance := maxf(earth_relative.length(),EARTH_RADIUS_M)
 		var radial_up := earth_relative/earth_distance
-		var sun_direction := -global_transform.basis.z.normalized()
+		var sun_direction := solar_direction_world.normalized()
 		var sunlit := radial_up.dot(sun_direction) > 0.0
 		var solar_absorbed := 885.0 if sunlit else 0.0
 		var earth_infrared := 185.0*pow(EARTH_RADIUS_M/earth_distance,2.0)
