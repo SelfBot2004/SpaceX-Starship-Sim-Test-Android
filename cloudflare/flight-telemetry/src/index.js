@@ -59,11 +59,10 @@ async function indexBatch(env, values) {
     "INSERT OR IGNORE INTO telemetry_batches (run_id, sequence, scenario_id, build_sha, object_key, sample_count, received_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
   ).bind(runId, sequence, scenarioId, buildSha, objectKey, samples.length, now).run();
 
-  if (insert.meta.changes > 0) {
-    await env.DB.prepare(
-      "UPDATE flight_runs SET batch_count = batch_count + 1, sample_count = sample_count + ?, updated_at = ? WHERE run_id = ?"
-    ).bind(samples.length, now, runId).run();
-  }
+  // Recompute from indexed batches on every retry so interrupted counter updates self-heal.
+  await env.DB.prepare(
+    "UPDATE flight_runs SET batch_count = (SELECT COUNT(*) FROM telemetry_batches WHERE run_id = ?), sample_count = (SELECT COALESCE(SUM(sample_count), 0) FROM telemetry_batches WHERE run_id = ?), updated_at = ? WHERE run_id = ?"
+  ).bind(runId, runId, now, runId).run();
   return insert.meta.changes > 0;
 }
 
