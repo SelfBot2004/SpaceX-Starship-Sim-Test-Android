@@ -278,6 +278,11 @@ func begin_countdown(seconds: float = 10.0) -> bool:
 	if vehicle == null or vehicle.autopilot_phase not in ["IDLE","LANDED"]:
 		fault_reason = "Vehicle must be secured at the pad before countdown."
 		return false
+	var fuel_fraction := vehicle.propellant_remaining_kg / maxf(vehicle.initial_propellant_kg,0.001)
+	if fuel_fraction < 0.95:
+		fault_reason = "Propellant servicing must reach 95% before countdown (current %.1f%%)." % (fuel_fraction*100.0)
+		return false
+	fault_reason = ""
 	countdown_seconds = clampf(seconds,1.0,60.0)
 	operations_state = "COUNTDOWN"
 	fuel_service_active = true
