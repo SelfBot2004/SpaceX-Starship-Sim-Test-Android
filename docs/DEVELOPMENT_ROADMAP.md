@@ -319,3 +319,12 @@ Every placed asset requires a defined function, deliberate placement, scale/pivo
 
 **Status:** design specified; no new terrain, tower or site scene is claimed as implemented.
 
+
+
+### Tower siting and architectural finish (Phase 4A detail)
+
+Tower placement is a constrained site-planning decision, not manual prop placement. Compare candidate positions using operational alignment, plume/keep-out envelopes, arm swept volumes, foundations/terrain, drainage, transport access, utility routing, emergency circulation, camera sightlines and overall visual composition. Safety and collision constraints are hard pass/fail gates; visual quality cannot compensate for a failed clearance. Record the selected location and why alternatives were rejected.
+
+The full-size Starship towers should use an authored, render-inspired cladded industrial architecture: a readable load-bearing frame with selected broad panelled faces, enclosed service/lift cores, aligned panel bays, access doors, vents and maintenance openings. Keep chopsticks, carriage, catch interfaces and essential moving mechanisms exposed and readable. The compact Falcon-derived tower receives a lighter, smaller cladding treatment and distinct silhouette. Cladding is visual architecture only: it must not alter capture geometry or intersect operating systems.
+
+Acceptance adds day/night and multiple-distance visual reviews, separate render/collision/operating-envelope validation, and mobile LOD/draw-call checks. Exact real-world structural clearances must be sourced or explicitly labelled gameplay assumptions.
