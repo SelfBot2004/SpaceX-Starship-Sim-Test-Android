@@ -23,6 +23,7 @@ signal time_warp_event_requested(event_name: String)
 signal flight_plan_requested(plan: Dictionary)
 signal world_selected(slot_index: int)
 signal world_reset_requested(slot_index: int)
+signal mechazilla_command_requested(command_name: String)
 
 var telemetry_label: Label
 var throttle_slider: HSlider
@@ -56,6 +57,7 @@ var world_slot_labels: Array[Label] = []
 var world_slot_buttons: Array[Button] = []
 var world_reset_buttons: Array[Button] = []
 var world_reset_confirmation: ConfirmationDialog
+var operations_window: Window
 var pending_world_reset_slot := -1
 
 func _ready() -> void:
@@ -96,6 +98,11 @@ func _ready() -> void:
 		camera_mode_changed.emit(modes[i])
 		ui_action.emit("CAMERA_MODE",modes[i]))
 	title_row.add_child(camera_selector)
+	var facility_button := Button.new()
+	facility_button.text = "MECHAZILLA OPS"
+	facility_button.custom_minimum_size = Vector2(116,38)
+	facility_button.pressed.connect(_open_operations)
+	title_row.add_child(facility_button)
 	var warp_button := Button.new()
 	warp_button.text = "TIME WARP"
 	warp_button.custom_minimum_size = Vector2(100,38)
@@ -223,6 +230,7 @@ func _ready() -> void:
 	_build_pause_menu(root)
 	_build_main_menu(root)
 	_build_time_warp_window()
+	_build_operations_window()
 	_build_plan_flight_window()
 	_build_credits_window()
 
@@ -632,6 +640,40 @@ func _build_credits_window() -> void:
 func _open_time_warp() -> void:
 	time_warp_window.popup_centered()
 
+
+func _build_operations_window() -> void:
+	operations_window = Window.new()
+	operations_window.title = "MECHAZILLA / FACILITY OPERATIONS"
+	operations_window.size = Vector2i(480,360)
+	operations_window.min_size = Vector2i(420,320)
+	add_child(operations_window)
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left",18)
+	margin.add_theme_constant_override("margin_right",18)
+	margin.add_theme_constant_override("margin_top",16)
+	margin.add_theme_constant_override("margin_bottom",16)
+	operations_window.add_child(margin)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation",10)
+	margin.add_child(stack)
+	var description := Label.new()
+	description.text = "Operate the launch mount, quick-disconnect service boom, countdown and recovery arms. Interlocks prevent launch preparation during flight."
+	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	stack.add_child(description)
+	for item in [{"label":"PREPARE / SERVICE VEHICLE","command":"PREPARE"},{"label":"START 10 SECOND COUNTDOWN","command":"COUNTDOWN"},{"label":"ABORT / SAFE FACILITY","command":"ABORT"},{"label":"OPEN ARMS (LANDING ONLY)","command":"ARMS_OPEN"},{"label":"RESET FACILITY STATE","command":"RESET"}]:
+		var button := Button.new()
+		button.text = item.label
+		button.custom_minimum_size.y = 42
+		var command_name: String = item.command
+		button.pressed.connect(func(): mechazilla_command_requested.emit(command_name))
+		stack.add_child(button)
+	var close := Button.new()
+	close.text = "CLOSE"
+	close.pressed.connect(operations_window.hide)
+	stack.add_child(close)
+
+func _open_operations() -> void:
+	operations_window.popup_centered()
 
 func _build_plan_flight_window() -> void:
 	plan_flight_window = Window.new()
