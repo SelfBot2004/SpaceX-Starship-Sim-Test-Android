@@ -31,6 +31,7 @@ func _run_tests() -> void:
 	var locked_plan := FlightPlanCatalog.build_plan("INTEGRATED_SUPER_HEAVY_STARSHIP")
 	_expect(locked_plan.is_empty(),"Two-stage profile must remain locked until a physical booster stack exists.")
 	_expect(not bool(FlightPlanCatalog.validate_plan({"preset_id":"INTEGRATED_SUPER_HEAVY_STARSHIP"}).get("valid",true)),"Planner validation must reject unsupported two-stage plans.")
+	_expect(not bool(FlightPlanCatalog.validate_plan({"type":"ORBITAL","stage_count":2}).get("valid",true)),"Custom scripted plans must not bypass the missing Super Heavy stack gate.")
 
 	var vehicle := VehicleScene.instantiate() as FlightVehicle
 	root.add_child(vehicle)
