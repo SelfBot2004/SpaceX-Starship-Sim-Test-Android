@@ -110,6 +110,18 @@ jobs:
           /tmp/godot-editor/Godot_v4.4.1-stable_linux.x86_64 \
             --headless --editor --path godot --quit
 
+      - name: Run flight-model regression tests
+        run: /tmp/godot-editor/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_flight_model.gd
+
+      - name: Run main-scene and powered-vehicle smoke test
+        run: /tmp/godot-editor/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_scene_smoke.gd
+
+      - name: Run automated ascent, landing and atmosphere tests
+        run: /tmp/godot-editor/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_autopilot.gd
+
+      - name: Run four-World persistence and isolation tests
+        run: /tmp/godot-editor/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_world_store.gd
+
       - name: Export ARM64 Android debug APK
         run: |
           mkdir -p godot/build
