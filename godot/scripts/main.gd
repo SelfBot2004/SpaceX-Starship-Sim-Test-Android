@@ -4,7 +4,9 @@ const VehicleScene = preload("res://scenes/flight_vehicle.tscn")
 const HudScene = preload("res://scripts/flight_hud.gd")
 const WorldStoreScript = preload("res://scripts/world_store.gd")
 const CoastalSiteScenery = preload("res://scripts/coastal_site_scenery.gd")
+const MechazillaScript = preload("res://scripts/mechazilla_operations.gd")
 var vehicle: FlightVehicle
+var mechazilla: MechazillaOperations
 var camera: Camera3D
 var scene_environment: Environment
 var hud: FlightHud
@@ -119,7 +121,8 @@ func _process(delta: float) -> void:
 		_set_time_warp(1.0,"event warp timeout")
 		_write_debug_event("TIME_WARP_EVENT_TIMEOUT","target=%s;elapsed_s=%.1f" % [timed_out_target,timed_out_elapsed])
 
-	_update_mock_catch(delta)
+	if mechazilla != null:
+		mechazilla.update_system(delta,vehicle)
 	telemetry_accumulator += delta
 	if telemetry_accumulator >= 0.12:
 		telemetry_accumulator = 0.0
@@ -149,195 +152,8 @@ func _add_tower_beam(parent: Node3D, start: Vector3, finish: Vector3, thickness:
 
 
 func _build_mock_mechazilla() -> void:
-	var tower := Node3D.new()
-	tower.name = "MechazillaLaunchTower"
-	site_root.add_child(tower)
-	var steel := StandardMaterial3D.new()
-	steel.albedo_color = Color(0.25,0.29,0.32)
-	steel.metallic = 0.78
-	steel.roughness = 0.38
-	var dark_steel := StandardMaterial3D.new()
-	dark_steel.albedo_color = Color(0.075,0.09,0.11)
-	dark_steel.metallic = 0.62
-	dark_steel.roughness = 0.48
-	var hazard := StandardMaterial3D.new()
-	hazard.albedo_color = Color(0.92,0.40,0.08)
-	hazard.metallic = 0.28
-	hazard.roughness = 0.5
-
-	# Four-legged open lattice launch tower, with repeated horizontal ties and X bracing.
-	var leg_x := [-12.0, 12.0]
-	var leg_z := [-25.0, -7.0]
-	for x in leg_x:
-		for z in leg_z:
-			var footing := MeshInstance3D.new()
-			var footing_mesh := BoxMesh.new()
-			footing_mesh.size = Vector3(4.8,2.4,4.8)
-			footing.mesh = footing_mesh
-			footing.position = Vector3(x,1.0,z)
-			footing.material_override = dark_steel
-			tower.add_child(footing)
-			var base_plate := MeshInstance3D.new()
-			var plate_mesh := BoxMesh.new()
-			plate_mesh.size = Vector3(3.2,0.35,3.2)
-			base_plate.mesh = plate_mesh
-			base_plate.position = Vector3(x,2.35,z)
-			base_plate.material_override = hazard
-			tower.add_child(base_plate)
-			var column := MeshInstance3D.new()
-			var column_mesh := BoxMesh.new()
-			column_mesh.size = Vector3(1.9,146.0,1.9)
-			column.mesh = column_mesh
-			column.position = Vector3(x,73.0,z)
-			column.material_override = steel
-			tower.add_child(column)
-	for level in range(0,10):
-		var y0 := float(level) * 14.6
-		var y1 := y0 + 14.6
-		for z in leg_z:
-			_add_tower_beam(tower,Vector3(-12.0,y0,z),Vector3(12.0,y0,z),1.0,dark_steel)
-			if level < 10:
-				_add_tower_beam(tower,Vector3(-12.0,y0,z),Vector3(12.0,y1,z),0.72,steel)
-				_add_tower_beam(tower,Vector3(12.0,y0,z),Vector3(-12.0,y1,z),0.72,steel)
-		for x in leg_x:
-			_add_tower_beam(tower,Vector3(x,y0,-25.0),Vector3(x,y0,-7.0),1.0,dark_steel)
-			if level < 10:
-				_add_tower_beam(tower,Vector3(x,y0,-25.0),Vector3(x,y1,-7.0),0.72,steel)
-				_add_tower_beam(tower,Vector3(x,y0,-7.0),Vector3(x,y1,-25.0),0.72,steel)
-	# Heavy top crosshead and twin guide rails make the elevated carriage readable.
-	for z in leg_z:
-		var cap := MeshInstance3D.new()
-		var cap_mesh := BoxMesh.new()
-		cap_mesh.size = Vector3(28.0,3.0,3.0)
-		cap.mesh = cap_mesh
-		cap.position = Vector3(0.0,145.0,z)
-		cap.material_override = steel
-		tower.add_child(cap)
-	for x in leg_x:
-		var rail := MeshInstance3D.new()
-		var rail_mesh := BoxMesh.new()
-		rail_mesh.size = Vector3(2.2,5.0,24.0)
-		rail.mesh = rail_mesh
-		rail.position = Vector3(x,78.0,-16.0)
-		rail.material_override = dark_steel
-		tower.add_child(rail)
-	var carriage := MeshInstance3D.new()
-	var carriage_mesh := BoxMesh.new()
-	carriage_mesh.size = Vector3(29.0,4.0,7.0)
-	carriage.mesh = carriage_mesh
-	carriage.position = Vector3(0.0,75.0,-16.0)
-	carriage.material_override = steel
-	tower.add_child(carriage)
-	for x in [-10.0,-5.0,5.0,10.0]:
-		_add_tower_beam(tower,Vector3(x,75.0,-18.0),Vector3(x,91.0,-18.0),1.1,dark_steel)
-
-	# Service decks, safety rails and vertical access ladders break up the tall lattice.
-	for deck_y in [30.0,58.0,88.0,118.0]:
-		var deck := MeshInstance3D.new()
-		var deck_mesh := BoxMesh.new()
-		deck_mesh.size = Vector3(29.0,0.75,21.0)
-		deck.mesh = deck_mesh
-		deck.position = Vector3(0.0,deck_y,-16.0)
-		deck.material_override = dark_steel
-		tower.add_child(deck)
-		for rail_y in [1.25,2.05]:
-			for z in [-26.2,-5.8]:
-				_add_tower_beam(tower,Vector3(-13.0,deck_y+rail_y,z),Vector3(13.0,deck_y+rail_y,z),0.18,steel)
-			for x in [-13.0,13.0]:
-				_add_tower_beam(tower,Vector3(x,deck_y+rail_y,-26.2),Vector3(x,deck_y+rail_y,-5.8),0.18,steel)
-		for x in [-13.0,-6.5,0.0,6.5,13.0]:
-			_add_tower_beam(tower,Vector3(x,deck_y+0.35,-26.2),Vector3(x,deck_y+2.05,-26.2),0.14,hazard)
-			_add_tower_beam(tower,Vector3(x,deck_y+0.35,-5.8),Vector3(x,deck_y+2.05,-5.8),0.14,hazard)
-	# Vertical cable/utility trunks and ladder cages run up the outer faces.
-	for x in [-13.6,13.6]:
-		_add_tower_beam(tower,Vector3(x,4.0,-16.0),Vector3(x,140.0,-16.0),0.34,dark_steel)
-		for ladder_y in range(5,140,3):
-			_add_tower_beam(tower,Vector3(x-0.65,float(ladder_y),-16.0),Vector3(x+0.65,float(ladder_y),-16.0),0.10,hazard)
-	# Lightning mast and obstruction beacons above the upper crosshead.
-	var lightning_mast := MeshInstance3D.new()
-	var mast_mesh := CylinderMesh.new()
-	mast_mesh.top_radius = 0.08
-	mast_mesh.bottom_radius = 0.18
-	mast_mesh.height = 12.0
-	lightning_mast.mesh = mast_mesh
-	lightning_mast.position = Vector3(0.0,151.0,-16.0)
-	lightning_mast.material_override = dark_steel
-	tower.add_child(lightning_mast)
-	for beacon_x in [-12.0,12.0]:
-		var beacon := OmniLight3D.new()
-		beacon.light_color = Color(1.0,0.12,0.06)
-		beacon.light_energy = 0.7
-		beacon.omni_range = 16.0
-		beacon.position = Vector3(beacon_x,147.0,-16.0)
-		tower.add_child(beacon)
-
-	# Parallel chopsticks project out from the carriage. They translate horizontally only.
-	for side in [-1.0,1.0]:
-		var arm := Node3D.new()
-		arm.name = "ChopstickLeft" if side < 0.0 else "ChopstickRight"
-		arm.position = Vector3(side * 11.5,75.0,0.0)
-		tower.add_child(arm)
-		var beam := MeshInstance3D.new()
-		var beam_mesh := BoxMesh.new()
-		beam_mesh.size = Vector3(1.6,2.4,28.0)
-		beam.mesh = beam_mesh
-		beam.position.z = -14.0
-		beam.material_override = steel
-		arm.add_child(beam)
-		var underside := MeshInstance3D.new()
-		var underside_mesh := BoxMesh.new()
-		underside_mesh.size = Vector3(1.8,0.9,24.0)
-		underside.mesh = underside_mesh
-		underside.position = Vector3(0.0,-1.55,-13.0)
-		underside.material_override = dark_steel
-		arm.add_child(underside)
-		# Paired hydraulic ram housings and sliding rods are carried by the arm.
-		for ram_side in [-1.0,1.0]:
-			var ram := MeshInstance3D.new()
-			var ram_mesh := CylinderMesh.new()
-			ram_mesh.top_radius = 0.32
-			ram_mesh.bottom_radius = 0.42
-			ram_mesh.height = 7.0
-			ram.mesh = ram_mesh
-			ram.position = Vector3(ram_side*0.85,-1.1,-11.0)
-			ram.rotation.z = PI/2.0
-			ram.material_override = dark_steel
-			arm.add_child(ram)
-			var ram_rod := MeshInstance3D.new()
-			var rod_mesh := CylinderMesh.new()
-			rod_mesh.top_radius = 0.14
-			rod_mesh.bottom_radius = 0.14
-			rod_mesh.height = 4.0
-			ram_rod.mesh = rod_mesh
-			ram_rod.position = Vector3(ram_side*1.05,-1.1,-6.0)
-			ram_rod.rotation.z = PI/2.0
-			ram_rod.material_override = steel
-			arm.add_child(ram_rod)
-		var wrist := MeshInstance3D.new()
-		var wrist_mesh := BoxMesh.new()
-		wrist_mesh.size = Vector3(2.0,3.0,3.0)
-		wrist.mesh = wrist_mesh
-		wrist.position.z = -1.2
-		wrist.material_override = dark_steel
-		arm.add_child(wrist)
-		var contact_pad := MeshInstance3D.new()
-		var pad_mesh := BoxMesh.new()
-		pad_mesh.size = Vector3(1.2,1.6,2.0)
-		contact_pad.mesh = pad_mesh
-		contact_pad.position = Vector3(0.0,-0.4,0.0)
-		contact_pad.material_override = hazard
-		arm.add_child(contact_pad)
-		# Physical chopstick contact pad: the ship's two spherical catch-pin colliders must meet these.
-		var pad_body := StaticBody3D.new()
-		pad_body.name = "ChopstickContactCollider"
-		var pad_collider := CollisionShape3D.new()
-		var pad_shape := BoxShape3D.new()
-		pad_shape.size = Vector3(1.2,1.6,2.0)
-		pad_collider.shape = pad_shape
-		pad_collider.position = Vector3(0.0,-0.4,0.0)
-		pad_body.add_child(pad_collider)
-		arm.add_child(pad_body)
-		mock_catch_arms.append(arm)
+	mechazilla = MechazillaScript.new() as MechazillaOperations
+	mechazilla.configure(site_root,vehicle,launch_site_id)
 
 
 func _update_mock_catch(delta: float) -> void:
@@ -864,6 +680,8 @@ func _set_launch_site(site_id: String, reset_vehicle: bool = true, force: bool =
 		_write_debug_event("LAUNCH_SITE_CHANGE_REJECTED","requested=%s;phase=%s" % [normalized_site,vehicle.autopilot_phase])
 		return false
 	launch_site_id = normalized_site
+	if mechazilla != null:
+		mechazilla.site_id = launch_site_id
 	var origin := Vector3(10000.0,0.0,0.0) if launch_site_id == "KENNEDY" else Vector3.ZERO
 	if site_root != null:
 		site_root.position = origin
