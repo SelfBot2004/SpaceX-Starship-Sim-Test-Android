@@ -1,5 +1,7 @@
 extends SceneTree
 
+const FacilityRegistry = preload("res://scripts/launch_facility_registry.gd")
+
 func _initialize() -> void:
 	call_deferred("_run_smoke_test")
 
@@ -173,26 +175,56 @@ func _run_smoke_test() -> void:
 		push_error("A new World must start at its own default launch pad, not inherit the previous World vehicle.")
 		quit(1)
 		return
-	if not scene.call("_set_launch_site","OLM_COMPLEX_NORTH",true):
-		push_error("A secondary OLM facility must be selectable.")
+	if hud.launch_site_selector == null or hud.launch_site_selector.item_count != 9:
+		push_error("Flight planner must expose all nine launch facility profiles.")
 		quit(1)
 		return
-	var north_facility: MechazillaOperations = scene.get("mechazilla")
-	if north_facility == null or north_facility.site_id != "OLM_COMPLEX_NORTH" or not north_facility.launch_enabled or not north_facility.catch_enabled or absf(vehicle.launch_site_origin.x+980.0) > 0.1:
-		push_error("Selecting OLM North must bind the matching operational controller and pad origin.")
-		quit(1)
-		return
+	for facility in FacilityRegistry.all_facilities():
+		var facility_id := str(facility.get("id",""))
+		if not scene.call("_set_launch_site",facility_id,true):
+			push_error("Facility selection failed for %s." % facility_id)
+			quit(1)
+			return
+		var active: MechazillaOperations = scene.get("mechazilla")
+		var facility_position: Vector3 = facility.get("position",Vector3.ZERO)
+		var site_group := str(facility.get("site_group","STARBASE"))
+		var expected_origin := Vector3(10000.0,0.0,0.0) if site_group == "KENNEDY" else Vector3.ZERO
+		expected_origin += facility_position
+		if active == null or active.site_id != facility_id:
+			push_error("Selected facility %s did not receive its own active controller." % facility_id)
+			quit(1)
+			return
+		if active.launch_enabled != bool(facility.get("launch_enabled",false)) or active.catch_enabled != bool(facility.get("catch_enabled",false)) or active.has_olm != bool(facility.get("has_olm",false)):
+			push_error("Facility %s capability flags do not match the registry." % facility_id)
+			quit(1)
+			return
+		if not is_equal_approx(active.tower_height_m,float(facility.get("tower_height_m",0.0))) or not is_equal_approx(active.catch_height_m,float(facility.get("catch_height_m",0.0))):
+			push_error("Facility %s dimensions were not applied to its controller." % facility_id)
+			quit(1)
+			return
+		if vehicle.launch_site_origin.distance_to(expected_origin) > 0.1 or active.global_position.distance_to(expected_origin) > 0.1:
+			push_error("Facility %s controller and vehicle origin are not aligned." % facility_id)
+			quit(1)
+			return
+		if facility_id != "KENNEDY" and facility_id != "STARBASE":
+			var prototype: Node3D = scene.get("starbase_scenery").get_node(facility_id)
+			var envelope := prototype.get_node("LaunchComplexCollisionEnvelope") as StaticBody3D
+			if envelope == null or envelope.collision_layer != 0:
+				push_error("Active prototype %s must disable its coarse envelope while its detailed controller is active." % facility_id)
+				quit(1)
+				return
+			for child in prototype.get_children():
+				if str(child.name).begins_with("TowerLeg") and child.visible:
+					push_error("Active prototype %s still shows a duplicate static tower leg." % facility_id)
+					quit(1)
+					return
 	if not scene.call("_set_launch_site","CATCH_TOWER_WEST",true):
-		push_error("Catch-only facility must be selectable.")
+		push_error("Catch-only facility must remain selectable.")
 		quit(1)
 		return
 	var catch_facility: MechazillaOperations = scene.get("mechazilla")
-	if catch_facility == null or catch_facility.launch_enabled or not catch_facility.catch_enabled or catch_facility.begin_countdown() or catch_facility.command("PREPARE"):
-		push_error("Catch-only facility must operate recovery controls while rejecting launch preparation and countdown.")
-		quit(1)
-		return
-	if not scene.call("_set_launch_site","STARBASE",true):
-		push_error("The original Starbase facility must remain selectable after facility switching.")
+	if catch_facility.launch_enabled or not catch_facility.catch_enabled or catch_facility.begin_countdown() or catch_facility.command("PREPARE"):
+		push_error("Catch-only facility must support recovery while rejecting launch servicing and countdown.")
 		quit(1)
 		return
 	if not scene.call("_set_launch_site","KENNEDY",true) or not scene.get("kennedy_scenery").visible or absf(scene.get("site_root").position.x-10000.0) > 0.1:
