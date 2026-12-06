@@ -246,7 +246,7 @@ func update_system(delta: float, active_vehicle: FlightVehicle) -> void:
 		last_phase = phase
 
 func begin_countdown(seconds: float = 10.0) -> bool:
-	if vehicle == null or vehicle.autopilot_phase not in ["IDLE","LANDED","CAUGHT"]:
+	if vehicle == null or vehicle.autopilot_phase not in ["IDLE","LANDED"]:
 		fault_reason = "Vehicle must be secured at the pad before countdown."
 		return false
 	countdown_seconds = clampf(seconds,1.0,60.0)
