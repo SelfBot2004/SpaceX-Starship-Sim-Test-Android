@@ -104,6 +104,12 @@ func _ready() -> void:
 			attitude_pad.visible = pilot_ui_visible
 		pilot_ui_button.text = "HIDE UI" if pilot_ui_visible else "PILOT UI")
 	title_row.add_child(pilot_ui_button)
+	var time_button := Button.new()
+	time_button.text = "TIME"
+	time_button.custom_minimum_size = Vector2(64,38)
+	time_button.tooltip_text = "Cycle dawn, noon, sunset, night"
+	time_button.pressed.connect(func(): ui_action.emit("TIME_OF_DAY_CYCLE","manual_cycle"))
+	title_row.add_child(time_button)
 	camera_selector = OptionButton.new()
 	camera_selector.custom_minimum_size = Vector2(142,38)
 	for camera_mode in ["ORBITAL","CINEMATIC","FLAP CAM","ENGINE CAM","TOWER CAM"]:
@@ -203,6 +209,21 @@ func _ready() -> void:
 	env.custom_minimum_size.y = 40
 	env.pressed.connect(_open_atmosphere)
 	content.add_child(env)
+	var weather_label := Label.new()
+	weather_label.text = "WORLD WEATHER"
+	content.add_child(weather_label)
+	var weather_selector := OptionButton.new()
+	for weather_name in ["CLEAR","CLOUDY","OVERCAST","FOG","STORM"]:
+		weather_selector.add_item(weather_name)
+	weather_selector.item_selected.connect(func(index:int):
+		var presets := ["CLEAR","CLOUDY","OVERCAST","FOG","STORM"]
+		ui_action.emit("WEATHER_PRESET",presets[index]))
+	content.add_child(weather_selector)
+	var cycle_button := Button.new()
+	cycle_button.text = "TOGGLE AUTOMATIC DAY / NIGHT"
+	cycle_button.custom_minimum_size.y = 38
+	cycle_button.pressed.connect(func(): ui_action.emit("DAY_CYCLE_TOGGLE","user_toggle"))
+	content.add_child(cycle_button)
 	_build_atmosphere_window()
 	throttle_slider = _add_slider(content,"THROTTLE  /  PILOT OVERRIDE",0.0,1.0,0.0)
 	throttle_slider.value_changed.connect(func(v:float): throttle_changed.emit(v))
