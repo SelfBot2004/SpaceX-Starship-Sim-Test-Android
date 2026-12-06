@@ -11,18 +11,18 @@ This is the canonical reference for the project's design. Update this file when 
 
 ## Current Godot prototype implementation snapshot
 
-The active implementation branch is `feature/starship-catch-flaps-cameras-pause-v2` (draft PR #5). The following are now implemented in the standalone Godot Android test scene and pass Godot 4.4.1 CI:
+The active implementation baseline is tracked in `docs/DEVELOPMENT_ROADMAP.md`; the current planning and foundation work is on `phase/01-scale-and-asset-foundation`. The earlier flight-deck implementation is represented by draft PR #5 and must not be treated as the active development branch. The following are now implemented in the standalone Godot Android test scene and pass Godot 4.4.1 CI:
 
 - A 52.1 m by 9 m Ship collision envelope, an ogive profile shaped around the forward flap hinge band, and a fixed eight-point launch mount supporting the aft skirt while leaving the vacuum bells clear of the ground.
 - Four independently moving flaps: high swept forward panels with root geometry following the ogive, tiled windward/stainless leeward face treatment, tapered aft panels, longitudinal hinge rotation, four aft hinge stations, static aero strip and visible aft-hinge RCS outlet/manifold/plume proxies. A simplified low-dynamic-pressure RCS attitude-control handover is represented in the flight model.
-- A roughly 146 m procedural Mechazilla lattice tower, horizontal-only chopstick closure, separate spherical Ship catch-pin colliders and physical chopstick-pad colliders. Catch requires both pin/pad contact envelopes, low approach speed and near-upright alignment.
+- A procedural Mechazilla prototype with two chopstick-arm meshes and catch-pin/pad proxies. The current success routine checks coordinate envelopes, then repositions and freezes the Ship; it is not yet a true physics-contact or structural-load simulation.
 - Orbital 360-degree drag orbit with pinch zoom, phase-aware Cinematic camera, Flap Cam, Engine Cam and Tower Cam.
 - Pause menu with Resume Game, Exit to Menu, Settings and Open Debug Log Folder; an in-app flight-deck menu is available after exiting.
 - Append-only app-private text logging across sessions, with app lifecycle, one-second telemetry, pilot/engine/settings controls, camera gestures, pause/menu actions and debug-export events. The pause-menu export writes a timestamped UTF-8 copy to Android Documents.
 
 These are prototype implementations, not final aerospace-validated systems. The flap force coefficients, RCS control abstraction, tower structure, pin/pad contact tolerances and flight guidance remain game-scale approximations. Android MediaStore export and folder navigation still require a real Galaxy A15 test; CI cannot verify the phone's file manager, touch ergonomics, thermal performance, frame rate or a successful full 3D landing/catch.
 
-External V3 mesh, Raptor and plume asset candidates and their licence/performance caveats are recorded in [STARSHIP_V3_VISUAL_AND_CAMERA_REFERENCE.md](STARSHIP_V3_VISUAL_AND_CAMERA_REFERENCE.md). No multi-million-triangle or unclear-licence model has been inserted into the mobile build; the current runtime vehicle remains procedural pending an optimised, properly attributed asset pipeline.
+External V3 mesh, Raptor and plume asset candidates and their licence/performance caveats are recorded in [STARSHIP_V3_VISUAL_AND_CAMERA_REFERENCE.md](STARSHIP_V3_VISUAL_AND_CAMERA_REFERENCE.md). The active implementation status and verified limitations are tracked in `docs/DEVELOPMENT_ROADMAP.md`; Phase 1 catalogue/documentation work does not itself import new model files or change the Godot runtime.
 
 ## 1. Project vision
 
