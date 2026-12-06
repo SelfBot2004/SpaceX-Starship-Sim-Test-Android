@@ -80,3 +80,11 @@ The practical task queue and phone installation procedure are tracked in [the De
 ## Machine-readable simulation data
 
 The initial data-driven content package is in [`data/`](data/README.md). It includes vehicle and engine catalogs, launch complexes, recovery profiles, historical flight records, failure scenarios, orbital operations, simulation-system definitions and the four-World persistence contract. See [`docs/GAME_PLAN.md`](docs/GAME_PLAN.md) and [`docs/STARSHIP_FLIGHT_TELEMETRY_DATABASE.md`](docs/STARSHIP_FLIGHT_TELEMETRY_DATABASE.md) for implementation and evidence rules. The data is not yet loaded by the Android app; it is a structured development asset awaiting runtime integration. See the [repository logic audit and bug-fix record](docs/REPOSITORY_AUDIT_AND_BUGFIXES_2026-12-05.md) for confirmed defects, corrections and remaining engineering gates.
+
+
+## Deep planning and repository audit preparation
+
+The following documents are prepared as empty working frameworks for a future deep-planning session. They do not contain completed findings or claim additional functionality:
+- [Ultimate Feature Implementation Masterplan](docs/ULTIMATE_FEATURE_IMPLEMENTATION_MASTERPLAN.md)
+- [Repository Health and Completion Audit](docs/REPOSITORY_HEALTH_AND_COMPLETION_AUDIT.md)
+- [Development Session Checklist](docs/DEVELOPMENT_SESSION_CHECKLIST.md)
