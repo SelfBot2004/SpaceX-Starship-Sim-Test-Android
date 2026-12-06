@@ -85,8 +85,10 @@ static func validate_plan(plan: Dictionary) -> Dictionary:
 		return {"valid":false,"reason":"Unsupported trajectory type."}
 	var preset_id := str(plan.get("preset_id",""))
 	if preset_id.is_empty():
-		# Backward-compatible custom plans are retained for existing tests and scripted callers.
-		var legacy_recovery := str(plan.get("recovery_mode","TOWER_CATCH"))
+		# Backward-compatible custom single-vehicle plans are retained for scripted callers.
+		if int(plan.get("stage_count",1)) > 1:
+			return {"valid":false,"reason":"Two-stage plans require a physical Super Heavy stack and separation controller."}
+		var legacy_recovery := str(plan.get("recovery_mode","NONE" if trajectory_type == "ORBITAL" else "TOWER_CATCH"))
 		if legacy_recovery not in ["NONE","TOWER_CATCH","WATER_SPLASHDOWN"]:
 			return {"valid":false,"reason":"Unsupported recovery mode."}
 		return {"valid":true,"reason":""}
