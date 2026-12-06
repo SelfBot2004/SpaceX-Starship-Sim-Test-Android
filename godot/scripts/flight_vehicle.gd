@@ -1416,7 +1416,7 @@ func start_planned_flight(plan: Dictionary) -> void:
 	if not bool(validation.get("valid",false)):
 		push_error("Flight plan rejected: %s" % str(validation.get("reason","Invalid plan.")))
 		return
-	flight_plan_id = str(plan.get("preset_id","STARSHIP_SUBORBITAL_CATCH"))
+	flight_plan_id = str(plan.get("preset_id","CUSTOM_ORBITAL" if str(plan.get("type","SUBORBITAL")) == "ORBITAL" else "CUSTOM_SUBORBITAL"))
 	flight_plan_type = "ORBITAL" if str(plan.get("type","SUBORBITAL")) == "ORBITAL" else "SUBORBITAL"
 	recovery_mode = str(plan.get("recovery_mode","TOWER_CATCH"))
 	coast_duration_s = maxf(float(plan.get("coast_duration_s",0.0)),0.0)
