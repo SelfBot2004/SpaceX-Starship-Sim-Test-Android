@@ -5,6 +5,7 @@ const HudScene = preload("res://scripts/flight_hud.gd")
 const WorldStoreScript = preload("res://scripts/world_store.gd")
 const CoastalSiteScenery = preload("res://scripts/coastal_site_scenery.gd")
 const MechazillaScript = preload("res://scripts/mechazilla_operations.gd")
+const LaunchFacilityRegistry = preload("res://scripts/launch_facility_registry.gd")
 var vehicle: FlightVehicle
 var mechazilla: MechazillaOperations
 var princess_mechazilla: MechazillaOperations
@@ -150,6 +151,7 @@ func _process(delta: float) -> void:
 		flight_data["world_slot"] = active_world_index+1 if active_world_index >= 0 else 0
 		flight_data["world_name"] = str(active_world.get("display_name","")) if active_world_index >= 0 else "NO WORLD"
 		flight_data["launch_site_id"] = launch_site_id
+		flight_data["facility_label"] = str(LaunchFacilityRegistry.get_facility(launch_site_id).get("label",launch_site_id))
 		flight_data["weather_preset"] = weather_preset
 		flight_data["day_time_hours"] = day_time_hours
 		if vehicle.landing_destination_id == "PRINCESS_HOUSE" and princess_mechazilla != null:
@@ -178,9 +180,37 @@ func _add_tower_beam(parent: Node3D, start: Vector3, finish: Vector3, thickness:
 
 
 func _build_mock_mechazilla() -> void:
+	var facility := LaunchFacilityRegistry.get_facility(launch_site_id)
 	mechazilla = MechazillaScript.new() as MechazillaOperations
-	mechazilla.configure(site_root,vehicle,launch_site_id)
+	mechazilla.configure(site_root,vehicle,launch_site_id,Vector3(facility.get("position",Vector3.ZERO)),0.0,false,facility)
 	mock_catch_arms = mechazilla.arm_pivots
+	_apply_facility_prototype_visibility(launch_site_id)
+
+
+func _apply_facility_prototype_visibility(facility_id: String) -> void:
+	if starbase_scenery == null:
+		return
+	for facility in LaunchFacilityRegistry.all_facilities():
+		if str(facility.get("site_group","")) != "STARBASE":
+			continue
+		var prototype := starbase_scenery.get_node_or_null(str(facility.get("id","")))
+		if prototype == null:
+			continue
+		for child in prototype.get_children():
+			if child is CollisionObject3D:
+				child.collision_layer = 1
+				child.collision_mask = 1
+			child.visible = true
+			if child is Node3D:
+				child.visible = true
+		if str(facility.get("id","")) == facility_id:
+			for child in prototype.get_children():
+				var child_name := str(child.name)
+				if child_name in ["TowerLeg","TowerCrossMember","TowerSideMember","TowerDiagonal","TowerServiceDeck","ChopstickCatchArm","ChopstickTip","OpenCatchArm","CatchContactHead","LegacyInstrumentDeck"]:
+					child.visible = false
+				if child is CollisionObject3D and child.name == "LaunchComplexCollisionEnvelope":
+					child.collision_layer = 0
+					child.collision_mask = 0
 
 
 func _update_mock_catch(delta: float) -> void:
@@ -801,29 +831,36 @@ func _build_kennedy_scenery() -> void:
 
 
 func _set_launch_site(site_id: String, reset_vehicle: bool = true, force: bool = false) -> bool:
-	var normalized_site := "KENNEDY" if site_id == "KENNEDY" else "STARBASE"
+	var normalized_site := site_id if LaunchFacilityRegistry.contains(site_id) else "STARBASE"
+	var facility := LaunchFacilityRegistry.get_facility(normalized_site)
 	if normalized_site != launch_site_id and not force and vehicle.autopilot_phase not in ["IDLE","CAUGHT","LANDED","NO FUEL"]:
-		hud.show_debug_log_error("Return to the pad or finish recovery before changing launch sites.")
+		hud.show_debug_log_error("Return to the pad or finish recovery before changing launch facilities.")
 		hud.set_launch_site_id(launch_site_id)
 		_write_debug_event("LAUNCH_SITE_CHANGE_REJECTED","requested=%s;phase=%s" % [normalized_site,vehicle.autopilot_phase])
 		return false
 	launch_site_id = normalized_site
-	if mechazilla != null:
-		mechazilla.site_id = launch_site_id
-	var origin := Vector3(10000.0,0.0,0.0) if launch_site_id == "KENNEDY" else Vector3.ZERO
+	var site_group := str(facility.get("site_group","STARBASE"))
+	var world_origin := Vector3(10000.0,0.0,0.0) if site_group == "KENNEDY" else Vector3.ZERO
+	var facility_position: Vector3 = facility.get("position",Vector3.ZERO)
 	if site_root != null:
-		site_root.position = origin
+		site_root.position = world_origin
 	if kennedy_scenery != null:
-		kennedy_scenery.visible = launch_site_id == "KENNEDY"
+		kennedy_scenery.visible = site_group == "KENNEDY"
 	if starbase_scenery != null:
-		starbase_scenery.visible = launch_site_id == "STARBASE"
+		starbase_scenery.visible = site_group == "STARBASE"
+	if mechazilla != null:
+		mechazilla.queue_free()
+	mechazilla = MechazillaScript.new() as MechazillaOperations
+	mechazilla.configure(site_root,vehicle,launch_site_id,facility_position,0.0,false,facility)
+	mock_catch_arms = mechazilla.arm_pivots
+	_apply_facility_prototype_visibility(launch_site_id)
 	if vehicle != null:
-		vehicle.set_launch_site_origin(origin)
+		vehicle.set_launch_site_origin(world_origin+facility_position)
 		if reset_vehicle:
 			vehicle.reset_flight_test()
 	if hud != null:
 		hud.set_launch_site_id(launch_site_id)
-	_write_debug_event("LAUNCH_SITE_SELECTED","site=%s;origin=%s" % [launch_site_id,str(origin)])
+	_write_debug_event("LAUNCH_SITE_SELECTED","facility=%s;label=%s;origin=%s;launch=%s;catch=%s;olm=%s" % [launch_site_id,str(facility.get("label","")),str(world_origin+facility_position),str(facility.get("launch_enabled",false)),str(facility.get("catch_enabled",false)),str(facility.get("has_olm",false))])
 	return true
 
 
