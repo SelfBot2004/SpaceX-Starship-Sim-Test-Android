@@ -20,6 +20,13 @@ var world_session_active := false
 var world_environment: WorldEnvironment
 var sun_light: DirectionalLight3D
 var fill_light: DirectionalLight3D
+var moon_light: DirectionalLight3D
+var procedural_sky: ProceduralSkyMaterial
+var cloud_root: Node3D
+var weather_preset := "CLEAR"
+var day_time_hours := 14.0
+var day_cycle_enabled := true
+var weather_clouds: Array[Node3D] = []
 var render_quality := "BALANCED"
 var site_root: Node3D
 var kennedy_scenery: Node3D
@@ -108,6 +115,7 @@ func _process(delta: float) -> void:
 		last_cinematic_phase = ""
 	camera.fov = lerpf(camera.fov,target_fov,1.0-exp(-2.8*delta))
 	_update_world_state(delta)
+	_update_day_night_weather(delta)
 	if not time_warp_target_phase.is_empty():
 		time_warp_event_elapsed_s += delta
 	if not time_warp_target_phase.is_empty() and _warp_target_reached(vehicle.autopilot_phase,time_warp_target_phase):
@@ -411,6 +419,7 @@ func _build_environment() -> void:
 	env.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
 	var sm := ProceduralSkyMaterial.new()
+	procedural_sky = sm
 	sm.sky_top_color = Color(0.035,0.075,0.13)
 	sm.sky_horizon_color = Color(0.43,0.55,0.66)
 	sm.ground_bottom_color = Color(0.055,0.065,0.075)
@@ -420,6 +429,14 @@ func _build_environment() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_color = Color(0.38,0.45,0.56)
 	env.ambient_light_energy = 0.82
+	env.ambient_light_sky_contribution = 0.82
+	env.ambient_light_color = Color(0.48,0.55,0.66)
+	env.tonemap_white = 6.0
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.56,0.66,0.75)
+	env.fog_density = 0.00010
+	env.fog_sky_affect = 0.18
+	env.fog_aerial_perspective = 0.12
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_exposure = 1.0
@@ -449,10 +466,17 @@ func _build_environment() -> void:
 	fill_light.light_energy = 0.16
 	fill_light.shadow_enabled = false
 	add_child(fill_light)
+	moon_light = DirectionalLight3D.new()
+	moon_light.rotation_degrees = Vector3(52.0,148.0,0.0)
+	moon_light.light_color = Color(0.48,0.58,0.82)
+	moon_light.light_energy = 0.0
+	moon_light.shadow_enabled = false
+	add_child(moon_light)
 	_apply_render_quality(render_quality)
 	site_root = Node3D.new()
 	site_root.name = "ActiveLaunchSite"
 	add_child(site_root)
+	_build_cloud_layer(site_root)
 	var ground_body := StaticBody3D.new()
 	var ground_shape := CollisionShape3D.new()
 	ground_shape.shape = WorldBoundaryShape3D.new()
@@ -792,6 +816,122 @@ func _set_launch_site(site_id: String, reset_vehicle: bool = true, force: bool =
 		hud.set_launch_site_id(launch_site_id)
 	_write_debug_event("LAUNCH_SITE_SELECTED","site=%s;origin=%s" % [launch_site_id,str(origin)])
 	return true
+
+
+
+func _build_cloud_layer(parent: Node3D) -> void:
+	cloud_root = Node3D.new()
+	cloud_root.name = "LowCostDynamicCloudLayer"
+	parent.add_child(cloud_root)
+	var cloud_material := StandardMaterial3D.new()
+	cloud_material.albedo_color = Color(0.82,0.87,0.92,0.72)
+	cloud_material.roughness = 1.0
+	cloud_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	cloud_material.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+	cloud_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 481516
+	for cloud_index in range(18):
+		var cloud := Node3D.new()
+		cloud.name = "CloudCluster_%02d" % cloud_index
+		cloud.position = Vector3(rng.randf_range(-2600.0,2600.0),rng.randf_range(850.0,1550.0),rng.randf_range(-2600.0,2600.0))
+		cloud.scale = Vector3(rng.randf_range(0.8,1.8),rng.randf_range(0.55,0.9),rng.randf_range(0.8,1.7))
+		cloud.set_meta("drift_speed",rng.randf_range(0.8,2.2))
+		cloud_root.add_child(cloud)
+		var puff_count := rng.randi_range(3,5)
+		for puff_index in range(puff_count):
+			var puff := MeshInstance3D.new()
+			var sphere := SphereMesh.new()
+			sphere.radial_segments = 10
+			sphere.rings = 6
+			sphere.radius = rng.randf_range(24.0,54.0)
+			sphere.height = sphere.radius*1.25
+			puff.mesh = sphere
+			puff.position = Vector3(rng.randf_range(-65.0,65.0),rng.randf_range(-9.0,13.0),rng.randf_range(-28.0,28.0))
+			puff.material_override = cloud_material
+			puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			cloud.add_child(puff)
+		weather_clouds.append(cloud)
+
+
+func _update_day_night_weather(delta: float) -> void:
+	if day_cycle_enabled:
+		day_time_hours = fposmod(day_time_hours + delta*0.04,24.0)
+	var hour_angle := (day_time_hours-6.0)/12.0*PI
+	var sun_elevation := sin(hour_angle)
+	var daylight := clampf((sun_elevation+0.12)/0.42,0.0,1.0)
+	var twilight := clampf(1.0-absf(sun_elevation)*4.0,0.0,1.0)
+	var night := 1.0-daylight
+	var azimuth := fposmod(day_time_hours/24.0*360.0+210.0,360.0)
+	sun_light.rotation_degrees = Vector3(-rad_to_deg(asin(clampf(sun_elevation,-1.0,1.0))),azimuth,0.0)
+	sun_light.light_energy = lerpf(0.015,1.65,daylight)
+	sun_light.light_color = Color(1.0,0.62,0.40).lerp(Color(1.0,0.94,0.82),clampf(daylight*1.5,0.0,1.0))
+	fill_light.light_energy = lerpf(0.035,0.17,daylight)
+	moon_light.rotation_degrees = Vector3(38.0,azimuth+180.0,0.0)
+	moon_light.light_energy = 0.24*night
+	var top_day := Color(0.025,0.065,0.14)
+	var top_noon := Color(0.12,0.34,0.62)
+	var horizon_day := Color(0.70,0.79,0.88)
+	var horizon_night := Color(0.012,0.022,0.055)
+	var top_color := top_night if false else top_day.lerp(top_noon,daylight)
+	var horizon_color := horizon_night.lerp(horizon_day,daylight)
+	if twilight > 0.0:
+		horizon_color = horizon_color.lerp(Color(0.95,0.39,0.20),twilight*0.42)
+	procedural_sky.sky_top_color = top_color
+	procedural_sky.sky_horizon_color = horizon_color
+	procedural_sky.ground_bottom_color = Color(0.008,0.012,0.025).lerp(Color(0.055,0.065,0.075),daylight)
+	procedural_sky.ground_horizon_color = horizon_color.darkened(0.30)
+	scene_environment.ambient_light_color = Color(0.16,0.20,0.32).lerp(Color(0.52,0.58,0.66),daylight)
+	scene_environment.ambient_light_energy = lerpf(0.20,0.88,daylight)
+	var cloud_alpha := 0.70
+	match weather_preset:
+		"CLEAR": cloud_alpha = 0.22
+		"CLOUDY": cloud_alpha = 0.72
+		"OVERCAST": cloud_alpha = 0.95
+		"FOG": cloud_alpha = 0.58
+		"STORM": cloud_alpha = 0.92
+	if cloud_root != null:
+		cloud_root.visible = weather_preset != "CLEAR" or true
+		for cloud in weather_clouds:
+			cloud.visible = weather_preset != "CLEAR" or int(cloud.name.get_slice("_",1)) % 5 == 0
+			cloud.position.x += float(cloud.get_meta("drift_speed",1.0))*delta
+			if cloud.position.x > 2900.0:
+				cloud.position.x = -2900.0
+			for puff in cloud.get_children():
+				if puff is MeshInstance3D and puff.material_override is StandardMaterial3D:
+					var material := puff.material_override as StandardMaterial3D
+					material.albedo_color.a = cloud_alpha
+	var fog_base := 0.00008
+	match weather_preset:
+		"CLOUDY": fog_base = 0.00012
+		"OVERCAST": fog_base = 0.00020
+		"FOG": fog_base = 0.00062
+		"STORM": fog_base = 0.00028
+	scene_environment.fog_density = fog_base*(1.0-0.35*daylight)
+	scene_environment.fog_light_color = horizon_color
+	scene_environment.glow_enabled = true
+	scene_environment.glow_intensity = 0.30 if daylight > 0.35 else 0.42
+
+
+func _set_weather_preset(preset: String) -> void:
+	var allowed := ["CLEAR","CLOUDY","OVERCAST","FOG","STORM"]
+	if preset not in allowed:
+		return
+	weather_preset = preset
+	_write_debug_event("WEATHER_PRESET","preset=%s" % preset)
+
+
+func _cycle_time_of_day() -> void:
+	var presets := [6.5,12.0,17.8,21.5,1.0]
+	var next_index := 0
+	for i in range(presets.size()):
+		if presets[i] > day_time_hours+0.25:
+			next_index = i
+			break
+		if i == presets.size()-1:
+			next_index = 0
+	day_time_hours = presets[next_index]
+	_write_debug_event("TIME_OF_DAY_SET","hour=%.2f" % day_time_hours)
 
 
 func _apply_render_quality(quality: String) -> void:
@@ -1229,6 +1369,10 @@ func _on_reset_requested() -> void:
 
 
 func _on_ui_action(action: String,detail: String) -> void:
+	match action:
+		"WEATHER_PRESET": _set_weather_preset(detail)
+		"TIME_OF_DAY_CYCLE": _cycle_time_of_day()
+		"DAY_CYCLE_TOGGLE": day_cycle_enabled = not day_cycle_enabled
 	_write_debug_event("UI_ACTION","action=%s;detail=%s" % [action,detail])
 
 
