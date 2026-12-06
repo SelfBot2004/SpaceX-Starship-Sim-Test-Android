@@ -2,7 +2,8 @@ extends SceneTree
 
 const MAIN_SCENE := preload("res://scenes/main.tscn")
 const SAMPLE_EVERY_FRAMES := 12
-const MAX_FRAMES := 1800
+const MAX_FRAMES := 36000
+const FlightPlanCatalog = preload("res://scripts/flight_plan_catalog.gd")
 
 var failures: Array[String] = []
 var samples: Array[Dictionary] = []
@@ -14,10 +15,13 @@ func _initialize() -> void:
 func _run_agent() -> void:
 	var agent_id := OS.get_environment("FLIGHT_AGENT_ID")
 	var scenario_id := OS.get_environment("FLIGHT_SCENARIO")
+	var preset_id := OS.get_environment("FLIGHT_PRESET")
 	if agent_id.is_empty():
 		agent_id = "local-agent"
 	if scenario_id.is_empty():
 		scenario_id = "nominal-ascent"
+	if preset_id.is_empty():
+		preset_id = "STARSHIP_SUBORBITAL_CATCH"
 
 	var wind_speed := float(OS.get_environment("FLIGHT_WIND_SPEED"))
 	var wind_direction := float(OS.get_environment("FLIGHT_WIND_DIRECTION"))
@@ -41,7 +45,14 @@ func _run_agent() -> void:
 		"wind_speed_m_s": wind_speed,
 		"wind_direction_degrees": wind_direction
 	})
-	app.call("_on_launch_requested")
+	var flight_plan := FlightPlanCatalog.build_plan(preset_id)
+	if flight_plan.is_empty():
+		_fail("Requested flight preset is missing or unavailable: %s" % preset_id)
+		_finish(agent_id,scenario_id,0,0.0,"PLAN_UNAVAILABLE")
+		return
+	app.call("_on_flight_plan_requested",flight_plan)
+	if vehicle.autopilot_phase == "IDLE":
+		_fail("Flight planner did not engage the autopilot for %s." % preset_id)
 
 	var initial_fuel := vehicle.propellant_remaining_kg
 	var maximum_altitude := vehicle.get_altitude_m()
@@ -65,6 +76,12 @@ func _run_agent() -> void:
 			var sample := {
 				"sim_time_s": float(frame + 1) / 60.0,
 				"phase": phase,
+				"flight_plan_id": str(data.get("flight_plan_id","")),
+				"recovery_mode": str(data.get("recovery_mode","")),
+				"last_flight_event": str(data.get("last_flight_event","")),
+				"flight_event_sequence": int(data.get("flight_event_sequence",0)),
+				"stage_separation_required": bool(data.get("stage_separation_required",false)),
+				"stage_separation_complete": bool(data.get("stage_separation_complete",false)),
 				"altitude_m": altitude,
 				"speed_m_s": float(data.get("speed_m_s", 0.0)),
 				"vertical_speed_m_s": float(data.get("vertical_speed_m_s", 0.0)),
@@ -84,7 +101,7 @@ func _run_agent() -> void:
 					non_finite_samples += 1
 			samples.append(sample)
 
-		if phase in ["NO FUEL", "ORBITAL_INSERTION_FAILED"]:
+		if phase in ["NO FUEL", "ORBITAL_INSERTION_FAILED", "SPLASHDOWN_HARD"]:
 			_fail("Vehicle entered terminal failure phase: %s" % phase)
 			break
 
@@ -113,6 +130,8 @@ func _finish(agent_id: String, scenario_id: String, phase_changes: int, maximum_
 		"schema_version": 1,
 		"agent_id": agent_id,
 		"scenario_id": scenario_id,
+		"flight_plan_id": preset_id,
+		"recovery_mode": str(vehicle.recovery_mode) if is_instance_valid(vehicle) else "",
 		"build_sha": OS.get_environment("GITHUB_SHA"),
 		"started_at_utc": Time.get_datetime_string_from_system(true, true),
 		"godot_version": Engine.get_version_info().get("string", "unknown"),
