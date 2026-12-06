@@ -1818,3 +1818,45 @@ The mandatory navigation sequence is:
 Back navigation from the route planner returns to the preview while preserving the selected vehicle and its configuration. For a two-stage mission, show the complete stack in the main render and provide a stage-inspection option for Ship and Super Heavy. The player must not accidentally change a stack mission into a single-stage flight while inspecting a component. A selected saved-World vehicle must retain its instance identity and state; selecting a new configuration must not silently overwrite or despawn a live vehicle.
 
 **Acceptance criteria:** all flight-start entry points enforce Vehicle Select → Full Preview → Route Planner → Flight Confirmation; every supported vehicle profile is fully visible without clipping; variant changes refresh geometry and evidence labels; navigation preserves state; route planning receives the exact selected profile; and no vehicle is spawned before final confirmation.
+
+
+## 20.32 Satellite catalogue, payload manifest and physical 3D integration
+
+The route planner must let the player choose a mission-suitable satellite, carry one or more satellites aboard the selected rocket, or use a satellite already present in the active World. Satellite selection is an explicit payload-manifest stage within mission planning, not a separate decorative menu. The player can also choose a no-payload mission.
+
+### Satellite catalogue and 3D models
+
+Each satellite is a data-driven payload profile with a stable ID, name/type, mission purpose, dimensions, mass, centre of mass, bounding volume, deployment envelope, mounting interface, separation interface, power/propulsion details where simulated, orbit requirements, compatible carriers and evidence status. Examples may include small CubeSats, microsatellites, larger communications/observation spacecraft and multi-satellite rideshare groups. These are catalogue categories, not claims that every real spacecraft is automatically available as a licensed model. Unknown dimensions or performance remain unknown; estimated values are labelled.
+
+Every payload must be represented as a physical 3D object. Use verified, redistributable models where available; otherwise use a clearly identified procedural placeholder with the correct data-driven dimensions and interfaces. Render bounds and collision geometry must be checked independently. Visual models must not determine mass or physical capability implicitly.
+
+### Stands, adapters and deployment hardware
+
+Satellites may require dedicated support and integration hardware. The reusable 3D hardware library must include, as applicable:
+
+- Payload stands, handling cradles and integration fixtures for ground preparation and inspection.
+- Payload adapter plates, separation rings and structural interface rings.
+- Payload rails, brackets, mounting points and multi-payload carrier structures.
+- CubeSat dispensers and other mission-specific deployment canisters.
+- Separation springs/pushers and release mechanisms, with defined release direction and impulse model.
+- Payload-bay support frames and door/fairing clearance geometry appropriate to the selected vehicle configuration.
+
+These components are independent physical objects with their own dimensions, mass, attachment transforms, collision geometry, interface standards and compatibility declarations. A satellite must not simply float in the bay or be visually placed without a structural mounting path. Ground stands and handling fixtures are distinct from flight hardware and must not accidentally be carried into flight.
+
+### Mission-planning workflow
+
+The full pre-flight sequence becomes:
+
+1. Vehicle selection and full-vehicle estimation render.
+2. Payload manifest: select no payload, one satellite, multiple satellites or an existing World payload; choose compatible adapters, stands/carriers and deployment hardware.
+3. Payload integration preview: inspect the assembled 3D payload arrangement, mounting interfaces, clearances and mass properties.
+4. Route planner: select launch/recovery site, mission profile, target orbit, inclination, destination and deployment sequence. Vehicle and payload constraints feed into route and fuel estimates.
+5. Flight confirmation: review vehicle, payload manifest, hardware, mission and warnings before spawning.
+
+The preview must show both the full external vehicle and a useful payload-bay/stack inspection view. Multiple payloads must be independently selectable, orientable and arranged within valid envelopes. The planner should identify incompatibilities with specific reasons—excessive dimensions, mass, unsupported adapter, blocked door, unsuitable deployment path or unachievable target orbit—rather than silently accepting an invalid manifest.
+
+### Deployment and persistent World behaviour
+
+Deployment is a physical event: the release mechanism separates the satellite from its carrier with configured relative velocity and direction. Validate clearances and collision risk against the vehicle and other payloads. Once deployed, each satellite becomes a persistent orbital object with its own identity, state, orbit and inspect/track controls. Payload manifests, adapter/carrier assembly, deployment status and orbital objects must be saved and restored independently within the active World. No cross-World payload leakage is permitted.
+
+**Acceptance criteria:** satellites can be selected and assembled from physical 3D parts; interfaces and clearances are validated; multiple payloads are supported; mass and centre-of-mass changes affect flight; unsupported configurations are blocked or explicitly warned; deployment produces persistent orbital objects; and payload state survives save/reload and route-planner navigation.
