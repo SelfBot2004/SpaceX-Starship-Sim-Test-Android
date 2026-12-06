@@ -22,6 +22,8 @@ for (const table of [
 assert.ok(worker.includes("payload_sha256"), "Batch digest protection is missing");
 assert.ok(worker.includes("Sequence conflict"), "Changed-payload sequence conflict is not rejected");
 assert.ok(worker.includes("indexBatch"), "Retry index repair path is missing");
+assert.ok(worker.includes("INSERT OR IGNORE INTO telemetry_batch_digests"), "Atomic sequence reservation is missing");
+assert.ok(worker.indexOf("INSERT OR IGNORE INTO telemetry_batch_digests") < worker.indexOf("env.FLIGHT_DATA.put"), "Sequence must be reserved before R2 write");
 assert.ok(worker.includes("occurrence_count = bug_reports.occurrence_count + 1"), "Bug occurrence aggregation is missing");
 assert.ok(worker.includes("INGEST_TOKEN"), "Worker authentication secret is missing");
 assert.ok(config.includes('bucket_name = "appdebugtest"'), "Configured R2 bucket does not match provisioned bucket");
