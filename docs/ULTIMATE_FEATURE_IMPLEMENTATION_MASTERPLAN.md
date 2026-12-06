@@ -2,7 +2,7 @@
 
 > **Purpose:** A large, expandable idea bank for future GPT planning, engineering sessions and prioritisation.  
 > **Branch:** `feature/flight-test-farm-cloudflare`  
-> **Catalogue size:** 450 initial ideas across 28 systems.  
+> **Catalogue size:** 650 initial ideas across 29 systems (including a 200-task deep Starship design expansion).  
 > **Status:** Ideas only. This is not a promise, implementation claim, or approved scope.
 
 ## How future planning sessions should use this document
@@ -603,3 +603,232 @@ When returning to this document:
 5. Prioritise foundations and dependency chains over flashy isolated features.
 6. Preserve the four-World contract and the explicit exclusions.
 7. Keep all changes reviewable; do not merge pull requests or deploy services without explicit approval.
+
+
+## Deep Starship design and engineering backlog — 200 additional tasks
+
+This expansion adds 200 detailed tasks to take the Ship design beyond a broad visual checklist. It covers reference research, generation control, hull construction, the four flaps, heat shield, the full V3 Raptor cluster, engine materials, animation, plume behaviour, propulsion physics, RCS, docking and propellant-transfer interfaces.
+
+**Scope:** Starship upper stage / Ship only. Super Heavy remains a separate vehicle and must not inherit Ship flap, engine-count or hull assumptions. V3/Block 3 is the primary target; earlier generations must remain separate variants. SpaceX does not publish complete CAD or all internal dimensions/performance data, so estimates and simulator-only geometry must be labelled honestly.
+
+### Reference research and configuration control
+- [ ] **IDEA-451** — dated source register
+- [ ] **IDEA-452** — generation matrix for V1 V2 V3
+- [ ] **IDEA-453** — master coordinate frame
+- [ ] **IDEA-454** — 52 m published height reconciliation
+- [ ] **IDEA-455** — 9 m diameter validation
+- [ ] **IDEA-456** — nose barrel skirt dimensional breakdown
+- [ ] **IDEA-457** — uncertainty ranges for estimates
+- [ ] **IDEA-458** — orthographic reference sheets
+- [ ] **IDEA-459** — photo station map
+- [ ] **IDEA-460** — prototype versus flight vehicle distinctions
+- [ ] **IDEA-461** — source URL and capture date metadata
+- [ ] **IDEA-462** — confirmed versus inferred feature tags
+- [ ] **IDEA-463** — confidence score per dimension
+- [ ] **IDEA-464** — prevent cross-generation geometry mixing
+- [ ] **IDEA-465** — scale references for photo measurements
+- [ ] **IDEA-466** — reference approval checklist
+- [ ] **IDEA-467** — copyright-safe source thumbnails
+- [ ] **IDEA-468** — generation-to-asset manifest
+- [ ] **IDEA-469** — automated metadata validation
+- [ ] **IDEA-470** — unresolved geometry research register
+
+### Hull and primary structure
+- [ ] **IDEA-471** — controlled multi-section ogive curve
+- [ ] **IDEA-472** — nose tip radius comparison
+- [ ] **IDEA-473** — nose-to-barrel tangent continuity
+- [ ] **IDEA-474** — 9 m cylindrical barrel
+- [ ] **IDEA-475** — separate outer skin and tank envelope
+- [ ] **IDEA-476** — forward tank dome geometry
+- [ ] **IDEA-477** — aft tank dome geometry
+- [ ] **IDEA-478** — common dome representation where evidenced
+- [ ] **IDEA-479** — separate methane and oxygen volumes
+- [ ] **IDEA-480** — distinct aft thrust structure
+- [ ] **IDEA-481** — aft skirt taper and ring transitions
+- [ ] **IDEA-482** — V3 skirt lower rim geometry
+- [ ] **IDEA-483** — longitudinal barrel weld seams
+- [ ] **IDEA-484** — circumferential weld bands
+- [ ] **IDEA-485** — subtle manufacturing panel variation
+- [ ] **IDEA-486** — close-range circularity validation
+- [ ] **IDEA-487** — nose barrel skirt orthographic checks
+- [ ] **IDEA-488** — inspection cutaway internal surfaces
+- [ ] **IDEA-489** — independent render and collision meshes
+- [ ] **IDEA-490** — automated height diameter and centreline tests
+
+### Four-flap geometry and mechanisms
+- [ ] **IDEA-491** — generation-specific forward flap drawings
+- [ ] **IDEA-492** — generation-specific aft flap drawings
+- [ ] **IDEA-493** — ogive-conforming forward flap root
+- [ ] **IDEA-494** — swept forward leading edge
+- [ ] **IDEA-495** — forward trailing edge and tip chord
+- [ ] **IDEA-496** — aft flap span and taper
+- [ ] **IDEA-497** — distinct forward and aft thickness
+- [ ] **IDEA-498** — realistic bevelled flap edges
+- [ ] **IDEA-499** — curved forward flap skin
+- [ ] **IDEA-500** — separate aft flap skin and ribs
+- [ ] **IDEA-501** — forward hinge longitudinal stations
+- [ ] **IDEA-502** — aft hinge multi-station layout
+- [ ] **IDEA-503** — generation-specific hinge azimuths
+- [ ] **IDEA-504** — hinge barrels pins and brackets
+- [ ] **IDEA-505** — actuator housing scale and orientation
+- [ ] **IDEA-506** — V3 three-motor aft actuator arrangement
+- [ ] **IDEA-507** — actuator rods with extension travel
+- [ ] **IDEA-508** — measured flap rotation envelopes
+- [ ] **IDEA-509** — four independently articulated flaps
+- [ ] **IDEA-510** — flap mesh hinge and telemetry synchronisation
+
+### Flap dynamics and aerodynamic fidelity
+- [ ] **IDEA-511** — separate visual and aerodynamic surfaces
+- [ ] **IDEA-512** — commanded flap angle and rate limits
+- [ ] **IDEA-513** — independent forward/aft aerodynamic authority
+- [ ] **IDEA-514** — flap force application points
+- [ ] **IDEA-515** — dynamic-pressure dependent effectiveness
+- [ ] **IDEA-516** — angle-of-attack dependent response
+- [ ] **IDEA-517** — actuator lag and response time
+- [ ] **IDEA-518** — actuator saturation under load
+- [ ] **IDEA-519** — asymmetric degraded actuator response
+- [ ] **IDEA-520** — optional jam/failure scenarios
+- [ ] **IDEA-521** — commanded versus measured flap telemetry
+- [ ] **IDEA-522** — generation-specific tile coverage on flaps
+- [ ] **IDEA-523** — steel leeward flap material
+- [ ] **IDEA-524** — root fairings and transition strips
+- [ ] **IDEA-525** — leading-edge cap geometry
+- [ ] **IDEA-526** — hinge shadow gaps and clearances
+- [ ] **IDEA-527** — full-envelope hull intersection tests
+- [ ] **IDEA-528** — neutral and extreme pose silhouette tests
+- [ ] **IDEA-529** — event-driven flap damage states
+- [ ] **IDEA-530** — flap inspection view
+
+### Thermal protection and tile engineering
+- [ ] **IDEA-531** — V3 windward coverage map
+- [ ] **IDEA-532** — distinct leeward bare steel
+- [ ] **IDEA-533** — staggered hexagonal tile topology
+- [ ] **IDEA-534** — curvature-aware tile dimensions
+- [ ] **IDEA-535** — ogive-wrapped tile rows
+- [ ] **IDEA-536** — continuous nose-to-barrel tile orientation
+- [ ] **IDEA-537** — tile thickness and relief
+- [ ] **IDEA-538** — realistic expansion gaps
+- [ ] **IDEA-539** — tile attachment details where evidenced
+- [ ] **IDEA-540** — forward flap root tile cut-outs
+- [ ] **IDEA-541** — aft flap root tile cut-outs
+- [ ] **IDEA-542** — clean skirt and nose tile terminations
+- [ ] **IDEA-543** — restrained ceramic material variation
+- [ ] **IDEA-544** — ceramic normal and roughness maps
+- [ ] **IDEA-545** — local tile chip and crack damage
+- [ ] **IDEA-546** — per-tile thermal state
+- [ ] **IDEA-547** — heat-history-driven discoloration
+- [ ] **IDEA-548** — missing tile with visible substrate
+- [ ] **IDEA-549** — inspection overlay for tile identity and condition
+- [ ] **IDEA-550** — multi-angle coverage validation
+
+### Raptor cluster and external engine geometry
+- [ ] **IDEA-551** — V3 underside engine reference sheet
+- [ ] **IDEA-552** — exactly three V3 sea-level Raptors
+- [ ] **IDEA-553** — exactly three V3 Raptor Vacuum engines
+- [ ] **IDEA-554** — generation-specific earlier engine layouts
+- [ ] **IDEA-555** — documented radial engine coordinates
+- [ ] **IDEA-556** — cluster symmetry and clearance checks
+- [ ] **IDEA-557** — separate engine mount assemblies
+- [ ] **IDEA-558** — sea-level chamber silhouette
+- [ ] **IDEA-559** — vacuum chamber and extended nozzle silhouette
+- [ ] **IDEA-560** — generation-specific nozzle geometry
+- [ ] **IDEA-561** — smooth throat-to-exit expansion profile
+- [ ] **IDEA-562** — nozzle wall and rolled lip
+- [ ] **IDEA-563** — engine gimbal rings and pivots
+- [ ] **IDEA-564** — visible actuator hardware
+- [ ] **IDEA-565** — publicly evidenced feedline proxies
+- [ ] **IDEA-566** — engine-bay thermal protection
+- [ ] **IDEA-567** — V3 removal of obsolete individual shrouds
+- [ ] **IDEA-568** — V3 aft close-out geometry
+- [ ] **IDEA-569** — independent engine nodes and animation
+- [ ] **IDEA-570** — engine cluster measurement tests
+
+### Raptor detail, materials and variants
+- [ ] **IDEA-571** — distinct sea-level and vacuum materials
+- [ ] **IDEA-572** — heat-resistant exterior material regions
+- [ ] **IDEA-573** — dark nozzle interior material
+- [ ] **IDEA-574** — restrained weld flange and fastener detail
+- [ ] **IDEA-575** — turbomachinery housing silhouettes
+- [ ] **IDEA-576** — evidenced harnesses and sensor cables
+- [ ] **IDEA-577** — gimbal actuator attachment points
+- [ ] **IDEA-578** — reference-backed engine markings
+- [ ] **IDEA-579** — prohibit invented pseudo-text and logos
+- [ ] **IDEA-580** — separate bell gimbal mount nodes
+- [ ] **IDEA-581** — high medium low engine meshes
+- [ ] **IDEA-582** — normal maps for micro-detail
+- [ ] **IDEA-583** — pad-lighting and plume-lighting material checks
+- [ ] **IDEA-584** — developer engine-bay cutaway
+- [ ] **IDEA-585** — confirmed versus interpreted Raptor 3 features
+- [ ] **IDEA-586** — separate Raptor 2 and Raptor 3 assets
+- [ ] **IDEA-587** — neutral test-article engine variant
+- [ ] **IDEA-588** — state-driven nozzle thermal tint
+- [ ] **IDEA-589** — maintenance condition visuals
+- [ ] **IDEA-590** — engine component manifest
+
+### Raptor animation and plume behaviour
+- [ ] **IDEA-591** — gimbal animation driven by flight controls
+- [ ] **IDEA-592** — mechanical gimbal travel limits
+- [ ] **IDEA-593** — engine ignition and ramp-up states
+- [ ] **IDEA-594** — controlled shutdown transient
+- [ ] **IDEA-595** — plume driven by thrust and throttle
+- [ ] **IDEA-596** — distinct sea-level and vacuum plume expansion
+- [ ] **IDEA-597** — ambient-pressure plume variation
+- [ ] **IDEA-598** — altitude-dependent shock diamonds
+- [ ] **IDEA-599** — plume illumination on nearby assets
+- [ ] **IDEA-600** — engine-bay heat shimmer
+- [ ] **IDEA-601** — staggered engine start timing
+- [ ] **IDEA-602** — individual flameout visual state
+- [ ] **IDEA-603** — restart visual state
+- [ ] **IDEA-604** — engine-out asymmetric plume
+- [ ] **IDEA-605** — thermal nozzle glow
+- [ ] **IDEA-606** — plume particles separate from physics
+- [ ] **IDEA-607** — near and distant plume LODs
+- [ ] **IDEA-608** — orbital vacuum plume
+- [ ] **IDEA-609** — temporary chilldown frost
+- [ ] **IDEA-610** — shared engine state for audio telemetry gimbal and plume
+
+### Raptor propulsion physics and telemetry
+- [ ] **IDEA-611** — separate sea-level and vacuum performance sets
+- [ ] **IDEA-612** — source confidence for thrust and Isp
+- [ ] **IDEA-613** — ambient-pressure performance calculation
+- [ ] **IDEA-614** — engine throttle limits
+- [ ] **IDEA-615** — ignition delay and spool-up
+- [ ] **IDEA-616** — per-engine propellant mass flow
+- [ ] **IDEA-617** — thrust vector from gimbal orientation
+- [ ] **IDEA-618** — apply thrust at physical mount coordinates
+- [ ] **IDEA-619** — off-axis thrust torque
+- [ ] **IDEA-620** — engine-out thrust imbalance
+- [ ] **IDEA-621** — per-engine chamber pressure telemetry
+- [ ] **IDEA-622** — per-engine temperature telemetry
+- [ ] **IDEA-623** — engine health ignition throttle and gimbal status
+- [ ] **IDEA-624** — cumulative firing time and thermal cycles
+- [ ] **IDEA-625** — configurable restart approximation
+- [ ] **IDEA-626** — post-shutdown thermal soak
+- [ ] **IDEA-627** — invalid-state ignition inhibits
+- [ ] **IDEA-628** — feed starvation fault scenario
+- [ ] **IDEA-629** — gimbal fault injection QA
+- [ ] **IDEA-630** — cluster thrust and torque regression tests
+
+### RCS, docking and aft-system detail
+- [ ] **IDEA-631** — V3 RCS external reference board
+- [ ] **IDEA-632** — evidence-labelled improved RCS architecture
+- [ ] **IDEA-633** — visible RCS outlet proxies
+- [ ] **IDEA-634** — aft hinge-region manifold proxies
+- [ ] **IDEA-635** — RCS nozzle scale hierarchy
+- [ ] **IDEA-636** — individual thruster transforms
+- [ ] **IDEA-637** — physically consistent attitude jet vectors
+- [ ] **IDEA-638** — separate RCS propellant use
+- [ ] **IDEA-639** — configurable pulse timing approximation
+- [ ] **IDEA-640** — thruster firing plume states
+- [ ] **IDEA-641** — individual RCS group fault states
+- [ ] **IDEA-642** — four V3 docking drogue locations
+- [ ] **IDEA-643** — drogue recess rims and covers
+- [ ] **IDEA-644** — optional deployment animation
+- [ ] **IDEA-645** — distinct docking and transfer interfaces
+- [ ] **IDEA-646** — V3 propellant-transfer port locations
+- [ ] **IDEA-647** — future transfer alignment markers
+- [ ] **IDEA-648** — unknown internal routing labelled unknown
+- [ ] **IDEA-649** — inspection camera targets
+- [ ] **IDEA-650** — RCS docking and flap intersection validation
+
+**Acceptance standard:** selected work must be checked against the actual Godot meshes, materials, scenes, scripts and Android captures. Every major detail must carry an evidence classification: SpaceX-confirmed, photo-derived estimate, inferred geometry or simulator-only. The V3 model is not accepted until its silhouette, flap arrangement, tile coverage, aft layout and six-engine cluster pass reference comparison and remain within the Galaxy A15 performance budget.
