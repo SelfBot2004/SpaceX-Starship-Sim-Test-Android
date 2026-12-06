@@ -16,7 +16,9 @@ func _initialize() -> void:
 	_test_landing_profile()
 	_test_atmospheric_wind()
 	_test_atmosphere_state()
+	_test_atmosphere_profile_bounds()
 	_test_convective_heating()
+	_test_heating_parameter_sensitivity()
 	if failures.is_empty():
 		print("PASS: all flight-model tests passed.")
 		quit(0)
@@ -114,8 +116,35 @@ func _test_atmosphere_state() -> void:
 	_expect(float(sea.speed_of_sound_m_s) > 330.0 and float(sea.speed_of_sound_m_s) < 350.0,"Sea-level speed of sound should be physically plausible.")
 
 
+func _test_atmosphere_profile_bounds() -> void:
+	var sea := FlightModel.atmosphere_state(0.0)
+	var six_km := FlightModel.atmosphere_state(6000.0)
+	var tropopause := FlightModel.atmosphere_state(11000.0)
+	var stratosphere := FlightModel.atmosphere_state(20000.0)
+	var upper := FlightModel.atmosphere_state(80000.0)
+	_expect(float(sea.density_kg_m3) > float(six_km.density_kg_m3) and float(six_km.density_kg_m3) > float(tropopause.density_kg_m3),"Density must decrease monotonically through the troposphere.")
+	_expect(is_equal_approx(float(tropopause.temperature_k),216.65),"The simplified ISA profile must reach its 11 km tropopause temperature.")
+	_expect(is_equal_approx(float(stratosphere.temperature_k),216.65),"The current simplified lower-stratosphere isothermal layer must remain stable through 20 km.")
+	_expect(float(upper.density_kg_m3) > 0.0 and float(upper.density_kg_m3) < float(stratosphere.density_kg_m3),"Upper-atmosphere density must remain positive and lower than at 20 km.")
+	_expect(float(upper.pressure_pa) > 0.0 and float(upper.pressure_pa) < float(stratosphere.pressure_pa),"Upper-atmosphere pressure must remain finite and decrease with altitude.")
+	var custom := FlightModel.atmosphere_state(0.0,1.0,5000.0)
+	_expect(is_equal_approx(float(custom.density_kg_m3),1.0),"Custom sea-level density must be honoured.")
+	_expect(is_equal_approx(float(custom.pressure_pa),1.0*287.05*288.15),"Pressure must be derived consistently from density, gas constant and temperature.")
+	_expect(float(FlightModel.atmosphere_state(5000.0,1.0,5000.0).density_kg_m3) < 1.0,"Custom scale height must affect density at altitude.")
+
+
 func _test_convective_heating() -> void:
 	var slow := FlightModel.convective_heat_flux(1000.0,0.1,4.5)
 	var fast := FlightModel.convective_heat_flux(2000.0,0.1,4.5)
 	_expect(fast > slow*7.9 and fast < slow*8.1,"Stagnation heating proxy should scale approximately with speed cubed.")
 	_expect(is_equal_approx(FlightModel.convective_heat_flux(1000.0,0.0),0.0),"No atmosphere should produce no convective heating.")
+
+
+func _test_heating_parameter_sensitivity() -> void:
+	var baseline := FlightModel.convective_heat_flux(1500.0,0.1,4.5)
+	var denser := FlightModel.convective_heat_flux(1500.0,0.4,4.5)
+	var larger_nose := FlightModel.convective_heat_flux(1500.0,0.1,18.0)
+	_expect(denser > baseline*1.99 and denser < baseline*2.01,"Heating proxy must scale with the square root of atmospheric density.")
+	_expect(larger_nose < baseline*0.51 and larger_nose > baseline*0.49,"Heating proxy must scale inversely with the square root of nose radius.")
+	_expect(is_equal_approx(FlightModel.convective_heat_flux(-100.0,0.1,4.5),0.0),"Negative speed must be clamped to zero heating.")
+	_expect(FlightModel.convective_heat_flux(1500.0,0.1,0.0) > 0.0,"Nose radius must be bounded away from zero.")
