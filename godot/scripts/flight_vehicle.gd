@@ -2,6 +2,7 @@ extends RigidBody3D
 class_name FlightVehicle
 
 const FlightModel = preload("res://scripts/flight_model.gd")
+const FlightPlanCatalog = preload("res://scripts/flight_plan_catalog.gd")
 const EARTH_RADIUS_M := 6371000.0
 const EARTH_CENTRE := Vector3(0.0,-6371000.0,0.0)
 const EARTH_MU := 3.986004418e14
