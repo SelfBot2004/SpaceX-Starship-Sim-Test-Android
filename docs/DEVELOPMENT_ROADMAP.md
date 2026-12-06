@@ -152,3 +152,79 @@
 - Persist payload ownership, configuration, mounting hardware, deployment state and resulting orbital objects independently in the active World. Deployed satellites become persistent world objects and can be tracked/inspected later.
 
 **Acceptance gate:** catalogue payloads can be selected and physically assembled; all mounting interfaces and envelopes are validated; unsupported combinations are blocked with actionable reasons; multi-satellite manifests preserve identity/order; payload mass and centre-of-mass effects reach the vehicle model; deployment creates persistent independent orbital objects; and the plan survives save/reload and route-planner back navigation.
+
+
+---
+
+## Immediate build-and-install runway (small, verifiable tasks)
+
+**Snapshot:** 6 December 2026  
+**Branch:** `phase/01-scale-and-asset-foundation`  
+**Audited HEAD:** `18be54804886cf4f48d657a898f22c29828c0006`
+
+This section is the short operational queue. Work from the top down; keep each task small enough to review and commit independently. The full design remains in `GAME_PLAN.md`; this queue is the practical route from the current prototype to a dependable Android test build.
+
+### Current state — do not overstate it
+
+- [x] Godot 4.4.1 project exists under `godot/`.
+- [x] Headless Godot validation passed on the development branch at commit `ed135279` (run 251, 6 December 2026): project import, flight-model tests, scene smoke test, autopilot tests and four-World store tests.
+- [x] Simulation-data validation passed on the development branch at `3f23dd77` (run 21, 6 December 2026).
+- [x] A standalone Godot ARM64 Android debug APK was exported, signature/package-verified and published as a workflow artifact on the preceding feature branch (run 220, commit `eff351fa`, 5 December 2026).
+- [x] Current development branch is 287 commits ahead of `main`, with no commits behind it. The latest changes since the most recent Godot test run are documentation/catalogue changes, not Godot runtime changes.
+- [ ] Re-run the full Godot validation and Android APK export against the exact current branch HEAD.
+- [ ] Install and launch the APK on the physical Samsung Galaxy A15 5G. No physical-device result is currently claimed.
+- [ ] Verify touch controls, landscape/safe areas, camera gestures, pause/resume, debug-log export, thermal behaviour and sustained frame rate on the phone.
+- [ ] Replace the coordinate-envelope catch with a true physics-contact/load-based recovery system. Current code checks calculated pin/pad coordinates and then snaps the Ship to a fixed pose, zeros velocity and freezes it. This is not yet a genuine physics catch.
+- [ ] Decide and document how the standalone Godot flight test is to be integrated with or replace the separate Kotlin V1 title-screen app. They are currently separate Android applications.
+
+### Queue A — get the current Godot build onto the phone
+
+Each checkbox is a separate small task/commit where practical.
+
+1. [ ] **A1 — Make Android build CI follow the development branch.** Add `phase/**` push coverage to `.github/workflows/godot-android-apk.yml`; keep manual dispatch available. The current Godot Android APK workflow automatically builds on `main`, not on this development branch.
+2. [ ] **A2 — Put the same headless test gates in the APK workflow.** Run project import, flight-model, scene smoke, autopilot and World-store tests before export. A green APK export must not bypass simulation tests.
+3. [ ] **A3 — Export and verify the development-branch APK.** Confirm ARM64 ABI, package ID, versionCode, signature, file size and SHA-256 in the workflow summary.
+4. [ ] **A4 — Make the artifact easy to find.** Publish the APK as a clearly named, short-retention Actions artifact initially; move to a versioned GitHub Release only after a stable signing identity and release process are in place.
+5. [ ] **A5 — Install on the Galaxy A15.** Download the artifact ZIP using the phone browser, extract the APK, open it from Downloads and approve Android's install-from-this-source prompt if Android asks. Launch it and record the result.
+6. [ ] **A6 — Run the first phone smoke test.** Check cold launch, landscape layout, four World menu, start/stop flight, manual inputs, autopilot, camera orbit/zoom, pause/resume, exit/reopen and debug-log export. Record device model, Android version, build SHA and any issues.
+7. [ ] **A7 — Capture performance evidence.** Record average/low frame rate, memory use, device temperature/throttling and any crashes during a repeatable flight session. Do not choose the final renderer/quality preset from desktop CI alone.
+
+**APK identity warning:** the standalone Godot test APK currently uses package ID `com.selfbot.starshipflightsimulator.flighttest`, version `0.3.0-beta`, versionCode `3`, ARM64 only. The separate Kotlin V1 app uses `com.selfbot.starshipflightsimulator`. They are not interchangeable installers. The APK manager's default expected package is the Kotlin ID; pass the Godot package explicitly when using that tool. The Android workflow creates a fresh debug keystore on each run, so a later artifact may not update an earlier installation in place. Do not uninstall a build containing test saves unless those saves can safely be discarded or backed up.
+
+### Queue B — make the current test flight honest and repeatable
+
+1. [ ] **B1 — Add catch regression tests first.** Prove that no catch can occur without actual physics contact, valid alignment, acceptable relative linear/angular velocity and a permitted load envelope.
+2. [ ] **B2 — Replace coordinate-envelope success.** Use contact monitoring/physics queries and measured contact points; remove position teleporting, artificial velocity zeroing and freeze-as-catch behaviour.
+3. [ ] **B3 — Add catch failure outcomes.** Miss, one-pin contact, excessive speed, misalignment, arm obstruction and overload must reject/abort/divert safely.
+4. [ ] **B4 — Validate the complete 6 km Ship-only test flight.** Repeat automated and manual runs; record landing reserve, touchdown/catch state and failure logs. Label this as a solo-Ship demonstration, not a two-stage mission.
+5. [ ] **B5 — Fix the test guide/status wording.** Only describe a feature as contact-based or tested when the implementation and tests actually demonstrate it.
+
+### Queue C — build the simulator systems in dependency order
+
+1. [ ] **C1 — Runtime data loader.** Load the validated JSON package in Godot, check schema/version and fail visibly on missing or incompatible content. The Android app does not currently load the repository's `data/` package.
+2. [ ] **C2 — Vehicle registry and selector.** Connect catalogue/profile data to runtime vehicle instances without mutating catalogue definitions.
+3. [ ] **C3 — Full vehicle preview and planner handoff.** Implement Vehicle Select → full preview → route planner → flight confirmation before spawning. This is documented but not implemented in the current flight HUD.
+4. [ ] **C4 — Independent Super Heavy rigid body.** Add booster mass, engines, propellant, guidance, telemetry, failure state and persistence independently from Ship.
+5. [ ] **C5 — Staging and two-stage mission harness.** Add deterministic separation and momentum/state-conservation tests before adding complex recovery.
+6. [ ] **C6 — Physical recovery loop.** Implement Ship and booster recovery as separate missions with manual override, real contact, constraints, structural limits and abort/divert outcomes.
+7. [ ] **C7 — Complete World object graph.** Extend the existing four-slot checksummed store from one Ship plus settings to facilities, multiple vehicle instances, barges, damage, servicing, missions, weather, payloads and orbital objects. Add migration, corruption and cross-World isolation tests for every new object type.
+8. [ ] **C8 — Payload catalogue and integration.** Add the actual satellite/payload data files, physical 3D placeholder/model objects, adapters, mounting validation, mass/CoM effects, deployment and persistent orbital objects. The newest commits specify these requirements in documentation; a satellite catalogue/runtime is not yet present in the repository tree.
+9. [ ] **C9 — Mission-control and facility systems.** Add operational sites, launch/recovery infrastructure, telemetry broadcast UI and service/turnaround loops after the underlying simulation objects exist.
+10. [ ] **C10 — Release integration.** Resolve the Kotlin/Godot app relationship, stable package/signing identity, save backup policy, permissions and reproducible release pipeline.
+
+### Definition of done for every small task
+
+A task moves through the project statuses in order:
+
+`PLANNED → IN DEVELOPMENT → IMPLEMENTED → AUTOMATED TESTED → DEVICE TESTED → RELEASED`
+
+- **IMPLEMENTED:** code/data exists and the behaviour is wired into the actual runtime.
+- **AUTOMATED TESTED:** relevant tests pass in CI on the commit containing the change.
+- **DEVICE TESTED:** the behaviour is exercised on the physical Galaxy A15; record build SHA, Android version, steps and outcome.
+- **RELEASED:** the tested build is versioned, signed with the intended stable identity, published with checksums/notes and has a documented rollback/update path.
+
+Documentation, a catalogue entry, a passing JSON validator, a desktop test or an exported APK alone must never advance a feature beyond the evidence it actually supports.
+
+### Current next task
+
+**A1 — make the Godot Android APK workflow run on `phase/**` pushes.** This is the smallest useful engineering change that makes every subsequent tested milestone straightforward to install on the phone. Do not start the full Super Heavy or payload implementation before the current build/install path is repeatable.
