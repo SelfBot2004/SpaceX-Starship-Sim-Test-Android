@@ -84,6 +84,22 @@ func _initialize() -> void:
 		return
 	var launch_facility := Registry.get_facility("OLM_COMPLEX_NORTH")
 	var launch_vehicle := VehicleScript.new() as FlightVehicle
+	var full_fuel_telemetry := launch_vehicle.telemetry()
+	if str(full_fuel_telemetry.get("fuel_reserve_status","")) != "ON TARGET" or float(full_fuel_telemetry.get("fuel_reserve_margin_kg",0.0)) <= 0.0:
+		push_error("Full tanks must report a positive reserve margin.")
+		quit(1)
+		return
+	launch_vehicle.current_thrust_n = 1000000.0
+	if float(launch_vehicle.telemetry().get("fuel_time_to_empty_s",-1.0)) <= 0.0:
+		push_error("Active thrust must report a positive estimated time to empty.")
+		quit(1)
+		return
+	launch_vehicle.current_thrust_n = 0.0
+	launch_vehicle.propellant_remaining_kg = launch_vehicle.initial_propellant_kg*0.14
+	if str(launch_vehicle.telemetry().get("fuel_reserve_status","")) != "LOW":
+		push_error("Propellant below the reserve floor must be flagged as LOW.")
+		quit(1)
+		return
 	var launch_operations := MechazillaScript.new() as MechazillaOperations
 	launch_operations.configure(parent,launch_vehicle,"OLM_COMPLEX_NORTH",launch_facility.position,0.0,false,launch_facility)
 	launch_vehicle.propellant_remaining_kg = launch_vehicle.initial_propellant_kg*0.94
@@ -98,5 +114,5 @@ func _initialize() -> void:
 		quit(1)
 		return
 	launch_operations.command("ABORT")
-	print("PASS: 9 facility profiles, four added OLM sites, legacy no-OLM test stand, two catch-only towers, Kennedy, Princess House exclusion, four tower-leg colliders and 95 percent countdown interlock.")
+	print("PASS: 9 facility profiles, four added OLM sites, legacy no-OLM test stand, two catch-only towers, Kennedy, Princess House exclusion, tower-leg colliders, live fuel telemetry and 95 percent countdown interlock.")
 	quit(0)
