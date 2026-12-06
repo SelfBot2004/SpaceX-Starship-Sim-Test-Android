@@ -1,0 +1,69 @@
+extends SceneTree
+
+const Registry = preload("res://scripts/launch_facility_registry.gd")
+const MechazillaScript = preload("res://scripts/mechazilla_operations.gd")
+
+func _initialize() -> void:
+	var facilities := Registry.all_facilities()
+	if facilities.size() != 9:
+		push_error("Expected original Starbase, seven added Starbase facilities and Kennedy.")
+		quit(1)
+		return
+	var seen_ids: Dictionary = {}
+	var olm_count := 0
+	var non_olm_count := 0
+	for facility in facilities:
+		var facility_id := str(facility.get("id",""))
+		if facility_id.is_empty() or seen_ids.has(facility_id):
+			push_error("Facility IDs must be non-empty and unique: %s" % facility_id)
+			quit(1)
+			return
+		seen_ids[facility_id] = true
+		if bool(facility.get("has_olm",false)):
+			olm_count += 1
+		else:
+			non_olm_count += 1
+		if not facility.has("position") or not facility.has("tower_height_m") or not facility.has("catch_height_m"):
+			push_error("Facility %s is missing its physical configuration." % facility_id)
+			quit(1)
+			return
+	if olm_count != 5 or non_olm_count != 4:
+		push_error("Expected original pad plus four additional OLM facilities, and four no-OLM facilities including Kennedy.")
+		quit(1)
+		return
+	for facility_id in ["OLM_COMPLEX_NORTH","OLM_COMPLEX_EAST","OLM_COMPLEX_SOUTH","OLM_COMPLEX_COAST"]:
+		var facility := Registry.get_facility(facility_id)
+		if not bool(facility.get("launch_enabled",false)) or not bool(facility.get("catch_enabled",false)):
+			push_error("%s must support launch and recovery." % facility_id)
+			quit(1)
+			return
+	var legacy := Registry.get_facility("LEGACY_TEST_STAND_A")
+	if bool(legacy.get("has_olm",true)) or not bool(legacy.get("launch_enabled",false)) or bool(legacy.get("catch_enabled",true)):
+		push_error("Legacy test stand must remain no-OLM, launch-capable and non-catch.")
+		quit(1)
+		return
+	for facility_id in ["CATCH_TOWER_WEST","CATCH_TOWER_EAST"]:
+		var facility := Registry.get_facility(facility_id)
+		if bool(facility.get("has_olm",true)) or bool(facility.get("launch_enabled",true)) or not bool(facility.get("catch_enabled",false)):
+			push_error("%s must be a no-OLM, catch-only installation." % facility_id)
+			quit(1)
+			return
+	if Registry.contains("PRINCESS_HOUSE"):
+		push_error("Princess House is a landing destination, not a launch facility.")
+		quit(1)
+		return
+	var catch_only := Registry.get_facility("CATCH_TOWER_WEST")
+	var operations := MechazillaScript.new() as MechazillaOperations
+	var parent := Node3D.new()
+	root.add_child(parent)
+	operations.configure(parent,null,"CATCH_TOWER_WEST",catch_only.position,0.0,false,catch_only)
+	if operations.launch_enabled or not operations.catch_enabled or operations.has_olm:
+		push_error("Operational controller did not receive the catch-only facility configuration.")
+		quit(1)
+		return
+	if operations.begin_countdown() or operations.command("PREPARE"):
+		push_error("Catch-only tower must reject launch countdown and servicing commands.")
+		quit(1)
+		return
+	print("PASS: 9 facility profiles, four added OLM sites, legacy no-OLM test stand, two catch-only towers, Kennedy profile and Princess House launch exclusion.")
+	quit(0)
