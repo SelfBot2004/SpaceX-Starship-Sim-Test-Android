@@ -5,7 +5,7 @@
 **Target platform:** Android, initially Samsung Galaxy A15 5G  
 **Engine direction:** Godot 4; renderer selection pending Galaxy A15 5G benchmarking (Mobile/Vulkan vs Compatibility/OpenGL ES)  
 **Status:** Design specification; features below are planned unless explicitly marked as prototype work  
-**Last consolidated:** 5 December 2026 (V3 geometry, physical catch interface, camera modes, pause menu and session diagnostics)
+**Last consolidated:** 6 December 2026 (development-branch audit, small-step Android install runway, APK CI coverage and catch-status correction)
 
 This is the canonical reference for the project's design. Update this file when decisions change. Keep the distinction between confirmed requirements, proposed features, research-backed behaviour and implemented/tested functionality.
 
