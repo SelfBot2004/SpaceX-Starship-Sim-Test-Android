@@ -964,6 +964,47 @@ func _apply_attitude_stability(delta: float, control: Dictionary) -> void:
 		apply_torque(attitude_torque - angular_velocity * lerpf(13000000.0,3200000.0,q_authority) + pilot_torque)
 
 func _update_automated_flight(delta: float, gravity: float, thrust_per_engine: float) -> void:
+	if autopilot_phase == "PRELAUNCH_CHECKS":
+		throttle_command = 0.0
+		if propellant_remaining_kg <= 0.0 or engine_running.size() != 6:
+			autopilot_phase = "LAUNCH_ABORT"
+			last_flight_event = "PREFLIGHT_ABORT"
+			last_flight_event_detail = "fuel_kg=%.1f;engine_slots=%d" % [propellant_remaining_kg,engine_running.size()]
+			flight_event_sequence += 1
+			return
+		autopilot_hold_timer_s -= delta
+		if autopilot_hold_timer_s <= 0.0:
+			autopilot_phase = "COUNTDOWN"
+			autopilot_hold_timer_s = 10.0
+			last_flight_event = "COUNTDOWN_STARTED"
+			last_flight_event_detail = "T-10;profile=%s" % flight_plan_id
+			flight_event_sequence += 1
+		return
+	if autopilot_phase == "COUNTDOWN":
+		throttle_command = 0.0
+		autopilot_hold_timer_s -= delta
+		if autopilot_hold_timer_s <= 0.0:
+			autopilot_phase = "IGNITION"
+			autopilot_hold_timer_s = 3.0
+			for i in range(engine_running.size()):
+				engine_running[i] = flight_plan_type == "ORBITAL" or not engine_is_vacuum[i]
+			last_flight_event = "ENGINE_IGNITION"
+			last_flight_event_detail = "sea_level_engines=%d;vacuum_engines=%d" % [get_running_engine_count() if flight_plan_type == "SUBORBITAL" else 3,3 if flight_plan_type == "ORBITAL" else 0]
+			flight_event_sequence += 1
+		return
+	if autopilot_phase == "IGNITION":
+		throttle_command = 0.7
+		autopilot_hold_timer_s -= delta
+		if autopilot_hold_timer_s <= 0.0:
+			autopilot_phase = "ASCENT"
+			last_flight_event = "LIFTOFF"
+			last_flight_event_detail = "profile=%s;target_altitude_m=%.0f" % [flight_plan_id,autopilot_target_altitude_m]
+			flight_event_sequence += 1
+		return
+	if autopilot_phase == "LAUNCH_ABORT":
+		throttle_command = 0.0
+		shutdown_all_engines()
+		return
 	if flight_plan_type == "ORBITAL":
 		_update_orbital_flight(delta,gravity,thrust_per_engine)
 		return
@@ -1431,6 +1472,13 @@ func start_planned_flight(plan: Dictionary) -> void:
 	initial_propellant_kg = float(config["propellant_mass_kg"])
 	propellant_remaining_kg = initial_propellant_kg
 	start_automated_test_flight()
+	for i in range(engine_running.size()):
+		engine_running[i] = false
+	autopilot_phase = "PRELAUNCH_CHECKS"
+	autopilot_hold_timer_s = 2.0
+	last_flight_event = "PREFLIGHT_CHECKS_STARTED"
+	last_flight_event_detail = "profile=%s;recovery=%s;stage_count=%d" % [flight_plan_id,recovery_mode,int(plan.get("stage_count",1))]
+	flight_event_sequence += 1
 
 
 func start_automated_test_flight() -> void:
