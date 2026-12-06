@@ -3,6 +3,7 @@ extends Node3D
 const VehicleScene = preload("res://scenes/flight_vehicle.tscn")
 const HudScene = preload("res://scripts/flight_hud.gd")
 const WorldStoreScript = preload("res://scripts/world_store.gd")
+const CoastalSiteScenery = preload("res://scripts/coastal_site_scenery.gd")
 var vehicle: FlightVehicle
 var camera: Camera3D
 var scene_environment: Environment
@@ -758,6 +759,7 @@ func _build_environment() -> void:
 		line.material_override = cross_mat
 		site_root.add_child(line)
 	_build_kennedy_scenery()
+	CoastalSiteScenery.build_starbase(site_root)
 
 func _build_kennedy_scenery() -> void:
 	kennedy_scenery = Node3D.new()
