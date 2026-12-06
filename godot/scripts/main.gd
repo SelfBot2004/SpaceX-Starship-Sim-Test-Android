@@ -849,13 +849,17 @@ func _set_launch_site(site_id: String, reset_vehicle: bool = true, force: bool =
 	if starbase_scenery != null:
 		starbase_scenery.visible = site_group == "STARBASE"
 	if mechazilla != null:
-		mechazilla.queue_free()
+		if mechazilla.get_parent() != null:
+			mechazilla.get_parent().remove_child(mechazilla)
+		mechazilla.free()
 	mechazilla = MechazillaScript.new() as MechazillaOperations
 	mechazilla.configure(site_root,vehicle,launch_site_id,facility_position,0.0,false,facility)
 	mock_catch_arms = mechazilla.arm_pivots
 	_apply_facility_prototype_visibility(launch_site_id)
 	if vehicle != null:
 		vehicle.set_launch_site_origin(world_origin+facility_position)
+		vehicle.catch_height_m = float(facility.get("catch_height_m",75.0))
+		vehicle.catch_body_origin_m = maxf(vehicle.catch_height_m-17.0,0.0)
 		if reset_vehicle:
 			vehicle.reset_flight_test()
 	if hud != null:
@@ -1424,7 +1428,7 @@ func _on_mechazilla_command(command_name: String) -> void:
 	var selected_system: MechazillaOperations = princess_mechazilla if vehicle.landing_destination_id == "PRINCESS_HOUSE" else mechazilla
 	if selected_system == null:
 		return
-	var accepted := selected_system.command(command_name)
+	var accepted: bool = selected_system.command(command_name)
 	_write_debug_event("MECHAZILLA_OPERATOR_COMMAND","command=%s;accepted=%s;state=%s;fault=%s" % [command_name,str(accepted),selected_system.operations_state,selected_system.fault_reason])
 	if not accepted:
 		hud.show_debug_log_error(selected_system.fault_reason if not selected_system.fault_reason.is_empty() else "Mechazilla interlock rejected that command.")
