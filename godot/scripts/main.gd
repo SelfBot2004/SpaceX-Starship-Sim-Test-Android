@@ -1,5 +1,7 @@
 extends Node3D
 
+const FlightPlanCatalog = preload("res://scripts/flight_plan_catalog.gd")
+
 const VehicleScene = preload("res://scenes/flight_vehicle.tscn")
 const HudScene = preload("res://scripts/flight_hud.gd")
 const WorldStoreScript = preload("res://scripts/world_store.gd")
@@ -1242,7 +1244,12 @@ func _on_throttle_override_reset() -> void:
 
 
 func _on_flight_plan_requested(plan: Dictionary) -> void:
-	if vehicle.autopilot_phase not in ["IDLE","CAUGHT","LANDED","NO FUEL"]:
+	var validation := FlightPlanCatalog.validate_plan(plan)
+	if not bool(validation.get("valid",false)):
+		hud.show_debug_log_error(str(validation.get("reason","Flight plan is invalid.")))
+		_write_debug_event("FLIGHT_PLAN_REJECTED","reason=%s;plan=%s" % [str(validation.get("reason","")),JSON.stringify(plan)])
+		return
+	if vehicle.autopilot_phase not in ["IDLE","CAUGHT","LANDED","NO FUEL","SPLASHDOWN","SPLASHDOWN_HARD"]:
 		hud.show_debug_log_error("Finish the current flight or return to the pad before applying a new plan.")
 		_write_debug_event("FLIGHT_PLAN_REJECTED","phase=%s" % vehicle.autopilot_phase)
 		return
