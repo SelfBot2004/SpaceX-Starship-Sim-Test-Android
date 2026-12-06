@@ -73,6 +73,8 @@ The cloud and rain effects are deliberately non-volumetric and mobile-oriented. 
 
 ## Atmosphere and thermal pass (implemented prototype)
 
+Regression coverage now checks the atmosphere profile at sea level, 6 km, 11 km, 20 km and 80 km, including custom density/scale-height inputs and pressure consistency. Thermal trend tests cover speed-cubed, density-square-root and nose-radius-square-root scaling. These tests validate the implemented equations, not the equations against flight measurements.
+
 The FlightModel atmosphere_state function now provides temperature, configurable exponential density, pressure derived from rho-R-T, and speed of sound. The vehicle uses this state for Mach calculation and records pressure/temperature telemetry. A Sutton-Graves-style Earth-air stagnation heating trend proxy is added, with peak heat-flux telemetry and a lumped TPS surface-temperature / damage accumulator with radiative cooling.
 
 These are useful simulator approximations, not a validated real-time CFD or thermal-protection solver. Density scale height remains configurable and exponential; the current atmosphere does not yet model the full layered ISA, humidity, composition, ionisation, plasma blackout, shock-layer chemistry, spatial weather fields or detailed tile-by-tile heat conduction. The TPS scalar state must not be interpreted as flight-certification data.
