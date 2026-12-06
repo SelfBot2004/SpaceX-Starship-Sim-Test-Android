@@ -105,7 +105,7 @@ func _run_agent() -> void:
 					non_finite_samples += 1
 			samples.append(sample)
 
-		if phase in ["NO FUEL", "ORBITAL_INSERTION_FAILED", "SPLASHDOWN_HARD"]:
+		if phase in ["NO FUEL", "ORBITAL_INSERTION_FAILED", "SPLASHDOWN_HARD", "LAUNCH_ABORT"]:
 			_fail("Vehicle entered terminal failure phase: %s" % phase)
 			break
 
