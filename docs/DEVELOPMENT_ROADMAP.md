@@ -1,0 +1,113 @@
+# Development Roadmap and Acceptance Gates
+
+**Status:** Active engineering plan  
+**Target:** Android-first Godot 4 simulator, initially Galaxy A15 5G  
+**Canonical scope:** `docs/GAME_PLAN.md` and the Phase 1 catalogues  
+**Rule:** A feature is complete only when implemented, tested, documented, and its platform limitations are stated.
+
+## Product invariants
+
+1. Sandbox-first. No career progression and no replay system.
+2. Exactly four persistent Worlds. Each World owns its vehicles, facilities, damage, servicing, mission/flight state, environment, settings and time. No shared mutable simulation state between Worlds.
+3. SI units throughout. One Godot world unit equals one metre in local physical scenes. Imported asset transforms and uncertainty are recorded; no silent scale fitting.
+4. Ship and Super Heavy are separate vehicles with independent rigid-body state, engines, propellant, guidance, routes, failures, recovery and persistence.
+5. Recovery is contact-driven. A catch requires actual collider contact, valid geometry, acceptable relative motion and structural/load limits. No snapping, teleporting, kinematic settling or freezing as a substitute for contact.
+6. Historical vehicle/site facts carry evidence labels. Unknowns stay unknown; estimates and gameplay-only facilities are labelled.
+7. Third-party assets are not shipped until exact archive/revision, licence, attribution, derivative terms, scale, Android import and performance are verified. NC/SA assets are excluded from the distributable game unless the distribution model and permissions are explicitly compatible.
+8. Android is the primary target. Desktop/headless CI is necessary but never presented as physical Galaxy A15 validation.
+9. No claim of zero bugs. Release readiness means no known critical/release-blocking defects, all required tests passing, and limitations disclosed.
+
+## Phase sequence
+
+### Phase 0 — Repository and specification control
+- Keep development isolated on `phase/01-scale-and-asset-foundation` until a reviewed PR is ready.
+- Keep the master plan, catalogues, asset register and implementation status mutually consistent.
+- Run data validation and Godot tests on development branches and pull requests.
+- Record every claim as PLANNED, IMPLEMENTED, AUTOMATED_TESTED, DEVICE_TESTED, or RELEASED.
+
+**Exit gate:** branch/commit identity verified; plan matches repository reality; CI triggers on development pushes and PRs; all scope invariants are explicit.
+
+### Phase 1 — Data, evidence, scale and licence foundation
+- Vehicle and location catalogues define identity, variant, dimensions, evidence quality, operational status and supported gameplay.
+- Establish 1 m = 1 world unit; test imported bounds, pivots, axes, contact points and collision envelopes.
+- Record exact asset provenance, source hash, licence, attribution, modifications and conversion toolchain.
+- Separate real operational capabilities from historic, planned, estimated and gameplay-simulated capabilities.
+
+**Exit gate:** JSON/schema checks pass; all catalogue entries have evidence/status labels; no unverified asset is treated as integrated.
+
+### Phase 2 — Asset intake and physical vehicle foundations
+- Inspect candidate asset archives and exact licences before conversion. Prefer CC0, MIT and compatible CC BY sources. Do not import Project StarCraft art under CC BY-NC-SA into a build intended for unrestricted distribution without permission/licence compatibility.
+- Build a repeatable offline KSP `.mu` to Blender to GLB pipeline only where a specific asset is useful and legally redistributable. Godot must not depend on KSP/Unity runtime code.
+- Implement separate Ship and Super Heavy rigid bodies, independently configured engines, mass/propellant, stage separation, collision envelopes and save/restore.
+- Preserve existing single-Ship test path while introducing a two-body integration harness.
+- Replace coordinate-only catch success with contact sensors/colliders and measured relative state. Begin with deterministic physics tests before visual polish.
+
+**Exit gate:** imported models pass measured scale/pivot/collider checks; licence/credits complete; both stages are independently simulated and saved; staging conserves momentum within the chosen separation model; catch cannot succeed without real physics contacts; no position snapping or artificial velocity zeroing.
+
+### Phase 3 — Two-stage flight and recovery
+- Separate Ship and booster guidance/controls, engine rosters, propellant, aerodynamic state, damage and telemetry.
+- Implement launch, separation, Ship mission profile, booster boostback/entry/landing, Ship return/landing and recovery routing.
+- Support independent manual/autopilot operation and seamless handover without resetting state.
+- Support booster tower catch at demonstrated reference sites and label Ship tower catch as simulator gameplay.
+- Model chopstick/carriage motion, collision geometry, relative velocity, alignment, contact forces/impulses, constraint/load limits, failed catches and abort/divert paths.
+
+**Exit gate:** repeatable automated and manual two-stage end-to-end tests; each stage can fail independently; each can be controlled while the other is autonomous; catch outcomes emerge from contacts and constraints.
+
+### Phase 4 — True-scale facilities and locations
+- Build Starbase historic/current pads, separate towers, production/Mega Bay, Massey's, McGregor, Kennedy LC-39A, NASA VAB and static Artemis/SLS landmark, plus a distinct simulated Kennedy Starship complex.
+- Add documented splashdown/recovery zones and generic offshore assets as scenario objects, not false claims of routine operations.
+- Build the separate estimated V4 vehicle/tower study from documented assumptions and uncertainty envelopes.
+- Validate clearances, access, pad/tower elevations and vehicle/tower alignment at 1:1 scale.
+
+**Exit gate:** every active facility has a measured scale report; collision geometry matches render geometry; simulated/planned sites are clearly labelled; no vehicle intersects infrastructure at spawn or configured launch/catch positions.
+
+### Phase 5 — Flight systems, mission planning and orbital sandbox
+- Atmospheric flight: gravity, density, wind, drag/lift, flap authority, engine thrust/gimbal, propellant depletion, mass/CoM changes, dynamic pressure, thermal/damage abstractions and failures.
+- Mission planner: site, heading, profile, altitude, inclination, destination, waypoints, predicted trajectory, fuel/reserve estimates and in-flight replanning.
+- Orbital sandbox: Earth-centred state, insertion/circularisation, coast, manoeuvres, rendezvous/docking, refuelling, payload deployment, deorbit and re-entry.
+- Distinguish validated mechanics from gameplay approximations; do not imply real flight-software fidelity.
+
+**Exit gate:** regression suite covers atmosphere, staging, engine-out, route prediction, orbital energy/state propagation and re-entry; all approximations are parameterised and documented.
+
+### Phase 6 — Worlds, operations and persistence
+- Exactly four Worlds with create, rename, load, reset and delete controls.
+- Persist complete independent world state: facilities, vehicles, component condition, damage, servicing, missions, flight computers, routes, orbital objects, payloads, weather, settings, simulation time and random seeds.
+- Atomic/checksummed saves, same-slot recovery backups, migration tests and lifecycle-safe autosave.
+- Refuel, inspect, repair, engine replacement, service, restack and turnaround loops.
+
+**Exit gate:** four-slot isolation tests cover all persisted object types; restart restores exact state; corrupted save recovery cannot leak another World; lifecycle pause/resume/background tests pass.
+
+### Phase 7 — Mission-control UI, cameras, audio and environment
+- Broadcast-inspired original UI: countdown, MET, stage panels, telemetry, event timeline, warnings, route, fuel, engines and catch/recovery state.
+- Manual/autopilot controls remain accessible; no fake/inert controls.
+- Orbital camera: full 360° horizontal orbit, broad vertical orbit, smooth pinch zoom, one-finger drag, double-tap recenter and adjustable sensitivity.
+- Cinematic presets are interruptible at all times. Engine, flap, tower, fuel-tank inspection and conditional payload-bay cameras are functional views.
+- Day/night, clouds, wind, ocean, plume/vent/frost, thermal effects, lighting and audio are quality-scaled.
+
+**Exit gate:** automated control/UI coverage; touch gesture tests; no camera gesture leakage into vehicle inputs; all cameras tested at all relevant flight phases; manual override always available.
+
+### Phase 8 — Android optimisation and release candidate
+- Landscape Android UI, adaptive layouts, scalable quality, dynamic resolution, LOD/culling, bounded particles, texture compression and memory controls.
+- Benchmark Mobile/Vulkan versus Compatibility/OpenGL ES on the target handset; select from measured results.
+- Test lifecycle, incoming calls/background/resume, storage permissions/export, thermal throttling and long sessions.
+- Build signed/unsigned test APK as appropriate, verify package/ABI/signature and publish reproducible build metadata.
+
+**Exit gate:** full automated suite green; no known critical or release-blocking issues; sustained performance/memory results measured on a Galaxy A15; all user-facing flows tested on-device; limitations and build provenance documented.
+
+## Cross-phase test policy
+
+- Every new data format receives schema/semantic validation.
+- Every physics feature receives deterministic unit/regression tests plus scene-level integration tests.
+- Every persistence change receives migration, corruption, backup and four-World isolation tests.
+- Every asset receives automated dimensions/pivot/collider checks and manual visual review.
+- Every UI control must produce a verified state change or invoke a documented external action; no decorative controls masquerade as functional features.
+- CI results, desktop builds and APK export are reported separately from real-device verification.
+
+## Current verified baseline at roadmap creation
+
+- Phase 1 catalogues and licence/scale pipeline are committed on this branch.
+- The Godot prototype contains a single Ship rigid body and a coordinate-envelope catch routine that repositions/freezes the Ship on success. This is a prototype approximation, not a physical contact/load catch.
+- The prototype does not yet contain a separate fully simulated Super Heavy vehicle.
+- Four-World persistence code and scene smoke tests exist, but the complete expanded object graph still requires integration and isolation coverage.
+- The CI workflow previously triggered Godot validation only on `main` pushes and pull requests targeting `main`; development-branch push validation is being enabled.
+- No Galaxy A15 physical test is claimed by this document.
