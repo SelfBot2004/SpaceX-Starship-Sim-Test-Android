@@ -2,7 +2,7 @@
 
 > **Purpose:** A large, expandable idea bank for future GPT planning, engineering sessions and prioritisation.  
 > **Branch:** `feature/flight-test-farm-cloudflare`  
-> **Catalogue size:** 405 initial ideas across 27 systems.  
+> **Catalogue size:** 450 initial ideas across 28 systems.  
 > **Status:** Ideas only. This is not a promise, implementation claim, or approved scope.
 
 ## How future planning sessions should use this document
@@ -500,6 +500,84 @@ Treat this as a persistent backlog to return to, expand, challenge and refine. D
 - [ ] **IDEA-403** — APK signing and checksum verification
 - [ ] **IDEA-404** — Release candidate device test checklist
 - [ ] **IDEA-405** — Known-limitations and evidence-backed release report
+
+
+## Heavy Ship design and visual fidelity
+
+This is the dedicated design backlog for the **Starship upper stage (Ship)**. It is deliberately separate from the Super Heavy booster section: Ship has four aerodynamic body flaps, a windward thermal-protection system and a six-engine aft arrangement; Super Heavy has its own booster geometry, grid fins and engine layout. Do not transfer booster grid-fin details onto Ship.
+
+**Existing project baseline:** the canonical [Starship V3 visual, recovery and camera reference](STARSHIP_V3_VISUAL_AND_CAMERA_REFERENCE.md) records the current 52.1 m × 9.0 m V3 envelope, ogive nose, four-flap arrangement, estimated flap geometry, windward tile coverage, aft-hinge details, six-engine arrangement, candidate asset research and licence caveats. The master game plan also records a procedural Godot prototype with a 52.1 m collision envelope and independently moving flap assemblies. These are the documented baseline, not proof that every visual detail below is finished or visually verified on the target phone. Future work must inspect the current mesh, textures, scenes and device captures before changing status.
+
+**Accuracy and evidence rules:** use SpaceX first-party public updates for confirmed design changes and visible configuration; use the repository's existing reference document and cited public photo-measurement research for carefully labelled estimates; never present community measurements as SpaceX-issued CAD. Keep V1, V2, V3 and provisional future configurations distinct. Unknown dimensions must remain unknown or explicitly estimated. A recognisable silhouette and correct component placement take priority over decorative detail.
+
+### Ship geometry, silhouette and generation accuracy
+
+- [ ] **IDEA-406** — Generation-specific Ship model definitions for historically distinct V1, V2 and V3 configurations
+- [ ] **IDEA-407** — V3 Ship master dimensions and proportion checks using the documented 52.1 m height and 9.0 m diameter envelope
+- [ ] **IDEA-408** — Accurate ogive nose profile with a smooth, continuous transition into the cylindrical payload-bay barrel
+- [ ] **IDEA-409** — Correct barrel length, shoulder transitions, tank-section proportions and aft-skirt silhouette
+- [ ] **IDEA-410** — Separate forward and aft dome geometry represented beneath the exterior skin where visible or useful for inspection
+- [ ] **IDEA-411** — Longitudinal alignment, radial orientation and consistent model origin/pivot conventions across all Ship components
+- [ ] **IDEA-412** — Silhouette comparison views against dated, generation-matched public reference photographs
+
+### Forward and aft flap construction
+
+- [ ] **IDEA-413** — Forward flap panel outlines based on the V2/V3 swept, tapered, four-sided panel shape rather than generic triangular fins
+- [ ] **IDEA-414** — Forward flap hinge placement and leeward-biased angular separation, using the repository's approximately 98°/262° photo-derived reference as an estimate
+- [ ] **IDEA-415** — Aft flap panel outlines, larger span and taper, with the two hinges positioned opposite one another
+- [ ] **IDEA-416** — Four independently articulated Ship flaps with correct hinge axes, travel limits, neutral positions and aerodynamic/visual orientation
+- [ ] **IDEA-417** — Detailed forward and aft hinge assemblies, including root fairings, hinge stations, actuator links and camera/sensor proxies where supported by references
+- [ ] **IDEA-418** — V3 aft-flap actuator visual architecture showing one actuator with three motors per flap, matching SpaceX's public V3 change description
+- [ ] **IDEA-419** — Static aerodynamic strips and flap-to-hull transition geometry that close gaps without making the panels look like oversized boxes
+- [ ] **IDEA-420** — Correct flap edge profiles, thickness, rounded edges and aft-panel taper, with forward and aft flap construction treated separately
+
+### Heat shield and stainless-steel surface treatment
+
+- [ ] **IDEA-421** — Correct windward-only heat-shield coverage boundaries for the selected Ship generation, including the wider wrap around the nose
+- [ ] **IDEA-422** — Individually readable hexagonal thermal-protection tiles with consistent orientation, scale, stagger and curvature across the hull and nose
+- [ ] **IDEA-423** — Small tile gaps, pin/attachment indications and expansion-aware seams without exaggerated black outlines
+- [ ] **IDEA-424** — Ceramic tile material with restrained charcoal/black variation, realistic roughness and subtle per-tile surface differences
+- [ ] **IDEA-425** — Special transition geometry at nose, dome, skirt and flap boundaries so tile rows terminate cleanly rather than stretching or clipping
+- [ ] **IDEA-426** — Bare leeward stainless-steel surfaces kept visually distinct from the tiled windward side, including correct flap-face treatment
+- [ ] **IDEA-427** — Brushed stainless-steel PBR material with directional grain, restrained roughness variation and physically plausible metallic response
+- [ ] **IDEA-428** — Environment-dependent reflections that reveal the cylindrical form without turning the hull into a mirror or chrome tube
+- [ ] **IDEA-429** — Believable weld seams, barrel-section joins, panel transitions and manufacturing marks placed from reference evidence rather than random procedural noise
+- [ ] **IDEA-430** — Cryogenic frost, condensation, water streaks and transient ground-test weathering that respond to vehicle state and environment
+- [ ] **IDEA-431** — Controlled soot, heat tint, tile discoloration and re-entry wear tied to simulated flight/thermal events rather than permanent decorative grime
+
+### Aft end, docking and visible systems
+
+- [ ] **IDEA-432** — Generation-appropriate external service details, access covers, vents, ports and attachment features with no invented pseudo-text
+- [ ] **IDEA-433** — Four V3 docking drogue locations and visible recess/rim details on the leeward side, with deployment state only where supported
+- [ ] **IDEA-434** — V3 propellant-transfer connection locations and covers represented distinctly from docking hardware
+- [ ] **IDEA-435** — Aft reaction-control outlets and hinge-region routing shown as clearly labelled visual proxies wherever exact public geometry is unavailable
+- [ ] **IDEA-436** — Clean V3 aft-end close-out and service routing, avoiding obsolete V1/V2 engine-shroud geometry where SpaceX's V3 updates show it has been removed
+- [ ] **IDEA-437** — Correct V3 six-engine Ship arrangement: three sea-level Raptors and three larger vacuum Raptors, with historically appropriate alternatives for earlier generations
+- [ ] **IDEA-438** — Engine mount, nozzle, skirt and plume-clearance geometry checked from underside and three-quarter reference views
+
+### Texturing, asset pipeline and visual verification
+
+- [ ] **IDEA-439** — Dedicated front, side, rear, top, underside and three-quarter visual review cameras for checking Ship proportions and flap placement
+- [ ] **IDEA-440** — Clean UV layout and texture-atlas plan separating steel, tile, flap, hinge, aft-end and decal material regions
+- [ ] **IDEA-441** — Consistent normal, roughness and metallic maps that preserve tile relief and steel grain without noisy or melted-looking surfaces
+- [ ] **IDEA-442** — Non-destructive decal and marking layers for serials, test patches, warning labels and temporary markings only when a specific reference supports them
+- [ ] **IDEA-443** — PBR material calibration under daylight, overcast, sunset, pad lighting and orbital lighting so the Ship remains recognisably stainless steel
+- [ ] **IDEA-444** — Mobile-optimised Ship mesh LODs that preserve the nose, four-flap silhouette, tile boundary and engine arrangement at gameplay distances
+- [ ] **IDEA-445** — Automated silhouette, proportion, flap-count, flap-position and tile-coverage checks against versioned reference measurements
+- [ ] **IDEA-446** — Dated reference-photo board and measurement notes for each Ship generation, with camera angle and uncertainty recorded
+- [ ] **IDEA-447** — Per-component evidence tags distinguishing SpaceX-confirmed details, measured estimates, inferred geometry and game-designed visual proxies
+- [ ] **IDEA-448** — Asset-level licence and attribution checks before importing or redistributing any external Ship mesh, texture, photograph or reference-derived asset
+- [ ] **IDEA-449** — Galaxy A15 texture-memory, material-count, draw-call and shader-cost budgets for the high-, medium- and low-detail Ship models
+- [ ] **IDEA-450** — Ship inspection mode with close-up selectable views of nose, tile boundary, forward flaps, aft flaps, docking hardware and engine bay
+
+**Reference set and source boundaries:**
+- SpaceX official Starship vehicle page: https://www.spacex.com/vehicles/starship
+- SpaceX official V3 update, including the aft-flap actuator redesign, removal of individual engine shrouds, improved RCS and docking/propellant-transfer additions: https://www.spacex.com/updates
+- Existing project evidence and candidate-asset review: [Starship V3 visual, recovery and camera reference](STARSHIP_V3_VISUAL_AND_CAMERA_REFERENCE.md)
+- Community dimension/photo-analysis reference used only for cross-checking estimated flap and tile geometry: https://github.com/spacecraft-models/starship
+- Project rights policy: [Research Sources, Licences and Attribution](RESEARCH_SOURCES.md)
+
+SpaceX public material is factual reference, not an asset licence. The spacecraft-models repository's geometry is not approved for redistribution by this project; use its published measurements as research only unless the author provides a clear applicable licence or permission. A visually accurate independent model should be built or sourced under a verified licence, then retopologised, textured and tested for Android.
 
 ## Expansion template
 
