@@ -24,7 +24,7 @@ R2 stores high-volume sample data. D1 stores searchable indexes and summaries; d
 - `POST /v1/bugs`: authenticated bug report ingestion with deterministic fingerprinting and occurrence aggregation.
 - `GET /v1/bugs`: authenticated bug list, optionally filtered with `?status=new`.
 
-Batch sequence numbers are immutable by content: a retry with identical content is accepted as a duplicate; a different payload using the same run/sequence is rejected with HTTP 409. The object key is deterministic. The receiver validates input size, identifiers, sample shape and severity. Bug fingerprints group identical scenario/subsystem/expected/actual reports; occurrences retain run, agent, seed and evidence references.
+Batch sequence numbers are immutable by content: a retry with identical content is accepted as a duplicate; a different payload using the same run/sequence is rejected with HTTP 409. A unique D1 digest reservation is acquired before the R2 write, preventing concurrent requests with different payloads from racing to overwrite the same object. The object key is deterministic. The receiver validates input size, identifiers, sample shape and severity. Bug fingerprints group identical scenario/subsystem/expected/actual reports; occurrences retain run, agent, seed and evidence references.
 
 ## Provisioned account resources
 
