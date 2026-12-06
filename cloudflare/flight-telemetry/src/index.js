@@ -53,6 +53,28 @@ async function readJson(request) {
   catch { return { error: "Invalid JSON", status: 400 }; }
 }
 
+async function indexBatch(env, values) {
+  const { runId, scenarioId, buildSha, sequence, samples, objectKey, payloadHash, now } = values;
+  await env.DB.prepare(
+    "INSERT OR IGNORE INTO flight_runs (run_id, scenario_id, build_sha, status, batch_count, sample_count, started_at, updated_at) VALUES (?, ?, ?, 'RUNNING', 0, 0, ?, ?)"
+  ).bind(runId, scenarioId, buildSha, now, now).run();
+
+  const insert = await env.DB.prepare(
+    "INSERT OR IGNORE INTO telemetry_batches (run_id, sequence, scenario_id, build_sha, object_key, sample_count, received_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
+  ).bind(runId, sequence, scenarioId, buildSha, objectKey, samples.length, now).run();
+
+  await env.DB.prepare(
+    "INSERT OR IGNORE INTO telemetry_batch_digests (run_id, sequence, payload_sha256) VALUES (?, ?, ?)"
+  ).bind(runId, sequence, payloadHash).run();
+
+  if (insert.meta.changes > 0) {
+    await env.DB.prepare(
+      "UPDATE flight_runs SET batch_count = batch_count + 1, sample_count = sample_count + ?, updated_at = ? WHERE run_id = ?"
+    ).bind(samples.length, now, runId).run();
+  }
+  return insert.meta.changes > 0;
+}
+
 async function ingestBatch(request, env) {
   const parsed = await readJson(request);
   if (parsed.error) return json({ error: parsed.error }, parsed.status);
@@ -82,6 +104,8 @@ async function ingestBatch(request, env) {
     if (stored.payload_sha256 !== payloadHash) {
       return json({ error: "Sequence conflict: this run/sequence already contains different telemetry" }, 409);
     }
+    const now = new Date().toISOString();
+    await indexBatch(env, { runId, scenarioId, buildSha, sequence, samples, objectKey, payloadHash, now });
     return json({ accepted: true, duplicate: true, run_id: runId, sequence, sample_count: samples.length, object_key: objectKey }, 202);
   }
 
@@ -97,25 +121,8 @@ async function ingestBatch(request, env) {
     customMetadata: { run_id: runId, scenario_id: scenarioId, sequence: String(sequence), payload_sha256: payloadHash },
   });
 
-  await env.DB.prepare(
-    "INSERT OR IGNORE INTO flight_runs (run_id, scenario_id, build_sha, status, batch_count, sample_count, started_at, updated_at) VALUES (?, ?, ?, 'RUNNING', 0, 0, ?, ?)"
-  ).bind(runId, scenarioId, buildSha, now, now).run();
-
-  const insert = await env.DB.prepare(
-    "INSERT OR IGNORE INTO telemetry_batches (run_id, sequence, scenario_id, build_sha, object_key, sample_count, received_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
-  ).bind(runId, sequence, scenarioId, buildSha, objectKey, samples.length, now).run();
-
-  await env.DB.prepare(
-    "INSERT OR IGNORE INTO telemetry_batch_digests (run_id, sequence, payload_sha256) VALUES (?, ?, ?)"
-  ).bind(runId, sequence, payloadHash).run();
-
-  if (insert.meta.changes > 0) {
-    await env.DB.prepare(
-      "UPDATE flight_runs SET batch_count = batch_count + 1, sample_count = sample_count + ?, updated_at = ? WHERE run_id = ?"
-    ).bind(samples.length, now, runId).run();
-  }
-
-  return json({ accepted: true, duplicate: insert.meta.changes === 0, run_id: runId, sequence, sample_count: samples.length, object_key: objectKey }, 202);
+  const inserted = await indexBatch(env, { runId, scenarioId, buildSha, sequence, samples, objectKey, payloadHash, now });
+  return json({ accepted: true, duplicate: !inserted, run_id: runId, sequence, sample_count: samples.length, object_key: objectKey }, 202);
 }
 
 async function ingestBug(request, env) {
