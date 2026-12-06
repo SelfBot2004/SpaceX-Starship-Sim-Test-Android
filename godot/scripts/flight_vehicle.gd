@@ -1460,7 +1460,7 @@ func start_planned_flight(plan: Dictionary) -> void:
 		return
 	flight_plan_id = str(plan.get("preset_id","CUSTOM_ORBITAL" if str(plan.get("type","SUBORBITAL")) == "ORBITAL" else "CUSTOM_SUBORBITAL"))
 	flight_plan_type = "ORBITAL" if str(plan.get("type","SUBORBITAL")) == "ORBITAL" else "SUBORBITAL"
-	recovery_mode = str(plan.get("recovery_mode","TOWER_CATCH"))
+	recovery_mode = str(plan.get("recovery_mode","NONE" if flight_plan_type == "ORBITAL" else "TOWER_CATCH"))
 	coast_duration_s = maxf(float(plan.get("coast_duration_s",0.0)),0.0)
 	stage_separation_required = int(plan.get("stage_count",1)) > 1
 	stage_separation_complete = false
@@ -1473,8 +1473,6 @@ func start_planned_flight(plan: Dictionary) -> void:
 	initial_propellant_kg = float(config["propellant_mass_kg"])
 	propellant_remaining_kg = initial_propellant_kg
 	start_automated_test_flight()
-	for i in range(engine_running.size()):
-		engine_running[i] = false
 	autopilot_phase = "PRELAUNCH_CHECKS"
 	autopilot_hold_timer_s = 2.0
 	last_flight_event = "PREFLIGHT_CHECKS_STARTED"
