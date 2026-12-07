@@ -34,7 +34,8 @@ func _run() -> void:
 	_expect(booster_wear != null and not booster_wear.visible,"V3 booster should not inherit the earlier-block weathering layer.")
 	_expect(booster.visual_engine_count == 33,"Booster visual should expose the documented 33-engine cluster.")
 	_expect(booster.hot_staging_ring != null and booster.hot_staging_ring.design_id == "V3_INTEGRATED_HOT_STAGE","V3 should use the integrated hot-stage component.")
-	_expect(_count_named_nodes(booster.hot_staging_ring,"IntegratedShieldSegment_") == 24,"V3 integrated hot-stage should have segmented shield coverage.")
+	_expect(_count_named_nodes(booster.hot_staging_ring,"IntegratedTrussStrut_") == 40 and _count_named_nodes(booster.hot_staging_ring,"IntegratedTrussLowerBracket_") == 20,"V3 integrated hot-stage should use an open 20-station truss with 40 diagonal struts.")
+	_expect(_count_named_nodes(booster.hot_staging_ring,"RetractableInterstageActuator_") == 4,"V3 integrated hot-stage should model four representative retractable actuator assemblies.")
 	_expect(not booster.hot_staging_ring.jettison_after_staging,"V3 integrated hot-stage must remain attached rather than jettisoning as a single-use ring.")
 	_expect(is_equal_approx(booster.visual_overall_height,72.3) and is_equal_approx(booster.visual_interstage_height,5.0),"V3 booster visual should use its 72.3 m envelope and integrated interstage representation.")
 	var booster_hull := booster.get_node_or_null("BoosterHull") as MeshInstance3D
