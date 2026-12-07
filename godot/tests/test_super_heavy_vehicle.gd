@@ -156,6 +156,17 @@ func _run() -> void:
 	_expect(int(landing_terminal.get("selected_engine_count",0)) == 3 and v3_profile_booster.landing_engine_stage == "TERMINAL_3","Terminal landing stage should transition to three centre engines.")
 	v3_profile_booster.queue_free()
 	await process_frame
+	var v2_profile_json := JSON.parse_string(FileAccess.get_file_as_string("res://config/super_heavy_v2.json"))
+	_expect(v2_profile_json is Dictionary,"Evidence-labelled Super Heavy V2 profile must parse.")
+	var v2_profile_booster := BoosterScene.instantiate() as SuperHeavyVehicle
+	root.add_child(v2_profile_booster)
+	await process_frame
+	_expect(v2_profile_booster.configure(v2_profile_json),"Super Heavy V2 profile must configure.")
+	_expect(v2_profile_booster.visual_variant == "v2" and v2_profile_booster.visual_grid_fin_count == 4,"V2 profile must select the four-fin first-generation booster geometry.")
+	_expect(v2_profile_booster.hot_staging_ring.design_id == "V2_VENTED_RING" and v2_profile_booster.hot_staging_ring.jettison_after_staging,"V2 profile must select the detachable vented ring.")
+	_expect(v2_profile_booster.engine_states.size() == 33,"V2 profile must also provide 33 independent engine records.")
+	v2_profile_booster.queue_free()
+	await process_frame
 
 	var early_config := config.duplicate(true)
 	early_config["id"] = "super_heavy_v1"
