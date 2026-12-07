@@ -23,6 +23,7 @@ func _initialize() -> void:
 	_test_dynamic_response_helpers()
 	_test_variable_mass_properties()
 	_test_heat_damage_accumulation()
+	_test_structural_overload_damage()
 	if failures.is_empty():
 		print("PASS: all flight-model tests passed.")
 		quit(0)
@@ -190,3 +191,11 @@ func _test_heat_damage_accumulation() -> void:
 	var damaged := FlightModel.heat_damage_step(0.2,1900.0,1750.0,10.0,1.0/180000.0)
 	_expect(is_equal_approx(unchanged,0.2), "TPS damage must not accumulate below its configured threshold.")
 	_expect(damaged > unchanged and damaged <= 1.0, "TPS damage must accumulate above the configured threshold and remain bounded.")
+
+
+func _test_structural_overload_damage() -> void:
+	var below_limit := FlightModel.overload_damage_step(0.2,0.8,10.0,0.04)
+	var overloaded := FlightModel.overload_damage_step(0.2,1.5,10.0,0.04)
+	_expect(is_equal_approx(below_limit,0.2), "Structural damage must not accumulate below the configured load envelope.")
+	_expect(is_equal_approx(overloaded,0.4), "Structural overload damage must accumulate deterministically above the load envelope.")
+	_expect(is_equal_approx(FlightModel.overload_damage_step(0.99,3.0,100.0,0.04),1.0), "Structural damage must saturate at complete failure.")
