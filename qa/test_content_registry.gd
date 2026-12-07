@@ -23,6 +23,7 @@ func _run() -> void:
 	missing_dependency.erase("base.feature.autopilot")
 	_check(not registry.validate_configuration("base.starship_super_heavy", "base.starbase_pad_1", missing_dependency).valid, "Feature dependency prevents an invalid configuration")
 	_check(registry.feature_ids_for_configuration("base.starship_super_heavy", "base.starbase_pad_1").size() == registry.features.size(), "Compatible feature catalog is exposed to the flight planner")
+	_check(registry.mission_profile_ids_for_configuration("base.starship_super_heavy", "base.starbase_pad_1").size() == registry.mission_profiles.size(), "Only compatible mission profiles are exposed for the selected rocket and pad")
 
 	var bad_manifest: Dictionary = {"schema_version": 1, "api_version": 1, "pack_id": "unsafe", "scripts": ["res://evil.gd"], "rockets": [], "launchpads": [], "features": [], "mission_profiles": []}
 	_check(not registry._validate_manifest(bad_manifest).valid, "Executable scripts are rejected from content packs")
