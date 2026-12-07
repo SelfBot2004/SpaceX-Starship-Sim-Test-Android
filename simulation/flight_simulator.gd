@@ -520,6 +520,11 @@ func to_dict() -> Dictionary:
 		"orbital_guidance_active": orbital_guidance_active,
 		"booster_recovery_active": booster_recovery_active,
 		"booster_catch_ready": booster_catch_ready,
+		"catch_towers": catch_towers.to_dict(),
+		"selected_booster_tower_id": selected_booster_tower_id,
+		"selected_ship_tower_id": selected_ship_tower_id,
+		"booster_caught": booster_caught,
+		"ship_caught": ship_caught,
 		"entry_guidance_active": entry_guidance_active,
 		"orbital_target_altitude_m": orbital_guidance.target_altitude_m,
 		"entry_guidance_phase": int(entry_guidance.phase),
@@ -546,6 +551,10 @@ func from_dict(data: Dictionary) -> bool:
 	var restored_plan = FlightPlanModel.new()
 	if not restored_plan.from_dict(plan_data):
 		return false
+	var restored_towers = CatchTowerRegistryModel.new()
+	var tower_data: Variant = data.get("catch_towers", {})
+	if tower_data is Dictionary and not tower_data.is_empty() and not restored_towers.from_dict(tower_data):
+		return false
 	var booster_data: Variant = data.get("booster_body", {})
 	var restored_booster: FlightBody = null
 	if booster_data is Dictionary and not booster_data.is_empty():
@@ -553,6 +562,15 @@ func from_dict(data: Dictionary) -> bool:
 		if not restored_booster.from_dict(booster_data):
 			return false
 	stack = restored_stack
+	catch_towers = restored_towers
+	selected_booster_tower_id = str(data.get("selected_booster_tower_id", CatchTowerRegistryModel.TOWER_2))
+	selected_ship_tower_id = str(data.get("selected_ship_tower_id", CatchTowerRegistryModel.TOWER_2))
+	if not catch_towers.towers.has(selected_booster_tower_id):
+		selected_booster_tower_id = CatchTowerRegistryModel.TOWER_2
+	if not catch_towers.towers.has(selected_ship_tower_id):
+		selected_ship_tower_id = CatchTowerRegistryModel.TOWER_2
+	booster_caught = bool(data.get("booster_caught", false))
+	ship_caught = bool(data.get("ship_caught", false))
 	vehicle = restored_vehicle
 	flight_plan = restored_plan
 	booster_body = restored_booster
