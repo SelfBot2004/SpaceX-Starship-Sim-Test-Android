@@ -143,11 +143,14 @@ func _run_tests() -> void:
 	vehicle.apply_research_profile("v1_ship",true)
 	vehicle.set_failure_scenario("none")
 	vehicle.landing_destination_id = "OCEAN_SPLASHDOWN"
-	vehicle.global_position = Vector3(0.0,26.15,0.0)
+	# The shared hull capsule is offset +3.55 m from the rigid-body origin; place its lower end at sea level.
+	vehicle.global_position = Vector3(0.0,22.45,0.0)
 	vehicle.linear_velocity = Vector3(0.0,-0.2,0.0)
 	vehicle.angular_velocity = Vector3.ZERO
 	vehicle.control_mode = "AUTOPILOT"
 	vehicle.autopilot_phase = "LANDING"
+	await physics_frame
+	await physics_frame
 	await physics_frame
 	await physics_frame
 	_expect(not vehicle.landing_gear_enabled and not vehicle.catch_capable,"V1 must not inherit SN landing legs or V3 catch hardware.")
@@ -163,6 +166,8 @@ func _run_tests() -> void:
 	_expect(ocean_restore.autopilot_phase == "SPLASHDOWN" and ocean_restore.ocean_recovery_outcome == "CONTROLLED_SPLASHDOWN","World persistence should restore the offshore recovery outcome.")
 	ocean_restore.queue_free()
 	ground.queue_free()
+	vehicle.apply_research_profile("sn15",true)
+	vehicle.set_failure_scenario("none")
 
 	var saved_state := vehicle.get_persistent_state()
 	var restored := VehicleScene.instantiate() as FlightVehicle
