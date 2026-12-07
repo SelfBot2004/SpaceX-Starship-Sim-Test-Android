@@ -1135,7 +1135,7 @@ func update_telemetry(data:Dictionary) -> void:
 	]
 	if data.has("booster_phase"):
 		telemetry_label.text += "\nSUPER HEAVY %s  |  ALT %.0f m  |  SPEED %.1f m/s  |  FUEL %.0f t  |  THRUST %.1f MN" % [str(data.get("booster_phase","PAD")),float(data.get("booster_altitude_m",0.0)),float(data.get("booster_speed_m_s",0.0)),float(data.get("booster_fuel_kg",0.0))/1000.0,float(data.get("booster_thrust_n",0.0))/1000000.0]
-		telemetry_label.text += "\nHOT STAGE RING  /  %s" % str(data.get("booster_ring_state","UNAVAILABLE"))
+		telemetry_label.text += "\nHOT STAGE RING  /  %s  |  %.0f K  (PEAK %.0f K)  |  DAMAGE %.1f%%" % [str(data.get("booster_ring_state","UNAVAILABLE")),float(data.get("booster_ring_temperature_k",0.0)),float(data.get("booster_ring_peak_temperature_k",0.0)),float(data.get("booster_ring_damage_fraction",0.0))*100.0]
 	var phase_text := str(data.get("autopilot_phase","IDLE"))
 	if str(data.get("fuel_reserve_status","")) == "LOW":
 		phase_text += "  /  LOW FUEL RESERVE"
