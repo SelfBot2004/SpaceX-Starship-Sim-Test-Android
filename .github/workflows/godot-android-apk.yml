@@ -112,6 +112,8 @@ jobs:
 
       - name: Run flight-model regression tests
         run: /tmp/godot-editor/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_flight_model.gd
+      - name: Run coupled stack wrench conservation regression
+        run: timeout 120 /tmp/godot-editor/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_stack_wrench_integration.gd
 
       - name: Run fast Android main-scene packaging smoke test
         run: timeout 180 /tmp/godot-editor/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_android_build_smoke.gd
