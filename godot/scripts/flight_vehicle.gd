@@ -1336,8 +1336,6 @@ func get_persistent_state() -> Dictionary:
 		"last_flight_event":last_flight_event,
 		"last_flight_event_detail":last_flight_event_detail,
 		"touchdown_detected":touchdown_detected,
-		"catch_contact_force_left_n":catch_contact_force_left_n,"catch_contact_force_right_n":catch_contact_force_right_n,"catch_contact_force_total_n":catch_contact_force_total_n,
-		"catch_load_peak_left_n":catch_load_peak_left_n,"catch_load_peak_right_n":catch_load_peak_right_n,"catch_load_peak_total_n":catch_load_peak_total_n,
 		"atmosphere_settings":atmosphere_settings.duplicate(true)
 	}
 
