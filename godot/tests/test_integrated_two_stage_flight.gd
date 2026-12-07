@@ -17,7 +17,9 @@ func _run() -> void:
 	var stack := StackControllerScript.new() as TwoStageStackController
 	ship.name = "IntegratedShipStage"
 	booster.name = "IntegratedSuperHeavyStage"
-	ship.position = Vector3(0.0, 80.0, 0.0)
+	# The Ship capsule extends 22.5 m below its body origin; place its aft end
+	# just above the 72.3 m booster nose to avoid interpenetrating hulls.
+	ship.position = Vector3(0.0, 95.0, 0.0)
 	booster.position = Vector3.ZERO
 	ship.gravity_scale = 1.0
 	booster.gravity_scale = 1.0
