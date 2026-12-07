@@ -486,4 +486,4 @@ Production gates: directional silhouette comparison; material-channel inspection
 - [ ] Run Godot import, startup, full QA and Android debug export successfully.
 - [ ] Install and profile on the Galaxy A15; verify frame pacing, memory and thermal performance.
 
-- [ ] Add a player-facing selector for the Ship and Booster return towers to the flight console.
+- [x] Add separate player-facing selectors for the Ship and Booster return towers to the flight console.
