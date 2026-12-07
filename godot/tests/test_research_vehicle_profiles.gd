@@ -2,6 +2,7 @@ extends SceneTree
 
 const VehicleScene = preload("res://scenes/flight_vehicle.tscn")
 const ResearchCatalog = preload("res://scripts/research_vehicle_catalog.gd")
+const HistoricalFlightCatalog = preload("res://scripts/historical_flight_catalog.gd")
 
 
 func _initialize() -> void:
@@ -24,6 +25,14 @@ func _run_tests() -> void:
 	_expect(str(sn15.get("recovery_mode","")) == "propulsive_pad_landing","SN15 should be represented as a landing-leg pad-landing article.")
 	_expect(ResearchCatalog.get_failure_scenario("none").size() > 0,"No-failure baseline must be available.")
 	_expect(ResearchCatalog.get_failure_scenario("generic_ascent_engine_out_training").size() > 0,"Generic engine-out training must be an explicit optional scenario.")
+	var flight_records := HistoricalFlightCatalog.get_records()
+	_expect(flight_records.size() == 20,"The in-game flight-history browser should contain SN8–SN15 and IFT-01–IFT-15 records.")
+	var ift15 := HistoricalFlightCatalog.get_record("IFT-15")
+	_expect(str(ift15.get("outcome","")).contains("ship_successful_orbital_payload"),"IFT-15 reference should preserve the split Ship-success / booster-abort outcome.")
+	var ift15_events: Array = ift15.get("events",[])
+	_expect(ift15_events.size() == 15,"IFT-15 event order should preserve all fifteen documented sequence entries.")
+	_expect(not ift15_events[0].has("mission_time_s"),"The runtime history viewer must not invent timecodes for sequence-only research records.")
+	_expect(HistoricalFlightCatalog.get_record_display(ift15).contains("not a time-coded replay"),"History viewer should clearly label event order as non-time-coded.");
 
 	var vehicle := VehicleScene.instantiate() as FlightVehicle
 	root.add_child(vehicle)

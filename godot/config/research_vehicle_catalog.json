@@ -189,11 +189,11 @@
       "game_tuned_sea_level_thrust_n": 2250000,
       "thrust_evidence": "GAME_DESIGN",
       "flap_configuration": "Four independently controlled aerodynamic flaps; exact geometry varies by article and is reconstructed",
-      "handling_summary": "Three-engine ascent to about 10 km, header-tank propellant transition, independent flap-controlled belly-flop, landing flip and successful soft landing.",
+      "handling_summary": "Three-engine ascent to about 10 km, header-tank propellant transition, independent flap-controlled belly-flop, landing flip and successful soft landing. A small post-touchdown fire was observed and extinguished; touchdown and post-landing safing are separate outcomes.",
       "recovery_mode": "propulsive_pad_landing",
       "landing_gear_enabled": true,
       "catch_capable": false,
-      "notes": "50 m height is a family-level reconstruction, not a surveyed serial-specific measurement. Early Raptor thrust is not published here; 2.25 MN is a game-tuned proxy used only to make the scenario playable.",
+      "notes": "50 m height is a family-level reconstruction, not a surveyed serial-specific measurement. Early Raptor thrust is not published here; 2.25 MN is a game-tuned proxy used only to make the scenario playable. The simulator currently records post-landing fire only through optional failure challenges; SN15's historical fire-suppression response is a follow-on implementation item.",
       "playable_recovery": true
     }
   ],

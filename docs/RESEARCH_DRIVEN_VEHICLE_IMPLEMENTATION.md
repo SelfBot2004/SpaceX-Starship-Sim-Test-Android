@@ -73,6 +73,12 @@ Normal V1/V2/V3/SN flights do not receive an automatic engine-out. This corrects
 - V3 uses its catch pins, real pad overlap detection and two physical latch constraints. It does not use prototype landing legs.
 - Princess House remains a catch-only recovery destination; SN prototype legs cannot be used there.
 
+## In-game historical flight browser
+
+The flight-planner panel now includes a separate **Flight History / 20 Research References** window. It exposes all five high-altitude prototype records (SN8, SN9, SN10, SN11, SN15) and IFT-01 through IFT-15 from `data/flight_profiles/flight_manifest.json`.
+
+Each record shows the vehicle IDs, reported outcome, source-ordered event sequence, key lesson, source IDs and numeric-telemetry status. The runtime copy deliberately omits `mission_time_s` fields because the source marks these events as not digitised or sequence-only. IFT-15 preserves the split outcome: the Ship achieved orbital payload delivery and tower catch while Super Heavy aborted its catch and diverted offshore. The viewer is a research reference, not a time-coded replay and not a claim that the integrated two-stage mission is already playable.
+
 ## Remaining simulation limitations
 
 This is a research-informed playable approximation, not an engineering-grade digital twin. The active model still lacks validated 6-DOF inertia tensors, changing centre of mass, propellant slosh, measured tank pressure/feed dynamics, full engine start/transient/restart maps, calibrated aerodynamic coefficients, and serial-specific landing-leg structural properties. The 0.58 SN8 feed multiplier, early Raptor thrust proxy, landing gear geometry, touchdown thresholds and fire delay are explicitly game-designed or reconstructed.

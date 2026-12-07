@@ -3,6 +3,7 @@ class_name FlightHud
 
 const LaunchFacilityRegistry = preload("res://scripts/launch_facility_registry.gd")
 const ResearchCatalog = preload("res://scripts/research_vehicle_catalog.gd")
+const HistoricalFlightCatalog = preload("res://scripts/historical_flight_catalog.gd")
 
 signal throttle_changed(value: float)
 signal attitude_changed(pitch: float,yaw: float,roll: float)
@@ -35,6 +36,9 @@ var failure_scenario_selector: OptionButton
 var vehicle_profile_info_label: Label
 var failure_scenario_info_label: Label
 var plan_altitude_label: Label
+var flight_history_window: Window
+var historical_flight_selector: OptionButton
+var historical_flight_info_label: Label
 var throttle_slider: HSlider
 var pitch_slider: HSlider
 var yaw_slider: HSlider
@@ -209,6 +213,11 @@ func _ready() -> void:
 	plan_button.custom_minimum_size.y = 42
 	plan_button.pressed.connect(_open_plan_flight)
 	content.add_child(plan_button)
+	var history_button := Button.new()
+	history_button.text = "FLIGHT HISTORY / 20 RESEARCH REFERENCES"
+	history_button.custom_minimum_size.y = 40
+	history_button.pressed.connect(_open_flight_history)
+	content.add_child(history_button)
 	var auto_hint := Label.new()
 	auto_hint.text = "Plan the trajectory, then launch under manual or autopilot control."
 	auto_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -285,6 +294,7 @@ func _ready() -> void:
 	_build_time_warp_window()
 	_build_operations_window()
 	_build_plan_flight_window()
+	_build_flight_history_window()
 	_build_credits_window()
 
 
@@ -792,6 +802,64 @@ func _build_operations_window() -> void:
 
 func _open_operations() -> void:
 	operations_window.popup_centered()
+
+func _build_flight_history_window() -> void:
+	flight_history_window = Window.new()
+	flight_history_window.title = "STARSHIP FLIGHT HISTORY / RESEARCH REFERENCE"
+	flight_history_window.size = Vector2i(680,680)
+	flight_history_window.min_size = Vector2i(480,420)
+	add_child(flight_history_window)
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left",18)
+	margin.add_theme_constant_override("margin_right",18)
+	margin.add_theme_constant_override("margin_top",16)
+	margin.add_theme_constant_override("margin_bottom",16)
+	flight_history_window.add_child(margin)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation",10)
+	margin.add_child(stack)
+	var title := Label.new()
+	title.text = "SOURCE-ORDERED FLIGHT EVENTS  /  NO FABRICATED TIMECODES"
+	title.add_theme_color_override("font_color",Color(1.0,0.59,0.25))
+	stack.add_child(title)
+	historical_flight_selector = OptionButton.new()
+	for record in HistoricalFlightCatalog.get_records():
+		if not record is Dictionary:
+			continue
+		historical_flight_selector.add_item(str(record.get("id","Flight")))
+		historical_flight_selector.set_item_metadata(historical_flight_selector.item_count-1,str(record.get("id","")))
+	historical_flight_selector.item_selected.connect(_update_historical_flight_info)
+	stack.add_child(historical_flight_selector)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	stack.add_child(scroll)
+	historical_flight_info_label = Label.new()
+	historical_flight_info_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	historical_flight_info_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	historical_flight_info_label.add_theme_color_override("font_color",Color(0.83,0.87,0.89))
+	scroll.add_child(historical_flight_info_label)
+	if historical_flight_selector.item_count > 0:
+		historical_flight_selector.select(0)
+		_update_historical_flight_info(0)
+	var close := Button.new()
+	close.text = "CLOSE"
+	close.pressed.connect(flight_history_window.hide)
+	stack.add_child(close)
+
+
+func _update_historical_flight_info(index: int) -> void:
+	if historical_flight_selector == null or historical_flight_info_label == null:
+		return
+	var record_id := str(historical_flight_selector.get_item_metadata(index))
+	var record := HistoricalFlightCatalog.get_record(record_id)
+	historical_flight_info_label.text = HistoricalFlightCatalog.get_record_display(record)
+
+
+func _open_flight_history() -> void:
+	if flight_history_window != null:
+		flight_history_window.popup_centered_ratio(0.9)
+
 
 func _build_plan_flight_window() -> void:
 	plan_flight_window = Window.new()

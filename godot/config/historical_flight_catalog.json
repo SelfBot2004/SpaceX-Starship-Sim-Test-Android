@@ -1,0 +1,938 @@
+{
+  "schema_version": 1,
+  "source": "data/flight_profiles/flight_manifest.json",
+  "research_document": "docs/STARSHIP_FLIGHT_HISTORY_AND_FAILURE_ANALYSIS.md",
+  "evidence_policy": "Preserve source event order. Do not create mission timestamps when mission_time_s is null or time_precision is not_digitised.",
+  "records": [
+    {
+      "id": "SN8",
+      "vehicle_ids": [
+        "sn8"
+      ],
+      "outcome": "landing_failure",
+      "events": [
+        {
+          "name": "high altitude ascent",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "bellyflop",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "terminal flip",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "landing burn",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "landing thrust shortfall",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        }
+      ],
+      "key_lesson": "Header-tank pressure and usable landing thrust margin matter.",
+      "source_ids": [
+        "ustranscom"
+      ],
+      "numeric_telemetry_status": "not_digitised",
+      "event_data_status": "sequence_only_no_verified_numeric_timestamps"
+    },
+    {
+      "id": "SN9",
+      "vehicle_ids": [
+        "sn9"
+      ],
+      "outcome": "landing_failure",
+      "events": [
+        {
+          "name": "high altitude ascent",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "bellyflop",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "terminal flip",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "landing engine relight failure",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        }
+      ],
+      "key_lesson": "Relight availability is a discrete engine state, not a guaranteed animation.",
+      "source_ids": [
+        "ustranscom"
+      ],
+      "numeric_telemetry_status": "not_digitised",
+      "event_data_status": "sequence_only_no_verified_numeric_timestamps"
+    },
+    {
+      "id": "SN10",
+      "vehicle_ids": [
+        "sn10"
+      ],
+      "outcome": "hard_touchdown_then_post_landing_fire",
+      "events": [
+        {
+          "name": "high altitude ascent",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "bellyflop",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "terminal flip",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "landing burn",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "hard touchdown",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "post landing fire",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        }
+      ],
+      "key_lesson": "Touchdown loads and post-landing hazards continue after contact.",
+      "source_ids": [
+        "ustranscom"
+      ],
+      "numeric_telemetry_status": "not_digitised",
+      "event_data_status": "sequence_only_no_verified_numeric_timestamps"
+    },
+    {
+      "id": "SN11",
+      "vehicle_ids": [
+        "sn11"
+      ],
+      "outcome": "lost_during_landing_sequence",
+      "events": [
+        {
+          "name": "high altitude ascent",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "in flight fire",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "engine controller damage",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "landing engine hard start",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        }
+      ],
+      "key_lesson": "Fault propagation can turn local fire damage into a start transient failure.",
+      "source_ids": [
+        "ustranscom"
+      ],
+      "numeric_telemetry_status": "not_digitised",
+      "event_data_status": "sequence_only_no_verified_numeric_timestamps"
+    },
+    {
+      "id": "SN15",
+      "vehicle_ids": [
+        "sn15"
+      ],
+      "outcome": "successful_high_altitude_landing",
+      "events": [
+        {
+          "name": "high altitude ascent",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "bellyflop",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "terminal flip",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "landing engine start",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "soft touchdown",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "small post-touchdown fire observed and extinguished",
+          "stage": "ship post-landing",
+          "evidence_class": "OBSERVED"
+        }
+      ],
+      "key_lesson": "Successful autonomous landing, followed by a small post-touchdown fire that was extinguished; touchdown and post-landing safing are separate objectives.",
+      "source_ids": [
+        "ustranscom"
+      ],
+      "numeric_telemetry_status": "not_digitised",
+      "event_data_status": "sequence_only_no_verified_numeric_timestamps"
+    },
+    {
+      "id": "IFT-01",
+      "vehicle_ids": [
+        "v1_early_ship_f1",
+        "v1_booster"
+      ],
+      "outcome": "integrated_test_failure",
+      "events": [
+        {
+          "name": "liftoff",
+          "stage": "unknown_or_stack",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "ascent engine anomalies",
+          "stage": "unknown_or_stack",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "loss of control",
+          "stage": "unknown_or_stack",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "flight termination",
+          "stage": "unknown_or_stack",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        }
+      ],
+      "key_lesson": "Engine/feed/flight-control and pad damage; FAA corrective actions.",
+      "source_ids": [
+        "spacex_archive"
+      ],
+      "numeric_telemetry_status": "not_digitised",
+      "event_data_status": "sequence_only_no_verified_numeric_timestamps"
+    },
+    {
+      "id": "IFT-02",
+      "vehicle_ids": [
+        "v1_ship",
+        "v1_booster"
+      ],
+      "outcome": "staging_demonstrated_vehicle_loss",
+      "events": [
+        {
+          "name": "liftoff",
+          "stage": "unknown_or_stack",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "ascent",
+          "stage": "unknown_or_stack",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "hot staging",
+          "stage": "unknown_or_stack",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "booster loss",
+          "stage": "super_heavy",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "ship loss",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        }
+      ],
+      "key_lesson": "Hot staging event sequencing and separation dynamics.",
+      "source_ids": [
+        "spacex_archive"
+      ],
+      "numeric_telemetry_status": "not_digitised",
+      "event_data_status": "sequence_only_no_verified_numeric_timestamps"
+    },
+    {
+      "id": "IFT-03",
+      "vehicle_ids": [
+        "v1_ship",
+        "v1_booster"
+      ],
+      "outcome": "mission_objectives_partial",
+      "events": [
+        {
+          "name": "launch",
+          "stage": "unknown_or_stack",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "in space propellant transfer demonstration",
+          "stage": "unknown_or_stack",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "mission end",
+          "stage": "unknown_or_stack",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        }
+      ],
+      "key_lesson": "Propellant transfer is a complex fluid/thermal operation; not instant inventory transfer.",
+      "source_ids": [
+        "spacex_archive"
+      ],
+      "numeric_telemetry_status": "not_digitised",
+      "event_data_status": "sequence_only_no_verified_numeric_timestamps"
+    },
+    {
+      "id": "IFT-04",
+      "vehicle_ids": [
+        "v1_ship",
+        "v1_booster"
+      ],
+      "outcome": "both_stages_controlled_ocean_splashdown",
+      "events": [
+        {
+          "name": "launch",
+          "stage": "unknown_or_stack",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "staging",
+          "stage": "unknown_or_stack",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "booster descent",
+          "stage": "super_heavy",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "booster splashdown",
+          "stage": "super_heavy",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "ship reentry",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "ship landing flip",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "ship splashdown",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        }
+      ],
+      "key_lesson": "Independent controlled splashdown profiles for both stages.",
+      "source_ids": [
+        "spacex_archive"
+      ],
+      "numeric_telemetry_status": "not_digitised",
+      "event_data_status": "sequence_only_no_verified_numeric_timestamps"
+    },
+    {
+      "id": "IFT-05",
+      "vehicle_ids": [
+        "v1_ship",
+        "v1_booster"
+      ],
+      "outcome": "first_super_heavy_tower_catch",
+      "events": [
+        {
+          "name": "launch",
+          "stage": "unknown_or_stack",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "staging",
+          "stage": "unknown_or_stack",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "booster boostback",
+          "stage": "super_heavy",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "booster landing burn",
+          "stage": "super_heavy",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "booster tower catch",
+          "stage": "super_heavy",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "ship reentry",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "ship landing flip",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "ship ocean splashdown",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        }
+      ],
+      "key_lesson": "Tower catch requires vehicle and ground-system readiness.",
+      "source_ids": [
+        "spacex_archive"
+      ],
+      "numeric_telemetry_status": "event_timeline_only",
+      "event_data_status": "sequence_only_no_verified_numeric_timestamps"
+    },
+    {
+      "id": "IFT-06",
+      "vehicle_ids": [
+        "v1_ship",
+        "v1_booster"
+      ],
+      "outcome": "catch_abort_and_ocean_divert",
+      "events": [
+        {
+          "name": "launch",
+          "stage": "unknown_or_stack",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "staging",
+          "stage": "unknown_or_stack",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "booster boostback",
+          "stage": "super_heavy",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "tower health interlock abort",
+          "stage": "unknown_or_stack",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "booster ocean splashdown",
+          "stage": "super_heavy",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "ship engine relight test",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "ship reentry",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "ship ocean splashdown",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        }
+      ],
+      "key_lesson": "Autonomous safety interlocks can reject a catch; stage diverts independently.",
+      "source_ids": [
+        "spacex_archive"
+      ],
+      "numeric_telemetry_status": "event_timeline_only",
+      "event_data_status": "sequence_only_no_verified_numeric_timestamps"
+    },
+    {
+      "id": "IFT-07",
+      "vehicle_ids": [
+        "v2_ship",
+        "v1_booster"
+      ],
+      "outcome": "booster_catch_ship_lost",
+      "events": [
+        {
+          "name": "launch",
+          "stage": "unknown_or_stack",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "staging",
+          "stage": "unknown_or_stack",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "booster catch",
+          "stage": "super_heavy",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "ship propulsion failure",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "ship loss",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        }
+      ],
+      "key_lesson": "Mixed-generation stack; booster and ship outcomes differ.",
+      "source_ids": [
+        "spacex_archive"
+      ],
+      "numeric_telemetry_status": "not_digitised",
+      "event_data_status": "sequence_only_no_verified_numeric_timestamps"
+    },
+    {
+      "id": "IFT-08",
+      "vehicle_ids": [
+        "v2_ship",
+        "v1_booster"
+      ],
+      "outcome": "booster_catch_ship_lost",
+      "events": [
+        {
+          "name": "launch",
+          "stage": "unknown_or_stack",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "staging",
+          "stage": "unknown_or_stack",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "booster catch",
+          "stage": "super_heavy",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "ship engine bay event",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "ship loss",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        }
+      ],
+      "key_lesson": "Engine-bay and propellant/fire fault propagation.",
+      "source_ids": [
+        "spacex_archive"
+      ],
+      "numeric_telemetry_status": "not_digitised",
+      "event_data_status": "sequence_only_no_verified_numeric_timestamps"
+    },
+    {
+      "id": "IFT-09",
+      "vehicle_ids": [
+        "v2_ship",
+        "v1_booster"
+      ],
+      "outcome": "both_stages_lost",
+      "events": [
+        {
+          "name": "launch",
+          "stage": "unknown_or_stack",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "staging",
+          "stage": "unknown_or_stack",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "first reflown booster",
+          "stage": "super_heavy",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "boostback and landing failures",
+          "stage": "unknown_or_stack",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        }
+      ],
+      "key_lesson": "Reuse introduces inspection/maintenance and accumulated component condition.",
+      "source_ids": [
+        "spacex_archive"
+      ],
+      "numeric_telemetry_status": "not_digitised",
+      "event_data_status": "sequence_only_no_verified_numeric_timestamps"
+    },
+    {
+      "id": "IFT-10",
+      "vehicle_ids": [
+        "v2_ship",
+        "v1_booster"
+      ],
+      "outcome": "major_objectives_and_controlled_splashdowns",
+      "events": [
+        {
+          "name": "launch",
+          "stage": "unknown_or_stack",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "payload deployment",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "ship in space test",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "booster ocean splashdown",
+          "stage": "super_heavy",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "ship ocean splashdown",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        }
+      ],
+      "key_lesson": "Later V2/Gen-1 booster mission and ocean recovery profile.",
+      "source_ids": [
+        "spacex_archive"
+      ],
+      "numeric_telemetry_status": "not_digitised",
+      "event_data_status": "sequence_only_no_verified_numeric_timestamps"
+    },
+    {
+      "id": "IFT-11",
+      "vehicle_ids": [
+        "v2_ship",
+        "v1_booster"
+      ],
+      "outcome": "major_objectives_and_controlled_splashdowns",
+      "events": [
+        {
+          "name": "launch",
+          "stage": "unknown_or_stack",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "payload or mission objectives",
+          "stage": "unknown_or_stack",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "booster recovery",
+          "stage": "super_heavy",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "ship ocean splashdown",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        }
+      ],
+      "key_lesson": "Final V2 Ship / first-generation booster campaign pairing.",
+      "source_ids": [
+        "spacex_archive"
+      ],
+      "numeric_telemetry_status": "not_digitised",
+      "event_data_status": "sequence_only_no_verified_numeric_timestamps"
+    },
+    {
+      "id": "IFT-12",
+      "vehicle_ids": [
+        "v3_ship",
+        "v3_booster"
+      ],
+      "outcome": "v3_debut_booster_recovery_unsuccessful_ship_splashdown",
+      "events": [
+        {
+          "name": "pad2 launch",
+          "stage": "unknown_or_stack",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "engine out ascent",
+          "stage": "unknown_or_stack",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "staging",
+          "stage": "unknown_or_stack",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "booster return failure",
+          "stage": "super_heavy",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "ship payload deployment",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "ship engine out",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "ship ocean splashdown",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        }
+      ],
+      "key_lesson": "V3 and Raptor 3 debut; preserve per-stage outcomes.",
+      "source_ids": [
+        "spacex_archive",
+        "spacex_updates"
+      ],
+      "numeric_telemetry_status": "not_digitised",
+      "event_data_status": "sequence_only_no_verified_numeric_timestamps"
+    },
+    {
+      "id": "IFT-13",
+      "vehicle_ids": [
+        "v3_ship",
+        "v3_booster"
+      ],
+      "outcome": "payload_deployment_and_ship_splashdown_booster_boostback_curtailed",
+      "events": [
+        {
+          "name": "launch",
+          "stage": "unknown_or_stack",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "booster directional flip",
+          "stage": "super_heavy",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "booster boostback all 33 engines reported",
+          "stage": "super_heavy",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "boostback burn ended early",
+          "stage": "super_heavy",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "ship flap guided descent",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "Ship three-engine relight",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "ship landing flip",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "ship splashdown",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        }
+      ],
+      "key_lesson": "Revised booster flip/boostback sequencing and flap-guided Ship return.",
+      "source_ids": [
+        "spacex_archive",
+        "spacex_updates"
+      ],
+      "numeric_telemetry_status": "event_timeline_only",
+      "event_data_status": "sequence_only_no_verified_numeric_timestamps"
+    },
+    {
+      "id": "IFT-14",
+      "vehicle_ids": [
+        "v3_ship",
+        "v3_booster"
+      ],
+      "outcome": "orbital_mission_payload_delivery_and_ocean_returns",
+      "events": [
+        {
+          "name": "orbital insertion",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "payload deployment",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "booster one engine shutdown ascent",
+          "stage": "super_heavy",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "booster 31 engine boostback relight reported",
+          "stage": "super_heavy",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "booster ocean splashdown",
+          "stage": "super_heavy",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "ship deorbit",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "ship entry",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "ship landing burn",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        },
+        {
+          "name": "ship ocean splashdown",
+          "stage": "ship",
+          "evidence_class": "PRIMARY_PUBLISHED"
+        }
+      ],
+      "key_lesson": "First orbital mission and payload delivery in this campaign; distinct experimental booster trajectory.",
+      "source_ids": [
+        "spacex_archive",
+        "spacex_updates"
+      ],
+      "numeric_telemetry_status": "published_event_timeline",
+      "event_data_status": "sequence_only_no_verified_numeric_timestamps"
+    },
+    {
+      "id": "IFT-15",
+      "vehicle_ids": [
+        "v3_ship",
+        "v3_booster"
+      ],
+      "outcome": "ship_successful_orbital_payload_and_tower_catch_booster_catch_abort_ocean_loss",
+      "events": [
+        {
+          "name": "Launch",
+          "stage": "unknown_or_stack",
+          "evidence_class": "DOCUMENTED"
+        },
+        {
+          "name": "Super Heavy main engine cutoff",
+          "stage": "super_heavy",
+          "evidence_class": "DOCUMENTED"
+        },
+        {
+          "name": "Hot staging and stage separation",
+          "stage": "both_stages",
+          "evidence_class": "DOCUMENTED"
+        },
+        {
+          "name": "Super Heavy boostback burn begins",
+          "stage": "super_heavy",
+          "evidence_class": "DOCUMENTED"
+        },
+        {
+          "name": "Low-fuel-mass alarm reported during booster boostback; initial indication only",
+          "stage": "super_heavy",
+          "evidence_class": "PUBLIC_STATEMENT"
+        },
+        {
+          "name": "Super Heavy boostback burn ends early",
+          "stage": "super_heavy",
+          "evidence_class": "DOCUMENTED"
+        },
+        {
+          "name": "Guidance detects booster outside expected catch corridor and automatically aborts tower catch",
+          "stage": "super_heavy",
+          "evidence_class": "DOCUMENTED"
+        },
+        {
+          "name": "Booster diverts offshore and is lost during the divert sequence",
+          "stage": "super_heavy",
+          "evidence_class": "DOCUMENTED"
+        },
+        {
+          "name": "Ship reaches orbital trajectory",
+          "stage": "ship",
+          "evidence_class": "DOCUMENTED"
+        },
+        {
+          "name": "Deployment of 26 Starlink V3 satellites",
+          "stage": "ship",
+          "evidence_class": "DOCUMENTED"
+        },
+        {
+          "name": "Ship completes approximately 14 orbital revolutions",
+          "stage": "ship",
+          "evidence_class": "DOCUMENTED"
+        },
+        {
+          "name": "Ship performs deorbit burn",
+          "stage": "ship",
+          "evidence_class": "DOCUMENTED"
+        },
+        {
+          "name": "Ship re-enters Earth's atmosphere",
+          "stage": "ship",
+          "evidence_class": "DOCUMENTED"
+        },
+        {
+          "name": "Ship performs landing burn and landing flip",
+          "stage": "ship",
+          "evidence_class": "DOCUMENTED"
+        },
+        {
+          "name": "Ship is successfully caught by Starbase tower",
+          "stage": "ship",
+          "evidence_class": "DOCUMENTED"
+        }
+      ],
+      "key_lesson": "Flight 15 is a split outcome: Ship achieved orbital payload deployment and the first Ship tower catch; Super Heavy's boostback ended early after a reported low-fuel-mass alarm, then its autonomous guidance correctly aborted an off-corridor catch and diverted offshore. The alarm's underlying cause remained unresolved in available reporting.",
+      "source_ids": [
+        "spaceflightnow_f15",
+        "spacecom_f15",
+        "spacex_archive"
+      ],
+      "numeric_telemetry_status": "published_approximate_timeline_not_digitised",
+      "event_data_status": "postflight_outcome_verified_event_sequence_only"
+    }
+  ]
+}
