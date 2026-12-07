@@ -2361,8 +2361,8 @@ func start_planned_flight(plan: Dictionary) -> void:
 	start_automated_test_flight()
 
 
-func start_automated_test_flight() -> void:
-	reset_flight_test()
+func start_automated_test_flight(preserve_position: bool = false) -> void:
+	reset_flight_test(preserve_position)
 	if propellant_remaining_kg <= 0.0:
 		autopilot_phase = "NO FUEL"
 		return
@@ -2582,9 +2582,10 @@ func set_launch_site_origin(origin: Vector3) -> void:
 	target_position = origin
 
 
-func reset_flight_test() -> void:
+func reset_flight_test(preserve_position: bool = false) -> void:
 	freeze = true
-	global_transform = Transform3D(Basis.IDENTITY,launch_site_origin+Vector3(-120.0,25.125,0.0))
+	if not preserve_position:
+		global_transform = Transform3D(Basis.IDENTITY,launch_site_origin+Vector3(-120.0,25.125,0.0))
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	sleeping = false
