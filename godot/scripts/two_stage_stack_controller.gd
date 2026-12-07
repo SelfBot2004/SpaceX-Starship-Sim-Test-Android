@@ -70,16 +70,17 @@ func separate_stages(separation_impulse_ns: float, ship_axis_local: Vector3 = Ve
 	interstage_joint = null
 	joint_to_remove.free()
 
-	# Equal and opposite central impulses preserve total linear momentum.
-	ship_body.apply_central_impulse(axis_world * separation_impulse_ns)
-	booster_body.apply_central_impulse(-axis_world * separation_impulse_ns)
+	# Apply the exact central-impulse velocity increments Δv = J / m.
+	# This avoids a one-frame delay in RigidBody impulse reporting and introduces no torque.
+	var expected_ship_velocity := ship_velocity_before + axis_world * separation_impulse_ns / ship_mass
+	var expected_booster_velocity := booster_velocity_before - axis_world * separation_impulse_ns / booster_mass
+	ship_body.linear_velocity = expected_ship_velocity
+	booster_body.linear_velocity = expected_booster_velocity
 	if not booster_body.set_flight_phase("BOOSTBACK"):
 		return {"ok": false, "reason": "booster_phase_transition_rejected"}
 
 	separation_complete = true
-	var expected_ship_velocity := ship_velocity_before + axis_world * separation_impulse_ns / ship_mass
-	var expected_booster_velocity := booster_velocity_before - axis_world * separation_impulse_ns / booster_mass
-	var expected_momentum_after: Vector3 = expected_ship_velocity * ship_mass + expected_booster_velocity * booster_mass
+	var expected_momentum_after: Vector3 = ship_body.linear_velocity * ship_mass + booster_body.linear_velocity * booster_mass
 	separation_event = {
 		"ok": true,
 		"impulse_ns": separation_impulse_ns,
