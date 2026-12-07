@@ -1,12 +1,15 @@
 extends SceneTree
 
 const Contracts = preload("res://simulation/simulation_contracts.gd")
+const FlightBody = preload("res://simulation/flight_state.gd")
 var failures: Array[String] = []
 
 func _initialize() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
+	var runtime_body = FlightBody.new()
+	_check(Contracts.validate_simulation_state(runtime_body.to_dict()).valid, "Runtime flight-body snapshot conforms to the versioned state contract")
 	var state := {
 		"schema_version": Contracts.SCHEMA_VERSION,
 		"simulation_time_s": 12.5,
