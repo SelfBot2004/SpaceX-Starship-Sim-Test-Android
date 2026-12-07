@@ -1889,6 +1889,9 @@ func _enter_flight_deck() -> void:
 
 func _on_control_mode_selected(mode: String) -> void:
 	_write_debug_event("CONTROL_MODE_SELECTED","mode=%s" % mode)
+	if booster != null and is_instance_valid(booster) and stack_controller != null and not stack_controller.separation_complete and booster.flight_phase == "ASCENT":
+		booster.set_control_mode(mode)
+		return
 	if mode == "AUTOPILOT" and vehicle.autopilot_phase == "IDLE":
 		vehicle.start_automated_test_flight()
 	else:
