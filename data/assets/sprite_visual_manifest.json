@@ -115,6 +115,66 @@
         "CC-01 SN20 tile inspection close-up: visible tile faces, gaps, edges and coverage boundary"
       ],
       "rights_note": "Original vector artwork; CC-01 is used as observation only and is not embedded or copied."
+    },
+    {
+      "id": "TEX-STARSHIP-ROLL-NORMAL",
+      "path": "assets/sprites/starship_roll_normal.svg",
+      "dimensions": [
+        1280,
+        512
+      ],
+      "channel": "tangent-space normal, OpenGL +Y",
+      "status": "first_pass_procedural_normal_map"
+    },
+    {
+      "id": "TEX-STARSHIP-ROLL-SPECULAR",
+      "path": "assets/sprites/starship_roll_specular.svg",
+      "dimensions": [
+        1280,
+        512
+      ],
+      "channel": "specular intensity",
+      "status": "first_pass_procedural_specular_map"
+    },
+    {
+      "id": "TEX-VEHICLE-DETAIL-NORMAL",
+      "path": "assets/sprites/vehicle_surface_detail_normal.svg",
+      "dimensions": [
+        1280,
+        512
+      ],
+      "channel": "tangent-space normal, OpenGL +Y",
+      "status": "first_pass_procedural_normal_map"
+    },
+    {
+      "id": "TEX-VEHICLE-DETAIL-SPECULAR",
+      "path": "assets/sprites/vehicle_surface_detail_specular.svg",
+      "dimensions": [
+        1280,
+        512
+      ],
+      "channel": "specular intensity",
+      "status": "first_pass_procedural_specular_map"
+    },
+    {
+      "id": "TEX-VEHICLE-PARTS-NORMAL",
+      "path": "assets/sprites/vehicle_parts_normal.svg",
+      "dimensions": [
+        512,
+        256
+      ],
+      "channel": "tangent-space normal, OpenGL +Y",
+      "status": "first_pass_procedural_normal_map"
+    },
+    {
+      "id": "TEX-VEHICLE-PARTS-SPECULAR",
+      "path": "assets/sprites/vehicle_parts_specular.svg",
+      "dimensions": [
+        512,
+        256
+      ],
+      "channel": "specular intensity",
+      "status": "first_pass_procedural_specular_map"
     }
   ],
   "production_asset_families": [
@@ -368,6 +428,26 @@
         "rolled sheet"
       ],
       "rights": "reference_only_in_current_art_pass"
+    }
+  ],
+  "material_resources": [
+    {
+      "path": "assets/materials/starship_roll_canvas_texture.tres",
+      "diffuse": "assets/sprites/starship_roll_sheet.svg",
+      "normal": "assets/sprites/starship_roll_normal.svg",
+      "specular": "assets/sprites/starship_roll_specular.svg"
+    },
+    {
+      "path": "assets/materials/vehicle_surface_detail_canvas_texture.tres",
+      "diffuse": "assets/sprites/vehicle_surface_detail.svg",
+      "normal": "assets/sprites/vehicle_surface_detail_normal.svg",
+      "specular": "assets/sprites/vehicle_surface_detail_specular.svg"
+    },
+    {
+      "path": "assets/materials/vehicle_parts_canvas_texture.tres",
+      "diffuse": "assets/sprites/vehicle_parts_atlas.svg",
+      "normal": "assets/sprites/vehicle_parts_normal.svg",
+      "specular": "assets/sprites/vehicle_parts_specular.svg"
     }
   ]
 }
