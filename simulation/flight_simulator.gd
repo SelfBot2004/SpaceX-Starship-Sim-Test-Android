@@ -93,6 +93,8 @@ func stop_plan() -> void:
 	orbital_guidance_active = false
 	booster_recovery_active = false
 	booster_catch_ready = false
+	entry_guidance_active = false
+	vehicle.attitude_rate_limit_rad_s = 0.45
 
 func engage_entry_guidance() -> void:
 	entry_guidance.reset()
