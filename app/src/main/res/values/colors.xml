@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <color name="space_black">#080D13</color>
-    <color name="panel_dark">#111B25</color>
-    <color name="signal_orange">#F28C28</color>
-    <color name="signal_white">#F3F6F8</color>
-    <color name="muted_text">#9AA8B5</color>
-</resources>

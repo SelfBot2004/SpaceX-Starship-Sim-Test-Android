@@ -1,0 +1,183 @@
+# Development Plan — SFS-Inspired Starship Flight Sandbox
+
+**Revision:** 1.0  
+**Date:** 7 December 2026  
+**Status:** New direction / planning baseline  
+**Engine:** Godot 4.x (retain current engine family; no migration approved)  
+**Target:** Android first  
+**Working branch:** `rewrite/sfs-inspired-foundation`
+
+## 1. Product definition
+
+Build a focused, approachable spaceflight sandbox inspired by the development philosophy and gameplay loop of Spaceflight Simulator: modular vehicle construction, clear physics, rapid experimentation, staged flight and recoverable failures.
+
+This is not a general-purpose Kerbal-style solar-system game. Its identity is Starship and Super Heavy: assembling the two-stage vehicle, launching it, hot-staging, flying the ship, performing atmospheric entry and landing, and recovering the booster.
+
+**Presentation recommendation:** simulate motion in a 2D flight plane and render it with a 2.5D visual treatment. Use orthographic side-on flight views, detailed 3D-looking vehicle models, lighting, particles and layered scenery. A separate simplified orbital map can display the trajectory. This avoids the cost and control complexity of a full 3D physics world while retaining visual depth.
+
+## 2. V1 player loop
+
+1. Select a Starship/Super Heavy configuration or open the compact vehicle builder.
+2. Inspect stage, engine, propellant and payload settings.
+3. Launch from the Starbase pad.
+4. Control the vehicle manually, with stability assist or autopilot.
+5. Execute hot staging and separate the two stages.
+6. Fly the ship toward orbit or a mission target.
+7. Perform deorbit/entry, belly-flop, flip and landing.
+8. Fly the booster through boostback and return, then attempt a tower catch or divert to an ocean landing.
+9. Review telemetry, vehicle condition and mission outcome; retry or modify the design.
+
+The first playable milestone may use fixed, known-good vehicle presets before the complete builder is finished. Do not block a playable flight on a sophisticated editor.
+
+## 3. V1 scope
+
+### Core gameplay — keep
+- One Earth/Starbase environment with a launch pad, tower, nearby coast/ocean and essential ground infrastructure.
+- Starship and Super Heavy as separate, independently controlled stages.
+- Compact modular vehicle configuration: tanks, engine clusters, nose/ship body, flaps/grid fins, interstage/hot-stage interface and payload.
+- Per-stage dry mass, propellant mass, thrust, specific impulse, engine count and basic engine state.
+- Dynamic total mass and centre of mass as fuel burns or hardware separates.
+- Fixed-step 2D flight simulation with gravity, thrust, drag, lift, torque, gimbal and atmospheric density.
+- Engine start, shutdown, throttle, gimbal and individual engine-out states at a gameplay-appropriate level.
+- Staging, hot-staging event sequence and separation impulse.
+- Manual control, stability assist and a small number of phase-specific autopilot modes.
+- Basic two-body orbital prediction and a simple orbit/map view; no full 3D inclination simulation in V1.
+- Starship entry, belly-flop, flap control, flip manoeuvre, landing burn and landing contact.
+- Super Heavy boostback, entry, landing guidance and a meaningful tower-catch attempt; safe abort/divert must remain possible.
+- Basic damage/failure events, inspection summary, flight recorder and scenario restart.
+- Touch-first controls, readable telemetry, warnings and camera options.
+- Save/load for vehicle designs and a small set of scenarios.
+
+### Presentation — keep
+- Detailed Starship/Super Heavy silhouettes and visible variant differences.
+- 2.5D lighting/material treatment, exhaust, smoke, shock/heating effects and camera shake used sparingly.
+- Side-on flight camera, chase camera, close-up/cinematic camera and a simple orbital map.
+- Starbase launch-site set dressing sufficient to sell scale and the launch/recovery loop.
+- Clear mission-control HUD with optional audio callouts.
+
+### Explicitly out of V1
+- Full 3D rigid-body flight and free camera orbital exploration.
+- Multiple persistent worlds, full KSC/VAB recreation, Moon/Mars locations and interplanetary campaigns.
+- Full unrestricted rocket construction with hundreds of parts.
+- CFD, FEA, N-body gravity, full cryogenic feed-system dynamics, full thermodynamics, detailed slosh, real-time structural simulation or full fluid/ocean simulation.
+- Advanced dynamic weather, volumetric cloud simulation, complete ground logistics and full Mechazilla hydraulic modelling.
+- Multiplayer, replay editor, mod marketplace, voice acting and large career progression.
+- A bespoke physics engine or a replacement game engine.
+
+## 4. Engineering strategy: code reuse first
+
+Do not start by recreating every system. Audit existing open-source implementations, then selectively port small, proven subsystems into Godot/GDScript.
+
+Priority order:
+1. Vehicle configuration and staged mass accounting.
+2. 2D rigid-body equations and fixed-step integration.
+3. Atmospheric model and aerodynamic forces.
+4. Orbital state and orbit prediction.
+5. Guidance/autopilot state machine.
+6. Telemetry/event recording.
+7. Vehicle builder interaction and save format.
+8. Re-entry/landing control and contact handling.
+
+Use a clean implementation boundary: upstream code is a reference or a small licensed port, not a dependency on another game's runtime or a large foreign engine framework. Every reuse decision must pass the code-reuse gate in `docs/CODE_REUSE_AUDIT.md`.
+
+## 5. Technical architecture
+
+### Simulation
+- One authoritative simulation state in SI units.
+- Fixed timestep independent of render frame rate.
+- 2D position, velocity, orientation and angular velocity for each active stage.
+- Forces applied at defined locations so thrust vectoring and aerodynamic torque can affect attitude.
+- Mass properties recomputed from remaining propellant and attached components.
+- A stage graph defines attachment, staging order, separation impulse and which stage owns each engine/tank.
+- Physics calculations are isolated from Godot nodes and rendering.
+- Use a stable, testable integrator; compare symplectic/semi-implicit Euler and RK4 on representative flight cases before selecting. Do not assume a more complex integrator is automatically better.
+
+### Vehicle and content data
+- JSON or Godot Resources for vehicle configurations, engine profiles, scenarios and tuning.
+- Stable IDs, schema versions, SI units and evidence/provenance fields.
+- Distinguish source-confirmed values, observed values, engineering estimates and game-tuned values.
+- The preserved `data/` archive is input/reference material; validate and adapt it rather than blindly treating old runtime contracts as final.
+
+### Rendering and UI
+- Keep the simulation plane separate from the 2.5D visual scene.
+- Render vehicle pose from simulation state; visuals must not drive flight physics.
+- Use LOD, pooled particles and bounded effects.
+- Touch controls are large, configurable and safe-area aware.
+- HUD displays flight phase, altitude, velocity, dynamic pressure, acceleration, propellant, engine state, orbit data and warnings as relevant.
+
+### Reliability
+- Unit tests for mass, thrust, gravity, drag, orbit and staging.
+- Deterministic scenario regression tests for ascent, staging, orbit, entry, landing and booster return.
+- Failure cases must include engine-out, insufficient propellant, excessive attitude, bad staging and catch abort.
+- Automated Godot headless checks before Android export.
+- Physical-device acceptance on the Galaxy A15 class of device before release claims.
+
+## 6. Delivery phases and exit gates
+
+### Phase 0 — repository and reuse foundation
+- Preserve the research archive.
+- Replace old project documentation with this plan and the code-reuse register.
+- Inspect upstream candidates and record exact commits, licences, reusable files and limitations.
+- Create a minimal Godot project skeleton only after the architecture is agreed.
+**Exit:** clean branch, preserved research, reproducible source/licence register, no legacy runtime dependency.
+
+### Phase 1 — first playable flight body
+- Minimal title/scenario entry.
+- One Starship body, one engine group, gravity, thrust, drag, attitude and touch input.
+- Fixed timestep, telemetry strip and restart.
+**Exit:** launch, throttle, pitch and controlled powered flight in a repeatable test scenario.
+
+### Phase 2 — modular vehicle and staging
+- Vehicle configuration data, stage graph, mass/CoM accounting, engine groups and separation.
+- Compact builder or configuration screen.
+- Hot-staging sequence.
+**Exit:** assembled two-stage stack launches and separates without state discontinuity or mass-accounting errors.
+
+### Phase 3 — orbit and mission control
+- Orbit prediction, apoapsis/periapsis display, orbital map and basic insertion/deorbit guidance.
+- Flight recorder and scenario save/restart.
+**Exit:** repeatable ascent to a stable, game-scale orbit and a controlled deorbit setup.
+
+### Phase 4 — Starship entry and landing
+- Atmospheric density, drag/lift, flap control, belly-flop attitude, flip and landing-burn logic.
+- Landing gear/contact proxy and post-landing state.
+**Exit:** at least one repeatable controlled landing profile with telemetry and failure diagnostics.
+
+### Phase 5 — Super Heavy return and catch
+- Booster-specific control profile, boostback, entry, landing guidance and tower-relative approach.
+- Contact geometry, relative-speed limits, catch go/no-go, abort and ocean divert.
+**Exit:** repeatable booster return with a valid catch attempt and a safe abort path.
+
+### Phase 6 — Starbase, presentation and content
+- One optimised Starbase scene, tower/pad/coastline, day/night, plume/smoke and cinematic cameras.
+- More vehicle variants, scenarios, engine failures and inspection content.
+**Exit:** cohesive playable sandbox with all core loops accessible.
+
+### Phase 7 — Android stabilisation and release
+- Profile memory, thermal behaviour, frame time, loading and input on target hardware.
+- 720p baseline, stable 30 FPS floor, 60 FPS optimisation target.
+- Automated regression, Android export, install and real-device smoke test.
+**Exit:** release candidate with documented test results, known limitations and attribution notices.
+
+## 7. Acceptance principles
+
+- A complete, small flight loop beats a large collection of disconnected systems.
+- A catch may be aborted; player-visible safety logic must not force a bad recovery.
+- Fuel burn changes mass and centre of mass.
+- Engine command, ignition and stable thrust are distinct states.
+- Staging is a physical event, not a visual animation alone.
+- Landing and post-landing safing are separate outcomes.
+- Every telemetry value is either calculated from simulation state or explicitly labelled as illustrative.
+- Performance claims require device measurements.
+
+## 8. Immediate next tasks
+
+1. Complete the code-reuse audit of the MIT 2D rocket simulator, Godot 4.7 Astrarium, SFSim, Human Space Program and relevant SFS mods.
+2. Choose the minimum set of algorithms to port; do not import a whole game.
+3. Define the new simulation-state schema and 2D coordinate conventions.
+4. Build the Phase 1 vertical slice before expanding the builder or world.
+5. Run a short, deterministic flight regression suite after each physics change.
+
+## 9. Scope decision log
+
+This plan supersedes the old 3D simulator roadmap on this branch. The previous implementation and planning history remain on legacy branches and in Git history for recovery. The research archive is intentionally retained for future projects and for validating Starship-specific behaviour.

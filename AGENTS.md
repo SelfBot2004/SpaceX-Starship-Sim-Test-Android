@@ -1,49 +1,37 @@
-# Repository agent and contributor instructions
+# Development Agent Rules
 
-Read this file before changing this repository.
+## Product direction
+Build an Android-first, SFS-inspired Starship/Super Heavy flight sandbox. The current approved direction is a 2D simulation plane with a 2.5D visual presentation, one Starbase/Earth setting, modular vehicle construction and physics-driven flight. Read `docs/DEVELOPMENT_PLAN.md` before proposing implementation.
 
-## Mandatory first reads
-1. [Implementation Handbook](docs/IMPLEMENTATION_HANDBOOK.md)
-2. [Master Feature Register — complete approved product scope](docs/MASTER_FEATURE_REGISTER.md)
-3. [Current execution plan and gates](docs/IMPLEMENTATION_WORK_ORDER.md)
-3. [Master game plan](docs/GAME_PLAN.md)
-4. [Development roadmap](docs/DEVELOPMENT_ROADMAP.md)
-5. The system-specific guide linked by the task.
+## Work discipline
+- Work only on `rewrite/sfs-inspired-foundation` or a specifically approved child branch.
+- Never push to `main`, merge a pull request, delete legacy branches, or rewrite Git history without explicit approval.
+- Make small, reviewable commits with one coherent purpose.
+- Do not claim a build, test, APK install or device test passed unless it was actually run and its result observed.
+- Prefer a minimal working vertical slice over scaffolding many incomplete systems.
+- Keep simulation state, visual presentation, UI and content data separated.
+- Use a fixed simulation timestep and explicit units (SI internally).
+- Recompute mass properties as propellant is consumed and stages are separated.
+- Keep the simulation deterministic enough for repeatable regression tests.
+- Use real vehicle data only with source and evidence classification; distinguish confirmed, observed, inferred and game-tuned values.
+- No fake telemetry, fake test results, or invented performance figures.
 
-## Project rules
-- This is an Android-first, four-World, sandbox Starship flight simulator built with Godot 4. It is not a career, tycoon, progression or replay game.
-- The primary initial device is the Samsung Galaxy A15 5G. Desktop CI is not device validation.
-- Keep the existing four-World requirement. Each World must own its own mutable simulation state and persistent assets.
-- Use SI units. In physical scenes, 1 Godot world unit represents 1 metre unless a documented conversion is unavoidable.
-- Ship and Super Heavy must become separate physical vehicles with independent engines, propellant, guidance, failure, recovery and persistence.
-- A catch is successful only through actual physics contacts, valid relative motion and load/constraint checks. Never fake a catch by snapping, teleporting, zeroing velocity or freezing the vehicle.
-- Distinguish verified historical facts, estimates, engineering inferences and game-designed abstractions. Never invent confidential SpaceX data.
-- No SpaceX logo or claim of affiliation. Record source, licence, exact asset revision/hash, attribution and modifications for every third-party asset. Do not ship assets until redistribution rights are verified.
-- Keep performance and memory appropriate for a 4 GB Android device. Profile before adding visual complexity.
-- Do not merge, close, retarget or rewrite existing branches/PRs unless the user explicitly instructs it.
-- Do not change project scope or start implementation merely because a guide describes it. Follow the user's explicit task.
-- Do not report a feature complete because a data record, mock-up, placeholder, visual proxy or schema exists.
+## Code reuse
+- Inspect the exact upstream files and commit before copying or porting.
+- Verify the licence applies to the exact files being reused; check subdirectory licences and asset/data terms separately.
+- Preserve required notices and record source URL, commit SHA, file paths, licence, modifications and destination.
+- Do not copy code with no licence, AGPL code, or proprietary SFS assemblies into this project without a separately approved licensing decision.
+- Prefer small algorithm ports over wholesale framework imports.
+- Do not import Unity-specific projects or large frameworks just because they are open source.
+- Never copy SFS proprietary code, assets, game data or reverse-engineered assemblies.
 
-## Required status vocabulary
-Use the project's lifecycle exactly and state evidence:
-- PLANNED
-- IN DEVELOPMENT
-- IMPLEMENTED
-- AUTOMATED TESTED
-- DEVICE TESTED
-- RELEASED
+## Android constraints
+- Optimise for the Samsung Galaxy A15 5G class of device.
+- 720p is the initial target resolution; stable 30 FPS is the acceptance floor, with 60 FPS as an optimisation goal.
+- Keep memory, draw calls, shader cost and scene complexity bounded.
+- Avoid mandatory desktop-only build steps for routine iteration where possible.
 
-A feature may advance only when its gate is met. Record the tested commit SHA, test command/workflow, result, device details where applicable, and known limitations.
-
-## Change discipline
-- Inspect the current branch, HEAD, working tree equivalent, existing implementation and tests before editing.
-- Prefer small, isolated, reviewable commits.
-- Add or update automated tests with each behavioural change.
-- Update the relevant guide, roadmap, README and status records when reality changes.
-- Never silently overwrite user work or reset a branch.
-- Keep development PRs draft until the user asks otherwise.
-
-
-## Complete approved product scope
-
-`docs/MASTER_FEATURE_REGISTER.md` is the canonical approved backlog for the complete simulator feature set. Read it before adding, removing or narrowing product scope. All entries remain PLANNED until runtime implementation and their required test/device evidence exist. Preserve the four-World, Android-first, Earth-first and physical-integrity constraints. The explicitly excluded career/tycoon/progression and player-facing replay concepts must not be reintroduced.
+## Research preservation
+- Treat `data/`, `docs/research/`, `docs/assets/` and the retained technical studies as an evidence archive.
+- Do not overwrite raw research to match game tuning.
+- Add new research rather than silently changing source findings.

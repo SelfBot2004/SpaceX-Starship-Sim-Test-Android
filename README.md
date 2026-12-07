@@ -1,77 +1,24 @@
-# Starship Flight Simulator
+# Starship Flight Sandbox
 
-A sandbox-first, fully 3D Starship and Super Heavy flight simulator project for Android, initially targeting the Samsung Galaxy A15 5G.
+An Android-first, SFS-inspired Starship and Super Heavy flight sandbox. The project is restarting around modular vehicle construction, approachable physics-driven flight, rapid iteration and selective reuse of properly licensed open-source code.
 
-> **Unofficial fan project.** This project is not affiliated with, endorsed by, sponsored by, or approved by SpaceX, NASA, or any other launch provider. SpaceX, Starship, Super Heavy, Raptor and related names and marks belong to their respective owners. Product names are used only to identify the real-world subject being studied.
+## Current direction
 
-## Visual identity
+- Godot 4.x remains the intended engine; no engine migration is approved.
+- The simulation is 2D in a single flight plane, with a 2.5D visual presentation.
+- The initial environment is one Starbase/Earth setting.
+- The first playable path prioritises vehicle assembly, launch, staging, orbital flight, Starship entry/landing and Super Heavy recovery.
+- Build from working, narrow systems. Do not build a large simulation framework before the first complete flight loop.
 
-The project uses the plain title **Starship Flight Simulator** and an original heat-shield-inspired tile motif. The mark is a tessellating field of staggered hexagons with dark ceramic and stainless-grey tones and a restrained signal-orange accent. It deliberately avoids SpaceX logos, wordmarks and corporate visual identity. The same independent motif is used on the title screen and Android launcher icon.
+## Research archive
 
-## Android V1
+The `data/` directory and `docs/research/`, `docs/assets/`, and retained technical reference documents contain the earlier Starship research. They are reference material, not proof that any feature has been implemented.
 
-The repository includes a native Android beta title-screen shell and a separate Godot 4 flight-test prototype. The Godot project now has a 3D test vehicle, automated vertical flight/landing demonstrator and live atmosphere controls. A standalone ARM64 Android beta APK has been exported and signature-verified; the original Kotlin APK remains the menu/diagnostics shell. See [Android V1 details](docs/ANDROID_V1.md), and the [APK handler and verifier](tools/README_APK.md). A GitHub Actions workflow builds and verifies a development APK. The app includes user-controlled, AI-readable diagnostics exports; see [the diagnostics format](docs/AI_READABLE_DIAGNOSTICS.md).
+Start with:
+- [Development plan](docs/DEVELOPMENT_PLAN.md)
+- [Code reuse audit](docs/CODE_REUSE_AUDIT.md)
+- [Research archive index](docs/RESEARCH_ARCHIVE_INDEX.md)
 
-## AI transparency
+## Licence and provenance
 
-Starship Flight Simulator is developed with assistance from artificial intelligence tools. AI is used as a development aid for brainstorming, technical planning, research assistance, code generation, debugging and documentation. AI-assisted contributions are reviewed and evaluated as part of the development process. AI tools do not replace engineering judgement, testing, source verification or responsibility for the final product. Simulation behaviour, technical claims, third-party materials and licensing requirements must be checked rather than assumed to be correct simply because an AI system suggested them. We believe players and contributors deserve transparency about how the project is developed. AI involvement is openly acknowledged rather than hidden. See [CREDITS.md](CREDITS.md) for the full statement, also available in the Android app's Credits & Licences screen.
-
-## Project status
-
-This repository currently contains the living design and technical plan. Features described in the plan are intended/planned unless explicitly identified as implemented and tested. Do not interpret design notes, research references, or prototype code as a claim that a complete simulator or verified Android build exists.
-
-- [Master game plan](docs/GAME_PLAN.md)
-- [Godot prototype status and limitations](docs/GODOT_PROTOTYPE_STATUS.md)
-- [Godot flight test quick start](docs/GODOT_TEST_FLIGHT_GUIDE.md)
-- [Cinematography and camera direction study](docs/CINEMATOGRAPHY_AND_CAMERA_DIRECTION_STUDY.md)
-- [Research sources, licences and attribution register](docs/RESEARCH_SOURCES.md)
-- [Project credits and third-party notices](CREDITS.md)
-- [In-game credits screen specification](docs/CREDITS_SCREEN_SPEC.md)
-
-## Research and attribution
-
-The project studies publicly available flight telemetry, technical analysis, simulation approaches and mission data. We aim to credit every researcher, developer, dataset publisher, asset creator and upstream project whose work materially informs or is incorporated into this simulator.
-
-The [research register](docs/RESEARCH_SOURCES.md) records source links, authors where known, observed licence status, intended research use and restrictions. It distinguishes:
-- **Research reference:** inspected for ideas, comparisons or factual cross-checking; no source code or assets copied.
-- **Data reference:** values or trends consulted for analysis; redistribution or bundling is not assumed to be permitted.
-- **Code or asset reuse:** only allowed after checking the exact upstream licence and satisfying its conditions. Required notices and licence texts will be retained.
-- **Unclear rights:** no copying, bundling, modification or redistribution until permission/licensing is confirmed.
-
-A credit or link is not a substitute for permission. A repository being public on GitHub does not automatically make its code, data, images, models, videos or other assets free to reuse.
-
-## Technical direction
-
-- Engine direction: Godot 4; renderer selection is pending Galaxy A15 5G benchmarking (Mobile/Vulkan vs Compatibility/OpenGL ES).
-- Platform: Android first; target device and performance budgets are documented in the master plan.
-- Core focus: manual and assisted flight, ascent, staging, orbital operations, re-entry, landing, booster/ship recovery, Mechazilla catches, servicing and reuse.
-- Sandbox model: exactly four independent persistent Worlds.
-- Development priority: a reliable Earth flight and recovery loop before expanding to the wider Solar System.
-
-## Accuracy and data policy
-
-Public broadcast telemetry is not the same as internal vehicle telemetry. OCR-extracted or community-estimated data may contain gaps, smoothing, unit ambiguity, transcription errors and modelling assumptions. It must be validated against independent sources and labelled by evidence class (verified, measured/estimated, inferred or game-designed).
-
-Vehicle performance values in the game plan are provisional tuning anchors unless explicitly backed by a cited public source. We do not claim access to confidential SpaceX engineering data or reproduce it.
-
-## Research sources and credits
-
-The research programme includes:
-- NASA Technical Reports Server (NTRS) and NASA public technical publications.
-- NASA public media, imagery, scientific datasets and 3D resources, subject to item-level usage checks.
-- FAA licensing, environmental and public mishap-investigation records.
-- SpaceX official public Starship updates and flight-test materials, used as factual references unless reuse rights are explicitly granted.
-- Community telemetry extraction projects and independent simulation/physics repositories.
-- Individually licensed 3D models, textures, UI assets, fonts, sound effects and music.
-
-See [docs/RESEARCH_SOURCES.md](docs/RESEARCH_SOURCES.md) for the detailed source bibliography, licence status, asset-attribution template and usage rules. The in-game credits page and release-package notices will be populated from this register as material is actually incorporated. A source being listed here does not mean its files have been copied or approved for redistribution.
-
-## Legal and trademark notice
-
-This is an independent, unofficial fan project. It does not represent SpaceX or NASA. No affiliation or endorsement is implied. Third-party works remain the property of their respective authors and rights holders. The project will not redistribute third-party material merely because it is publicly viewable.
-
-The repository's own licence, if/when one is selected, will apply only to original project material owned by the project author; it cannot override third-party licences or grant rights in third-party material.
-
-## Machine-readable simulation data
-
-The initial data-driven content package is in [`data/`](data/README.md). It includes vehicle and engine catalogs, launch complexes, recovery profiles, historical flight records, failure scenarios, orbital operations, simulation-system definitions and the four-World persistence contract. See [`docs/GAME_PLAN.md`](docs/GAME_PLAN.md) and [`docs/STARSHIP_FLIGHT_TELEMETRY_DATABASE.md`](docs/STARSHIP_FLIGHT_TELEMETRY_DATABASE.md) for implementation and evidence rules. The data is not yet loaded by the Android app; it is a structured development asset awaiting runtime integration. See the [repository logic audit and bug-fix record](docs/REPOSITORY_AUDIT_AND_BUGFIXES_2026-12-05.md) for confirmed defects, corrections and remaining engineering gates.
+This project must not copy Spaceflight Simulator's proprietary source code, assets, branding or extracted game files. Third-party code is considered for reuse only after checking the exact repository, commit, licence, dependencies and Android/Godot compatibility. Every incorporated component must be recorded in a third-party notices register.
