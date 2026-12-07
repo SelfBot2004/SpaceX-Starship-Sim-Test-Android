@@ -131,3 +131,71 @@ func telemetry() -> Dictionary:
 		"angle_of_attack_rad": angle_of_attack_rad,
 		"lift_coefficient": lift_coefficient
 	}
+
+func to_dict() -> Dictionary:
+	return {
+		"position_m": [position_m.x, position_m.y],
+		"velocity_m_s": [velocity_m_s.x, velocity_m_s.y],
+		"attitude_rad": attitude_rad,
+		"thrust_direction_rad": thrust_direction_rad,
+		"angular_velocity_rad_s": angular_velocity_rad_s,
+		"dry_mass_kg": dry_mass_kg,
+		"propellant_kg": propellant_kg,
+		"thrust_vacuum_n": thrust_vacuum_n,
+		"specific_impulse_s": specific_impulse_s,
+		"drag_coefficient": drag_coefficient,
+		"lift_slope_per_rad": lift_slope_per_rad,
+		"maximum_lift_coefficient": maximum_lift_coefficient,
+		"angle_of_attack_rad": angle_of_attack_rad,
+		"lift_coefficient": lift_coefficient,
+		"attitude_rate_limit_rad_s": attitude_rate_limit_rad_s,
+		"reference_area_m2": reference_area_m2,
+		"powered": powered,
+		"simulation_time_s": simulation_time_s,
+		"flight_phase": flight_phase,
+		"max_q_pa": max_q_pa,
+		"acceleration_m_s2": [acceleration_m_s2.x, acceleration_m_s2.y],
+		"angular_acceleration_rad_s2": angular_acceleration_rad_s2,
+		"body_length_m": body_length_m,
+		"maximum_angular_acceleration_rad_s2": maximum_angular_acceleration_rad_s2,
+		"angular_response_gain": angular_response_gain,
+		"aerodynamic_moment_coefficient": aerodynamic_moment_coefficient,
+		"last_throttle_command": last_throttle_command,
+		"last_gimbal_command_rad": last_gimbal_command_rad
+	}
+
+func from_dict(data: Dictionary) -> bool:
+	var position_data: Array = data.get("position_m", [0.0, 0.0])
+	var velocity_data: Array = data.get("velocity_m_s", [0.0, 0.0])
+	var acceleration_data: Array = data.get("acceleration_m_s2", [0.0, 0.0])
+	if position_data.size() != 2 or velocity_data.size() != 2 or acceleration_data.size() != 2:
+		return false
+	position_m = Vector2(float(position_data[0]), float(position_data[1]))
+	velocity_m_s = Vector2(float(velocity_data[0]), float(velocity_data[1]))
+	acceleration_m_s2 = Vector2(float(acceleration_data[0]), float(acceleration_data[1]))
+	attitude_rad = float(data.get("attitude_rad", 0.0))
+	thrust_direction_rad = float(data.get("thrust_direction_rad", attitude_rad))
+	angular_velocity_rad_s = float(data.get("angular_velocity_rad_s", 0.0))
+	dry_mass_kg = maxf(1.0, float(data.get("dry_mass_kg", 1.0)))
+	propellant_kg = maxf(0.0, float(data.get("propellant_kg", 0.0)))
+	thrust_vacuum_n = maxf(0.0, float(data.get("thrust_vacuum_n", 0.0)))
+	specific_impulse_s = maxf(1.0, float(data.get("specific_impulse_s", 330.0)))
+	drag_coefficient = maxf(0.0, float(data.get("drag_coefficient", 0.35)))
+	lift_slope_per_rad = float(data.get("lift_slope_per_rad", 1.2))
+	maximum_lift_coefficient = maxf(0.0, float(data.get("maximum_lift_coefficient", 1.5)))
+	angle_of_attack_rad = float(data.get("angle_of_attack_rad", 0.0))
+	lift_coefficient = float(data.get("lift_coefficient", 0.0))
+	attitude_rate_limit_rad_s = maxf(0.0, float(data.get("attitude_rate_limit_rad_s", 0.45)))
+	reference_area_m2 = maxf(0.0, float(data.get("reference_area_m2", 60.0)))
+	powered = bool(data.get("powered", false))
+	simulation_time_s = maxf(0.0, float(data.get("simulation_time_s", 0.0)))
+	flight_phase = str(data.get("flight_phase", "PAD"))
+	max_q_pa = maxf(0.0, float(data.get("max_q_pa", 0.0)))
+	angular_acceleration_rad_s2 = float(data.get("angular_acceleration_rad_s2", 0.0))
+	body_length_m = maxf(1.0, float(data.get("body_length_m", 50.0)))
+	maximum_angular_acceleration_rad_s2 = maxf(0.01, float(data.get("maximum_angular_acceleration_rad_s2", 0.65)))
+	angular_response_gain = maxf(0.0, float(data.get("angular_response_gain", 2.5)))
+	aerodynamic_moment_coefficient = float(data.get("aerodynamic_moment_coefficient", 0.04))
+	last_throttle_command = clampf(float(data.get("last_throttle_command", 0.0)), 0.0, 1.0)
+	last_gimbal_command_rad = float(data.get("last_gimbal_command_rad", 0.0))
+	return true
