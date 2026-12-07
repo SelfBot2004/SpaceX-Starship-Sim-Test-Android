@@ -33,6 +33,12 @@ var selected_rocket_id := "base.starship_super_heavy"
 var selected_launchpad_id := "base.starbase_pad_2"
 var selected_mission_profile_id := "base.profile.full_mission"
 var enabled_features: Dictionary = {}
+const DEFAULT_FEATURE_IDS := [
+	"base.feature.autopilot", "base.feature.flight_plan", "base.feature.hot_staging",
+	"base.feature.orbital_guidance", "base.feature.ship_entry", "base.feature.ship_landing",
+	"base.feature.booster_recovery", "base.feature.tower_catch", "base.feature.engine_failures",
+	"base.feature.axial_roll"
+]
 var entry_guidance = EntryGuidanceModel.new()
 var entry_guidance_active := false
 var current_step_index := 0
@@ -45,7 +51,13 @@ var max_history_samples := 1800
 var last_recorded_stack_event_index := 0
 
 func _init() -> void:
+	_set_default_features()
 	_sync_vehicle_from_stack()
+
+func _set_default_features() -> void:
+	enabled_features.clear()
+	for feature_id in DEFAULT_FEATURE_IDS:
+		enabled_features[feature_id] = true
 
 func configure_content(rocket_definition: Dictionary, launchpad_definition: Dictionary, profile_id: String, feature_ids: Array) -> bool:
 	if vehicle.time_s > 0.0 or vehicle.powered or booster_separated:
@@ -677,11 +689,13 @@ func from_dict(data: Dictionary) -> bool:
 	selected_launchpad_id = str(data.get("selected_launchpad_id", "base.starbase_pad_2"))
 	selected_mission_profile_id = str(data.get("selected_mission_profile_id", "base.profile.full_mission"))
 	enabled_features.clear()
-	var saved_features: Variant = data.get("enabled_features", {})
+	var saved_features: Variant = data.get("enabled_features", null)
 	if saved_features is Dictionary:
 		for feature_id in saved_features:
 			if bool(saved_features[feature_id]):
 				enabled_features[str(feature_id)] = true
+	else:
+		_set_default_features()
 	vehicle = restored_vehicle
 	flight_plan = restored_plan
 	booster_body = restored_booster
