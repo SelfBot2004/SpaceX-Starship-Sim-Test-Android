@@ -10,6 +10,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	await _test_propulsion_accounting()
+	await _test_rigidbody_impulse_mass_scaling()
 	await _test_separation_momentum()
 	print("QA_PHYSICS_FORENSICS_SUMMARY failed=%d" % failures.size())
 	quit(1 if not failures.is_empty() else 0)
@@ -52,6 +53,30 @@ func _test_propulsion_accounting() -> void:
 	print("QA_TRACE propulsion thrust_n=%.3f flow_kg_s=%.6f consumed_kg=%.6f mass_before=%.3f mass_after=%.3f" % [thrust,float(result.get("propellant_flow_kg_s",0.0)),consumed,mass_before,booster.mass])
 	booster.queue_free()
 	await process_frame
+
+func _test_rigidbody_impulse_mass_scaling() -> void:
+	var body := RigidBody3D.new()
+	body.name = "QAImpulseMassProbe"
+	body.mass = 3850000.0
+	body.gravity_scale = 0.0
+	var shape := CollisionShape3D.new()
+	var sphere := SphereShape3D.new()
+	sphere.radius = 0.5
+	shape.shape = sphere
+	body.add_child(shape)
+	root.add_child(body)
+	await physics_frame
+	var server_mass := float(PhysicsServer3D.body_get_param(body.get_rid(),PhysicsServer3D.BODY_PARAM_MASS))
+	var impulse_ns := 48938.4296875
+	body.apply_central_impulse(Vector3.UP*impulse_ns)
+	await physics_frame
+	var expected_delta_v := impulse_ns/body.mass
+	var observed_delta_v := body.linear_velocity.y
+	_check(is_equal_approx(server_mass,body.mass), "Physics server mass agrees with the RigidBody3D mass before impulse.")
+	_check(absf(observed_delta_v-expected_delta_v) < 0.001, "Rigid-body impulse response is mass-scaled; observed %.6f m/s expected %.6f m/s (server mass %.1f kg)." % [observed_delta_v,expected_delta_v,server_mass])
+	print("QA_TRACE rigidbody_impulse mass_kg=%.1f server_mass_kg=%.1f impulse_ns=%.3f observed_delta_v=%.6f expected_delta_v=%.6f custom_integrator=%s" % [body.mass,server_mass,impulse_ns,observed_delta_v,expected_delta_v,body.custom_integrator])
+	body.queue_free()
+	await physics_frame
 
 func _test_separation_momentum() -> void:
 	var ship := RigidBody3D.new()
