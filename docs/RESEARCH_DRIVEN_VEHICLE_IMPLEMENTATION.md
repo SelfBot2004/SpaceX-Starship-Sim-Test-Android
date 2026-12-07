@@ -60,6 +60,7 @@ The flight planner defaults to **No injected failure**. Historical faults are op
 - SN8 header-tank pressure shortfall — a 0.58 landing-thrust multiplier is a game-design proxy, not a measured pressure or thrust value.
 - SN9 landing-engine relight failure — one engine is unavailable at the landing start; the failed engine's identity is not claimed.
 - SN10 hard touchdown / delayed fire — touchdown damage uses game-tuned acceptance thresholds; the post-landing fire delay is a gameplay sequence, not an exact historical clock.
+- SN15 small post-touchdown fire / suppression — an optional small procedural fire appears after a successful soft landing and can be explicitly suppressed by the player. Its trigger delay is game-designed; the historical fire was observed and extinguished.
 - SN11 controller damage / abnormal engine start — one engine does not achieve stable relight, simplifying the reported controller/ignition chain.
 - Generic single-engine ascent-out training — a separate non-historical optional training fault.
 
@@ -69,7 +70,8 @@ Normal V1/V2/V3/SN flights do not receive an automatic engine-out. This corrects
 
 - SN high-altitude profiles use six reconstructed landing-leg supports with individual rigid-body collision shapes. They can make a physical ground contact; no success animation teleports the vehicle to the pad.
 - Touchdown records vertical/lateral speed, attitude error, landing-gear damage and a soft/hard result. The 2.5 m/s vertical, 1.5 m/s lateral and 8-degree attitude thresholds are **GAME_DESIGN** tuning values, not published SpaceX acceptance criteria.
-- SN10's delayed fire is queued only after a hard touchdown in the optional SN10 scenario.
+- SN10's delayed fire is queued only after a hard touchdown in the optional SN10 scenario; a procedural flame effect and explicit suppression control are provided.
+- The optional SN15 scenario adds a smaller post-touchdown fire after a successful soft landing, reflecting the observed fire and extinguishing response.
 - V3 uses its catch pins, real pad overlap detection and two physical latch constraints. It does not use prototype landing legs.
 - Princess House remains a catch-only recovery destination; SN prototype legs cannot be used there.
 

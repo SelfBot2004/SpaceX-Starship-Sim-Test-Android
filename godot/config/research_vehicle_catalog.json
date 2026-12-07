@@ -193,7 +193,7 @@
       "recovery_mode": "propulsive_pad_landing",
       "landing_gear_enabled": true,
       "catch_capable": false,
-      "notes": "50 m height is a family-level reconstruction, not a surveyed serial-specific measurement. Early Raptor thrust is not published here; 2.25 MN is a game-tuned proxy used only to make the scenario playable. The simulator currently records post-landing fire only through optional failure challenges; SN15's historical fire-suppression response is a follow-on implementation item.",
+      "notes": "50 m height is a family-level reconstruction, not a surveyed serial-specific measurement. Early Raptor thrust is not published here; 2.25 MN is a game-tuned proxy used only to make the scenario playable. An optional SN15 scenario reproduces the small post-touchdown fire and provides a player fire-suppression control; the trigger delay is game-designed.",
       "playable_recovery": true
     }
   ],
@@ -249,6 +249,15 @@
       "effect": "damaged_controller_start_failure",
       "engine_index": 1,
       "handling_note": "A simulated fire-damaged controller causes one landing engine not to achieve stable relight. This is a simplified playable representation of the reported fault chain."
+    },
+    {
+      "id": "sn15_post_landing_fire_suppression",
+      "name": "SN15 — small post-landing fire / suppression",
+      "reference": "SN15",
+      "evidence_class": "OBSERVED",
+      "effect": "small_post_landing_fire_suppression",
+      "fire_delay_s": 4,
+      "handling_note": "SN15 completed its soft landing, then a small post-touchdown fire was observed and extinguished. The four-second game delay is a scenario trigger, not a historical timestamp; use the fire-suppression control to complete safing."
     }
   ]
 }

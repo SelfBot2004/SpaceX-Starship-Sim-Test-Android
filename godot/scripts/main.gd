@@ -1298,6 +1298,7 @@ func _build_hud() -> void:
 	hud.time_warp_changed.connect(_set_time_warp)
 	hud.time_warp_event_requested.connect(_warp_to_event)
 	hud.flight_plan_requested.connect(_on_flight_plan_requested)
+	hud.fire_suppression_requested.connect(_on_fire_suppression_requested)
 	hud.mechazilla_command_requested.connect(_on_mechazilla_command)
 	hud.throttle_override_reset_requested.connect(_on_throttle_override_reset)
 	hud.enter_flight_deck_requested.connect(_enter_flight_deck)
@@ -1463,6 +1464,12 @@ func _restore_destination_target() -> void:
 		vehicle.target_position = vehicle.launch_site_origin
 		vehicle.catch_height_m = 75.0
 		vehicle.catch_body_origin_m = 58.0
+
+
+func _on_fire_suppression_requested() -> void:
+	if vehicle != null and vehicle.suppress_post_landing_fire():
+		_write_debug_event("POST_LANDING_FIRE_SUPPRESSED","vehicle=%s;operator_command=true" % vehicle.selected_vehicle_profile_id)
+		_save_active_world("post_landing_fire_suppression")
 
 
 func _on_flight_plan_requested(plan: Dictionary) -> void:

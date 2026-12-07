@@ -19,6 +19,8 @@ var landing_feed_pressure_fraction := 1.0
 var landing_gear_damage_fraction := 0.0
 var post_landing_fire_active := false
 var post_landing_fire_pending := false
+var post_landing_fire_suppressed := false
+var post_landing_fire_visual: Node3D
 var post_landing_fire_delay_remaining_s := 0.0
 var landing_gear_visuals: Array[Node3D] = []
 var catch_pin_visuals: Array[Node3D] = []
@@ -721,6 +723,30 @@ func _build_vehicle_visuals() -> void:
 		add_child(leg_collision)
 		landing_gear_collision_shapes.append(leg_collision)
 
+	post_landing_fire_visual = Node3D.new()
+	post_landing_fire_visual.name = "PostLandingFireVisual"
+	post_landing_fire_visual.position = Vector3(0.0,-19.8,0.0)
+	var fire_material := StandardMaterial3D.new()
+	fire_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	fire_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	fire_material.albedo_color = Color(1.0,0.24,0.025,0.88)
+	fire_material.emission_enabled = true
+	fire_material.emission = Color(1.0,0.12,0.01)
+	fire_material.emission_energy_multiplier = 2.4
+	for flame_index in range(4):
+		var flame := MeshInstance3D.new()
+		var flame_mesh := CylinderMesh.new()
+		flame_mesh.top_radius = 0.035
+		flame_mesh.bottom_radius = 0.48
+		flame_mesh.height = 3.1
+		flame.mesh = flame_mesh
+		var flame_angle := TAU*float(flame_index)/4.0
+		flame.position = Vector3(cos(flame_angle)*2.7,0.0,sin(flame_angle)*2.7)
+		flame.material_override = fire_material
+		post_landing_fire_visual.add_child(flame)
+	add_child(post_landing_fire_visual)
+	post_landing_fire_visual.visible = false
+
 	_q_ring = _make_effect_ring(Color(1.0, 0.34, 0.08, 0.9), 5.1, 0.08)
 	_q_ring.position.y = 29.8
 	_mach_ring = _make_effect_ring(Color(0.2, 0.72, 1.0, 0.8), 5.4, 0.06)
@@ -960,6 +986,7 @@ func apply_research_profile(profile_id: String, reset_state: bool = true) -> boo
 		visual.visible = catch_capable
 	for collision in landing_gear_collision_shapes:
 		collision.disabled = not landing_gear_enabled
+	_sync_post_landing_fire_visual()
 	var hull_collision := get_node_or_null("CollisionShape3D") as CollisionShape3D
 	if hull_collision != null and hull_collision.shape is CapsuleShape3D:
 		var capsule := (hull_collision.shape as CapsuleShape3D).duplicate() as CapsuleShape3D
@@ -984,7 +1011,9 @@ func set_failure_scenario(scenario_id: String) -> bool:
 	landing_gear_damage_fraction = 0.0
 	post_landing_fire_active = false
 	post_landing_fire_pending = false
+	post_landing_fire_suppressed = false
 	post_landing_fire_delay_remaining_s = 0.0
+	_sync_post_landing_fire_visual()
 	return true
 
 
@@ -1020,6 +1049,42 @@ func _apply_landing_start_failure() -> void:
 	flight_event_sequence += 1
 
 
+func _update_post_landing_fire_state(delta: float) -> void:
+	if not post_landing_fire_pending or autopilot_phase != "LANDED":
+		return
+	post_landing_fire_delay_remaining_s = maxf(post_landing_fire_delay_remaining_s-delta,0.0)
+	if post_landing_fire_delay_remaining_s <= 0.0:
+		post_landing_fire_pending = false
+		post_landing_fire_active = true
+		post_landing_fire_suppressed = false
+		last_flight_event = "POST_LANDING_FIRE"
+		last_flight_event_detail = "scenario=%s;fire_after_touchdown=true;trigger_delay_s=GAME_DESIGN" % selected_failure_scenario_id
+		flight_event_sequence += 1
+		_sync_post_landing_fire_visual()
+
+
+func _sync_post_landing_fire_visual() -> void:
+	if post_landing_fire_visual == null:
+		return
+	post_landing_fire_visual.visible = post_landing_fire_active
+	var visual_scale := 0.42 if selected_failure_scenario_id == "sn15_post_landing_fire_suppression" else 1.0
+	post_landing_fire_visual.scale = Vector3.ONE*visual_scale
+
+
+func suppress_post_landing_fire() -> bool:
+	if not post_landing_fire_active:
+		return false
+	post_landing_fire_active = false
+	post_landing_fire_pending = false
+	post_landing_fire_delay_remaining_s = 0.0
+	post_landing_fire_suppressed = true
+	last_flight_event = "POST_LANDING_FIRE_SUPPRESSED"
+	last_flight_event_detail = "operator_fire_suppression_command=true;vehicle_remains_landed=true"
+	flight_event_sequence += 1
+	_sync_post_landing_fire_visual()
+	return true
+
+
 func _complete_ground_landing() -> void:
 	if autopilot_phase != "LANDING" or not landing_gear_enabled:
 		return
@@ -1043,6 +1108,9 @@ func _complete_ground_landing() -> void:
 	if selected_failure_scenario_id == "sn10_hard_touchdown_fire" and hard_touchdown:
 		post_landing_fire_pending = true
 		post_landing_fire_delay_remaining_s = float(selected_failure_scenario.get("fire_delay_s",120.0))
+	elif selected_failure_scenario_id == "sn15_post_landing_fire_suppression" and not hard_touchdown:
+		post_landing_fire_pending = true
+		post_landing_fire_delay_remaining_s = float(selected_failure_scenario.get("fire_delay_s",4.0))
 
 
 
@@ -1150,14 +1218,7 @@ func _physics_process(delta: float) -> void:
 		shutdown_all_engines()
 	_apply_attitude_stability(delta,control)
 	_update_visual_effects(air_speed,air_velocity)
-	if post_landing_fire_pending and autopilot_phase == "LANDED":
-		post_landing_fire_delay_remaining_s = maxf(post_landing_fire_delay_remaining_s-delta,0.0)
-		if post_landing_fire_delay_remaining_s <= 0.0:
-			post_landing_fire_pending = false
-			post_landing_fire_active = true
-			last_flight_event = "POST_LANDING_FIRE"
-			last_flight_event_detail = "scenario=sn10_hard_touchdown_fire;delay_s=GAME_DESIGN;fire_after_hard_touchdown=true"
-			flight_event_sequence += 1
+	_update_post_landing_fire_state(delta)
 	_update_autopilot_touchdown()
 
 
@@ -1511,6 +1572,7 @@ func get_persistent_state() -> Dictionary:
 		"landing_gear_damage_fraction":landing_gear_damage_fraction,
 		"landing_feed_pressure_fraction":landing_feed_pressure_fraction,
 		"post_landing_fire_active":post_landing_fire_active,
+		"post_landing_fire_suppressed":post_landing_fire_suppressed,
 		"post_landing_fire_pending":post_landing_fire_pending,
 		"post_landing_fire_delay_remaining_s":post_landing_fire_delay_remaining_s,
 		"catch_arms_ready":catch_arms_ready,
@@ -1534,6 +1596,8 @@ func apply_persistent_state(state: Dictionary) -> void:
 	landing_gear_damage_fraction = clampf(float(state.get("landing_gear_damage_fraction",0.0)),0.0,1.0)
 	landing_feed_pressure_fraction = clampf(float(state.get("landing_feed_pressure_fraction",1.0)),0.0,1.0)
 	post_landing_fire_active = bool(state.get("post_landing_fire_active",false))
+	post_landing_fire_suppressed = bool(state.get("post_landing_fire_suppressed",false))
+	_sync_post_landing_fire_visual()
 	post_landing_fire_pending = bool(state.get("post_landing_fire_pending",false))
 	post_landing_fire_delay_remaining_s = maxf(float(state.get("post_landing_fire_delay_remaining_s",0.0)),0.0)
 	# Freeze the rigid body while restoring its transform and velocities so the
@@ -1949,7 +2013,9 @@ func reset_flight_test() -> void:
 	landing_gear_damage_fraction = 0.0
 	post_landing_fire_active = false
 	post_landing_fire_pending = false
+	post_landing_fire_suppressed = false
 	post_landing_fire_delay_remaining_s = 0.0
+	_sync_post_landing_fire_visual()
 	catch_arms_ready = false
 	touchdown_detected = false
 	max_q_pa = 0.0

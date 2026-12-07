@@ -25,6 +25,7 @@ func _run_tests() -> void:
 	_expect(str(sn15.get("recovery_mode","")) == "propulsive_pad_landing","SN15 should be represented as a landing-leg pad-landing article.")
 	_expect(ResearchCatalog.get_failure_scenario("none").size() > 0,"No-failure baseline must be available.")
 	_expect(ResearchCatalog.get_failure_scenario("generic_ascent_engine_out_training").size() > 0,"Generic engine-out training must be an explicit optional scenario.")
+	_expect(ResearchCatalog.get_failure_scenario("sn15_post_landing_fire_suppression").size() > 0,"SN15 post-landing fire response should be an optional scenario.")
 	var flight_records := HistoricalFlightCatalog.get_records()
 	_expect(flight_records.size() == 20,"The in-game flight-history browser should contain SN8–SN15 and IFT-01–IFT-15 records.")
 	var ift15 := HistoricalFlightCatalog.get_record("IFT-15")
@@ -83,6 +84,25 @@ func _run_tests() -> void:
 	vehicle._complete_ground_landing()
 	_expect(vehicle.autopilot_phase == "LANDED" and vehicle.landing_gear_damage_fraction > 0.0,"Hard touchdown should record landing-gear damage.")
 	_expect(vehicle.post_landing_fire_pending,"SN10 optional scenario should queue a delayed post-landing fire only after a hard touchdown.")
+
+	vehicle.apply_research_profile("sn15",true)
+	vehicle.set_failure_scenario("sn15_post_landing_fire_suppression")
+	vehicle.autopilot_phase = "LANDING"
+	vehicle.linear_velocity = Vector3(0.0,-0.5,0.0)
+	vehicle.global_basis = Basis.IDENTITY
+	vehicle._complete_ground_landing()
+	_expect(vehicle.post_landing_fire_pending,"SN15 optional scenario should reproduce the observed small post-touchdown fire as a separate event.")
+	vehicle._update_post_landing_fire_state(4.1)
+	_expect(vehicle.post_landing_fire_active and vehicle.post_landing_fire_visual.visible,"The optional post-landing fire should have a visible procedural flame effect.")
+	_expect(vehicle.suppress_post_landing_fire(),"The player should be able to issue an explicit fire-suppression command.")
+	_expect(not vehicle.post_landing_fire_active and vehicle.post_landing_fire_suppressed and not vehicle.post_landing_fire_visual.visible,"Fire suppression should clear the fire and preserve the safing event.")
+	var suppressed_fire_state := vehicle.get_persistent_state()
+	var fire_restore := VehicleScene.instantiate() as FlightVehicle
+	root.add_child(fire_restore)
+	await process_frame
+	fire_restore.apply_persistent_state(suppressed_fire_state)
+	_expect(fire_restore.post_landing_fire_suppressed and not fire_restore.post_landing_fire_active,"World save/restore should preserve the fire-suppressed safing state.")
+	fire_restore.queue_free()
 
 	vehicle.apply_research_profile("sn15",true)
 	vehicle.set_failure_scenario("none")

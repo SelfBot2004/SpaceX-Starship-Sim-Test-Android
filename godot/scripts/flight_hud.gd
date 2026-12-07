@@ -14,6 +14,7 @@ signal auto_test_flight_requested
 signal atmosphere_settings_changed(settings: Dictionary)
 signal render_quality_changed(quality: String)
 signal reset_flight_requested
+signal fire_suppression_requested
 signal save_debug_log_requested
 signal pause_requested
 signal resume_requested
@@ -36,6 +37,7 @@ var failure_scenario_selector: OptionButton
 var vehicle_profile_info_label: Label
 var failure_scenario_info_label: Label
 var plan_altitude_label: Label
+var fire_suppression_button: Button
 var flight_history_window: Window
 var historical_flight_selector: OptionButton
 var historical_flight_info_label: Label
@@ -161,6 +163,12 @@ func _ready() -> void:
 	vehicle_status_label.add_theme_font_size_override("font_size",12)
 	vehicle_status_label.add_theme_color_override("font_color",Color(0.72,0.82,0.88))
 	box.add_child(vehicle_status_label)
+	fire_suppression_button = Button.new()
+	fire_suppression_button.text = "SUPPRESS POST-LANDING FIRE"
+	fire_suppression_button.custom_minimum_size.y = 34
+	fire_suppression_button.visible = false
+	fire_suppression_button.pressed.connect(func(): fire_suppression_requested.emit())
+	box.add_child(fire_suppression_button)
 	facility_status_label = Label.new()
 	facility_status_label.text = "MECHAZILLA  /  STANDBY"
 	facility_status_label.add_theme_font_size_override("font_size",12)
@@ -1079,8 +1087,14 @@ func update_telemetry(data:Dictionary) -> void:
 	phase_text += "  /  V3 EXTERIOR" if bool(data.get("external_model_loaded",false)) else "  /  PROCEDURAL FALLBACK"
 	phase_text += "  /  RAPTOR 3 MESH" if bool(data.get("external_raptor_loaded",false)) else "  /  PROCEDURAL RAPTORS"
 	phase_text += "  /  LANDING GEAR" if bool(data.get("landing_gear_enabled",false)) else ""
+	if bool(data.get("post_landing_fire_pending",false)):
+		phase_text += "  /  FIRE WATCH"
 	if bool(data.get("post_landing_fire_active",false)):
 		phase_text += "  /  POST-LANDING FIRE"
+	if bool(data.get("post_landing_fire_suppressed",false)):
+		phase_text += "  /  FIRE SUPPRESSED"
+	if fire_suppression_button != null:
+		fire_suppression_button.visible = bool(data.get("post_landing_fire_active",false))
 	if str(data.get("flight_plan_type","SUBORBITAL")) == "ORBITAL":
 		phase_text += "  /  ORBITAL %.0f km" % (float(data.get("altitude_m",0.0))/1000.0)
 		if bool(data.get("orbital_insertion_complete",false)):
