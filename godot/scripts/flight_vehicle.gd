@@ -1516,11 +1516,6 @@ func get_persistent_state() -> Dictionary:
 		"catch_arms_ready":catch_arms_ready,
 		"target_position_m":[target_position.x,target_position.y,target_position.z],
 		"landing_destination_id":landing_destination_id,
-		"vehicle_profile_id":selected_vehicle_profile_id,
-		"failure_scenario_id":selected_failure_scenario_id,
-		"landing_gear_damage_fraction":landing_gear_damage_fraction,
-		"landing_feed_pressure_fraction":landing_feed_pressure_fraction,
-		"post_landing_fire_active":post_landing_fire_active,
 		"catch_height_m":catch_height_m,
 		"catch_body_origin_m":catch_body_origin_m,
 		"flight_event_sequence":flight_event_sequence,
@@ -1823,8 +1818,7 @@ func _update_autopilot_touchdown() -> void:
 	if control_mode != "AUTOPILOT" or autopilot_phase != "LANDING":
 		return
 	if landing_gear_enabled:
-		for contact_index in range(get_contact_count()):
-			var ground_collider := get_contact_collider_object(contact_index)
+		for ground_collider in get_colliding_bodies():
 			if ground_collider != null and ground_collider.name == "GroundContactSurface":
 				_complete_ground_landing()
 				return
