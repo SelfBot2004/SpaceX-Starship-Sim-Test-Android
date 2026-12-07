@@ -47,3 +47,13 @@ For each downloaded reference record: unique ID; source page and direct image UR
 
 ## Rights and evidence policy
 A link to an image is not a licence. Commons files require per-file licence review and attribution; SpaceX, NASA, publishers and specialist photographers have distinct reuse terms. Do not place unlicensed photographs in the game or derive distributable texture atlases from them. Geometry may be reconstructed from reference observations only with legal review of the intended use. Never remove photographer credits or provenance.
+
+
+## Current V3 / Pad 2 / Raptor 3 primary sources (updated 2026)
+- SpaceX official V3 update: three larger Super Heavy grid fins, integrated hot-stage, Starship aft-flap actuation and RCS changes, four docking drogues, propellant-transfer fittings, Raptor 3 and Pad 2/tower changes: https://new.spacex.com/updates
+- SpaceX official Starship vehicle page: current public Starship/Super Heavy envelopes and engine layout: https://new.spacex.com/vehicles/starship
+- NASA V3 aerodynamic test programme: independent confirmation of V3 booster grid-fin count and integrated hot-stage: https://www.nasa.gov/directorates/esdmd/artemis-campaign-development-division/human-landing-system-program/
+- NASA Human Landing Systems reference: HLS programme architecture and SpaceX lunar lander imagery: https://www.nasa.gov/reference/human-landing-systems/
+- NASA HLS configuration presentation: tanker, depot and HLS architecture comparison: https://ntrs.nasa.gov/api/citations/20230007836/downloads/IAPG%20Artemis%20presentation.pdf
+
+These sources establish selected high-level configuration facts, not detailed production drawings. Surface geometry still requires dated orthographic/photo measurement, and images remain subject to their own reuse terms.
