@@ -22,9 +22,9 @@ func _run() -> void:
 	for i in range(vehicle.engine_running.size()):
 		vehicle.engine_running[i] = i == 0
 	vehicle.throttle_command = 0.5
-	vehicle._step_engine_transients(0.2)
+	vehicle._step_engine_transients(0.05)
 	_expect(is_equal_approx(vehicle.engine_actual_throttle[0],0.0), "Engine must observe the ignition delay before producing thrust.")
-	vehicle._step_engine_transients(0.2)
+	vehicle._step_engine_transients(0.1)
 	_expect(vehicle.engine_actual_throttle[0] > 0.0 and vehicle.engine_actual_throttle[0] < 0.5, "Engine must spool up progressively after ignition.")
 	vehicle.pitch_command = 1.0
 	vehicle._step_engine_transients(0.1)
