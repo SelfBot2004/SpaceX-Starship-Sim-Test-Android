@@ -147,3 +147,65 @@ Before code is copied or ported, record:
 8. Destination files and tests added.
 
 No licence means no copying. A repository being public, a mod existing, or a source URL being accessible does not grant permission. This register is an engineering screening, not legal advice.
+
+
+## 9. Starship-specific repositories added to the audit
+
+These are more directly relevant to the new product than generic rocket projects. They were inspected after the first audit pass.
+
+### stevederico/starship-sim — best match for the first playable 2D loop
+
+Repository: https://github.com/stevederico/starship-sim  
+Audited branch: `master`  
+Licence: MIT (copyright Steve Derico, 2026).  
+Stack: TypeScript, React, Three.js, browser.
+
+Inspected files:
+- `src/game/physics.ts` — shared SI-unit pure functions, simplified atmosphere, gravity, dynamic pressure, orbit elements and steering response.
+- `src/game/ascent.ts` — compact 2D ascent state, fixed-step update, mass/fuel, dynamic pressure, drag, steering, damage and staging gate.
+- `src/game/catch.ts` — booster landing-burn guidance, catch envelope, wind and terminal speed/attitude checks.
+- `src/game/orbit.ts` — ship orbital insertion, orbit closure and loss states.
+- `src/game/catch.test.ts` — deterministic catch behaviour tests.
+
+Decision: **Priority 1 for selective porting.** Its phase-separated pure TypeScript flight model is a close match for the proposed 2D simulation plane. Port the state-machine structure, basic equations and catch-envelope concepts into GDScript, preserving the MIT notice. Do not blindly retain its tuned vehicle numbers, simplified exponential atmosphere, constant drag-area approximation or simplified recovery assumptions. Replace those with our evidence-tagged Starship data and test each port independently.
+
+### wjacobs20301/Starship-Simulator — detailed Starship system reference
+
+Repository: https://github.com/wjacobs20301/Starship-Simulator  
+Audited branch: `main`  
+Licence: MIT.  
+Stack: TypeScript, Web Workers, Three.js, browser; 318 files in the inspected tree.
+
+Inspected modules include:
+- `src/sim/dynamics.ts`, `vehicle.ts`, `engine.ts`, `aero.ts`, `atmosphere.ts`, `gravity.ts`.
+- `src/sim/boosterReturn.ts`, `shipReturn.ts`, `shipReentry.ts`, `sequencer.ts`, `guidance.ts`, `control.ts`, `tower.ts`.
+- `src/sim/config/starshipV3.ts` and associated simulation tests.
+
+The README describes an isolated 6-DOF simulation worker, variable mass/CoM/inertia, individual Raptors, control surfaces, hot staging, recovery, orbital operations and a large 3D rendering stack. This is highly relevant to the subject matter, but its 6-DOF fidelity and renderer are not the SFS-style low-cost route.
+
+Decision: **Priority 2 as a technical reference, not a wholesale port.** Study the engine, vehicle, sequencer, booster-return, re-entry and tower interfaces. Borrow only small, well-tested ideas that fit the simpler 2D model. Treat its real-flight data as approximations and cross-check against our preserved research.
+
+### DionisMuzenitov/starship-catch-sim — catch and controller reference
+
+Repository: https://github.com/DionisMuzenitov/starship-catch-sim  
+Audited branch: `main`  
+Licence: MIT.  
+Stack: TypeScript monorepo with a 6-DOF physics package, PID/MPC/RL controller package and browser presentation.
+
+Inspected files:
+- `packages/physics/src/integrator.ts` — classical RK4 rigid-body integration with quaternion attitude and angular dynamics.
+- `packages/physics/src/catch.ts` — distinct caught, near-miss, tower-collision and crash outcomes with explicit capture volume and structure geometry.
+- `packages/controllers/src/pidController.ts` — cascaded altitude, horizontal-position and attitude control with actuator limits and debug telemetry.
+
+Decision: **Priority 3 for specific algorithms/tests.** Use it to study robust catch classification, collision ordering, terminal metrics, PID saturation and deterministic controller testing. The 6-DOF math and MPC/RL stack are outside V1. Do not import its monorepo or neural/MPC systems wholesale.
+
+## 10. Revised source selection
+
+For the first implementation, use the smallest compatible sources first:
+1. `stevederico/starship-sim` for a simple Starship-specific 2D phase/state loop, MIT.
+2. `donutTheJedi/Rocket-Launch-Simulation` for builder schema, atmosphere and orbit calculations, MIT.
+3. Our retained `data/` and `docs/research/` as the source of Starship-specific configuration and evidence.
+4. `wjacobs20301/Starship-Simulator` and `DionisMuzenitov/starship-catch-sim` as cross-checks for advanced Starship systems and catch behaviour, MIT.
+5. `Astrarium` as a Godot architecture reference, not a game foundation.
+
+No upstream code has yet been copied into the clean branch. The audit is a selection record, not an integration or test claim.
