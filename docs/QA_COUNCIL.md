@@ -57,3 +57,13 @@ An optional `--android-device-report` JSON file can be supplied only when a real
 4. Find the first divergent physics tick or state transition; fix the cause, not the assertion.
 5. Add a regression scenario to the responsible battery and rerun it plus the full council.
 6. Keep Android DEVICE_TESTED separate from desktop CI.
+
+## Dedicated fault-injection suites
+
+Three specialist batteries now have dedicated Godot scripts and are executed directly by CI as well as by the council runner:
+
+- `godot/tests/test_qa_physics_forensics.gd`: checks thrust-to-mass-flow accounting, oxidizer and methane consumption, mass depletion, engine failure/relight rejection, separation velocity increments and total linear-momentum conservation.
+- `godot/tests/test_qa_structural_fault_injection.gd`: injects a named engine-out fault and an extreme axial-load case into the hot-staging ring; checks degraded thrust, latched engine health, structural damage and separation lockout.
+- `godot/tests/test_qa_staging_fault_matrix.gd`: exercises invalid phase/interlock requests, zero-engine and zero-thrust ignition, duplicate ignition, exposure readiness, successful separation, momentum conservation and duplicate-separation rejection.
+
+These are deterministic model-level fault-injection tests, not flight-certified structural analysis or plume CFD. The physics test verifies the implemented propulsion and impulse contracts; it does not yet prove a complete two-body six-degree-of-freedom flight trajectory. Any uncovered envelope or calibration work remains PARTIAL_PASS in the council.
