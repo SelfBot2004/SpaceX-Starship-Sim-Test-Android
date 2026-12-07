@@ -27,8 +27,18 @@ func _physics_process(delta: float) -> void:
 		return
 	ship_body.sleeping = false
 	booster_body.sleeping = false
+	# The propulsion solver advances the booster engines/fuel once. For a
+	# perfectly constrained stack, the resultant external thrust accelerates the
+	# combined mass. Distribute that one impulse by rigid-body mass fraction so
+	# both stages receive the same Δv without relying on a huge joint reaction.
 	last_shared_ascent_result = booster_body.simulate_propulsion_step(delta, true)
 	if bool(last_shared_ascent_result.get("valid", false)):
+		var total_stack_mass := ship_body.mass + booster_body.mass
+		var thrust_force: Vector3 = last_shared_ascent_result.get("thrust_force_world_n", Vector3.ZERO)
+		if total_stack_mass > 0.0 and thrust_force.length_squared() > 0.0:
+			var total_impulse := thrust_force * delta
+			ship_body.apply_central_impulse(total_impulse * (ship_body.mass / total_stack_mass))
+			booster_body.apply_central_impulse(total_impulse * (booster_body.mass / total_stack_mass))
 		shared_ascent_elapsed_s += delta
 		last_shared_ascent_result["elapsed_s"] = shared_ascent_elapsed_s
 		last_shared_ascent_result["ship_mass_kg"] = ship_body.mass
