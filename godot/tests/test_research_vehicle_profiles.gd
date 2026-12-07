@@ -62,10 +62,12 @@ func _run_tests() -> void:
 
 	_expect(vehicle.apply_research_profile("v1_ship",true),"V1 profile should apply.")
 	_expect(is_equal_approx(float(vehicle.selected_vehicle_profile.get("height_m",0.0)),50.3),"V1 profile metadata should remain selected.")
+	_expect(is_equal_approx(vehicle.current_profile_scale_y,50.3/52.1),"V1 visual body height should scale to its 50.3 m research dimension.")
 	_expect(is_equal_approx(vehicle.get_nominal_engine_thrust_n(0),2255529.5),"V1/V2 pre-V3 sea-level engine thrust should use the research catalogue.")
 	_expect(not vehicle.catch_capable and not vehicle.landing_gear_enabled,"V1 should not inherit the V3 Ship catch or SN prototype landing gear.")
 	var v1_forward_flap_gap := absf(wrapf(vehicle.flap_base_angles[1]-vehicle.flap_base_angles[0],-PI,PI))
 	_expect(vehicle.apply_research_profile("v2_ship",true),"V2 profile should apply.")
+	_expect(is_equal_approx(vehicle.current_profile_scale_y,1.0),"V2 visual body height should use the 52.1 m V2 reference scale.")
 	var v2_forward_flap_gap := absf(wrapf(vehicle.flap_base_angles[1]-vehicle.flap_base_angles[0],-PI,PI))
 	_expect(v2_forward_flap_gap < v1_forward_flap_gap,"V2 forward flap pair should be reconstructed closer together than the V1 baseline.")
 	_expect(is_equal_approx(vehicle.get_nominal_engine_thrust_n(0),2255529.5),"V2 should retain the pre-V3 Raptor thrust class.")
