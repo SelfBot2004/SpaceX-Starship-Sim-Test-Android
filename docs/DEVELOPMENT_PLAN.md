@@ -488,3 +488,26 @@ Production gates: directional silhouette comparison; material-channel inspection
 
 - [x] Add separate player-facing selectors for the Ship and Booster return towers to the flight console.
 - [x] Add a manual Ship tower-catch attempt action with visible acceptance/rejection status.
+
+
+## Modular content and future expansion packs
+
+The base game owns physics, guidance contracts, flight planning, rendering, UI, save/load and diagnostics. Vehicles, launch pads, mission profiles and supported feature definitions are versioned content packs. The first implementation is documented in [MODULAR_CONTENT_AND_MOD_API.md](MODULAR_CONTENT_AND_MOD_API.md).
+
+- [x] Add a data-only content pack registry with pack/API/schema versions and namespaced IDs.
+- [x] Load the built-in base catalogue as an independent pack.
+- [x] Define the Starship + Super Heavy rocket and Pad 1/Pad 2 launch sites as data.
+- [x] Validate rocket/pad compatibility and feature dependencies/conflicts.
+- [x] Isolate malformed, duplicate, conflicting or unsupported packs instead of failing the base catalogue.
+- [x] Reject executable scripts, autoloads, native libraries and scene overrides from data packs.
+- [x] Add rocket, launch-pad and mission-feature-profile selection to the flight planner.
+- [x] Apply selected stage definitions and launch-site settings to the simulator.
+- [x] Persist selected content IDs and enabled feature IDs in flight snapshots.
+- [x] Add registry/loadout QA to Android CI.
+- [ ] Verify external user-pack discovery and failure isolation on Android.
+- [ ] Add missing-pack save recovery and content migration UI.
+- [ ] Add pack-owned sprite/material asset loading with resource and memory budgets.
+- [ ] Define and test a restricted extension API before allowing new executable feature logic.
+- [ ] Add a user-facing content manager/installer only after the pack contract stabilises.
+
+**Scope guard:** no DLC or third-party mods are being authored now. This phase creates the base-game interfaces and data contracts only.
