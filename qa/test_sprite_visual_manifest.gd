@@ -44,6 +44,12 @@ func _run() -> void:
 	for entry in manifest.get("current_blockout_assets", []):
 		var path := str(entry.get("path", ""))
 		_check(ResourceLoader.exists("res://" + path), "Blockout sprite resource exists: %s" % path)
+	for material in manifest.get("material_resources", []):
+		var material_path := str(material.get("path", ""))
+		_check(ResourceLoader.exists("res://" + material_path), "CanvasTexture material resource exists: %s" % material_path)
+		for channel in ["diffuse", "normal", "specular"]:
+			var channel_path := str(material.get(channel, ""))
+			_check(ResourceLoader.exists("res://" + channel_path), "Material %s map exists: %s" % [channel, channel_path])
 	for path in [ROLL_PATH, PARTS_PATH, WORLD_PATH, SKY_PATH]:
 		_check(ResourceLoader.load(path) != null, "Sprite resource imports: %s" % path)
 	_finish()
