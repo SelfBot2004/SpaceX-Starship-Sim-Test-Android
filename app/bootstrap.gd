@@ -228,7 +228,7 @@ func _on_save_flight() -> void:
 
 func _on_reset() -> void:
 	simulator = FlightSimulator.new()
-	flight_view.simulator = simulator
+	flight_view.set("simulator", simulator)
 	autopilot_enabled = false
 	throttle_control.value = 0.0
 	pitch_control.value = 0.0
