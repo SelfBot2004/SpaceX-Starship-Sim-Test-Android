@@ -1,6 +1,6 @@
 # Detailed Asset Design Master Plan — Full Simulation Library
 
-Status: DESIGN EXPANSION IN PROGRESS. The first four procedural blockouts exist; this document defines the complete production-ready asset scope and evidence gates.
+Status: DESIGN EXPANSION / PROCEDURAL BLOCKOUT IMPLEMENTATION. Nineteen preview scenes and twenty-six gallery configurations are tracked separately from production meshes; this document defines the full asset scope and evidence gates.
 Target engine: Godot 4.4.1; Android ARM64 first.
 Coordinate convention: metres; vehicle longitudinal axis +Y; local +Z is nominal windward reference unless a scene config overrides it.
 
@@ -172,3 +172,17 @@ G. Add marine/recovery, terrain/environment, interiors and effects.
 H. Produce calibrated reference renders, LOD measurement, automated import tests and phone profiling.
 
 No asset is marked as device-tested until the actual Android build is installed and measured.
+
+
+## Current procedural implementation snapshot
+
+The separate branch `assets/full-simulator-asset-design-programme` currently contains nineteen asset preview scenes and a twenty-six-option selectable gallery. The gallery includes Starship V1/V2/V3, a schematic Starship internal tank cutaway, Super Heavy V1/V2/V3, Raptor 2 and Raptor 3 sea-level/vacuum study configurations, Mechazilla, Pad 2 OLM, farm, transport/recovery/facility assets, orbital payload/HLS, environment and effects studies.
+
+Implemented geometry improvements in this pass:
+- Curved, gapped windward TPS tile field generated as a single mesh per visible LOD.
+- Raptor 2/3 sea-level/vacuum profiles with a revolved nozzle mesh, generated UVs and outward-normal regression checks.
+- Separate schematic internal Starship tank cutaway with neutral volume labels, common-bulkhead proxy, stringers, COPV placeholders and feed-line proxies.
+- Touch/mouse orbit controls and on-screen zoom controls in the asset gallery.
+- Headless Godot 4.4.1 validation workflow and expanded asset regression test script.
+
+These are procedural studies, not production assets. Godot execution, import validation, photo calibration and Galaxy A15 profiling remain unverified until the automated workflow runs successfully and the build is tested on hardware.
