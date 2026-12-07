@@ -67,7 +67,7 @@ func _run() -> void:
 		var thrust := float(stack.last_shared_ascent_result.get("thrust_n", 0.0))
 		booster_ascent_thrust_seen = booster_ascent_thrust_seen or thrust > 0.0
 		if frame < 5 or frame == 29:
-			print("TRACE ascent_frame=%d dt=%.6f ship_v=%s booster_v=%s ship_p=%s booster_p=%s joint=%s solver=%s server_mass_ship=%.3f server_mass_booster=%.3f" % [frame,1.0/60.0,ship.linear_velocity,booster.linear_velocity,ship.global_position,booster.global_position,is_instance_valid(stack.interstage_joint),stack.last_shared_ascent_result,PhysicsServer3D.body_get_param(ship.get_rid(),PhysicsServer3D.BODY_PARAM_MASS),PhysicsServer3D.body_get_param(booster.get_rid(),PhysicsServer3D.BODY_PARAM_MASS)])
+			print("TRACE ascent_frame=%d ship_v=%s booster_v=%s ship_p=%s booster_p=%s joint=%s thrust_n=%.1f stack_attached=%s impulse_ns=%.3f ship_mass=%.1f booster_mass=%.1f server_mass_booster=%.1f" % [frame,ship.linear_velocity,booster.linear_velocity,ship.global_position,booster.global_position,is_instance_valid(stack.interstage_joint),float(stack.last_shared_ascent_result.get("thrust_n",0.0)),str(stack.last_shared_ascent_result.get("stack_attached",false)),float(stack.last_shared_ascent_result.get("total_impulse_ns",0.0)),ship.mass,booster.mass,PhysicsServer3D.body_get_param(booster.get_rid(),PhysicsServer3D.BODY_PARAM_MASS)])
 	_expect(booster_ascent_thrust_seen, "Super Heavy must generate thrust through the shared-stack physics controller.")
 	var shared_vertical_speed := (ship.linear_velocity.y + booster.linear_velocity.y) * 0.5
 	var stack_displacement := (ship.global_position * ship.mass + booster.global_position * booster.mass) / maxf(ship.mass + booster.mass, 1.0) - initial_stack_position
