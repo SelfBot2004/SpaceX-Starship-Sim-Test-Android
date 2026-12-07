@@ -237,6 +237,7 @@ func _ensure_super_heavy_stack(enabled: bool, force_rebuild: bool = false, saved
 		return false
 	booster.name = "MainSuperHeavyBooster"
 	add_child(booster)
+	await get_tree().process_frame
 	var profile_config: Dictionary = parsed_profile.duplicate(true)
 	if not booster.configure(profile_config):
 		push_error("Super Heavy V3 configuration was rejected by the vehicle model.")
