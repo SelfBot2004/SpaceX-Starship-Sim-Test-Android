@@ -15,7 +15,7 @@ The 15 reviewers are specialist AI-review personas, not 15 real human testers. E
 ## Automated flight farm
 The campaign target is 40–80 complete simulated flights. Unit tests do not count. Every counted run must execute a complete objective or record a legitimate failure outcome. Each run stores build SHA, simulation-model version, scenario, seed, vehicle configuration, telemetry, event journal, elapsed time, outcome and evidence paths.
 
-Flight campaigns are currently **BLOCKED pending integration of the new simulation runner**. The repository has only an application/bootstrap scaffold at this stage. Do not fabricate flight results or mark the campaign complete until real physics scenarios execute.
+An integrated simulation runner, default multi-step flight plan, and end-to-end mission regression test are now present. The automated campaign target remains **BLOCKED pending execution and validation**: CI must first run the tests, then a seeded 40–80-flight campaign runner must produce complete per-flight evidence. A single mission regression test does not count as 40–80 campaign flights. Do not fabricate results or mark the campaign complete until those runs execute.
 
 ## Device QA
 Use `DEVICE_ACCEPTANCE.md` for the 10-test Galaxy A15 acceptance suite. Record exact APK SHA, device/Android version, results, frame-time, memory, temperature and logs. CI, emulator and APK export are not device validation.
