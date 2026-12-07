@@ -450,6 +450,9 @@ func _build_vehicle_visuals() -> void:
 		var hinge_angle := angle + deg_to_rad(float(definition.get("leeward_offset",0.0)))
 		pivot.position = radial * float(definition.radius) + Vector3(0.0,float(definition.y),0.0)
 		pivot.set_meta("base_y",pivot.position.y)
+		pivot.set_meta("base_radius",float(definition.radius))
+		pivot.set_meta("base_angle_deg",angle_deg)
+		pivot.set_meta("leeward_offset_deg",float(definition.get("leeward_offset",0.0)))
 		pivot.rotation.y = hinge_angle
 		add_child(pivot)
 		var flap := MeshInstance3D.new()
@@ -966,8 +969,19 @@ func apply_research_profile(profile_id: String, reset_state: bool = true) -> boo
 			var scaled_engine_position := engine_positions[i]
 			scaled_engine_position.y = -22.35*current_profile_scale_y
 			engine_positions[i] = scaled_engine_position
-	for pivot in flap_pivots:
-		pivot.position.y = float(pivot.get_meta("base_y",pivot.position.y))*current_profile_scale_y
+	for flap_index in range(flap_pivots.size()):
+		var pivot := flap_pivots[flap_index]
+		var base_angle_deg := float(pivot.get_meta("base_angle_deg",rad_to_deg(pivot.rotation.y)))
+		# Public V2 imagery shows the forward flap pair moved closer together.
+		# These angular offsets are a reconstructed visual approximation, not measured CAD.
+		if profile_id == "v2_ship" and flap_index < 2:
+			base_angle_deg = 108.0 if flap_index == 0 else 252.0
+		var radial := Vector3(sin(deg_to_rad(base_angle_deg)),0.0,cos(deg_to_rad(base_angle_deg)))
+		var radius := float(pivot.get_meta("base_radius",3.1))
+		pivot.position = radial*radius + Vector3(0.0,float(pivot.get_meta("base_y",pivot.position.y))*current_profile_scale_y,0.0)
+		var hinge_angle := deg_to_rad(base_angle_deg+float(pivot.get_meta("leeward_offset_deg",0.0)))
+		pivot.rotation.y = hinge_angle
+		flap_base_angles[flap_index] = hinge_angle
 	if _q_ring != null:
 		_q_ring.position.y = 29.8*current_profile_scale_y
 	if _mach_ring != null:
