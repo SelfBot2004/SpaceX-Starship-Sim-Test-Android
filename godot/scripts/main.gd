@@ -1575,7 +1575,9 @@ func _on_world_selected(slot_index: int) -> void:
 		vehicle.reset_flight_test()
 	var saved_booster_state: Variant = active_world.get("booster_state",{})
 	var saved_stack_state: Variant = active_world.get("stack_state",{})
-	var reset_stack_to_pad := not (saved_booster_state is Dictionary and not saved_booster_state.is_empty())
+	var reset_stack_to_pad: bool = true
+	if saved_booster_state is Dictionary:
+		reset_stack_to_pad = saved_booster_state.is_empty()
 	if not await _ensure_super_heavy_stack(vehicle.selected_vehicle_profile_id == "v3_ship",true,saved_booster_state if saved_booster_state is Dictionary else {},saved_stack_state if saved_stack_state is Dictionary else {},reset_stack_to_pad):
 		hud.show_debug_log_error("The saved two-stage vehicle state could not be restored.")
 		return
