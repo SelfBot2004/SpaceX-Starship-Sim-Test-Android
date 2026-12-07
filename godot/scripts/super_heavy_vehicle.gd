@@ -779,7 +779,7 @@ func update_return_guidance(delta_s: float, target_position: Vector3, relative_a
 			var sign := -1.0 if index%2==0 else 1.0
 			set_aerodynamic_surface_command(str(aerodynamic_surfaces[index].get("id","")),fin_command*sign)
 	if density_kg_m3 > 0.0 and relative_air_velocity_world.length_squared() > 0.0:
-		simulate_aerodynamic_step(relative_air_velocity_world,density_kg_m3,true)
+		simulate_aerodynamic_step(relative_air_velocity_world,density_kg_m3,Engine.is_in_physics_frame())
 	guidance_status = "GUIDING_"+flight_phase
 	last_guidance_result = {
 		"valid":true,
