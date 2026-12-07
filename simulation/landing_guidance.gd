@@ -1,5 +1,7 @@
 class_name LandingGuidance
 extends RefCounted
+
+const FlightModelRef = preload("res://simulation/flight_model.gd")
 ## Prototype powered-descent controller for a near-vertical terminal landing.
 
 var target_vertical_speed_m_s := -1.5
@@ -14,7 +16,7 @@ func reset() -> void:
 
 func compute(altitude_m: float, vertical_speed_m_s: float, mass_kg: float, available_thrust_n: float, delta_time_s: float) -> Dictionary:
 	var altitude := maxf(0.0, altitude_m)
-	var gravity := FlightModel.gravitational_acceleration_m_s2(FlightModel.EARTH_MU, FlightModel.EARTH_RADIUS_M + altitude)
+	var gravity := FlightModelRef.gravitational_acceleration_m_s2(FlightModelRef.EARTH_MU, FlightModelRef.EARTH_RADIUS_M + altitude)
 	var max_acceleration := maxf(0.0, available_thrust_n) / maxf(1.0, mass_kg)
 	var braking_limit := maxf(0.1, minf(braking_acceleration_m_s2, max_acceleration * 0.8))
 	var desired_sink := -minf(maximum_sink_speed_m_s, sqrt(maxf(0.0, 2.0 * braking_limit * altitude)))
