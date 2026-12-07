@@ -18,6 +18,7 @@ This status overlay supersedes older snapshot statements below where they confli
 | Optional SN8/SN9/SN10/SN11/SN15 failures | IMPLEMENTED; AUTOMATED_TESTED | Default OFF; challenge multipliers, trigger delays and qualitative SN11 fog are game-design settings |
 | Research flight-history browser | IMPLEMENTED; AUTOMATED_TESTED | 20 ordered references; not a time-coded replay or a playable IFT mission suite |
 | V2 forward-flap variant | IMPLEMENTED; AUTOMATED_TESTED | Reconstructed angular spacing from public imagery, not measured CAD |
+| Ship/booster ring courses, welds and prototype weathering | IN DEVELOPMENT | Ship fallback: 21 courses/20 internal joints at 1.83 m; V1 barrel preserved while nose shortens. Booster fallback: 33 standard + four short aft courses, 3/4 grid-fin variants and 33 nozzle visuals. Procedural approximations, not CAD; Android profiling pending |
 | Ambient-pressure thrust response | IMPLEMENTED; AUTOMATED_TESTED | Linear interpolation between headline endpoints; not a measured engine thrust curve |
 | Planner recovery/trajectory defaults | IMPLEMENTED; AUTOMATED_TESTED | V1/V2 orbital-return and ocean defaults, SN high-altitude presets; user can change them |
 | Ocean outcome and loss-state persistence | IMPLEMENTED; AUTOMATED_TESTED | World saves flotation outcome/damage and restores loss-at-sea as frozen |
@@ -30,7 +31,8 @@ This status overlay supersedes older snapshot statements below where they confli
 
 - Gameplay QA [47797022110](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47797022110) passed all gameplay scenarios, flight-model/autopilot regressions, research profiles/landings, planner compatibility, ocean impact/flotation, scene smoke, World persistence, two-stage, Super Heavy and runtime contract suites.
 - Godot Prototype Validation [47797022041](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47797022041) passed import/parse, licensed model preparation, flight-model, main-scene/powered-vehicle smoke, automated ascent/landing/atmosphere and four-World persistence/isolation.
-- The scene smoke test now verifies the water material, finite collider dimensions and height, per-facility ocean-zone alignment, and splashdown target offset.
+- The scene smoke test verifies the water material, finite collider dimensions and height, per-facility ocean-zone alignment, and splashdown target offset.
+- Exterior visual regression tests now check the Ship's 20 circumferential joints and 1.83 m pitch, V1's 50.3 m envelope without barrel compression, and Super Heavy's 33+4 ring-course detail, 33 nozzles, grid-fin count/lattice and V1/V3 interstage dimensions. Latest visual QA runs [47799324240](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47799324240) and [47799324265](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47799324265) are queued; do not treat these checks as passed until they complete.
 - CI is desktop/headless evidence only. No Galaxy A15 frame-rate, thermal, touch, or APK installation result is claimed.
 
 
