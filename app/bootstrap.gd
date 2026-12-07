@@ -99,6 +99,8 @@ func _build_playable_console() -> void:
 	pitch_control = _add_slider(slider_row, "PITCH", -90.0, 90.0, 0.0, "°")
 	gimbal_control = _add_slider(slider_row, "GIMBAL", -5.0, 5.0, 0.0, "°")
 	gimbal_control.value_changed.connect(_on_gimbal_changed)
+	throttle_control.value_changed.connect(_on_manual_control_changed)
+	pitch_control.value_changed.connect(_on_manual_control_changed)
 
 	var primary_actions := HBoxContainer.new()
 	controls.add_child(primary_actions)
@@ -195,6 +197,7 @@ func _on_start_flight_plan() -> void:
 func _on_toggle_autopilot() -> void:
 	autopilot_enabled = not autopilot_enabled
 	if autopilot_enabled:
+		simulator.set_manual_override(false)
 		simulator.autopilot.engage(FlightAutopilot.Mode.GRAVITY_TURN, 80000.0)
 		status_label.text = "GRAVITY TURN AUTOPILOT ENGAGED"
 	else:
@@ -220,6 +223,12 @@ func _on_cycle_time_warp() -> void:
 	time_warp_index = (time_warp_index + 1) % time_warp_levels.size()
 	time_warp_button.text = "TIME %sX" % str(time_warp_levels[time_warp_index])
 
+func _on_manual_control_changed(_value: float) -> void:
+	if autopilot_enabled or simulator.plan_running or simulator.entry_guidance_active or simulator.landing_guidance_active or simulator.orbital_guidance_active:
+		autopilot_enabled = false
+		simulator.set_manual_override(true)
+		status_label.text = "MANUAL OVERRIDE — GUIDANCE SUSPENDED"
+
 func _on_gimbal_changed(value: float) -> void:
 	if simulator != null:
 		simulator.command_active_stage_gimbal(deg_to_rad(value))
@@ -242,6 +251,7 @@ func _on_load_plan() -> void:
 		status_label.text = "NO VALID SAVED FLIGHT PLAN"
 
 func _on_ship_entry() -> void:
+	simulator.set_manual_override(false)
 	simulator.engage_entry_guidance()
 	autopilot_enabled = false
 	status_label.text = "SHIP ENTRY GUIDANCE ACTIVE — EXPERIMENTAL"
