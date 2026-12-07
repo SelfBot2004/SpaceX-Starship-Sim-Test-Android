@@ -10,9 +10,9 @@ This matrix prevents visually and mechanically incompatible generations from sha
 | Tower | tower_1, tower_2_pad2, future_study | height, bracing, carriage, arm length, actuator type, QD arm | first generic proxy only |
 | OLM | pad1, pad2 | mount deck, hold-down, QD side, valve bunker, flame deflector, deluge | design matrix |
 | Orbital | cargo, tanker, depot, HLS, PEZ | payload bay, transfer couplings, docking, legs/elevator, dispenser | design matrix |
-| Site | starbase_pad1, starbase_pad2, production_campus, kennedy_lc39a | terrain, buildings, roads, pipe routing, construction date | design matrix |
+| Site | primary_starbase_pad, simplified_support_area | essential pad/tower/farm/QD, focused terrain and nearby access | initial-release focus |
 | Marine | droneship, tug, support_vessel, barge | hull type, deck equipment, mooring, crane and lights | design matrix |
-| Environment | coastal_day/night, storm, fog, wet_pad, sea_state | terrain materials, weather, water and lighting | design matrix |
+| Environment | day, night, cloud_cover, surface_wind, basic_water | simple lighting/weather state, optimised water visuals and basic interaction | initial-release focus |
 
 ## Current V3 evidence-driven deltas
 
@@ -45,3 +45,12 @@ Never infer a specific serial's geometry from a different serial without recordi
 ## Procedural preview coverage
 
 The selectable gallery currently implements Starship V1/V2/V3, a separate Starship internal tank cutaway, Super Heavy V1/V2/V3 and Raptor 2/3 sea-level/vacuum configurations. The internal cutaway deliberately uses generic tank-volume labels until public evidence supports a specific propellant assignment and exact internal component placement. The Raptor nozzle profiles are UV-mapped procedural studies, not dimensioned engine models.
+
+
+## Initial-release configuration filter — 7 December 2026
+
+Only current Starship/Super Heavy configurations and a small set of major milestone generations are active initial-release asset targets. Historical serial-by-serial and speculative future variants remain research/archive material. Keep Raptor configuration differences only where they materially support the selected vehicle generation and propulsion model.
+
+The initial site target is one primary Starbase launch/recovery area. Full Kennedy/VAB, broad campus reconstruction, advanced weather states, high-fidelity ocean/wave simulation and large-scale procedural scenery are deferred. Internal cutaways remain simplified inspection aids; detailed interactive hidden systems are not a production requirement.
+
+Do not delete reusable preview scenes automatically. Exclude deferred configurations from mandatory release gates and avoid loading nonessential preview content in the shipped runtime.
