@@ -108,3 +108,8 @@ The V2 Ship profile applies a separate forward-flap angular arrangement, moving 
 
 
 SN11's optional failure challenge applies the FOG weather preset as a qualitative representation of its documented poor-visibility conditions. This is a scenario/environment cue, not a reconstructed visibility measurement or meteorological record.
+
+
+## Ambient-pressure thrust response
+
+Sea-level engines now interpolate between the profile's published sea-level and vacuum headline thrust endpoints using ambient-pressure fraction. Vacuum-engine assemblies use their vacuum endpoint. This linear interpolation is explicitly a lightweight `GAME_DESIGN` thrust-response proxy; it is not a measured Raptor thrust curve, chamber-pressure model or nozzle-flow simulation. Early SN Raptor endpoints remain unknown and therefore use the same labelled game-tuned proxy at both ends.
