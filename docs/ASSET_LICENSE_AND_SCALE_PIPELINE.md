@@ -47,6 +47,14 @@ Operational, historic, planned and simulated sites must be visually distinguishe
 
 Every third-party asset receives a record containing creator, asset/mod name, original URL, exact version/commit, download date, licence identifier and URL, attribution text, modification status, source-file hashes, converted-file hashes, conversion tool/version, and destination paths.
 
+### SpaceX Starship Block 3 — Clarence365
+
+- Original model: https://sketchfab.com/3d-models/spacex-starship-block-3-6f6c6f88a3eb4b4d822fdca66733fbb2
+- Processed source mirror: https://github.com/haskaomni/blueprint
+- Attribution: `SpaceX Starship Block 3` by Clarence365, licensed CC BY 4.0.
+- Build pipeline pins the upstream Git blob SHA-1 and creates a simplified mobile derivative with gltf-transform 4.5.1. Preserve attribution in redistributed builds and credits.
+- It is a third-party reconstruction, not SpaceX CAD. The upstream model analysis reports only 13 Raptor meshes on the booster; do not treat that mesh as a full 33-engine booster without supplemental geometry. The game currently hides that Booster subtree in the Ship loader and uses a separate procedural booster visual.
+
 ### Project StarCraft (KAESA)
 
 - Source: https://spacedock.info/mod/4874/Project%20StarCraft
