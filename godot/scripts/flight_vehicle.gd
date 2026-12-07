@@ -75,8 +75,14 @@ var last_propellant_burn_kg := 0.0
 var last_propellant_before_kg := 0.0
 var last_propellant_after_kg := 0.0
 var last_propellant_reset_source := "ready"
+var last_propellant_refill_trace := ""
 var dry_mass_kg := 120000.0
-var propellant_remaining_kg := 450000.0
+var propellant_remaining_kg: float = 450000.0:
+	set(value):
+		if value > propellant_remaining_kg + 0.001:
+			last_propellant_reset_source = "UNTRACKED_REFILL"
+			last_propellant_refill_trace = str(get_stack())
+		propellant_remaining_kg = value
 var dry_center_of_mass_local := Vector3(0.0,-2.5,0.0)
 var propellant_center_of_mass_local := Vector3(0.0,1.8,0.0)
 var center_of_mass_local := Vector3.ZERO
@@ -2361,6 +2367,7 @@ func telemetry() -> Dictionary:
 		"physics_delta_s":last_physics_delta_s,"last_propellant_burn_kg":last_propellant_burn_kg,
 		"last_propellant_before_kg":last_propellant_before_kg,"last_propellant_after_kg":last_propellant_after_kg,
 		"last_propellant_reset_source":last_propellant_reset_source,
+		"last_propellant_refill_trace":last_propellant_refill_trace,
 		"external_model_loaded":external_model_loaded,
 		"external_raptor_loaded":external_raptor_loaded,
 		"flight_plan_type":flight_plan_type,"flight_plan_target_altitude_m":autopilot_target_altitude_m,
