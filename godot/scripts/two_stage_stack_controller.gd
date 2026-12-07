@@ -25,6 +25,8 @@ func _physics_process(delta: float) -> void:
 		return
 	if not booster_body.stack_attached or booster_body.flight_phase != "ASCENT":
 		return
+	ship_body.sleeping = false
+	booster_body.sleeping = false
 	last_shared_ascent_result = booster_body.simulate_propulsion_step(delta, true)
 	if bool(last_shared_ascent_result.get("valid", false)):
 		shared_ascent_elapsed_s += delta
@@ -55,6 +57,10 @@ func connect_stages(ship: RigidBody3D, booster: SuperHeavyVehicle, stable_ship_i
 
 	ship_body = ship
 	booster_body = booster
+	ship_body.sleeping = false
+	booster_body.sleeping = false
+	ship_body.can_sleep = false
+	booster_body.can_sleep = false
 	shared_ascent_elapsed_s = 0.0
 	last_shared_ascent_result = {}
 	booster_body.set_stack_attached(true)
@@ -138,6 +144,8 @@ func separate_stages(separation_impulse_ns: float, ship_axis_local: Vector3 = Ve
 	if booster_body.hot_staging_required and not booster_body.hot_staging_ring.complete_stage_separation():
 		return {"ok":false,"reason":"hot_staging_ring_separation_transition_rejected"}
 	booster_body.set_stack_attached(false)
+	ship_body.can_sleep = true
+	booster_body.can_sleep = true
 
 	separation_complete = true
 	var expected_momentum_after: Vector3 = ship_body.linear_velocity * ship_mass + booster_body.linear_velocity * booster_mass
