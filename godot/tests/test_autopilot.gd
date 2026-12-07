@@ -65,6 +65,7 @@ func _run_tests() -> void:
 	_expect(vehicle.autopilot_phase == "BELLYFLOP", "At 6 km the autopilot should cut engines and enter belly-flop.")
 	_expect(vehicle.get_running_engine_count() == 0, "Engines should be cut during the unpowered belly-flop.")
 	vehicle.pitch_command = 0.5
+	vehicle._step_flap_actuators(0.2)
 	vehicle._apply_flap_aerodynamics(Vector3.DOWN,5000.0,34.0)
 	_expect(vehicle.current_flap_deflections.size() == 4 and absf(vehicle.current_flap_deflections[0]) > 0.01, "All four flaps should receive physical, dynamic-pressure-driven deflection during atmospheric flight.")
 	vehicle.global_position.y = 1225.0
