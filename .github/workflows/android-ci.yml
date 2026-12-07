@@ -61,6 +61,9 @@ jobs:
       - name: Run landing guidance tests
         run: godot --headless --path . --script res://qa/test_landing_guidance.gd
 
+      - name: Run orbital guidance tests
+        run: godot --headless --path . --script res://qa/test_orbital_guidance.gd
+
       - name: Export Android debug APK
         run: |
           mkdir -p build/android
