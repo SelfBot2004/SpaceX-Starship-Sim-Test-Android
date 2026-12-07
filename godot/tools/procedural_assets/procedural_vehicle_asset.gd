@@ -46,11 +46,15 @@ func rebuild() -> void:
 			_build_starship(holder, segments, lod)
 		else:
 			_build_booster(holder, segments, lod)
-		for node in holder.get_children():
-			if node is GeometryInstance3D:
-				node.visibility_range_begin = LOD_RANGES[lod]
-				node.visibility_range_end = LOD_ENDS[lod]
-				node.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+		_apply_lod_ranges(holder, lod)
+
+func _apply_lod_ranges(node: Node, lod: int) -> void:
+	if node is GeometryInstance3D:
+		node.visibility_range_begin = LOD_RANGES[lod]
+		node.visibility_range_end = LOD_ENDS[lod]
+		node.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+	for child in node.get_children():
+		_apply_lod_ranges(child, lod)
 
 func _material(color: Color, metallic: float = 0.65, roughness: float = 0.42) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -162,7 +166,7 @@ func _build_booster(root: Node3D, seg: int, lod: int) -> void:
 		Vector2(4.45, 0.0), Vector2(4.5, 1.0), Vector2(4.5, 8.0),
 		Vector2(4.5, 25.0), Vector2(4.5, 44.0), Vector2(4.5, 61.0),
 		Vector2(4.48, 65.0), Vector2(4.25, 67.0), Vector2(3.7, 69.0),
-		Vector2(2.2, 70.5), Vector2(0.3, 71.5)
+		Vector2(2.2, 71.0), Vector2(0.3, 72.0)
 	]
 	_lathe(root, profile, seg, steel, "Booster_primary_tank_shell")
 	_lathe(root, [Vector2(4.53, 0), Vector2(4.53, 1.8)], seg, dark, "Aft_thrust_skirt")
