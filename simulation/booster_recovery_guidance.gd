@@ -29,8 +29,10 @@ func compute(position_m: Vector2, velocity_m_s: Vector2, mass_kg: float, thrust_
 	if altitude < 30.0:
 		desired_sink = minf(desired_sink, target_vertical_speed_m_s)
 	var ay := vertical_gain * (desired_sink - velocity_m_s.y)
-	var gravity := FlightModelRef.gravitational_acceleration_m_s2(FlightModelRef.EARTH_MU, FlightModelRef.EARTH_RADIUS_M + altitude)
-	ay += gravity
+	var radius := FlightModelRef.EARTH_RADIUS_M + altitude
+	var gravity := FlightModelRef.gravitational_acceleration_m_s2(FlightModelRef.EARTH_MU, radius)
+	var effective_gravity := gravity - velocity_m_s.x * velocity_m_s.x / radius
+	ay += effective_gravity
 	var max_acceleration := maxf(0.1, thrust_n / maxf(1.0, mass_kg))
 	var required := Vector2(ax, ay)
 	var throttle := clampf(required.length() / max_acceleration, 0.0, 1.0)
