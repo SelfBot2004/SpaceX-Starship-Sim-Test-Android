@@ -18,7 +18,7 @@ This status overlay supersedes older snapshot statements below where they confli
 | Optional SN8/SN9/SN10/SN11/SN15 failures | IMPLEMENTED; AUTOMATED_TESTED | Default OFF; challenge multipliers, trigger delays and qualitative SN11 fog are game-design settings |
 | Research flight-history browser | IMPLEMENTED; AUTOMATED_TESTED | 20 ordered references; not a time-coded replay or a playable IFT mission suite |
 | V2 forward-flap variant | IMPLEMENTED; AUTOMATED_TESTED | Reconstructed angular spacing from public imagery, not measured CAD |
-| Ship/booster ring courses, welds and prototype weathering | IN DEVELOPMENT | Ship fallback: 21 courses/20 internal joints at 1.83 m; V1 barrel preserved while nose shortens. Booster fallback: 33 standard + four short aft courses, 3/4 grid-fin variants and 33 nozzle visuals. Procedural approximations, not CAD; Android profiling pending |
+| Ship/booster ring courses, welds and prototype weathering | IN DEVELOPMENT | Ship fallback: 21 courses/20 internal joints at 1.83 m; V1 barrel preserved while nose shortens. Booster fallback: 33 standard + four short aft courses, 3/4 grid-fin variants, 33 nozzle visuals and rougher V1/V2 wear. Procedural approximations, not CAD; Android profiling pending |
 | Ambient-pressure thrust response | IMPLEMENTED; AUTOMATED_TESTED | Linear interpolation between headline endpoints; not a measured engine thrust curve |
 | Planner recovery/trajectory defaults | IMPLEMENTED; AUTOMATED_TESTED | V1/V2 orbital-return and ocean defaults, SN high-altitude presets; user can change them |
 | Ocean outcome and loss-state persistence | IMPLEMENTED; AUTOMATED_TESTED | World saves flotation outcome/damage and restores loss-at-sea as frozen |
