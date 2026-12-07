@@ -18,6 +18,8 @@ var autopilot_enabled := false
 var plan_step_input: SpinBox
 var plan_altitude_input: SpinBox
 var time_warp_button: Button
+var pause_button: Button
+var simulation_paused := false
 var time_warp_levels: Array[float] = [1.0, 2.0, 5.0, 10.0]
 var time_warp_index := 0
 var fixed_step_accumulator := 0.0
@@ -33,7 +35,7 @@ func _ready() -> void:
 	_update_telemetry(simulator.vehicle.telemetry())
 
 func _process(delta: float) -> void:
-	if simulator == null:
+	if simulator == null or simulation_paused:
 		return
 	fixed_step_accumulator += minf(delta, 0.1) * time_warp_levels[time_warp_index]
 	while fixed_step_accumulator >= 1.0 / 60.0:
@@ -113,6 +115,7 @@ func _build_playable_console() -> void:
 	_add_button(primary_actions, "HOT STAGE", _on_hot_stage)
 	_add_button(primary_actions, "SEPARATE", _on_separate)
 	time_warp_button = _add_button(primary_actions, "TIME 1X", _on_cycle_time_warp)
+	pause_button = _add_button(primary_actions, "PAUSE", _on_toggle_pause)
 
 	var recovery_actions := HBoxContainer.new()
 	controls.add_child(recovery_actions)
@@ -224,6 +227,11 @@ func _on_separate() -> void:
 	else:
 		status_label.text = "STAGE SEPARATION UNAVAILABLE"
 
+func _on_toggle_pause() -> void:
+	simulation_paused = not simulation_paused
+	pause_button.text = "RESUME" if simulation_paused else "PAUSE"
+	status_label.text = "SIMULATION PAUSED" if simulation_paused else "SIMULATION RESUMED"
+
 func _on_cycle_time_warp() -> void:
 	time_warp_index = (time_warp_index + 1) % time_warp_levels.size()
 	time_warp_button.text = "TIME %sX" % str(time_warp_levels[time_warp_index])
@@ -317,6 +325,8 @@ func _on_reset() -> void:
 	gimbal_control.value = 0.0
 	time_warp_index = 0
 	time_warp_button.text = "TIME 1X"
+	simulation_paused = false
+	pause_button.text = "PAUSE"
 	engine_button.text = "IGNITE"
 	status_label.text = "PAD READY — IGNITE ENGINES TO BEGIN"
 	_update_telemetry(simulator.vehicle.telemetry())
