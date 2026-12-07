@@ -139,31 +139,6 @@ func _build_playable_console() -> void:
 	_add_button(plan_editor, "SAVE PLAN", _on_save_plan)
 	_add_button(plan_editor, "LOAD PLAN", _on_load_plan)
 
-	var plan_editor := HBoxContainer.new()
-	controls.add_child(plan_editor)
-	var step_label := Label.new()
-	step_label.text = "PLAN STEP"
-	plan_editor.add_child(step_label)
-	plan_step_input = SpinBox.new()
-	plan_step_input.min_value = 1
-	plan_step_input.max_value = 32
-	plan_step_input.step = 1
-	plan_step_input.value = 1
-	plan_editor.add_child(plan_step_input)
-	var target_label := Label.new()
-	target_label.text = "TARGET ALTITUDE (m)"
-	plan_editor.add_child(target_label)
-	plan_altitude_input = SpinBox.new()
-	plan_altitude_input.min_value = 0
-	plan_altitude_input.max_value = 2000000
-	plan_altitude_input.step = 1000
-	plan_altitude_input.value = 1500
-	plan_altitude_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	plan_editor.add_child(plan_altitude_input)
-	_add_button(plan_editor, "APPLY STEP", _on_apply_plan_step)
-	_add_button(plan_editor, "SAVE PLAN", _on_save_plan)
-	_add_button(plan_editor, "LOAD PLAN", _on_load_plan)
-
 	var note := Label.new()
 	note.text = "Manual: throttle / pitch / gimbal. Flight plan: automated ascent, hot staging and orbital-guidance prototype. Recovery remains experimental."
 	note.add_theme_font_size_override("font_size", 11)
@@ -240,23 +215,6 @@ func _on_separate() -> void:
 func _on_gimbal_changed(value: float) -> void:
 	if simulator != null:
 		simulator.command_active_stage_gimbal(deg_to_rad(value))
-
-func _on_apply_plan_step() -> void:
-	var index := int(plan_step_input.value) - 1
-	if simulator.flight_plan.update_step(index, {"target_altitude_m": plan_altitude_input.value}):
-		status_label.text = "FLIGHT PLAN STEP %d UPDATED" % (index + 1)
-	else:
-		status_label.text = "INVALID FLIGHT PLAN STEP"
-
-func _on_save_plan() -> void:
-	var result: Error = simulator.flight_plan.save_to_file("user://flight_plan.json")
-	status_label.text = "FLIGHT PLAN SAVED" if result == OK else "PLAN SAVE FAILED"
-
-func _on_load_plan() -> void:
-	if simulator.flight_plan.load_from_file("user://flight_plan.json"):
-		status_label.text = "FLIGHT PLAN LOADED"
-	else:
-		status_label.text = "NO VALID SAVED FLIGHT PLAN"
 
 func _on_apply_plan_step() -> void:
 	var index := int(plan_step_input.value) - 1
