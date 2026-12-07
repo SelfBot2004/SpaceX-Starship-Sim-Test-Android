@@ -41,6 +41,11 @@ func _run() -> void:
 	var booster_catch: Dictionary = simulator.attempt_booster_tower_catch()
 	_check(bool(booster_catch.get("accepted", false)), "Simulator accepts a valid booster catch at selected tower")
 	_check(simulator.booster_caught, "Booster catch outcome is persisted in simulator state")
+	var restored = Simulator.new()
+	_check(restored.from_dict(simulator.to_dict()), "Dual tower and catch state survives flight snapshot round-trip")
+	_check(restored.ship_caught and restored.booster_caught, "Both caught stages remain recorded after restore")
+	_check(restored.selected_ship_tower_id == Registry.TOWER_1, "Ship tower selection survives restore")
+	_check(restored.selected_booster_tower_id == Registry.TOWER_2, "Booster tower selection survives restore")
 	if failures.is_empty():
 		print("DUAL CATCH TOWER TESTS PASSED")
 		quit(0)
