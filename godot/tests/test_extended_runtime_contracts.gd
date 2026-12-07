@@ -28,13 +28,15 @@ func _run() -> void:
 	_expect(deployment.arm_payload("comms-sat", 120000.0, 7600.0), "Payload should arm inside the release envelope.")
 	var released: Dictionary = deployment.deploy_payload("comms-sat", Vector3(6771000.0,0.0,0.0), Vector3(0.0,7600.0,0.0), Vector3(0.0,0.5,0.0))
 	_expect(not released.is_empty(), "Armed payload should deploy with orbital state.")
-	_expect(is_equal_approx((released.get("velocity_m_s",Vector3.ZERO) as Vector3).y, 7600.5), "Deployment velocity should include physical separation velocity.")
+	var released_velocity: Vector3 = released.get("velocity_m_s",Vector3.ZERO)
+	_expect(is_equal_approx(released_velocity.y, 7600.5), "Deployment velocity should include physical separation velocity.")
+	_expect(is_equal_approx(float(released.get("deployment_altitude_m",0.0)), 400000.0), "Deployment altitude should be reported above the Earth surface.")
 	_expect(deployment.get_payload("comms-sat").get("state") == "DEPLOYED", "Deployed payload state should persist.")
 	var deployment_snapshot: Dictionary = deployment.snapshot()
 	var restored_deployment = PayloadDeploymentScript.new()
 	_expect(restored_deployment.restore(deployment_snapshot), "Payload deployment state should restore.")
 	_expect(restored_deployment.get_payload("comms-sat").get("state") == "DEPLOYED", "Restored World should retain deployed payload state.")
-	_expect(not restored_deployment.bind_world("world-2") or restored_deployment.list_payloads().is_empty(), "Switching World must isolate payloads.")
+	_expect(restored_deployment.bind_world("world-2") and restored_deployment.list_payloads().is_empty(), "Switching World must isolate payloads.")
 
 	var placement = {
 		"id":"tower-test","position_m":Vector3(10.0,0.0,20.0),
