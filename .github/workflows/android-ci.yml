@@ -11,14 +11,15 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: starship-android-qa-${{ github.ref }}
-  cancel-in-progress: true
+  group: asterion-android-build-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
 
 jobs:
   validate-and-export:
+    timeout-minutes: 45
     runs-on: ubuntu-latest
     container:
       image: barichello/godot-ci:4.4.1
@@ -110,7 +111,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: starship-android-ci-${{ github.sha }}
+          name: asterion-android-debug-${{ github.sha }}
           path: |
             build/android/*.apk
             build/android/*.sha256
