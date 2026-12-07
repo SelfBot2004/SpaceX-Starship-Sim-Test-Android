@@ -114,7 +114,7 @@ func from_dict(data: Dictionary) -> bool:
 			return false
 		var entry: Dictionary = incoming[tower_id]
 		for key in ["catch_ship", "catch_super_heavy", "available"]:
-			if not entry.get(key) is bool:
+			if typeof(entry.get(key)) != TYPE_BOOL:
 				return false
 		for key in ["target_downrange_m", "catch_altitude_m", "max_horizontal_error_m", "max_vertical_error_m", "max_speed_m_s", "max_attitude_rad"]:
 			if not entry.has(key) or not is_finite(float(entry[key])):
