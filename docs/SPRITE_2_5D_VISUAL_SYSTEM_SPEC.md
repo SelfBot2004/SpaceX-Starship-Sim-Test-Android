@@ -219,7 +219,7 @@ The initial Starbase world must show two distinct launch/catch installations, no
 - Each has a visible paired chopstick arm set, separate pivots and contact pads.
 - Either tower can be selected to catch either Starship Ship or Super Heavy Booster. Their availability is independent.
 
-The first-pass atlas is `assets/sprites/starbase_dual_tower_atlas.svg`. The visual layer currently draws both tower silhouettes, paired inward-facing arms and separate Pad 1/Pad 2 mounts. The arms have a small idle pose variation only; true carriage/arm controller animation remains a follow-up.
+The first-pass atlas is `assets/sprites/starbase_dual_tower_atlas.svg`. The visual layer currently draws both tower silhouettes, paired inward-facing arms and separate Pad 1/Pad 2 mounts. The arms are currently held in a deterministic open/capture-ready pose; true carriage/arm controller animation remains a follow-up.
 
 The simulation contract is `simulation/catch_tower_registry.gd`. It validates vehicle compatibility, tower availability, horizontal alignment, catch height, relative speed and attitude. `FlightSimulator` exposes separate Ship and Booster tower selection and catch-attempt methods; the booster recovery path uses the selected tower and records a tower-specific catch event when the simplified envelope passes.
 
