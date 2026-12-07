@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Registry = preload("res://simulation/content_registry.gd")
+const Simulator = preload("res://simulation/flight_simulator.gd")
 var failures: Array[String] = []
 
 func _initialize() -> void:
@@ -8,7 +9,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var registry = Registry.new()
-	var result: Dictionary = registry.load_all(false)
+	registry.load_all(false)
 	_check(registry.packs.has("base"), "Base content pack loads")
 	_check(registry.rocket_ids().has("base.starship_super_heavy"), "Base Starship/Super Heavy rocket is registered")
 	var pads: Array[String] = registry.launchpad_ids_for_rocket("base.starship_super_heavy")
@@ -22,6 +23,23 @@ func _run() -> void:
 	missing_dependency.erase("base.feature.autopilot")
 	_check(not registry.validate_configuration("base.starship_super_heavy", "base.starbase_pad_1", missing_dependency).valid, "Feature dependency prevents an invalid configuration")
 	_check(registry.feature_ids_for_configuration("base.starship_super_heavy", "base.starbase_pad_1").size() == registry.features.size(), "Compatible feature catalog is exposed to the flight planner")
+
+	var bad_manifest: Dictionary = {"schema_version": 1, "api_version": 1, "pack_id": "unsafe", "scripts": ["res://evil.gd"], "rockets": [], "launchpads": [], "features": [], "mission_profiles": []}
+	_check(not registry._validate_manifest(bad_manifest).valid, "Executable scripts are rejected from content packs")
+	var bad_namespace: Dictionary = {"schema_version": 1, "api_version": 1, "pack_id": "thirdparty", "rockets": [{"id": "base.injected"}], "launchpads": [], "features": [], "mission_profiles": []}
+	_check(not registry._validate_manifest(bad_namespace).valid, "Pack IDs must be namespaced to prevent content collisions")
+	var simulator = Simulator.new()
+	var rocket: Dictionary = registry.rockets["base.starship_super_heavy"]
+	var pad: Dictionary = registry.launchpads["base.starbase_pad_1"]
+	var profile: Dictionary = registry.mission_profiles["base.profile.full_mission"]
+	_check(simulator.configure_content(rocket, pad, str(profile.id), profile.features), "Flight simulator accepts a validated rocket/pad/feature loadout")
+	_check(simulator.stack.stages.size() == 2, "Selected rocket stage stack is instantiated from pack data")
+	_check(simulator.selected_launchpad_id == "base.starbase_pad_1", "Selected launchpad is stored in the simulator")
+	_check(simulator.selected_ship_tower_id == "tower_1_pad_1" and simulator.selected_booster_tower_id == "tower_1_pad_1", "Selected launchpad sets the initial catch tower target")
+	var restored = Simulator.new()
+	_check(restored.from_dict(simulator.to_dict()), "Content loadout survives flight snapshot save/load")
+	_check(restored.selected_rocket_id == "base.starship_super_heavy" and restored.selected_launchpad_id == "base.starbase_pad_1", "Rocket and launchpad IDs persist across save/load")
+	_check(restored.has_feature("base.feature.tower_catch"), "Selected mission feature set persists across save/load")
 	if failures.is_empty():
 		print("CONTENT REGISTRY TESTS PASSED")
 		quit(0)
