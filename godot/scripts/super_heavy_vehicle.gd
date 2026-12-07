@@ -177,9 +177,10 @@ func _build_booster_visuals(variant_id: String) -> void:
 		"design_id":ring_design,
 		"ring_height_m":interstage_height,
 		"vehicle_diameter_m":9.0,
-		"vent_count":32 if is_early else 24,
+		"vent_count":32 if is_early else 0,
+		"truss_station_count":0 if is_early else 20,
 		"component_mass_kg":1800.0 if is_early else 2400.0,
-		"vent_open_area_fraction":0.48 if is_early else 0.28,
+		"vent_open_area_fraction":0.48 if is_early else 0.82,
 		"jettison_after_staging":is_early,
 		"jettison_delay_s":62.0
 	}
