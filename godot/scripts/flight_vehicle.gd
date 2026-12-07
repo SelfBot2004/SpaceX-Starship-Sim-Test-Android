@@ -1405,7 +1405,11 @@ func apply_persistent_state(state: Dictionary) -> void:
 	catch_load_peak_total_n = maxf(float(state.get("catch_load_peak_total_n",0.0)),0.0)
 	catch_contact_sample_sequence = maxi(int(state.get("catch_contact_sample_sequence",0)),0)
 	var saved_catch_history: Variant = state.get("catch_load_history",[])
-	catch_load_history = saved_catch_history.duplicate(true) if saved_catch_history is Array else []
+	catch_load_history.clear()
+	if saved_catch_history is Array:
+		for history_item in saved_catch_history:
+			if history_item is Dictionary:
+				catch_load_history.append(history_item.duplicate(true))
 	catch_restore_pending = saved_catch_state or str(state.get("autopilot_phase","")) == "CAUGHT"
 	var target_data: Array = state.get("target_position_m",[])
 	if target_data.size() >= 3:
