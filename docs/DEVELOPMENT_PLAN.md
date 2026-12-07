@@ -523,3 +523,33 @@ The base game owns physics, guidance contracts, flight planning, rendering, UI, 
 - [ ] Add any related spacecraft, payloads and HASTE as separate content items rather than conflating them with launch vehicles.
 
 These are empty development scaffolds only. No new rocket is currently selectable or simulated.
+
+
+## Expanded rocket-family scaffold set — 7 December 2026
+
+The vehicle archive now has family-level documentation scaffolds for the requested expansion set. Existing variant-specific scaffolds are preserved and referenced from the appropriate family index; no existing vehicle folders were overwritten or moved.
+
+- [x] Add Atlas family scaffold (including Atlas V lineage).
+- [x] Add Saturn family scaffold and link existing Saturn V scaffold.
+- [x] Add Falcon family scaffold and link existing Falcon 9 and Falcon Heavy scaffolds.
+- [x] Add Delta family scaffold.
+- [x] Add Titan family scaffold and link existing Gemini Titan II GLV scaffold.
+- [x] Add Ariane family scaffold.
+- [x] Add R-7 family scaffold with lineage cross-references.
+- [x] Add Proton family scaffold.
+- [x] Add Energia family scaffold.
+- [x] Add Long March / Chang Zheng family scaffold.
+- [x] Add Kosmos family scaffold.
+- [x] Add Vostok family scaffold.
+- [x] Add Vulcan family scaffold.
+- [x] Add Firefly Alpha family scaffold.
+- [x] Add Terran family scaffold.
+- [x] Add Starship family research scaffold without duplicating the base runtime pack.
+- [x] Add Space Launch System family scaffold.
+- [x] Add Thor family scaffold with Delta lineage cross-reference.
+- [x] Add Redstone family scaffold.
+- [x] Add standard definition, variants, sprites, references and flight-profile README placeholders to each family.
+- [x] Update the vehicle-family index and preserved research-data index.
+- [x] Keep all new family scaffolds outside the runtime content registry and flight planner.
+
+**Boundary:** these are directory structures and documentation placeholders only. No vehicle physics, flight guidance, sprite artwork, runtime content definitions, selectable catalogue entries or validation claims have been added. Research, asset production, variant implementation and runtime registration remain future work.
