@@ -16,6 +16,8 @@ var engine_button: Button
 var autopilot_enabled := false
 var plan_step_input: SpinBox
 var plan_altitude_input: SpinBox
+var plan_step_input: SpinBox
+var plan_altitude_input: SpinBox
 var fixed_step_accumulator := 0.0
 var last_sample: Dictionary = {}
 
@@ -90,7 +92,7 @@ func _build_playable_console() -> void:
 
 	var slider_row := HBoxContainer.new()
 	controls.add_child(slider_row)
-	throttle_control = _add_slider(slider_row, "THROTTLE", 0.0, 100.0, 0.0, "%")
+	throttle_control = _add_slider(slider_row, "THROTTLE", 0.0, 1.0, 0.0, "%")
 	pitch_control = _add_slider(slider_row, "PITCH", -90.0, 90.0, 0.0, "°")
 	gimbal_control = _add_slider(slider_row, "GIMBAL", -5.0, 5.0, 0.0, "°")
 	gimbal_control.value_changed.connect(_on_gimbal_changed)
@@ -109,7 +111,33 @@ func _build_playable_console() -> void:
 	_add_button(recovery_actions, "BOOSTER RETURN", _on_booster_return)
 	_add_button(recovery_actions, "ENGINE OUT", _on_engine_out)
 	_add_button(recovery_actions, "SAVE FLIGHT", _on_save_flight)
+	_add_button(recovery_actions, "LOAD FLIGHT", _on_load_flight)
 	_add_button(recovery_actions, "RESET", _on_reset)
+
+	var plan_editor := HBoxContainer.new()
+	controls.add_child(plan_editor)
+	var step_label := Label.new()
+	step_label.text = "PLAN STEP"
+	plan_editor.add_child(step_label)
+	plan_step_input = SpinBox.new()
+	plan_step_input.min_value = 1
+	plan_step_input.max_value = 32
+	plan_step_input.step = 1
+	plan_step_input.value = 1
+	plan_editor.add_child(plan_step_input)
+	var target_label := Label.new()
+	target_label.text = "TARGET ALTITUDE (m)"
+	plan_editor.add_child(target_label)
+	plan_altitude_input = SpinBox.new()
+	plan_altitude_input.min_value = 0
+	plan_altitude_input.max_value = 2000000
+	plan_altitude_input.step = 1000
+	plan_altitude_input.value = 1500
+	plan_altitude_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	plan_editor.add_child(plan_altitude_input)
+	_add_button(plan_editor, "APPLY STEP", _on_apply_plan_step)
+	_add_button(plan_editor, "SAVE PLAN", _on_save_plan)
+	_add_button(plan_editor, "LOAD PLAN", _on_load_plan)
 
 	var plan_editor := HBoxContainer.new()
 	controls.add_child(plan_editor)
@@ -147,17 +175,17 @@ func _add_slider(parent: HBoxContainer, caption: String, minimum: float, maximum
 	group.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	parent.add_child(group)
 	var label := Label.new()
-	label.text = caption + "  " + str(initial) + suffix
+	label.text = caption + "  " + ("%.0f" % (initial * 100.0) if caption == "THROTTLE" else str(initial)) + suffix
 	group.add_child(label)
 	var slider := HSlider.new()
 	slider.min_value = minimum
 	slider.max_value = maximum
-	slider.step = 0.5
+	slider.step = 0.01 if maximum <= 1.0 else 0.5
 	slider.value = initial
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	group.add_child(slider)
 	slider.value_changed.connect(func(value: float) -> void:
-		label.text = caption + "  " + ("%.1f" % value) + suffix
+		label.text = caption + "  " + ("%.0f" % (value * 100.0) if caption == "THROTTLE" else ("%.1f" % value)) + suffix
 	)
 	return slider
 
@@ -230,6 +258,23 @@ func _on_load_plan() -> void:
 	else:
 		status_label.text = "NO VALID SAVED FLIGHT PLAN"
 
+func _on_apply_plan_step() -> void:
+	var index := int(plan_step_input.value) - 1
+	if simulator.flight_plan.update_step(index, {"target_altitude_m": plan_altitude_input.value}):
+		status_label.text = "FLIGHT PLAN STEP %d UPDATED" % (index + 1)
+	else:
+		status_label.text = "INVALID FLIGHT PLAN STEP"
+
+func _on_save_plan() -> void:
+	var result: Error = simulator.flight_plan.save_to_file("user://flight_plan.json")
+	status_label.text = "FLIGHT PLAN SAVED" if result == OK else "PLAN SAVE FAILED"
+
+func _on_load_plan() -> void:
+	if simulator.flight_plan.load_from_file("user://flight_plan.json"):
+		status_label.text = "FLIGHT PLAN LOADED"
+	else:
+		status_label.text = "NO VALID SAVED FLIGHT PLAN"
+
 func _on_ship_entry() -> void:
 	simulator.engage_entry_guidance()
 	autopilot_enabled = false
@@ -257,18 +302,29 @@ func _on_save_flight() -> void:
 	if file == null:
 		status_label.text = "SAVE FAILED: %s" % error_string(FileAccess.get_open_error())
 		return
-	var snapshot := {
-		"schema_version": 1,
-		"flight_plan": simulator.flight_plan.to_dict(),
-		"vehicle": simulator.vehicle.telemetry(),
-		"stack": simulator.stack.to_dict(),
-		"booster_body": simulator.booster_body.telemetry() if simulator.booster_body != null else {},
-		"autopilot_enabled": autopilot_enabled
-	}
-	file.store_string(JSON.stringify(snapshot, "\t"))
+	file.store_string(JSON.stringify(simulator.to_dict(), "\\t"))
 	var result := file.get_error()
 	file.close()
 	status_label.text = "FLIGHT SNAPSHOT SAVED" if result == OK else "SAVE FAILED"
+
+func _on_load_flight() -> void:
+	if not FileAccess.file_exists("user://flight_snapshot.json"):
+		status_label.text = "NO SAVED FLIGHT SNAPSHOT"
+		return
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("user://flight_snapshot.json"))
+	if not parsed is Dictionary:
+		status_label.text = "SAVED FLIGHT FILE IS INVALID"
+		return
+	var restored := FlightSimulator.new()
+	if not restored.from_dict(parsed):
+		status_label.text = "FLIGHT SNAPSHOT COULD NOT BE RESTORED"
+		return
+	simulator = restored
+	flight_view.set("simulator", simulator)
+	autopilot_enabled = simulator.plan_running or simulator.autopilot.mode != FlightAutopilot.Mode.OFF
+	status_label.text = "FLIGHT SNAPSHOT RESTORED"
+	_update_telemetry(simulator.vehicle.telemetry())
+
 
 func _on_reset() -> void:
 	simulator = FlightSimulator.new()
