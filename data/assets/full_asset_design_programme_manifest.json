@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "programme": "full_starship_simulator_asset_design",
   "branch": "assets/full-simulator-asset-design-programme",
-  "status": "design_specification_and_first_pass_photo_research",
+  "status": "detailed_design_expanded_with_six_procedural_blockouts_and_selectable_gallery",
   "target_engine": "Godot 4.4.1",
   "target_platform": "Android ARM64 first; Samsung Galaxy A15 5G validation target",
   "lod_levels": [
@@ -18,7 +18,7 @@
       "id": "01",
       "name": "Starship upper-stage family",
       "document": "docs/assets/STARSHIP_VEHICLE_ASSET_DESIGN_GROUP_01.md",
-      "status": "first_pass_design_documented",
+      "status": "design_documented_and_first_procedural_blockout_available",
       "families": [
         "Starhopper",
         "Mk prototypes",
@@ -60,7 +60,7 @@
       "id": "02",
       "name": "Super Heavy booster",
       "document": "docs/assets/ASSET_GROUP_02_SUPER_HEAVY_BOOSTER.md",
-      "status": "first_pass_design_documented",
+      "status": "design_documented_and_first_procedural_blockout_available",
       "families": [
         "early BN prototypes",
         "flight-test boosters",
@@ -95,7 +95,7 @@
       "id": "03",
       "name": "Raptor propulsion",
       "document": "docs/assets/ASSET_GROUP_03_RAPTOR_PROPULSION.md",
-      "status": "first_pass_design_documented",
+      "status": "design_documented_and_first_procedural_blockout_available",
       "families": [
         "Raptor 1",
         "Raptor 2",
@@ -131,7 +131,7 @@
       "id": "04",
       "name": "Mechazilla and launch towers",
       "document": "docs/assets/ASSET_GROUP_04_MECHAZILLA_AND_LAUNCH_TOWERS.md",
-      "status": "first_pass_design_documented",
+      "status": "design_documented_and_first_procedural_blockout_available",
       "families": [
         "tower generations",
         "chopsticks",
@@ -167,7 +167,7 @@
       "id": "05",
       "name": "Launch site and ground systems",
       "document": "docs/assets/ASSET_GROUP_05_LAUNCH_SITE_AND_GROUND_SYSTEMS.md",
-      "status": "first_pass_design_documented",
+      "status": "design_documented_and_first_procedural_blockout_available",
       "families": [
         "Starbase pads",
         "tank farm",
@@ -322,6 +322,27 @@
     "engine_import_verified": false,
     "automated_asset_tests_run": false,
     "galaxy_a15_profiled": false,
-    "merged_to_main": false
-  }
+    "merged_to_main": false,
+    "procedural_blockout_generators_created": true,
+    "procedural_preview_scenes_created": 6,
+    "selectable_asset_gallery_created": true,
+    "headless_smoke_test_created": true,
+    "headless_smoke_test_executed": false
+  },
+  "godot_project_root": "godot/",
+  "asset_gallery_scene": "godot/scenes/asset_gallery.tscn",
+  "procedural_preview_scenes": [
+    "godot/scenes/assets/starship_procedural_preview.tscn",
+    "godot/scenes/assets/super_heavy_procedural_preview.tscn",
+    "godot/scenes/assets/raptor_engine_procedural_preview.tscn",
+    "godot/scenes/assets/mechazilla_tower_procedural_preview.tscn",
+    "godot/scenes/assets/olm_pad2_procedural_preview.tscn",
+    "godot/scenes/assets/propellant_farm_procedural_preview.tscn"
+  ],
+  "design_documents": [
+    "docs/assets/DETAILED_ASSET_DESIGN_MASTER_PLAN.md",
+    "docs/assets/ASSET_VARIANT_CONFIGURATION_MATRIX.md",
+    "docs/assets/ASSET_MATERIAL_AND_TEXTURE_SPECIFICATION.md",
+    "docs/assets/ASSET_COLLISION_AND_ARTICULATION_CONTRACT.md"
+  ]
 }
