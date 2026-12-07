@@ -54,6 +54,13 @@ func _run() -> void:
 	_expect(saved_health.size() == 6, "World snapshots must preserve per-engine health.")
 	_expect(saved_flaps.size() == 4, "World snapshots must preserve the four actual flap deflections.")
 
+	vehicle.dynamic_pressure_pa = vehicle.structural_max_q_pa*2.0
+	vehicle._previous_velocity_for_loads = vehicle.linear_velocity
+	vehicle._update_structural_loads(25.0,9.81)
+	_expect(vehicle.structural_failure_triggered, "Sustained structural overload must trigger a vehicle failure state.")
+	_expect(vehicle.autopilot_phase == "STRUCTURAL_FAILURE", "Structural failure must terminate automated flight guidance.")
+	_expect(vehicle.last_flight_event == "STRUCTURAL_FAILURE", "Structural failure must emit a flight event.")
+
 	vehicle.queue_free()
 	await process_frame
 	if failures.is_empty():
