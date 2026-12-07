@@ -11,6 +11,7 @@ const LaunchFacilityRegistry = preload("res://scripts/launch_facility_registry.g
 const ResearchCatalog = preload("res://scripts/research_vehicle_catalog.gd")
 const RuntimeContentLoaderScript = preload("res://scripts/runtime_content_package_loader.gd")
 const PayloadDeploymentScript = preload("res://scripts/payload_deployment_controller.gd")
+const FlightDiagnosticsScript = preload("res://scripts/flight_diagnostics.gd")
 var vehicle: FlightVehicle
 var booster: SuperHeavyVehicle
 var stack_controller: TwoStageStackController
@@ -25,6 +26,7 @@ var world_store: WorldStore
 var runtime_content_package: Dictionary = {}
 var payload_catalog_entries: Array = []
 var payload_deployment_controller: PayloadDeploymentController
+var diagnostics: FlightDiagnostics
 var active_world_index := -1
 var active_world: Dictionary = {}
 var world_autosave_accumulator := 0.0
@@ -76,6 +78,8 @@ var debug_session_started := false
 
 func _ready() -> void:
 	set_process(false)
+	diagnostics = FlightDiagnosticsScript.new() as FlightDiagnostics
+	diagnostics.bind_world("BOOT")
 	var content_loader = RuntimeContentLoaderScript.new()
 	var content_result: Dictionary = content_loader.load_package()
 	if bool(content_result.get("ok",false)):
@@ -83,6 +87,7 @@ func _ready() -> void:
 		payload_catalog_entries = runtime_content_package.get("catalogs",{}).get("payloads",{}).get("entries",[])
 	else:
 		push_warning("Runtime content package unavailable; payload catalogue disabled: %s" % str(content_result.get("errors",[])))
+		_report_diagnostic("CONTENT_PACKAGE_INVALID","CONTENT","ERROR","Bundled runtime content could not be loaded.",{"errors":content_result.get("errors",[])}, "Check the runtime manifest and catalogue JSON files; then rerun data validation.")
 	_open_flight_debug_log()
 	world_store = WorldStoreScript.new() as WorldStore
 	_build_environment()
@@ -167,6 +172,7 @@ func _process(delta: float) -> void:
 	elif mechazilla != null:
 		mechazilla.update_system(delta,vehicle)
 	_update_stage_operations(delta)
+	_monitor_flight_diagnostics(delta)
 	telemetry_accumulator += delta
 	if telemetry_accumulator >= 0.12:
 		telemetry_accumulator = 0.0
@@ -192,6 +198,9 @@ func _process(delta: float) -> void:
 		elif mechazilla != null:
 			flight_data["mechazilla_status"] = mechazilla.get_status()
 		hud.update_telemetry(flight_data)
+		if diagnostics != null:
+			diagnostics.set_flight_context(str(vehicle.autopilot_phase),float(flight_data.get("simulation_time_s",0.0)))
+			hud.set_diagnostics_report(diagnostics.build_report(),diagnostics.get_summary())
 		_record_flight_state(flight_data)
 	debug_sample_accumulator += delta
 	if debug_sample_accumulator >= 1.0:
@@ -374,6 +383,7 @@ func _on_stage_action_requested() -> void:
 	if booster.flight_phase == "ASCENT":
 		if not booster.set_flight_phase("STAGING") or not stack_controller.begin_hot_staging():
 			hud.show_debug_log_error("Hot-stage arming was rejected by the booster interlock.")
+			_report_diagnostic("HOT_STAGE_ARM_REJECTED","STAGING","ERROR","The hot-stage arm command was rejected by a vehicle interlock.",{"booster_phase":booster.flight_phase,"ring_state":booster.hot_staging_ring.ring_state if is_instance_valid(booster.hot_staging_ring) else "UNAVAILABLE"}, "Check booster phase, ring health and Ship ignition readiness before retrying.")
 			return
 		stage_fault_logged = false
 		vehicle.set_control_mode("MANUAL")
@@ -383,12 +393,15 @@ func _on_stage_action_requested() -> void:
 			if not vehicle.set_engine_running(engine_index,true):
 				ignition_failures += 1
 		_write_debug_event("HOT_STAGE_ARMED","ship_engine_count=%d;ignition_failures=%d;ship_throttle=0.65" % [vehicle.engine_running.size(),ignition_failures])
+		if ignition_failures > 0:
+			_report_diagnostic("SHIP_ENGINE_START_PARTIAL","PROPULSION","WARNING","One or more Ship engines did not accept the hot-stage ignition command.",{"failed_engine_count":ignition_failures,"engine_count":vehicle.engine_running.size()}, "Allow restart cooldowns to clear and inspect engine health before separation.")
 		hud.set_stage_control_state("WAIT")
 		return
 	if booster.flight_phase == "STAGING" and booster.hot_staging_ring.is_separation_ready():
 		var result := stack_controller.separate_stages(150000.0)
 		if not bool(result.get("ok",false)):
 			hud.show_debug_log_error("Stage separation interlock rejected the command: "+str(result.get("reason","unknown")))
+			_report_diagnostic("STAGE_SEPARATION_REJECTED","STAGING","ERROR","Stage separation was blocked by an interlock.",result, "Review the reported separation interlock reason; do not force separation while the ring is attached or damaged.")
 			_write_debug_event("STAGE_SEPARATION_REJECTED","reason=%s" % str(result.get("reason","unknown")))
 			return
 		booster.set_control_mode("AUTOPILOT")
@@ -456,12 +469,45 @@ func _update_mock_catch(delta: float) -> void:
 		_write_debug_event("MECHAZILLA_CATCH","left_and_right_pin_contact=true;chopsticks_closed=true;vertical_arm_motion=false")
 	last_catch_phase = "ARM_CLOSING" if approach_ready else phase
 
+
+func _report_diagnostic(code: String, subsystem: String, severity: String, summary: String, details: Dictionary = {}, suggested_action: String = "") -> void:
+	if diagnostics == null:
+		return
+	var issue := diagnostics.report_issue(code,subsystem,severity,summary,details,suggested_action)
+	if issue.is_empty():
+		return
+	_write_debug_event("DIAGNOSTIC_"+str(issue.get("severity","WARNING")),"id=%s;code=%s;subsystem=%s;status=%s;summary=%s" % [str(issue.get("id","")),str(issue.get("code","")),str(issue.get("subsystem","")),str(issue.get("status","")),str(issue.get("summary","")).replace("; ",", ")])
+	if hud != null:
+		hud.set_diagnostics_report(diagnostics.build_report(),diagnostics.get_summary())
+
+
+func _monitor_flight_diagnostics(_delta: float) -> void:
+	if diagnostics == null or vehicle == null:
+		return
+	if vehicle.structural_failure:
+		_report_diagnostic("VEHICLE_STRUCTURAL_FAILURE","STRUCTURES","CRITICAL","The Ship structural model has entered a failed state.",{"damage_fraction":vehicle.structural_damage_fraction,"load_fraction":vehicle.structural_load_fraction,"peak_load_fraction":vehicle.peak_structural_load_fraction,"max_axial_g":vehicle.structural_max_axial_g,"dynamic_pressure_pa":vehicle.dynamic_pressure_pa,"velocity_m_s":vehicle.linear_velocity}, "Reduce thrust if controllable, prioritise a safe abort or landing, and inspect the structural-load telemetry.")
+	else:
+		diagnostics.resolve_code("VEHICLE_STRUCTURAL_FAILURE","STRUCTURES")
+	if booster != null and is_instance_valid(booster) and is_instance_valid(booster.hot_staging_ring):
+		var ring_damage := maxf(maxf(booster.hot_staging_ring.thermal_damage_fraction,booster.hot_staging_ring.structural_damage_fraction),booster.hot_staging_ring.forward_dome_damage_fraction)
+		if ring_damage >= 1.0:
+			_report_diagnostic("HOT_STAGE_RING_FAILED","STAGING","CRITICAL","The hot-staging ring has reached its failure damage threshold.",{"ring_state":booster.hot_staging_ring.ring_state,"damage_fraction":ring_damage,"temperature_k":booster.hot_staging_ring.surface_temperature_k}, "Do not command separation. Abort the hot-stage sequence and inspect the ring thermal and structural model.")
+		else:
+			diagnostics.resolve_code("HOT_STAGE_RING_FAILED","STAGING")
+
+
+func _refresh_diagnostics_window() -> void:
+	if hud != null and diagnostics != null:
+		hud.set_diagnostics_report(diagnostics.build_report(),diagnostics.get_summary())
+
 func _open_flight_debug_log() -> void:
 	debug_log = FileAccess.open("user://flight_debug.log",FileAccess.READ_WRITE)
 	if debug_log == null:
 		debug_log = FileAccess.open("user://flight_debug.log",FileAccess.WRITE)
 	if debug_log == null:
-		push_warning("Could not open flight debug log: %s" % error_string(FileAccess.get_open_error()))
+		var log_error := error_string(FileAccess.get_open_error())
+		push_warning("Could not open flight debug log: %s" % log_error)
+		_report_diagnostic("DEBUG_LOG_UNAVAILABLE","DIAGNOSTICS","WARNING","The flight debug log could not be opened.",{"error":log_error}, "Check app storage permissions and available device storage. Diagnostics remain available in memory.")
 		return
 	debug_log.seek_end()
 	debug_session_started = true
@@ -556,6 +602,8 @@ func _save_flight_debug_log() -> void:
 		debug_log.flush()
 	var previous_report := FileAccess.get_file_as_string("user://flight_debug_previous.log")
 	var report := FileAccess.get_file_as_string("user://flight_debug.log")
+	if diagnostics != null:
+		report += "\n\n" + diagnostics.build_report() + "\n"
 	if not previous_report.is_empty():
 		report = previous_report + "\n\n--- CURRENT SESSION LOG ---\n" + report
 	if report.is_empty():
@@ -1558,6 +1606,7 @@ func _build_hud() -> void:
 	hud.atmosphere_settings_changed.connect(_apply_atmosphere_settings)
 	hud.reset_flight_requested.connect(_on_reset_requested)
 	hud.save_debug_log_requested.connect(_save_flight_debug_log)
+	hud.diagnostics_refresh_requested.connect(_refresh_diagnostics_window)
 	hud.engine_toggle_requested.connect(_toggle_engine)
 	hud.pause_requested.connect(_pause_simulation)
 	hud.resume_requested.connect(_resume_simulation)
@@ -1608,6 +1657,12 @@ func _on_world_selected(slot_index: int) -> void:
 	active_world_index = slot_index
 	active_world = loaded
 	world_autosave_accumulator = 0.0
+	var saved_diagnostics: Variant = active_world.get("diagnostics_state",{})
+	if diagnostics != null:
+		var diagnostic_world_id := str(active_world.get("world_id",""))
+		if not diagnostics.bind_world(diagnostic_world_id,saved_diagnostics if saved_diagnostics is Dictionary else {}):
+			diagnostics.bind_world(diagnostic_world_id)
+			_report_diagnostic("DIAGNOSTICS_SAVE_INVALID","PERSISTENCE","WARNING","Saved diagnostic history failed validation and was reset.",{"world_id":diagnostic_world_id}, "The flight simulation can continue; review this World save if the issue repeats.")
 	payload_deployment_controller = PayloadDeploymentScript.new() as PayloadDeploymentController
 	var saved_payload_deployment: Variant = active_world.get("payload_deployment_state",{})
 	if saved_payload_deployment is Dictionary and not saved_payload_deployment.is_empty():
@@ -1719,6 +1774,8 @@ func _save_active_world(reason: String) -> void:
 	active_world["time_acceleration"] = time_warp_level
 	if payload_deployment_controller != null:
 		active_world["payload_deployment_state"] = payload_deployment_controller.snapshot()
+	if diagnostics != null:
+		active_world["diagnostics_state"] = diagnostics.snapshot()
 	active_world["last_saved_utc"] = Time.get_datetime_string_from_system(true)
 	if world_store.save_world(active_world_index,active_world):
 		_write_debug_event("WORLD_SAVED","slot=%d;reason=%s;simulation_time_s=%.1f" % [active_world_index,reason,float(active_world.get("simulation_time_s",0.0))])
