@@ -29,6 +29,10 @@ var selected_booster_tower_id := CatchTowerRegistryModel.TOWER_2
 var selected_ship_tower_id := CatchTowerRegistryModel.TOWER_2
 var booster_caught := false
 var ship_caught := false
+var selected_rocket_id := "base.starship_super_heavy"
+var selected_launchpad_id := "base.starbase_pad_2"
+var selected_mission_profile_id := "base.profile.full_mission"
+var enabled_features: Dictionary = {}
 var entry_guidance = EntryGuidanceModel.new()
 var entry_guidance_active := false
 var current_step_index := 0
@@ -42,6 +46,54 @@ var last_recorded_stack_event_index := 0
 
 func _init() -> void:
 	_sync_vehicle_from_stack()
+
+func configure_content(rocket_definition: Dictionary, launchpad_definition: Dictionary, profile_id: String, feature_ids: Array) -> bool:
+	if vehicle.time_s > 0.0 or booster_separated:
+		return false
+	var candidate_stack = StackModel.new()
+	var candidate_data := {
+		"schema_version": StackModel.SCHEMA_VERSION,
+		"active_stage_index": 0,
+		"stages": rocket_definition.get("stages", []),
+		"events": [],
+		"hot_staging_armed": false
+	}
+	if not candidate_stack.from_dict(candidate_data):
+		return false
+	var spawn: Array = launchpad_definition.get("spawn_position_m", [0.0, 0.0])
+	if spawn.size() != 2:
+		return false
+	stack = candidate_stack
+	vehicle = FlightBody.new()
+	vehicle.position_m = Vector2(float(spawn[0]), float(spawn[1]))
+	booster_body = null
+	booster_separated = false
+	booster_caught = false
+	ship_caught = false
+	booster_catch_ready = false
+	plan_running = false
+	autopilot.disengage()
+	landing_guidance_active = false
+	orbital_guidance_active = false
+	booster_recovery_active = false
+	entry_guidance_active = false
+	selected_rocket_id = str(rocket_definition.get("id", ""))
+	selected_launchpad_id = str(launchpad_definition.get("id", ""))
+	selected_mission_profile_id = profile_id
+	enabled_features.clear()
+	for feature_id in feature_ids:
+		enabled_features[str(feature_id)] = true
+	var tower_id := str(launchpad_definition.get("tower_id", CatchTowerRegistryModel.TOWER_2))
+	if catch_towers.supports(tower_id, "ship"):
+		selected_ship_tower_id = tower_id
+	if catch_towers.supports(tower_id, "super_heavy"):
+		selected_booster_tower_id = tower_id
+	last_recorded_stack_event_index = 0
+	_sync_vehicle_from_stack()
+	return true
+
+func has_feature(feature_id: String) -> bool:
+	return bool(enabled_features.get(feature_id, false))
 
 func configure_stage_stack(new_stack = null) -> void:
 	stack = new_stack if new_stack != null else StackModel.new()
@@ -533,6 +585,10 @@ func to_dict() -> Dictionary:
 		"selected_ship_tower_id": selected_ship_tower_id,
 		"booster_caught": booster_caught,
 		"ship_caught": ship_caught,
+		"selected_rocket_id": selected_rocket_id,
+		"selected_launchpad_id": selected_launchpad_id,
+		"selected_mission_profile_id": selected_mission_profile_id,
+		"enabled_features": enabled_features.duplicate(true),
 		"entry_guidance_active": entry_guidance_active,
 		"orbital_target_altitude_m": orbital_guidance.target_altitude_m,
 		"entry_guidance_phase": int(entry_guidance.phase),
@@ -579,6 +635,15 @@ func from_dict(data: Dictionary) -> bool:
 		selected_ship_tower_id = CatchTowerRegistryModel.TOWER_2
 	booster_caught = bool(data.get("booster_caught", false))
 	ship_caught = bool(data.get("ship_caught", false))
+	selected_rocket_id = str(data.get("selected_rocket_id", "base.starship_super_heavy"))
+	selected_launchpad_id = str(data.get("selected_launchpad_id", "base.starbase_pad_2"))
+	selected_mission_profile_id = str(data.get("selected_mission_profile_id", "base.profile.full_mission"))
+	enabled_features.clear()
+	var saved_features: Variant = data.get("enabled_features", {})
+	if saved_features is Dictionary:
+		for feature_id in saved_features:
+			if bool(saved_features[feature_id]):
+				enabled_features[str(feature_id)] = true
 	vehicle = restored_vehicle
 	flight_plan = restored_plan
 	booster_body = restored_booster
