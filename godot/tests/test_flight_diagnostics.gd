@@ -28,6 +28,9 @@ func _run() -> void:
 	_expect(restored.get_issue("FD-000002").get("severity") == "CRITICAL", "Restored diagnostics should retain severity and evidence.")
 	_expect(not restored.restore(state, "world-2"), "A diagnostic snapshot must not restore into another World.")
 	_expect(restored.build_report().contains("STRUCTURAL_OVERLOAD"), "Human-readable reports should contain fault codes.")
+	_expect(restored.build_report("CRITICAL", "OPEN").contains("STRUCTURAL_OVERLOAD"), "Severity and lifecycle filters should retain matching issues.")
+	_expect(not restored.build_report("WARNING", "OPEN").contains("STRUCTURAL_OVERLOAD"), "Severity filters should exclude non-matching issues.")
+	_expect(not restored.build_report("CRITICAL", "RESOLVED").contains("STRUCTURAL_OVERLOAD"), "Status filters should exclude non-matching lifecycle states.")
 	_expect(diagnostics.bind_world("world-2") and diagnostics.issues.is_empty(), "Switching Worlds should isolate diagnostic history.")
 	_expect(not diagnostics.report_issue("", "SYSTEM", "ERROR", "Invalid"), "Invalid issue codes should be rejected.")
 	if failures.is_empty():
