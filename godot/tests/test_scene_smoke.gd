@@ -44,7 +44,7 @@ func _run_smoke_test() -> void:
 		push_error("Offshore splashdown must include an animated water visual and a separate physical water-contact collider.")
 		quit(1)
 		return
-	var ocean_shape := ocean_contact.get_node_or_null("CollisionShape3D") as CollisionShape3D
+	var ocean_shape := ocean_contact.get_node_or_null("WaterColliderShape") as CollisionShape3D
 	if ocean_shape == null or ocean_shape.shape == null:
 		push_error("Offshore water collider is missing its collision shape.")
 		quit(1)
