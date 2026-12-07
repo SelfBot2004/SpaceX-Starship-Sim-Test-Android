@@ -144,6 +144,10 @@ func _run() -> void:
 	duplicate_plan_data["steps"] = duplicate_steps
 	var duplicate_plan_restore := FlightPlanModel.new()
 	_check(not duplicate_plan_restore.from_dict(duplicate_plan_data), "Flight plan loader rejects duplicate step IDs")
+	var malformed_plan_data: Dictionary = plan.to_dict()
+	malformed_plan_data["steps"] = "not_an_array"
+	var malformed_plan_restore := FlightPlanModel.new()
+	_check(not malformed_plan_restore.from_dict(malformed_plan_data), "Flight plan loader rejects malformed step collections")
 	var failed_plan_sim := Simulator.new()
 	var single_stage_stack := StackModel.new()
 	single_stage_stack.stages = [StageModel.new()]
