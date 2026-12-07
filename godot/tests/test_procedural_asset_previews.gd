@@ -2,6 +2,7 @@ extends SceneTree
 
 const PREVIEW_SCENES := [
 	"res://scenes/assets/starship_procedural_preview.tscn",
+	"res://scenes/assets/starship_internal_cutaway_procedural_preview.tscn",
 	"res://scenes/assets/super_heavy_procedural_preview.tscn",
 	"res://scenes/assets/raptor_engine_procedural_preview.tscn",
 	"res://scenes/assets/mechazilla_tower_procedural_preview.tscn",
@@ -42,6 +43,7 @@ func _run() -> void:
 		instance.queue_free()
 		await process_frame
 	_test_ship_variants(failures)
+	_test_starship_internal_cutaway(failures)
 	_test_booster_variants(failures)
 	_test_raptor_variants(failures)
 	if failures.is_empty():
@@ -68,6 +70,19 @@ func _test_ship_variants(failures: Array[String]) -> void:
 			failures.append("Starship V%d: legacy aft actuator geometry missing" % (generation + 1))
 		instance.queue_free()
 		await process_frame
+
+func _test_starship_internal_cutaway(failures: Array[String]) -> void:
+	var packed := load("res://scenes/assets/starship_internal_cutaway_procedural_preview.tscn") as PackedScene
+	var instance := packed.instantiate()
+	root.add_child(instance)
+	await process_frame
+	for required_node in ["Internal_main_tank_volume_A", "Internal_main_tank_volume_B", "Internal_common_bulkhead_proxy", "COPV_study_proxy_0", "Main_feed_trunk_1.0"]:
+		if not _has_named_node(instance, required_node):
+			failures.append("Starship internal cutaway: missing %s" % required_node)
+	if _has_named_node(instance, "Primary_pressure_hull"):
+		failures.append("Starship internal cutaway: exterior hull should be omitted")
+	instance.queue_free()
+	await process_frame
 
 func _test_booster_variants(failures: Array[String]) -> void:
 	var packed := load("res://scenes/assets/super_heavy_procedural_preview.tscn") as PackedScene
