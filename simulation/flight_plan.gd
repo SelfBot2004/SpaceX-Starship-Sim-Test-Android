@@ -12,6 +12,8 @@ func _init() -> void:
 		steps = [
 			{"id": "liftoff", "phase": "ASCENT", "action": "AUTOPILOT_VERTICAL", "target_altitude_m": 1500.0, "enabled": true},
 			{"id": "gravity_turn", "phase": "ASCENT", "action": "AUTOPILOT_GRAVITY_TURN", "target_altitude_m": 80000.0, "enabled": true},
+			{"id": "upper_stage_preignition", "phase": "STAGING", "action": "ARM_HOT_STAGING", "enabled": true},
+			{"id": "stage_separation", "phase": "STAGING", "action": "STAGE_SEPARATION", "separation_impulse_m_s": 2.0, "enabled": true},
 			{"id": "orbit_insert", "phase": "ORBITAL", "action": "ORBITAL_INSERTION", "target_altitude_m": 200000.0, "enabled": true},
 			{"id": "engine_cutoff", "phase": "ORBITAL", "action": "CUTOFF", "enabled": true}
 		]
