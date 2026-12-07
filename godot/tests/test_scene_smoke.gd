@@ -224,12 +224,18 @@ func _run_smoke_test() -> void:
 		quit(1)
 		return
 	scene.call("_on_stage_action_requested")
-	for frame in range(120):
+	if booster.flight_phase != "STAGING" or booster.hot_staging_ring.ring_state != "ARMED":
+		push_error("Main-app stage command must enter STAGING and arm the ring; phase=%s ring=%s." % [booster.flight_phase,booster.hot_staging_ring.ring_state])
+		quit(1)
+		return
+	# Six Raptor ignitions are staggered and spool independently. Allow a full
+	# ten seconds of simulation time before treating missing ring exposure as a fault.
+	for frame in range(600):
 		await physics_frame
 		if booster.hot_staging_ring.is_separation_ready():
 			break
 	if not booster.hot_staging_ring.is_separation_ready():
-		push_error("Main-app Ship ignition must expose and clear the hot-staging ring before separation.")
+		push_error("Main-app Ship ignition must expose and clear the hot-staging ring before separation; phase=%s ring=%s engines=%d thrust=%.0fN throttle=%s ignition_registered=%s armed=%s." % [booster.flight_phase,booster.hot_staging_ring.ring_state,vehicle.get_running_engine_count(),vehicle.get_total_actual_thrust_n(),str(vehicle.engine_actual_throttle),str(stack_controller.ship_ignition_registered),str(stack_controller.hot_staging_armed)])
 		quit(1)
 		return
 	scene.call("_on_stage_action_requested")
