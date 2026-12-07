@@ -86,7 +86,13 @@ func to_dict() -> Dictionary:
 	var stage_data: Array[Dictionary] = []
 	for stage in stages:
 		stage_data.append(stage.to_dict())
-	return {"schema_version": SCHEMA_VERSION, "active_stage_index": active_stage_index, "stages": stage_data}
+	return {
+		"schema_version": SCHEMA_VERSION,
+		"active_stage_index": active_stage_index,
+		"stages": stage_data,
+		"events": events.duplicate(true),
+		"hot_staging_armed": hot_staging_armed
+	}
 
 func from_dict(data: Dictionary) -> bool:
 	if int(data.get("schema_version", 0)) != SCHEMA_VERSION:
@@ -105,5 +111,9 @@ func from_dict(data: Dictionary) -> bool:
 	stages = rebuilt
 	active_stage_index = index
 	events.clear()
-	hot_staging_armed = false
+	var saved_events: Array = data.get("events", [])
+	for event in saved_events:
+		if event is Dictionary:
+			events.append(event.duplicate(true))
+	hot_staging_armed = bool(data.get("hot_staging_armed", false))
 	return true
