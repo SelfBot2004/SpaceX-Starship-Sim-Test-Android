@@ -32,8 +32,8 @@ Unknown values remain unknown in the catalogue. In particular, early Raptor thru
 
 | Profile | Envelope shown in game | Propulsion representation | Historical recovery / current game status |
 |---|---|---|---|
-| Starship V1 | 50.3 m × 9 m; documented/reconstructed envelope | 3 sea-level + 3 vacuum pre-V3 Raptors; 230 tf / 258 tf headline values | Ocean splashdown; reference-only until ocean recovery is implemented |
-| Starship V2 | 52.1 m × 9 m; documented/reconstructed envelope | 3 sea-level + 3 vacuum pre-V3 Raptors; 230 tf / 258 tf headline values | Ocean splashdown; reference-only until ocean recovery is implemented |
+| Starship V1 | 50.3 m × 9 m; documented/reconstructed envelope | 3 sea-level + 3 vacuum pre-V3 Raptors; 230 tf / 258 tf headline values | Ocean splashdown; playable simplified flotation outcome, without recovery-vessel/tow simulation |
+| Starship V2 | 52.1 m × 9 m; documented/reconstructed envelope | 3 sea-level + 3 vacuum pre-V3 Raptors; 230 tf / 258 tf headline values | Ocean splashdown; playable simplified flotation outcome, without recovery-vessel/tow simulation |
 | Starship V3 | 52.1 m × 9 m; documented/reconstructed envelope | 3 sea-level + 3 vacuum Raptor 3; 250 tf / 275 tf headline values | Ship catch or ocean return; physical Mechazilla catch prototype is playable |
 | SN8, SN9, SN10, SN11, SN15 | 50 m × 9 m family-level visual estimate; not a serial-specific survey | Three early Raptor sea-level engines. Historical thrust is unknown; 2.25 MN/engine is a labelled game-tuned proxy | Prototype landing-leg pad touchdown; reconstructed gear and collision supports |
 
@@ -119,3 +119,11 @@ The 1,200 t orbital propellant value used when V1/V2 profiles do not provide a v
 
 
 The offshore water plane uses a lightweight animated surface-shading shader for visual wave bands. Its collision surface remains flat and static; there is no vertex-displaced wave geometry, hydrodynamic force coupling, wave-height simulation or sea-state-dependent impact model.
+
+## Exterior construction fidelity
+
+The procedural exterior pass is specified in [VEHICLE_VISUAL_FIDELITY_GUIDE.md](VEHICLE_VISUAL_FIDELITY_GUIDE.md). The Ship fallback now represents 21 barrel courses at 1.83 m pitch with 20 internal circumferential joints, one longitudinal weld detail per course, section-joint accents and approximate raceway collars. V1 retains the 38.4 m straight barrel and reaches its shorter 50.3 m envelope by shortening only the nose/upper hardware.
+
+The Super Heavy visual now represents 33 standard courses plus four shorter aft courses, separate V1/V2 and V3 interstage treatments, four earlier grid fins versus the V3 three-fin T layout, and a 33-nozzle cluster. These are simplified procedural meshes, not CAD. Early SN profiles receive a separate qualitative handling/weld-weathering layer; the current family fallback does not yet claim article-specific ring counts or weld layouts.
+
+KSP Starship Expansion Project is a visual reference only: its art assets are listed All Rights Reserved and are not copied. Project StarCraft's CC BY-NC-SA art is not used because its non-commercial restriction conflicts with possible commercial distribution. See the visual guide and asset pipeline for source/licence notes.
