@@ -22,7 +22,7 @@ var methane_tank_pressure_pa := 4.5e6
 var nominal_feed_pressure_pa := 4.5e6
 var minimum_feed_pressure_pa := 2.0e6
 var tank_pressure_recovery_pa_s := 250000.0
-var tank_pressure_depletion_pa_s := 450000.0
+var tank_pressure_depletion_pa_s := 0.0
 var oxidizer_tank_bottom_y_m := 43.0
 var oxidizer_tank_height_m := 22.0
 var methane_tank_bottom_y_m := 17.0
@@ -439,7 +439,7 @@ func configure(configuration: Dictionary) -> bool:
 	nominal_feed_pressure_pa = maxf(float(configuration.get("nominal_feed_pressure_pa",4.5e6)),1.0)
 	minimum_feed_pressure_pa = clampf(float(configuration.get("minimum_feed_pressure_pa",2.0e6)),0.0,nominal_feed_pressure_pa-1.0)
 	tank_pressure_recovery_pa_s = maxf(float(configuration.get("tank_pressure_recovery_pa_s",250000.0)),0.0)
-	tank_pressure_depletion_pa_s = maxf(float(configuration.get("tank_pressure_depletion_pa_s",450000.0)),0.0)
+	tank_pressure_depletion_pa_s = maxf(float(configuration.get("tank_pressure_depletion_pa_s",0.0)),0.0)
 	oxidizer_tank_bottom_y_m = float(configuration.get("oxidizer_tank_bottom_y_m",tank_layout.get("oxidizer_tank_bottom_y_m",43.0)))
 	oxidizer_tank_height_m = maxf(float(configuration.get("oxidizer_tank_height_m",tank_layout.get("oxidizer_tank_height_m",22.0))),0.1)
 	methane_tank_bottom_y_m = float(configuration.get("methane_tank_bottom_y_m",tank_layout.get("methane_tank_bottom_y_m",17.0)))
@@ -468,8 +468,8 @@ func _sync_mass_properties() -> void:
 		oxidizer_tank_height_m,methane_tank_height_m,propellant_slosh_offset_m.x,propellant_slosh_offset_m.y
 	)
 	mass = float(properties.get("mass_kg",dry_mass_kg+propellant_remaining_kg))
-	center_of_mass = Vector3(float(properties.get("center_of_mass_x_m",0.0)),float(properties.get("center_of_mass_y_m",0.0)),float(properties.get("center_of_mass_z_m",0.0)))
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
+	center_of_mass = Vector3(float(properties.get("center_of_mass_x_m",0.0)),float(properties.get("center_of_mass_y_m",0.0)),float(properties.get("center_of_mass_z_m",0.0)))
 	current_inertia_kg_m2 = properties.get("inertia_kg_m2",Vector3.ZERO)
 	inertia = current_inertia_kg_m2
 
