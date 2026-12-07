@@ -39,6 +39,8 @@ func _run() -> void:
 	body.step(0.1, 1.0, 0.0, Vector2.ZERO, -1.0, deg_to_rad(5.0))
 	_check(body.velocity_m_s.x > 0.0, "Gimballed thrust produces lateral acceleration")
 	_check(body.velocity_m_s.y > -1.0, "Gimballed thrust retains a predominantly upward component")
+	_check(body.angular_velocity_rad_s > 0.0, "Gimbal torque produces a physical body rotation response")
+	_check(absf(body.angular_acceleration_rad_s2) <= body.maximum_angular_acceleration_rad_s2, "Angular acceleration remains within configured control limits")
 	if failures.is_empty():
 		print("ENGINE_CLUSTER_TESTS_PASS")
 		quit(0)
