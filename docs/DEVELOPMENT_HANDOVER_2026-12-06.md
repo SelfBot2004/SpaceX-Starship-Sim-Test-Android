@@ -55,3 +55,15 @@ The latest Android ARM64 export completed successfully and the APK signature ver
 4. Calibrate a fuel-efficient landing profile toward 2–3% terminal propellant while preserving recovery reserves.
 5. Test the exported build on a physical Galaxy A15.
 6. Keep PR #7 draft and unmerged until explicitly instructed otherwise.
+
+
+## Latest verified branch state — 7 December 2026
+
+- Audited branch HEAD before this documentation update: `02f200807ab47ab13e0d4eb6682072f179188d20`.
+- PR #7 remains open, draft and unmerged, targeting `phase/01-scale-and-asset-foundation`. The working branch is intentionally kept separate.
+- Gameplay QA run [47719330584](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47719330584) completed successfully on that exact HEAD. Its complete job passed facility/interlock tests, all ten gameplay scenarios, flight-model regression, autopilot regression and scene smoke tests.
+- Android ARM64 build run [47719330600](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47719330600) completed successfully on the same HEAD. All 18 build steps passed, including Godot import, flight-model tests, main-scene/powered-vehicle smoke, ascent/landing/atmosphere tests, four-World persistence, APK export, signature/package verification and artifact publication.
+- Published artifact: `starship-flight-test-android-arm64-beta`, 38,087,916 bytes, artifact SHA-256 `03293683111f4c0445c833a910f48d8df239baece6f972b8b3908756ff84190b`. It was created 6 December 2026 and expires 20 December 2026. This digest is for the GitHub Actions artifact archive, not the APK file itself.
+- The build proves a successful CI export and signature check; it does not prove installation, touch usability, sustained frame rate, thermal behaviour or visual quality on a physical Galaxy A15.
+- The content package remains registered and validated by `tools/validate_game_data.py`, but the Godot runtime does not yet load the repository's `data/` catalogues. The Kotlin title-screen app and Godot flight-test APK remain separate applications. These are integration gaps, not completed features.
+- No merge, release signing change, package-ID change or device-side test is implied by these results.
