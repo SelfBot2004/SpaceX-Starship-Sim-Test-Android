@@ -203,7 +203,7 @@ If an upstream implementation is already close to the required behaviour and has
 
 ## 12. Android application and QA foundation
 
-The repository now has a minimal Godot 4.4.1 application shell and Android arm64 debug export preset. The application ID is `com.selfbot2004.starshipflightsandbox`, display name is `Starship Flight Sandbox`, and the initial version is `0.1.0 (1)`. The shell includes a startup scene, bootstrap script and local JSONL diagnostics. This is a structural foundation only; no flight systems are integrated.
+The repository now has a minimal Godot 4.4.1 application shell and Android arm64 debug export preset. The application ID is `com.selfbot2004.starshipflightsandbox`, display name is `Starship Flight Sandbox`, and the initial version is `0.1.0 (1)`. The shell includes a startup scene, bootstrap script and local JSONL diagnostics. The application shell is now connected to an interactive 2D flight console and a modular GDScript simulation layer covering powered flight, staged vehicle state, autopilot, editable flight plans, orbital guidance, entry/landing guidance and booster return guidance. These systems are implementation claims only until the automated suite executes successfully; no Android device validation is claimed.
 
 A GitHub Actions workflow validates project/QA files, imports the Godot project, runs a headless startup smoke test and attempts an Android debug APK export. The workflow has not yet been run on GitHub, so export success is not claimed.
 
