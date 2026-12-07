@@ -2056,6 +2056,7 @@ func start_planned_flight(plan: Dictionary) -> void:
 	config["propellant_mass_kg"] = orbital_propellant_kg if flight_plan_type == "ORBITAL" else 450000.0
 	initial_propellant_kg = float(config["propellant_mass_kg"])
 	propellant_remaining_kg = initial_propellant_kg
+	last_propellant_reset_source = "planned_flight_setup"
 	start_automated_test_flight()
 
 
