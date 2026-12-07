@@ -7,12 +7,12 @@
 
 ## Canonical approved product scope
 
-The full approved wishlist is recorded in [MASTER_FEATURE_REGISTER.md](MASTER_FEATURE_REGISTER.md). This includes the full application experience, four-World sandbox, vehicle and Super Heavy systems, physics/guidance, mission control, controls/cameras, Earth launch/recovery facilities, ground operations, environment, payloads, orbital operations, damage/maintenance, mission/scenario tools, research, telemetry, audio, visual effects, accessibility, Android optimisation, architecture, Flight Test Farm, modding and advanced engineering workflows. Lunar, Mars and deep-space features are approved long-term expansions only after the Earth simulator is complete. The register is a PLANNED backlog, not a status claim.
+The [INITIAL_RELEASE_SCOPE_DECISIONS.md](INITIAL_RELEASE_SCOPE_DECISIONS.md) is the authoritative approved scope baseline. The [MASTER_FEATURE_REGISTER.md](MASTER_FEATURE_REGISTER.md) remains a research/backlog catalogue, but its conflicting wishlist items are not active initial-release commitments. Initial development prioritises one persistent Starbase World, the complete two-stage flight/recovery loop, essential launch infrastructure, telemetry, diagnostics, QA and Android stability. Deferred expansion items must not displace P0/P1 work.
 
 ## Product invariants
 
 1. Sandbox-first. No career progression and no replay system.
-2. Exactly four persistent Worlds. Each World owns its vehicles, facilities, damage, servicing, mission/flight state, environment, settings and time. No shared mutable simulation state between Worlds.
+2. One persistent primary Starbase World for the initial release. Save integrity, migration, backup and interruption recovery remain mandatory. Four independent Worlds are deferred.
 3. SI units throughout. One Godot world unit equals one metre in local physical scenes. Imported asset transforms and uncertainty are recorded; no silent scale fitting.
 4. Ship and Super Heavy are separate vehicles with independent rigid-body state, engines, propellant, guidance, routes, failures, recovery and persistence.
 5. Recovery is contact-driven. A catch requires actual collider contact, valid geometry, acceptable relative motion and structural/load limits. No snapping, teleporting, kinematic settling or freezing as a substitute for contact.
@@ -24,7 +24,7 @@ The full approved wishlist is recorded in [MASTER_FEATURE_REGISTER.md](MASTER_FE
 ## Phase sequence
 
 ### Phase 0 — Repository and specification control
-- Keep development isolated on `phase/01-scale-and-asset-foundation` until a reviewed PR is ready.
+- Keep development isolated on `assets/full-simulator-asset-design-programme`; do not merge without explicit approval.
 - Keep the master plan, catalogues, asset register and implementation status mutually consistent.
 - Run data validation and Godot tests on development branches and pull requests.
 - Record every claim as PLANNED, IMPLEMENTED, AUTOMATED_TESTED, DEVICE_TESTED, or RELEASED.
@@ -58,7 +58,9 @@ The full approved wishlist is recorded in [MASTER_FEATURE_REGISTER.md](MASTER_FE
 **Exit gate:** repeatable automated and manual two-stage end-to-end tests; each stage can fail independently; each can be controlled while the other is autonomous; catch outcomes emerge from contacts and constraints.
 
 ### Phase 4 — True-scale facilities and locations
-- Build Starbase historic/current pads, separate towers, production/Mega Bay, Massey's, McGregor, Kennedy LC-39A, NASA VAB and static Artemis/SLS landmark, plus a distinct simulated Kennedy Starship complex.
+- Build one complete, performance-bounded primary Starbase launch/recovery area with the essential pad, tower, mount, QD/farm and nearby support infrastructure.
+- Keep secondary Starbase pads and other facilities simplified or deferred unless they directly support a core flight/recovery test.
+- Defer full Kennedy LC-39A, NASA VAB, Artemis/SLS landmark and a separate simulated Kennedy Starship complex.
 - Add documented splashdown/recovery zones and generic offshore assets as scenario objects, not false claims of routine operations.
 - Build the separate estimated V4 vehicle/tower study from documented assumptions and uncertainty envelopes.
 - Validate clearances, access, pad/tower elevations and vehicle/tower alignment at 1:1 scale.
@@ -74,12 +76,12 @@ The full approved wishlist is recorded in [MASTER_FEATURE_REGISTER.md](MASTER_FE
 **Exit gate:** regression suite covers atmosphere, staging, engine-out, route prediction, orbital energy/state propagation and re-entry; all approximations are parameterised and documented.
 
 ### Phase 6 — Worlds, operations and persistence
-- Exactly four Worlds with create, rename, load, reset and delete controls.
-- Persist complete independent world state: facilities, vehicles, component condition, damage, servicing, missions, flight computers, routes, orbital objects, payloads, weather, settings, simulation time and random seeds.
-- Atomic/checksummed saves, same-slot recovery backups, migration tests and lifecycle-safe autosave.
+- One persistent primary World with create/reset/load and safe-save controls. Defer multi-World slot management.
+- Persist the active World state: vehicles, component condition, damage, servicing, missions, flight computers, routes, essential orbital objects, basic environment settings, simulation time and random seeds.
+- Atomic/checksummed saves, recovery backups, migration tests and lifecycle-safe autosave for the single World.
 - Refuel, inspect, repair, engine replacement, service, restack and turnaround loops.
 
-**Exit gate:** four-slot isolation tests cover all persisted object types; restart restores exact state; corrupted save recovery cannot leak another World; lifecycle pause/resume/background tests pass.
+**Exit gate:** single-World save/reload restores exact state; corruption recovery and backup restore pass; lifecycle pause/resume/background tests pass. No cross-slot isolation requirement exists until multi-World expansion.
 
 ### Phase 7 — Mission-control UI, cameras, audio and environment
 - Broadcast-inspired original UI: countdown, MET, stage panels, telemetry, event timeline, warnings, route, fuel, engines and catch/recovery state.
@@ -88,7 +90,7 @@ The full approved wishlist is recorded in [MASTER_FEATURE_REGISTER.md](MASTER_FE
 - Cinematic presets are interruptible at all times. Engine, flap, tower, fuel-tank inspection and conditional payload-bay cameras are functional views.
 - Day/night, clouds, wind, ocean, plume/vent/frost, thermal effects, lighting and audio are quality-scaled.
 
-**Exit gate:** automated control/UI coverage; touch gesture tests; no camera gesture leakage into vehicle inputs; all cameras tested at all relevant flight phases; manual override always available.
+**Exit gate:** automated control/UI coverage; touch gesture tests; no camera gesture leakage into vehicle inputs; essential cameras tested at relevant flight phases; manual override always available. Basic environmental effects and essential warnings only.
 
 ### Phase 8 — Android optimisation and release candidate
 - Landscape Android UI, adaptive layouts, scalable quality, dynamic resolution, LOD/culling, bounded particles, texture compression and memory controls.
@@ -248,3 +250,26 @@ This addendum supersedes earlier statements in the historical 6 December runway 
 - The current Godot project uses the Mobile renderer. Device benchmarking is still required before treating the renderer and quality settings as final.
 - The current implementation still has known scope limits recorded in the Godot prototype status: the content catalogues are not runtime-loaded, the Kotlin shell and Godot test application are separate, the full World object graph is not persisted, and Super Heavy, true actuator/load-based catch mechanics and validated orbital/re-entry physics remain incomplete.
 - Next release gate remains physical installation and repeatable device smoke/performance testing. Do not mark a feature DEVICE TESTED or RELEASED on the basis of desktop CI or an APK artifact alone.
+
+
+## Approved scope reduction — implementation authority
+
+Effective 7 December 2026, the owner-approved initial-release scope is defined by [INITIAL_RELEASE_SCOPE_DECISIONS.md](INITIAL_RELEASE_SCOPE_DECISIONS.md). This section overrides older phase descriptions wherever they conflict.
+
+### Initial release exclusions / deferrals
+- Four persistent Worlds: one persistent primary Starbase World only.
+- Full Kennedy Space Center / VAB recreation: deferred; no detailed facility build in the initial release.
+- Advanced dynamic weather: basic wind, cloud cover and day/night only.
+- High-fidelity ocean/waves: optimised ocean visuals and basic water interaction only.
+- Fully modelled internal vehicle cutaways: simplified technical inspection views only; detailed interactive internals deferred.
+- Exhaustive historical/speculative Starship and Booster variants: current and major milestone configurations only.
+- Detailed procedural terrain/buildings/vegetation at large scale: focused scenery around the playable area only.
+- Extensive voice callouts/mission-control audio: essential warnings and concise optional callouts only.
+- Full replay editor/cinematic replay timeline: telemetry and essential event history only.
+
+### Revised implementation order
+1. P0: independent Ship and Super Heavy simulation; propulsion; staging; manual/autopilot handoff; Ship landing; booster boostback/landing; physical Mechazilla catch; essential launch infrastructure; telemetry/error diagnostics; one-World persistence; automated QA.
+2. P1: current/milestone variants; simplified cutaways; basic environment; optimised water; focused scenery; essential warnings; Android LOD/rendering/memory profiling.
+3. P2: deferred features listed above. Do not schedule P2 work while P0/P1 acceptance gates remain open.
+
+Existing reusable assets and preview scenes may remain in the repository, but must not create mandatory production, runtime loading or QA obligations for deferred features.
