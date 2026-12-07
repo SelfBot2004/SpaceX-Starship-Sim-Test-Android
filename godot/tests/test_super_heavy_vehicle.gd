@@ -123,6 +123,8 @@ func _run() -> void:
 	await process_frame
 	_expect(v3_profile_booster.configure(profile_json),"Super Heavy V3 profile must configure the independent booster.")
 	_expect(v3_profile_booster.engine_states.size() == 33,"V3 profile must configure 33 independently addressable Raptor 3 engines.")
+	var booster_telemetry := v3_profile_booster.get_telemetry()
+	_expect(booster_telemetry.engine_states.size() == 33 and booster_telemetry.hot_staging_ring.design_id == "V3_INTEGRATED_HOT_STAGE","Booster telemetry should expose the engine roster and integrated hot-stage state.")
 	var gimballed_count := 0
 	var fixed_count := 0
 	for engine in v3_profile_booster.engine_states:
