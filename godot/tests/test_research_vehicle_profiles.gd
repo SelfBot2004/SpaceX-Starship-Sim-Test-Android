@@ -175,6 +175,12 @@ func _run_tests() -> void:
 	vehicle._update_autopilot_touchdown()
 	_expect(vehicle.autopilot_phase == "SPLASHDOWN" and vehicle.ocean_recovery_outcome == "CONTROLLED_SPLASHDOWN","Low-energy offshore contact should produce a controlled splashdown.")
 	_expect(vehicle.ocean_damage_fraction == 0.0,"Controlled splashdown should not record structural damage.")
+	vehicle.request_automated_landing()
+	_expect(vehicle.autopilot_phase == "SPLASHDOWN","A completed splashdown must not be reclassified as a second landing attempt.")
+	vehicle.set_control_mode("MANUAL")
+	_expect(not vehicle.set_engine_running(0,true),"Terminal splashdown state must interlock engine restart.")
+	vehicle.set_throttle(1.0)
+	_expect(is_zero_approx(vehicle.throttle_command),"Terminal splashdown state must ignore throttle commands.")
 	_expect(vehicle.telemetry().has("ocean_floating_elapsed_s"),"Ocean recovery telemetry should expose elapsed flotation time.")
 	var ocean_saved_state := vehicle.get_persistent_state()
 	var ocean_restore := VehicleScene.instantiate() as FlightVehicle
