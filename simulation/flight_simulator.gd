@@ -356,7 +356,11 @@ func _apply_current_step() -> void:
 			var active = stack.active_stage()
 			if active != null:
 				active.engines_ignited = false
-			stop_plan()
+			plan_running = false
+			landing_guidance_active = false
+			orbital_guidance_active = false
+			entry_guidance_active = false
+			vehicle.attitude_rate_limit_rad_s = 0.45
 		_:
 			autopilot.disengage()
 
