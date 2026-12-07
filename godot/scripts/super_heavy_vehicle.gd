@@ -153,7 +153,7 @@ func _build_booster_visuals(variant_id: String) -> void:
 				rail_mesh.size = Vector3(0.16,fin_height,0.20)
 			rail.mesh = rail_mesh
 			rail.position = edge
-			trail.material_override = skirt_material
+			rail.material_override = skirt_material
 			fin_root.add_child(rail)
 		for lattice_index in range(1,5):
 			var lattice := MeshInstance3D.new()
