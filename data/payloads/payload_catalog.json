@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "catalog_id": "starship_payload_catalog",
+  "catalog_status": "GAME_DESIGN_PLACEHOLDERS",
+  "units": "SI",
+  "entries": [
+    {
+      "id": "training_cubesat_3u",
+      "name": "Training 3U CubeSat",
+      "category": "small_satellite",
+      "purpose": "Payload-bay loading, mount validation and single-object deployment training",
+      "evidence_class": "GAME_DESIGN",
+      "mass_kg": 12.0,
+      "dimensions_m": [0.1, 0.3, 0.1],
+      "center_of_mass_m": [0.0, 0.0, 0.0],
+      "mount_interface": "small_satellite_rail",
+      "deployment": {
+        "method": "spring_ejector",
+        "minimum_altitude_m": 80000.0,
+        "minimum_host_speed_m_s": 1000.0,
+        "nominal_separation_speed_m_s": 0.5
+      }
+    },
+    {
+      "id": "comms_demo_satellite",
+      "name": "Communications Demonstrator",
+      "category": "communications_satellite",
+      "purpose": "Single satellite release and post-deployment tracking exercise",
+      "evidence_class": "GAME_DESIGN",
+      "mass_kg": 180.0,
+      "dimensions_m": [0.8, 0.8, 1.2],
+      "center_of_mass_m": [0.0, 0.0, 0.0],
+      "mount_interface": "standard_payload_adapter",
+      "deployment": {
+        "method": "adapter_separation",
+        "minimum_altitude_m": 80000.0,
+        "minimum_host_speed_m_s": 1000.0,
+        "nominal_separation_speed_m_s": 0.3
+      }
+    },
+    {
+      "id": "earth_observation_demo",
+      "name": "Earth Observation Demonstrator",
+      "category": "earth_observation_satellite",
+      "purpose": "Larger payload clearance and deployment planning exercise",
+      "evidence_class": "GAME_DESIGN",
+      "mass_kg": 420.0,
+      "dimensions_m": [1.4, 1.2, 1.8],
+      "center_of_mass_m": [0.0, 0.0, 0.0],
+      "mount_interface": "heavy_payload_adapter",
+      "deployment": {
+        "method": "guided_pusher",
+        "minimum_altitude_m": 80000.0,
+        "minimum_host_speed_m_s": 1000.0,
+        "nominal_separation_speed_m_s": 0.2
+      }
+    }
+  ]
+}
