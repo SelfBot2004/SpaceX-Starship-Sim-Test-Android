@@ -237,8 +237,8 @@ func _validate_manifest(manifest: Dictionary) -> Dictionary:
 		if not feature.has("requires") or not feature.requires is Array or not feature.has("conflicts") or not feature.conflicts is Array:
 			return {"valid": false, "reason": "Feature is missing dependency/conflict arrays"}
 	for profile in manifest.get("mission_profiles", []):
-		if not profile.get("features", []) is Array:
-			return {"valid": false, "reason": "Mission profile features must be an array"}
+		if not profile.get("features", []) is Array or not profile.get("compatible_rocket_ids", []) is Array or not profile.get("compatible_launchpads", []) is Array:
+			return {"valid": false, "reason": "Mission profile feature and compatibility fields must be arrays"}
 	return {"valid": true, "reason": ""}
 
 func _disable_pack(pack_id: String, reason: String) -> void:
@@ -308,6 +308,27 @@ func default_features_for_rocket(rocket_id: String) -> Array[String]:
 		for feature_id in rockets[rocket_id].get("default_features", []):
 			result.append(str(feature_id))
 	return result
+
+func mission_profile_ids_for_configuration(rocket_id: String, launchpad_id: String) -> Array[String]:
+	var ids: Array[String] = []
+	var compatible_features := feature_ids_for_configuration(rocket_id, launchpad_id)
+	for profile_id in mission_profiles:
+		var profile: Dictionary = mission_profiles[profile_id]
+		var rocket_filter: Array = profile.get("compatible_rocket_ids", [])
+		var pad_filter: Array = profile.get("compatible_launchpads", [])
+		if not rocket_filter.is_empty() and not rocket_filter.has(rocket_id):
+			continue
+		if not pad_filter.is_empty() and not pad_filter.has(launchpad_id):
+			continue
+		var supported := true
+		for feature_id in profile.get("features", []):
+			if not compatible_features.has(str(feature_id)):
+				supported = false
+				break
+		if supported:
+			ids.append(str(profile_id))
+	ids.sort()
+	return ids
 
 func mission_profile_ids() -> Array[String]:
 	var ids: Array[String] = []
