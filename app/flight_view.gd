@@ -6,6 +6,7 @@ const VEHICLE_SPRITE_SHEET: Texture2D = preload("res://assets/sprites/starship_r
 const WORLD_SPRITE_ATLAS: Texture2D = preload("res://assets/sprites/world_atlas.svg")
 const SKY_BACKGROUND: Texture2D = preload("res://assets/sprites/sky_background.svg")
 const VEHICLE_PARTS_ATLAS: Texture2D = preload("res://assets/sprites/vehicle_parts_atlas.svg")
+const VEHICLE_SURFACE_DETAIL: Texture2D = preload("res://assets/sprites/vehicle_surface_detail.svg")
 const SPRITE_FRAME_WIDTH := 80.0
 const SPRITE_FRAME_HEIGHT := 256.0
 const SPRITE_FRAME_COUNT := 16
@@ -84,6 +85,7 @@ func _draw_vehicle(center: Vector2, attitude: float, axial_roll: float, booster_
 	draw_set_transform(center, -attitude, Vector2.ONE * camera_scale)
 	var source := Rect2(float(frame) * SPRITE_FRAME_WIDTH, row_y, SPRITE_FRAME_WIDTH, SPRITE_FRAME_HEIGHT)
 	draw_texture_rect_region(VEHICLE_SPRITE_SHEET, Rect2(-23.0, -65.0, 46.0, 130.0), source)
+	draw_texture_rect_region(VEHICLE_SURFACE_DETAIL, Rect2(-23.0, -65.0, 46.0, 130.0), source)
 	# Modular surface hardware is layered from the shared parts atlas.
 	if booster_frame:
 		draw_texture_rect_region(VEHICLE_PARTS_ATLAS, Rect2(-30.0, -24.0, 13.0, 27.0), Rect2(128.0, 64.0, 64.0, 64.0))
@@ -107,6 +109,7 @@ func _draw_booster(center: Vector2, attitude: float, axial_roll: float, powered:
 	draw_set_transform(center, -attitude, Vector2.ONE * camera_scale)
 	var source := Rect2(float(frame) * SPRITE_FRAME_WIDTH, SPRITE_FRAME_HEIGHT, SPRITE_FRAME_WIDTH, SPRITE_FRAME_HEIGHT)
 	draw_texture_rect_region(VEHICLE_SPRITE_SHEET, Rect2(-21.0, -59.0, 42.0, 118.0), source)
+	draw_texture_rect_region(VEHICLE_SURFACE_DETAIL, Rect2(-21.0, -59.0, 42.0, 118.0), source)
 	if powered:
 		draw_texture_rect_region(WORLD_SPRITE_ATLAS, Rect2(-12.0, 53.0, 24.0, 42.0), Rect2(896.0, 0.0, 128.0, 128.0))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
