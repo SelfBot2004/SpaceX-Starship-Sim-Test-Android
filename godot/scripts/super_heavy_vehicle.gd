@@ -939,6 +939,7 @@ func get_persistent_state() -> Dictionary:
 		"mission_id": mission_id,
 		"recovery_target_id": recovery_target_id,
 		"position_m": [global_position.x, global_position.y, global_position.z],
+		"frozen": freeze,
 		"rotation_rad": [global_rotation.x, global_rotation.y, global_rotation.z],
 		"linear_velocity_m_s": [linear_velocity.x, linear_velocity.y, linear_velocity.z],
 		"angular_velocity_rad_s": [angular_velocity.x, angular_velocity.y, angular_velocity.z],
@@ -1069,6 +1070,7 @@ func apply_persistent_state(state: Dictionary) -> bool:
 	var rotation_data: Variant = state.get("rotation_rad", [])
 	if rotation_data is Array and rotation_data.size() >= 3:
 		global_rotation = Vector3(float(rotation_data[0]), float(rotation_data[1]), float(rotation_data[2]))
+	freeze = bool(state.get("frozen",false))
 	return true
 
 
