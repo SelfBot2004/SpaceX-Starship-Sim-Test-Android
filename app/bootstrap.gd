@@ -5,8 +5,13 @@ const FlightSimulator = preload("res://simulation/flight_simulator.gd")
 const FlightAutopilot = preload("res://simulation/autopilot.gd")
 const FlightPlanModel = preload("res://simulation/flight_plan.gd")
 const FlightViewScript = preload("res://app/flight_view.gd")
+const ContentRegistryModel = preload("res://simulation/content_registry.gd")
 
 var simulator
+var content_registry = ContentRegistryModel.new()
+var rocket_input: OptionButton
+var launchpad_input: OptionButton
+var mission_profile_input: OptionButton
 var flight_view: Control
 var throttle_control: HSlider
 var pitch_control: HSlider
@@ -31,6 +36,7 @@ var fixed_step_accumulator := 0.0
 var last_sample: Dictionary = {}
 
 func _ready() -> void:
+	content_registry.load_all(true)
 	simulator = FlightSimulator.new()
 	Diagnostics.info("app", "Application bootstrap completed", {
 		"app_version": APP_VERSION,
@@ -48,7 +54,7 @@ func _process(delta: float) -> void:
 		if autopilot_enabled:
 			sample = simulator.step(1.0 / 60.0)
 		else:
-			sample = simulator.step(1.0 / 60.0, throttle_control.value, deg_to_rad(pitch_control.value), roll_control.value)
+			sample = simulator.step(1.0 / 60.0, throttle_control.value, deg_to_rad(pitch_control.value), roll_control.value if simulator.has_feature("base.feature.axial_roll") else 0.0)
 		fixed_step_accumulator -= 1.0 / 60.0
 		last_sample = sample
 		_update_telemetry(sample)
@@ -104,13 +110,45 @@ func _build_playable_console() -> void:
 	control_panel.name = "FlightControls"
 	control_panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	control_panel.offset_left = 12
-	control_panel.offset_top = -358
+	control_panel.offset_top = -438
 	control_panel.offset_right = -12
 	control_panel.offset_bottom = -10
 	add_child(control_panel)
 	var controls := VBoxContainer.new()
 	controls.add_theme_constant_override("separation", 5)
 	control_panel.add_child(controls)
+
+	var planner_title := Label.new()
+	planner_title.text = "FLIGHT PLANNER  /  CONTENT LOADOUT"
+	planner_title.add_theme_font_size_override("font_size", 13)
+	controls.add_child(planner_title)
+	var vehicle_pad_row := HBoxContainer.new()
+	controls.add_child(vehicle_pad_row)
+	var rocket_label := Label.new()
+	rocket_label.text = "ROCKET"
+	vehicle_pad_row.add_child(rocket_label)
+	rocket_input = OptionButton.new()
+	rocket_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vehicle_pad_row.add_child(rocket_input)
+	var pad_label := Label.new()
+	pad_label.text = "LAUNCH PAD"
+	vehicle_pad_row.add_child(pad_label)
+	launchpad_input = OptionButton.new()
+	launchpad_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vehicle_pad_row.add_child(launchpad_input)
+	var profile_row := HBoxContainer.new()
+	controls.add_child(profile_row)
+	var profile_label := Label.new()
+	profile_label.text = "MISSION FEATURES"
+	profile_row.add_child(profile_label)
+	mission_profile_input = OptionButton.new()
+	mission_profile_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	profile_row.add_child(mission_profile_input)
+	_populate_content_selectors()
+	rocket_input.item_selected.connect(_on_rocket_selected)
+	launchpad_input.item_selected.connect(_on_launchpad_selected)
+	mission_profile_input.item_selected.connect(_on_mission_profile_selected)
+	_apply_selected_configuration()
 
 	var slider_row := HBoxContainer.new()
 	controls.add_child(slider_row)
@@ -216,6 +254,87 @@ func _build_playable_console() -> void:
 	note.add_theme_color_override("font_color", Color(0.62, 0.7, 0.76))
 	controls.add_child(note)
 
+func _populate_content_selectors() -> void:
+	rocket_input.clear()
+	for rocket_id in content_registry.rocket_ids():
+		rocket_input.add_item(str(content_registry.rockets[rocket_id].get("display_name", rocket_id)))
+		rocket_input.set_item_metadata(rocket_input.item_count - 1, rocket_id)
+	if rocket_input.item_count > 0:
+		rocket_input.select(0)
+	_populate_launchpad_selector()
+	mission_profile_input.clear()
+	for profile_id in content_registry.mission_profile_ids():
+		mission_profile_input.add_item(str(content_registry.mission_profiles[profile_id].get("display_name", profile_id)))
+		mission_profile_input.set_item_metadata(mission_profile_input.item_count - 1, profile_id)
+	for index in range(mission_profile_input.item_count):
+		if str(mission_profile_input.get_item_metadata(index)) == "base.profile.full_mission":
+			mission_profile_input.select(index)
+			break
+
+func _populate_launchpad_selector() -> void:
+	if rocket_input.item_count <= 0:
+		return
+	var rocket_id := str(rocket_input.get_item_metadata(rocket_input.selected))
+	launchpad_input.clear()
+	for pad_id in content_registry.launchpad_ids_for_rocket(rocket_id):
+		launchpad_input.add_item(str(content_registry.launchpads[pad_id].get("display_name", pad_id)))
+		launchpad_input.set_item_metadata(launchpad_input.item_count - 1, pad_id)
+	if launchpad_input.item_count > 0:
+		launchpad_input.select(0)
+
+func _selected_content_id(control: OptionButton) -> String:
+	if control == null or control.item_count <= 0 or control.selected < 0:
+		return ""
+	return str(control.get_item_metadata(control.selected))
+
+func _apply_selected_configuration() -> bool:
+	var rocket_id := _selected_content_id(rocket_input)
+	var pad_id := _selected_content_id(launchpad_input)
+	var profile_id := _selected_content_id(mission_profile_input)
+	if not content_registry.rockets.has(rocket_id) or not content_registry.launchpads.has(pad_id) or not content_registry.mission_profiles.has(profile_id):
+		status_label.text = "FLIGHT CONFIGURATION UNAVAILABLE"
+		return false
+	var rocket: Dictionary = content_registry.rockets[rocket_id]
+	var pad: Dictionary = content_registry.launchpads[pad_id]
+	var profile: Dictionary = content_registry.mission_profiles[profile_id]
+	var selected_features: Array = profile.get("features", [])
+	var validation: Dictionary = content_registry.validate_configuration(rocket_id, pad_id, selected_features)
+	if not bool(validation.get("valid", false)):
+		status_label.text = "LOADOUT REJECTED — %s" % str(validation.get("reason", "Invalid configuration"))
+		return false
+	if not simulator.configure_content(rocket, pad, profile_id, selected_features):
+		status_label.text = "LOADOUT CAN ONLY CHANGE BEFORE FLIGHT"
+		return false
+	flight_view.set("simulator", simulator)
+	_sync_tower_selection_controls()
+	status_label.text = "READY — %s / %s" % [rocket.get("display_name", rocket_id), pad.get("display_name", pad_id)]
+	return true
+
+func _on_rocket_selected(_index: int) -> void:
+	_populate_launchpad_selector()
+	_apply_selected_configuration()
+
+func _on_launchpad_selected(_index: int) -> void:
+	_apply_selected_configuration()
+
+func _on_mission_profile_selected(_index: int) -> void:
+	_apply_selected_configuration()
+
+func _sync_content_selectors() -> void:
+	for index in range(rocket_input.item_count):
+		if str(rocket_input.get_item_metadata(index)) == simulator.selected_rocket_id:
+			rocket_input.select(index)
+			break
+	_populate_launchpad_selector()
+	for index in range(launchpad_input.item_count):
+		if str(launchpad_input.get_item_metadata(index)) == simulator.selected_launchpad_id:
+			launchpad_input.select(index)
+			break
+	for index in range(mission_profile_input.item_count):
+		if str(mission_profile_input.get_item_metadata(index)) == simulator.selected_mission_profile_id:
+			mission_profile_input.select(index)
+			break
+
 func _add_slider(parent: HBoxContainer, caption: String, minimum: float, maximum: float, initial: float, suffix: String) -> HSlider:
 	var group := VBoxContainer.new()
 	group.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -252,6 +371,9 @@ func _on_ignite() -> void:
 		status_label.text = "IGNITION UNAVAILABLE — CHECK ACTIVE STAGE"
 
 func _on_start_flight_plan() -> void:
+	if not simulator.has_feature("base.feature.flight_plan"):
+		status_label.text = "FLIGHT PLANS NOT INCLUDED IN THIS LOADOUT"
+		return
 	var plan := simulator.flight_plan
 	if simulator.start_plan(plan):
 		autopilot_enabled = true
@@ -261,6 +383,9 @@ func _on_start_flight_plan() -> void:
 		status_label.text = "FLIGHT PLAN FAILED — %s" % simulator.plan_error if not simulator.plan_error.is_empty() else "FLIGHT PLAN COULD NOT START"
 
 func _on_toggle_autopilot() -> void:
+	if not simulator.has_feature("base.feature.autopilot"):
+		status_label.text = "AUTOPILOT NOT INCLUDED IN THIS LOADOUT"
+		return
 	autopilot_enabled = not autopilot_enabled
 	if autopilot_enabled:
 		simulator.set_manual_override(false)
@@ -272,6 +397,9 @@ func _on_toggle_autopilot() -> void:
 		status_label.text = "MANUAL FLIGHT CONTROL"
 
 func _on_hot_stage() -> void:
+	if not simulator.has_feature("base.feature.hot_staging"):
+		status_label.text = "HOT STAGING NOT INCLUDED IN THIS LOADOUT"
+		return
 	if simulator.arm_hot_staging():
 		status_label.text = "UPPER STAGE PRE-IGNITION ARMED — SEPARATE WHEN READY"
 	else:
@@ -343,12 +471,18 @@ func _on_load_plan() -> void:
 		status_label.text = "NO VALID SAVED FLIGHT PLAN"
 
 func _on_ship_entry() -> void:
+	if not simulator.has_feature("base.feature.ship_entry"):
+		status_label.text = "SHIP ENTRY GUIDANCE NOT INCLUDED IN THIS LOADOUT"
+		return
 	simulator.set_manual_override(false)
 	simulator.engage_entry_guidance()
 	autopilot_enabled = false
 	status_label.text = "SHIP ENTRY GUIDANCE ACTIVE — EXPERIMENTAL"
 
 func _on_booster_return() -> void:
+	if not simulator.has_feature("base.feature.booster_recovery"):
+		status_label.text = "BOOSTER RECOVERY NOT INCLUDED IN THIS LOADOUT"
+		return
 	simulator.set_manual_override(false)
 	if simulator.engage_booster_recovery(0.0):
 		status_label.text = "BOOSTER RETURN GUIDANCE ACTIVE — EXPERIMENTAL"
@@ -356,6 +490,9 @@ func _on_booster_return() -> void:
 		status_label.text = "NO DETACHED BOOSTER AVAILABLE"
 
 func _on_ship_tower_catch() -> void:
+	if not simulator.has_feature("base.feature.tower_catch"):
+		status_label.text = "TOWER CATCH NOT INCLUDED IN THIS LOADOUT"
+		return
 	var result: Dictionary = simulator.attempt_ship_tower_catch()
 	if bool(result.get("accepted", false)):
 		status_label.text = "SHIP CAUGHT AT %s" % ("PAD 1 / TOWER 1" if simulator.selected_ship_tower_id == "tower_1_pad_1" else "PAD 2 / TOWER 2")
@@ -380,6 +517,9 @@ func _sync_tower_selection_controls() -> void:
 		booster_tower_input.select(0 if simulator.selected_booster_tower_id == "tower_1_pad_1" else 1)
 
 func _on_engine_out() -> void:
+	if not simulator.has_feature("base.feature.engine_failures"):
+		status_label.text = "ENGINE FAILURE SYSTEM NOT INCLUDED IN THIS LOADOUT"
+		return
 	var active = simulator.stack.active_stage()
 	if active == null:
 		return
@@ -414,6 +554,7 @@ func _on_load_flight() -> void:
 		return
 	simulator = restored
 	flight_view.set("simulator", simulator)
+	_sync_content_selectors()
 	_sync_tower_selection_controls()
 	autopilot_enabled = simulator.plan_running or simulator.autopilot.mode != FlightAutopilot.Mode.OFF
 	status_label.text = "FLIGHT SNAPSHOT RESTORED"
@@ -423,6 +564,7 @@ func _on_load_flight() -> void:
 func _on_reset() -> void:
 	simulator = FlightSimulator.new()
 	flight_view.set("simulator", simulator)
+	_apply_selected_configuration()
 	_sync_tower_selection_controls()
 	autopilot_enabled = false
 	throttle_control.value = 0.0
