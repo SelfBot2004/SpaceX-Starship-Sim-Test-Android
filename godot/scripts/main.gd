@@ -568,6 +568,7 @@ void fragment() {
 	ocean_contact.name = "OceanContactSurface"
 	ocean_contact.position = Vector3(1800.0,-0.25,1800.0)
 	var ocean_contact_shape := CollisionShape3D.new()
+	ocean_contact_shape.name = "WaterColliderShape"
 	var ocean_box := BoxShape3D.new()
 	ocean_box.size = Vector3(2400.0,0.5,2400.0)
 	ocean_contact_shape.shape = ocean_box
