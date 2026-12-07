@@ -576,11 +576,12 @@
   "hot_staging": {
     "design_id": "V3_INTEGRATED_HOT_STAGE",
     "ring_height_m": 5,
-    "vent_count": 24,
+    "vent_count": 0,
     "component_mass_kg": 2400,
-    "vent_open_area_fraction": 0.28,
+    "vent_open_area_fraction": 0.82,
     "jettison_after_staging": false,
-    "thermal_and_structural_limits_evidence": "GAME_DESIGN"
+    "thermal_and_structural_limits_evidence": "GAME_DESIGN",
+    "truss_station_count": 20
   },
   "tank_layout": {
     "methane_tank_bottom_y_m": 17,
