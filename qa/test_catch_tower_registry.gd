@@ -1,0 +1,54 @@
+extends SceneTree
+
+const Registry = preload("res://simulation/catch_tower_registry.gd")
+const Simulator = preload("res://simulation/flight_simulator.gd")
+const FlightBody = preload("res://simulation/flight_state.gd")
+
+var failures: Array[String] = []
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
+	var registry = Registry.new()
+	var ids: Array[String] = registry.tower_ids()
+	_check(ids.size() == 2, "Exactly two independent Starbase catch towers are registered")
+	for tower_id in ids:
+		_check(registry.supports(tower_id, "ship"), "%s supports Starship catch" % tower_id)
+		_check(registry.supports(tower_id, "super_heavy"), "%s supports Super Heavy catch" % tower_id)
+		var ship_result: Dictionary = registry.evaluate_catch(tower_id, "ship", Vector2(0.0, 50.0), Vector2.ZERO, 0.0)
+		var booster_result: Dictionary = registry.evaluate_catch(tower_id, "super_heavy", Vector2(0.0, 50.0), Vector2.ZERO, 0.0)
+		_check(bool(ship_result.get("accepted", false)), "%s accepts a valid ship catch envelope" % tower_id)
+		_check(bool(booster_result.get("accepted", false)), "%s accepts a valid booster catch envelope" % tower_id)
+		var fast_result: Dictionary = registry.evaluate_catch(tower_id, "ship", Vector2(0.0, 50.0), Vector2(0.0, 5.0), 0.0)
+		_check(not bool(fast_result.get("accepted", true)), "%s rejects excessive relative speed" % tower_id)
+	_check(not registry.supports("unknown_tower", "ship"), "Unknown tower IDs cannot be selected")
+	_check(registry.set_available(Registry.TOWER_1, false), "Tower 1 availability can be controlled")
+	_check(not registry.supports(Registry.TOWER_1, "ship"), "Unavailable Tower 1 rejects catches")
+	var simulator = Simulator.new()
+	_check(simulator.set_ship_catch_tower(Registry.TOWER_1), "Ship can target Tower 1")
+	simulator.vehicle.position_m = Vector2(0.0, 50.0)
+	simulator.vehicle.velocity_m_s = Vector2.ZERO
+	simulator.vehicle.attitude_rad = 0.0
+	var ship_catch: Dictionary = simulator.attempt_ship_tower_catch()
+	_check(bool(ship_catch.get("accepted", false)), "Simulator accepts a valid ship catch at selected tower")
+	_check(simulator.ship_caught, "Ship catch outcome is persisted in simulator state")
+	simulator.booster_body = FlightBody.new()
+	simulator.booster_body.position_m = Vector2(0.0, 50.0)
+	simulator.booster_body.velocity_m_s = Vector2.ZERO
+	simulator.booster_body.attitude_rad = 0.0
+	_check(simulator.set_booster_catch_tower(Registry.TOWER_2), "Booster can target Tower 2")
+	var booster_catch: Dictionary = simulator.attempt_booster_tower_catch()
+	_check(bool(booster_catch.get("accepted", false)), "Simulator accepts a valid booster catch at selected tower")
+	_check(simulator.booster_caught, "Booster catch outcome is persisted in simulator state")
+	if failures.is_empty():
+		print("DUAL CATCH TOWER TESTS PASSED")
+		quit(0)
+		return
+	for failure in failures:
+		push_error(failure)
+	quit(1)
+
+func _check(condition: bool, message: String) -> void:
+	if not condition:
+		failures.append(message)
