@@ -84,6 +84,27 @@ func _run_tests() -> void:
 	_expect(vehicle.autopilot_phase == "LANDED" and vehicle.last_flight_event == "SOFT_TOUCHDOWN","A clean SN15 landing should be recorded as a soft touchdown.")
 	_expect(not vehicle.post_landing_fire_pending and vehicle.landing_gear_damage_fraction == 0.0,"A clean SN15 landing should not inherit SN10 damage or fire.")
 
+	# Verify the landing state is reached through an actual physics contact with the ground,
+	# rather than by calling the touchdown handler as a success shortcut.
+	var ground := StaticBody3D.new()
+	ground.name = "GroundContactSurface"
+	var ground_collision := CollisionShape3D.new()
+	ground_collision.shape = WorldBoundaryShape3D.new()
+	ground.add_child(ground_collision)
+	root.add_child(ground)
+	vehicle.apply_research_profile("sn15",true)
+	vehicle.set_failure_scenario("none")
+	vehicle.global_position = Vector3(0.0,23.15,0.0)
+	vehicle.linear_velocity = Vector3(0.0,-0.2,0.0)
+	vehicle.control_mode = "AUTOPILOT"
+	vehicle.autopilot_phase = "LANDING"
+	await physics_frame
+	await physics_frame
+	_expect(vehicle.get_colliding_bodies().has(ground),"SN prototype landing legs must physically contact the ground body.")
+	vehicle._update_autopilot_touchdown()
+	_expect(vehicle.autopilot_phase == "LANDED" and vehicle.last_flight_event == "SOFT_TOUCHDOWN","Ground contact should produce a recorded soft touchdown without a scripted teleport.")
+	ground.queue_free()
+
 	var saved_state := vehicle.get_persistent_state()
 	var restored := VehicleScene.instantiate() as FlightVehicle
 	root.add_child(restored)
