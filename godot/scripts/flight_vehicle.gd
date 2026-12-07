@@ -1564,10 +1564,11 @@ func _physics_process(delta: float) -> void:
 		var air_direction := air_velocity / air_speed
 		var longitudinal_axis := global_basis.y.normalized()
 		var axis_alignment := absf(longitudinal_axis.dot(air_direction))
+		var angle_of_attack := acos(clampf(axis_alignment,0.0,1.0))
 		var broadside_area := float(aero.get("broadside_area_m2",420.0))
 		var reference_area := float(aero.get("reference_area_m2",63.6))
 		var effective_area := lerpf(broadside_area,reference_area,axis_alignment)
-		var cd := lerpf(float(aero.get("broadside_drag_coefficient",1.05)),float(aero.get("drag_coefficient",0.5)),axis_alignment)
+		var cd := lerpf(float(aero.get("broadside_drag_coefficient",1.05)),float(aero.get("drag_coefficient",0.5)),axis_alignment) * FlightModel.mach_drag_multiplier(mach_number)
 		var drag_n := dynamic_pressure_pa * cd * effective_area
 		aerodynamic_drag_n = drag_n
 		var drag_force := FlightModel.aerodynamic_drag_force(air_velocity,altitude,cd,effective_area,float(atmosphere_settings.sea_level_density_kg_m3),float(atmosphere_settings.scale_height_m))
@@ -1579,7 +1580,7 @@ func _physics_process(delta: float) -> void:
 		var crossflow := longitudinal_axis - air_direction * longitudinal_axis.dot(air_direction)
 		if crossflow.length_squared() > 0.0001:
 			var lift_direction := crossflow.normalized()
-			var lift_coefficient := clampf(crossflow.length() * 1.25,-1.0,1.0)
+			var lift_coefficient := FlightModel.lift_coefficient_from_aoa(angle_of_attack)
 			var lift_n := dynamic_pressure_pa * reference_area * lift_coefficient
 			apply_force(lift_direction * lift_n,global_basis*Vector3(0.0,-2.0,0.0))
 
