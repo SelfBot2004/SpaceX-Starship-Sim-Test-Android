@@ -114,6 +114,7 @@ func _run() -> void:
 	for plan_step in plan.steps:
 		plan_actions.append(str(plan_step.get("action", "")))
 	_check(plan_actions.has("ARM_HOT_STAGING") and plan_actions.has("STAGE_SEPARATION"), "Default mission includes upper-stage pre-ignition and stage separation")
+	_check(plan_actions.has("BOOSTER_RECOVERY_START"), "Default mission starts booster return in parallel with ship ascent")
 	_check(plan_actions.has("ORBITAL_INSERTION") and plan_actions.has("ENTRY_SEQUENCE") and plan_actions.has("CUTOFF"), "Default mission includes orbit, deorbit/entry, landing and engine cutoff")
 	_check(plan.update_step(0, {"target_altitude_m": 2000.0}), "Flight plan step can be edited")
 	var encoded := plan.to_json()
