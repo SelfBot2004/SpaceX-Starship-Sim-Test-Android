@@ -50,6 +50,8 @@ var engine_gimbal_yaw_actual: Array[float] = []
 var engine_health_fraction: Array[float] = []
 var engine_ignition_delay_s := 0.08
 var engine_ignition_stagger_s := 0.015
+var engine_restart_cooldown_s := 0.35
+var engine_restart_cooldown_remaining_s: Array[float] = []
 var engine_spool_up_rate_per_s := 6.0
 var engine_spool_down_rate_per_s := 3.5
 var engine_gimbal_rate_rad_s := deg_to_rad(12.0)
@@ -177,6 +179,7 @@ func _ready() -> void:
 	_create_pin_contact_sensors()
 	_load_configuration()
 	_load_propellant_configuration()
+	engine_restart_cooldown_s = maxf(float(config.get("engines",{}).get("restart_cooldown_s",0.35)),0.0)
 	dry_mass_kg = float(config.get("dry_mass_kg", 120000.0))
 	initial_propellant_kg = float(config.get("propellant_mass_kg", 450000.0))
 	propellant_remaining_kg = initial_propellant_kg
@@ -746,6 +749,7 @@ func _build_vehicle_visuals() -> void:
 		engine_running.append(true)
 		engine_actual_throttle.append(0.0)
 		engine_start_elapsed_s.append(0.0)
+		engine_restart_cooldown_remaining_s.append(0.0)
 		engine_gimbal_pitch_actual.append(0.0)
 		engine_gimbal_yaw_actual.append(0.0)
 		engine_health_fraction.append(1.0)
@@ -1461,6 +1465,7 @@ func _reset_engine_transients() -> void:
 	for i in range(engine_running.size()):
 		engine_actual_throttle[i] = 0.0
 		engine_start_elapsed_s[i] = 0.0
+		engine_restart_cooldown_remaining_s[i] = 0.0
 		engine_gimbal_pitch_actual[i] = 0.0
 		engine_gimbal_yaw_actual[i] = 0.0
 		engine_health_fraction[i] = 1.0
@@ -1471,8 +1476,9 @@ func _step_engine_transients(delta: float) -> void:
 	var target_pitch := clampf(pitch_command*gimbal_limit,-gimbal_limit,gimbal_limit)
 	var target_yaw := clampf(yaw_command*gimbal_limit,-gimbal_limit,gimbal_limit)
 	for i in range(engine_running.size()):
+		engine_restart_cooldown_remaining_s[i] = maxf(engine_restart_cooldown_remaining_s[i]-maxf(delta,0.0),0.0)
 		var target_throttle := 0.0
-		if engine_running[i] and propellant_remaining_kg > 0.0 and throttle_command > 0.001:
+		if engine_running[i] and engine_restart_cooldown_remaining_s[i] <= 0.0 and propellant_remaining_kg > 0.0 and throttle_command > 0.001:
 			engine_start_elapsed_s[i] += maxf(delta,0.0)
 			if engine_start_elapsed_s[i] >= engine_ignition_delay_s + float(i) * engine_ignition_stagger_s:
 				target_throttle = throttle_command
@@ -1777,6 +1783,7 @@ func _update_automated_flight(delta: float, gravity: float, thrust_per_engine: f
 						break
 				if engine_out_index >= 0:
 					engine_running[engine_out_index] = false
+					engine_restart_cooldown_remaining_s[engine_out_index] = engine_restart_cooldown_s
 					engine_out_triggered = true
 					autopilot_phase = "ASCENT_ENGINE_OUT"
 					_write_engine_out_event()
@@ -2004,6 +2011,7 @@ func get_persistent_state() -> Dictionary:
 		"engine_running":engine_running.duplicate(),
 		"engine_actual_throttle":engine_actual_throttle.duplicate(),
 		"engine_start_elapsed_s":engine_start_elapsed_s.duplicate(),
+		"engine_restart_cooldown_remaining_s":engine_restart_cooldown_remaining_s.duplicate(),
 		"engine_gimbal_pitch_actual":engine_gimbal_pitch_actual.duplicate(),
 		"engine_gimbal_yaw_actual":engine_gimbal_yaw_actual.duplicate(),
 		"engine_health_fraction":engine_health_fraction.duplicate(),
@@ -2127,6 +2135,7 @@ func apply_persistent_state(state: Dictionary) -> void:
 		engine_running[i] = bool(saved_engines[i])
 	var saved_actual_throttle: Array = state.get("engine_actual_throttle",[])
 	var saved_start_elapsed: Array = state.get("engine_start_elapsed_s",[])
+	var saved_restart_cooldown: Array = state.get("engine_restart_cooldown_remaining_s",[])
 	var saved_gimbal_pitch: Array = state.get("engine_gimbal_pitch_actual",[])
 	var saved_gimbal_yaw: Array = state.get("engine_gimbal_yaw_actual",[])
 	var saved_health: Array = state.get("engine_health_fraction",[])
@@ -2156,6 +2165,7 @@ func apply_persistent_state(state: Dictionary) -> void:
 	for i in range(engine_running.size()):
 		engine_actual_throttle[i] = clampf(float(saved_actual_throttle[i]),0.0,1.0) if i < saved_actual_throttle.size() else 0.0
 		engine_start_elapsed_s[i] = maxf(float(saved_start_elapsed[i]),0.0) if i < saved_start_elapsed.size() else 0.0
+		engine_restart_cooldown_remaining_s[i] = maxf(float(saved_restart_cooldown[i]),0.0) if i < saved_restart_cooldown.size() else 0.0
 		engine_gimbal_pitch_actual[i] = float(saved_gimbal_pitch[i]) if i < saved_gimbal_pitch.size() else 0.0
 		engine_gimbal_yaw_actual[i] = float(saved_gimbal_yaw[i]) if i < saved_gimbal_yaw.size() else 0.0
 		engine_health_fraction[i] = clampf(float(saved_health[i]),0.0,1.0) if i < saved_health.size() else 1.0
@@ -2270,6 +2280,12 @@ func set_engine_running(index: int,running: bool) -> bool:
 		return false
 	if running and index < engine_health_fraction.size() and engine_health_fraction[index] <= 0.0:
 		return false
+	if running and index == engine_out_index and engine_out_triggered:
+		return false
+	if running and engine_restart_cooldown_remaining_s[index] > 0.0:
+		return false
+	if not running and (engine_running[index] or engine_actual_throttle[index] > 0.001):
+		engine_restart_cooldown_remaining_s[index] = engine_restart_cooldown_s
 	engine_running[index] = running
 	if running and index < engine_start_elapsed_s.size():
 		engine_start_elapsed_s[index] = 0.0
@@ -2283,6 +2299,7 @@ func set_engine_health_fraction(index: int, health_fraction: float, reason: Stri
 	if engine_health_fraction[index] <= 0.0:
 		engine_running[index] = false
 		engine_start_elapsed_s[index] = 0.0
+		engine_restart_cooldown_remaining_s[index] = engine_restart_cooldown_s
 	if engine_health_fraction[index] < previous:
 		last_flight_event = "ENGINE_HEALTH_DEGRADED" if engine_health_fraction[index] > 0.0 else "ENGINE_FAILED"
 		last_flight_event_detail = "engine_index=%d;health_fraction=%.3f;reason=%s" % [index,engine_health_fraction[index],reason]
@@ -2292,6 +2309,8 @@ func set_engine_health_fraction(index: int, health_fraction: float, reason: Stri
 
 func shutdown_all_engines() -> void:
 	for i in range(engine_running.size()):
+		if engine_running[i] or engine_actual_throttle[i] > 0.001:
+			engine_restart_cooldown_remaining_s[i] = engine_restart_cooldown_s
 		engine_running[i] = false
 		if i < engine_start_elapsed_s.size():
 			engine_start_elapsed_s[i] = 0.0
@@ -2644,6 +2663,7 @@ func telemetry() -> Dictionary:
 		"propellant_slosh_offset_local_m":[propellant_slosh_offset_local.x,propellant_slosh_offset_local.y],
 		"fuel_reserve_target_met":propellant_remaining_kg >= initial_propellant_kg * landing_fuel_target_fraction,
 		"engine_states":engine_running.duplicate(),"engine_throttle_actual":engine_actual_throttle.duplicate(),
+		"engine_restart_cooldown_remaining_s":engine_restart_cooldown_remaining_s.duplicate(),
 		"engine_gimbal_pitch_actual":engine_gimbal_pitch_actual.duplicate(),"engine_gimbal_yaw_actual":engine_gimbal_yaw_actual.duplicate(),
 		"engine_health_fraction":engine_health_fraction.duplicate(),"fuel_kg":propellant_remaining_kg,
 		"fuel_fraction":fuel_fraction,"mode":control_mode,
