@@ -407,6 +407,11 @@ func to_dict() -> Dictionary:
 		"booster_recovery_active": booster_recovery_active,
 		"booster_catch_ready": booster_catch_ready,
 		"entry_guidance_active": entry_guidance_active,
+		"orbital_target_altitude_m": orbital_guidance.target_altitude_m,
+		"entry_guidance_phase": int(entry_guidance.phase),
+		"booster_recovery_phase": int(booster_recovery.phase),
+		"booster_recovery_target_downrange_m": booster_recovery.target_downrange_m,
+		"landing_last_velocity_error": landing_guidance.last_velocity_error,
 		"telemetry_history": telemetry_history.duplicate(true)
 	}
 
@@ -448,6 +453,11 @@ func from_dict(data: Dictionary) -> bool:
 	booster_recovery_active = bool(data.get("booster_recovery_active", false))
 	booster_catch_ready = bool(data.get("booster_catch_ready", false))
 	entry_guidance_active = bool(data.get("entry_guidance_active", false))
+	orbital_guidance.target_altitude_m = maxf(0.0, float(data.get("orbital_target_altitude_m", 200000.0)))
+	entry_guidance.phase = clampi(int(data.get("entry_guidance_phase", 0)), 0, EntryGuidanceModel.Phase.size() - 1)
+	booster_recovery.phase = clampi(int(data.get("booster_recovery_phase", 0)), 0, BoosterRecoveryModel.Phase.size() - 1)
+	booster_recovery.target_downrange_m = float(data.get("booster_recovery_target_downrange_m", 0.0))
+	landing_guidance.last_velocity_error = float(data.get("landing_last_velocity_error", 0.0))
 	telemetry_history.clear()
 	var history: Array = data.get("telemetry_history", [])
 	var history_start := maxi(0, history.size() - max_history_samples)
