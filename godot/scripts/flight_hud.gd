@@ -31,6 +31,8 @@ signal world_reset_requested(slot_index: int)
 signal mechazilla_command_requested(command_name: String)
 signal stage_action_requested
 signal diagnostics_refresh_requested
+signal diagnostics_action_requested(issue_id: String, action: String)
+signal diagnostics_filter_changed(severity: String, status: String)
 
 var telemetry_label: Label
 var vehicle_status_label: Label
@@ -86,6 +88,9 @@ var diagnostics_window: Window
 var diagnostics_text: TextEdit
 var diagnostics_status_label: Label
 var diagnostics_report := "No diagnostic report is available yet."
+var diagnostics_issue_id_input: LineEdit
+var diagnostics_severity_filter: OptionButton
+var diagnostics_status_filter: OptionButton
 
 
 func set_diagnostics_report(report: String, summary: Dictionary) -> void:
@@ -128,6 +133,32 @@ func _open_diagnostics_window() -> void:
 		diagnostics_text.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 		diagnostics_text.add_theme_font_size_override("font_size",13)
 		layout.add_child(diagnostics_text)
+		var filters := HBoxContainer.new()
+		layout.add_child(filters)
+		diagnostics_severity_filter = OptionButton.new()
+		for filter_name in ["ALL", "INFO", "WARNING", "ERROR", "CRITICAL"]:
+			diagnostics_severity_filter.add_item(filter_name)
+		diagnostics_severity_filter.item_selected.connect(func(_index: int): _emit_diagnostics_filter())
+		filters.add_child(diagnostics_severity_filter)
+		diagnostics_status_filter = OptionButton.new()
+		for filter_name in ["ALL", "OPEN", "ACKNOWLEDGED", "RESOLVED"]:
+			diagnostics_status_filter.add_item(filter_name)
+		diagnostics_status_filter.item_selected.connect(func(_index: int): _emit_diagnostics_filter())
+		filters.add_child(diagnostics_status_filter)
+		var issue_actions := HBoxContainer.new()
+		layout.add_child(issue_actions)
+		diagnostics_issue_id_input = LineEdit.new()
+		diagnostics_issue_id_input.placeholder_text = "Issue ID (e.g. FD-000001)"
+		diagnostics_issue_id_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		issue_actions.add_child(diagnostics_issue_id_input)
+		var acknowledge_button := Button.new()
+		acknowledge_button.text = "ACKNOWLEDGE"
+		acknowledge_button.pressed.connect(func(): diagnostics_action_requested.emit(diagnostics_issue_id_input.text.strip_edges(), "ACKNOWLEDGE"))
+		issue_actions.add_child(acknowledge_button)
+		var resolve_button := Button.new()
+		resolve_button.text = "RESOLVE"
+		resolve_button.pressed.connect(func(): diagnostics_action_requested.emit(diagnostics_issue_id_input.text.strip_edges(), "RESOLVE"))
+		issue_actions.add_child(resolve_button)
 		var actions := HBoxContainer.new()
 		layout.add_child(actions)
 		var copy_button := Button.new()
@@ -144,6 +175,12 @@ func _open_diagnostics_window() -> void:
 		actions.add_child(close_button)
 	set_diagnostics_report(diagnostics_report,{"world_id":"—","open_issues":0,"highest_open_severity":"NONE","counts":{}})
 	diagnostics_window.popup_centered()
+
+
+func _emit_diagnostics_filter() -> void:
+	if diagnostics_severity_filter == null or diagnostics_status_filter == null:
+		return
+	diagnostics_filter_changed.emit(diagnostics_severity_filter.get_item_text(diagnostics_severity_filter.selected), diagnostics_status_filter.get_item_text(diagnostics_status_filter.selected))
 
 
 func _ready() -> void:
