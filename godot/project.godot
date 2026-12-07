@@ -1,7 +1,8 @@
 config_version=5
 
 [application]
-config/name="Starship Flight Simulator Prototype"
+config/name="Starship Flight Simulator"
+config/version="0.3.0-beta"
 run/main_scene="res://scenes/main.tscn"
 
 [display]
@@ -9,13 +10,17 @@ window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/handheld/orientation=0
+window/stretch/aspect="keep"
 
 [physics]
 3d/default_gravity=9.81
 
 [rendering]
-renderer/rendering_method="gl_compatibility"
-renderer/rendering_method.mobile="gl_compatibility"
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"
 textures/vram_compression/import_etc2_astc=true
+scaling_3d/scale=0.85
+application/run/max_fps=60
+physics/common/physics_ticks_per_second=60
 textures/default_filters/use_nearest_mipmap_filter=false
 environment/defaults/default_clear_color=Color(0.0156863, 0.0235294, 0.0352941, 1)

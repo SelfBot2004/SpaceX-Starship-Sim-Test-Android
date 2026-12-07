@@ -30,12 +30,18 @@ func _run_tests() -> void:
 	var inventory: Dictionary = world_a.get("propellant_inventories", {})
 	inventory["starbase_lox_kg"] = 123456.0
 	world_a["propellant_inventories"] = inventory
+	world_a["vehicle_state"] = {"propellant_remaining_kg":321000.0,"autopilot_phase":"ASCENT","position_m":[-120.0,2500.0,0.0]}
+	world_a["sandbox_settings"] = {"launch_site_id":"KENNEDY","camera_mode":"ORBITAL"}
 	_expect(store.save_world(0, world_a), "World 1 update should save.")
 	world_b = store.load_world(1)
 	_expect(world_b.get("propellant_inventories", {}).is_empty(), "World 1 changes must not leak into World 2.")
+	_expect(world_b.get("vehicle_state", {}).is_empty(), "World 1 vehicle flight state must not leak into World 2.")
+	_expect(str(world_b.get("sandbox_settings",{}).get("launch_site_id","STARBASE")) == "STARBASE", "World 1 launch-site selection must not leak into World 2.")
 
 	var world_a_updated: Dictionary = store.load_world(0)
 	_expect(is_equal_approx(float(world_a_updated.get("propellant_inventories", {}).get("starbase_lox_kg", 0.0)), 123456.0), "World 1 inventory must round-trip.")
+	_expect(is_equal_approx(float(world_a_updated.get("vehicle_state", {}).get("propellant_remaining_kg",0.0)),321000.0), "World 1 vehicle state must round-trip independently.")
+	_expect(str(world_a_updated.get("sandbox_settings",{}).get("launch_site_id","")) == "KENNEDY", "World 1 launch-site selection must round-trip.")
 
 	# Corrupt the newest primary snapshot. Loading must recover only this slot's previous valid backup.
 	var primary_path := "user://worlds/world_01.json"
@@ -48,6 +54,10 @@ func _run_tests() -> void:
 	corrupt.close()
 	var recovered: Dictionary = store.load_world(0)
 	_expect(recovered.get("display_name") == "Test World A", "Corruption recovery should use the previous valid snapshot from the same World.")
+	_expect(store.reset_world(0,"Reset World A"), "An explicit World reset should create a clean new slot.")
+	var reset_world: Dictionary = store.load_world(0)
+	_expect(reset_world.get("display_name") == "Reset World A" and reset_world.get("vehicle_state",{}).is_empty(), "A reset World must not retain the previous vehicle state.")
+	_expect(not FileAccess.file_exists(primary_path+".bak"), "A deliberate reset must remove the old recoverable backup.")
 
 	slots = store.list_slots()
 	_expect(slots.size() == 4, "World count must remain exactly four after writes.")

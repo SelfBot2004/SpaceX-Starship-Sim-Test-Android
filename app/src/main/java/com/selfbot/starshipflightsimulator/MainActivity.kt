@@ -24,10 +24,12 @@ import android.graphics.drawable.GradientDrawable
 
 class MainActivity : Activity() {
     private var pendingExportName: String? = null
+    private var pendingOpenAfterExport: Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         pendingExportName = savedInstanceState?.getString(STATE_PENDING_EXPORT)
+        pendingOpenAfterExport = savedInstanceState?.getBoolean(STATE_PENDING_OPEN, false) ?: false
         DiagnosticsLogger.initialise(this)
         DiagnosticsLogger.event("MAIN_ACTIVITY_CREATED")
         window.statusBarColor = Color.rgb(7, 10, 15)
@@ -114,6 +116,12 @@ class MainActivity : Activity() {
         }
         content.addView(diagnosticsButton, LinearLayout.LayoutParams(dp(300), dp(44)))
 
+        val openErrorLogButton = menuButton("OPEN ERROR LOG IN FILES") {
+            DiagnosticsLogger.event("ERROR_LOG_OPEN_REQUESTED")
+            requestLogExport("errors.txt", openAfterSave = true)
+        }
+        content.addView(openErrorLogButton, LinearLayout.LayoutParams(dp(300), dp(44)))
+
         val contentScroll = ScrollView(this).apply {
             isFillViewport = true
             isVerticalScrollBarEnabled = false
@@ -174,12 +182,21 @@ class MainActivity : Activity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putString(STATE_PENDING_EXPORT, pendingExportName)
+        outState.putBoolean(STATE_PENDING_OPEN, pendingOpenAfterExport)
         super.onSaveInstanceState(outState)
     }
 
     override fun onResume() {
         super.onResume()
         DiagnosticsLogger.event("APP_RESUMED")
+        val runtime = Runtime.getRuntime()
+        DiagnosticsLogger.debug(
+            "RUNTIME_SNAPSHOT",
+            "heap_used_bytes" to (runtime.totalMemory() - runtime.freeMemory()).toString(),
+            "heap_max_bytes" to runtime.maxMemory().toString(),
+            "available_processors" to runtime.availableProcessors().toString(),
+            "uptime_ms" to android.os.SystemClock.elapsedRealtime().toString()
+        )
     }
 
     override fun onPause() {
@@ -255,17 +272,19 @@ class MainActivity : Activity() {
             "Share combined AI-readable log",
             "Export session.txt",
             "Export events.txt",
-            "Export errors.txt"
+            "Export errors.txt",
+            "Export debug.txt"
         )
         AlertDialog.Builder(this)
             .setTitle("Diagnostics & logs")
-            .setMessage("Three small UTF-8 text files are stored privately by the app. Export only what you want to share.")
+            .setMessage("Logs are stored privately by the app. Export individual files or share the combined report. The debug log records lifecycle and runtime breadcrumbs without personal content.")
             .setItems(choices) { _, which ->
                 when (which) {
                     0 -> shareDiagnostics()
                     1 -> requestLogExport("session.txt")
                     2 -> requestLogExport("events.txt")
                     3 -> requestLogExport("errors.txt")
+                    4 -> requestLogExport("debug.txt")
                 }
             }
             .setNegativeButton("Close", null)
@@ -282,8 +301,9 @@ class MainActivity : Activity() {
         startActivity(Intent.createChooser(intent, "Share diagnostics"))
     }
 
-    private fun requestLogExport(name: String) {
+    private fun requestLogExport(name: String, openAfterSave: Boolean = false) {
         pendingExportName = name
+        pendingOpenAfterExport = openAfterSave
         DiagnosticsLogger.event("LOG_EXPORT_REQUESTED", "file" to name)
         val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
@@ -299,6 +319,8 @@ class MainActivity : Activity() {
         if (requestCode != REQUEST_EXPORT_LOG) return
         val name = pendingExportName ?: return
         pendingExportName = null
+        val openAfterSave = pendingOpenAfterExport
+        pendingOpenAfterExport = false
         val uri = data?.data
         if (resultCode != RESULT_OK || uri == null) {
             DiagnosticsLogger.event("LOG_EXPORT_CANCELLED", "file" to name)
@@ -309,10 +331,27 @@ class MainActivity : Activity() {
                 output.write(DiagnosticsLogger.read(name).toByteArray(Charsets.UTF_8))
             } ?: error("Android did not provide an output stream")
             DiagnosticsLogger.event("LOG_EXPORTED", "file" to name)
-            AlertDialog.Builder(this)
-                .setMessage("$name exported successfully.")
-                .setPositiveButton("OK", null)
-                .show()
+            if (openAfterSave) {
+                try {
+                    val viewIntent = Intent(Intent.ACTION_VIEW).apply {
+                        setDataAndType(uri, "text/plain")
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    startActivity(Intent.createChooser(viewIntent, "Open $name"))
+                } catch (failure: Exception) {
+                    DiagnosticsLogger.error("LOG_VIEW_FAILED", failure, "file" to name)
+                    AlertDialog.Builder(this)
+                        .setTitle("Log saved")
+                        .setMessage("$name was saved using the Android Files picker, but no text viewer is available to open it.")
+                        .setPositiveButton("OK", null)
+                        .show()
+                }
+            } else {
+                AlertDialog.Builder(this)
+                    .setMessage("$name exported successfully.")
+                    .setPositiveButton("OK", null)
+                    .show()
+            }
         } catch (failure: Exception) {
             DiagnosticsLogger.error("LOG_EXPORT_FAILED", failure, "file" to name)
             AlertDialog.Builder(this)
@@ -358,6 +397,7 @@ class MainActivity : Activity() {
     companion object {
         private const val REQUEST_EXPORT_LOG = 4102
         private const val STATE_PENDING_EXPORT = "pending_diagnostics_export"
+        private const val STATE_PENDING_OPEN = "pending_diagnostics_open_after_export"
     }
 }
 
