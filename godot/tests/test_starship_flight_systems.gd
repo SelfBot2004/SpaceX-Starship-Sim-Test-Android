@@ -1,6 +1,7 @@
 extends SceneTree
 
 const VehicleScene = preload("res://scenes/flight_vehicle.tscn")
+const PropellantSystem = preload("res://scripts/propellant_system.gd")
 
 var failures: Array[String] = []
 
@@ -18,6 +19,10 @@ func _run() -> void:
 	_expect(vehicle.engine_actual_throttle.size() == 6, "All six Ship engines must have independent actual-throttle state.")
 	_expect(vehicle.engine_start_elapsed_s.size() == 6, "All six engines must have independent ignition timers.")
 	_expect(vehicle.engine_health_fraction.size() == 6, "All six engines must have independent health state.")
+	_expect(vehicle.get_engine_specific_impulse_s(3) > vehicle.get_engine_specific_impulse_s(0),"Vacuum and sea-level engine classes must use separate configured Isp values.")
+	_expect(vehicle.get_current_propellant_flow_kg_s() > 0.0,"Actual per-engine thrust and engine-class Isp must produce positive propellant flow.")
+	var slosh := PropellantSystem.slosh_offset_step(Vector2.ZERO,Vector2(9.80665,-9.80665),10.0,0.5,1.0)
+	_expect(slosh.length() <= 0.5 and slosh.length() > 0.0,"Lateral tank slosh offset must respond to acceleration and remain bounded.")
 
 	var initial_oxidizer := vehicle.oxidizer_remaining_kg
 	var initial_fuel := vehicle.fuel_remaining_kg
