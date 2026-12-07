@@ -651,12 +651,13 @@ func simulate_propulsion_step(delta_s: float, apply_to_body: bool = true) -> Dic
 			var force_world := global_basis * thrust_axis_local * engine_thrust
 			total_force_world += force_world
 			total_torque_world += (global_basis * local_position).cross(force_world)
-		if total_force_world.length_squared() > 0.0:
-			# Apply the complete engine resultant once per physics step. The joint
-			# solver transfers this booster impulse through the connected stack.
+		if total_force_world.length_squared() > 0.0 and not stack_attached:
+			# A free booster receives its own thrust impulse and engine-resultant torque.
+			# While stacked, TwoStageStackController distributes the single resultant
+			# over both rigid bodies using their mass fractions; the joint then carries
+			# only attitude/constraint loads instead of a numerically harsh full impulse.
 			apply_central_impulse(total_force_world * delta_s)
-			if not stack_attached:
-				apply_torque_impulse(total_torque_world * delta_s)
+			apply_torque_impulse(total_torque_world * delta_s)
 	if propellant_remaining_kg <= 0.0:
 		for index in range(engine_states.size()):
 			engine_states[index]["running"] = false
@@ -678,6 +679,8 @@ func simulate_propulsion_step(delta_s: float, apply_to_body: bool = true) -> Dic
 		"center_of_mass_m":center_of_mass,
 		"inertia_kg_m2":current_inertia_kg_m2,
 		"active_engine_count":active_count,
+		"thrust_force_world_n":total_force_world,
+		"thrust_torque_world_nm":total_torque_world,
 		"fuel_limited":delivery_fraction<1.0,
 		"delivery_fraction":delivery_fraction,
 		"engine_throttle_actual":engine_states.map(func(engine: Dictionary) -> float: return float(engine.get("actual_throttle",0.0))),
