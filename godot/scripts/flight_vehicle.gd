@@ -1227,6 +1227,8 @@ func get_current_propellant_flow_kg_s() -> float:
 	for i in range(engine_actual_throttle.size()):
 		var engine_thrust := get_engine_available_thrust_n(i)*engine_actual_throttle[i]
 		flow += FlightModel.mass_flow_rate(engine_thrust,get_engine_specific_impulse_s(i))
+	if flow <= 0.001 and current_thrust_n > 0.0:
+		return FlightModel.mass_flow_rate(current_thrust_n,float(config.get("specific_impulse_s",330.0)))
 	return flow
 
 
