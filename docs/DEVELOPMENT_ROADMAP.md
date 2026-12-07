@@ -40,7 +40,7 @@ This status overlay supersedes older snapshot statements below where they confli
 
 ### Phase 2 implementation overlay — 7 December 2026
 
-Development branch: `feature/super-heavy-booster-hot-staging-ring`, based on the Phase 1 Starship flight-systems branch. The branch contains the initial independent Super Heavy engine/tank/guidance foundation and generation-specific hot-staging ring component. Its automated tests are being expanded and must pass on the latest head before any implementation status is upgraded. See [SUPER_HEAVY_PHASE_2_IMPLEMENTATION.md](SUPER_HEAVY_PHASE_2_IMPLEMENTATION.md). Phase 2 is not complete; do not begin later phases or merge this work until the documented acceptance gates are met.
+Development branch: `feature/super-heavy-booster-hot-staging-ring`, stacked on the Phase 1 Starship flight-systems branch. The branch now contains V2/V3 booster profiles, per-engine transient and gimbal state, twin-tank/feed modelling, initial live boostback/entry/landing guidance, generation-specific hot-stage components, and a standalone two-contact booster catch prototype. Coupled full-stack trajectory validation, Mechazilla tower integration, latest automated QA and handset testing remain open. See [SUPER_HEAVY_PHASE_2_IMPLEMENTATION.md](SUPER_HEAVY_PHASE_2_IMPLEMENTATION.md). Phase 2 is not complete; do not begin later phases or merge this work until the documented acceptance gates are met.
 
 ## Canonical approved product scope
 
