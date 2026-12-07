@@ -25,9 +25,10 @@ func compute(position_m: Vector2, velocity_m_s: Vector2, mass_kg: float, thrust_
 	var horizontal_error := target_downrange_m - position_m.x
 	var desired_horizontal_speed := clampf(horizontal_error * 0.012, -250.0, 250.0)
 	var ax := clampf((desired_horizontal_speed - velocity_m_s.x) * horizontal_gain, -12.0, 12.0)
-	var desired_sink := -minf(maximum_sink_speed_m_s, sqrt(maxf(0.0, 2.0 * 16.0 * altitude)))
-	if altitude < 30.0:
-		desired_sink = minf(desired_sink, target_vertical_speed_m_s)
+	var braking_height := maxf(0.0, altitude - catch_altitude_m)
+	var desired_sink := -minf(maximum_sink_speed_m_s, sqrt(maxf(0.0, 2.0 * 16.0 * braking_height)))
+	if altitude <= catch_altitude_m:
+		desired_sink = maxf(desired_sink, target_vertical_speed_m_s)
 	var ay := vertical_gain * (desired_sink - velocity_m_s.y)
 	var radius := FlightModelRef.EARTH_RADIUS_M + altitude
 	var gravity := FlightModelRef.gravitational_acceleration_m_s2(FlightModelRef.EARTH_MU, radius)
