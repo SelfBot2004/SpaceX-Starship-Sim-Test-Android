@@ -2,7 +2,7 @@
 
 **Target device class:** Samsung Galaxy A15 5G (SM-A156U1), Android  
 **Baseline:** 720p rendering target; stable 30 FPS floor; 60 FPS optimisation goal.  
-**Status:** NOT RUN — a 2D simulation prototype and Android export configuration exist, but no validated APK or device-tested gameplay build is available yet.
+**Status:** NOT RUN — an interactive 2D flight console and full-mission prototype are implemented, but no validated APK or device-tested gameplay build is available yet.
 
 A test is only PASS when its evidence is attached to the exact APK SHA. Emulator, CI, static checks and APK export do not count as physical-device validation.
 
@@ -22,4 +22,4 @@ A test is only PASS when its evidence is attached to the exact APK SHA. Emulator
 For every test record: tester, date, device model, Android build, APK SHA-256, app version, exact steps, PASS/FAIL/BLOCKED, evidence files, logs, frame-time summary, memory and temperature. If a gameplay system is not implemented, mark its test BLOCKED; do not replace it with a mock success.
 
 ## Current status
-All ten tests are pending. The repository now contains a 2D flight prototype, staging and guidance systems, and a configured Android export workflow. Physical-device testing must wait for a successfully exported APK and the relevant gameplay systems to reach their acceptance gates.
+All ten tests are pending. The repository now contains an interactive 2D flight view, manual and autopilot controls, staged ascent, orbital insertion, deorbit/entry/landing guidance, flight snapshots and a configured Android export workflow. Physical-device testing must wait for a successfully exported APK and the relevant gameplay systems to reach their acceptance gates.
