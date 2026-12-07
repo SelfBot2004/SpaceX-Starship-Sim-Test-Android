@@ -80,8 +80,15 @@ func step(delta_time_s: float, throttle: float, pitch_command_rad: float, wind_m
 		actual_flow = 0.0
 	propellant_burn(actual_flow * dt)
 	thrust_torque_nm = body_length_m * 0.5 * thrust_force.length() * sinf(clampf(thrust_gimbal_rad, -deg_to_rad(15.0), deg_to_rad(15.0)))
-	var gravity := FlightModelRef.EARTH_MU / pow(FlightModelRef.EARTH_RADIUS_M + maxf(0.0, position_m.y), 2.0)
-	acceleration_m_s2 = (thrust_force + drag_force + lift_force) / total_mass_kg() + Vector2(0.0, -gravity)
+	var local_radius := FlightModelRef.EARTH_RADIUS_M + maxf(0.0, position_m.y)
+	var gravity := FlightModelRef.EARTH_MU / (local_radius * local_radius)
+	var total_force := thrust_force + drag_force + lift_force
+	# Local tangent/radial equations on a spherical Earth. The vx^2/r term
+	# supplies the curvature needed for a stable circular orbit.
+	acceleration_m_s2 = Vector2(
+		total_force.x / total_mass_kg() - velocity_m_s.x * velocity_m_s.y / local_radius,
+		total_force.y / total_mass_kg() - gravity + velocity_m_s.x * velocity_m_s.x / local_radius
+	)
 	var moment_of_inertia := maxf(1.0, total_mass_kg() * body_length_m * body_length_m / 12.0)
 	var aerodynamic_torque_nm := -dynamic_pressure * reference_area_m2 * body_length_m * aerodynamic_moment_coefficient * angle_of_attack_rad
 	var commanded_torque_acceleration := (thrust_torque_nm + aerodynamic_torque_nm) / moment_of_inertia
