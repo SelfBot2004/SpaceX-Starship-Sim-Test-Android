@@ -248,7 +248,9 @@
       "evidence_class": "DOCUMENTED",
       "effect": "damaged_controller_start_failure",
       "engine_index": 1,
-      "handling_note": "A simulated fire-damaged controller causes one landing engine not to achieve stable relight. This is a simplified playable representation of the reported fault chain."
+      "handling_note": "A simulated fire-damaged controller causes one landing engine not to achieve stable relight. This is a simplified playable representation of the reported fault chain.",
+      "weather_preset": "FOG",
+      "environment_note": "Low-visibility launch conditions are represented by the simulator FOG weather preset; this is a qualitative scenario setting, not a measured visibility value."
     },
     {
       "id": "sn15_post_landing_fire_suppression",
