@@ -38,6 +38,23 @@ GAPS={
 "14":["Unified fault-injection matrix is not registered."],
 "15":["Council cannot replace human review or physical handset sign-off."]
 }
+ACTIONS={
+"01":"Add throttle-point tests comparing measured thrust with propellant mass flow and effective Isp; inject low feed pressure and verify thrust decay plus safe shutdown.",
+"02":"Instrument every physics tick. Assert bounded delta-v, one gravity application and one external thrust impulse. Locate the first discontinuity; never clamp velocity to satisfy a test.",
+"03":"Run seeded ascent, coast, entry and landing profiles. Assert phase transition windows, attitude error, cross-track error and dynamic pressure limits.",
+"04":"Inject known axial and bending loads into named components. Assert damage increments, propagation path, failure latch and shutdown telemetry.",
+"05":"Sweep stage separation across attitude, angular rate and relative velocity. Assert release impulse, no hull overlap and finite post-separation trajectories.",
+"06":"Sweep plume heat flux and exposure duration; assert thermal soak, material limits, damage and protection-layer failure. Keep results labelled as a lumped model, not CFD.",
+"07":"Sweep density, Mach, angle of attack and wind. Assert coefficient continuity, sign conventions and grid-fin torque authority.",
+"08":"Run complete boostback-to-entry-to-landing trajectories; record miss distance, contact speed, reserve propellant and catch envelope margins.",
+"09":"Snapshot and restore both stages at ascent, ignition exposure, separation, boostback and recovery; compare mass, fuel, velocity, attitude and controller state.",
+"10":"Capture a real handset report with build ID, frame-time samples, peak memory, thermal soak, touch response and suspend/resume results.",
+"11":"Repeat fixed seeds and compare structured telemetry hashes, final state vectors and phase timestamps; report first divergence.",
+"12":"For every white-box helper test, add a scene-driven counterpart using public controls and physics frames; do not label helper calls as end-to-end coverage.",
+"13":"Emit JSONL per tick with scenario seed, timestamp, units, stage mass, thrust, propellant, position, velocity, attitude and active phase.",
+"14":"Add controlled engine-out, failed relight, valve/feed restriction, sensor bias, actuator jam, corrupt save and missed-catch injections.",
+"15":"Aggregate exact-commit workflow outcomes, require zero failed critical suites, close critical/high defects and keep Android sign-off as a separate gate."
+}
 def run_one(binary, project, suite, timeout):
     path=project/"tests"/suite
     if not path.is_file(): return {"suite":suite,"status":"MISSING","exit_code":None,"seconds":0,"log":f"Missing {path}"}
@@ -86,7 +103,7 @@ def main():
         if bad: verdict="BLOCKED" if all(x["status"]=="BLOCKED_NO_DEVICE_EVIDENCE" for x in bad) else "FAIL"
         elif gaps: verdict="PARTIAL_PASS"
         else: verdict="PASS"
-        results.append({"id":ident,"reviewer":name,"speciality":speciality,"verdict":verdict,"severity":"CRITICAL" if verdict=="FAIL" else ("HIGH" if verdict in ("BLOCKED","PARTIAL_PASS") else "LOW"),"executions":executions,"acceptance_criteria":criteria,"uncovered_scenarios":gaps})
+        results.append({"id":ident,"reviewer":name,"speciality":speciality,"verdict":verdict,"severity":"CRITICAL" if verdict=="FAIL" else ("HIGH" if verdict in ("BLOCKED","PARTIAL_PASS") else "LOW"),"executions":executions,"acceptance_criteria":criteria,"uncovered_scenarios":gaps,"recommended_actions":ACTIONS[ident]})
         print(f"QA_COUNCIL_BATTERY [{verdict}] {ident} {name}",flush=True)
         for x in executions: print(f"QA_COUNCIL_SCENARIO {ident} {x['suite']} {x['status']} {x['seconds']}s",flush=True)
     failed=[x for x in results if x["verdict"]=="FAIL"]; blocked=[x for x in results if x["verdict"]=="BLOCKED"]; partial=[x for x in results if x["verdict"]=="PARTIAL_PASS"]
@@ -95,7 +112,7 @@ def main():
     (out/"qa-council-report.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
     lines=["# Executable 15-battery QA council","",f"Generated: {report['generated_utc']}",f"**Release decision: {decision}.** Pass {report['summary']['passed']}; partial {len(partial)}; fail {len(failed)}; blocked {len(blocked)}.","","PASS means mapped suite(s) exited successfully. PARTIAL_PASS means the tests passed but listed specialist scenarios remain uncovered.",""]
     for b in results:
-        lines += [f"## {b['id']} — {b['reviewer']}",f"**{b['speciality']}** — {b['verdict']} ({b['severity']})","","Acceptance criteria:"]+["- "+v for v in b["acceptance_criteria"]]+["","Executed scenarios:"]
+        lines += [f"## {b['id']} — {b['reviewer']}",f"**{b['speciality']}** — {b['verdict']} ({b['severity']})","","Acceptance criteria:"]+["- "+v for v in b["acceptance_criteria"]]+["","Recommended corrective action:",b["recommended_actions"],"","Executed scenarios:"]
         for x in b["executions"]:
             lines.append(f"- **{x['suite']}**: {x['status']} (exit {x['exit_code']}, {x['seconds']}s)")
             if x.get("log") and x["status"]!="PASS": lines.extend(["","    "+x["log"].replace("\n","\n    ")[:4000]])
