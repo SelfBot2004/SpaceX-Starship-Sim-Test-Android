@@ -541,12 +541,26 @@ func _build_environment() -> void:
 	var ocean_mesh := PlaneMesh.new()
 	ocean_mesh.size = Vector2(2400.0,2400.0)
 	ocean_surface.mesh = ocean_mesh
-	var ocean_material := StandardMaterial3D.new()
-	ocean_material.albedo_color = Color(0.018,0.105,0.145,0.94)
-	ocean_material.metallic = 0.18
-	ocean_material.roughness = 0.24
-	ocean_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	ocean_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	# Animated surface shading is visual-only; the physical water collider remains a flat sea-level plane.
+	var ocean_shader := Shader.new()
+	ocean_shader.code = """
+shader_type spatial;
+render_mode cull_disabled;
+void fragment() {
+	vec2 p = UV * 72.0;
+	float long_wave = sin(p.x * 0.62 + p.y * 0.12 + TIME * 0.65);
+	float cross_wave = cos(p.y * 0.54 - p.x * 0.19 - TIME * 0.42);
+	float short_wave = sin((p.x + p.y) * 0.93 + TIME * 0.90);
+	float sheen = clamp(0.50 + 0.20 * long_wave + 0.17 * cross_wave + 0.08 * short_wave, 0.0, 1.0);
+	vec3 deep_water = vec3(0.008, 0.035, 0.050);
+	vec3 wave_sheen = vec3(0.045, 0.160, 0.190);
+	ALBEDO = mix(deep_water, wave_sheen, sheen);
+	METALLIC = 0.14;
+	ROUGHNESS = 0.28;
+}
+"""
+	var ocean_material := ShaderMaterial.new()
+	ocean_material.shader = ocean_shader
 	ocean_surface.material_override = ocean_material
 	ocean_surface.position = Vector3(1800.0,0.015,1800.0)
 	site_root.add_child(ocean_surface)
