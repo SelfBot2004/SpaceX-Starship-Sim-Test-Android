@@ -1,12 +1,12 @@
-# Starship Flight Simulator
+# ASTERION
 
-A sandbox-first, fully 3D Starship and Super Heavy flight simulator project for Android, initially targeting the Samsung Galaxy A15 5G.
+ASTERION is an Android-first rocket flight simulator, initially targeting the Samsung Galaxy A15 5G. Starship and Super Heavy are the current prototype focus; the wider project is designed to grow into a multi-family launch-vehicle simulator.
 
 > **Unofficial fan project.** This project is not affiliated with, endorsed by, sponsored by, or approved by SpaceX, NASA, or any other launch provider. SpaceX, Starship, Super Heavy, Raptor and related names and marks belong to their respective owners. Product names are used only to identify the real-world subject being studied.
 
 ## Visual identity
 
-The project uses the plain title **Starship Flight Simulator** and an original heat-shield-inspired tile motif. The mark is a tessellating field of staggered hexagons with dark ceramic and stainless-grey tones and a restrained signal-orange accent. It deliberately avoids SpaceX logos, wordmarks and corporate visual identity. The same independent motif is used on the title screen and Android launcher icon.
+The product name is **ASTERION**. Its identity uses a clean, geometric line-art rocket mark: an unbranded, realistic launch vehicle silhouette with no exhaust plume, designed to remain legible at launcher-icon size and straightforward to reproduce in code. The visual system uses a restrained technical palette and avoids SpaceX logos, wordmarks and corporate visual identity.
 
 ## Android V1
 
@@ -14,7 +14,7 @@ The repository includes a native Android beta title-screen shell and a separate 
 
 ## AI transparency
 
-Starship Flight Simulator is developed with assistance from artificial intelligence tools. AI is used as a development aid for brainstorming, technical planning, research assistance, code generation, debugging and documentation. AI-assisted contributions are reviewed and evaluated as part of the development process. AI tools do not replace engineering judgement, testing, source verification or responsibility for the final product. Simulation behaviour, technical claims, third-party materials and licensing requirements must be checked rather than assumed to be correct simply because an AI system suggested them. We believe players and contributors deserve transparency about how the project is developed. AI involvement is openly acknowledged rather than hidden. See [CREDITS.md](CREDITS.md) for the full statement, also available in the Android app's Credits & Licences screen.
+ASTERION is developed with assistance from artificial intelligence tools. AI is used as a development aid for brainstorming, technical planning, research assistance, code generation, debugging and documentation. AI-assisted contributions are reviewed and evaluated as part of the development process. AI tools do not replace engineering judgement, testing, source verification or responsibility for the final product. Simulation behaviour, technical claims, third-party materials and licensing requirements must be checked rather than assumed to be correct simply because an AI system suggested them. We believe players and contributors deserve transparency about how the project is developed. AI involvement is openly acknowledged rather than hidden. See [CREDITS.md](CREDITS.md) for the full statement, also available in the Android app's Credits & Licences screen.
 
 ## Project status
 
@@ -43,7 +43,7 @@ A credit or link is not a substitute for permission. A repository being public o
 ## Technical direction
 
 - Engine direction: Godot 4; renderer selection is pending Galaxy A15 5G benchmarking (Mobile/Vulkan vs Compatibility/OpenGL ES).
-- Platform: Android first; target device and performance budgets are documented in the master plan.
+- Platform: Android first, with a portrait-only gameplay interface for the mobile release. Landscape support is intentionally reserved and inactive for possible future PC development; target device and performance budgets are documented in the master plan.
 - Core focus: manual and assisted flight, ascent, staging, orbital operations, re-entry, landing, booster/ship recovery, Mechazilla catches, servicing and reuse.
 - Sandbox model: exactly four independent persistent Worlds.
 - Development priority: a reliable Earth flight and recovery loop before expanding to the wider Solar System.
