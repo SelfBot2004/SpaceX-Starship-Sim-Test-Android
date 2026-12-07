@@ -92,6 +92,7 @@ func _run() -> void:
 	early_config["id"] = "super_heavy_v1"
 	_expect(booster.configure(early_config),"V1 booster configuration should be accepted for visual variant selection.")
 	_expect(booster.visual_variant == "v1" and booster.visual_grid_fin_count == 4,"V1/V2 booster visual should use the earlier four-grid-fin arrangement.")
+	booster_wear = booster.visual_detail_root.get_node_or_null("BoosterHistoricalWear") as Node3D
 	_expect(booster_wear != null and booster_wear.visible and _count_named_nodes(booster_wear,"BoosterWeldHeatScuff_") == 10,"Earlier boosters should show a distinct qualitative weld/handling scuff layer.")
 	_expect(is_equal_approx(booster.visual_overall_height,71.0) and is_equal_approx(booster.visual_interstage_height,1.8),"V1/V2 booster should use the 71 m envelope and separate 1.8 m hot-staging ring.")
 	_expect(booster_hull != null and booster_hull.mesh is CylinderMesh and is_equal_approx((booster_hull.mesh as CylinderMesh).height,71.0),"Switching to V1 must resize the actual booster scene hull to 71 m.")
