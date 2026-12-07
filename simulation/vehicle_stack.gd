@@ -1,16 +1,18 @@
 class_name VehicleStack
 extends RefCounted
+
+const StageDefinition = preload("res://simulation/vehicle_stage.gd")
 ## Ordered, data-driven stack with independent stage engines and explicit separation events.
 
 const SCHEMA_VERSION := 1
-var stages: Array[VehicleStage] = []
+var stages: Array[StageDefinition] = []
 var active_stage_index := 0
 var events: Array[Dictionary] = []
 var hot_staging_armed := false
 
 func _init() -> void:
 	if stages.is_empty():
-		var booster := VehicleStage.new()
+		var booster := StageDefinition.new()
 		booster.stage_id = "super_heavy"
 		booster.display_name = "Super Heavy"
 		booster.dry_mass_kg = 200000.0
@@ -18,7 +20,7 @@ func _init() -> void:
 		booster.thrust_n = 70000000.0
 		booster.specific_impulse_s = 330.0
 		booster.engine_count = 33
-		var ship := VehicleStage.new()
+		var ship := StageDefinition.new()
 		ship.stage_id = "starship"
 		ship.display_name = "Starship"
 		ship.dry_mass_kg = 120000.0
@@ -92,7 +94,7 @@ func from_dict(data: Dictionary) -> bool:
 	var source: Array = data.get("stages", [])
 	if source.is_empty():
 		return false
-	var rebuilt: Array[VehicleStage] = []
+	var rebuilt: Array[StageDefinition] = []
 	for item in source:
 		if not item is Dictionary:
 			return false
