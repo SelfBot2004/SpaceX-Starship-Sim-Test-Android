@@ -7,6 +7,7 @@ const FlightModelRef = preload("res://simulation/flight_model.gd")
 var position_m := Vector2.ZERO
 var velocity_m_s := Vector2.ZERO
 var attitude_rad := 0.0
+var thrust_direction_rad := 0.0
 var angular_velocity_rad_s := 0.0
 var dry_mass_kg := 100000.0
 var propellant_kg := 100000.0
@@ -54,6 +55,7 @@ func step(delta_time_s: float, throttle: float, pitch_command_rad: float, wind_m
 		lift_coefficient = 0.0
 	var available_thrust := thrust_vacuum_n * command
 	var thrust_angle := attitude_rad + clampf(thrust_gimbal_rad, -deg_to_rad(15.0), deg_to_rad(15.0))
+	thrust_direction_rad = thrust_angle
 	var thrust_force := Vector2(sinf(thrust_angle), cosf(thrust_angle)) * available_thrust
 	var mass_flow := available_thrust / maxf(1.0, specific_impulse_s * FlightModelRef.STANDARD_GRAVITY)
 	var available_feed := propellant_kg if feed_limit_kg < 0.0 else minf(propellant_kg, maxf(0.0, feed_limit_kg))
@@ -93,7 +95,7 @@ func telemetry() -> Dictionary:
 		"vertical_speed_m_s": velocity_m_s.y,
 		"horizontal_speed_m_s": velocity_m_s.x,
 		"attitude_rad": attitude_rad,
-		"thrust_direction_rad": attitude_rad,
+		"thrust_direction_rad": thrust_direction_rad,
 		"propellant_kg": propellant_kg,
 		"mass_kg": total_mass_kg(),
 		"dynamic_pressure_pa": 0.5 * FlightModelRef.atmospheric_density_kg_m3(maxf(0.0, position_m.y)) * velocity_m_s.length_squared(),
