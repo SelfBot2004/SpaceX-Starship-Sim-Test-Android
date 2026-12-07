@@ -55,6 +55,9 @@ jobs:
       - name: Run vehicle staging tests
         run: godot --headless --path . --script res://qa/test_vehicle_staging.gd
 
+      - name: Run engine cluster and gimbal tests
+        run: godot --headless --path . --script res://qa/test_engine_cluster.gd
+
       - name: Run orbital mechanics tests
         run: godot --headless --path . --script res://qa/test_orbit_model.gd
 
