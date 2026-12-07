@@ -3,7 +3,13 @@ extends Node3D
 const VehicleScene = preload("res://scenes/flight_vehicle.tscn")
 const HudScene = preload("res://scripts/flight_hud.gd")
 const WorldStoreScript = preload("res://scripts/world_store.gd")
+const CoastalSiteScenery = preload("res://scripts/coastal_site_scenery.gd")
+const MechazillaScript = preload("res://scripts/mechazilla_operations.gd")
+const LaunchFacilityRegistry = preload("res://scripts/launch_facility_registry.gd")
 var vehicle: FlightVehicle
+var mechazilla: MechazillaOperations
+var princess_mechazilla: MechazillaOperations
+var princess_scenery: Node3D
 var camera: Camera3D
 var scene_environment: Environment
 var hud: FlightHud
@@ -15,9 +21,19 @@ var world_session_active := false
 var world_environment: WorldEnvironment
 var sun_light: DirectionalLight3D
 var fill_light: DirectionalLight3D
+var moon_light: DirectionalLight3D
+var procedural_sky: ProceduralSkyMaterial
+var cloud_root: Node3D
+var weather_preset := "CLEAR"
+var day_time_hours := 14.0
+var day_cycle_enabled := true
+var weather_clouds: Array[Node3D] = []
+var rain_particles: GPUParticles3D
+var starfield: MultiMeshInstance3D
 var render_quality := "BALANCED"
 var site_root: Node3D
 var kennedy_scenery: Node3D
+var starbase_scenery: Node3D
 var launch_site_id := "STARBASE"
 var telemetry_accumulator := 0.0
 var debug_log: FileAccess
@@ -31,7 +47,7 @@ var mock_catch_amount := 0.0
 var last_catch_phase := ""
 var camera_yaw := 0.0
 var camera_pitch := 0.12
-var camera_distance := 105.0
+var camera_distance := 118.0
 var camera_touches: Dictionary = {}
 var camera_mode := "ORBITAL"
 var last_cinematic_phase := ""
@@ -39,6 +55,8 @@ var last_tap_msec := -1000
 var last_tap_position := Vector2.ZERO
 var camera_reset_count := 0
 var camera_focus_velocity := Vector3.ZERO
+var camera_smoothed_target := Vector3.ZERO
+var camera_target_initialized := false
 var time_warp_level := 1.0
 var time_warp_target_phase := ""
 var time_warp_event_elapsed_s := 0.0
@@ -53,24 +71,25 @@ func _ready() -> void:
 	vehicle.position = Vector3(-120.0,25.125,0.0)
 	add_child(vehicle)
 	_build_camera()
+	_build_weather_particles()
 	_build_mock_mechazilla()
 	_build_hud()
 	_write_debug_event("APP_OPENED","scene=StarshipFlightTest;device=%s" % OS.get_model_name())
 
 func _process(delta: float) -> void:
 	if vehicle == null: return
-	# Keep the camera target attached to the vehicle's local body frame. During bellyflop
-	# the ship rotates nearly 90 degrees; a world-up-only target previously let it leave frame.
-	var focus: Vector3 = vehicle.global_transform * Vector3(0.0,4.0,0.0)
+	# Track the vehicle centre while keeping orbital camera orientation world-relative.
+	# Both camera position and look target are damped; ship roll never rotates the horizon.
+	var focus: Vector3 = vehicle.global_position + vehicle.global_basis * Vector3(0.0,3.0,0.0)
 	var desired_camera := _camera_position_for_mode(focus)
-	camera.global_position = camera.global_position.lerp(desired_camera,1.0-exp(-5.5*delta))
-	var look_target := _camera_look_target(focus)
-	var camera_up := Vector3.UP
-	if camera_mode in ["ORBITAL","FLAP CAM","ENGINE CAM"]:
-		camera_up = vehicle.global_basis.y.normalized()
-	if absf(camera_up.dot((look_target-camera.global_position).normalized())) > 0.96:
-		camera_up = Vector3.UP
-	camera.look_at(look_target,camera_up)
+	camera.global_position = camera.global_position.lerp(desired_camera,1.0-exp(-4.2*delta))
+	var desired_target := _camera_look_target(focus)
+	if not camera_target_initialized:
+		camera_smoothed_target = desired_target
+		camera_target_initialized = true
+	else:
+		camera_smoothed_target = camera_smoothed_target.lerp(desired_target,1.0-exp(-7.0*delta))
+	camera.look_at(camera_smoothed_target,Vector3.UP)
 	var target_fov := 52.0
 	if camera_mode == "CINEMATIC":
 		match vehicle.autopilot_phase:
@@ -100,6 +119,11 @@ func _process(delta: float) -> void:
 		last_cinematic_phase = ""
 	camera.fov = lerpf(camera.fov,target_fov,1.0-exp(-2.8*delta))
 	_update_world_state(delta)
+	_update_day_night_weather(delta)
+	if vehicle != null and sun_light != null:
+		vehicle.solar_direction_world = -sun_light.global_basis.z.normalized()
+	if rain_particles != null:
+		rain_particles.global_position = vehicle.global_position + Vector3(0.0,75.0,0.0)
 	if not time_warp_target_phase.is_empty():
 		time_warp_event_elapsed_s += delta
 	if not time_warp_target_phase.is_empty() and _warp_target_reached(vehicle.autopilot_phase,time_warp_target_phase):
@@ -116,7 +140,10 @@ func _process(delta: float) -> void:
 		_set_time_warp(1.0,"event warp timeout")
 		_write_debug_event("TIME_WARP_EVENT_TIMEOUT","target=%s;elapsed_s=%.1f" % [timed_out_target,timed_out_elapsed])
 
-	_update_mock_catch(delta)
+	if vehicle.landing_destination_id == "PRINCESS_HOUSE" and princess_mechazilla != null:
+		princess_mechazilla.update_system(delta,vehicle)
+	elif mechazilla != null:
+		mechazilla.update_system(delta,vehicle)
 	telemetry_accumulator += delta
 	if telemetry_accumulator >= 0.12:
 		telemetry_accumulator = 0.0
@@ -124,6 +151,13 @@ func _process(delta: float) -> void:
 		flight_data["world_slot"] = active_world_index+1 if active_world_index >= 0 else 0
 		flight_data["world_name"] = str(active_world.get("display_name","")) if active_world_index >= 0 else "NO WORLD"
 		flight_data["launch_site_id"] = launch_site_id
+		flight_data["facility_label"] = str(LaunchFacilityRegistry.get_facility(launch_site_id).get("label",launch_site_id))
+		flight_data["weather_preset"] = weather_preset
+		flight_data["day_time_hours"] = day_time_hours
+		if vehicle.landing_destination_id == "PRINCESS_HOUSE" and princess_mechazilla != null:
+			flight_data["mechazilla_status"] = princess_mechazilla.get_status()
+		elif mechazilla != null:
+			flight_data["mechazilla_status"] = mechazilla.get_status()
 		hud.update_telemetry(flight_data)
 		_record_flight_state(flight_data)
 	debug_sample_accumulator += delta
@@ -142,199 +176,43 @@ func _add_tower_beam(parent: Node3D, start: Vector3, finish: Vector3, thickness:
 	parent.add_child(beam)
 	var direction := (finish - start).normalized()
 	var look_up := Vector3.FORWARD if absf(direction.dot(Vector3.UP)) > 0.98 else Vector3.UP
-	beam.look_at(finish, look_up)
+	beam.basis = Basis.looking_at(direction,look_up)
 
 
 func _build_mock_mechazilla() -> void:
-	var tower := Node3D.new()
-	tower.name = "MechazillaLaunchTower"
-	site_root.add_child(tower)
-	var steel := StandardMaterial3D.new()
-	steel.albedo_color = Color(0.25,0.29,0.32)
-	steel.metallic = 0.78
-	steel.roughness = 0.38
-	var dark_steel := StandardMaterial3D.new()
-	dark_steel.albedo_color = Color(0.075,0.09,0.11)
-	dark_steel.metallic = 0.62
-	dark_steel.roughness = 0.48
-	var hazard := StandardMaterial3D.new()
-	hazard.albedo_color = Color(0.92,0.40,0.08)
-	hazard.metallic = 0.28
-	hazard.roughness = 0.5
+	var facility := LaunchFacilityRegistry.get_facility(launch_site_id)
+	mechazilla = MechazillaScript.new() as MechazillaOperations
+	mechazilla.configure(site_root,vehicle,launch_site_id,Vector3(facility.get("position",Vector3.ZERO)),0.0,false,facility)
+	mock_catch_arms = mechazilla.arm_pivots
+	_apply_facility_prototype_visibility(launch_site_id)
 
-	# Four-legged open lattice launch tower, with repeated horizontal ties and X bracing.
-	var leg_x := [-12.0, 12.0]
-	var leg_z := [-25.0, -7.0]
-	for x in leg_x:
-		for z in leg_z:
-			var footing := MeshInstance3D.new()
-			var footing_mesh := BoxMesh.new()
-			footing_mesh.size = Vector3(4.8,2.4,4.8)
-			footing.mesh = footing_mesh
-			footing.position = Vector3(x,1.0,z)
-			footing.material_override = dark_steel
-			tower.add_child(footing)
-			var base_plate := MeshInstance3D.new()
-			var plate_mesh := BoxMesh.new()
-			plate_mesh.size = Vector3(3.2,0.35,3.2)
-			base_plate.mesh = plate_mesh
-			base_plate.position = Vector3(x,2.35,z)
-			base_plate.material_override = hazard
-			tower.add_child(base_plate)
-			var column := MeshInstance3D.new()
-			var column_mesh := BoxMesh.new()
-			column_mesh.size = Vector3(1.9,146.0,1.9)
-			column.mesh = column_mesh
-			column.position = Vector3(x,73.0,z)
-			column.material_override = steel
-			tower.add_child(column)
-	for level in range(0,10):
-		var y0 := float(level) * 14.6
-		var y1 := y0 + 14.6
-		for z in leg_z:
-			_add_tower_beam(tower,Vector3(-12.0,y0,z),Vector3(12.0,y0,z),1.0,dark_steel)
-			if level < 10:
-				_add_tower_beam(tower,Vector3(-12.0,y0,z),Vector3(12.0,y1,z),0.72,steel)
-				_add_tower_beam(tower,Vector3(12.0,y0,z),Vector3(-12.0,y1,z),0.72,steel)
-		for x in leg_x:
-			_add_tower_beam(tower,Vector3(x,y0,-25.0),Vector3(x,y0,-7.0),1.0,dark_steel)
-			if level < 10:
-				_add_tower_beam(tower,Vector3(x,y0,-25.0),Vector3(x,y1,-7.0),0.72,steel)
-				_add_tower_beam(tower,Vector3(x,y0,-7.0),Vector3(x,y1,-25.0),0.72,steel)
-	# Heavy top crosshead and twin guide rails make the elevated carriage readable.
-	for z in leg_z:
-		var cap := MeshInstance3D.new()
-		var cap_mesh := BoxMesh.new()
-		cap_mesh.size = Vector3(28.0,3.0,3.0)
-		cap.mesh = cap_mesh
-		cap.position = Vector3(0.0,145.0,z)
-		cap.material_override = steel
-		tower.add_child(cap)
-	for x in leg_x:
-		var rail := MeshInstance3D.new()
-		var rail_mesh := BoxMesh.new()
-		rail_mesh.size = Vector3(2.2,5.0,24.0)
-		rail.mesh = rail_mesh
-		rail.position = Vector3(x,78.0,-16.0)
-		rail.material_override = dark_steel
-		tower.add_child(rail)
-	var carriage := MeshInstance3D.new()
-	var carriage_mesh := BoxMesh.new()
-	carriage_mesh.size = Vector3(29.0,4.0,7.0)
-	carriage.mesh = carriage_mesh
-	carriage.position = Vector3(0.0,75.0,-16.0)
-	carriage.material_override = steel
-	tower.add_child(carriage)
-	for x in [-10.0,-5.0,5.0,10.0]:
-		_add_tower_beam(tower,Vector3(x,75.0,-18.0),Vector3(x,91.0,-18.0),1.1,dark_steel)
 
-	# Service decks, safety rails and vertical access ladders break up the tall lattice.
-	for deck_y in [30.0,58.0,88.0,118.0]:
-		var deck := MeshInstance3D.new()
-		var deck_mesh := BoxMesh.new()
-		deck_mesh.size = Vector3(29.0,0.75,21.0)
-		deck.mesh = deck_mesh
-		deck.position = Vector3(0.0,deck_y,-16.0)
-		deck.material_override = dark_steel
-		tower.add_child(deck)
-		for rail_y in [1.25,2.05]:
-			for z in [-26.2,-5.8]:
-				_add_tower_beam(tower,Vector3(-13.0,deck_y+rail_y,z),Vector3(13.0,deck_y+rail_y,z),0.18,steel)
-			for x in [-13.0,13.0]:
-				_add_tower_beam(tower,Vector3(x,deck_y+rail_y,-26.2),Vector3(x,deck_y+rail_y,-5.8),0.18,steel)
-		for x in [-13.0,-6.5,0.0,6.5,13.0]:
-			_add_tower_beam(tower,Vector3(x,deck_y+0.35,-26.2),Vector3(x,deck_y+2.05,-26.2),0.14,hazard)
-			_add_tower_beam(tower,Vector3(x,deck_y+0.35,-5.8),Vector3(x,deck_y+2.05,-5.8),0.14,hazard)
-	# Vertical cable/utility trunks and ladder cages run up the outer faces.
-	for x in [-13.6,13.6]:
-		_add_tower_beam(tower,Vector3(x,4.0,-16.0),Vector3(x,140.0,-16.0),0.34,dark_steel)
-		for ladder_y in range(5,140,3):
-			_add_tower_beam(tower,Vector3(x-0.65,float(ladder_y),-16.0),Vector3(x+0.65,float(ladder_y),-16.0),0.10,hazard)
-	# Lightning mast and obstruction beacons above the upper crosshead.
-	var lightning_mast := MeshInstance3D.new()
-	var mast_mesh := CylinderMesh.new()
-	mast_mesh.top_radius = 0.08
-	mast_mesh.bottom_radius = 0.18
-	mast_mesh.height = 12.0
-	lightning_mast.mesh = mast_mesh
-	lightning_mast.position = Vector3(0.0,151.0,-16.0)
-	lightning_mast.material_override = dark_steel
-	tower.add_child(lightning_mast)
-	for beacon_x in [-12.0,12.0]:
-		var beacon := OmniLight3D.new()
-		beacon.light_color = Color(1.0,0.12,0.06)
-		beacon.light_energy = 0.7
-		beacon.omni_range = 16.0
-		beacon.position = Vector3(beacon_x,147.0,-16.0)
-		tower.add_child(beacon)
-
-	# Parallel chopsticks project out from the carriage. They translate horizontally only.
-	for side in [-1.0,1.0]:
-		var arm := Node3D.new()
-		arm.name = "ChopstickLeft" if side < 0.0 else "ChopstickRight"
-		arm.position = Vector3(side * 11.5,75.0,0.0)
-		tower.add_child(arm)
-		var beam := MeshInstance3D.new()
-		var beam_mesh := BoxMesh.new()
-		beam_mesh.size = Vector3(1.6,2.4,28.0)
-		beam.mesh = beam_mesh
-		beam.position.z = -14.0
-		beam.material_override = steel
-		arm.add_child(beam)
-		var underside := MeshInstance3D.new()
-		var underside_mesh := BoxMesh.new()
-		underside_mesh.size = Vector3(1.8,0.9,24.0)
-		underside.mesh = underside_mesh
-		underside.position = Vector3(0.0,-1.55,-13.0)
-		underside.material_override = dark_steel
-		arm.add_child(underside)
-		# Paired hydraulic ram housings and sliding rods are carried by the arm.
-		for ram_side in [-1.0,1.0]:
-			var ram := MeshInstance3D.new()
-			var ram_mesh := CylinderMesh.new()
-			ram_mesh.top_radius = 0.32
-			ram_mesh.bottom_radius = 0.42
-			ram_mesh.height = 7.0
-			ram.mesh = ram_mesh
-			ram.position = Vector3(ram_side*0.85,-1.1,-11.0)
-			ram.rotation.z = PI/2.0
-			ram.material_override = dark_steel
-			arm.add_child(ram)
-			var ram_rod := MeshInstance3D.new()
-			var rod_mesh := CylinderMesh.new()
-			rod_mesh.top_radius = 0.14
-			rod_mesh.bottom_radius = 0.14
-			rod_mesh.height = 4.0
-			ram_rod.mesh = rod_mesh
-			ram_rod.position = Vector3(ram_side*1.05,-1.1,-6.0)
-			ram_rod.rotation.z = PI/2.0
-			ram_rod.material_override = steel
-			arm.add_child(ram_rod)
-		var wrist := MeshInstance3D.new()
-		var wrist_mesh := BoxMesh.new()
-		wrist_mesh.size = Vector3(2.0,3.0,3.0)
-		wrist.mesh = wrist_mesh
-		wrist.position.z = -1.2
-		wrist.material_override = dark_steel
-		arm.add_child(wrist)
-		var contact_pad := MeshInstance3D.new()
-		var pad_mesh := BoxMesh.new()
-		pad_mesh.size = Vector3(1.2,1.6,2.0)
-		contact_pad.mesh = pad_mesh
-		contact_pad.position = Vector3(0.0,-0.4,0.0)
-		contact_pad.material_override = hazard
-		arm.add_child(contact_pad)
-		# Physical chopstick contact pad: the ship's two spherical catch-pin colliders must meet these.
-		var pad_body := StaticBody3D.new()
-		pad_body.name = "ChopstickContactCollider"
-		var pad_collider := CollisionShape3D.new()
-		var pad_shape := BoxShape3D.new()
-		pad_shape.size = Vector3(1.2,1.6,2.0)
-		pad_collider.shape = pad_shape
-		pad_collider.position = Vector3(0.0,-0.4,0.0)
-		pad_body.add_child(pad_collider)
-		arm.add_child(pad_body)
-		mock_catch_arms.append(arm)
+func _apply_facility_prototype_visibility(facility_id: String) -> void:
+	if starbase_scenery == null:
+		return
+	for facility in LaunchFacilityRegistry.all_facilities():
+		if str(facility.get("site_group","")) != "STARBASE":
+			continue
+		var prototype := starbase_scenery.get_node_or_null(str(facility.get("id","")))
+		if prototype == null:
+			continue
+		for child in prototype.get_children():
+			if child is CollisionObject3D:
+				child.collision_layer = 1
+				child.collision_mask = 1
+			child.visible = true
+			if child is Node3D:
+				child.visible = true
+		if str(facility.get("id","")) == facility_id:
+			for child in prototype.get_children():
+				var child_name := str(child.name)
+				for hidden_prefix in ["TowerLeg","TowerCrossMember","TowerSideMember","TowerDiagonal","TowerServiceDeck","TowerCrownBridge","ChopstickCatchArm","ChopstickTip","OpenCatchArm","CatchContactHead","LegacyInstrumentDeck"]:
+					if child_name.begins_with(hidden_prefix):
+						child.visible = false
+						break
+				if child is CollisionObject3D and child.name == "LaunchComplexCollisionEnvelope":
+					child.collision_layer = 0
+					child.collision_mask = 0
 
 
 func _update_mock_catch(delta: float) -> void:
@@ -582,6 +460,7 @@ func _build_environment() -> void:
 	env.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
 	var sm := ProceduralSkyMaterial.new()
+	procedural_sky = sm
 	sm.sky_top_color = Color(0.035,0.075,0.13)
 	sm.sky_horizon_color = Color(0.43,0.55,0.66)
 	sm.ground_bottom_color = Color(0.055,0.065,0.075)
@@ -591,6 +470,14 @@ func _build_environment() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_color = Color(0.38,0.45,0.56)
 	env.ambient_light_energy = 0.82
+	env.ambient_light_sky_contribution = 0.82
+	env.ambient_light_color = Color(0.48,0.55,0.66)
+	env.tonemap_white = 6.0
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.56,0.66,0.75)
+	env.fog_density = 0.00010
+	env.fog_sky_affect = 0.18
+	env.fog_aerial_perspective = 0.12
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_exposure = 1.0
@@ -620,10 +507,17 @@ func _build_environment() -> void:
 	fill_light.light_energy = 0.16
 	fill_light.shadow_enabled = false
 	add_child(fill_light)
+	moon_light = DirectionalLight3D.new()
+	moon_light.rotation_degrees = Vector3(52.0,148.0,0.0)
+	moon_light.light_color = Color(0.48,0.58,0.82)
+	moon_light.light_energy = 0.0
+	moon_light.shadow_enabled = false
+	add_child(moon_light)
 	_apply_render_quality(render_quality)
 	site_root = Node3D.new()
 	site_root.name = "ActiveLaunchSite"
 	add_child(site_root)
+	_build_cloud_layer(site_root)
 	var ground_body := StaticBody3D.new()
 	var ground_shape := CollisionShape3D.new()
 	ground_shape.shape = WorldBoundaryShape3D.new()
@@ -756,6 +650,102 @@ func _build_environment() -> void:
 		line.material_override = cross_mat
 		site_root.add_child(line)
 	_build_kennedy_scenery()
+	starbase_scenery = CoastalSiteScenery.build_starbase(site_root)
+	_build_princess_house_scenery()
+
+func _build_princess_house_scenery() -> void:
+	princess_scenery = Node3D.new()
+	princess_scenery.name = "ScunthorpeResidentialTowerBlockDistrict"
+	princess_scenery.position = Vector3(1200.0,0.0,800.0)
+	princess_scenery.visible = false
+	site_root.add_child(princess_scenery)
+	var concrete := StandardMaterial3D.new()
+	concrete.albedo_color = Color(0.57,0.58,0.55)
+	concrete.roughness = 0.96
+	var dark_concrete := StandardMaterial3D.new()
+	dark_concrete.albedo_color = Color(0.36,0.39,0.39)
+	dark_concrete.roughness = 0.94
+	var glazing := StandardMaterial3D.new()
+	glazing.albedo_color = Color(0.12,0.19,0.23)
+	glazing.metallic = 0.18
+	glazing.roughness = 0.32
+	var roof_material := StandardMaterial3D.new()
+	roof_material.albedo_color = Color(0.28,0.30,0.30)
+	roof_material.roughness = 0.92
+	var block_specs := [
+		{"name":"PrincessHouse","position":Vector3(35.0,0.0,0.0),"height":56.4,"floors":20,"width":28.0,"depth":18.0},
+		{"name":"NeighbouringTowerBlockNorth","position":Vector3(35.0,0.0,-104.0),"height":52.0,"floors":18,"width":27.0,"depth":18.0},
+		{"name":"NeighbouringTowerBlockSouth","position":Vector3(35.0,0.0,104.0),"height":52.0,"floors":18,"width":27.0,"depth":18.0}
+	]
+	for spec in block_specs:
+		var block := Node3D.new()
+		block.name = str(spec.name)
+		block.position = spec.position
+		princess_scenery.add_child(block)
+		var width := float(spec.width)
+		var depth := float(spec.depth)
+		var height := float(spec.height)
+		var floors := int(spec.floors)
+		var shell_body := StaticBody3D.new()
+		shell_body.name = "BuildingCollision_" + str(spec.name)
+		var shell_shape := CollisionShape3D.new()
+		var shell_box := BoxShape3D.new()
+		shell_box.size = Vector3(width,height,depth)
+		shell_shape.shape = shell_box
+		shell_shape.position.y = height*0.5
+		shell_body.add_child(shell_shape)
+		block.add_child(shell_body)
+		var shell := MeshInstance3D.new()
+		var shell_mesh := BoxMesh.new()
+		shell_mesh.size = Vector3(width,height,depth)
+		shell.mesh = shell_mesh
+		shell.position.y = height*0.5
+		shell.material_override = concrete
+		block.add_child(shell)
+		var floor_height := height/float(floors)
+		for floor_index in range(floors):
+			var y := floor_height*(float(floor_index)+0.55)
+			for face in range(4):
+				var glazing_strip := MeshInstance3D.new()
+				var strip := BoxMesh.new()
+				if face < 2:
+					strip.size = Vector3(width-2.0,1.05,0.18)
+					glazing_strip.position = Vector3(0.0,y,(-1.0 if face == 0 else 1.0)*(depth*0.5+0.10))
+				else:
+					strip.size = Vector3(0.18,1.05,depth-2.0)
+					glazing_strip.position = Vector3((-1.0 if face == 2 else 1.0)*(width*0.5+0.10),y,0.0)
+				glazing_strip.mesh = strip
+				glazing_strip.material_override = glazing
+				block.add_child(glazing_strip)
+			var slab := MeshInstance3D.new()
+			var slab_mesh := BoxMesh.new()
+			slab_mesh.size = Vector3(width+0.25,0.20,depth+0.25)
+			slab.mesh = slab_mesh
+			slab.position.y = floor_height*float(floor_index+1)
+			slab.material_override = dark_concrete
+			block.add_child(slab)
+		var roof := MeshInstance3D.new()
+		var roof_mesh := BoxMesh.new()
+		roof_mesh.size = Vector3(width+1.2,1.0,depth+1.2)
+		roof.mesh = roof_mesh
+		roof.position.y = height+0.5
+		roof.material_override = roof_material
+		block.add_child(roof)
+	# Residential adaptation: a compact tower beside the centre block, with a
+	# high catch carriage and arms sweeping toward the town-centre-facing side.
+	princess_mechazilla = MechazillaScript.new() as MechazillaOperations
+	var princess_facility_config := {
+		"label":"PRINCESS HOUSE / TOWN-CENTRE-FACING RECOVERY",
+		"launch_enabled":false,
+		"catch_enabled":true,
+		"has_olm":false,
+		"tower_height_m":65.0,
+		"catch_height_m":47.0,
+		"carriage_max_m":58.0,
+		"arm_sweep_yaw":-90.0
+	}
+	princess_mechazilla.configure(princess_scenery,vehicle,"PRINCESS_HOUSE",Vector3.ZERO,0.0,true,princess_facility_config)
+
 
 func _build_kennedy_scenery() -> void:
 	kennedy_scenery = Node3D.new()
@@ -853,26 +843,162 @@ func _build_kennedy_scenery() -> void:
 
 
 func _set_launch_site(site_id: String, reset_vehicle: bool = true, force: bool = false) -> bool:
-	var normalized_site := "KENNEDY" if site_id == "KENNEDY" else "STARBASE"
+	var normalized_site := site_id if LaunchFacilityRegistry.contains(site_id) else "STARBASE"
+	var facility := LaunchFacilityRegistry.get_facility(normalized_site)
 	if normalized_site != launch_site_id and not force and vehicle.autopilot_phase not in ["IDLE","CAUGHT","LANDED","NO FUEL"]:
-		hud.show_debug_log_error("Return to the pad or finish recovery before changing launch sites.")
+		hud.show_debug_log_error("Return to the pad or finish recovery before changing launch facilities.")
 		hud.set_launch_site_id(launch_site_id)
 		_write_debug_event("LAUNCH_SITE_CHANGE_REJECTED","requested=%s;phase=%s" % [normalized_site,vehicle.autopilot_phase])
 		return false
 	launch_site_id = normalized_site
-	var origin := Vector3(10000.0,0.0,0.0) if launch_site_id == "KENNEDY" else Vector3.ZERO
+	var site_group := str(facility.get("site_group","STARBASE"))
+	var world_origin := Vector3(10000.0,0.0,0.0) if site_group == "KENNEDY" else Vector3.ZERO
+	var facility_position: Vector3 = facility.get("position",Vector3.ZERO)
 	if site_root != null:
-		site_root.position = origin
+		site_root.position = world_origin
 	if kennedy_scenery != null:
-		kennedy_scenery.visible = launch_site_id == "KENNEDY"
+		kennedy_scenery.visible = site_group == "KENNEDY"
+	if starbase_scenery != null:
+		starbase_scenery.visible = site_group == "STARBASE"
+	if mechazilla != null:
+		if mechazilla.get_parent() != null:
+			mechazilla.get_parent().remove_child(mechazilla)
+		mechazilla.free()
+	mechazilla = MechazillaScript.new() as MechazillaOperations
+	mechazilla.configure(site_root,vehicle,launch_site_id,facility_position,0.0,false,facility)
+	mock_catch_arms = mechazilla.arm_pivots
+	_apply_facility_prototype_visibility(launch_site_id)
 	if vehicle != null:
-		vehicle.set_launch_site_origin(origin)
+		vehicle.set_launch_site_origin(world_origin+facility_position)
+		vehicle.catch_height_m = float(facility.get("catch_height_m",75.0))
+		vehicle.catch_body_origin_m = maxf(vehicle.catch_height_m-17.0,0.0)
 		if reset_vehicle:
 			vehicle.reset_flight_test()
 	if hud != null:
 		hud.set_launch_site_id(launch_site_id)
-	_write_debug_event("LAUNCH_SITE_SELECTED","site=%s;origin=%s" % [launch_site_id,str(origin)])
+	_write_debug_event("LAUNCH_SITE_SELECTED","facility=%s;label=%s;origin=%s;launch=%s;catch=%s;olm=%s" % [launch_site_id,str(facility.get("label","")),str(world_origin+facility_position),str(facility.get("launch_enabled",false)),str(facility.get("catch_enabled",false)),str(facility.get("has_olm",false))])
 	return true
+
+
+
+func _build_cloud_layer(parent: Node3D) -> void:
+	cloud_root = Node3D.new()
+	cloud_root.name = "LowCostDynamicCloudLayer"
+	parent.add_child(cloud_root)
+	var cloud_material := StandardMaterial3D.new()
+	cloud_material.albedo_color = Color(0.82,0.87,0.92,0.72)
+	cloud_material.roughness = 1.0
+	cloud_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	cloud_material.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+	cloud_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 481516
+	for cloud_index in range(18):
+		var cloud := Node3D.new()
+		cloud.name = "CloudCluster_%02d" % cloud_index
+		cloud.position = Vector3(rng.randf_range(-2600.0,2600.0),rng.randf_range(850.0,1550.0),rng.randf_range(-2600.0,2600.0))
+		cloud.scale = Vector3(rng.randf_range(0.8,1.8),rng.randf_range(0.55,0.9),rng.randf_range(0.8,1.7))
+		cloud.set_meta("drift_speed",rng.randf_range(0.8,2.2))
+		cloud_root.add_child(cloud)
+		var puff_count := rng.randi_range(3,5)
+		for puff_index in range(puff_count):
+			var puff := MeshInstance3D.new()
+			var sphere := SphereMesh.new()
+			sphere.radial_segments = 10
+			sphere.rings = 6
+			sphere.radius = rng.randf_range(24.0,54.0)
+			sphere.height = sphere.radius*1.25
+			puff.mesh = sphere
+			puff.position = Vector3(rng.randf_range(-65.0,65.0),rng.randf_range(-9.0,13.0),rng.randf_range(-28.0,28.0))
+			puff.material_override = cloud_material
+			puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			cloud.add_child(puff)
+		weather_clouds.append(cloud)
+
+
+func _update_day_night_weather(delta: float) -> void:
+	if day_cycle_enabled:
+		day_time_hours = fposmod(day_time_hours + delta*0.04,24.0)
+	var hour_angle := (day_time_hours-6.0)/12.0*PI
+	var sun_elevation := sin(hour_angle)
+	var daylight := clampf((sun_elevation+0.12)/0.42,0.0,1.0)
+	var twilight := clampf(1.0-absf(sun_elevation)*4.0,0.0,1.0)
+	var night := 1.0-daylight
+	var azimuth := fposmod(day_time_hours/24.0*360.0+210.0,360.0)
+	sun_light.rotation_degrees = Vector3(-rad_to_deg(asin(clampf(sun_elevation,-1.0,1.0))),azimuth,0.0)
+	sun_light.light_energy = lerpf(0.015,1.65,daylight)
+	sun_light.light_color = Color(1.0,0.62,0.40).lerp(Color(1.0,0.94,0.82),clampf(daylight*1.5,0.0,1.0))
+	fill_light.light_energy = lerpf(0.035,0.17,daylight)
+	moon_light.rotation_degrees = Vector3(38.0,azimuth+180.0,0.0)
+	moon_light.light_energy = 0.24*night
+	var top_day := Color(0.025,0.065,0.14)
+	var top_noon := Color(0.12,0.34,0.62)
+	var horizon_day := Color(0.70,0.79,0.88)
+	var horizon_night := Color(0.012,0.022,0.055)
+	var top_color := top_day.lerp(top_noon,daylight)
+	var horizon_color := horizon_night.lerp(horizon_day,daylight)
+	if twilight > 0.0:
+		horizon_color = horizon_color.lerp(Color(0.95,0.39,0.20),twilight*0.42)
+	procedural_sky.sky_top_color = top_color
+	if starfield != null:
+		starfield.global_position = camera.global_position
+		starfield.visible = daylight < 0.22 or vehicle.get_altitude_m() > 45000.0
+	procedural_sky.sky_horizon_color = horizon_color
+	procedural_sky.ground_bottom_color = Color(0.008,0.012,0.025).lerp(Color(0.055,0.065,0.075),daylight)
+	procedural_sky.ground_horizon_color = horizon_color.darkened(0.30)
+	scene_environment.ambient_light_color = Color(0.16,0.20,0.32).lerp(Color(0.52,0.58,0.66),daylight)
+	scene_environment.ambient_light_energy = lerpf(0.20,0.88,daylight)
+	var cloud_alpha := 0.70
+	match weather_preset:
+		"CLEAR": cloud_alpha = 0.22
+		"CLOUDY": cloud_alpha = 0.72
+		"OVERCAST": cloud_alpha = 0.95
+		"FOG": cloud_alpha = 0.58
+		"STORM": cloud_alpha = 0.92
+	if cloud_root != null:
+		cloud_root.visible = true
+		for cloud in weather_clouds:
+			cloud.visible = weather_preset != "CLEAR" or int(cloud.name.get_slice("_",1)) % 5 == 0
+			cloud.position.x += float(cloud.get_meta("drift_speed",1.0))*delta
+			if cloud.position.x > 2900.0:
+				cloud.position.x = -2900.0
+			for puff in cloud.get_children():
+				if puff is MeshInstance3D and puff.material_override is StandardMaterial3D:
+					var material := puff.material_override as StandardMaterial3D
+					material.albedo_color = Color(material.albedo_color.r,material.albedo_color.g,material.albedo_color.b,cloud_alpha)
+	var fog_base := 0.00008
+	match weather_preset:
+		"CLOUDY": fog_base = 0.00012
+		"OVERCAST": fog_base = 0.00020
+		"FOG": fog_base = 0.00062
+		"STORM": fog_base = 0.00028
+	scene_environment.fog_density = fog_base*(1.0-0.35*daylight)
+	scene_environment.fog_light_color = horizon_color
+	scene_environment.glow_enabled = true
+	scene_environment.glow_intensity = 0.30 if daylight > 0.35 else 0.42
+	if rain_particles != null:
+		rain_particles.emitting = weather_preset == "STORM"
+
+
+func _set_weather_preset(preset: String) -> void:
+	var allowed := ["CLEAR","CLOUDY","OVERCAST","FOG","STORM"]
+	if preset not in allowed:
+		return
+	weather_preset = preset
+	_write_debug_event("WEATHER_PRESET","preset=%s" % preset)
+
+
+func _cycle_time_of_day() -> void:
+	var presets := [6.5,12.0,17.8,21.5,1.0]
+	var next_index := 0
+	for i in range(presets.size()):
+		if presets[i] > day_time_hours+0.25:
+			next_index = i
+			break
+		if i == presets.size()-1:
+			next_index = 0
+	day_time_hours = presets[next_index]
+	_write_debug_event("TIME_OF_DAY_SET","hour=%.2f" % day_time_hours)
 
 
 func _apply_render_quality(quality: String) -> void:
@@ -895,6 +1021,40 @@ func _apply_render_quality(quality: String) -> void:
 		fill_light.light_energy = 0.22 if high_detail else 0.14
 
 
+
+func _build_weather_particles() -> void:
+	rain_particles = GPUParticles3D.new()
+	rain_particles.name = "MobileRainParticles"
+	rain_particles.amount = 320
+	rain_particles.lifetime = 1.6
+	rain_particles.explosiveness = 0.0
+	rain_particles.randomness = 0.35
+	rain_particles.emitting = false
+	var particle_material := ParticleProcessMaterial.new()
+	particle_material.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	particle_material.emission_box_extents = Vector3(150.0,75.0,150.0)
+	particle_material.direction = Vector3(0.0,-1.0,0.0)
+	particle_material.gravity = Vector3(0.0,-12.0,0.0)
+	particle_material.initial_velocity_min = 52.0
+	particle_material.initial_velocity_max = 68.0
+	particle_material.scale_min = 0.045
+	particle_material.scale_max = 0.075
+	particle_material.color = Color(0.58,0.72,0.88,0.52)
+	rain_particles.process_material = particle_material
+	var streak := CylinderMesh.new()
+	streak.top_radius = 0.018
+	streak.bottom_radius = 0.018
+	streak.height = 1.8
+	streak.radial_segments = 4
+	var rain_material := StandardMaterial3D.new()
+	rain_material.albedo_color = Color(0.58,0.72,0.88,0.62)
+	rain_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	rain_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	streak.material = rain_material
+	rain_particles.draw_pass_1 = streak
+	add_child(rain_particles)
+
+
 func _build_camera() -> void:
 	camera = Camera3D.new()
 	camera.fov = 52.0
@@ -904,12 +1064,43 @@ func _build_camera() -> void:
 	add_child(camera)
 	camera.global_position = Vector3(0.0,55.0,96.0)
 	camera.look_at(Vector3(0.0,29.0,0.0),Vector3.UP)
+	_build_sky_starfield()
+
+
+func _build_sky_starfield() -> void:
+	starfield = MultiMeshInstance3D.new()
+	starfield.name = "ProceduralNightSkyStars"
+	var star_mesh := SphereMesh.new()
+	star_mesh.radius = 2.2
+	star_mesh.height = 4.4
+	star_mesh.radial_segments = 5
+	star_mesh.rings = 3
+	var star_material := StandardMaterial3D.new()
+	star_material.albedo_color = Color(0.72,0.82,1.0)
+	star_material.emission_enabled = true
+	star_material.emission = Color(0.72,0.82,1.0)
+	star_material.emission_energy_multiplier = 1.6
+	star_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	star_mesh.material = star_material
+	var multi := MultiMesh.new()
+	multi.transform_format = MultiMesh.TRANSFORM_3D
+	multi.mesh = star_mesh
+	multi.instance_count = 150
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 90210
+	for i in range(multi.instance_count):
+		var direction := Vector3(rng.randf_range(-1.0,1.0),rng.randf_range(-0.25,1.0),rng.randf_range(-1.0,1.0)).normalized()
+		var scale := rng.randf_range(0.45,1.25)
+		multi.set_instance_transform(i,Transform3D(Basis.from_scale(Vector3.ONE*scale),direction*6200.0))
+	starfield.multimesh = multi
+	starfield.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(starfield)
 
 
 func _reset_orbital_camera(reason: String = "double_tap") -> void:
 	camera_yaw = 0.0
 	camera_pitch = 0.12
-	camera_distance = 96.0
+	camera_distance = 118.0
 	camera_reset_count += 1
 	_write_debug_event("CAMERA_RESET","reason=%s;distance=%.1f;vehicle_tilt_deg=%.1f" % [reason,camera_distance,rad_to_deg(vehicle.global_basis.y.angle_to(Vector3.UP))])
 
@@ -920,11 +1111,12 @@ func _camera_position_for_mode(focus: Vector3) -> Vector3:
 	var ship_basis: Basis = vehicle.global_basis.orthonormalized()
 	match camera_mode:
 		"ORBITAL":
-			# Orbit in ship-local axes, not world axes: keep the full 52 m body framed
-			# through the bellyflop, flip and roll while retaining a coherent horizon.
-			var local_offset := Vector3(sin(camera_yaw)*cos(camera_pitch),sin(camera_pitch),cos(camera_yaw)*cos(camera_pitch))*camera_distance
-			var broadside_factor := 1.0 + 0.16 * absf(ship_basis.y.dot(Vector3.UP))
-			return focus + ship_basis * (local_offset * broadside_factor)
+			# World-relative orbit: ship roll changes the view, not the horizon.
+			# Broadside attitude receives extra range to keep the full hull visible.
+			var orbit_direction := Vector3(sin(camera_yaw)*cos(camera_pitch),sin(camera_pitch),cos(camera_yaw)*cos(camera_pitch)).normalized()
+			var broadside_factor := 1.0 + 0.22 * (1.0-absf(ship_basis.y.dot(Vector3.UP)))
+			var safe_distance := clampf(camera_distance*broadside_factor,78.0,420.0)
+			return focus + orbit_direction*safe_distance
 		"CINEMATIC":
 			match phase:
 				"ASCENT","ASCENT_ENGINE_OUT":
@@ -1060,7 +1252,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			var old_distance := old_a.distance_to(old_b)
 			var new_distance := a.distance_to(b)
 			if old_distance > 1.0:
-				camera_distance = clampf(camera_distance * old_distance / maxf(new_distance,1.0),80.0,240.0)
+				camera_distance = clampf(camera_distance * old_distance / maxf(new_distance,1.0),78.0,420.0)
 				_write_debug_event("CAMERA_PINCH_ZOOM","distance=%.2f" % camera_distance)
 		else:
 			var drag_delta: Vector2 = event.position - previous
@@ -1072,10 +1264,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_reset_orbital_camera("double_click")
 	elif event is InputEventMouseButton and event.pressed and camera_mode == "ORBITAL":
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
-			camera_distance = maxf(80.0,camera_distance * 0.88)
+			camera_distance = maxf(78.0,camera_distance * 0.88)
 			_write_debug_event("CAMERA_ZOOM","distance=%.2f" % camera_distance)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			camera_distance = minf(240.0,camera_distance * 1.12)
+			camera_distance = minf(420.0,camera_distance * 1.12)
 			_write_debug_event("CAMERA_ZOOM","distance=%.2f" % camera_distance)
 	elif event is InputEventMouseMotion and camera_mode == "ORBITAL" and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		camera_yaw -= event.relative.x * 0.008
@@ -1102,6 +1294,7 @@ func _build_hud() -> void:
 	hud.time_warp_changed.connect(_set_time_warp)
 	hud.time_warp_event_requested.connect(_warp_to_event)
 	hud.flight_plan_requested.connect(_on_flight_plan_requested)
+	hud.mechazilla_command_requested.connect(_on_mechazilla_command)
 	hud.throttle_override_reset_requested.connect(_on_throttle_override_reset)
 	hud.enter_flight_deck_requested.connect(_enter_flight_deck)
 	hud.world_selected.connect(_on_world_selected)
@@ -1161,7 +1354,7 @@ func _on_world_selected(slot_index: int) -> void:
 		hud.set_camera_mode(camera_mode)
 		camera_yaw = float(sandbox_state.get("camera_yaw",0.0))
 		camera_pitch = float(sandbox_state.get("camera_pitch",0.12))
-		camera_distance = clampf(float(sandbox_state.get("camera_distance",96.0)),80.0,240.0)
+		camera_distance = clampf(float(sandbox_state.get("camera_distance",118.0)),78.0,420.0)
 		render_quality = str(sandbox_state.get("render_quality","BALANCED"))
 		_apply_render_quality(render_quality)
 		hud.set_render_quality(render_quality)
@@ -1241,16 +1434,49 @@ func _on_throttle_override_reset() -> void:
 	_write_debug_event("THROTTLE_OVERRIDE_RESET","autopilot_guidance_restored=true")
 
 
+func _on_mechazilla_command(command_name: String) -> void:
+	if mechazilla == null:
+		return
+	var selected_system: MechazillaOperations = princess_mechazilla if vehicle.landing_destination_id == "PRINCESS_HOUSE" else mechazilla
+	if selected_system == null:
+		return
+	var accepted: bool = selected_system.command(command_name)
+	_write_debug_event("MECHAZILLA_OPERATOR_COMMAND","command=%s;accepted=%s;state=%s;fault=%s" % [command_name,str(accepted),selected_system.operations_state,selected_system.fault_reason])
+	if not accepted:
+		hud.show_debug_log_error(selected_system.fault_reason if not selected_system.fault_reason.is_empty() else "Mechazilla interlock rejected that command.")
+
+func _restore_destination_target() -> void:
+	if vehicle.landing_destination_id == "PRINCESS_HOUSE" and princess_mechazilla != null:
+		princess_scenery.visible = true
+		vehicle.target_position = princess_mechazilla.global_position
+		vehicle.catch_height_m = 47.0
+		vehicle.catch_body_origin_m = 30.0
+	else:
+		princess_scenery.visible = false
+		vehicle.landing_destination_id = "LAUNCH_SITE"
+		vehicle.target_position = vehicle.launch_site_origin
+		vehicle.catch_height_m = 75.0
+		vehicle.catch_body_origin_m = 58.0
+
+
 func _on_flight_plan_requested(plan: Dictionary) -> void:
 	if vehicle.autopilot_phase not in ["IDLE","CAUGHT","LANDED","NO FUEL"]:
 		hud.show_debug_log_error("Finish the current flight or return to the pad before applying a new plan.")
 		_write_debug_event("FLIGHT_PLAN_REJECTED","phase=%s" % vehicle.autopilot_phase)
 		return
+	var requested_site_id := str(plan.get("launch_site_id",launch_site_id))
+	var requested_facility := LaunchFacilityRegistry.get_facility(requested_site_id)
+	if not requested_facility.is_empty() and not bool(requested_facility.get("launch_enabled",false)):
+		hud.show_debug_log_error("This is a recovery-only facility. Select a launch-capable pad before starting a flight.")
+		_write_debug_event("FLIGHT_PLAN_REJECTED","facility=%s;launch_enabled=false" % requested_site_id)
+		return
 	_set_time_warp(1.0,"new flight plan")
-	if not _set_launch_site(str(plan.get("launch_site_id",launch_site_id)),true):
+	if not _set_launch_site(requested_site_id,true):
 		return
 	vehicle.start_planned_flight(plan)
-	_write_debug_event("FLIGHT_PLAN_APPLIED","plan=%s" % JSON.stringify(plan))
+	vehicle.landing_destination_id = str(plan.get("destination_id","LAUNCH_SITE"))
+	_restore_destination_target()
+	_write_debug_event("FLIGHT_PLAN_APPLIED","destination=%s;plan=%s" % [vehicle.landing_destination_id,JSON.stringify(plan)])
 	_save_active_world("flight_plan")
 
 
@@ -1265,9 +1491,14 @@ func _on_master_cutoff() -> void:
 
 
 func _on_launch_requested() -> void:
+	if mechazilla != null and not mechazilla.launch_enabled:
+		hud.show_debug_log_error("This is a recovery-only facility. Launch operations are disabled.")
+		_write_debug_event("LAUNCH_REJECTED","facility=%s;launch_enabled=false" % launch_site_id)
+		return
 	_set_time_warp(1.0,"new launch")
 	_write_debug_event("LAUNCH_COMMAND","plan=%s;target_altitude_m=%.0f" % [vehicle.flight_plan_type,vehicle.autopilot_target_altitude_m])
 	vehicle.start_automated_test_flight()
+	_restore_destination_target()
 	_save_active_world("launch")
 
 
@@ -1275,10 +1506,15 @@ func _on_reset_requested() -> void:
 	_set_time_warp(1.0,"flight reset")
 	_write_debug_event("RESET_COMMAND","flight_test_reset=true")
 	vehicle.reset_flight_test()
+	_restore_destination_target()
 	_save_active_world("flight_reset")
 
 
 func _on_ui_action(action: String,detail: String) -> void:
+	match action:
+		"WEATHER_PRESET": _set_weather_preset(detail)
+		"TIME_OF_DAY_CYCLE": _cycle_time_of_day()
+		"DAY_CYCLE_TOGGLE": day_cycle_enabled = not day_cycle_enabled
 	_write_debug_event("UI_ACTION","action=%s;detail=%s" % [action,detail])
 
 

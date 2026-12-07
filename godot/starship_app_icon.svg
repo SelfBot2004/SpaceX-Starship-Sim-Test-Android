@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1b2d"/><stop offset="1" stop-color="#172f43"/></linearGradient>
+ <linearGradient id="steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#89969d"/><stop offset=".48" stop-color="#f0f2ef"/><stop offset="1" stop-color="#77868f"/></linearGradient>
+</defs>
+<rect width="512" height="512" rx="112" fill="url(#sky)"/>
+<circle cx="385" cy="112" r="42" fill="#e7edf0" opacity=".88"/>
+<path d="M256 56 C222 111 204 180 204 282 L204 354 L176 402 L216 390 L232 435 L256 404 L280 435 L296 390 L336 402 L308 354 L308 282 C308 180 290 111 256 56Z" fill="url(#steel)" stroke="#d8e0e2" stroke-width="5"/>
+<path d="M204 282 L308 282 L308 310 L204 310Z" fill="#9aa8ae"/>
+<path d="M220 350 L292 350 L308 381 L280 373 L256 410 L232 373 L204 381Z" fill="#c4cdd0"/>
+<path d="M232 395 L256 477 L280 395 L267 450 L256 465 L245 450Z" fill="#ff8a35"/>
+<path d="M242 195 L270 195 L270 263 L242 263Z" fill="#142a3a" opacity=".8"/>
+<path d="M256 56 L256 404" stroke="#ffffff" stroke-opacity=".3" stroke-width="3"/>
+<path d="M72 430 H440" stroke="#6f8797" stroke-width="5" stroke-linecap="round" opacity=".6"/>
+<circle cx="115" cy="110" r="4" fill="#fff"/><circle cx="145" cy="180" r="3" fill="#fff"/><circle cx="410" cy="250" r="4" fill="#fff"/><circle cx="92" cy="300" r="3" fill="#fff"/>
+</svg>

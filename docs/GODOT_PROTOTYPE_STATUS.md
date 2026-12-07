@@ -77,6 +77,8 @@ The suborbital configuration retains gameplay placeholders for dry mass (120 t),
 
 ## Verification
 
+The project now includes a dedicated SVG application icon configured in `project.godot`. The latest Android ARM64 workflow exported and signature-verified the APK (v2 and v3 schemes). Headless GLB import still emits a non-fatal null-texture warning that remains under investigation.
+
 The Godot CI workflow has successfully imported/parsed the project and run:
 - Flight-model calculation tests.
 - Main-scene and vehicle smoke test, including a 3D rigid-body powered lift-off check.
@@ -116,3 +118,27 @@ The original Kotlin beta APK remains a separate title-screen/diagnostics build. 
 8. Expand launch-site selection beyond the current Starbase/Kennedy scenery prototype, with measured facility layouts and site-specific operational assets.
 9. Implement facility editing, historical vehicle configurations, component damage/repair, barges, propellant logistics, orbital depots, payloads and mission planning.
 10. Integrate Godot into the main Android app only after the standalone test build is stable.
+
+
+## Mechazilla operations and residential landing destination — 6 December 2026
+
+A shared `MechazillaOperations` controller is now integrated into the Godot flight-test scene. Starbase and Kennedy use the full-height tower configuration; the controller provides a site identifier, moving carriage, independently animated chopsticks with pad collision proxies, retractable launch quick-disconnect/service boom, servicing-ready state, operator commands, a 10-second countdown interlock, launch release response, recovery positioning, catch-lock state and facility telemetry. The flight HUD now has a Mechazilla Operations panel for prepare/service, countdown, abort, landing-only arm opening and facility reset. Countdown is interlocked to launch-mount states and cannot be initiated while the vehicle is in flight or already caught at the tower.
+
+The previous mock catch transform snap has been removed. The vehicle must now satisfy the two-pin/two-pad contact envelope before entering CAUGHT; the accepted transform is preserved rather than moved to a nominal position. The latch then damps residual motion and freezes the rigid body as a game-scale tower-supported state. This is a better contact gate, but it is **not yet a validated structural load-transfer or actuator simulation**: arm loads, carriage drive forces, joint stress, pin deformation and actuator pressure are not modelled. The current contact proxies and final lock remain simplified game mechanics.
+
+The flight planner now offers **Princess House / Scunthorpe — landing only** as a destination, separate from the Starbase/Kennedy launch-site selector. The scene adds a procedural three-block residential district, with the central block represented at approximately 56.4 m and 20 storeys (ground plus 19 upper storeys), plus a shorter residential Mechazilla configuration with a 47 m catch plane and town-centre-facing arm sweep. The landing profile moves the flip initiation gate to at least 220 m and uses an offset approach waypoint to keep the flip away from the building cluster. The surrounding blocks have static collision volumes.
+
+The Princess House geometry is a low-poly, game-scale reconstruction from public building descriptions and general exterior references; it is not a surveyed BIM model, exact georeferenced replica, or representation of any individual flat or window. Its district coordinates, tower spacing, Mechazilla placement and town-centre direction are approximations for gameplay. The residential destination is not a launch site: the planner never offers it in the launch-site selector.
+
+Automated verification passed after integration: Gameplay QA run 47673809406 passed 10/10 scenarios plus flight-model, autopilot and scene-smoke suites; Godot Prototype Validation run 47673809354 passed import/parse, regression, scene-smoke, automated ascent/landing/atmosphere and four-World persistence tests. Manual Android inspection remains required for all facility configurations, countdown abort/restart, launch release, both-pin contact, failed catches, carriage travel, collision clearances and Princess House approach trajectories. No claim is made that all operational subsystems are engineering-grade or that a successful catch is structurally realistic.
+
+
+## Latest CI verification — 7 December 2026
+
+The exact feature-branch commit `02f200807ab47ab13e0d4eb6682072f179188d20` passed both current workflows:
+
+- Gameplay QA run [47719330584](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47719330584): facility/interlock, ten gameplay scenarios, flight-model regression, autopilot regression and scene smoke all passed.
+- Android ARM64 build run [47719330600](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47719330600): all 18 steps passed, including Godot import, flight-model tests, main-scene/powered-vehicle smoke, ascent/landing/atmosphere tests, four-World persistence, APK export, signature/package verification and artifact upload.
+- Artifact: `starship-flight-test-android-arm64-beta`, 38,087,916 bytes; GitHub artifact archive SHA-256 `03293683111f4c0445c833a910f48d8df239baece6f972b8b3908756ff84190b`; expiry 20 December 2026.
+
+This is a successful CI build, not a device test. The Kotlin V1 shell and Godot flight-test APK remain separate applications. The `data/` catalogues remain unconsumed by the Godot runtime, and the full World object graph, separate Super Heavy simulation, and true actuator/load-based catch remain incomplete. Galaxy A15 installation, touch, visual, frame-rate and thermal checks remain outstanding.

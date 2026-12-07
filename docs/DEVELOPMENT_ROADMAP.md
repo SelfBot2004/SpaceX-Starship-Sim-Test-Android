@@ -228,3 +228,19 @@ Documentation, a catalogue entry, a passing JSON validator, a desktop test or an
 ### Current next task
 
 **A5 — install the verified development-branch APK on the Galaxy A15.** Download the artifact from [workflow run 47598524550](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47598524550), follow `docs/ANDROID_INSTALL_AND_DEVICE_TEST_CHECKLIST.md`, and record the first device smoke test. Do not start the full Super Heavy or payload implementation before the current build/install path is repeatable.
+
+
+---
+
+## Branch verification addendum — 7 December 2026
+
+This addendum supersedes earlier statements in the historical 6 December runway snapshot where they conflict with the current feature-branch evidence. The earlier snapshot is retained as an audit trail rather than silently rewritten.
+
+- Current working branch at audit start: `feature/cinematic-camera-gameplay-qa-demo`.
+- Audited HEAD: `02f200807ab47ab13e0d4eb6682072f179188d20`.
+- PR #7 remains open and draft; no merge has been performed.
+- The latest exact-HEAD Gameplay QA workflow (run 47719330584) passed all ten gameplay scenarios and its facility/interlock, flight-model, autopilot and scene-smoke suites.
+- The latest exact-HEAD Godot Android workflow (run 47719330600) passed all 18 steps and published the ARM64 test APK artifact. CI build/export is verified; physical-device installation and Galaxy A15 performance/touch/thermal testing remain outstanding.
+- The current Godot project uses the Mobile renderer. Device benchmarking is still required before treating the renderer and quality settings as final.
+- The current implementation still has known scope limits recorded in the Godot prototype status: the content catalogues are not runtime-loaded, the Kotlin shell and Godot test application are separate, the full World object graph is not persisted, and Super Heavy, true actuator/load-based catch mechanics and validated orbital/re-entry physics remain incomplete.
+- Next release gate remains physical installation and repeatable device smoke/performance testing. Do not mark a feature DEVICE TESTED or RELEASED on the basis of desktop CI or an APK artifact alone.
