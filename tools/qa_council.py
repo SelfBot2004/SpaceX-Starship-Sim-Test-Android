@@ -1,222 +1,107 @@
 #!/usr/bin/env python3
-"""Evidence-led, deterministic 15-lens QA council for the Starship simulator.
-
-This is a rules-based review panel, not 15 human reviewers or LLM agents.
-It audits test design and supplied runtime evidence, never invents observations.
-"""
-from __future__ import annotations
-import argparse
-import json
-import os
-import re
-from dataclasses import asdict, dataclass
+"""Executable 15-seat specialist QA council. Results are evidence, not simulated opinions."""
+import argparse, json, os, re, subprocess, time
 from datetime import datetime, timezone
 from pathlib import Path
 
-@dataclass
-class Finding:
-    reviewer: str
-    speciality: str
-    verdict: str
-    severity: str
-    confidence: str
-    evidence: str
-    recommendation: str
-
-ROOT = Path(__file__).resolve().parents[1]
-
-def read(path: Path) -> str:
+BATTERIES = [
+("01","The Propulsion Traditionalist","Engine ignition, thrust, propellant and feed",["test_super_heavy_vehicle.gd"],["Thrust/mass-flow calibration sweep","Feed-pressure starvation response"]),
+("02","The Physics Purist","Rigid-body integration and coupled-stack momentum",["test_integrated_two_stage_flight.gd","test_two_stage_stack.gd"],["Bounded per-tick acceleration and velocity","Single gravity and thrust accounting","Momentum-conservation sweep"]),
+("03","The Guidance Absolutist","Autopilot and flight-phase control",["test_autopilot.gd","test_starship_flight_systems.gd"],["Guidance state response","Full trajectory cross-track, attitude and dynamic-pressure envelope"]),
+("04","The Structural Skeptic","Tank, engine-bay and stack loads",["test_super_heavy_vehicle.gd","test_integrated_two_stage_flight.gd"],["Calibrated load injection by component","Damage propagation and safe shutdown"]),
+("05","The Staging Hardliner","Hot-stage ignition and separation",["test_hot_staging_ring.gd","test_two_stage_stack.gd"],["Ignition interlocks and lifecycle","Multi-attitude, angular-rate and collision-free separation"]),
+("06","The Thermal Alarmist","Plume heating and thermal protection",["test_hot_staging_ring.gd"],["Thermal soak and exposure-duration sweep","Protection-layer failure limits; not CFD"]),
+("07","The Aerodynamics Contrarian","Atmosphere, drag, lift and control surfaces",["test_flight_model.gd","test_research_vehicle_profiles.gd"],["Mach/density/wind/angle-of-attack sweep","Grid-fin authority and coefficient boundaries"]),
+("08","The Recovery Cynic","Boostback, entry, landing, splashdown and catch",["test_super_heavy_catch.gd","test_ocean_recovery_model.gd","test_flight_planner_recovery_options.gd"],["Contact and catch envelope","Complete booster recovery trajectory and reserve"]),
+("09","The Save-Game Auditor","World persistence and in-flight restoration",["test_world_store.gd","test_two_stage_stack.gd"],["Both stages restore with physical state intact","Snapshots across ascent, staging, separation and recovery"]),
+("10","The Android Device Snob","Physical handset FPS, memory, thermals and touch",[],["Physical install and cold launch","Sustained frame time, memory, thermal soak, touch and resume"]),
+("11","The Reliability Paranoiac","Determinism, hangs and repeatability",["test_hot_staging_ring.gd","test_super_heavy_catch.gd"],["Repeat each suite twice","Compare telemetry hashes and seeded outputs"]),
+("12","The Test-Quality Prosecutor","Black-box coverage and false confidence",["test_integrated_two_stage_flight.gd"],["Scene-driven physics-frame test","Pair white-box tests with public-control tests"]),
+("13","The Telemetry Stickler","Units, traces and reproducibility",["test_integrated_two_stage_flight.gd","test_gameplay_qa.gd"],["Failure context includes phase, mass, thrust and propellant","Structured per-tick JSONL with units and replay seed"]),
+("14","The Adversarial Breaker","Engine-out, relight, feed, sensor and actuator faults",["test_super_heavy_vehicle.gd","test_super_heavy_catch.gd","test_world_store.gd","test_hot_staging_ring.gd"],["Injected faults lead to observable safe states","Unified engine/feed/sensor/actuator/save fault matrix"]),
+("15","The Release Gatekeeper","Exact-commit evidence and release criteria",["test_scene_smoke.gd"],["All critical suites green on exact commit","No open critical/high defects and separate handset sign-off"])
+]
+GAPS={
+"01":["Dedicated thrust-versus-mass-flow calibration sweep not registered.","Feed-pressure starvation scenario not registered."],
+"02":["No full momentum/force accounting sweep registered."],
+"03":["Full-envelope trajectory tolerances not registered."],
+"04":["Calibrated structural load-to-damage injection not registered."],
+"05":["Multi-attitude and non-zero-angular-rate separation matrix not registered."],
+"06":["Thermal soak and protection-layer failure sweep not registered; thermal model is not CFD."],
+"07":["Mach, density, wind and angle-of-attack envelope sweep not registered."],
+"08":["End-to-end boostback-to-entry-to-landing scenario not registered."],
+"09":["Save/restore at every powered-flight and recovery phase not independently covered."],
+"10":["Desktop CI cannot prove physical Android device performance."],
+"11":["Repeated tests do not yet compare full telemetry hashes or seeded trajectory outputs."],
+"12":["Some critical paths still rely on white-box helper calls."],
+"13":["Common structured per-tick JSONL telemetry contract is not universal."],
+"14":["Unified fault-injection matrix is not registered."],
+"15":["Council cannot replace human review or physical handset sign-off."]
+}
+def run_one(binary, project, suite, timeout):
+    path=project/"tests"/suite
+    if not path.is_file(): return {"suite":suite,"status":"MISSING","exit_code":None,"seconds":0,"log":f"Missing {path}"}
+    start=time.monotonic()
     try:
-        return path.read_text(encoding="utf-8")
-    except OSError:
-        return ""
-
-def main() -> int:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--root", type=Path, default=ROOT)
-    parser.add_argument("--runtime-log", type=Path)
-    parser.add_argument("--out", type=Path, default=Path("qa-council-report"))
-    args = parser.parse_args()
-    root = args.root.resolve()
-    tests_dir = root / "godot/tests"
-    tests = {p.name: read(p) for p in sorted(tests_dir.glob("test_*.gd"))}
-    all_tests = "\n".join(tests.values())
-    workflow = read(root / ".github/workflows/gameplay-qa.yml")
-    project = read(root / "godot/project.godot")
-    runtime = read(args.runtime_log) if args.runtime_log else ""
-    findings: list[Finding] = []
-
-    def add(name, speciality, verdict, severity, confidence, evidence, recommendation):
-        findings.append(Finding(name, speciality, verdict, severity, confidence, evidence, recommendation))
-
-    # Each seat has a deliberately narrow remit and a reproducible evidence rule.
-    if "propellant_remaining_kg" in all_tests and re.search(r"thrust|propulsion", all_tests, re.I):
-        add("01 — The Propulsion Traditionalist", "Engine start, thrust, fuel accounting",
-            "CONDITIONAL PASS", "MEDIUM", "HIGH", "Tests assert thrust and propellant changes, including the two-stage suite.",
-            "Add a calibrated thrust-versus-mass-flow check per engine class and explicit feed-pressure starvation cases.")
-    else:
-        add("01 — The Propulsion Traditionalist", "Engine start, thrust, fuel accounting",
-            "GAP", "HIGH", "HIGH", "No clear paired thrust and propellant assertions found in the test corpus.",
-            "Add engine-level thrust, Isp, mixture-ratio, starvation and mass-flow assertions.")
-
-    private_calls = sorted(set(re.findall(r"\b(vehicle|ship|booster)\._[A-Za-z0-9_]+\s*\(", all_tests)))
-    velocity_match = re.search(r"ship_v=\([^,]+,\s*([-+0-9.eE]+)", runtime)
-    observed_vertical_speed = float(velocity_match.group(1)) if velocity_match else None
-    if observed_vertical_speed is not None and abs(observed_vertical_speed) > 1000.0:
-        add("02 — The Physics Purist", "Rigid-body integration and physical causality",
-            "BLOCK", "CRITICAL", "HIGH", f"Runtime trace reports Ship vertical velocity {observed_vertical_speed:.2f} m/s in the short coupled-ascent regression.",
-            "Trace every physics tick, identify the first velocity discontinuity, and assert bounded acceleration/Δv. Do not clamp the result or loosen the assertion.")
-    elif private_calls:
-        add("02 — The Physics Purist", "Rigid-body integration and physical causality",
-            "OBJECTS", "HIGH", "HIGH", "Tests call private simulation methods directly: " + ", ".join(private_calls[:8]),
-            "Keep these as unit tests, but add scene-driven tests that advance physics frames and observe resulting state without calling private update methods.")
-    else:
-        add("02 — The Physics Purist", "Rigid-body integration and physical causality",
-            "PASS", "LOW", "MEDIUM", "No direct calls to private simulation methods detected.",
-            "Retain end-to-end physics-frame tests and assert momentum, energy and relative-stage constraints.")
-
-    if re.search(r"ASCENT|BELLYFLOP|FLIP|LANDING|BOOSTBACK", all_tests):
-        add("03 — The Guidance Absolutist", "Flight phases, control authority, guidance transitions",
-            "CONDITIONAL PASS", "MEDIUM", "MEDIUM", "Flight-phase and guidance transitions are represented in automated tests.",
-            "Add trajectory envelopes with maximum cross-track error, attitude error, dynamic pressure and touchdown-state tolerances.")
-    else:
-        add("03 — The Guidance Absolutist", "Flight phases, control authority, guidance transitions",
-            "GAP", "HIGH", "HIGH", "No meaningful guidance phase coverage found.",
-            "Add deterministic full-profile guidance flights and phase-transition boundary tests.")
-
-    damage_terms = re.findall(r"structural|damage|failure|overload|health", all_tests, re.I)
-    if "phase=STRUCTURAL_FAILURE" in runtime:
-        add("04 — The Structural Skeptic", "Loads, damage propagation, failure containment",
-            "BLOCK", "CRITICAL", "HIGH", "The integrated-flight runtime trace shows the Ship entering STRUCTURAL_FAILURE before the intended hot-stage ignition.",
-            "Capture the first structural-failure event with timestamp, component, applied load, allowable load and damage increment; correct the initiating cause before ignition.")
-    else:
-        add("04 — The Structural Skeptic", "Loads, damage propagation, failure containment",
-            "CONDITIONAL PASS" if damage_terms else "GAP", "HIGH" if not damage_terms else "MEDIUM",
-            "MEDIUM", f"Found {len(damage_terms)} structural/damage-related references in test source.",
-            "Inject known axial, bending, engine-bay and tank loads; assert damage location, propagation, telemetry and safe shutdown.")
-
-    staging_terms = ["separate_stages", "hot_staging", "interstage_joint"]
-    staging_hits = [x for x in staging_terms if x in all_tests]
-    add("05 — The Staging Hardliner", "Hot staging, joint release, collision-free separation",
-        "CONDITIONAL PASS" if len(staging_hits) >= 2 else "GAP", "HIGH", "HIGH",
-        "Staging test hooks found: " + (", ".join(staging_hits) if staging_hits else "none"),
-        "Exercise staging at multiple attitudes, angular rates and relative velocities; assert no hull interpenetration and correct impulse conservation.")
-
-    thermal = re.findall(r"thermal|heat_flux|temperature|TPS|hot.stage", all_tests, re.I)
-    add("06 — The Thermal Alarmist", "Plume heating, TPS and hot-stage thermal margins",
-        "CONDITIONAL PASS" if thermal else "GAP", "HIGH", "MEDIUM",
-        f"Found {len(thermal)} thermal/hot-stage references in test source.",
-        "Test exposure duration and heat-flux boundaries, thermal soak, protection-layer failure and post-separation cooldown; label the model as lumped, not CFD.")
-
-    aero = re.findall(r"drag|dynamic_pressure|grid.fin|flap|atmosphere", all_tests, re.I)
-    add("07 — The Aerodynamics Contrarian", "Atmosphere, aero coefficients and control surfaces",
-        "CONDITIONAL PASS" if aero else "GAP", "MEDIUM", "MEDIUM",
-        f"Found {len(aero)} aerodynamic references in test source.",
-        "Add Mach/density sweeps, wind gusts, off-axis angle-of-attack cases and coefficient-boundary tests; compare outputs against labelled reference envelopes.")
-
-    recovery = re.findall(r"catch|boostback|landing|splashdown|recovery", all_tests, re.I)
-    add("08 — The Recovery Cynic", "Boostback, entry, landing and catch",
-        "CONDITIONAL PASS" if recovery else "GAP", "HIGH", "MEDIUM",
-        f"Found {len(recovery)} recovery-related references in test source.",
-        "Run repeatable end-to-end recovery trajectories with miss-distance, contact velocity, propellant reserve and catch-envelope measurements.")
-
-    persistence = re.findall(r"persistent|restore|save|world_store|migration", all_tests, re.I)
-    add("09 — The Save-Game Auditor", "World persistence, migration and mid-flight restoration",
-        "CONDITIONAL PASS" if persistence else "GAP", "HIGH", "MEDIUM",
-        f"Found {len(persistence)} persistence-related references in test source.",
-        "Save and restore both stages at ascent, hot-stage exposure, separation, boostback and caught states; compare all physical state and engine inventories.")
-
-    android_markers = ["renderer/rendering_method.mobile", "application/run/max_fps", "handheld/orientation"]
-    android_hits = [x for x in android_markers if x in project]
-    add("10 — The Android Device Snob", "Handset performance, thermal throttling and input",
-        "DESKTOP EVIDENCE ONLY", "HIGH", "HIGH",
-        "Project mobile settings present: " + (", ".join(android_hits) if android_hits else "none") + ". No handset run can be inferred from desktop CI.",
-        "Add a documented Galaxy A15 device run: cold launch, sustained 60/30 FPS, memory, thermal soak, touch controls, suspend/resume and low-storage behaviour.")
-
-    timeout_hits = re.findall(r"timeout\s+\d+", workflow)
-    add("11 — The Reliability Paranoiac", "Hangs, determinism, timeouts and flaky runs",
-        "CONDITIONAL PASS" if timeout_hits else "GAP", "MEDIUM", "HIGH",
-        f"Explicit test timeouts found: {len(timeout_hits)}.",
-        "Add per-test time budgets, repeated seeded runs and automatic rerun diagnostics; distinguish a timeout from an assertion failure.")
-
-    bypass = sorted(set(re.findall(r"\._(?:step|update|sync|apply)_[A-Za-z0-9_]+\s*\(", all_tests)))
-    add("12 — The Test-Quality Prosecutor", "Test isolation, black-box coverage and false confidence",
-        "OBJECTS" if bypass else "PASS", "HIGH" if bypass else "LOW", "HIGH",
-        "Tests directly invoke internal helpers: " + (", ".join(bypass[:10]) if bypass else "none detected"),
-        "Label white-box tests explicitly and pair each critical path with a black-box scene test that exercises the public controls and physics loop.")
-
-    traces = re.findall(r"print\(.*(?:TRACE|SUMMARY|telemetry)", all_tests, re.I)
-    add("13 — The Telemetry Stickler", "Diagnostics, reproducibility and actionable failure reports",
-        "CONDITIONAL PASS" if traces else "GAP", "MEDIUM", "MEDIUM",
-        f"Found {len(traces)} trace/summary print statements in tests.",
-        "Emit structured JSONL per scenario with seed, timestep, vehicle config, key state, units, assertion ID and reproducible replay parameters.")
-
-    negative = re.findall(r"engine.out|failure|fault|starvation|overload|invalid|missed|timeout", all_tests, re.I)
-    add("14 — The Adversarial Breaker", "Fault injection, edge cases and hostile operating conditions",
-        "CONDITIONAL PASS" if negative else "GAP", "HIGH", "MEDIUM",
-        f"Found {len(negative)} failure/negative-case references; keyword presence does not prove adequate fault injection.",
-        "Build a fault matrix: engine-out, failed relight, valve/feed fault, sensor bias, actuator jam, low propellant, corrupted save and catch miss.")
-
-    required = ["test_super_heavy_vehicle.gd", "test_hot_staging_ring.gd",
-                "test_two_stage_stack.gd", "test_integrated_two_stage_flight.gd"]
-    missing = [name for name in required if name not in tests]
-    runtime_failures = re.findall(r"(?:FAIL|ERROR):?[^\n]*", runtime)
-    critical_outcomes = {
-        "hot_staging": os.environ.get("QA_HOT_STAGING_OUTCOME", "NOT_PROVIDED"),
-        "booster": os.environ.get("QA_BOOSTER_OUTCOME", "NOT_PROVIDED"),
-        "separation": os.environ.get("QA_SEPARATION_OUTCOME", "NOT_PROVIDED"),
-        "integrated_two_stage": os.environ.get("QA_INTEGRATED_TWO_STAGE_OUTCOME", "NOT_PROVIDED"),
-    }
-    failed_outcomes = {k: v for k, v in critical_outcomes.items() if v.lower() in ("failure", "cancelled", "skipped")}
-    unreported_outcomes = {k: v for k, v in critical_outcomes.items() if v == "NOT_PROVIDED"}
-    if missing or runtime_failures or failed_outcomes:
-        verdict = "BLOCK"
-        severity = "CRITICAL"
-        evidence = (f"Missing critical suites: {missing}. " if missing else "") + (f"Runtime failure lines: {runtime_failures[:5]}. " if runtime_failures else "") + (f"Critical CI step outcomes: {failed_outcomes}." if failed_outcomes else "")
-    else:
-        verdict = "NOT RELEASE APPROVED"
-        severity = "HIGH"
-        evidence = "Critical CI outcomes: " + str(critical_outcomes) + (". Unreported: " + str(unreported_outcomes) if unreported_outcomes else ".")
-    add("15 — The Release Gatekeeper", "Evidence quality and release readiness",
-        verdict, severity, "HIGH", evidence,
-        "Require green CI on the exact commit, reviewed council findings, no unresolved critical/high defects, repeatability evidence and a separate physical Android device sign-off.")
-
-    counts = {level: sum(1 for f in findings if f.severity == level) for level in ("CRITICAL", "HIGH", "MEDIUM", "LOW")}
-    report = {
-        "schema": "starship-qa-council/v1",
-        "generated_utc": datetime.now(timezone.utc).isoformat(),
-        "review_model": "15 deterministic specialist review lenses; not human reviewers or independent AI agents",
-        "source_test_files": sorted(tests),
-        "runtime_log_supplied": bool(args.runtime_log and args.runtime_log.exists()),
-        "summary": {"reviewers": len(findings), "severity_counts": counts,
-                    "release_approval": "NOT APPROVED",
-                    "reason": "Council findings are advisory; passing CI and handset evidence are separate gates.", "critical_ci_outcomes": critical_outcomes},
-        "findings": [asdict(f) for f in findings],
-    }
-    out = args.out
-    if not out.is_absolute():
-        out = root / out
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "qa-council-report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    lines = ["# Starship Simulator — 15-member QA Council", "",
-             f"Generated: {report['generated_utc']}", "",
-             "> Deterministic specialist review lenses, not 15 human testers. Findings are tied to source evidence and must be verified.", "",
-             f"**Release decision: NOT APPROVED.** Reviewers: 15. Severity counts: {counts}.", ""]
-    for f in findings:
-        lines += [f"## {f.reviewer}", f"**{f.speciality}** — {f.verdict} · {f.severity} · confidence {f.confidence}", "",
-                  f"Evidence: {f.evidence}", "", f"Demand: {f.recommendation}", ""]
-    lines += ["## How to use the council", "",
-              "1. Run the normal automated suites first; their exit codes remain authoritative.",
-              "2. Run this council against the same checkout and attach the generated JSON and Markdown.",
-              "3. Convert each confirmed finding into a defect with a reproduction, expected result, observed result and owner.",
-              "4. Fixes require a regression test and a fresh run on the exact new commit.",
-              "5. Council output cannot override a failing test or approve an Android release without device evidence.", ""]
-    (out / "qa-council-report.md").write_text("\n".join(lines), encoding="utf-8")
-    print(f"QA_COUNCIL_SUMMARY reviewers=15 critical={counts['CRITICAL']} high={counts['HIGH']} medium={counts['MEDIUM']} low={counts['LOW']} release=NOT_APPROVED")
-    for f in findings:
-        print(f"QA_COUNCIL [{f.severity}] {f.reviewer}: {f.verdict} — {f.evidence}")
-    print(f"QA_COUNCIL_REPORT {out / 'qa-council-report.md'}")
+        p=subprocess.run([binary,"--headless","--path",str(project),"--script",f"res://tests/{suite}"],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=timeout,check=False)
+        return {"suite":suite,"status":"PASS" if p.returncode==0 else "FAIL","exit_code":p.returncode,"seconds":round(time.monotonic()-start,2),"log":(p.stdout or "")[-16000:]}
+    except subprocess.TimeoutExpired as e:
+        log=e.stdout or ""
+        if isinstance(log,bytes): log=log.decode("utf-8","replace")
+        return {"suite":suite,"status":"TIMEOUT","exit_code":None,"seconds":round(time.monotonic()-start,2),"log":str(log)[-16000:]}
+def main():
+    ap=argparse.ArgumentParser()
+    ap.add_argument("--godot",default=os.environ.get("GODOT_BIN",""))
+    ap.add_argument("--project",type=Path,default=Path("godot"))
+    ap.add_argument("--out",type=Path,default=Path("qa-council-report"))
+    ap.add_argument("--suite-timeout",type=int,default=150)
+    ap.add_argument("--runtime-log",type=Path)
+    ap.add_argument("--android-device-report",type=Path)
+    a=ap.parse_args(); project=a.project.resolve(); root=project.parent
+    out=a.out if a.out.is_absolute() else root/a.out; out.mkdir(parents=True,exist_ok=True)
+    runtime=a.runtime_log.read_text(encoding="utf-8",errors="replace") if a.runtime_log and a.runtime_log.exists() else ""
+    results=[]
+    for ident,name,speciality,suites,criteria in BATTERIES:
+        executions=[]
+        if ident=="10":
+            report=a.android_device_report
+            if report and report.exists():
+                try:
+                    d=json.loads(report.read_text(encoding="utf-8"))
+                    required=["device_model","build_id","cold_launch_s","fps_samples","memory_peak_mb","thermal_result","touch_result","suspend_resume_result"]
+                    missing=[k for k in required if k not in d]
+                    st="PASS" if not missing and d.get("device_tested") is True else "INCOMPLETE"
+                    executions=[{"suite":"android_device_report","status":st,"exit_code":0 if st=="PASS" else 2,"seconds":0,"log":json.dumps({"missing_fields":missing,"device_model":d.get("device_model)})}]
+                except Exception as e: executions=[{"suite":"android_device_report","status":"INVALID_REPORT","exit_code":2,"seconds":0,"log":str(e)}]
+            else: executions=[{"suite":"physical_android_device","status":"BLOCKED_NO_DEVICE_EVIDENCE","exit_code":None,"seconds":0,"log":"No physical handset evidence supplied."}]
+        else:
+            for repeat in range(2 if ident=="11" else 1):
+                for suite in suites: executions.append(run_one(a.godot,project,suite,a.suite_timeout))
+        bad=[x for x in executions if x["status"]!="PASS"]
+        gaps=list(GAPS[ident])
+        if ident=="02":
+            m=re.search(r"ship_v=\([^,]+,\s*([-+0-9.eE]+)",runtime)
+            if m and abs(float(m.group(1)))>1000:
+                bad.append({"suite":"gameplay-qa.log","status":"EXTREME_VELOCITY","log":f"Observed Ship vertical velocity {float(m.group(1)):.2f} m/s"}); gaps.append(bad[-1]["log"])
+        if bad: verdict="BLOCKED" if all(x["status"]=="BLOCKED_NO_DEVICE_EVIDENCE" for x in bad) else "FAIL"
+        elif gaps: verdict="PARTIAL_PASS"
+        else: verdict="PASS"
+        results.append({"id":ident,"reviewer":name,"speciality":speciality,"verdict":verdict,"severity":"CRITICAL" if verdict=="FAIL" else ("HIGH" if verdict in ("BLOCKED","PARTIAL_PASS") else "LOW"),"executions":executions,"acceptance_criteria":criteria,"uncovered_scenarios":gaps})
+        print(f"QA_COUNCIL_BATTERY [{verdict}] {ident} {name}",flush=True)
+        for x in executions: print(f"QA_COUNCIL_SCENARIO {ident} {x['suite']} {x['status']} {x['seconds']}s",flush=True)
+    failed=[x for x in results if x["verdict"]=="FAIL"]; blocked=[x for x in results if x["verdict"]=="BLOCKED"]; partial=[x for x in results if x["verdict"]=="PARTIAL_PASS"]
+    decision="NOT_APPROVED" if failed or blocked or partial else "APPROVED_FOR_NEXT_GATE"
+    report={"schema":"starship-qa-council/v2","generated_utc":datetime.now(timezone.utc).isoformat(),"review_model":"15 executable specialist batteries; not 15 human testers","summary":{"reviewers":15,"passed":sum(x["verdict"]=="PASS" for x in results),"partial":len(partial),"failed":len(failed),"blocked":len(blocked),"release_decision":decision},"batteries":results}
+    (out/"qa-council-report.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
+    lines=["# Executable 15-battery QA council","",f"Generated: {report['generated_utc']}",f"**Release decision: {decision}.** Pass {report['summary']['passed']}; partial {len(partial)}; fail {len(failed)}; blocked {len(blocked)}.","","PASS means mapped suite(s) exited successfully. PARTIAL_PASS means the tests passed but listed specialist scenarios remain uncovered.",""]
+    for b in results:
+        lines += [f"## {b['id']} — {b['reviewer']}",f"**{b['speciality']}** — {b['verdict']} ({b['severity']})","","Acceptance criteria:"]+["- "+v for v in b["acceptance_criteria"]]+["","Executed scenarios:"]
+        for x in b["executions"]:
+            lines.append(f"- **{x['suite']}**: {x['status']} (exit {x['exit_code']}, {x['seconds']}s)")
+            if x.get("log") and x["status"]!="PASS": lines.extend(["","    "+x["log"].replace("\n","\n    ")[:4000]])
+        lines += ["","Uncovered scenarios:"]+["- "+v for v in b["uncovered_scenarios"]]+[""]
+    lines += ["## Defect handling","","1. FAIL/TIMEOUT is a defect; retain the complete scenario log.","2. PARTIAL_PASS is a coverage task, never a full pass.","3. Reproduce failures and record expected/observed values with units.","4. Fix the cause, add a regression to that battery, then rerun the battery and council.","5. Never claim Android device testing without physical-device evidence."]
+    (out/"qa-council-report.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
+    print(f"QA_COUNCIL_SUMMARY pass={len(results)-len(partial)-len(failed)-len(blocked)} partial={len(partial)} fail={len(failed)} blocked={len(blocked)} release={decision}")
     return 0
-
-if __name__ == "__main__":
-    raise SystemExit(main())
+if __name__=="__main__": raise SystemExit(main())
