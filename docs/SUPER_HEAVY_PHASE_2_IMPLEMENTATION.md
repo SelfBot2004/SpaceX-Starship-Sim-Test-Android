@@ -17,7 +17,7 @@ Sources:
 - NASA, Starship Hot Staging — From Concept to Flight: https://www.nas.nasa.gov/SC24/research/project24.php
 - Sippel et al., Evaluating launcher options for Europe in a world of Starship, Acta Astronautica 241 (2026): https://elib.dlr.de/222347/1/Evaluating%20launcher%20options%20for%20Europe%20in%20a%20world%20of%20Starship.pdf
 
-Public sources do not provide production CAD, ring material specifications, tank pressure limits, complete Raptor transient maps or full booster control laws. Those values remain explicitly game-tuned or analysis-derived.
+Public sources do not provide production CAD, exact V3 truss station/strut counts, ring material specifications, tank pressure limits, complete Raptor transient maps or full booster control laws. Those values remain explicitly game-tuned or analysis-derived.
 
 ## Implemented in this branch
 
@@ -36,7 +36,7 @@ Public sources do not provide production CAD, ring material specifications, tank
 ### Hot-staging ring
 - New independent `HotStagingRing` component, rather than a decorative cylinder.
 - V1/V2-style vented ring: 32 separate vent panels, hoop rails, axial supports and louvres; detachable after the configured post-separation delay. Jettison creates an independent rigid-body debris object with a simplified collision envelope.
-- V3 integrated hot-stage: segmented shield, retractable actuator struts, pressure-supported forward-dome structural margin and a separate forward-dome thermal/damage state. The actuators animate to their retracted state after separation.
+- V3 integrated hot-stage: an open truss with a top hoop, 20 lower bracket stations and 40 diagonal struts, plus four representative retractable actuator assemblies. There is no V2-style disposable ring or solid shield panel. The forward dome is modelled separately with a non-structural steel protection layer, tank-pressure-supported structural margin and its own thermal/damage state. The actuators animate to their retracted state after separation.
 - V3 integrated hot-stage: 24 shield segments and support geometry; remains attached after separation.
 - Explicit lifecycle: READY → ARMED → EXPOSED → SEPARATED → JETTISONED (where configured), or FAILED.
 - Ship ignition registration is required before a configured hot-stage stack may separate.
