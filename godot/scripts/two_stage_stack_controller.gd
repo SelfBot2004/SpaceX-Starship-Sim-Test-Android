@@ -80,9 +80,13 @@ func connect_stages(ship: RigidBody3D, booster: SuperHeavyVehicle, stable_ship_i
 	joint.name = "ShipBoosterInterstageJoint"
 	joint.exclude_nodes_from_collision = true
 	ship.get_parent().add_child(joint)
-	joint.global_transform = Transform3D(ship.global_basis, (ship.global_position + booster.global_position) * 0.5)
+	# Bind both bodies before positioning the joint frame. The pivot belongs at the
+	# physical interstage interface (booster nose / Ship aft skirt), not halfway
+	# between body origins; a midpoint pivot creates unnecessarily long lever arms.
 	joint.node_a = joint.get_path_to(ship)
 	joint.node_b = joint.get_path_to(booster)
+	var interface_position := booster.global_position + booster.global_basis * Vector3(0.0,booster.visual_overall_height,0.0)
+	joint.global_transform = Transform3D(ship.global_basis,interface_position)
 	for axis in ["x", "y", "z"]:
 		joint.set("linear_limit_%s/enabled" % axis, true)
 		joint.set("linear_limit_%s/lower_distance" % axis, 0.0)
