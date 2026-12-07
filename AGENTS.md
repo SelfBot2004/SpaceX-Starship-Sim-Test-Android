@@ -1,10 +1,10 @@
 # Development Agent Rules
 
 ## Product direction
-Build an Android-first, SFS-inspired Starship/Super Heavy flight sandbox. The current approved direction is a 2D simulation plane with a 2.5D visual presentation, one Starbase/Earth setting, modular vehicle construction and physics-driven flight. Read `docs/DEVELOPMENT_PLAN.md` before proposing implementation.
+Build an Android-first, Starship/Super Heavy flight sandbox. The current approved direction is a 2D simulation plane with a 2.5D visual presentation, one Starbase/Earth setting, modular vehicle construction and physics-driven flight. Read `docs/DEVELOPMENT_PLAN.md` before proposing implementation.
 
 ## Work discipline
-- Work only on `rewrite/sfs-inspired-foundation` or a specifically approved child branch.
+- Work only on `development` or a specifically approved child branch.
 - Never push to `main`, merge a pull request, delete legacy branches, or rewrite Git history without explicit approval.
 - Make small, reviewable commits with one coherent purpose.
 - Do not claim a build, test, APK install or device test passed unless it was actually run and its result observed.
