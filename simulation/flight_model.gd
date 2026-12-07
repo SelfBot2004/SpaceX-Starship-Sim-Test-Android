@@ -5,6 +5,14 @@ extends RefCounted
 
 const STANDARD_GRAVITY := 9.80665
 const EARTH_MU := 3.986004418e14
+const EARTH_RADIUS_M := 6371000.0
+const SEA_LEVEL_DENSITY_KG_M3 := 1.225
+const SCALE_HEIGHT_M := 8500.0
+
+static func atmospheric_density_kg_m3(altitude_m: float) -> float:
+	if altitude_m >= 100000.0:
+		return 0.0
+	return SEA_LEVEL_DENSITY_KG_M3 * exp(-maxf(0.0, altitude_m) / SCALE_HEIGHT_M)
 
 static func remaining_propellant(current_mass_kg: float, mass_flow_kg_s: float, delta_time_s: float) -> float:
 	return maxf(0.0, current_mass_kg - maxf(0.0, mass_flow_kg_s) * maxf(0.0, delta_time_s))
