@@ -40,6 +40,13 @@ func _run() -> void:
 	_check(restored.from_dict(simulator.to_dict()), "Content loadout survives flight snapshot save/load")
 	_check(restored.selected_rocket_id == "base.starship_super_heavy" and restored.selected_launchpad_id == "base.starbase_pad_1", "Rocket and launchpad IDs persist across save/load")
 	_check(restored.has_feature("base.feature.tower_catch"), "Selected mission feature set persists across save/load")
+
+	var ascent_simulator = Simulator.new()
+	var ascent_profile: Dictionary = registry.mission_profiles["base.profile.core_ascent"]
+	_check(ascent_simulator.configure_content(rocket, pad, str(ascent_profile.id), ascent_profile.features), "Core ascent feature profile can be selected")
+	_check(not ascent_simulator.start_plan(), "Flight plan requiring disabled orbital/recovery modules is rejected")
+	_check(ascent_simulator.plan_error.contains("requires"), "Rejected plan explains the missing module")
+	_check(not ascent_simulator.fail_active_engine(0), "Disabled engine-failure module cannot inject a failure")
 	if failures.is_empty():
 		print("CONTENT REGISTRY TESTS PASSED")
 		quit(0)
