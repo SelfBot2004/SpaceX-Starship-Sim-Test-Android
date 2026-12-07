@@ -11,6 +11,7 @@ var flight_view: Control
 var throttle_control: HSlider
 var pitch_control: HSlider
 var gimbal_control: HSlider
+var roll_control: HSlider
 var telemetry_label: Label
 var orbit_label: Label
 var status_label: Label
@@ -45,7 +46,7 @@ func _process(delta: float) -> void:
 		if autopilot_enabled:
 			sample = simulator.step(1.0 / 60.0)
 		else:
-			sample = simulator.step(1.0 / 60.0, throttle_control.value, deg_to_rad(pitch_control.value))
+			sample = simulator.step(1.0 / 60.0, throttle_control.value, deg_to_rad(pitch_control.value), roll_control.value)
 		fixed_step_accumulator -= 1.0 / 60.0
 		last_sample = sample
 		_update_telemetry(sample)
@@ -114,6 +115,8 @@ func _build_playable_console() -> void:
 	throttle_control = _add_slider(slider_row, "THROTTLE", 0.0, 1.0, 0.0, "%")
 	pitch_control = _add_slider(slider_row, "PITCH", -90.0, 90.0, 0.0, "°")
 	gimbal_control = _add_slider(slider_row, "GIMBAL", -5.0, 5.0, 0.0, "°")
+	roll_control = _add_slider(slider_row, "AXIAL ROLL", -1.0, 1.0, 0.0, " rate")
+	roll_control.value_changed.connect(_on_manual_control_changed)
 	gimbal_control.value_changed.connect(_on_gimbal_changed)
 	throttle_control.value_changed.connect(_on_manual_control_changed)
 	pitch_control.value_changed.connect(_on_manual_control_changed)
@@ -180,7 +183,7 @@ func _build_playable_console() -> void:
 	_on_plan_step_selected(plan_step_input.value)
 
 	var note := Label.new()
-	note.text = "Manual: throttle / pitch / gimbal. Flight plan: automated ascent, hot staging and orbital-guidance prototype. Recovery remains experimental."
+	note.text = "Manual: throttle / pitch / gimbal / axial roll. Roll changes the ship sprite only; flight physics remain planar. Flight plan: automated ascent, hot staging and orbital-guidance prototype. Recovery remains experimental."
 	note.add_theme_font_size_override("font_size", 11)
 	note.add_theme_color_override("font_color", Color(0.62, 0.7, 0.76))
 	controls.add_child(note)
@@ -371,6 +374,7 @@ func _on_reset() -> void:
 	throttle_control.value = 0.0
 	pitch_control.value = 0.0
 	gimbal_control.value = 0.0
+	roll_control.value = 0.0
 	time_warp_index = 0
 	time_warp_button.text = "TIME 1X"
 	simulation_paused = false
