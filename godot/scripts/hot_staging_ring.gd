@@ -175,8 +175,7 @@ func _build_geometry() -> void:
 			actuator.rotation.y = -angle
 			actuator.material_override = frame_material
 			geometry_root.add_child(actuator)
-			if index%maxi(vent_count/4,1) == 0:
-				actuator_meshes.append(actuator)
+			actuator_meshes.append(actuator)
 			var shield_segment := MeshInstance3D.new()
 			shield_segment.name = "IntegratedShieldSegment_%02d" % index
 			var shield_mesh := BoxMesh.new()
