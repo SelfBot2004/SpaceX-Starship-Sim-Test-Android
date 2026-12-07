@@ -24,6 +24,11 @@ func _run() -> void:
 	orbital_body.thrust_vacuum_n = 0.0
 	orbital_body.step(1.0, 0.0, 0.0)
 	_check(absf(orbital_body.velocity_m_s.y) < 0.01, "Circular velocity balances radial gravity in curved-Earth model")
+	var orbital_sample: Dictionary = orbital_body.telemetry()
+	var apsides: Dictionary = orbital_sample.get("orbital_apsides", {})
+	_check(bool(apsides.get("valid", false)), "Flight telemetry derives a valid inertial orbital state")
+	_check(absf(float(apsides.get("apoapsis_altitude_m", 0.0)) - 200000.0) < 1.0, "Circular orbit telemetry reports target apoapsis")
+	_check(absf(float(apsides.get("periapsis_altitude_m", 0.0)) - 200000.0) < 1.0, "Circular orbit telemetry reports target periapsis")
 	var sim = Simulator.new()
 	var test_stack = StackModel.new()
 	var test_stage = StageModel.new()
@@ -107,7 +112,7 @@ func _run() -> void:
 	for plan_step in plan.steps:
 		plan_actions.append(str(plan_step.get("action", "")))
 	_check(plan_actions.has("ARM_HOT_STAGING") and plan_actions.has("STAGE_SEPARATION"), "Default mission includes upper-stage pre-ignition and stage separation")
-	_check(plan_actions.has("ORBITAL_INSERTION") and plan_actions.has("CUTOFF"), "Default mission includes orbital-guidance phase and engine cutoff")
+	_check(plan_actions.has("ORBITAL_INSERTION") and plan_actions.has("ENTRY_SEQUENCE") and plan_actions.has("CUTOFF"), "Default mission includes orbit, deorbit/entry, landing and engine cutoff")
 	_check(plan.update_step(0, {"target_altitude_m": 2000.0}), "Flight plan step can be edited")
 	var encoded := plan.to_json()
 	var parsed = JSON.parse_string(encoded)
