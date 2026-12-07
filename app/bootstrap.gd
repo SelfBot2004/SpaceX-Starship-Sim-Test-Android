@@ -61,7 +61,7 @@ func _process(delta: float) -> void:
 			else:
 				status_label.text = "FLIGHT PLAN STOPPED"
 		if simulator.booster_catch_ready:
-			status_label.text = "BOOSTER CATCH ENVELOPE REACHED — GUIDANCE COMPLETE"
+			status_label.text = "SUPER HEAVY CAUGHT AT %s" % ("PAD 1 / TOWER 1" if simulator.selected_booster_tower_id == "tower_1_pad_1" else "PAD 2 / TOWER 2")
 	if flight_view != null:
 		flight_view.queue_redraw()
 
@@ -136,6 +136,7 @@ func _build_playable_console() -> void:
 	var recovery_actions := HBoxContainer.new()
 	controls.add_child(recovery_actions)
 	_add_button(recovery_actions, "SHIP ENTRY", _on_ship_entry)
+	_add_button(recovery_actions, "SHIP CATCH", _on_ship_tower_catch)
 	_add_button(recovery_actions, "BOOSTER RETURN", _on_booster_return)
 	_add_button(recovery_actions, "ENGINE OUT", _on_engine_out)
 	_add_button(recovery_actions, "SAVE FLIGHT", _on_save_flight)
@@ -351,6 +352,14 @@ func _on_booster_return() -> void:
 		status_label.text = "BOOSTER RETURN GUIDANCE ACTIVE — EXPERIMENTAL"
 	else:
 		status_label.text = "NO DETACHED BOOSTER AVAILABLE"
+
+func _on_ship_tower_catch() -> void:
+	var result: Dictionary = simulator.attempt_ship_tower_catch()
+	if bool(result.get("accepted", false)):
+		status_label.text = "SHIP CAUGHT AT %s" % ("PAD 1 / TOWER 1" if simulator.selected_ship_tower_id == "tower_1_pad_1" else "PAD 2 / TOWER 2")
+	else:
+		var reasons: Array = result.get("reasons", [])
+		status_label.text = "SHIP CATCH REJECTED — %s" % ", ".join(reasons)
 
 func _on_ship_tower_selected(index: int) -> void:
 	var tower_id := "tower_1_pad_1" if index == 0 else "tower_2_pad_2"
