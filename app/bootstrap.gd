@@ -105,13 +105,16 @@ func _build_playable_console() -> void:
 	top_box.add_child(title)
 	telemetry_label = Label.new()
 	telemetry_label.text = "T+ 0.0s  ALT 0m  SPEED 0m/s"
+	telemetry_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	top_box.add_child(telemetry_label)
 	orbit_label = Label.new()
 	orbit_label.text = "ORBIT: NOT ESTABLISHED"
+	orbit_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	orbit_label.add_theme_font_size_override("font_size", 12)
 	top_box.add_child(orbit_label)
 	status_label = Label.new()
 	status_label.text = "PAD READY — IGNITE ENGINES TO BEGIN"
+	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status_label.add_theme_color_override("font_color", Color(0.45, 0.86, 0.73))
 	top_box.add_child(status_label)
 
@@ -137,7 +140,8 @@ func _build_playable_console() -> void:
 	planner_title.text = "FLIGHT PLANNER  /  CONTENT LOADOUT"
 	planner_title.add_theme_font_size_override("font_size", 13)
 	controls.add_child(planner_title)
-	var vehicle_pad_row := HBoxContainer.new()
+	var vehicle_pad_row := HFlowContainer.new()
+	vehicle_pad_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	controls.add_child(vehicle_pad_row)
 	var rocket_label := Label.new()
 	rocket_label.text = "ROCKET"
@@ -151,7 +155,8 @@ func _build_playable_console() -> void:
 	launchpad_input = OptionButton.new()
 	launchpad_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	vehicle_pad_row.add_child(launchpad_input)
-	var profile_row := HBoxContainer.new()
+	var profile_row := HFlowContainer.new()
+	profile_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	controls.add_child(profile_row)
 	var profile_label := Label.new()
 	profile_label.text = "MISSION FEATURES"
