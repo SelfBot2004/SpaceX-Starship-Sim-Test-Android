@@ -277,6 +277,8 @@ func step_thermal_exposure(heat_flux_w_m2: float, dynamic_pressure_pa: float, ax
 		return {"valid":false,"reason":"invalid_thermal_or_load_input"}
 	if ring_state in ["JETTISONED","FAILED"]:
 		return {"valid":false,"reason":"ring_not_attached_or_failed"}
+	if ring_state not in ["EXPOSED","SEPARATED"]:
+		return {"valid":false,"reason":"ring_not_in_hot_stage_exposure_window"}
 	var heat_flux := maxf(heat_flux_w_m2,0.0)
 	var q_pa := maxf(dynamic_pressure_pa,0.0)
 	var axial_load := absf(axial_load_n)
