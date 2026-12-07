@@ -859,6 +859,48 @@ func simulate_aerodynamic_step(relative_air_velocity_world: Vector3, density_kg_
 	return last_aerodynamic_result.duplicate(true)
 
 
+func get_telemetry() -> Dictionary:
+	var engine_telemetry: Array[Dictionary] = []
+	for engine in engine_states:
+		var actual_gimbal: Vector2 = engine.get("gimbal_actual_rad",Vector2.ZERO)
+		var commanded_gimbal: Vector2 = engine.get("gimbal_command_rad",Vector2.ZERO)
+		engine_telemetry.append({
+			"id":str(engine.get("id","")),
+			"role":str(engine.get("role","")),
+			"running":bool(engine.get("running",false)),
+			"actual_throttle":float(engine.get("actual_throttle",0.0)),
+			"health_fraction":float(engine.get("health_fraction",1.0)),
+			"gimbal_actual_rad":[actual_gimbal.x,actual_gimbal.y],
+			"gimbal_command_rad":[commanded_gimbal.x,commanded_gimbal.y],
+			"restart_cooldown_remaining_s":float(engine.get("restart_cooldown_remaining_s",0.0)),
+			"failure_reason":str(engine.get("failure_reason",""))
+		})
+	var ring_telemetry: Dictionary = hot_staging_ring.get_persistent_state() if is_instance_valid(hot_staging_ring) else {}
+	return {
+		"vehicle_id":vehicle_id,
+		"configuration_id":configuration_id,
+		"flight_phase":flight_phase,
+		"control_mode":control_mode,
+		"mass_kg":mass,
+		"dry_mass_kg":dry_mass_kg,
+		"propellant_remaining_kg":propellant_remaining_kg,
+		"oxidizer_remaining_kg":oxidizer_remaining_kg,
+		"methane_remaining_kg":methane_remaining_kg,
+		"oxidizer_tank_pressure_pa":oxidizer_tank_pressure_pa,
+		"methane_tank_pressure_pa":methane_tank_pressure_pa,
+		"centre_of_mass_m":[center_of_mass.x,center_of_mass.y,center_of_mass.z],
+		"inertia_kg_m2":[current_inertia_kg_m2.x,current_inertia_kg_m2.y,current_inertia_kg_m2.z],
+		"engine_states":engine_telemetry,
+		"aerodynamic_surfaces":aerodynamic_surfaces.duplicate(true),
+		"guidance_status":guidance_status,
+		"landing_engine_stage":landing_engine_stage,
+		"recovery_outcome":recovery_outcome,
+		"hot_staging_ring":ring_telemetry,
+		"last_propulsion_result":last_propulsion_result.duplicate(true),
+		"last_aerodynamic_result":last_aerodynamic_result.duplicate(true)
+	}
+
+
 func get_persistent_state() -> Dictionary:
 	var saved_engines: Array[Dictionary] = []
 	for engine in engine_states:
