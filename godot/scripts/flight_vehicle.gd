@@ -1986,6 +1986,8 @@ func get_altitude_m() -> float:
 	return maxf(global_position.y - 25.0,0.0)
 
 func set_throttle(value: float) -> void:
+	if structural_failure_triggered:
+		return
 	if autopilot_phase in ["SPLASHDOWN","LOST_AT_SEA"]:
 		return
 	pilot_throttle_command = clampf(value,0.0,1.0)
@@ -2010,6 +2012,8 @@ func set_attitude_commands(pitch: float,yaw: float,roll: float) -> void:
 		roll_command = pilot_roll_input
 
 func set_control_mode(mode: String) -> void:
+	if mode == "AUTOPILOT" and structural_failure_triggered:
+		return
 	if mode == "AUTOPILOT":
 		if autopilot_phase == "IDLE":
 			start_automated_test_flight()
@@ -2036,6 +2040,8 @@ func is_engine_running(index: int) -> bool:
 	return index >= 0 and index < engine_running.size() and engine_running[index]
 
 func set_engine_running(index: int,running: bool) -> bool:
+	if structural_failure_triggered:
+		return false
 	if autopilot_phase in ["SPLASHDOWN","LOST_AT_SEA"]:
 		return false
 	if control_mode == "AUTOPILOT":
