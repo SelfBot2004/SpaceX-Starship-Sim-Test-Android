@@ -56,7 +56,8 @@ Latest branch verification (Godot 4.4.1 CI):
 - Godot Prototype Validation: PASS, including project import, flight-model regression, integrated Starship systems, main-scene powered-vehicle smoke test, autopilot/landing/atmosphere and four-World persistence tests.
 - Godot Prototype Validation: PASS on commit `368e9bd01fa70ceb06828564b20b30f7c267d4a0`, including project import/parse, flight-model regression, integrated Starship systems, main-scene powered-vehicle smoke test, autopilot/landing/atmosphere and four-World persistence.
 - Gameplay QA: all Starship-specific tests passed on the same commit, including the new integrated 6 km ascent using actual engine spool, per-engine thrust/Isp, separate tank flow and live mass-property updates. The wider workflow then failed in the separate Super Heavy persistence test (`Restored booster must retain remaining propellant`), outside this Starship-only milestone.
-- Android APK build workflows are running for the same tested commit; no APK or handset test is claimed until their final result is checked.
+- Godot Android ARM64 Debug APK: PASS, exported and signature-verified on commit `368e9bd01fa70ceb06828564b20b30f7c267d4a0` by workflow run [47823543272](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47823543272). Package `com.selfbot.starshipflightsimulator.flighttest`, version `0.3.0-beta` (version code 3), 38.3 MB; APK Signature Scheme v2 and v3 verified. The build is debug-signed and is not a release build.
+- The APK has not been installed or performance-tested on a physical Galaxy A15 5G. Device frame rate, thermal behaviour, touch ergonomics and full recovery presentation remain unverified.
 
 The CI gameplay QA workflow now runs:
 - Existing flight-model regression tests, extended for rate limiting, engine spool response, combined mass properties and bounded TPS damage.
