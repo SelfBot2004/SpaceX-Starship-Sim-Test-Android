@@ -115,8 +115,9 @@ func _open_diagnostics_window() -> void:
 	if diagnostics_window == null or not is_instance_valid(diagnostics_window):
 		diagnostics_window = Window.new()
 		diagnostics_window.title = "FLIGHT DIAGNOSTICS"
-		diagnostics_window.size = Vector2i(760,620)
-		diagnostics_window.min_size = Vector2i(480,360)
+		var available_size := get_viewport().get_visible_rect().size
+		diagnostics_window.size = Vector2i(maxi(320,mini(760,int(available_size.x)-24)),maxi(300,mini(620,int(available_size.y)-48)))
+		diagnostics_window.min_size = Vector2i(mini(480,diagnostics_window.size.x),mini(360,diagnostics_window.size.y))
 		diagnostics_window.transient = true
 		add_child(diagnostics_window)
 		var layout := VBoxContainer.new()
