@@ -39,7 +39,7 @@ Unknown values remain unknown in the catalogue. In particular, early Raptor thru
 
 V1 and V2 are launchable when the offshore ocean-splashdown destination is selected. They do not receive V3 catch pins or SN prototype landing legs. The ocean surface, sea-level contact, impact classification and low-cost flotation response are implemented as a playable approximation; this is not a validated hull-hydrodynamics model.
 
-V2 Ship flights 7–11 are not represented as a V2 booster stack: the documented pairing was a V2 Ship with a first-generation Super Heavy booster. The selectable Ship profile does not imply that a corresponding V2 booster exists.
+V2 Ship flights 7–11 are not represented as a V2 booster stack: the documented pairing was a V2 Ship with a first-generation Super Heavy booster. The selectable Ship profile does not imply that a corresponding V2 booster exists. The V2 profile also moves the forward flap pair closer together than the V1 baseline; exact offsets are reconstructed from public imagery and are not claimed as CAD dimensions.
 
 V3's orbital propellant capacity is set to the public 1,600 t reference. The underlying tank/feed dynamics, propellant distribution and engine transient behaviour remain simplified. V1/V2 orbital loading is not presented as a verified capacity.
 
@@ -100,3 +100,8 @@ This milestone is CI-verifiable but is not yet Android-device-tested on the Gala
 - The offshore recovery zone is visually represented by a water surface and uses the existing sea-level physics contact plane. Impact is classified as `CONTROLLED_SPLASHDOWN`, `HARD_SPLASHDOWN`, or `LOST_AT_SEA` from vertical/lateral speed, attitude and angular rate.
 - Controlled and hard splashdowns remain afloat under a low-cost buoyancy/damping approximation. Severe impact is recorded as loss at sea. Damage/outcome state is included in World persistence and telemetry.
 - All impact thresholds and flotation forces are `GAME_DESIGN` approximations. There is no CFD, wave model, flooding simulation, measured hull response, recovery vessel or post-splashdown tow operation yet.
+
+
+## V2 forward-flap variant handling
+
+The V2 Ship profile applies a separate forward-flap angular arrangement, moving the two forward surfaces closer together than the V1 baseline. The runtime stores the original hinge geometry and restores it when switching profiles. The V2 angular offsets are a `RECONSTRUCTED` visual/control-surface approximation based on public imagery, not surveyed hinge coordinates or published aerodynamic coefficients. A regression test verifies the V2 pair is geometrically closer than V1.
