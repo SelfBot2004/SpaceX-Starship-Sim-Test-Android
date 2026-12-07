@@ -172,6 +172,9 @@ func _process(delta: float) -> void:
 			flight_data["booster_fuel_kg"] = booster.propellant_remaining_kg
 			flight_data["booster_thrust_n"] = float(stack_controller.last_shared_ascent_result.get("thrust_n",0.0)) if stack_controller != null else float(booster.last_propulsion_result.get("thrust_n",0.0))
 			flight_data["booster_ring_state"] = booster.hot_staging_ring.ring_state if is_instance_valid(booster.hot_staging_ring) else "UNAVAILABLE"
+			flight_data["booster_ring_temperature_k"] = booster.hot_staging_ring.surface_temperature_k if is_instance_valid(booster.hot_staging_ring) else 0.0
+			flight_data["booster_ring_peak_temperature_k"] = booster.hot_staging_ring.peak_temperature_k if is_instance_valid(booster.hot_staging_ring) else 0.0
+			flight_data["booster_ring_damage_fraction"] = maxf(maxf(booster.hot_staging_ring.thermal_damage_fraction,booster.hot_staging_ring.structural_damage_fraction),booster.hot_staging_ring.forward_dome_damage_fraction) if is_instance_valid(booster.hot_staging_ring) else 0.0
 		if vehicle.landing_destination_id == "PRINCESS_HOUSE" and princess_mechazilla != null:
 			flight_data["mechazilla_status"] = princess_mechazilla.get_status()
 		elif mechazilla != null:
