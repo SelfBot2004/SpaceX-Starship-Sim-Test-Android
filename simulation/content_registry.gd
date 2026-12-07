@@ -339,7 +339,10 @@ func mission_profile_ids_for_configuration(rocket_id: String, launchpad_id: Stri
 			if not compatible_features.has(str(feature_id)):
 				supported = false
 				break
-		if supported:
+		if not supported:
+			continue
+		var validation := validate_configuration(rocket_id, launchpad_id, profile.get("features", []))
+		if bool(validation.get("valid", false)):
 			ids.append(str(profile_id))
 	ids.sort()
 	return ids
