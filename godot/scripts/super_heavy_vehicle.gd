@@ -29,6 +29,7 @@ var visual_interstage_height := 5.0
 var visual_overall_height := 72.3
 var hot_staging_ring: HotStagingRing
 var hot_staging_required := false
+var engine_restart_cooldown_s := 0.4
 
 
 func _ready() -> void:
@@ -328,7 +329,16 @@ func configure(configuration: Dictionary) -> bool:
 			"max_thrust_n": thrust,
 			"specific_impulse_s": isp,
 			"position_m": position,
-			"running": false
+			"running": false,
+			"actual_throttle":0.0,
+			"ignition_elapsed_s":0.0,
+			"ignition_delay_s":maxf(float(item.get("ignition_delay_s",0.0)),0.0),
+			"spool_rate_per_s":maxf(float(item.get("spool_rate_per_s",8.0)),0.1),
+			"shutdown_rate_per_s":maxf(float(item.get("shutdown_rate_per_s",5.0)),0.1),
+			"restart_cooldown_s":engine_restart_cooldown_s,
+			"restart_cooldown_remaining_s":0.0,
+			"health_fraction":1.0,
+			"failure_reason":""
 		})
 
 	var validated_surfaces: Array[Dictionary] = []
@@ -420,8 +430,28 @@ func set_engine_running(engine_id: String, running: bool) -> bool:
 	if not configured or flight_phase in ["SECURED", "FAILED"] or (running and propellant_remaining_kg <= 0.0):
 		return false
 	for index in range(engine_states.size()):
-		if str(engine_states[index]["id"]) == engine_id:
-			engine_states[index]["running"] = running
+		if str(engine_states[index]["id"]) != engine_id:
+			continue
+		if running:
+			if float(engine_states[index].get("health_fraction",1.0)) <= 0.0 or float(engine_states[index].get("restart_cooldown_remaining_s",0.0)) > 0.0:
+				return false
+			engine_states[index]["running"] = true
+			engine_states[index]["ignition_elapsed_s"] = 0.0
+		else:
+			if bool(engine_states[index].get("running",false)):
+				engine_states[index]["restart_cooldown_remaining_s"] = engine_restart_cooldown_s
+			engine_states[index]["running"] = false
+		return true
+	return false
+
+
+func set_engine_failed(engine_id: String, reason: String = "injected_engine_failure") -> bool:
+	for index in range(engine_states.size()):
+		if str(engine_states[index].get("id","")) == engine_id:
+			engine_states[index]["health_fraction"] = 0.0
+			engine_states[index]["failure_reason"] = reason
+			engine_states[index]["running"] = false
+			engine_states[index]["restart_cooldown_remaining_s"] = engine_restart_cooldown_s
 			return true
 	return false
 
@@ -454,49 +484,58 @@ func simulate_propulsion_step(delta_s: float, apply_to_body: bool = true) -> Dic
 	var requested_thrust := 0.0
 	var active_count := 0
 	var active_engines: Array[Dictionary] = []
-	for engine in engine_states:
-		if not bool(engine.get("running", false)):
-			continue
-		var thrust := float(engine["max_thrust_n"]) * throttle_command
+	for index in range(engine_states.size()):
+		var engine := engine_states[index]
+		var cooldown := maxf(float(engine.get("restart_cooldown_remaining_s",0.0))-delta_s,0.0)
+		engine["restart_cooldown_remaining_s"] = cooldown
+		var healthy := float(engine.get("health_fraction",1.0)) > 0.0
+		var running := bool(engine.get("running",false)) and healthy and propellant_remaining_kg > 0.0
+		if running:
+			engine["ignition_elapsed_s"] = float(engine.get("ignition_elapsed_s",0.0))+delta_s
+		var ignition_ready := float(engine.get("ignition_elapsed_s",0.0)) >= float(engine.get("ignition_delay_s",0.0))
+		var target_throttle := throttle_command if running and ignition_ready else 0.0
+		var rate := float(engine.get("spool_rate_per_s",8.0)) if target_throttle > float(engine.get("actual_throttle",0.0)) else float(engine.get("shutdown_rate_per_s",5.0))
+		var actual := move_toward(float(engine.get("actual_throttle",0.0)),target_throttle,rate*delta_s)
+		actual = clampf(actual*float(engine.get("health_fraction",1.0)),0.0,1.0)
+		engine["actual_throttle"] = actual
+		engine_states[index] = engine
+		var thrust := float(engine["max_thrust_n"])*actual
 		if thrust <= 0.0:
 			continue
-		var flow := thrust / (float(engine["specific_impulse_s"]) * STANDARD_GRAVITY_M_S2)
+		var flow := thrust/(float(engine["specific_impulse_s"])*STANDARD_GRAVITY_M_S2)
 		requested_flow += flow
 		requested_thrust += thrust
 		active_count += 1
-		active_engines.append({"position_m": engine["position_m"], "thrust_n": thrust})
-
-	var requested_mass := requested_flow * delta_s
+		active_engines.append({"position_m":engine["position_m"],"thrust_n":thrust})
+	var requested_mass := requested_flow*delta_s
 	var delivery_fraction := 1.0
 	if requested_mass > propellant_remaining_kg and requested_mass > 0.0:
-		delivery_fraction = propellant_remaining_kg / requested_mass
-	var consumed := minf(requested_mass, propellant_remaining_kg)
-	var delivered_thrust := requested_thrust * delivery_fraction
-	var delivered_flow := requested_flow * delivery_fraction
-	propellant_remaining_kg = maxf(propellant_remaining_kg - consumed, 0.0)
-	mass = dry_mass_kg + propellant_remaining_kg
-
+		delivery_fraction = propellant_remaining_kg/requested_mass
+	var consumed := minf(requested_mass,propellant_remaining_kg)
+	var delivered_thrust := requested_thrust*delivery_fraction
+	var delivered_flow := requested_flow*delivery_fraction
+	propellant_remaining_kg = maxf(propellant_remaining_kg-consumed,0.0)
+	mass = dry_mass_kg+propellant_remaining_kg
 	if apply_to_body and delivered_thrust > 0.0:
 		for engine in active_engines:
-			var engine_thrust := float(engine["thrust_n"]) * delivery_fraction
+			var engine_thrust := float(engine["thrust_n"])*delivery_fraction
 			var local_position: Vector3 = engine["position_m"]
-			apply_force(global_basis * Vector3.UP * engine_thrust, global_basis * local_position)
-
+			apply_force(global_basis*Vector3.UP*engine_thrust,global_basis*local_position)
 	if propellant_remaining_kg <= 0.0:
 		for index in range(engine_states.size()):
 			engine_states[index]["running"] = false
-			active_count = 0
-
+		active_count = 0
 	last_propulsion_result = {
-		"valid": true,
-		"thrust_n": delivered_thrust,
-		"propellant_flow_kg_s": delivered_flow,
-		"propellant_consumed_kg": consumed,
-		"propellant_remaining_kg": propellant_remaining_kg,
-		"mass_kg": mass,
-		"active_engine_count": active_count,
-		"fuel_limited": delivery_fraction < 1.0,
-		"delivery_fraction": delivery_fraction
+		"valid":true,
+		"thrust_n":delivered_thrust,
+		"propellant_flow_kg_s":delivered_flow,
+		"propellant_consumed_kg":consumed,
+		"propellant_remaining_kg":propellant_remaining_kg,
+		"mass_kg":mass,
+		"active_engine_count":active_count,
+		"fuel_limited":delivery_fraction<1.0,
+		"delivery_fraction":delivery_fraction,
+		"engine_throttle_actual":engine_states.map(func(engine: Dictionary) -> float: return float(engine.get("actual_throttle",0.0)))
 	}
 	return last_propulsion_result.duplicate(true)
 
@@ -613,12 +652,18 @@ func apply_persistent_state(state: Dictionary) -> bool:
 	for item in saved_engines:
 		if not item is Dictionary:
 			return false
-		saved_by_id[str(item.get("id", ""))] = bool(item.get("running", false))
+		saved_by_id[str(item.get("id", ""))] = item.duplicate(true)
 	for index in range(engine_states.size()):
 		var engine_id := str(engine_states[index]["id"])
 		if not saved_by_id.has(engine_id):
 			return false
-		engine_states[index]["running"] = bool(saved_by_id[engine_id])
+		var saved_engine: Dictionary = saved_by_id[engine_id]
+		engine_states[index]["running"] = bool(saved_engine.get("running",false))
+		engine_states[index]["actual_throttle"] = clampf(float(saved_engine.get("actual_throttle",0.0)),0.0,1.0)
+		engine_states[index]["ignition_elapsed_s"] = maxf(float(saved_engine.get("ignition_elapsed_s",0.0)),0.0)
+		engine_states[index]["restart_cooldown_remaining_s"] = maxf(float(saved_engine.get("restart_cooldown_remaining_s",0.0)),0.0)
+		engine_states[index]["health_fraction"] = clampf(float(saved_engine.get("health_fraction",1.0)),0.0,1.0)
+		engine_states[index]["failure_reason"] = str(saved_engine.get("failure_reason",""))
 	var saved_surfaces: Variant = state.get("aerodynamic_surfaces", [])
 	if not saved_surfaces is Array or saved_surfaces.size() != aerodynamic_surfaces.size():
 		return false
