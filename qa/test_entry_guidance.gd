@@ -22,6 +22,8 @@ func _run() -> void:
 	_check(float(burn.attitude_rate_limit_rad_s) > 0.45, "Flip permits faster attitude slew")
 	var touchdown: Dictionary = guidance.compute(0.0, Vector2(0.0, -1.0), 0.0)
 	_check(bool(touchdown.touchdown), "Touchdown state detected")
+	var unsafe_touchdown: Dictionary = guidance.compute(0.2, Vector2(25.0, 0.0), 0.0)
+	_check(not bool(unsafe_touchdown.touchdown), "Unsafe horizontal touchdown speed is rejected")
 	if failures.is_empty():
 		print("ENTRY_GUIDANCE_TESTS_PASS")
 		quit(0)
