@@ -1,0 +1,55 @@
+extends SceneTree
+
+const Simulator = preload("res://simulation/flight_simulator.gd")
+const FlightPlanModel = preload("res://simulation/flight_plan.gd")
+const Autopilot = preload("res://simulation/autopilot.gd")
+
+var failures: Array[String] = []
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
+	_check(FlightModel.atmospheric_density_kg_m3(0.0) > 1.2, "Sea-level atmosphere density")
+	_check(FlightModel.atmospheric_density_kg_m3(100000.0) == 0.0, "Atmosphere cutoff")
+	var sim = Simulator.new()
+	sim.vehicle.position_m = Vector2(0.0, 0.0)
+	sim.vehicle.dry_mass_kg = 100000.0
+	sim.vehicle.propellant_kg = 100000.0
+	sim.vehicle.thrust_vacuum_n = 2000000.0
+	for i in range(120):
+		sim.step(1.0 / 60.0, 1.0, 0.0)
+	_check(sim.vehicle.position_m.y > 0.0, "Powered vehicle lifts off")
+	_check(sim.vehicle.propellant_kg < 100000.0, "Propellant mass decreases")
+	_check(sim.vehicle.total_mass_kg() >= sim.vehicle.dry_mass_kg, "Vehicle mass never falls below dry mass")
+	_check(sim.telemetry_history.size() == 120, "Telemetry records every fixed-step sample")
+	var controller = Autopilot.new()
+	controller.engage(Autopilot.Mode.GRAVITY_TURN, 80000.0)
+	var command: Dictionary = controller.compute_commands({"altitude_m": 40000.0, "attitude_rad": 0.0, "vertical_speed_m_s": 100.0}, 1.0)
+	_check(bool(command.get("active", false)), "Autopilot engages")
+	_check(float(command.get("pitch_rad", 0.0)) > 0.0, "Gravity-turn autopilot commands pitch")
+	var manual: Dictionary = controller.compute_commands({"attitude_rad": 0.2}, 1.0, true)
+	_check(not bool(manual.get("active", true)), "Manual override immediately suspends autopilot")
+	var plan = FlightPlanModel.new()
+	_check(plan.steps.size() >= 3, "Default multi-step flight plan exists")
+	_check(plan.update_step(0, {"target_altitude_m": 2000.0}), "Flight plan step can be edited")
+	var encoded := plan.to_json()
+	var parsed = JSON.parse_string(encoded)
+	var restored = FlightPlanModel.new()
+	_check(parsed is Dictionary and restored.from_dict(parsed), "Flight plan JSON round-trip")
+	_check(restored.steps[0].target_altitude_m == 2000.0, "Edited flight plan value survives round-trip")
+	_check(not restored.add_step({"id": "", "action": "CUTOFF"}), "Invalid flight plan step rejected")
+	if failures.is_empty():
+		print("FLIGHT_EXECUTION_TESTS_PASS")
+		quit(0)
+	else:
+		for failure in failures:
+			push_error(failure)
+		print("FLIGHT_EXECUTION_TESTS_FAIL count=%d" % failures.size())
+		quit(1)
+
+func _check(condition: bool, description: String) -> void:
+	if condition:
+		print("PASS: " + description)
+	else:
+		failures.append(description)
