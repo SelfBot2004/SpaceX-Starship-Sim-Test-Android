@@ -262,7 +262,8 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 	sample["control_commands"] = {
 		"throttle": throttle,
 		"pitch_rad": pitch,
-		"gimbal_rad": gimbal_command
+		"gimbal_rad": gimbal_command,
+		"axial_roll_command": manual_roll_command
 	}
 	var new_event_codes: Array[String] = []
 	for event_index in range(last_recorded_stack_event_index, stack.events.size()):
