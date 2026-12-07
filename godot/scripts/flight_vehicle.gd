@@ -2689,6 +2689,7 @@ func telemetry() -> Dictionary:
 		"structural_component_names":structural_component_names.duplicate(),"structural_component_damage_fractions":structural_component_damage_fractions.duplicate(),
 		"mass_kg":mass,"dry_mass_kg":dry_mass_kg,"propellant_ratio":ratio,
 		"center_of_mass_local_m":[center_of_mass_local.x,center_of_mass_local.y,center_of_mass_local.z],
+		"propellant_center_of_mass_local_m":[propellant_center_of_mass_local.x,propellant_center_of_mass_local.y,propellant_center_of_mass_local.z],
 		"inertia_kg_m2":[current_inertia_kg_m2.x,current_inertia_kg_m2.y,current_inertia_kg_m2.z],
 		"thrust_to_weight":current_thrust_n / maxf(mass * float(atmosphere_settings.gravity_m_s2),0.001),
 		"dynamic_pressure_kpa":dynamic_pressure_pa / 1000.0,"max_q_kpa":max_q_pa / 1000.0,
