@@ -3,6 +3,7 @@ extends Control
 const APP_VERSION := "0.2.0"
 const FlightSimulator = preload("res://simulation/flight_simulator.gd")
 const FlightAutopilot = preload("res://simulation/autopilot.gd")
+const FlightPlanModel = preload("res://simulation/flight_plan.gd")
 const FlightViewScript = preload("res://app/flight_view.gd")
 
 var simulator
@@ -17,6 +18,7 @@ var engine_button: Button
 var autopilot_enabled := false
 var plan_step_input: SpinBox
 var plan_altitude_input: SpinBox
+var plan_action_input: OptionButton
 var time_warp_button: Button
 var pause_button: Button
 var simulation_paused := false
@@ -99,7 +101,7 @@ func _build_playable_console() -> void:
 	control_panel.name = "FlightControls"
 	control_panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	control_panel.offset_left = 12
-	control_panel.offset_top = -254
+	control_panel.offset_top = -286
 	control_panel.offset_right = -12
 	control_panel.offset_bottom = -10
 	add_child(control_panel)
@@ -135,30 +137,46 @@ func _build_playable_console() -> void:
 	_add_button(recovery_actions, "LOAD FLIGHT", _on_load_flight)
 	_add_button(recovery_actions, "RESET", _on_reset)
 
-	var plan_editor := HBoxContainer.new()
+	var plan_editor := VBoxContainer.new()
+	plan_editor.add_theme_constant_override("separation", 3)
 	controls.add_child(plan_editor)
+	var plan_selection_row := HBoxContainer.new()
+	plan_editor.add_child(plan_selection_row)
 	var step_label := Label.new()
 	step_label.text = "PLAN STEP"
-	plan_editor.add_child(step_label)
+	plan_selection_row.add_child(step_label)
 	plan_step_input = SpinBox.new()
 	plan_step_input.min_value = 1
-	plan_step_input.max_value = 32
+	plan_step_input.max_value = maxi(1, simulator.flight_plan.steps.size())
 	plan_step_input.step = 1
 	plan_step_input.value = 1
-	plan_editor.add_child(plan_step_input)
+	plan_step_input.custom_minimum_size = Vector2(76, 0)
+	plan_selection_row.add_child(plan_step_input)
+	var action_label := Label.new()
+	action_label.text = "ACTION"
+	plan_selection_row.add_child(action_label)
+	plan_action_input = OptionButton.new()
+	plan_action_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for action in FlightPlanModel.SUPPORTED_ACTIONS:
+		plan_action_input.add_item(str(action))
+	plan_selection_row.add_child(plan_action_input)
+	plan_step_input.value_changed.connect(_on_plan_step_selected)
+
+	var plan_edit_row := HBoxContainer.new()
+	plan_editor.add_child(plan_edit_row)
 	var target_label := Label.new()
-	target_label.text = "TARGET ALTITUDE (m)"
-	plan_editor.add_child(target_label)
+	target_label.text = "TARGET ALT (m)"
+	plan_edit_row.add_child(target_label)
 	plan_altitude_input = SpinBox.new()
 	plan_altitude_input.min_value = 0
 	plan_altitude_input.max_value = 2000000
 	plan_altitude_input.step = 1000
 	plan_altitude_input.value = 1500
 	plan_altitude_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	plan_editor.add_child(plan_altitude_input)
-	_add_button(plan_editor, "APPLY STEP", _on_apply_plan_step)
-	_add_button(plan_editor, "SAVE PLAN", _on_save_plan)
-	_add_button(plan_editor, "LOAD PLAN", _on_load_plan)
+	plan_edit_row.add_child(plan_altitude_input)
+	_add_button(plan_edit_row, "APPLY", _on_apply_plan_step)
+	_add_button(plan_edit_row, "SAVE", _on_save_plan)
+	_add_button(plan_edit_row, "LOAD", _on_load_plan)
 
 	var note := Label.new()
 	note.text = "Manual: throttle / pitch / gimbal. Flight plan: automated ascent, hot staging and orbital-guidance prototype. Recovery remains experimental."
