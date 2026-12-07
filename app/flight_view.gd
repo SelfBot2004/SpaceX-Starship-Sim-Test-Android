@@ -83,6 +83,16 @@ func _draw_vehicle(center: Vector2, attitude: float, axial_roll: float, booster_
 	draw_set_transform(center, -attitude, Vector2.ONE * camera_scale)
 	var source := Rect2(float(frame) * SPRITE_FRAME_WIDTH, row_y, SPRITE_FRAME_WIDTH, SPRITE_FRAME_HEIGHT)
 	draw_texture_rect_region(VEHICLE_SPRITE_SHEET, Rect2(-23.0, -65.0, 46.0, 130.0), source)
+	# Modular surface hardware is layered from the shared parts atlas.
+	if booster_frame:
+		draw_texture_rect_region(VEHICLE_PARTS_ATLAS, Rect2(-30.0, -24.0, 13.0, 27.0), Rect2(128.0, 64.0, 64.0, 64.0))
+		draw_texture_rect_region(VEHICLE_PARTS_ATLAS, Rect2(17.0, -24.0, 13.0, 27.0), Rect2(192.0, 64.0, 64.0, 64.0))
+	else:
+		draw_texture_rect_region(VEHICLE_PARTS_ATLAS, Rect2(-27.0, 26.0, 12.0, 20.0), Rect2(192.0, 64.0, 64.0, 64.0))
+		draw_texture_rect_region(VEHICLE_PARTS_ATLAS, Rect2(15.0, 26.0, 12.0, 20.0), Rect2(256.0, 64.0, 64.0, 64.0))
+	for engine_index in range(3):
+		var engine_x := -12.0 + float(engine_index) * 12.0
+		draw_texture_rect_region(VEHICLE_PARTS_ATLAS, Rect2(engine_x - 4.0, 45.0, 8.0, 12.0), Rect2(320.0 + float(engine_index) * 64.0, 0.0, 64.0, 64.0))
 	if powered and propellant > 0.0:
 		var throttle := clampf(active_stage.throttle if active_stage != null else 0.5, 0.0, 1.0)
 		var pulse := 0.88 + 0.12 * sinf(simulator.vehicle.simulation_time_s * 34.0)
