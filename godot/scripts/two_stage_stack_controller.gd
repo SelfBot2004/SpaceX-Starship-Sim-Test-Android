@@ -35,6 +35,7 @@ func connect_stages(ship: RigidBody3D, booster: SuperHeavyVehicle, stable_ship_i
 
 	ship_body = ship
 	booster_body = booster
+	booster_body.set_stack_attached(true)
 	ship_vehicle_id = stable_ship_id
 	stack_id = stable_stack_id
 	var joint := Generic6DOFJoint3D.new()
@@ -114,6 +115,7 @@ func separate_stages(separation_impulse_ns: float, ship_axis_local: Vector3 = Ve
 		return {"ok": false, "reason": "booster_phase_transition_rejected"}
 	if booster_body.hot_staging_required and not booster_body.hot_staging_ring.complete_stage_separation():
 		return {"ok":false,"reason":"hot_staging_ring_separation_transition_rejected"}
+	booster_body.set_stack_attached(false)
 
 	separation_complete = true
 	var expected_momentum_after: Vector3 = ship_body.linear_velocity * ship_mass + booster_body.linear_velocity * booster_mass
@@ -171,6 +173,7 @@ func restore_persistent_state(state: Dictionary, ship: RigidBody3D, booster: Sup
 	ship_vehicle_id = saved_ship_id
 	stack_id = saved_stack_id
 	separation_complete = was_separated
+	booster_body.set_stack_attached(not was_separated)
 	hot_staging_armed = bool(state.get("hot_staging_armed",false))
 	ship_ignition_registered = bool(state.get("ship_ignition_registered",false))
 	separation_event = saved_event.duplicate(true) if saved_event is Dictionary else {}
