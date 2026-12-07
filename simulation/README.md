@@ -29,7 +29,7 @@ This is an analytical orbit utility layer, not yet an integrated orbital flight 
 - The simulator now derives vehicle mass and engine thrust from the attached stage stack.
 - Engine propellant feed is limited to the active stage tank, so the booster cannot consume the ship's propellant.
 - Stage separation creates a detached booster flight body with its own mass, propellant, position and velocity; the ship continues as the active body.
-- The detached booster currently follows a ballistic trajectory. Boostback, entry burn, landing burn and tower catch remain future guidance/control phases.
+- The detached booster has prototype boostback/entry/landing guidance. A dual-tower catch registry now checks the selected tower’s alignment, catch height, relative speed, attitude and availability; this is a simplified envelope check, not full contact or structural-load simulation.
 - Added a prototype vertical powered-descent controller with bounded throttle and touchdown cutoff. It is integrated as the `LANDING_BURN` flight-plan action.
 - Stage masses and thrust values remain placeholder game parameters pending research-backed vehicle profiles.
 
@@ -45,10 +45,19 @@ This is an analytical orbit utility layer, not yet an integrated orbital flight 
 - The detached booster can be given an independent recovery guidance command through the simulator.
 - Telemetry records recovery phase and whether the tower catch envelope is met.
 - Flight plans support the `BOOSTER_RECOVERY` action and wait for the catch envelope before advancing.
-- The current controller is simplified planar guidance; it does not yet include grid-fin aerodynamics, engine relight constraints, full 6-DOF dynamics, tower contact geometry or a physical chopstick catch.
+- The current controller is simplified planar guidance. Both Pad 1/Tower 1 and Pad 2/Tower 2 can be selected for either Ship or Super Heavy. The booster path can complete a simplified catch and records a tower-specific event; Ship catch evaluation is exposed for the return-guidance path. Grid-fin aerodynamics, engine relight constraints, full 6-DOF dynamics, moving carriage kinematics, physical contact proxies and structural-load limits remain open.
 
 
 ## Entry and aerodynamic response
 - Flight state now calculates angle of attack from body attitude and relative flight-path direction, applies a bounded lift coefficient and lift force alongside drag, and reports AoA/Cl in telemetry.
 - Added an entry sequencer for entry, belly-flop, flip, landing-burn and touchdown phases. The simulator can execute it as an `ENTRY_SEQUENCE` flight-plan action.
 - Attitude slew rate is increased during the flip and reset after guidance ends. This is still a simplified 2D aerodynamic/control model; flap-specific force tables, heating, structural loads, 6-DOF attitude dynamics and realistic entry corridor logic remain open.
+
+
+## Dual tower catch registry
+- `catch_tower_registry.gd` defines two independently available installations: `tower_1_pad_1` and `tower_2_pad_2`.
+- Both towers advertise Ship and Super Heavy catch capability; selection is per vehicle stage.
+- Catch checks validate horizontal alignment, catch height, relative speed and attitude.
+- `FlightSimulator` exposes `set_ship_catch_tower`, `set_booster_catch_tower`, `attempt_ship_tower_catch` and `attempt_booster_tower_catch`.
+- A successful booster catch freezes the detached booster and records `SUPER_HEAVY_TOWER_CAUGHT`; a successful ship catch records `SHIP_TOWER_CAUGHT`.
+- Run `godot --headless --path . --script res://qa/test_catch_tower_registry.gd` for both-tower/both-stage envelope tests.
