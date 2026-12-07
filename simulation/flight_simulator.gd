@@ -74,6 +74,10 @@ func start_plan(plan: FlightPlan = null) -> bool:
 		return false
 	current_step_index = 0
 	plan_running = true
+	landing_guidance_active = false
+	orbital_guidance_active = false
+	booster_recovery_active = false
+	autopilot.disengage()
 	vehicle.powered = true
 	_apply_current_step()
 	return true
@@ -89,6 +93,7 @@ func stop_plan() -> void:
 func engage_landing_guidance() -> void:
 	landing_guidance.reset()
 	landing_guidance_active = true
+	orbital_guidance_active = false
 	autopilot.disengage()
 
 func disengage_landing_guidance() -> void:
