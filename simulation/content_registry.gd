@@ -29,11 +29,8 @@ func load_all(include_user_mods: bool = true) -> Dictionary:
 	return {"loaded_packs": packs.keys(), "disabled_packs": disabled_packs.duplicate(true), "errors": load_errors.duplicate()}
 
 func _load_user_mods() -> void:
-	if not DirAccess.dir_exists_absolute(MODS_DIRECTORY):
-		return
 	var directory := DirAccess.open(MODS_DIRECTORY)
 	if directory == null:
-		load_errors.append("Cannot open user mods directory")
 		return
 	var folders := directory.get_directories()
 	folders.sort()
