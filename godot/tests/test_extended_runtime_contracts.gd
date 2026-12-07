@@ -87,7 +87,7 @@ func _run() -> void:
 	_expect(csv.begins_with("sequence,time_s,channel,source,values_json"), "CSV export should include a stable header.")
 	_expect(ExporterScript.to_json(samples, {"build":"qa"}).contains("\"format_version\": 1"), "JSON export should include format version.")
 	var jsonl := ExporterScript.to_jsonl(samples, {"build":"qa","units":"SI","seed":42})
-	var jsonl_lines := jsonl.strip_edges().split("\\n")
+	var jsonl_lines := jsonl.strip_edges().split("\n")
 	_expect(jsonl_lines.size() == 3, "JSONL export should emit one metadata line and one line per telemetry record.")
 	var metadata_parser := JSON.new()
 	var first_parse := metadata_parser.parse(jsonl_lines[0])
