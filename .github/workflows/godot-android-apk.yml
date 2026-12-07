@@ -2,7 +2,7 @@ name: Godot Android Flight Test APK
 
 on:
   push:
-    branches: [ main, 'phase/**', 'feature/**' ]
+    branches: [ main, 'phase/**', 'feature/**', 'fix/**' ]
     paths:
       - 'godot/**'
       - 'tools/fetch_starship_v3_asset.sh'
@@ -113,8 +113,8 @@ jobs:
       - name: Run flight-model regression tests
         run: /tmp/godot-editor/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_flight_model.gd
 
-      - name: Run main-scene and powered-vehicle smoke test
-        run: /tmp/godot-editor/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_scene_smoke.gd
+      - name: Run fast Android main-scene packaging smoke test
+        run: timeout 180 /tmp/godot-editor/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_android_build_smoke.gd
 
       - name: Run automated ascent, landing and atmosphere tests
         run: /tmp/godot-editor/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_autopilot.gd
