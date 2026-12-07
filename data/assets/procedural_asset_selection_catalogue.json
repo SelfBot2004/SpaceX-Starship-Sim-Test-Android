@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "status": "eighteen_procedural_blockouts_twenty_five_gallery_options_including_four_raptor_configurations",
+  "status": "nineteen_procedural_preview_scenes_twenty_six_gallery_options",
   "units": "metres",
   "engine": "Godot 4.4.1",
   "selection_model": "Each entry is a selectable asset family; variants are separate configuration records and must not silently share historically different geometry.",
@@ -458,6 +458,28 @@
       "caveats": [
         "Visual blockout; no live telemetry binding or final UI design"
       ]
+    },
+    {
+      "id": "SHIP-INT-CUTAWAY-PROC",
+      "name": "Starship internal tank and feed-system cutaway",
+      "scene": "godot/scenes/assets/starship_internal_cutaway_procedural_preview.tscn",
+      "generator": "godot/tools/procedural_assets/procedural_vehicle_asset.gd",
+      "status": "schematic_internal_systems_blockout",
+      "variants": [
+        "Starship V3 study"
+      ],
+      "geometry": [
+        "two_pressure_vessel_volume_proxies",
+        "common_bulkhead_proxy",
+        "longitudinal_stringer_proxies",
+        "COPV_rack_proxies",
+        "main_feed_trunk_proxies",
+        "forward_vent_and_fill_line_proxies"
+      ],
+      "caveats": [
+        "Tank arrangement, COPV positions, feed routing and dimensions are schematic; no internal CAD or complete dimensioned public layout"
+      ],
+      "design_document": "docs/assets/STARSHIP_INTERNAL_SYSTEMS_CUTAWAY_NOTES.md"
     }
   ],
   "queued_selectable_families": [
@@ -623,7 +645,7 @@
   "collision_contract": "docs/assets/ASSET_COLLISION_AND_ARTICULATION_CONTRACT.md",
   "detailed_master_plan": "docs/assets/DETAILED_ASSET_DESIGN_MASTER_PLAN.md",
   "variant_matrix": "docs/assets/ASSET_VARIANT_CONFIGURATION_MATRIX.md",
-  "asset_gallery_option_count": 25,
+  "asset_gallery_option_count": 26,
   "support_asset_generator": "godot/tools/procedural_assets/procedural_support_asset.gd",
   "environment_asset_generator": "godot/tools/procedural_assets/procedural_environment_asset.gd"
 }
