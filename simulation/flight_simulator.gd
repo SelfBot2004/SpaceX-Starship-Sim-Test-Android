@@ -221,6 +221,8 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 			booster_catch_ready = bool(booster_command.catch_ready)
 			sample["booster_recovery_phase"] = booster_command.phase
 			sample["booster_catch_ready"] = booster_catch_ready
+			if booster_catch_ready:
+				booster_recovery_active = false
 		booster_body.step(dt, booster_throttle, booster_pitch)
 	sample["autopilot_active"] = (autopilot.mode != AutopilotModel.Mode.OFF or landing_guidance_active or orbital_guidance_active or entry_guidance_active) and not manual_override
 	sample["landing_guidance_active"] = landing_guidance_active
@@ -252,6 +254,7 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 	sample["stack_mass_kg"] = stack.total_mass_kg()
 	sample["booster_separated"] = booster_separated
 	sample["booster_recovery_active"] = booster_recovery_active
+	sample["booster_catch_ready"] = booster_catch_ready
 	if booster_body != null:
 		sample["booster_altitude_m"] = booster_body.position_m.y
 		sample["booster_speed_m_s"] = booster_body.velocity_m_s.length()
@@ -331,6 +334,9 @@ func _apply_current_step() -> void:
 			engage_entry_guidance()
 		"BOOSTER_RECOVERY":
 			engage_booster_recovery(float(item.get("target_downrange_m", 0.0)))
+		"BOOSTER_RECOVERY_START":
+			engage_booster_recovery(float(item.get("target_downrange_m", 0.0)))
+			_advance_event_step()
 		"LANDING_BURN":
 			engage_landing_guidance()
 		"LANDING_GUIDANCE_OFF":
