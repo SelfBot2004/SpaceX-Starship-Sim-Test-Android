@@ -59,7 +59,8 @@
         "base.feature.booster_recovery",
         "base.feature.tower_catch",
         "base.feature.engine_failures",
-        "base.feature.axial_roll"
+        "base.feature.axial_roll",
+        "base.feature.orbital_guidance"
       ]
     }
   ],
@@ -186,6 +187,14 @@
       "default_enabled": true,
       "requires": [],
       "conflicts": []
+    },
+    {
+      "id": "base.feature.orbital_guidance",
+      "display_name": "Orbital guidance",
+      "description": "Target-orbit insertion and orbital manoeuvre guidance.",
+      "default_enabled": true,
+      "requires": [],
+      "conflicts": []
     }
   ],
   "mission_profiles": [
@@ -201,7 +210,8 @@
         "base.feature.booster_recovery",
         "base.feature.tower_catch",
         "base.feature.engine_failures",
-        "base.feature.axial_roll"
+        "base.feature.axial_roll",
+        "base.feature.orbital_guidance"
       ]
     },
     {
