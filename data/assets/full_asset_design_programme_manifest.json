@@ -346,7 +346,9 @@
     ],
     "raptor_nozzle_profile_and_uv_generation_implemented": true,
     "starship_internal_systems_cutaway_created": true,
-    "super_heavy_internal_systems_cutaway_created": true
+    "super_heavy_internal_systems_cutaway_created": true,
+    "mechazilla_visual_articulation_pivots_created": true,
+    "mechazilla_physical_actuation_simulation_created": false
   },
   "godot_project_root": "godot/",
   "asset_gallery_scene": "godot/scenes/asset_gallery.tscn",
