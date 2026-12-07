@@ -169,6 +169,19 @@ func _build_raptor(root: Node3D, lod: int) -> void:
 	else:
 		# Raptor 3's externally simplified appearance is represented by integrated protected service surfaces.
 		_cylinder(root, "Integrated_controller_housing_proxy", 0.5, 0.22, Vector3(0, 0.88, 0), hot, max(12, radial_segments >> lod))
+	# Simplified turbomachinery / preburner study modules. Their positions and proportions are
+	# intentionally schematic; public exterior imagery does not define a complete internal layout.
+	if lod <= 1:
+		var turbomachinery := Node3D.new()
+		turbomachinery.name = "Turbomachinery_layout_study"
+		root.add_child(turbomachinery)
+		for side in [-1.0, 1.0]:
+			var side_label := "oxidizer" if side < 0.0 else "fuel"
+			_cylinder(turbomachinery, "Turbopump_%s_housing_proxy" % side_label, 0.27, 0.72, Vector3(side * 0.62, 0.52, 0.0), steel, 12, Vector3(0, 0, PI / 2.0))
+			_cylinder(turbomachinery, "Preburner_%s_proxy" % side_label, 0.2, 0.38, Vector3(side * 0.45, 1.02, 0.0), hot, 10)
+			_beam(turbomachinery, "Turbopump_%s_drive_shaft_proxy" % side_label, Vector3(side * 0.2, 0.48, 0.0), Vector3(side * 0.92, 0.48, 0.0), 0.07, dark)
+		_cylinder(turbomachinery, "Main_injector_dome_proxy", 0.48, 0.18, Vector3(0, 0.94, 0), steel, 16)
+		_cylinder(turbomachinery, "Combustion_chamber_jacket_proxy", 0.46, 0.76, Vector3(0, 0.34, 0), hot, 24)
 	if lod <= 2:
 		for i in range(6):
 			var a := TAU * float(i) / 6.0
