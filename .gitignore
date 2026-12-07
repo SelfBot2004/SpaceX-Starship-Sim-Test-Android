@@ -1,8 +1,22 @@
-.gradle/
-**/build/
-local.properties
-*.jks
+# Godot generated state
+.godot/
+.import/
+export.cfg
+
+# Android exports and local signing material
+build/
 *.keystore
-*.apk
-*.aab
+*.jks
+*.p12
+*.pem
+
+# Local QA output and logs
+qa-output/
+*.log
+*.jsonl
+
+# IDE and OS
+.vscode/
+.idea/
 .DS_Store
+Thumbs.db

@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "campaign_id": "starship_v1_flight_campaign",
+  "target_completed_flights_min": 40,
+  "target_completed_flights_max": 80,
+  "unit_tests_do_not_count_as_flights": true,
+  "execution_mode": "deterministic_local_first",
+  "seed_policy": "fixed_seed_set_for_regression_plus_recorded_randomized_seeds_for_exploration",
+  "dimensions": [
+    {
+      "id": "vehicle_stack",
+      "values": [
+        "ship_only",
+        "full_stack"
+      ]
+    },
+    {
+      "id": "propellant_mass",
+      "values": [
+        "nominal",
+        "reduced",
+        "high"
+      ]
+    },
+    {
+      "id": "propulsion",
+      "values": [
+        "nominal",
+        "single_engine_out",
+        "multiple_engine_out"
+      ]
+    },
+    {
+      "id": "aero_control",
+      "values": [
+        "nominal",
+        "degraded_flaps",
+        "degraded_grid_fins"
+      ]
+    },
+    {
+      "id": "environment",
+      "values": [
+        "calm",
+        "crosswind",
+        "gust",
+        "low_density",
+        "high_density"
+      ]
+    },
+    {
+      "id": "guidance",
+      "values": [
+        "manual_scripted",
+        "stability_assist",
+        "autopilot"
+      ]
+    },
+    {
+      "id": "mission",
+      "values": [
+        "suborbital_ascent",
+        "orbital_insertion",
+        "ship_entry_landing",
+        "booster_return",
+        "booster_catch",
+        "catch_abort_divert"
+      ]
+    },
+    {
+      "id": "persistence",
+      "values": [
+        "fresh_run",
+        "save_reload_resume"
+      ]
+    }
+  ],
+  "required_telemetry": [
+    "time_s",
+    "phase",
+    "altitude_m",
+    "position_m",
+    "velocity_mps",
+    "acceleration_mps2",
+    "attitude_deg",
+    "angular_velocity_dps",
+    "propellant_kg",
+    "mass_kg",
+    "dynamic_pressure_pa",
+    "throttle",
+    "engine_states",
+    "control_commands",
+    "event_codes"
+  ],
+  "required_events": [
+    "ignition",
+    "liftoff",
+    "max_q",
+    "engine_out",
+    "hot_stage",
+    "stage_separation",
+    "orbit_insertion",
+    "entry_interface",
+    "belly_flop",
+    "flip",
+    "landing_burn",
+    "touchdown",
+    "booster_boostback",
+    "booster_entry",
+    "catch_go_no_go",
+    "catch_contact",
+    "catch_abort",
+    "save",
+    "load",
+    "mission_complete"
+  ],
+  "outcome_states": [
+    "PASS",
+    "FAIL",
+    "ABORTED",
+    "INVALID",
+    "BLOCKED"
+  ],
+  "campaign_gates": [
+    "Each counted run executes a complete end-to-end objective, or a documented valid failure outcome.",
+    "Every run records build SHA, app version, simulation model version, scenario ID, seed and vehicle configuration.",
+    "A crash, missing telemetry or invalid initial state is INVALID, not a passed flight.",
+    "Repeat runs use identical seeds/configuration for regression comparison.",
+    "Cloud upload is optional; local evidence must survive network failure."
+  ]
+}

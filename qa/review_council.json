@@ -1,0 +1,240 @@
+{
+  "schema_version": 1,
+  "council_name": "Starship Flight Sandbox — 15-specialist review council",
+  "council_type": "AI-assisted specialist review personas; not a claim of 15 human reviewers",
+  "verdicts": [
+    "PASS",
+    "PARTIAL_PASS",
+    "FAIL",
+    "BLOCKED",
+    "NOT_APPROVED"
+  ],
+  "approval_rule": "NOT_APPROVED if any critical/high blocker remains, evidence is missing, or the required physical-device gate has not been completed.",
+  "reviewers": [
+    {
+      "id": "flight_dynamics",
+      "name": "Flight Dynamics Reviewer",
+      "focus": "Trajectory integration, stability, forces, timestep and numerical drift",
+      "required_output": [
+        "severity",
+        "finding",
+        "evidence_ref",
+        "reproduction_steps",
+        "rationale",
+        "proposed_action",
+        "regression_test",
+        "confidence"
+      ]
+    },
+    {
+      "id": "propulsion",
+      "name": "Propulsion Reviewer",
+      "focus": "Engine state, thrust curves, throttle, fuel use, feed-system approximations and engine-out behaviour",
+      "required_output": [
+        "severity",
+        "finding",
+        "evidence_ref",
+        "reproduction_steps",
+        "rationale",
+        "proposed_action",
+        "regression_test",
+        "confidence"
+      ]
+    },
+    {
+      "id": "gnc",
+      "name": "Guidance Navigation and Control Reviewer",
+      "focus": "PID behaviour, actuator limits, handoffs, stability assist and autopilot transitions",
+      "required_output": [
+        "severity",
+        "finding",
+        "evidence_ref",
+        "reproduction_steps",
+        "rationale",
+        "proposed_action",
+        "regression_test",
+        "confidence"
+      ]
+    },
+    {
+      "id": "aerodynamics",
+      "name": "Aerodynamics and Re-entry Reviewer",
+      "focus": "Atmospheric model, drag, lift, dynamic pressure, heating proxies and entry corridor",
+      "required_output": [
+        "severity",
+        "finding",
+        "evidence_ref",
+        "reproduction_steps",
+        "rationale",
+        "proposed_action",
+        "regression_test",
+        "confidence"
+      ]
+    },
+    {
+      "id": "thermal",
+      "name": "Thermal Protection Reviewer",
+      "focus": "TPS assumptions, thermal exposure, heating logic and reuse limitations",
+      "required_output": [
+        "severity",
+        "finding",
+        "evidence_ref",
+        "reproduction_steps",
+        "rationale",
+        "proposed_action",
+        "regression_test",
+        "confidence"
+      ]
+    },
+    {
+      "id": "structures",
+      "name": "Structures and Loads Reviewer",
+      "focus": "Mass properties, loads, contact forces, damage thresholds and separation impulses",
+      "required_output": [
+        "severity",
+        "finding",
+        "evidence_ref",
+        "reproduction_steps",
+        "rationale",
+        "proposed_action",
+        "regression_test",
+        "confidence"
+      ]
+    },
+    {
+      "id": "booster_recovery",
+      "name": "Booster Recovery Reviewer",
+      "focus": "Boostback, entry, landing guidance, fuel reserve and divert logic",
+      "required_output": [
+        "severity",
+        "finding",
+        "evidence_ref",
+        "reproduction_steps",
+        "rationale",
+        "proposed_action",
+        "regression_test",
+        "confidence"
+      ]
+    },
+    {
+      "id": "mechazilla",
+      "name": "Ship Catch and Mechazilla Reviewer",
+      "focus": "Catch envelope, tower-relative motion, contact geometry, capture loads and abort",
+      "required_output": [
+        "severity",
+        "finding",
+        "evidence_ref",
+        "reproduction_steps",
+        "rationale",
+        "proposed_action",
+        "regression_test",
+        "confidence"
+      ]
+    },
+    {
+      "id": "orbital",
+      "name": "Orbital Mechanics and RPO Reviewer",
+      "focus": "Orbit state, insertion, deorbit, rendezvous and payload operations",
+      "required_output": [
+        "severity",
+        "finding",
+        "evidence_ref",
+        "reproduction_steps",
+        "rationale",
+        "proposed_action",
+        "regression_test",
+        "confidence"
+      ]
+    },
+    {
+      "id": "ground_ops",
+      "name": "Launch Site and Ground Operations Reviewer",
+      "focus": "Pad/tower interactions, launch sequencing, ground clearance and turnaround",
+      "required_output": [
+        "severity",
+        "finding",
+        "evidence_ref",
+        "reproduction_steps",
+        "rationale",
+        "proposed_action",
+        "regression_test",
+        "confidence"
+      ]
+    },
+    {
+      "id": "mission_control_ux",
+      "name": "Mission Control UX Reviewer",
+      "focus": "Telemetry hierarchy, warnings, phase awareness and information clarity",
+      "required_output": [
+        "severity",
+        "finding",
+        "evidence_ref",
+        "reproduction_steps",
+        "rationale",
+        "proposed_action",
+        "regression_test",
+        "confidence"
+      ]
+    },
+    {
+      "id": "touch_accessibility",
+      "name": "Touch and Accessibility Reviewer",
+      "focus": "Touch target sizing, gesture conflicts, safe areas, readability and accessible controls",
+      "required_output": [
+        "severity",
+        "finding",
+        "evidence_ref",
+        "reproduction_steps",
+        "rationale",
+        "proposed_action",
+        "regression_test",
+        "confidence"
+      ]
+    },
+    {
+      "id": "android_performance",
+      "name": "Android Performance Reviewer",
+      "focus": "CPU/GPU frame time, memory, thermal throttling, loading and device compatibility",
+      "required_output": [
+        "severity",
+        "finding",
+        "evidence_ref",
+        "reproduction_steps",
+        "rationale",
+        "proposed_action",
+        "regression_test",
+        "confidence"
+      ]
+    },
+    {
+      "id": "persistence",
+      "name": "Persistence and Data Integrity Reviewer",
+      "focus": "Save/load, schema migrations, corruption recovery, deterministic seeds and export integrity",
+      "required_output": [
+        "severity",
+        "finding",
+        "evidence_ref",
+        "reproduction_steps",
+        "rationale",
+        "proposed_action",
+        "regression_test",
+        "confidence"
+      ]
+    },
+    {
+      "id": "qa_repro_licensing",
+      "name": "QA Reproducibility and Licensing Reviewer",
+      "focus": "Test evidence, reproducibility, provenance, third-party notices and release compliance",
+      "required_output": [
+        "severity",
+        "finding",
+        "evidence_ref",
+        "reproduction_steps",
+        "rationale",
+        "proposed_action",
+        "regression_test",
+        "confidence"
+      ]
+    }
+  ]
+}
