@@ -91,6 +91,7 @@ func _run() -> void:
 	booster.hot_staging_ring.tick(120.0)
 	_expect(booster.hot_staging_ring.ring_state == "SEPARATED","V3 integrated hot-stage must remain attached after the nominal V2 jettison delay.")
 	var saved: Dictionary = booster.get_persistent_state()
+	_expect(saved.engine_states[0]["gimbal_actual_rad"] is Array and saved.engine_states[0]["gimbal_command_rad"] is Array,"Engine gimbal state must serialize to World-safe numeric arrays.")
 	var restored = BoosterScript.new()
 	root.add_child(restored)
 	await process_frame
