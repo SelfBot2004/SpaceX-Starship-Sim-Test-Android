@@ -60,7 +60,6 @@ func _test_separation_momentum() -> void:
 	ship.gravity_scale = 0.0
 	var booster := await _make_booster("qa_physics_stack_booster")
 	booster.gravity_scale = 0.0
-	booster.mass = 180000.0
 	booster.position = Vector3(0.0,0.0,0.0)
 	ship.position = Vector3(0.0,80.0,0.0)
 	root.add_child(ship)
@@ -71,12 +70,14 @@ func _test_separation_momentum() -> void:
 	_check(booster.set_flight_phase("ASCENT") and booster.set_flight_phase("STAGING"), "Booster enters staging through legal phase transitions.")
 	ship.linear_velocity = Vector3(12.0,85.0,-3.0)
 	booster.linear_velocity = Vector3(12.0,85.0,-3.0)
-	var before := ship.linear_velocity*ship.mass + booster.linear_velocity*booster.mass
+	var booster_mass_before := booster.mass
+	var before := ship.linear_velocity*ship.mass + booster.linear_velocity*booster_mass_before
 	var rejected := stack.separate_stages(0.0)
 	_check(not bool(rejected.get("ok",false)), "Zero separation impulse is rejected without releasing the joint.")
 	var impulse_ns := 240000.0
 	var event: Dictionary = stack.separate_stages(impulse_ns,Vector3.UP)
 	var after := ship.linear_velocity*ship.mass + booster.linear_velocity*booster.mass
+	_check(is_equal_approx(booster.mass,booster_mass_before), "Booster mass remains consistent with its configured dry mass and remaining propellant across separation.")
 	_check(bool(event.get("ok",false)), "Valid staging impulse releases the interstage joint.")
 	_check((after-before).length() < 0.05, "Equal-and-opposite separation impulses conserve total linear momentum; error %.6f kg m/s." % (after-before).length())
 	_check(absf((ship.linear_velocity.y-85.0)-impulse_ns/ship.mass) < 0.001, "Ship receives the expected +J/m velocity increment.")
