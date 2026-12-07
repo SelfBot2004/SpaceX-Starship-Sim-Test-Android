@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "programme": "full_starship_simulator_asset_design",
   "branch": "assets/full-simulator-asset-design-programme",
-  "status": "eighteen_procedural_blockouts_twenty_two_gallery_options",
+  "status": "eighteen_procedural_blockouts_twenty_five_gallery_options_raptor_generation_variants",
   "target_engine": "Godot 4.4.1",
   "target_platform": "Android ARM64 first; Samsung Galaxy A15 5G validation target",
   "lod_levels": [
@@ -337,7 +337,14 @@
       "Super Heavy V3"
     ],
     "support_asset_generator_created": true,
-    "environment_vfx_ui_blockouts_created": true
+    "environment_vfx_ui_blockouts_created": true,
+    "raptor_generation_variants_created": [
+      "Raptor 2 sea-level",
+      "Raptor 2 vacuum",
+      "Raptor 3 sea-level",
+      "Raptor 3 vacuum"
+    ],
+    "raptor_nozzle_profile_and_uv_generation_implemented": true
   },
   "godot_project_root": "godot/",
   "asset_gallery_scene": "godot/scenes/asset_gallery.tscn",
@@ -365,9 +372,10 @@
     "docs/assets/DETAILED_ASSET_DESIGN_MASTER_PLAN.md",
     "docs/assets/ASSET_VARIANT_CONFIGURATION_MATRIX.md",
     "docs/assets/ASSET_MATERIAL_AND_TEXTURE_SPECIFICATION.md",
-    "docs/assets/ASSET_COLLISION_AND_ARTICULATION_CONTRACT.md"
+    "docs/assets/ASSET_COLLISION_AND_ARTICULATION_CONTRACT.md",
+    "docs/assets/RAPTOR_GENERATION_GEOMETRY_AND_CALIBRATION.md"
   ],
   "support_asset_generator": "godot/tools/procedural_assets/procedural_support_asset.gd",
-  "gallery_option_count": 22,
+  "gallery_option_count": 25,
   "environment_asset_generator": "godot/tools/procedural_assets/procedural_environment_asset.gd"
 }
