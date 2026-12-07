@@ -6,7 +6,13 @@ const PREVIEW_SCENES := [
 	"res://scenes/assets/raptor_engine_procedural_preview.tscn",
 	"res://scenes/assets/mechazilla_tower_procedural_preview.tscn",
 	"res://scenes/assets/olm_pad2_procedural_preview.tscn",
-	"res://scenes/assets/propellant_farm_procedural_preview.tscn"
+	"res://scenes/assets/propellant_farm_procedural_preview.tscn",
+	"res://scenes/assets/transporter_procedural_preview.tscn",
+	"res://scenes/assets/barge_procedural_preview.tscn",
+	"res://scenes/assets/hangar_procedural_preview.tscn",
+	"res://scenes/assets/satellite_payload_procedural_preview.tscn",
+	"res://scenes/assets/hls_lander_procedural_preview.tscn",
+	"res://scenes/assets/inspection_stand_procedural_preview.tscn"
 ]
 
 func _initialize() -> void:
