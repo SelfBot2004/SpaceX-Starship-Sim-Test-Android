@@ -142,3 +142,8 @@ static func combined_mass_properties(dry_mass_kg: float, propellant_mass_kg: flo
 static func heat_damage_step(current_damage: float, temperature_k: float, threshold_k: float, delta_s: float, damage_rate_per_k_s: float) -> float:
 	var excess := maxf(temperature_k - threshold_k, 0.0)
 	return clampf(current_damage + excess * maxf(delta_s, 0.0) * maxf(damage_rate_per_k_s, 0.0), 0.0, 1.0)
+
+
+static func overload_damage_step(current_damage: float, load_fraction: float, delta_s: float, damage_rate_per_s: float = 0.04) -> float:
+	var overload := maxf(load_fraction - 1.0, 0.0)
+	return clampf(current_damage + overload * maxf(delta_s, 0.0) * maxf(damage_rate_per_s, 0.0), 0.0, 1.0)
