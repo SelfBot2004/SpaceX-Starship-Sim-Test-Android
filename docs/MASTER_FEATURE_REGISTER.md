@@ -3,7 +3,7 @@
 **Decision:** The project owner has approved the complete positive-feature wishlist from the 7 December 2026 planning session for inclusion in the development scope. This register is the canonical backlog for those ideas.
 **Status:** Every item below begins as **PLANNED** unless the implementation audit explicitly proves otherwise. Inclusion is approval to design and develop the feature, not a claim that it exists.
 **Priority rule:** Build a complete, dependable Earth-based simulator first. Moon/Mars and wider Solar System work remain approved long-term expansion, not a reason to bypass the Earth simulator gates.
-**Product constraints:** Exactly four persistent independent Worlds; Android-first with the Galaxy A15 5G as the initial device; sandbox-first; no career progression; no fake physics; no forced online dependency; no subscription/energy gate; no SpaceX logo or false affiliation. Do not introduce excluded business-management/tycoon gameplay or a replay-system product loop.
+**Product constraints:** One persistent primary Starbase World for the initial release; Android-first with the Galaxy A15 5G as the initial device; sandbox-first; no career progression; no fake physics; no forced online dependency; no subscription/energy gate; no SpaceX logo or false affiliation. Do not introduce excluded business-management/tycoon gameplay or a replay-system product loop.
 
 ## Owner-approved initial-release scope override — 7 December 2026
 
@@ -17,14 +17,14 @@ The register below remains a catalogue of ideas and prior approved wishlist entr
 - Split large items into small issues/commits with measurable acceptance criteria.
 - Mark a feature IMPLEMENTED only when runtime behaviour is wired in; AUTOMATED TESTED only when relevant CI tests pass; DEVICE TESTED only after physical Android validation; RELEASED only after the release gate.
 - Keep real-world facts, reconstructed values, estimates, engineering inferences and simulator-designed content visibly distinct.
-- If two ideas conflict, preserve the product constraints above and prefer physical consistency, four-World integrity, mobile stability and a complete Earth loop.
+- If two ideas conflict, preserve the product constraints above and prefer physical consistency, single-World integrity, mobile stability and a complete Earth loop.
 - Features that require engineering models must be implemented at the fidelity the available evidence supports. Never fabricate confidential vehicle data or present a game approximation as validated flight software.
 
 ## A. Application identity, launch flow and navigation
 
 1. A polished original title screen with the project name, version, build identity and clear entry into the simulator.
-2. A concise first-run explanation of the four-World sandbox and the difference between simulation, experimental approximations and cinematic presentation.
-3. A World selection screen showing four persistent slots, each with a saved thumbnail, name, location, simulation date, active vehicle and last state.
+2. A concise first-run explanation of the single persistent Starbase sandbox and the difference between simulation, experimental approximations and cinematic presentation.
+3. A primary Starbase World entry/resume screen showing save status, location, simulation date, active vehicle and last state.
 4. Create, rename, load, reset and delete controls for each World, with destructive-action confirmation and backup awareness.
 5. A fast resume option that returns to the last active World without silently changing its simulation state.
 6. A main navigation structure for Flight Deck, Mission Planner, Vehicle Hangar, Launch Complex, Recovery/Service, Orbital Operations, Flight Data Centre, Settings and Credits.
@@ -734,7 +734,7 @@ The register below remains a catalogue of ideas and prior approved wishlist entr
 ### Release train 0 — Product foundation and trustworthy current build
 - Confirm current branch/commit and reconcile stale documentation.
 - Install the current APK on the Galaxy A15; record baseline performance, thermal behaviour, memory, touch and lifecycle results.
-- Stabilise four-World save integrity and diagnostics.
+- Stabilise single-World save integrity and diagnostics.
 - Establish authoritative simulation state, fixed-step/time-warp rules and physics/data contracts.
 - Create the complete feature-status register and acceptance test index.
 
@@ -751,10 +751,11 @@ The register below remains a catalogue of ideas and prior approved wishlist entr
 - Validate both vehicles' manual/autopilot handoff and independent failure modes.
 - Complete ground operations and turnaround for both stages.
 
-### Release train 3 — Full Earth facilities and persistent sandbox
-- Build the Starbase complex, Kennedy and other evidence-backed Earth sites.
-- Complete vehicle catalogue runtime, full preview/route planner and facility compatibility.
-- Expand all four Worlds to persist vehicles, facilities, mobile assets, inventory, damage, maintenance, weather and missions.
+### Release train 3 — Focused Starbase facilities and persistent sandbox
+- Complete one performance-bounded primary Starbase launch/recovery area and its essential ground systems.
+- Complete the current/milestone vehicle catalogue runtime and facility compatibility needed by the core flight loop.
+- Persist vehicles, facilities, damage, maintenance, basic environment settings and missions in the single initial-release World.
+- Kennedy/VAB, other full Earth sites and multi-World persistence remain deferred.
 - Add payloads, satellites, deployment and persistent orbital objects.
 - Add construction/placement and scenario editing.
 
@@ -782,7 +783,7 @@ The register below remains a catalogue of ideas and prior approved wishlist entr
 
 - A feature has a defined owner subsystem, data contract, dependencies, acceptance tests and lifecycle status.
 - Physical events emerge from physical state and contacts; no cinematic shortcut can substitute for simulation.
-- All persistent entities are World-owned and survive scene transitions and app restarts.
+- All persistent entities are owned by the single initial-release World and survive scene transitions and app restarts.
 - All mission and vehicle choices are checked for physical/site/payload compatibility.
 - UI, audio and visual effects reflect the authoritative simulation state.
 - All numerical claims carry evidence provenance and uncertainty.
