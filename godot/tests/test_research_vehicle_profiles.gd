@@ -48,19 +48,27 @@ func _run_tests() -> void:
 	_expect(weld_root != null,"Procedural Ship should expose a dedicated ring-weld detail group.")
 	var ship_ring_seam_count := 0
 	var ship_longitudinal_weld_count := 0
+	var ship_ring_seam_positions: Array[float] = []
 	var weld_nodes: Array = weld_root.get_children() if weld_root != null else []
 	for weld_node in weld_nodes:
 		if weld_node.name.begins_with("ShipRingSeam_"):
 			ship_ring_seam_count += 1
+			ship_ring_seam_positions.append(weld_node.position.y)
 		if weld_node.name.begins_with("ShipLongitudinalWeld_"):
 			ship_longitudinal_weld_count += 1
 	_expect(ship_ring_seam_count == 20,"A 21-course Ship barrel must have 20 internal circumferential ring joints at 1.83 m spacing.")
 	_expect(ship_longitudinal_weld_count == 20,"Each rolled Ship ring course should have one longitudinal sheet-closing weld detail.")
+	for seam_index in range(1,ship_ring_seam_positions.size()):
+		_expect(is_equal_approx(absf(ship_ring_seam_positions[seam_index]-ship_ring_seam_positions[seam_index-1]),1.83),"Circumferential Ship welds must use the researched 1.83 m ring pitch.")
 	vehicle.apply_research_profile("v1_ship",true)
 	_expect(is_equal_approx(vehicle.current_profile_scale_y,11.9/13.7),"V1 should shorten only the nose section while preserving the 38.4 m barrel.")
 	_expect(is_equal_approx(vehicle.body_visual_root.scale.y,1.0),"Historical Ship body barrel and 1.83 m ring courses must not be vertically compressed.")
 	var v1_nose_root := vehicle.get_node_or_null("ProceduralBodyFallback/ProfileScaledNoseAndForwardHardware") as Node3D
 	_expect(v1_nose_root != null and is_equal_approx(v1_nose_root.scale.y,11.9/13.7),"V1 nose should use the shorter 50.3 m overall envelope.")
+	var v1_nose_top_m := v1_nose_root.position.y+v1_nose_root.scale.y*29.6 if v1_nose_root != null else 0.0
+	_expect(is_equal_approx(v1_nose_top_m-(-22.5),50.3),"V1 procedural visual envelope should total 50.3 m without compressing its barrel.")
+	var v1_collision := vehicle.get_node_or_null("CollisionShape3D") as CollisionShape3D
+	_expect(v1_collision != null and v1_collision.shape is CapsuleShape3D and is_equal_approx((v1_collision.shape as CapsuleShape3D).height,50.3),"V1 collision capsule should match the 50.3 m reference envelope.")
 	vehicle.apply_research_profile("sn15",true)
 	var wear_root := vehicle.get_node_or_null("ProceduralBodyFallback/HistoricalSurfaceWear") as Node3D
 	_expect(wear_root != null and wear_root.visible,"Early SN articles should use the separate historical handling/weld-weathering layer.")
