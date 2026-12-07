@@ -89,11 +89,11 @@ func connect_stages(ship: RigidBody3D, booster: SuperHeavyVehicle, stable_ship_i
 	joint.global_transform = Transform3D(ship.global_basis,interface_position)
 	for axis in ["x", "y", "z"]:
 		joint.set("linear_limit_%s/enabled" % axis, true)
-		joint.set("linear_limit_%s/lower_distance" % axis, 0.0)
-		joint.set("linear_limit_%s/upper_distance" % axis, 0.0)
+		joint.set("linear_limit_%s/lower_distance" % axis, -0.001)
+		joint.set("linear_limit_%s/upper_distance" % axis, 0.001)
 		joint.set("angular_limit_%s/enabled" % axis, true)
-		joint.set("angular_limit_%s/lower_angle" % axis, 0.0)
-		joint.set("angular_limit_%s/upper_angle" % axis, 0.0)
+		joint.set("angular_limit_%s/lower_angle" % axis, -0.001)
+		joint.set("angular_limit_%s/upper_angle" % axis, 0.001)
 	interstage_joint = joint
 	stages_connected.emit(ship_body, booster_body)
 	hot_staging_armed = false
