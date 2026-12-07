@@ -5,11 +5,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 BATTERIES = [
-("01","The Propulsion Traditionalist","Engine ignition, thrust, propellant and feed",["test_super_heavy_vehicle.gd"],["Thrust/mass-flow calibration sweep","Feed-pressure starvation response"]),
-("02","The Physics Purist","Rigid-body integration and coupled-stack momentum",["test_integrated_two_stage_flight.gd","test_two_stage_stack.gd"],["Bounded per-tick acceleration and velocity","Single gravity and thrust accounting","Momentum-conservation sweep"]),
+("01","The Propulsion Traditionalist","Engine ignition, thrust, propellant and feed",["test_super_heavy_vehicle.gd","test_qa_physics_forensics.gd"],["Thrust/mass-flow calibration sweep","Feed-pressure starvation response"]),
+("02","The Physics Purist","Rigid-body integration and coupled-stack momentum",["test_qa_physics_forensics.gd","test_integrated_two_stage_flight.gd","test_two_stage_stack.gd"],["Bounded per-tick acceleration and velocity","Single gravity and thrust accounting","Momentum-conservation sweep"]),
 ("03","The Guidance Absolutist","Autopilot and flight-phase control",["test_autopilot.gd","test_starship_flight_systems.gd"],["Guidance state response","Full trajectory cross-track, attitude and dynamic-pressure envelope"]),
-("04","The Structural Skeptic","Tank, engine-bay and stack loads",["test_super_heavy_vehicle.gd","test_integrated_two_stage_flight.gd"],["Calibrated load injection by component","Damage propagation and safe shutdown"]),
-("05","The Staging Hardliner","Hot-stage ignition and separation",["test_hot_staging_ring.gd","test_two_stage_stack.gd"],["Ignition interlocks and lifecycle","Multi-attitude, angular-rate and collision-free separation"]),
+("04","The Structural Skeptic","Tank, engine-bay and stack loads",["test_super_heavy_vehicle.gd","test_qa_structural_fault_injection.gd","test_integrated_two_stage_flight.gd"],["Calibrated load injection by component","Damage propagation and safe shutdown"]),
+("05","The Staging Hardliner","Hot-stage ignition and separation",["test_hot_staging_ring.gd","test_two_stage_stack.gd","test_qa_staging_fault_matrix.gd"],["Ignition interlocks and lifecycle","Multi-attitude, angular-rate and collision-free separation"]),
 ("06","The Thermal Alarmist","Plume heating and thermal protection",["test_hot_staging_ring.gd"],["Thermal soak and exposure-duration sweep","Protection-layer failure limits; not CFD"]),
 ("07","The Aerodynamics Contrarian","Atmosphere, drag, lift and control surfaces",["test_flight_model.gd","test_research_vehicle_profiles.gd"],["Mach/density/wind/angle-of-attack sweep","Grid-fin authority and coefficient boundaries"]),
 ("08","The Recovery Cynic","Boostback, entry, landing, splashdown and catch",["test_super_heavy_catch.gd","test_ocean_recovery_model.gd","test_flight_planner_recovery_options.gd"],["Contact and catch envelope","Complete booster recovery trajectory and reserve"]),
@@ -18,7 +18,7 @@ BATTERIES = [
 ("11","The Reliability Paranoiac","Determinism, hangs and repeatability",["test_hot_staging_ring.gd","test_super_heavy_catch.gd"],["Repeat each suite twice","Compare telemetry hashes and seeded outputs"]),
 ("12","The Test-Quality Prosecutor","Black-box coverage and false confidence",["test_integrated_two_stage_flight.gd"],["Scene-driven physics-frame test","Pair white-box tests with public-control tests"]),
 ("13","The Telemetry Stickler","Units, traces and reproducibility",["test_integrated_two_stage_flight.gd","test_gameplay_qa.gd"],["Failure context includes phase, mass, thrust and propellant","Structured per-tick JSONL with units and replay seed"]),
-("14","The Adversarial Breaker","Engine-out, relight, feed, sensor and actuator faults",["test_super_heavy_vehicle.gd","test_super_heavy_catch.gd","test_world_store.gd","test_hot_staging_ring.gd"],["Injected faults lead to observable safe states","Unified engine/feed/sensor/actuator/save fault matrix"]),
+("14","The Adversarial Breaker","Engine-out, relight, feed, sensor and actuator faults",["test_super_heavy_vehicle.gd","test_super_heavy_catch.gd","test_world_store.gd","test_hot_staging_ring.gd","test_qa_physics_forensics.gd","test_qa_structural_fault_injection.gd","test_qa_staging_fault_matrix.gd"],["Injected faults lead to observable safe states","Unified engine/feed/sensor/actuator/save fault matrix"]),
 ("15","The Release Gatekeeper","Exact-commit evidence and release criteria",["test_scene_smoke.gd"],["All critical suites green on exact commit","No open critical/high defects and separate handset sign-off"])
 ]
 GAPS={
