@@ -69,6 +69,7 @@ func _run() -> void:
 	_expect(booster.set_flight_phase("STAGING"), "Booster must transition from ascent into staging.")
 	_expect(stack.begin_hot_staging(), "The V3 hot-staging ring must arm before Ship ignition.")
 	ship.set_control_mode("MANUAL")
+	print("TRACE ship ignition readiness: mode=%s phase=%s engines=%d cooldowns=%s" % [ship.control_mode,ship.autopilot_phase,ship.engine_running.size(),ship.engine_restart_cooldown_remaining_s])
 	ship.set_throttle(0.65)
 	for engine_index in range(ship.engine_running.size()):
 		_expect(ship.set_engine_running(engine_index, true), "Each Ship engine must accept ignition while the stack is in staging.")
