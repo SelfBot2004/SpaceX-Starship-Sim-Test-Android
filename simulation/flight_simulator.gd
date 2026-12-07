@@ -32,6 +32,7 @@ var ship_caught := false
 var selected_rocket_id := "base.starship_super_heavy"
 var selected_launchpad_id := "base.starbase_pad_2"
 var selected_mission_profile_id := "base.profile.full_mission"
+var selected_content_pack_versions: Dictionary = {}
 var enabled_features: Dictionary = {}
 const DEFAULT_FEATURE_IDS := [
 	"base.feature.autopilot", "base.feature.flight_plan", "base.feature.hot_staging",
@@ -59,7 +60,7 @@ func _set_default_features() -> void:
 	for feature_id in DEFAULT_FEATURE_IDS:
 		enabled_features[feature_id] = true
 
-func configure_content(rocket_definition: Dictionary, launchpad_definition: Dictionary, profile_id: String, feature_ids: Array) -> bool:
+func configure_content(rocket_definition: Dictionary, launchpad_definition: Dictionary, profile_id: String, feature_ids: Array, pack_versions: Dictionary = {}) -> bool:
 	if vehicle.time_s > 0.0 or vehicle.powered or booster_separated:
 		return false
 	var candidate_stack = StackModel.new()
@@ -92,6 +93,7 @@ func configure_content(rocket_definition: Dictionary, launchpad_definition: Dict
 	selected_rocket_id = str(rocket_definition.get("id", ""))
 	selected_launchpad_id = str(launchpad_definition.get("id", ""))
 	selected_mission_profile_id = profile_id
+	selected_content_pack_versions = pack_versions.duplicate(true)
 	enabled_features.clear()
 	for feature_id in feature_ids:
 		enabled_features[str(feature_id)] = true
@@ -638,6 +640,7 @@ func to_dict() -> Dictionary:
 		"selected_rocket_id": selected_rocket_id,
 		"selected_launchpad_id": selected_launchpad_id,
 		"selected_mission_profile_id": selected_mission_profile_id,
+		"selected_content_pack_versions": selected_content_pack_versions.duplicate(true),
 		"enabled_features": enabled_features.duplicate(true),
 		"entry_guidance_active": entry_guidance_active,
 		"orbital_target_altitude_m": orbital_guidance.target_altitude_m,
@@ -688,6 +691,7 @@ func from_dict(data: Dictionary) -> bool:
 	selected_rocket_id = str(data.get("selected_rocket_id", "base.starship_super_heavy"))
 	selected_launchpad_id = str(data.get("selected_launchpad_id", "base.starbase_pad_2"))
 	selected_mission_profile_id = str(data.get("selected_mission_profile_id", "base.profile.full_mission"))
+	selected_content_pack_versions = data.get("selected_content_pack_versions", {}).duplicate(true) if data.get("selected_content_pack_versions", {}) is Dictionary else {}
 	enabled_features.clear()
 	var saved_features: Variant = data.get("enabled_features", null)
 	if saved_features is Dictionary:
