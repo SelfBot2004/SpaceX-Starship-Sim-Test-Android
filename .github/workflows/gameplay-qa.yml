@@ -83,10 +83,13 @@ jobs:
       - name: Run extended runtime contract suite
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_extended_runtime_contracts.gd
       - name: Run physics and momentum forensic battery
+        if: always()
         run: timeout 120 /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_qa_physics_forensics.gd
       - name: Run structural and engine-out fault injection battery
+        if: always()
         run: timeout 120 /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_qa_structural_fault_injection.gd
       - name: Run hot-staging interlock and separation fault matrix
+        if: always()
         run: timeout 120 /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_qa_staging_fault_matrix.gd
       - name: Convene 15-member specialist QA council
         if: always()
