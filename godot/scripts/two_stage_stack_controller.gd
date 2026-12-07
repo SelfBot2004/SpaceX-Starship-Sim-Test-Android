@@ -37,8 +37,16 @@ func _physics_process(delta: float) -> void:
 		var thrust_force: Vector3 = last_shared_ascent_result.get("thrust_force_world_n", Vector3.ZERO)
 		if total_stack_mass > 0.0 and thrust_force.length_squared() > 0.0:
 			var total_impulse := thrust_force * delta
-			ship_body.apply_central_impulse(total_impulse * (ship_body.mass / total_stack_mass))
-			booster_body.apply_central_impulse(total_impulse * (booster_body.mass / total_stack_mass))
+			var ship_impulse := total_impulse * (ship_body.mass / total_stack_mass)
+			var booster_impulse := total_impulse * (booster_body.mass / total_stack_mass)
+			last_shared_ascent_result["stack_attached"] = booster_body.stack_attached
+			last_shared_ascent_result["total_impulse_ns"] = total_impulse.length()
+			last_shared_ascent_result["ship_impulse_ns"] = ship_impulse.length()
+			last_shared_ascent_result["booster_impulse_ns"] = booster_impulse.length()
+			last_shared_ascent_result["ship_body_mass_kg"] = ship_body.mass
+			last_shared_ascent_result["booster_body_mass_kg"] = booster_body.mass
+			ship_body.apply_central_impulse(ship_impulse)
+			booster_body.apply_central_impulse(booster_impulse)
 		shared_ascent_elapsed_s += delta
 		last_shared_ascent_result["elapsed_s"] = shared_ascent_elapsed_s
 		last_shared_ascent_result["ship_mass_kg"] = ship_body.mass
