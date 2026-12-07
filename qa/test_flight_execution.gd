@@ -7,6 +7,7 @@ const Autopilot = preload("res://simulation/autopilot.gd")
 const StackModel = preload("res://simulation/vehicle_stack.gd")
 const StageModel = preload("res://simulation/vehicle_stage.gd")
 const FlightBodyModel = preload("res://simulation/flight_state.gd")
+const OrbitModel = preload("res://simulation/orbit_model.gd")
 
 var failures: Array[String] = []
 
@@ -16,6 +17,13 @@ func _initialize() -> void:
 func _run() -> void:
 	_check(FlightModel.atmospheric_density_kg_m3(0.0) > 1.2, "Sea-level atmosphere density")
 	_check(FlightModel.atmospheric_density_kg_m3(100000.0) == 0.0, "Atmosphere cutoff")
+	var orbital_body = FlightBodyModel.new()
+	orbital_body.position_m = Vector2(0.0, 200000.0)
+	orbital_body.velocity_m_s = Vector2(OrbitModel.circular_velocity_m_s(FlightModel.EARTH_RADIUS_M + 200000.0), 0.0)
+	orbital_body.powered = false
+	orbital_body.thrust_vacuum_n = 0.0
+	orbital_body.step(1.0, 0.0, 0.0)
+	_check(absf(orbital_body.velocity_m_s.y) < 0.01, "Circular velocity balances radial gravity in curved-Earth model")
 	var sim = Simulator.new()
 	var test_stack = StackModel.new()
 	var test_stage = StageModel.new()
