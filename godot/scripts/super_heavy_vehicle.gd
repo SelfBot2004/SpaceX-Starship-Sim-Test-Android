@@ -545,6 +545,13 @@ func set_engine_running(engine_id: String, running: bool) -> bool:
 	return false
 
 
+func shutdown_all_engines() -> void:
+	throttle_command = 0.0
+	for engine in engine_states:
+		if bool(engine.get("running",false)):
+			set_engine_running(str(engine.get("id","")),false)
+
+
 func set_engine_failed(engine_id: String, reason: String = "injected_engine_failure") -> bool:
 	for index in range(engine_states.size()):
 		if str(engine_states[index].get("id","")) == engine_id:
