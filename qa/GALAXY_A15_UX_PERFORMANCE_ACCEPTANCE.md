@@ -199,3 +199,92 @@ Notes:
 ```
 
 Never invent a PASS, performance result or device observation. If the required hardware or measurement is unavailable, mark the test BLOCKED and state what evidence is missing.
+
+
+## 11. Repeated-test and improvement campaign
+
+A single successful run is not sufficient. The purpose of this section is to expose intermittent defects, measure whether fixes actually improve the experience, and prevent a fix in one area from breaking another. Run this campaign on a fixed APK first to establish a baseline, then repeat the affected tests after every fix and the full regression set before release.
+
+### 11.1 Repeat counts and stopping rules
+
+| Test family | Minimum repeat count | Distribution |
+|---|---:|---|
+| Cold launch | 20 launches | 10 after force-stop; 5 after reboot; 5 after a prior crash/recovery simulation where safe |
+| Warm resume | 30 resumes | 10 each after 10 s, 1 min and 5 min in background |
+| Primary buttons | 100 activations per button | Across all valid states; include 20 rapid double-tap attempts per action |
+| Secondary buttons | 50 activations per button | Include valid, invalid and boundary states |
+| Selectors | 50 changes per selector | Cycle every option, reverse direction and random order |
+| Sliders | 50 full-range sweeps per slider | Slow drag, fast drag, track tap, boundary hold and interrupted drag |
+| Gesture navigation | 30 Home/return cycles and 30 Back attempts | Test both edge directions where supported and each major app state |
+| 3-button navigation | 30 Home/return cycles and 30 Back/Recents cycles | Include active flight, menu, dialogs and editor |
+| Save/load | 50 cycles | Save, mutate state, reload, verify state; include invalid/corrupt test copies |
+| Reset/replay | 30 cycles | Alternate normal launch, abort, reset and relaunch |
+| Screen/layout regression | 3 captures per screen/state/mode | Fresh install, warm return and after font/display scaling change |
+| Long-session soak | 3 × 60 minutes | Separate runs, starting from cool device; record metrics every 2 minutes |
+| Background/lifecycle | 50 interruption cycles | Notifications, shade, lock/unlock, Recents and return |
+| Low-memory recovery | 10 controlled trials | Background Asterion, apply ordinary memory pressure, return; do not use destructive system hacks |
+| Network-offline test | 5 cold starts + 5 resume cycles | Airplane mode after installation |
+| Update/install regression | 5 clean installs and 5 upgrade installs | Preserve logs and validate app identity/save migration |
+
+These are minimums, not a requirement to blindly repeat every test forever. If a test fails, preserve the failure, create a defect, fix it, and rerun the failed scenario at least 10 times. Then run its entire related family at the original count. If the failure is intermittent, continue to 50 additional attempts or until the failure is reproduced and root-caused; do not call it fixed merely because a later run passes.
+
+For any crash, ANR, data loss, unintended reset/exit, missed primary input or system-navigation trap, stop the current run, preserve logs and classify severity before continuing. Never hide a failure by averaging it with successful attempts.
+
+### 11.2 Deterministic and randomized input stress
+
+Build a repeatable interaction harness for controls where automation is possible. Each run must record a seed, action sequence, current screen/state, expected result and actual result. Keep a set of fixed regression seeds so a bug can be reproduced after a code change.
+
+Randomized sequences should include:
+- Opening and dismissing menus/dialogs; switching tabs and returning.
+- Changing vehicle, pad, tower and mission profile in varied orders.
+- Moving sliders to min, max, midpoint and random in-range values.
+- Repeatedly tapping controls at state boundaries, including disabled actions.
+- Scrolling while opening/closing panels; tapping after a scroll; interrupting a drag.
+- Background/resume and Home/Back/Recents between otherwise valid actions.
+- Pause/resume/time-warp transitions and reset/abort/restart.
+- Save/load around valid phase transitions.
+
+Run at least 100 seeded interaction sequences per candidate build, each with 100–300 actions, subject to safe state constraints. Add 20 longer sequences of 1,000 actions for soak/stability. Reject impossible or destructive random actions only when the harness records why they were skipped. The harness must not generate unbounded save files or destructive device settings changes.
+
+For every action assert invariants: no duplicate action dispatch from one tap, no stuck pressed/touch state, no NaN/Inf in displayed or persisted numeric values, no invalid phase transition, no stale selection, no lost save integrity, no UI control outside its safe bounds and no unexpected app exit. A failed invariant is a defect, not a flaky test to discard.
+
+### 11.3 Measurement quality and comparisons
+
+- Collect at least 5 valid samples for exploratory timing, then use the full repeat counts above for candidate acceptance.
+- Report median, p90, p95, p99, maximum and sample count. For cold/warm launch, also report minimum and standard deviation.
+- Keep test conditions matched between baseline and candidate: same phone, OS build, refresh rate, brightness, font/display scaling, navigation mode, battery-saver state, charging state and background load.
+- Run a cool-device baseline and a sustained/thermally warmed run. Do not compare a cool baseline with a hot candidate run without labelling the difference.
+- Record frame-time histograms and individual worst spikes with timestamps and app events. Averages must never conceal a freeze or severe tail-latency regression.
+- Treat any crash, ANR, data corruption, lost input, incorrect flight transition or navigation failure as a zero-tolerance failure regardless of pass percentage.
+- For non-critical intermittent UI defects, target at least 99% successful interactions over the complete sample and zero repeatable failures. Any missed primary action requires investigation even if the overall percentage is high.
+- For performance improvements, require repeatable measurements across at least 3 matched runs. A claimed improvement must exceed normal run-to-run variation and must not regress memory, stability, touch latency or another major metric.
+- Keep raw logs and reports for every build. Never overwrite the baseline report; link each candidate report to its parent baseline and source commit.
+
+### 11.4 Fix-and-retest loop
+
+1. Establish the baseline on a known APK SHA and complete the defined repeat counts.
+2. Sort findings by severity and user impact. Group symptoms only after proving they share a root cause.
+3. Reproduce each defect with exact steps, state, seed and logs.
+4. Change one logical cause at a time where practical; record the source commit and expected effect.
+5. Rerun the exact reproduction case at least 10 times.
+6. Rerun the full affected test family at its minimum repeat count.
+7. Rerun the full smoke, launch, navigation, button and performance regression suite.
+8. Compare candidate metrics to baseline; document both improvements and regressions.
+9. If a fix causes a new S0/S1 or worsens a key metric materially, revert or correct it before proceeding.
+10. Only close the defect after evidence is attached and the regression run is green.
+
+Do not optimise based on a visual impression alone. First identify the bottleneck (CPU, GPU, draw calls, texture upload, allocation/GC, file I/O, simulation step, layout/input processing or thermal throttling), then measure the effect of the change.
+
+### 11.5 Campaign completion
+
+The campaign is complete only when:
+- All required repeat counts have executed on the exact target device and candidate APK.
+- All S0/S1 issues are closed and regression-tested.
+- Every intermittent failure has a reproducible explanation or remains open/blocked.
+- The 3 × 60-minute soak tests complete without crash, ANR, data loss or unexplained freeze.
+- Both navigation modes pass the full navigation sample counts.
+- No primary action is missed or dispatched more than once.
+- Performance results include distributions, worst spikes and matched baseline comparisons.
+- Raw evidence, test seeds, APK SHA and source commit are retained.
+
+If time or access prevents completing a repeat count, mark that test BLOCKED with the completed/required count (for example, 18/30); do not lower the threshold after seeing a failure.
