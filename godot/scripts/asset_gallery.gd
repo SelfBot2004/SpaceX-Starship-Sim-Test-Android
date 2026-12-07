@@ -11,7 +11,13 @@ const ASSETS := {
 	"Raptor": {"scene": preload("res://scenes/assets/raptor_engine_procedural_preview.tscn")},
 	"Mechazilla": {"scene": preload("res://scenes/assets/mechazilla_tower_procedural_preview.tscn")},
 	"Pad 2 OLM": {"scene": preload("res://scenes/assets/olm_pad2_procedural_preview.tscn")},
-	"Propellant farm": {"scene": preload("res://scenes/assets/propellant_farm_procedural_preview.tscn")}
+	"Propellant farm": {"scene": preload("res://scenes/assets/propellant_farm_procedural_preview.tscn")},
+	"Transporter": {"scene": preload("res://scenes/assets/transporter_procedural_preview.tscn")},
+	"Recovery barge": {"scene": preload("res://scenes/assets/barge_procedural_preview.tscn")},
+	"Production hangar": {"scene": preload("res://scenes/assets/hangar_procedural_preview.tscn")},
+	"Satellite payload": {"scene": preload("res://scenes/assets/satellite_payload_procedural_preview.tscn")},
+	"Lunar HLS": {"scene": preload("res://scenes/assets/hls_lander_procedural_preview.tscn")},
+	"Inspection stand": {"scene": preload("res://scenes/assets/inspection_stand_procedural_preview.tscn")}
 }
 
 var preview_root: Node3D
@@ -123,6 +129,21 @@ func _select_asset(asset_name: String) -> void:
 		"Pad 2 OLM", "Propellant farm":
 			target_height = 8.0
 			distance = 125.0
+		"Transporter":
+			target_height = 2.0
+			distance = 55.0
+		"Recovery barge", "Production hangar":
+			target_height = 8.0
+			distance = 155.0
+		"Satellite payload":
+			target_height = 0.0
+			distance = 20.0
+		"Lunar HLS":
+			target_height = 21.0
+			distance = 90.0
+		"Inspection stand":
+			target_height = 4.0
+			distance = 34.0
 	var target := Vector3(0, target_height, 0)
 	camera.position = target + Vector3(distance * 0.82, distance * 0.52, distance)
 	camera.look_at(target, Vector3.UP)
