@@ -1384,6 +1384,7 @@ func _reconcile_propellant_tanks() -> void:
 		fuel_remaining_kg = float(split.fuel_kg)
 		oxidizer_initial_kg = maxf(oxidizer_initial_kg,oxidizer_remaining_kg)
 		fuel_initial_kg = maxf(fuel_initial_kg,fuel_remaining_kg)
+		_update_propellant_geometry()
 
 
 func _step_propellant_system(burn_kg: float, delta: float) -> void:
