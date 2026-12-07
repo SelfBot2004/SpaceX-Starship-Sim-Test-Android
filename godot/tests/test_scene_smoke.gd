@@ -54,8 +54,10 @@ func _run_smoke_test() -> void:
 		push_error("Eight-point fixed launch mount must support the Starship skirt.")
 		quit(1)
 		return
-	if absf(skirt_bottom_y - 2.6) > 0.15:
-		push_error("Aft skirt should sit on the elevated launch mount; root_y=%.3f skirt_bottom_y=%.3f." % [vehicle.global_position.y,skirt_bottom_y])
+	# Super Heavy is the first-stage vehicle resting on the launch mount.
+	# Ship's aft skirt is at the top of the booster, not at ground level.
+	if absf(booster.global_position.y - 0.65) > 0.15:
+		push_error("Super Heavy aft skirt should sit on the elevated launch mount; booster_root_y=%.3f." % booster.global_position.y)
 		quit(1)
 		return
 	var ocean_visual := scene.get_node_or_null("ActiveLaunchSite/OffshoreSplashdownWater") as MeshInstance3D
