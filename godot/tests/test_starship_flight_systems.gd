@@ -19,6 +19,17 @@ func _run() -> void:
 	_expect(vehicle.engine_actual_throttle.size() == 6, "All six Ship engines must have independent actual-throttle state.")
 	_expect(vehicle.engine_start_elapsed_s.size() == 6, "All six engines must have independent ignition timers.")
 	_expect(vehicle.engine_health_fraction.size() == 6, "All six engines must have independent health state.")
+	_expect(vehicle.tps_zone_temperatures_k.size() == 4 and vehicle.tps_zone_damage_fractions.size() == 4,"TPS thermal model must track four independent surface zones.")
+	vehicle.convective_heat_flux_w_m2 = 100000000.0
+	vehicle.space_thermal_flux_w_m2 = 0.0
+	vehicle._step_tps_thermal_zones(1.0,288.15)
+	_expect(vehicle.tps_zone_temperatures_k[0] > vehicle.tps_zone_temperatures_k[2],"Nose and windward TPS zones must heat more rapidly than the leeward zone.")
+	vehicle.tps_zone_damage_fractions[3] = 0.8
+	_expect(vehicle.get_flap_thermal_authority() < 1.0,"TPS and hinge damage must reduce flap actuator authority.")
+	vehicle.tps_zone_temperatures_k = [290.0,290.0,290.0,290.0]
+	vehicle.tps_zone_damage_fractions = [0.0,0.0,0.0,0.0]
+	vehicle.tps_surface_temperature_k = 290.0
+	vehicle.tps_damage_fraction = 0.0
 	_expect(vehicle.get_engine_specific_impulse_s(3) > vehicle.get_engine_specific_impulse_s(0),"Vacuum and sea-level engine classes must use separate configured Isp values.")
 
 	var slosh := PropellantSystem.slosh_offset_step(Vector2.ZERO,Vector2(9.80665,-9.80665),10.0,0.5,1.0)
@@ -78,6 +89,8 @@ func _run() -> void:
 	_expect(is_equal_approx(vehicle.get_engine_available_thrust_n(0),0.0), "A failed engine must contribute no available thrust.")
 	_expect(not vehicle.set_engine_running(0,true), "A failed engine must be prevented from restarting.")
 
+	vehicle.tps_zone_temperatures_k[0] = 1300.0
+	vehicle.tps_zone_damage_fractions[0] = 0.25
 	var saved_state := vehicle.get_persistent_state()
 	var saved_throttle: Array = saved_state.get("engine_actual_throttle",[])
 	var saved_health: Array = saved_state.get("engine_health_fraction",[])
@@ -87,15 +100,19 @@ func _run() -> void:
 	_expect(saved_flaps.size() == 4, "World snapshots must preserve the four actual flap deflections.")
 	_expect(saved_state.has("oxidizer_remaining_kg") and saved_state.has("fuel_remaining_kg"),"World snapshots must preserve separate propellant tank masses.")
 	_expect(saved_state.has("oxidizer_tank_pressure_pa") and saved_state.has("fuel_tank_pressure_pa"),"World snapshots must preserve independent tank pressures.")
+	_expect(saved_state.has("tps_zone_temperatures_k") and saved_state.has("tps_zone_damage_fractions"),"World snapshots must preserve per-zone TPS thermal state.")
 	var saved_oxidizer := float(saved_state.get("oxidizer_remaining_kg",0.0))
 	var saved_oxidizer_pressure := float(saved_state.get("oxidizer_tank_pressure_pa",0.0))
 	vehicle.oxidizer_remaining_kg = 1.0
 	vehicle.fuel_remaining_kg = 1.0
 	vehicle.propellant_remaining_kg = 2.0
 	vehicle.oxidizer_tank_pressure_pa = 0.0
+	vehicle.tps_zone_temperatures_k[0] = 800.0
+	vehicle.tps_zone_damage_fractions[0] = 0.0
 	vehicle.apply_persistent_state(saved_state)
 	_expect(is_equal_approx(vehicle.oxidizer_remaining_kg,saved_oxidizer),"Restored World state must recover the oxidizer tank quantity.")
 	_expect(is_equal_approx(vehicle.oxidizer_tank_pressure_pa,saved_oxidizer_pressure),"Restored World state must recover oxidizer tank pressure.")
+	_expect(is_equal_approx(vehicle.tps_zone_temperatures_k[0],1300.0) and is_equal_approx(vehicle.tps_zone_damage_fractions[0],0.25),"Restored World state must recover per-zone TPS temperature and damage.")
 
 	vehicle.dynamic_pressure_pa = vehicle.structural_max_q_pa*2.0
 	vehicle._previous_velocity_for_loads = vehicle.linear_velocity
