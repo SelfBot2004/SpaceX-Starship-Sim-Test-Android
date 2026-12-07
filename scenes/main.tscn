@@ -36,7 +36,7 @@ horizontal_alignment = 1
 
 [node name="Status" type="Label" parent="Center/Content"]
 layout_mode = 2
-text = "Application foundation ready — flight systems are not integrated yet."
+text = "Playable 2D flight prototype — ascent, staging, guidance and telemetry."
 horizontal_alignment = 1
 
 [node name="Build" type="Label" parent="Center/Content"]
