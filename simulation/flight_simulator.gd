@@ -7,6 +7,7 @@ const FlightBody = preload("res://simulation/flight_state.gd")
 const AutopilotModel = preload("res://simulation/autopilot.gd")
 const FlightPlanModel = preload("res://simulation/flight_plan.gd")
 const LandingGuidanceModel = preload("res://simulation/landing_guidance.gd")
+const OrbitalGuidanceModel = preload("res://simulation/orbital_guidance.gd")
 
 var vehicle := FlightBody.new()
 var booster_body: FlightBody
@@ -15,6 +16,8 @@ var autopilot = AutopilotModel.new()
 var flight_plan = FlightPlanModel.new()
 var landing_guidance = LandingGuidanceModel.new()
 var landing_guidance_active := false
+var orbital_guidance = OrbitalGuidanceModel.new()
+var orbital_guidance_active := false
 var current_step_index := 0
 var plan_running := false
 var manual_override := false
@@ -83,6 +86,12 @@ func engage_landing_guidance() -> void:
 func disengage_landing_guidance() -> void:
 	landing_guidance_active = false
 
+func engage_orbital_guidance(target_altitude_m: float) -> void:
+	orbital_guidance.configure(target_altitude_m)
+	orbital_guidance_active = true
+	landing_guidance_active = false
+	autopilot.disengage()
+
 func set_manual_override(enabled: bool) -> void:
 	manual_override = enabled
 
@@ -90,7 +99,11 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 	var dt := clampf(delta_time_s, 0.0, 0.1)
 	var throttle := clampf(manual_throttle, 0.0, 1.0)
 	var pitch := manual_pitch_rad
-	if landing_guidance_active and not manual_override:
+	if orbital_guidance_active and not manual_override:
+		var orbital_command: Dictionary = orbital_guidance.compute(vehicle.position_m.y, vehicle.velocity_m_s.x, vehicle.velocity_m_s.y, vehicle.total_mass_kg(), vehicle.thrust_vacuum_n)
+		throttle = float(orbital_command.throttle)
+		pitch = float(orbital_command.pitch_rad)
+	elif landing_guidance_active and not manual_override:
 		var landing_command: Dictionary = landing_guidance.compute(vehicle.position_m.y, vehicle.velocity_m_s.y, vehicle.total_mass_kg(), vehicle.thrust_vacuum_n, dt)
 		throttle = float(landing_command.throttle)
 		pitch = float(landing_command.pitch_rad)
@@ -114,8 +127,9 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 		stop_plan()
 	if booster_body != null:
 		booster_body.step(dt, 0.0, booster_body.attitude_rad)
-	sample["autopilot_active"] = (autopilot.mode != AutopilotModel.Mode.OFF or landing_guidance_active) and not manual_override
+	sample["autopilot_active"] = (autopilot.mode != AutopilotModel.Mode.OFF or landing_guidance_active or orbital_guidance_active) and not manual_override
 	sample["landing_guidance_active"] = landing_guidance_active
+	sample["orbital_guidance_active"] = orbital_guidance_active
 	sample["flight_plan_id"] = flight_plan.plan_id if plan_running else ""
 	sample["flight_plan_step"] = current_step_index
 	sample["active_stage"] = active.stage_id if active != null else "NONE"
@@ -194,6 +208,8 @@ func _apply_current_step() -> void:
 		"STAGE_SEPARATION":
 			separate_stage(float(item.get("separation_impulse_m_s", 2.0)))
 			_advance_event_step()
+		"ORBITAL_INSERTION":
+			engage_orbital_guidance(target)
 		"LANDING_BURN":
 			engage_landing_guidance()
 		"LANDING_GUIDANCE_OFF":
@@ -215,6 +231,16 @@ func _advance_plan_if_complete() -> void:
 		stop_plan()
 		return
 	var item: Dictionary = flight_plan.steps[current_step_index]
+	if str(item.get("action", "")) == "ORBITAL_INSERTION":
+		var orbital_state: Dictionary = orbital_guidance.compute(vehicle.position_m.y, vehicle.velocity_m_s.x, vehicle.velocity_m_s.y, vehicle.total_mass_kg(), vehicle.thrust_vacuum_n)
+		if bool(orbital_state.complete):
+			orbital_guidance_active = false
+			current_step_index += 1
+			if current_step_index >= flight_plan.steps.size():
+				stop_plan()
+			else:
+				_apply_current_step()
+		return
 	var target := float(item.get("target_altitude_m", -1.0))
 	if target >= 0.0 and vehicle.position_m.y >= target:
 		current_step_index += 1
