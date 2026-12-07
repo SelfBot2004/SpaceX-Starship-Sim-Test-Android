@@ -1,6 +1,6 @@
 # Procedural Asset Gallery
 
-The gallery is a separate inspection scene and does not replace the flight simulator's normal main scene.
+The gallery is a separate inspection scene and does not replace the flight simulator's normal main scene. On touch devices, drag the preview to orbit and use the on-screen +/− controls to zoom; mouse drag and wheel zoom are also supported.
 
 ## Open in Godot
 1. Open the project at this folder's parent: the Godot project root is this `godot/` directory.
@@ -15,7 +15,7 @@ Run from a machine with Godot 4.4.1 installed:
 godot --headless --path godot --script tests/test_procedural_asset_previews.gd
 ```
 
-The smoke test checks that all nineteen PackedScenes load, generate visible mesh instances and (for the four vehicle/hardware generators) create five LOD holders) and checks the four Raptor generation/configuration variants. It does not validate dimensional accuracy, material quality, collision, articulation or Android performance.
+The smoke test checks that all nineteen asset preview PackedScenes load, generate visible mesh instances and (for the four vehicle/hardware generators) create five LOD holders. It also starts the gallery scene, checks Starship's internal tank cutaway, verifies Raptor nozzle normals/UVs and exercises the generation-specific proxy checks. It does not validate dimensional accuracy, material quality, collision, articulation or Android performance.
 
 ## Current limitations
 All nineteen preview scenes are procedural blockouts or internal-system studies. The Pad 2 and tank-farm assets are schematic. Raptor nozzle contours and external proportions remain illustrative; see `docs/assets/RAPTOR_GENERATION_GEOMETRY_AND_CALIBRATION.md`. Tower dimensions are provisional. The internal tank cutaway is schematic and intentionally uses neutral tank labels. No calibrated photo overlays, production PBR atlases, physics contact proxies or device profiling are claimed. Do not use the generated meshes as authoritative engineering drawings.
