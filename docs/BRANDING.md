@@ -29,7 +29,7 @@ The SVG is the editable master. Raster exports, if needed, are generated from th
 | Titanium | `#E7EBEF` | Emblem and primary text |
 | Industrial grey | `#65717D` | Secondary text, dividers and inactive controls |
 
-The brand is strictly monochrome. Do not introduce orange, coloured exhaust, warm highlights or additional accent colours. Use contrast, spacing, line weight and typography to establish hierarchy.
+The brand is strictly monochrome. Do not introduce additional accent colours or coloured exhaust effects. Use contrast, spacing, line weight and typography to establish hierarchy.
 
 ## Typography and interface
 
