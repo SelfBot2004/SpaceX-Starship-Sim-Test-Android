@@ -96,6 +96,11 @@ func _run_smoke_test() -> void:
 		push_error("Main scene did not create a FlightHud.")
 		quit(1)
 		return
+	hud.update_telemetry({"booster_phase":"ASCENT","booster_ring_state":"ARMED"})
+	if not hud.telemetry_label.text.contains("HOT STAGE RING  /  ARMED"):
+		push_error("Flight telemetry must expose the live hot-staging ring lifecycle state.")
+		quit(1)
+		return
 	var princess_operations: MechazillaOperations = scene.get("princess_mechazilla")
 	var princess_scenery: Node3D = scene.get("princess_scenery")
 	if princess_operations == null or princess_operations.launch_enabled or not princess_operations.catch_enabled or absf(rad_to_deg(princess_operations.arm_sweep_yaw)+90.0) > 0.1:
