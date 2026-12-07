@@ -63,6 +63,8 @@ func _run() -> void:
 	_expect(not booster.set_engine_running("engine_a",true),"A shutdown booster engine must observe its restart cooldown.")
 	booster.simulate_propulsion_step(0.5,false)
 	_expect(booster.set_engine_running("engine_a",true),"A healthy booster engine may restart after cooldown.")
+	_expect(booster.set_engine_failed("engine_b","qa_ignition_fault"),"A booster engine fault should latch the engine unavailable.")
+	_expect(not booster.set_engine_running("engine_b",true),"A failed booster engine must reject a restart request.")
 	_expect(is_equal_approx(float(first.get("mass_kg", 0.0)), 110000.0 - expected_flow * 2.0), "Vehicle mass must decrease with consumed propellant.")
 
 
