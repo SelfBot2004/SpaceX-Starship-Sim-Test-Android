@@ -39,10 +39,12 @@ func step(delta_time_s: float, throttle: float, pitch_command_rad: float, wind_m
 	var thrust_force := Vector2(sinf(attitude_rad), cosf(attitude_rad)) * available_thrust
 	var mass_flow := available_thrust / maxf(1.0, specific_impulse_s * FlightModel.STANDARD_GRAVITY)
 	var actual_flow := minf(mass_flow, propellant_kg / dt)
+	if mass_flow > 0.0 and actual_flow < mass_flow:
+		thrust_force *= actual_flow / mass_flow
 	if propellant_kg <= 0.0:
 		thrust_force = Vector2.ZERO
 		actual_flow = 0.0
-	propellent_burn(actual_flow * dt)
+	propellant_burn(actual_flow * dt)
 	var gravity := FlightModel.EARTH_MU / pow(FlightModel.EARTH_RADIUS_M + maxf(0.0, position_m.y), 2.0)
 	var acceleration := (thrust_force + drag_force) / total_mass_kg() + Vector2(0.0, -gravity)
 	velocity_m_s += acceleration * dt
@@ -59,10 +61,7 @@ func step(delta_time_s: float, throttle: float, pitch_command_rad: float, wind_m
 		flight_phase = "FLIGHT"
 	return telemetry()
 
-func propellent_burn(amount_kg: float) -> void:
-	propellent_burn_safe(amount_kg)
-
-func propellent_burn_safe(amount_kg: float) -> void:
+func propellant_burn(amount_kg: float) -> void:
 	propellant_kg = maxf(0.0, propellant_kg - maxf(0.0, amount_kg))
 
 func telemetry() -> Dictionary:
