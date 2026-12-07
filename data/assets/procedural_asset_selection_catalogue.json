@@ -387,5 +387,12 @@
       "Pad 2 redesigned launch mount, bidirectional flame diverter, split methane/LOX QD systems and hardened valve bunker",
       "Tower 2 shorter chopsticks and electromechanical primary actuators"
     ]
-  }
+  },
+  "asset_gallery_scene": "godot/scenes/asset_gallery.tscn",
+  "asset_gallery_script": "godot/scripts/asset_gallery.gd",
+  "variant_profile_file": "data/assets/vehicle_variant_profiles.json",
+  "material_spec": "docs/assets/ASSET_MATERIAL_AND_TEXTURE_SPECIFICATION.md",
+  "collision_contract": "docs/assets/ASSET_COLLISION_AND_ARTICULATION_CONTRACT.md",
+  "detailed_master_plan": "docs/assets/DETAILED_ASSET_DESIGN_MASTER_PLAN.md",
+  "variant_matrix": "docs/assets/ASSET_VARIANT_CONFIGURATION_MATRIX.md"
 }
