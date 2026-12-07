@@ -14,6 +14,13 @@ func _make_landing_booster(vehicle_id: String) -> SuperHeavyVehicle:
 	var booster := BoosterScene.instantiate() as SuperHeavyVehicle
 	root.add_child(booster)
 	await process_frame
+	# Keep catch-envelope tests deterministic: gravity drift between setup and contact
+	# must not turn a valid synthetic contact into an unrelated envelope failure.
+	booster.gravity_scale = 0.0
+	booster.global_position = Vector3.ZERO
+	booster.global_rotation = Vector3.ZERO
+	booster.linear_velocity = Vector3.ZERO
+	booster.angular_velocity = Vector3.ZERO
 	var config := {
 		"id":"catch_test_config",
 		"vehicle_id":vehicle_id,
@@ -77,7 +84,7 @@ func _run() -> void:
 	timeout_booster.linear_velocity = Vector3(0.0,-0.5,0.0)
 	restored_controller.reset()
 	_expect(restored_controller.arm(),"Catch controller should re-arm for a timeout test.")
-	_expect(restored_controller.register_contact("LEFT",timeout_booster),"Single contact should begin the catch timeout window.")
+	_expect(restored_controller.register_contact("LEFT",timeout_booster),"Single contact should begin the catch timeout window; state=%s reason=%s position=%s speed=%s" % [restored_controller.contact_state,restored_controller.last_failure_reason,str(timeout_booster.global_position),str(timeout_booster.linear_velocity)])
 	restored_controller._process(1.0)
 	_expect(restored_controller.contact_state == "MISSED" and restored_controller.last_failure_reason == "second_contact_timeout","A missing second contact should produce a missed-catch outcome.")
 	_expect(timeout_booster.recovery_outcome == "MISSED_CATCH","Missed catch should persist on the booster for divert/recovery handling.")
