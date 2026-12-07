@@ -49,6 +49,7 @@ func _run() -> void:
 	_test_booster_variants(failures)
 	_test_raptor_variants(failures)
 	_test_mechazilla_articulation(failures)
+	_test_olm_deluge_assemblies(failures)
 	_test_gallery_scene(failures)
 	if failures.is_empty():
 		print("ASSET_PREVIEW_SMOKE_TEST: PASS (%d asset previews, gallery scene and ten vehicle/engine variants)" % PREVIEW_SCENES.size())
@@ -245,3 +246,20 @@ func _find_node(node: Node, target_name: String) -> Node:
 		if found != null:
 			return found
 	return null
+
+
+func _test_olm_deluge_assemblies(failures: Array[String]) -> void:
+	var packed := load("res://scenes/assets/olm_pad2_procedural_preview.tscn") as PackedScene
+	if packed == null:
+		failures.append("OLM deluge: PackedScene failed to load")
+		return
+	var instance := packed.instantiate()
+	root.add_child(instance)
+	await process_frame
+	for required_node in ["Orbital_launch_mount_deck", "Hold_down_module_00", "LOX_QD_arm", "Methane_QD_arm", "Deluge_header_pipe_segment_00", "Deluge_riser_00", "Deluge_nozzle_head_00", "Bidirectional_flame_diverter_body"]:
+		if not _has_named_node(instance, required_node):
+			failures.append("OLM deluge: missing %s" % required_node)
+	if _has_named_node(instance, "Deluge_header_ring"):
+		failures.append("OLM deluge: legacy solid-disc header must not remain")
+	instance.queue_free()
+	await process_frame
