@@ -46,6 +46,12 @@ The visual reference uses the reported manufacturing description of 33 standard 
 - The aft engine skirt, thrust puck, downcomer/service pipes, quick-disconnect housings, grid-fin frames and vented interstage are separate visual groups so they can be revised independently.
 - Grid-fin hardpoints, actuator housings, COPVs, chines, vents, header-tank hardware and the exact aft dome/thrust-puck contours still need article/block-specific photo measurement.
 
+## Existing V3 GLB asset — provenance and limits
+
+The build workflow fetches the model `SpaceX Starship Block 3` by Clarence365 from the processed copy in https://github.com/haskaomni/blueprint. The original model is licensed CC BY 4.0; original Sketchfab source: https://sketchfab.com/3d-models/spacex-starship-block-3-6f6c6f88a3eb4b4d822fdca66733fbb2. The build script pins the upstream Git blob SHA-1, then runs gltf-transform 4.5.1 simplification, texture resizing/WebP conversion and dequantization. Attribution must remain in project credits and redistributed asset notices.
+
+The upstream model-analysis notes describe 243 nodes, 211 meshes and about 876k source vertices. It contains a Ship subtree and a Super Heavy subtree. The Ship subtree includes body, two forward flaps, two aft flaps, cargo door and six Raptor 3 meshes. The Booster subtree has three grid fins and only 13 Raptor 3 positions (10 outer/inner ring plus a central trio), not the complete 33-engine configuration. It is a third-party visual reconstruction, not SpaceX CAD. The current Ship loader hides the Booster subtree; the independent procedural Super Heavy visual adds the full 33-nozzle presentation instead. The GLB must still be checked for ring seams, exact proportions, missing hardware and Android performance; a detailed mesh is not automatically an accurate one.
+
 ## KSP mod reference and licence rules
 
 ### Starship Expansion Project (SEP)
