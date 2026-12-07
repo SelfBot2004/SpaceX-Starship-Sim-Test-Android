@@ -33,12 +33,16 @@ func _physics_process(delta: float) -> void:
 	# both stages receive the same Δv without relying on a huge joint reaction.
 	last_shared_ascent_result = booster_body.simulate_propulsion_step(delta, true)
 	if bool(last_shared_ascent_result.get("valid", false)):
+		var total_stack_mass := ship_body.mass + booster_body.mass
+		var stack_center_of_mass_world := (ship_body.global_position * ship_body.mass + booster_body.global_position * booster_body.mass) / maxf(total_stack_mass, 0.001)
+		var booster_offset_from_stack_com := booster_body.global_position - stack_center_of_mass_world
 		var wrench := calculate_shared_stack_wrench(
 			last_shared_ascent_result.get("thrust_force_world_n", Vector3.ZERO),
 			last_shared_ascent_result.get("thrust_torque_world_nm", Vector3.ZERO),
 			delta,
 			ship_body.mass,
-			booster_body.mass
+			booster_body.mass,
+			booster_offset_from_stack_com
 		)
 		if bool(wrench.get("valid", false)):
 			var ship_impulse: Vector3 = wrench["ship_linear_impulse_ns"]
@@ -77,8 +81,8 @@ func _physics_process(delta: float) -> void:
 # Convert the booster engine resultant into one conserved stack-level wrench.
 # Linear and angular impulses are each applied exactly once in aggregate;
 # mass-fraction partitioning avoids an unbalanced impulse at the interstage.
-func calculate_shared_stack_wrench(force_world_n: Vector3, torque_world_nm: Vector3, delta_s: float, ship_mass_kg: float, booster_mass_kg: float) -> Dictionary:
-	if not force_world_n.is_finite() or not torque_world_nm.is_finite():
+func calculate_shared_stack_wrench(force_world_n: Vector3, torque_world_nm: Vector3, delta_s: float, ship_mass_kg: float, booster_mass_kg: float, booster_offset_from_stack_com_world: Vector3 = Vector3.ZERO) -> Dictionary:
+	if not force_world_n.is_finite() or not torque_world_nm.is_finite() or not booster_offset_from_stack_com_world.is_finite():
 		return {"valid":false,"reason":"non_finite_wrench"}
 	if not is_finite(delta_s) or delta_s <= 0.0:
 		return {"valid":false,"reason":"invalid_delta"}
@@ -88,7 +92,10 @@ func calculate_shared_stack_wrench(force_world_n: Vector3, torque_world_nm: Vect
 	var ship_fraction := ship_mass_kg / total_mass
 	var booster_fraction := booster_mass_kg / total_mass
 	var total_linear_impulse := force_world_n * delta_s
-	var total_angular_impulse := torque_world_nm * delta_s
+	# Translate the engine torque from the booster COM to the combined-stack COM:
+	# tau_stack = tau_booster + (r_booster - r_stack_com) x F.
+	var torque_about_stack_com := torque_world_nm + booster_offset_from_stack_com_world.cross(force_world_n)
+	var total_angular_impulse := torque_about_stack_com * delta_s
 	var ship_linear_impulse := total_linear_impulse * ship_fraction
 	var booster_linear_impulse := total_linear_impulse * booster_fraction
 	var ship_angular_impulse := total_angular_impulse * ship_fraction
@@ -99,6 +106,7 @@ func calculate_shared_stack_wrench(force_world_n: Vector3, torque_world_nm: Vect
 		"ship_linear_impulse_ns":ship_linear_impulse,
 		"booster_linear_impulse_ns":booster_linear_impulse,
 		"total_angular_impulse_nms":total_angular_impulse,
+		"torque_about_stack_com_nm":torque_about_stack_com,
 		"ship_angular_impulse_nms":ship_angular_impulse,
 		"booster_angular_impulse_nms":booster_angular_impulse,
 		"ship_mass_fraction":ship_fraction,
