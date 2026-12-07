@@ -1,0 +1,82 @@
+class_name FlightState
+extends RefCounted
+## Deterministic 2D flight body. World axes: +X downrange, +Y altitude.
+
+var position_m := Vector2.ZERO
+var velocity_m_s := Vector2.ZERO
+var attitude_rad := 0.0
+var angular_velocity_rad_s := 0.0
+var dry_mass_kg := 100000.0
+var propellant_kg := 100000.0
+var thrust_vacuum_n := 2000000.0
+var specific_impulse_s := 330.0
+var drag_coefficient := 0.35
+var reference_area_m2 := 60.0
+var powered := true
+var simulation_time_s := 0.0
+var flight_phase := "PAD"
+var max_q_pa := 0.0
+
+func total_mass_kg() -> float:
+	return maxf(1.0, dry_mass_kg + propellant_kg)
+
+func step(delta_time_s: float, throttle: float, pitch_command_rad: float, wind_m_s: Vector2 = Vector2.ZERO) -> Dictionary:
+	var dt := clampf(delta_time_s, 0.0, 0.1)
+	if dt <= 0.0:
+		return telemetry()
+	var command := clampf(throttle, 0.0, 1.0) if powered else 0.0
+	attitude_rad = move_toward(attitude_rad, pitch_command_rad, 0.45 * dt)
+	var density := FlightModel.atmospheric_density_kg_m3(maxf(0.0, position_m.y))
+	var relative_velocity := velocity_m_s - wind_m_s
+	var speed := relative_velocity.length()
+	var dynamic_pressure := 0.5 * density * speed * speed
+	max_q_pa = maxf(max_q_pa, dynamic_pressure)
+	var drag_n := FlightModel.drag_force_n(density, speed, drag_coefficient, reference_area_m2)
+	var drag_force := Vector2.ZERO
+	if speed > 0.001:
+		drag_force = -relative_velocity / speed * drag_n
+	var available_thrust := thrust_vacuum_n * command
+	var thrust_force := Vector2(sinf(attitude_rad), cosf(attitude_rad)) * available_thrust
+	var mass_flow := available_thrust / maxf(1.0, specific_impulse_s * FlightModel.STANDARD_GRAVITY)
+	var actual_flow := minf(mass_flow, propellant_kg / dt)
+	if propellant_kg <= 0.0:
+		thrust_force = Vector2.ZERO
+		actual_flow = 0.0
+	propellent_burn(actual_flow * dt)
+	var gravity := FlightModel.EARTH_MU / pow(FlightModel.EARTH_RADIUS_M + maxf(0.0, position_m.y), 2.0)
+	var acceleration := (thrust_force + drag_force) / total_mass_kg() + Vector2(0.0, -gravity)
+	velocity_m_s += acceleration * dt
+	position_m += velocity_m_s * dt
+	if position_m.y < 0.0:
+		position_m.y = 0.0
+		velocity_m_s.y = maxf(0.0, velocity_m_s.y)
+	simulation_time_s += dt
+	if position_m.y <= 0.01 and velocity_m_s.length() < 1.0:
+		flight_phase = "PAD"
+	elif position_m.y < 10000.0:
+		flight_phase = "ASCENT"
+	else:
+		flight_phase = "FLIGHT"
+	return telemetry()
+
+func propellent_burn(amount_kg: float) -> void:
+	propellent_burn_safe(amount_kg)
+
+func propellent_burn_safe(amount_kg: float) -> void:
+	propellant_kg = maxf(0.0, propellant_kg - maxf(0.0, amount_kg))
+
+func telemetry() -> Dictionary:
+	return {
+		"time_s": simulation_time_s,
+		"phase": flight_phase,
+		"altitude_m": position_m.y,
+		"downrange_m": position_m.x,
+		"speed_m_s": velocity_m_s.length(),
+		"vertical_speed_m_s": velocity_m_s.y,
+		"horizontal_speed_m_s": velocity_m_s.x,
+		"attitude_rad": attitude_rad,
+		"propellant_kg": propellant_kg,
+		"mass_kg": total_mass_kg(),
+		"dynamic_pressure_pa": 0.5 * FlightModel.atmospheric_density_kg_m3(maxf(0.0, position_m.y)) * velocity_m_s.length_squared(),
+		"max_dynamic_pressure_pa": max_q_pa
+	}
