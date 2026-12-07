@@ -33,6 +33,9 @@ func _run() -> void:
 	var ship_catch: Dictionary = simulator.attempt_ship_tower_catch()
 	_check(bool(ship_catch.get("accepted", false)), "Simulator accepts a valid ship catch at selected tower")
 	_check(simulator.ship_caught, "Ship catch outcome is persisted in simulator state")
+	var captured_ship_position := simulator.vehicle.position_m
+	simulator.step(1.0 / 60.0)
+	_check(simulator.vehicle.position_m.is_equal_approx(captured_ship_position), "Captured ship remains held at the tower")
 	simulator.booster_body = FlightBody.new()
 	simulator.booster_body.position_m = Vector2(0.0, 50.0)
 	simulator.booster_body.velocity_m_s = Vector2.ZERO
