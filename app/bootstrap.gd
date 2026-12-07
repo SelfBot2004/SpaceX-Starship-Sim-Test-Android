@@ -301,6 +301,7 @@ func _apply_selected_configuration() -> bool:
 	var selected_features: Array = profile.get("features", [])
 	var validation: Dictionary = content_registry.validate_configuration(rocket_id, pad_id, selected_features)
 	if not bool(validation.get("valid", false)):
+		_sync_content_selectors()
 		status_label.text = "LOADOUT REJECTED — %s" % str(validation.get("reason", "Invalid configuration"))
 		return false
 	var pack_versions: Dictionary = {}
@@ -309,6 +310,7 @@ func _apply_selected_configuration() -> bool:
 		if content_registry.packs.has(pack_id):
 			pack_versions[pack_id] = str(content_registry.packs[pack_id].get("version", "0.0.0"))
 	if not simulator.configure_content(rocket, pad, profile_id, selected_features, pack_versions):
+		_sync_content_selectors()
 		status_label.text = "LOADOUT CAN ONLY CHANGE BEFORE FLIGHT"
 		return false
 	flight_view.set("simulator", simulator)
