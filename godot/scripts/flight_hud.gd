@@ -1010,20 +1010,35 @@ func _update_selected_profile_info(index: int) -> void:
 		vehicle_profile_info_label.text = "Research profile unavailable."
 		return
 	vehicle_profile_info_label.text = ResearchCatalog.get_profile_display(profile) + "\n" + str(profile.get("handling_summary","")) + "\n" + str(profile.get("notes",""))
-	# Keep the recovery destination aligned with the selected vehicle's supported hardware.
-	if destination_selector != null:
-		if profile_id in ["v1_ship","v2_ship"]:
+	# Keep the recovery destination and starting trajectory aligned with the selected vehicle.
+	if profile_id in ["v1_ship","v2_ship"]:
+		if destination_selector != null:
 			destination_selector.select(2)
-		elif profile_id.begins_with("sn") and destination_selector.selected == 2:
+		if plan_type_selector != null and plan_altitude_slider != null:
+			plan_type_selector.select(2)
+			plan_altitude_slider.min_value = 80000.0
+			plan_altitude_slider.max_value = 200000.0
+			plan_altitude_slider.value = 150000.0
+			if plan_altitude_label != null:
+				plan_altitude_label.text = "TARGET ALTITUDE: 150.0 km"
+	elif profile_id.begins_with("sn"):
+		if destination_selector != null:
 			destination_selector.select(0)
-	if profile_id.begins_with("sn") and plan_type_selector != null and plan_altitude_slider != null:
-		plan_type_selector.select(1)
-		plan_altitude_slider.min_value = 8000.0
-		plan_altitude_slider.max_value = 15000.0
-		var historical_altitude := 12500.0 if profile_id == "sn8" else 10000.0
-		plan_altitude_slider.value = historical_altitude
+		if plan_type_selector != null and plan_altitude_slider != null:
+			plan_type_selector.select(1)
+			plan_altitude_slider.min_value = 8000.0
+			plan_altitude_slider.max_value = 15000.0
+			var historical_altitude := 12500.0 if profile_id == "sn8" else 10000.0
+			plan_altitude_slider.value = historical_altitude
+			if plan_altitude_label != null:
+				plan_altitude_label.text = "TARGET ALTITUDE: %.1f km" % (historical_altitude/1000.0)
+	elif profile_id == "v3_ship" and plan_type_selector != null and plan_altitude_slider != null and plan_type_selector.selected == 1:
+		plan_type_selector.select(0)
+		plan_altitude_slider.min_value = 6000.0
+		plan_altitude_slider.max_value = 50000.0
+		plan_altitude_slider.value = 6000.0
 		if plan_altitude_label != null:
-			plan_altitude_label.text = "TARGET ALTITUDE: %.1f km" % (historical_altitude/1000.0)
+			plan_altitude_label.text = "TARGET ALTITUDE: 6.0 km"
 
 
 func _update_selected_failure_info(index: int) -> void:
