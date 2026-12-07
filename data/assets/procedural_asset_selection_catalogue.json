@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "status": "eighteen_procedural_blockouts_with_generation_variant_gallery",
+  "status": "eighteen_procedural_blockouts_twenty_five_gallery_options_including_four_raptor_configurations",
   "units": "metres",
   "engine": "Godot 4.4.1",
   "selection_model": "Each entry is a selectable asset family; variants are separate configuration records and must not silently share historically different geometry.",
@@ -130,8 +130,6 @@
       "generator": "godot/tools/procedural_assets/procedural_hardware_asset.gd",
       "status": "procedural_blockout",
       "variants": [
-        "Raptor 1 sea-level",
-        "Raptor 1 vacuum",
         "Raptor 2 sea-level",
         "Raptor 2 vacuum",
         "Raptor 3 sea-level",
@@ -146,13 +144,18 @@
         "valve_proxy",
         "feed_pipe_proxies",
         "gimbal_ring",
-        "trunnions"
+        "trunnions",
+        "profiled_revolved_nozzle_mesh",
+        "generated_circumferential_and_axial_uvs",
+        "generation_specific_external_equipment_proxy_layout"
       ],
       "caveats": [
         "Generic visual proportions only; not a validated Raptor drawing",
         "Turbomachinery internals and cooling channels are not modelled",
-        "Sea-level and vacuum variants currently share this generic blockout"
-      ]
+        "Sea-level and vacuum variants currently share this generic blockout",
+        "Nozzle contour and external dimensions remain illustrative; no dimensioned public engine drawing used"
+      ],
+      "design_document": "docs/assets/RAPTOR_GENERATION_GEOMETRY_AND_CALIBRATION.md"
     },
     {
       "id": "MECH-PROC-001",
@@ -620,7 +623,7 @@
   "collision_contract": "docs/assets/ASSET_COLLISION_AND_ARTICULATION_CONTRACT.md",
   "detailed_master_plan": "docs/assets/DETAILED_ASSET_DESIGN_MASTER_PLAN.md",
   "variant_matrix": "docs/assets/ASSET_VARIANT_CONFIGURATION_MATRIX.md",
-  "asset_gallery_option_count": 22,
+  "asset_gallery_option_count": 25,
   "support_asset_generator": "godot/tools/procedural_assets/procedural_support_asset.gd",
   "environment_asset_generator": "godot/tools/procedural_assets/procedural_environment_asset.gd"
 }
