@@ -64,9 +64,9 @@ func _build_booster_visuals(variant_id: String) -> void:
 	visual_detail_root.name = "BoosterVisualDetails"
 	add_child(visual_detail_root)
 	var seam_material := StandardMaterial3D.new()
-	seam_material.albedo_color = Color(0.34,0.37,0.39)
-	seam_material.metallic = 0.72
-	seam_material.roughness = 0.48
+	seam_material.albedo_color = Color(0.29,0.31,0.32) if is_early else Color(0.34,0.37,0.39)
+	seam_material.metallic = 0.68
+	seam_material.roughness = 0.64 if is_early else 0.48
 	var bead_material := StandardMaterial3D.new()
 	bead_material.albedo_color = Color(0.73,0.75,0.74)
 	bead_material.metallic = 0.82
@@ -93,6 +93,28 @@ func _build_booster_visuals(variant_id: String) -> void:
 		vertical_weld.position = Vector3(cos(angle)*4.502,course_bottom+course_height*0.5,sin(angle)*4.502)
 		vertical_weld.material_override = bead_material
 		visual_detail_root.add_child(vertical_weld)
+	# Earlier Block 1/2 boosters carry a rougher, more visibly handled stainless finish.
+	var booster_wear_root := Node3D.new()
+	booster_wear_root.name = "BoosterHistoricalWear"
+	booster_wear_root.visible = is_early
+	visual_detail_root.add_child(booster_wear_root)
+	var booster_wear_palette := [Color(0.36,0.37,0.36),Color(0.50,0.48,0.43),Color(0.29,0.31,0.32),Color(0.59,0.56,0.49)]
+	for wear_index in range(10):
+		var wear_angle := deg_to_rad(fposmod(float(wear_index)*113.0+17.0,360.0))
+		var wear_y := 8.0+float((wear_index*13)%52)*1.02
+		var patch := MeshInstance3D.new()
+		patch.name = "BoosterWeldHeatScuff_%02d" % wear_index
+		var patch_mesh := BoxMesh.new()
+		patch_mesh.size = Vector3(0.58,0.34,0.025)
+		patch.mesh = patch_mesh
+		patch.position = Vector3(cos(wear_angle)*4.515,wear_y,sin(wear_angle)*4.515)
+		patch.rotation.y = PI*0.5-wear_angle
+		var patch_material := StandardMaterial3D.new()
+		patch_material.albedo_color = booster_wear_palette[wear_index%booster_wear_palette.size()]
+		patch_material.metallic = 0.34
+		patch_material.roughness = 0.84
+		patch.material_override = patch_material
+		booster_wear_root.add_child(patch)
 	# Dark aft skirt / engine-bay band.
 	var skirt := MeshInstance3D.new()
 	skirt.name = "BoosterAftEngineSkirt"
