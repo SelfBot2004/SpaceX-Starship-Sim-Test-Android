@@ -63,7 +63,7 @@ The CI gameplay QA workflow now runs:
 - Existing flight-model regression tests, extended for rate limiting, engine spool response, combined mass properties and bounded TPS damage.
 - A new integrated Starship flight-systems suite checking six independent engine states, ignition delay, progressive throttle, gimbal rate limits, engine failure interlocks, changing rigid-body mass/centre-of-mass/inertia, separate oxidizer/fuel inventories, tank pressure derating, liquid-centroid movement, slosh bounds, multi-zone TPS heating/damage, structural component propagation and persistent-state coverage.
 
-Passing automated tests does not establish a complete end-to-end flight or Android device verification. The Galaxy A15 5G still requires a real device test after the branch builds successfully.
+Passing automated tests does not establish a complete end-to-end flight or Android device verification. The Galaxy A15 5G still requires a real device test after the branch builds successfully. The step-by-step handset test sequence and pass criteria are recorded in [STARSHIP_ANDROID_DEVICE_VALIDATION.md](STARSHIP_ANDROID_DEVICE_VALIDATION.md).
 
 ## Completion gates still outstanding within Starship flight systems
 
