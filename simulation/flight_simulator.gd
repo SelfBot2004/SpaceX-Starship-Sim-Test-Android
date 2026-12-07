@@ -264,7 +264,11 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 	var active_feed = stack.active_stage()
 	var feed_limit := active_feed.propellant_mass_kg if active_feed != null else 0.0
 	var gimbal_command := active_feed.gimbal_angle_rad() if active_feed != null else 0.0
-	var sample := vehicle.step(dt, throttle, pitch, Vector2.ZERO, feed_limit, gimbal_command, manual_roll_command)
+	var sample: Dictionary
+	if ship_caught:
+		sample = vehicle.telemetry()
+	else:
+		sample = vehicle.step(dt, throttle, pitch, Vector2.ZERO, feed_limit, gimbal_command, manual_roll_command)
 	var burned := maxf(0.0, before_propellant - vehicle.propellant_kg)
 	var active = stack.active_stage()
 	if active != null and active.attached:
