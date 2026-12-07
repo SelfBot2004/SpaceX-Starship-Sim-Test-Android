@@ -263,6 +263,20 @@ func simulate_aerodynamic_step(relative_air_velocity_world: Vector3, density_kg_
 
 
 func get_persistent_state() -> Dictionary:
+	var saved_engines: Array[Dictionary] = []
+	for engine in engine_states:
+		var saved_engine := engine.duplicate(true)
+		var engine_position: Vector3 = engine["position_m"]
+		saved_engine["position_m"] = [engine_position.x, engine_position.y, engine_position.z]
+		saved_engines.append(saved_engine)
+	var saved_surfaces: Array[Dictionary] = []
+	for surface in aerodynamic_surfaces:
+		var saved_surface := surface.duplicate(true)
+		var surface_position: Vector3 = surface["position_m"]
+		var surface_normal: Vector3 = surface["normal_local"]
+		saved_surface["position_m"] = [surface_position.x, surface_position.y, surface_position.z]
+		saved_surface["normal_local"] = [surface_normal.x, surface_normal.y, surface_normal.z]
+		saved_surfaces.append(saved_surface)
 	return {
 		"vehicle_id": vehicle_id,
 		"configuration_id": configuration_id,
@@ -278,8 +292,8 @@ func get_persistent_state() -> Dictionary:
 		"throttle_command": throttle_command,
 		"control_mode": control_mode,
 		"flight_phase": flight_phase,
-		"engine_states": engine_states.duplicate(true),
-		"aerodynamic_surfaces": aerodynamic_surfaces.duplicate(true)
+		"engine_states": saved_engines,
+		"aerodynamic_surfaces": saved_surfaces
 	}
 
 

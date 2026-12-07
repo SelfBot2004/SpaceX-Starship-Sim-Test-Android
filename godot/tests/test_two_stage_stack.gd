@@ -2,6 +2,7 @@ extends SceneTree
 
 const BoosterScript = preload("res://scripts/super_heavy_vehicle.gd")
 const StackControllerScript = preload("res://scripts/two_stage_stack_controller.gd")
+const WorldStoreScript = preload("res://scripts/world_store.gd")
 var failures: Array[String] = []
 
 
@@ -21,21 +22,32 @@ func _run() -> void:
 	booster.gravity_scale = 0.0
 	booster.position = Vector3(0.0, 0.0, 0.0)
 	var controller = StackControllerScript.new()
+	var world_store = WorldStoreScript.new()
 	root.add_child(ship)
 	root.add_child(booster)
 	root.add_child(controller)
 	await physics_frame
+	world_store.delete_world(3)
+	_expect(world_store.create_world(3, "Two Stage QA"), "A clean QA World slot should be created.")
+	var world: Dictionary = world_store.load_world(3)
 
 	var config := {
 		"id": "two_stage_qa",
 		"vehicle_id": "booster_stage_qa",
 		"dry_mass_kg": 100000.0,
 		"propellant_capacity_kg": 100000.0,
-		"engines": [{"id":"qa_engine","max_thrust_n":1000000.0,"specific_impulse_s":300.0,"position_m":Vector3.ZERO}]
+		"engines": [{"id":"qa_engine","max_thrust_n":1000000.0,"specific_impulse_s":300.0,"position_m":Vector3.ZERO}],
+		"aerodynamic_surfaces": [{"id":"fin_qa","area_m2":2.0,"drag_coefficient":0.8,"lift_coefficient_per_rad":1.5,"control_limit_rad":0.25,"position_m":Vector3(4.0,30.0,0.0),"normal_local":Vector3.RIGHT}]
 	}
 	_expect(booster.configure(config), "Booster configuration should load.")
-	_expect(controller.connect_stages(ship, booster), "Rigid ship and booster should connect with a locked interstage joint.")
+	_expect(booster.set_aerodynamic_surface_command("fin_qa", 0.12), "Grid-fin state should be configurable before saving the booster.")
+	_expect(controller.connect_stages(ship, booster, "ship_stage_qa", "stack_qa_01"), "Rigid ship and booster should connect with a locked interstage joint.")
 	_expect(controller.interstage_joint != null and is_instance_valid(controller.interstage_joint), "Interstage joint should exist while stacked.")
+	_expect(controller.write_to_world(world, world_store), "Both stacked stages and their stable relationship should be written to the World.")
+	_expect(world_store.save_world(3, world), "Stacked stage records should save to disk.")
+	world = world_store.load_world(3)
+	_expect(world.get("vehicles", []).size() == 2, "World should contain separate Ship and Super Heavy vehicle records.")
+	_expect(str(world["vehicles"][0].get("vehicle_id", "")) == "ship_stage_qa", "Ship persistence must use a stable ID rather than a runtime instance ID.")
 	var premature := controller.separate_stages(1000000.0)
 	_expect(not bool(premature.get("ok", false)), "Separation must be blocked before the booster reaches staging.")
 	_expect(controller.interstage_joint != null and is_instance_valid(controller.interstage_joint), "Rejected separation must leave the interstage joint intact.")
@@ -56,6 +68,23 @@ func _run() -> void:
 	var repeat := controller.separate_stages(1000000.0)
 	_expect(not bool(repeat.get("ok", false)), "Repeated stage separation must be rejected.")
 	_expect(is_equal_approx(float(separated.get("momentum_error_kg_m_s", -1.0)), 0.0), "Separation telemetry should report negligible momentum error.")
+	_expect(controller.write_to_world(world, world_store), "Separated stage states and event history should update the World.")
+	_expect(world_store.save_world(3, world), "Separated stage states should save to disk.")
+	var reloaded_world: Dictionary = world_store.load_world(3)
+	_expect(reloaded_world.get("vehicles", []).size() == 2, "Reloaded World should retain both stage records.")
+	_expect(str(reloaded_world["vehicles"][0].get("stage_status", "")) == "SEPARATED", "Reloaded Ship record should retain the separated state.")
+	_expect(reloaded_world.get("continuity_event_history", []).size() == 1, "World should retain a single stage-separation continuity event.")
+	var saved_booster_state: Dictionary = reloaded_world["vehicles"][1]["state"]
+	_expect(saved_booster_state["engine_states"][0]["position_m"] is Array, "Engine position vectors must be converted to JSON-safe arrays.")
+	_expect(saved_booster_state["aerodynamic_surfaces"][0]["position_m"] is Array, "Grid-fin position vectors must be converted to JSON-safe arrays.")
+	_expect(booster.apply_persistent_state(saved_booster_state), "Booster engine, grid-fin and physical state should restore from the saved World record.")
+	_expect(is_equal_approx(float(booster.aerodynamic_surfaces[0]["command_rad"]), 0.12), "Grid-fin deflection should survive a World save and restore.")
+	var restored_stack = StackControllerScript.new()
+	root.add_child(restored_stack)
+	_expect(restored_stack.restore_persistent_state(reloaded_world["vehicles"][0]["stack_state"], ship, booster), "A separated stack relationship should restore without recreating the interstage joint.")
+	_expect(restored_stack.separation_complete and restored_stack.interstage_joint == null, "Restored separated stack must remain physically separated.")
+	world_store.delete_world(3)
+	restored_stack.queue_free()
 
 	controller.queue_free()
 	ship.queue_free()

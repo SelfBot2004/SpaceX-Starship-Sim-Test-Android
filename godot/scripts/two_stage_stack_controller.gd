@@ -9,9 +9,11 @@ var booster_body: SuperHeavyVehicle
 var interstage_joint: Generic6DOFJoint3D
 var separation_complete: bool = false
 var separation_event: Dictionary = {}
+var ship_vehicle_id: String = ""
+var stack_id: String = ""
 
 
-func connect_stages(ship: RigidBody3D, booster: SuperHeavyVehicle) -> bool:
+func connect_stages(ship: RigidBody3D, booster: SuperHeavyVehicle, stable_ship_id: String = "ship_001", stable_stack_id: String = "stack_001") -> bool:
 	if ship == null or booster == null or ship == booster:
 		return false
 	if not is_instance_valid(ship) or not is_instance_valid(booster):
@@ -20,6 +22,10 @@ func connect_stages(ship: RigidBody3D, booster: SuperHeavyVehicle) -> bool:
 		return false
 	if ship.get_parent() != booster.get_parent():
 		return false
+	if stable_ship_id.strip_edges().is_empty() or stable_stack_id.strip_edges().is_empty():
+		return false
+	if booster.vehicle_id.strip_edges().is_empty() or stable_ship_id == booster.vehicle_id:
+		return false
 	if interstage_joint != null and is_instance_valid(interstage_joint):
 		return false
 	if separation_complete:
@@ -27,6 +33,8 @@ func connect_stages(ship: RigidBody3D, booster: SuperHeavyVehicle) -> bool:
 
 	ship_body = ship
 	booster_body = booster
+	ship_vehicle_id = stable_ship_id
+	stack_id = stable_stack_id
 	var joint := Generic6DOFJoint3D.new()
 	joint.name = "ShipBoosterInterstageJoint"
 	joint.exclude_nodes_from_collision = true
@@ -84,13 +92,13 @@ func separate_stages(separation_impulse_ns: float, ship_axis_local: Vector3 = Ve
 	separation_event = {
 		"ok": true,
 		"impulse_ns": separation_impulse_ns,
-		"axis_world": axis_world,
+		"axis_world": _vector_to_array(axis_world),
 		"ship_mass_kg": ship_mass,
 		"booster_mass_kg": booster_mass,
-		"ship_velocity_expected_m_s": expected_ship_velocity,
-		"booster_velocity_expected_m_s": expected_booster_velocity,
-		"momentum_before_kg_m_s": momentum_before,
-		"momentum_after_expected_kg_m_s": expected_momentum_after,
+		"ship_velocity_expected_m_s": _vector_to_array(expected_ship_velocity),
+		"booster_velocity_expected_m_s": _vector_to_array(expected_booster_velocity),
+		"momentum_before_kg_m_s": _vector_to_array(momentum_before),
+		"momentum_after_expected_kg_m_s": _vector_to_array(expected_momentum_after),
 		"momentum_error_kg_m_s": (expected_momentum_after - momentum_before).length(),
 		"momentum_validation": "equal_and_opposite_central_impulses_analytical",
 		"event": "STAGE_SEPARATION"
@@ -101,8 +109,103 @@ func separate_stages(separation_impulse_ns: float, ship_axis_local: Vector3 = Ve
 
 func get_persistent_state() -> Dictionary:
 	return {
+		"stack_id": stack_id,
 		"separation_complete": separation_complete,
 		"separation_event": separation_event.duplicate(true),
-		"ship_vehicle_id": ship_body.get_instance_id() if is_instance_valid(ship_body) else 0,
+		"ship_vehicle_id": ship_vehicle_id,
 		"booster_vehicle_id": booster_body.vehicle_id if is_instance_valid(booster_body) else ""
 	}
+
+
+func restore_persistent_state(state: Dictionary, ship: RigidBody3D, booster: SuperHeavyVehicle) -> bool:
+	if ship == null or booster == null or not is_instance_valid(ship) or not is_instance_valid(booster):
+		return false
+	var saved_ship_id := str(state.get("ship_vehicle_id", "")).strip_edges()
+	var saved_booster_id := str(state.get("booster_vehicle_id", "")).strip_edges()
+	var saved_stack_id := str(state.get("stack_id", "")).strip_edges()
+	if saved_ship_id.is_empty() or saved_booster_id.is_empty() or saved_stack_id.is_empty():
+		return false
+	if saved_booster_id != booster.vehicle_id or not booster.configured:
+		return false
+	var was_separated := bool(state.get("separation_complete", false))
+	var saved_event: Variant = state.get("separation_event", {})
+	if was_separated and (not saved_event is Dictionary or str(saved_event.get("event", "")) != "STAGE_SEPARATION"):
+		return false
+	if interstage_joint != null and is_instance_valid(interstage_joint):
+		interstage_joint.free()
+	interstage_joint = null
+	ship_body = ship
+	booster_body = booster
+	ship_vehicle_id = saved_ship_id
+	stack_id = saved_stack_id
+	separation_complete = was_separated
+	separation_event = saved_event.duplicate(true) if saved_event is Dictionary else {}
+	if not was_separated:
+		return connect_stages(ship, booster, saved_ship_id, saved_stack_id)
+	return true
+
+
+func write_to_world(world: Dictionary, world_store: Variant) -> bool:
+	if not is_instance_valid(ship_body) or not is_instance_valid(booster_body):
+		return false
+	if world_store == null or not world_store.has_method("upsert_vehicle") or not world_store.has_method("validate_world"):
+		return false
+	if ship_vehicle_id.is_empty() or stack_id.is_empty() or booster_body.vehicle_id.is_empty():
+		return false
+
+	var candidate := world.duplicate(true)
+	var stage_status := "SEPARATED" if separation_complete else "STACKED"
+	var stack_state := get_persistent_state()
+	var ship_state := {
+		"position_m": _vector_to_array(ship_body.global_position),
+		"rotation_rad": [ship_body.global_rotation.x, ship_body.global_rotation.y, ship_body.global_rotation.z],
+		"linear_velocity_m_s": _vector_to_array(ship_body.linear_velocity),
+		"angular_velocity_rad_s": _vector_to_array(ship_body.angular_velocity),
+		"mass_kg": ship_body.mass,
+		"stack_id": stack_id,
+		"stage_role": "SHIP",
+		"stage_status": stage_status
+	}
+	var ship_record := {
+		"vehicle_id": ship_vehicle_id,
+		"vehicle_type": "STARSHIP",
+		"stack_id": stack_id,
+		"stage_role": "SHIP",
+		"stage_status": stage_status,
+		"state": ship_state,
+		"stack_state": stack_state
+	}
+	var booster_record := {
+		"vehicle_id": booster_body.vehicle_id,
+		"vehicle_type": "SUPER_HEAVY",
+		"stack_id": stack_id,
+		"stage_role": "BOOSTER",
+		"stage_status": stage_status,
+		"state": booster_body.get_persistent_state(),
+		"stack_state": stack_state
+	}
+	if not world_store.upsert_vehicle(candidate, ship_record) or not world_store.upsert_vehicle(candidate, booster_record):
+		return false
+	var history: Variant = candidate.get("continuity_event_history", [])
+	if not history is Array:
+		return false
+	if separation_complete:
+		var event_id := stack_id + "_stage_separation"
+		var found := false
+		for index in range(history.size()):
+			if history[index] is Dictionary and str(history[index].get("event_id", "")) == event_id:
+				history[index] = {"event_id": event_id, "stack_id": stack_id, "event": separation_event.duplicate(true)}
+				found = true
+				break
+		if not found:
+			history.append({"event_id": event_id, "stack_id": stack_id, "event": separation_event.duplicate(true)})
+		candidate["continuity_event_history"] = history
+	if not str(world_store.validate_world(candidate)).is_empty():
+		return false
+	world.clear()
+	world.merge(candidate, true)
+	return true
+
+
+func _vector_to_array(value: Vector3) -> Array[float]:
+	return [value.x, value.y, value.z]
