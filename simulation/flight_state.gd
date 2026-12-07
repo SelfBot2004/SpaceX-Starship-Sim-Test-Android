@@ -13,6 +13,11 @@ var propellant_kg := 100000.0
 var thrust_vacuum_n := 2000000.0
 var specific_impulse_s := 330.0
 var drag_coefficient := 0.35
+var lift_slope_per_rad := 1.2
+var maximum_lift_coefficient := 1.5
+var angle_of_attack_rad := 0.0
+var lift_coefficient := 0.0
+var attitude_rate_limit_rad_s := 0.45
 var reference_area_m2 := 60.0
 var powered := true
 var simulation_time_s := 0.0
@@ -27,7 +32,7 @@ func step(delta_time_s: float, throttle: float, pitch_command_rad: float, wind_m
 	if dt <= 0.0:
 		return telemetry()
 	var command := clampf(throttle, 0.0, 1.0) if powered else 0.0
-	attitude_rad = move_toward(attitude_rad, pitch_command_rad, 0.45 * dt)
+	attitude_rad = move_toward(attitude_rad, pitch_command_rad, attitude_rate_limit_rad_s * dt)
 	var density := FlightModelRef.atmospheric_density_kg_m3(maxf(0.0, position_m.y))
 	var relative_velocity := velocity_m_s - wind_m_s
 	var speed := relative_velocity.length()
@@ -35,8 +40,18 @@ func step(delta_time_s: float, throttle: float, pitch_command_rad: float, wind_m
 	max_q_pa = maxf(max_q_pa, dynamic_pressure)
 	var drag_n := FlightModelRef.drag_force_n(density, speed, drag_coefficient, reference_area_m2)
 	var drag_force := Vector2.ZERO
+	var lift_force := Vector2.ZERO
 	if speed > 0.001:
-		drag_force = -relative_velocity / speed * drag_n
+		var velocity_direction := relative_velocity / speed
+		drag_force = -velocity_direction * drag_n
+		var flight_path_angle := atan2(relative_velocity.x, relative_velocity.y)
+		angle_of_attack_rad = wrapf(attitude_rad - flight_path_angle, -PI, PI)
+		lift_coefficient = clampf(angle_of_attack_rad * lift_slope_per_rad, -maximum_lift_coefficient, maximum_lift_coefficient)
+		var lift_n := dynamic_pressure * lift_coefficient * reference_area_m2
+		lift_force = Vector2(-velocity_direction.y, velocity_direction.x) * lift_n
+	else:
+		angle_of_attack_rad = 0.0
+		lift_coefficient = 0.0
 	var available_thrust := thrust_vacuum_n * command
 	var thrust_force := Vector2(sinf(attitude_rad), cosf(attitude_rad)) * available_thrust
 	var mass_flow := available_thrust / maxf(1.0, specific_impulse_s * FlightModelRef.STANDARD_GRAVITY)
@@ -49,7 +64,7 @@ func step(delta_time_s: float, throttle: float, pitch_command_rad: float, wind_m
 		actual_flow = 0.0
 	propellant_burn(actual_flow * dt)
 	var gravity := FlightModelRef.EARTH_MU / pow(FlightModelRef.EARTH_RADIUS_M + maxf(0.0, position_m.y), 2.0)
-	var acceleration := (thrust_force + drag_force) / total_mass_kg() + Vector2(0.0, -gravity)
+	var acceleration := (thrust_force + drag_force + lift_force) / total_mass_kg() + Vector2(0.0, -gravity)
 	velocity_m_s += acceleration * dt
 	position_m += velocity_m_s * dt
 	if position_m.y < 0.0:
@@ -80,5 +95,7 @@ func telemetry() -> Dictionary:
 		"propellant_kg": propellant_kg,
 		"mass_kg": total_mass_kg(),
 		"dynamic_pressure_pa": 0.5 * FlightModelRef.atmospheric_density_kg_m3(maxf(0.0, position_m.y)) * velocity_m_s.length_squared(),
-		"max_dynamic_pressure_pa": max_q_pa
+		"max_dynamic_pressure_pa": max_q_pa,
+		"angle_of_attack_rad": angle_of_attack_rad,
+		"lift_coefficient": lift_coefficient
 	}
