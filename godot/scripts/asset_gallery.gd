@@ -1,0 +1,122 @@
+extends Node3D
+class_name ProceduralAssetGallery
+
+const ASSETS := {
+	"Starship": preload("res://scenes/assets/starship_procedural_preview.tscn"),
+	"Super Heavy": preload("res://scenes/assets/super_heavy_procedural_preview.tscn"),
+	"Raptor": preload("res://scenes/assets/raptor_engine_procedural_preview.tscn"),
+	"Mechazilla": preload("res://scenes/assets/mechazilla_tower_procedural_preview.tscn"),
+	"Pad 2 OLM": preload("res://scenes/assets/olm_pad2_procedural_preview.tscn"),
+	"Propellant farm": preload("res://scenes/assets/propellant_farm_procedural_preview.tscn")
+}
+
+var preview_root: Node3D
+var camera: Camera3D
+var status_label: Label
+
+func _ready() -> void:
+	_build_stage()
+	_build_camera()
+	_build_ui()
+	_select_asset("Starship")
+
+func _build_stage() -> void:
+	preview_root = Node3D.new()
+	preview_root.name = "PreviewRoot"
+	add_child(preview_root)
+	var world := WorldEnvironment.new()
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_COLOR
+	environment.background_color = Color(0.025, 0.035, 0.05)
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(0.62, 0.68, 0.78)
+	environment.ambient_light_energy = 0.8
+	world.environment = environment
+	add_child(world)
+	var key_light := DirectionalLight3D.new()
+	key_light.rotation_degrees = Vector3(-42, -28, 0)
+	key_light.light_energy = 1.5
+	key_light.shadow_enabled = true
+	add_child(key_light)
+	var fill := DirectionalLight3D.new()
+	fill.rotation_degrees = Vector3(-18, 145, 0)
+	fill.light_energy = 0.55
+	add_child(fill)
+	var floor := MeshInstance3D.new()
+	var floor_mesh := PlaneMesh.new()
+	floor_mesh.size = Vector2(600, 600)
+	floor.mesh = floor_mesh
+	var floor_material := StandardMaterial3D.new()
+	floor_material.albedo_color = Color(0.07, 0.085, 0.1)
+	floor_material.roughness = 0.92
+	floor.material_override = floor_material
+	floor.position.y = -2.0
+	add_child(floor)
+
+func _build_camera() -> void:
+	camera = Camera3D.new()
+	camera.name = "GalleryCamera"
+	camera.fov = 48.0
+	add_child(camera)
+	camera.current = true
+
+func _build_ui() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	var panel := PanelContainer.new()
+	panel.position = Vector2(18, 18)
+	panel.custom_minimum_size = Vector2(220, 0)
+	layer.add_child(panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 7)
+	panel.add_child(column)
+	var title := Label.new()
+	title.text = "ASSET DESIGN GALLERY"
+	title.add_theme_font_size_override("font_size", 16)
+	column.add_child(title)
+	var note := Label.new()
+	note.text = "Procedural blockouts • not final meshes"
+	note.add_theme_font_size_override("font_size", 10)
+	column.add_child(note)
+	for asset_name in ASSETS.keys():
+		var button := Button.new()
+		button.text = asset_name
+		button.custom_minimum_size = Vector2(190, 38)
+		button.pressed.connect(_select_asset.bind(asset_name))
+		column.add_child(button)
+	status_label = Label.new()
+	status_label.text = "Select an asset"
+	status_label.position = Vector2(18, 370)
+	status_label.add_theme_font_size_override("font_size", 12)
+	layer.add_child(status_label)
+
+func _select_asset(asset_name: String) -> void:
+	for child in preview_root.get_children():
+		preview_root.remove_child(child)
+		child.queue_free()
+	var packed: PackedScene = ASSETS[asset_name]
+	var instance := packed.instantiate() as Node3D
+	instance.name = asset_name.replace(" ", "_")
+	preview_root.add_child(instance)
+	var target_height := 26.0
+	var distance := 105.0
+	match asset_name:
+		"Mechazilla":
+			target_height = 70.0
+			distance = 220.0
+		"Super Heavy":
+			target_height = 34.0
+			distance = 125.0
+		"Starship":
+			target_height = 25.0
+			distance = 100.0
+		"Raptor":
+			target_height = 0.0
+			distance = 18.0
+		"Pad 2 OLM", "Propellant farm":
+			target_height = 8.0
+			distance = 125.0
+	var target := Vector3(0, target_height, 0)
+	camera.position = target + Vector3(distance * 0.82, distance * 0.52, distance)
+	camera.look_at(target, Vector3.UP)
+	status_label.text = "Showing: %s  |  Select another asset above" % asset_name
