@@ -70,19 +70,8 @@ var right_pin_contact_body: StaticBody3D
 var left_pin_sensor: Area3D
 var right_pin_sensor: Area3D
 var current_thrust_n := 0.0
-var last_physics_delta_s := 0.0
-var last_propellant_burn_kg := 0.0
-var last_propellant_before_kg := 0.0
-var last_propellant_after_kg := 0.0
-var last_propellant_reset_source := "ready"
-var last_propellant_refill_trace := ""
 var dry_mass_kg := 120000.0
-var propellant_remaining_kg: float = 450000.0:
-	set(value):
-		if value > propellant_remaining_kg + 0.001:
-			last_propellant_reset_source = "UNTRACKED_REFILL"
-			last_propellant_refill_trace = str(get_stack())
-		propellant_remaining_kg = value
+var propellant_remaining_kg := 450000.0
 var dry_center_of_mass_local := Vector3(0.0,-2.5,0.0)
 var propellant_center_of_mass_local := Vector3(0.0,1.8,0.0)
 var center_of_mass_local := Vector3.ZERO
@@ -153,7 +142,6 @@ func _ready() -> void:
 	dry_mass_kg = float(config.get("dry_mass_kg", 120000.0))
 	initial_propellant_kg = float(config.get("propellant_mass_kg", 450000.0))
 	propellant_remaining_kg = initial_propellant_kg
-	last_propellant_reset_source = "ready"
 	mass = dry_mass_kg + propellant_remaining_kg
 	linear_damp = 0.0
 	angular_damp = 0.025
@@ -1146,7 +1134,6 @@ func apply_research_profile(profile_id: String, reset_state: bool = true) -> boo
 		dry_mass_kg = float(profile.get("dry_mass_kg",config.get("dry_mass_kg",120000.0)))
 		initial_propellant_kg = float(profile.get("propellant_mass_kg",450000.0))
 		propellant_remaining_kg = initial_propellant_kg
-		last_propellant_reset_source = "profile_reset"
 		mass = dry_mass_kg+propellant_remaining_kg
 		_sync_mass_properties()
 		_reset_engine_transients()
@@ -1356,7 +1343,6 @@ func _step_engine_transients(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	last_physics_delta_s = delta
 	var aero: Dictionary = config.get("aerodynamics", {})
 	var engines: Dictionary = config.get("engines", {})
 	var control: Dictionary = config.get("attitude_control", {})
@@ -1444,9 +1430,7 @@ func _physics_process(delta: float) -> void:
 			requested_thrust += get_engine_available_thrust_n(i) * engine_actual_throttle[i]
 	var isp := float(config.get("specific_impulse_s",350.0))
 	var flow := FlightModel.mass_flow_rate(requested_thrust,isp)
-	last_propellant_before_kg = propellant_remaining_kg
 	var burn := minf(flow * delta,propellant_remaining_kg)
-	last_propellant_burn_kg = burn
 	var fraction := burn / maxf(flow * delta,0.000001) if flow > 0.0 else 1.0
 	current_thrust_n = requested_thrust * fraction
 	for i in range(engine_running.size()):
@@ -1466,7 +1450,6 @@ func _physics_process(delta: float) -> void:
 			nozzle_nodes[i].rotation.x = gimbal_pitch
 			nozzle_nodes[i].rotation.z = -gimbal_yaw
 	propellant_remaining_kg = maxf(propellant_remaining_kg - burn,0.0)
-	last_propellant_after_kg = propellant_remaining_kg
 	_sync_mass_properties()
 	if propellant_remaining_kg <= 0.0:
 		shutdown_all_engines()
@@ -1878,7 +1861,6 @@ func apply_persistent_state(state: Dictionary) -> void:
 	initial_propellant_kg = float(state.get("initial_propellant_kg",initial_propellant_kg))
 	config["propellant_mass_kg"] = initial_propellant_kg
 	propellant_remaining_kg = clampf(float(state.get("propellant_remaining_kg",initial_propellant_kg)),0.0,initial_propellant_kg)
-	last_propellant_reset_source = "persistent_state_restore"
 	mass = dry_mass_kg+propellant_remaining_kg
 	var restored_position := global_position
 	var restored_rotation := global_rotation
@@ -2062,7 +2044,6 @@ func start_planned_flight(plan: Dictionary) -> void:
 	config["propellant_mass_kg"] = orbital_propellant_kg if flight_plan_type == "ORBITAL" else 450000.0
 	initial_propellant_kg = float(config["propellant_mass_kg"])
 	propellant_remaining_kg = initial_propellant_kg
-	last_propellant_reset_source = "planned_flight_setup"
 	start_automated_test_flight()
 
 
@@ -2296,11 +2277,8 @@ func reset_flight_test() -> void:
 	dry_mass_kg = float(config.get("dry_mass_kg",120000.0))
 	initial_propellant_kg = float(config.get("propellant_mass_kg",450000.0))
 	propellant_remaining_kg = initial_propellant_kg
-	last_propellant_reset_source = "flight_test_reset"
 	mass = dry_mass_kg + propellant_remaining_kg
 	current_thrust_n = 0.0
-	last_physics_delta_s = 0.0
-	last_propellant_burn_kg = 0.0
 	dynamic_pressure_pa = 0.0
 	ambient_pressure_pa = 101325.0
 	ambient_temperature_k = 288.15
@@ -2364,10 +2342,6 @@ func telemetry() -> Dictionary:
 	return {
 		"altitude_m":get_altitude_m(),"speed_m_s":linear_velocity.length(),"vertical_speed_m_s":linear_velocity.y,
 		"throttle":throttle_command,"thrust_n":current_thrust_n,"engines":get_running_engine_count(),
-		"physics_delta_s":last_physics_delta_s,"last_propellant_burn_kg":last_propellant_burn_kg,
-		"last_propellant_before_kg":last_propellant_before_kg,"last_propellant_after_kg":last_propellant_after_kg,
-		"last_propellant_reset_source":last_propellant_reset_source,
-		"last_propellant_refill_trace":last_propellant_refill_trace,
 		"external_model_loaded":external_model_loaded,
 		"external_raptor_loaded":external_raptor_loaded,
 		"flight_plan_type":flight_plan_type,"flight_plan_target_altitude_m":autopilot_target_altitude_m,
