@@ -10,6 +10,7 @@ const LandingGuidanceModel = preload("res://simulation/landing_guidance.gd")
 const OrbitalGuidanceModel = preload("res://simulation/orbital_guidance.gd")
 const BoosterRecoveryModel = preload("res://simulation/booster_recovery_guidance.gd")
 const EntryGuidanceModel = preload("res://simulation/entry_guidance.gd")
+const CatchTowerRegistryModel = preload("res://simulation/catch_tower_registry.gd")
 
 var vehicle := FlightBody.new()
 var booster_body: FlightBody
@@ -23,6 +24,11 @@ var orbital_guidance_active := false
 var booster_recovery = BoosterRecoveryModel.new()
 var booster_recovery_active := false
 var booster_catch_ready := false
+var catch_towers = CatchTowerRegistryModel.new()
+var selected_booster_tower_id := CatchTowerRegistryModel.TOWER_2
+var selected_ship_tower_id := CatchTowerRegistryModel.TOWER_2
+var booster_caught := false
+var ship_caught := false
 var entry_guidance = EntryGuidanceModel.new()
 var entry_guidance_active := false
 var current_step_index := 0
@@ -41,6 +47,9 @@ func configure_stage_stack(new_stack = null) -> void:
 	stack = new_stack if new_stack != null else StackModel.new()
 	booster_separated = false
 	booster_body = null
+	booster_caught = false
+	ship_caught = false
+	booster_catch_ready = false
 	last_recorded_stack_event_index = 0
 	_sync_vehicle_from_stack()
 
@@ -179,6 +188,43 @@ func disengage_booster_recovery() -> void:
 	booster_recovery_active = false
 	booster_catch_ready = false
 
+func set_booster_catch_tower(tower_id: String) -> bool:
+	if not catch_towers.supports(tower_id, "super_heavy"):
+		return false
+	selected_booster_tower_id = tower_id
+	booster_recovery.target_downrange_m = float(catch_towers.towers[tower_id]["target_downrange_m"])
+	return true
+
+func set_ship_catch_tower(tower_id: String) -> bool:
+	if not catch_towers.supports(tower_id, "ship"):
+		return false
+	selected_ship_tower_id = tower_id
+	return true
+
+func attempt_ship_tower_catch(tower_id: String = "") -> Dictionary:
+	var target_tower := tower_id if not tower_id.is_empty() else selected_ship_tower_id
+	var result: Dictionary = catch_towers.evaluate_catch(target_tower, "ship", vehicle.position_m, vehicle.velocity_m_s, vehicle.attitude_rad)
+	if bool(result.get("accepted", false)) and not ship_caught:
+		ship_caught = true
+		vehicle.powered = false
+		vehicle.velocity_m_s = Vector2.ZERO
+		stack.events.append({"event": "SHIP_TOWER_CAUGHT", "tower_id": target_tower})
+	return result
+
+func attempt_booster_tower_catch(tower_id: String = "") -> Dictionary:
+	var target_tower := tower_id if not tower_id.is_empty() else selected_booster_tower_id
+	if booster_body == null:
+		return {"accepted": false, "tower_id": target_tower, "reasons": ["BOOSTER_NOT_SEPARATED"]}
+	var result: Dictionary = catch_towers.evaluate_catch(target_tower, "super_heavy", booster_body.position_m, booster_body.velocity_m_s, booster_body.attitude_rad)
+	if bool(result.get("accepted", false)) and not booster_caught:
+		booster_caught = true
+		booster_catch_ready = true
+		booster_recovery_active = false
+		booster_body.powered = false
+		booster_body.velocity_m_s = Vector2.ZERO
+		stack.events.append({"event": "SUPER_HEAVY_TOWER_CAUGHT", "tower_id": target_tower})
+	return result
+
 func set_manual_override(enabled: bool) -> void:
 	manual_override = enabled
 
@@ -234,13 +280,16 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 			var booster_command: Dictionary = booster_recovery.compute(booster_body.position_m, booster_body.velocity_m_s, booster_body.total_mass_kg(), booster_body.thrust_vacuum_n)
 			booster_throttle = float(booster_command.throttle)
 			booster_pitch = float(booster_command.pitch_rad)
-			booster_catch_ready = bool(booster_command.catch_ready)
+			var guidance_catch_ready := bool(booster_command.catch_ready)
+			booster_catch_ready = false
 			sample["booster_recovery_phase"] = booster_command.phase
-			sample["booster_catch_ready"] = booster_catch_ready
-			if booster_catch_ready:
-				stack.events.append({"event": "BOOSTER_CATCH_ENVELOPE_REACHED", "altitude_m": booster_body.position_m.y, "speed_m_s": booster_body.velocity_m_s.length()})
-				booster_recovery_active = false
-		booster_body.step(dt, booster_throttle, booster_pitch, Vector2.ZERO, -1.0, 0.0, 0.0)
+			if guidance_catch_ready:
+				var catch_result := attempt_booster_tower_catch()
+				booster_catch_ready = bool(catch_result.get("accepted", false))
+				sample["booster_catch_tower"] = selected_booster_tower_id
+				sample["booster_catch_reasons"] = catch_result.get("reasons", [])
+		if not booster_caught:
+			booster_body.step(dt, booster_throttle, booster_pitch, Vector2.ZERO, -1.0, 0.0, 0.0)
 	sample["autopilot_active"] = (autopilot.mode != AutopilotModel.Mode.OFF or landing_guidance_active or orbital_guidance_active or entry_guidance_active) and not manual_override
 	sample["landing_guidance_active"] = landing_guidance_active
 	sample["orbital_guidance_active"] = orbital_guidance_active
@@ -274,6 +323,10 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 	sample["booster_separated"] = booster_separated
 	sample["booster_recovery_active"] = booster_recovery_active
 	sample["booster_catch_ready"] = booster_catch_ready
+	sample["booster_caught"] = booster_caught
+	sample["ship_caught"] = ship_caught
+	sample["booster_catch_tower"] = selected_booster_tower_id
+	sample["ship_catch_tower"] = selected_ship_tower_id
 	if booster_body != null:
 		sample["booster_altitude_m"] = booster_body.position_m.y
 		sample["booster_speed_m_s"] = booster_body.velocity_m_s.length()
