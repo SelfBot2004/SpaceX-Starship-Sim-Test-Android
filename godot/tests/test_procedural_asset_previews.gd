@@ -62,6 +62,8 @@ func _test_ship_variants(failures: Array[String]) -> void:
 		await process_frame
 		if generation == 2 and not _has_named_node(instance, "V3_docking_drogue_0"):
 			failures.append("Starship V3: docking drogue fittings missing")
+		if not _has_named_node(instance, "Starship_TPS_curved_tile_field_24_by_12"):
+			failures.append("Starship V%d: curved TPS tile field missing" % (generation + 1))
 		if generation < 2 and not _has_named_node(instance, "Legacy_aft_flap_actuator_0_0"):
 			failures.append("Starship V%d: legacy aft actuator geometry missing" % (generation + 1))
 		instance.queue_free()
