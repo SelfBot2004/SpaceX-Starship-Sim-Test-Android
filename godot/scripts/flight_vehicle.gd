@@ -2,6 +2,7 @@ extends RigidBody3D
 class_name FlightVehicle
 
 const FlightModel = preload("res://scripts/flight_model.gd")
+const PropellantSystem = preload("res://scripts/propellant_system.gd")
 const ResearchCatalog = preload("res://scripts/research_vehicle_catalog.gd")
 const OceanRecoveryModel = preload("res://scripts/ocean_recovery_model.gd")
 const EARTH_RADIUS_M := 6371000.0
@@ -72,6 +73,22 @@ var right_pin_sensor: Area3D
 var current_thrust_n := 0.0
 var dry_mass_kg := 120000.0
 var propellant_remaining_kg := 450000.0
+var oxidizer_remaining_kg := 352350.0
+var fuel_remaining_kg := 97650.0
+var oxidizer_initial_kg := 352350.0
+var fuel_initial_kg := 97650.0
+var oxidizer_tank_pressure_pa := 1800000.0
+var fuel_tank_pressure_pa := 1800000.0
+var tank_nominal_pressure_pa := 1800000.0
+var tank_minimum_feed_pressure_pa := 1200000.0
+var tank_pressure_recovery_pa_s := 200000.0
+var tank_pressure_drawdown_pa_s := 800000.0
+var oxidizer_tank_bottom_y_m := -2.0
+var oxidizer_tank_height_m := 17.0
+var fuel_tank_bottom_y_m := -19.0
+var fuel_tank_height_m := 17.0
+var propellant_slosh_offset_local := Vector2.ZERO
+var _previous_velocity_for_slosh := Vector3.ZERO
 var dry_center_of_mass_local := Vector3(0.0,-2.5,0.0)
 var propellant_center_of_mass_local := Vector3(0.0,1.8,0.0)
 var center_of_mass_local := Vector3.ZERO
@@ -150,6 +167,7 @@ func _ready() -> void:
 	dry_mass_kg = float(config.get("dry_mass_kg", 120000.0))
 	initial_propellant_kg = float(config.get("propellant_mass_kg", 450000.0))
 	propellant_remaining_kg = initial_propellant_kg
+	_reset_propellant_system()
 	mass = dry_mass_kg + propellant_remaining_kg
 	linear_damp = 0.0
 	angular_damp = 0.025
@@ -1142,6 +1160,7 @@ func apply_research_profile(profile_id: String, reset_state: bool = true) -> boo
 		dry_mass_kg = float(profile.get("dry_mass_kg",config.get("dry_mass_kg",120000.0)))
 		initial_propellant_kg = float(profile.get("propellant_mass_kg",450000.0))
 		propellant_remaining_kg = initial_propellant_kg
+		_reset_propellant_system()
 		mass = dry_mass_kg+propellant_remaining_kg
 		_sync_mass_properties()
 		_reset_engine_transients()
@@ -1178,7 +1197,7 @@ func get_nominal_engine_thrust_n(index: int) -> float:
 
 
 func get_engine_available_thrust_n(index: int) -> float:
-	var thrust := get_nominal_engine_thrust_n(index)
+	var thrust := get_nominal_engine_thrust_n(index) * get_propellant_feed_pressure_fraction()
 	if selected_failure_scenario_id == "sn8_header_tank_pressure_shortfall" and autopilot_phase in ["FLIP","LANDING"]:
 		landing_feed_pressure_fraction = float(selected_failure_scenario.get("landing_thrust_multiplier",1.0))
 		thrust *= landing_feed_pressure_fraction
@@ -1306,13 +1325,73 @@ func _complete_ground_landing() -> void:
 
 
 
+func _reset_propellant_system() -> void:
+	var split := PropellantSystem.split_mass(initial_propellant_kg)
+	oxidizer_initial_kg = float(split.oxidizer_kg)
+	fuel_initial_kg = float(split.fuel_kg)
+	oxidizer_remaining_kg = oxidizer_initial_kg
+	fuel_remaining_kg = fuel_initial_kg
+	oxidizer_tank_pressure_pa = tank_nominal_pressure_pa
+	fuel_tank_pressure_pa = tank_nominal_pressure_pa
+	propellant_slosh_offset_local = Vector2.ZERO
+	_previous_velocity_for_slosh = linear_velocity
+
+
+func _reconcile_propellant_tanks() -> void:
+	var tank_total := oxidizer_remaining_kg + fuel_remaining_kg
+	if absf(tank_total-propellant_remaining_kg) > 0.5:
+		var split := PropellantSystem.split_mass(propellant_remaining_kg)
+		oxidizer_remaining_kg = float(split.oxidizer_kg)
+		fuel_remaining_kg = float(split.fuel_kg)
+		oxidizer_initial_kg = maxf(oxidizer_initial_kg,oxidizer_remaining_kg)
+		fuel_initial_kg = maxf(fuel_initial_kg,fuel_remaining_kg)
+
+
+func _step_propellant_system(burn_kg: float, delta: float) -> void:
+	var safe_burn := clampf(burn_kg,0.0,oxidizer_remaining_kg+fuel_remaining_kg)
+	var split := PropellantSystem.split_mass(safe_burn)
+	var oxidizer_burn := minf(float(split.oxidizer_kg),oxidizer_remaining_kg)
+	var fuel_burn := minf(float(split.fuel_kg),fuel_remaining_kg)
+	oxidizer_remaining_kg = maxf(oxidizer_remaining_kg-oxidizer_burn,0.0)
+	fuel_remaining_kg = maxf(fuel_remaining_kg-fuel_burn,0.0)
+	var oxidizer_draw := oxidizer_burn/maxf(oxidizer_initial_kg*maxf(delta,0.0001),1.0)
+	var fuel_draw := fuel_burn/maxf(fuel_initial_kg*maxf(delta,0.0001),1.0)
+	oxidizer_tank_pressure_pa = PropellantSystem.pressure_step(
+		oxidizer_tank_pressure_pa,tank_nominal_pressure_pa,oxidizer_draw,delta,tank_pressure_recovery_pa_s,tank_pressure_drawdown_pa_s
+	)
+	fuel_tank_pressure_pa = PropellantSystem.pressure_step(
+		fuel_tank_pressure_pa,tank_nominal_pressure_pa,fuel_draw,delta,tank_pressure_recovery_pa_s,tank_pressure_drawdown_pa_s
+	)
+	propellant_remaining_kg = oxidizer_remaining_kg+fuel_remaining_kg
+	var oxidizer_fill := oxidizer_remaining_kg/maxf(oxidizer_initial_kg,0.001)
+	var fuel_fill := fuel_remaining_kg/maxf(fuel_initial_kg,0.001)
+	var oxidizer_centroid := PropellantSystem.tank_liquid_centroid_y(oxidizer_tank_bottom_y_m,oxidizer_tank_height_m,oxidizer_fill)
+	var fuel_centroid := PropellantSystem.tank_liquid_centroid_y(fuel_tank_bottom_y_m,fuel_tank_height_m,fuel_fill)
+	var centroid_y := PropellantSystem.propellant_centroid_y(oxidizer_remaining_kg,oxidizer_centroid,fuel_remaining_kg,fuel_centroid)
+	propellant_center_of_mass_local = Vector3(0.0,centroid_y,0.0)
+	var lateral_acceleration := Vector2(
+		(linear_velocity.x-_previous_velocity_for_slosh.x)/maxf(delta,0.0001),
+		(linear_velocity.z-_previous_velocity_for_slosh.z)/maxf(delta,0.0001)
+	)
+	propellant_slosh_offset_local = PropellantSystem.slosh_offset_step(propellant_slosh_offset_local,lateral_acceleration,0.8,0.65,delta)
+	_previous_velocity_for_slosh = linear_velocity
+
+
+func get_propellant_feed_pressure_fraction() -> float:
+	var oxidizer_fraction := PropellantSystem.feed_pressure_fraction(oxidizer_tank_pressure_pa,tank_minimum_feed_pressure_pa,tank_nominal_pressure_pa)
+	var fuel_fraction := PropellantSystem.feed_pressure_fraction(fuel_tank_pressure_pa,tank_minimum_feed_pressure_pa,tank_nominal_pressure_pa)
+	return minf(oxidizer_fraction,fuel_fraction)
+
+
 func _sync_mass_properties() -> void:
+	_reconcile_propellant_tanks()
 	var properties := FlightModel.combined_mass_properties(
 		dry_mass_kg,propellant_remaining_kg,dry_center_of_mass_local.y,propellant_center_of_mass_local.y,
 		4.5,float(selected_vehicle_profile.get("height_m",52.1)),30.0
 	)
 	mass = float(properties.get("mass_kg",dry_mass_kg+propellant_remaining_kg))
-	center_of_mass_local = Vector3(0.0,float(properties.get("center_of_mass_y_m",0.0)),0.0)
+	var propellant_fraction := propellant_remaining_kg/maxf(propellant_remaining_kg+dry_mass_kg,0.001)
+	center_of_mass_local = Vector3(propellant_slosh_offset_local.x*propellant_fraction,float(properties.get("center_of_mass_y_m",0.0)),propellant_slosh_offset_local.y*propellant_fraction)
 	current_inertia_kg_m2 = properties.get("inertia_kg_m2",Vector3.ZERO)
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
 	center_of_mass = center_of_mass_local
@@ -1486,7 +1565,7 @@ func _physics_process(delta: float) -> void:
 		if i < nozzle_nodes.size():
 			nozzle_nodes[i].rotation.x = gimbal_pitch
 			nozzle_nodes[i].rotation.z = -gimbal_yaw
-	propellant_remaining_kg = maxf(propellant_remaining_kg - burn,0.0)
+	_step_propellant_system(burn,delta)
 	_sync_mass_properties()
 	if propellant_remaining_kg <= 0.0:
 		shutdown_all_engines()
@@ -1817,6 +1896,11 @@ func get_persistent_state() -> Dictionary:
 		"dry_mass_kg":dry_mass_kg,
 		"initial_propellant_kg":initial_propellant_kg,
 		"propellant_remaining_kg":propellant_remaining_kg,
+		"oxidizer_remaining_kg":oxidizer_remaining_kg,
+		"fuel_remaining_kg":fuel_remaining_kg,
+		"oxidizer_tank_pressure_pa":oxidizer_tank_pressure_pa,
+		"fuel_tank_pressure_pa":fuel_tank_pressure_pa,
+		"propellant_slosh_offset_local_m":[propellant_slosh_offset_local.x,propellant_slosh_offset_local.y],
 		"engine_running":engine_running.duplicate(),
 		"engine_actual_throttle":engine_actual_throttle.duplicate(),
 		"engine_start_elapsed_s":engine_start_elapsed_s.duplicate(),
@@ -1901,6 +1985,22 @@ func apply_persistent_state(state: Dictionary) -> void:
 	initial_propellant_kg = float(state.get("initial_propellant_kg",initial_propellant_kg))
 	config["propellant_mass_kg"] = initial_propellant_kg
 	propellant_remaining_kg = clampf(float(state.get("propellant_remaining_kg",initial_propellant_kg)),0.0,initial_propellant_kg)
+	var saved_oxidizer := float(state.get("oxidizer_remaining_kg",-1.0))
+	var saved_fuel := float(state.get("fuel_remaining_kg",-1.0))
+	if saved_oxidizer >= 0.0 and saved_fuel >= 0.0 and absf(saved_oxidizer+saved_fuel-propellant_remaining_kg) <= 1.0:
+		oxidizer_remaining_kg = clampf(saved_oxidizer,0.0,initial_propellant_kg)
+		fuel_remaining_kg = clampf(saved_fuel,0.0,initial_propellant_kg)
+	else:
+		var restored_split := PropellantSystem.split_mass(propellant_remaining_kg)
+		oxidizer_remaining_kg = float(restored_split.oxidizer_kg)
+		fuel_remaining_kg = float(restored_split.fuel_kg)
+	oxidizer_initial_kg = maxf(float(state.get("oxidizer_initial_kg",oxidizer_initial_kg)),oxidizer_remaining_kg)
+	fuel_initial_kg = maxf(float(state.get("fuel_initial_kg",fuel_initial_kg)),fuel_remaining_kg)
+	oxidizer_tank_pressure_pa = maxf(float(state.get("oxidizer_tank_pressure_pa",tank_nominal_pressure_pa)),0.0)
+	fuel_tank_pressure_pa = maxf(float(state.get("fuel_tank_pressure_pa",tank_nominal_pressure_pa)),0.0)
+	var saved_slosh: Array = state.get("propellant_slosh_offset_local_m",[])
+	if saved_slosh.size() >= 2:
+		propellant_slosh_offset_local = Vector2(float(saved_slosh[0]),float(saved_slosh[1]))
 	mass = dry_mass_kg+propellant_remaining_kg
 	var restored_position := global_position
 	var restored_rotation := global_rotation
@@ -2326,6 +2426,7 @@ func reset_flight_test() -> void:
 	dry_mass_kg = float(config.get("dry_mass_kg",120000.0))
 	initial_propellant_kg = float(config.get("propellant_mass_kg",450000.0))
 	propellant_remaining_kg = initial_propellant_kg
+	_reset_propellant_system()
 	mass = dry_mass_kg + propellant_remaining_kg
 	current_thrust_n = 0.0
 	dynamic_pressure_pa = 0.0
@@ -2413,6 +2514,10 @@ func telemetry() -> Dictionary:
 		"fuel_reserve_status":reserve_status,
 		"fuel_time_to_empty_s":fuel_time_to_empty_s,
 		"propellant_flow_kg_s":current_flow_kg_s,
+		"oxidizer_remaining_kg":oxidizer_remaining_kg,"fuel_remaining_kg":fuel_remaining_kg,
+		"oxidizer_tank_pressure_pa":oxidizer_tank_pressure_pa,"fuel_tank_pressure_pa":fuel_tank_pressure_pa,
+		"propellant_feed_pressure_fraction":get_propellant_feed_pressure_fraction(),
+		"propellant_slosh_offset_local_m":[propellant_slosh_offset_local.x,propellant_slosh_offset_local.y],
 		"fuel_reserve_target_met":propellant_remaining_kg >= initial_propellant_kg * landing_fuel_target_fraction,
 		"engine_states":engine_running.duplicate(),"engine_throttle_actual":engine_actual_throttle.duplicate(),
 		"engine_gimbal_pitch_actual":engine_gimbal_pitch_actual.duplicate(),"engine_gimbal_yaw_actual":engine_gimbal_yaw_actual.duplicate(),
