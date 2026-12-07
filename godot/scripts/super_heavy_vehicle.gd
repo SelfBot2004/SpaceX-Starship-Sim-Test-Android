@@ -412,7 +412,7 @@ func configure(configuration: Dictionary) -> bool:
 	configuration_id = requested_id
 	var visual_id := "v1" if requested_id.to_lower().contains("v1") else ("v2" if requested_id.to_lower().contains("v2") else "v3")
 	_build_booster_visuals(visual_id)
-	boostback_engine_count = clampi(int(configuration.get("boostback_engine_count",13)),1,engine_states.size())
+	boostback_engine_count = maxi(int(configuration.get("boostback_engine_count",13)),1)
 	var requested_ring: Variant = configuration.get("hot_staging",{})
 	if requested_ring is Dictionary and not requested_ring.is_empty():
 		var ring_configuration: Dictionary = requested_ring.duplicate(true)
@@ -449,6 +449,7 @@ func configure(configuration: Dictionary) -> bool:
 	dry_center_of_mass_y_m = float(configuration.get("dry_center_of_mass_y_m",tank_layout.get("dry_center_of_mass_y_m",30.0)))
 	propellant_slosh_offset_m = Vector2.ZERO
 	engine_states = validated_engines
+	boostback_engine_count = clampi(boostback_engine_count,1,engine_states.size())
 	aerodynamic_surfaces = validated_surfaces
 	mission_id = str(configuration.get("mission_id", ""))
 	recovery_target_id = str(configuration.get("recovery_target_id", ""))
