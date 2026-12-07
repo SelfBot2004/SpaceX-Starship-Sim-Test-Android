@@ -30,6 +30,9 @@ func _run() -> void:
 	vehicle._step_engine_transients(0.1)
 	_expect(vehicle.engine_gimbal_pitch_actual[0] > 0.0, "Engine gimbal must respond to the pitch command.")
 	_expect(vehicle.engine_gimbal_pitch_actual[0] < deg_to_rad(8.0), "Engine gimbal must not teleport to its commanded limit.")
+	vehicle._step_flap_actuators(0.1)
+	_expect(vehicle.current_flap_deflections[0] > 0.0, "Aerodynamic flap actuators must respond to the attitude command.")
+	_expect(vehicle.current_flap_deflections[0] < deg_to_rad(30.0), "Aerodynamic flap deflection must respect the actuator rate limit.")
 
 	var mass_at_full_load := vehicle.mass
 	var com_at_full_load := vehicle.center_of_mass_local.y
@@ -46,8 +49,10 @@ func _run() -> void:
 	var saved_state := vehicle.get_persistent_state()
 	var saved_throttle: Array = saved_state.get("engine_actual_throttle",[])
 	var saved_health: Array = saved_state.get("engine_health_fraction",[])
+	var saved_flaps: Array = saved_state.get("flap_deflections_rad",[])
 	_expect(saved_throttle.size() == 6, "World snapshots must preserve per-engine throttle transients.")
 	_expect(saved_health.size() == 6, "World snapshots must preserve per-engine health.")
+	_expect(saved_flaps.size() == 4, "World snapshots must preserve the four actual flap deflections.")
 
 	vehicle.queue_free()
 	await process_frame
