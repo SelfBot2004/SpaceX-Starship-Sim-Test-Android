@@ -181,3 +181,21 @@ Use a clean implementation boundary: upstream code is a reference or a small lic
 ## 9. Scope decision log
 
 This plan supersedes the old 3D simulator roadmap on this branch. The previous implementation and planning history remain on legacy branches and in Git history for recovery. The research archive is intentionally retained for future projects and for validating Starship-specific behaviour.
+
+
+## 10. Confirmed code-reuse starting candidates
+
+The initial source audit identifies two especially useful MIT projects for the first vertical slice:
+
+- `stevederico/starship-sim`: best fit for a simple Starship-specific 2D phase loop. Its pure TypeScript modules separate ascent, orbit and booster catch from rendering and include deterministic tests. Port selected structures/equations to GDScript; replace its simplified atmosphere, vehicle constants and recovery assumptions with our researched configuration.
+- `donutTheJedi/Rocket-Launch-Simulation`: useful for the configurable vehicle schema, orbital calculations and atmosphere model. Port only tested functions and builder-data patterns.
+
+Two further MIT projects are reference sources rather than first-pass dependencies:
+- `wjacobs20301/Starship-Simulator`: detailed Starship-specific 6-DOF engine, vehicle, sequencing, return and re-entry systems. Use it to validate later design decisions, not as the V1 architecture.
+- `DionisMuzenitov/starship-catch-sim`: robust catch outcome classification, tower collision concepts, cascaded PID and test methodology. Keep its 6-DOF/MPC/RL complexity out of V1.
+
+The audit is recorded in `docs/CODE_REUSE_AUDIT.md`. No upstream source has been integrated yet. Every port must preserve its upstream licence notice and be independently tested. The initial target is a minimal GDScript vertical slice, not a TypeScript/React port of an entire browser game.
+
+## 11. Implementation bias
+
+If an upstream implementation is already close to the required behaviour and has a compatible permissive licence, port it instead of rewriting it. If its framework, complexity or licence creates more work than it saves, study the algorithm and implement a smaller independent version. Do not add 6-DOF, MPC, machine learning, large world streaming or high-end rendering simply because a reference project contains them.
