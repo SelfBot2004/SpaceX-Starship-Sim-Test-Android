@@ -29,11 +29,14 @@ func _run() -> void:
 	_expect(booster.configure(config), "A valid independent booster configuration should load.")
 	_expect(booster.visual_variant == "v3" and booster.visual_grid_fin_count == 3,"Default V3 booster visual should use the documented three-grid-fin layout.")
 	_expect(booster.visual_engine_count == 33,"Booster visual should expose the documented 33-engine cluster.")
+	_expect(is_equal_approx(booster.visual_overall_height,72.3) and is_equal_approx(booster.visual_interstage_height,5.0),"V3 booster visual should use its 72.3 m envelope and integrated interstage representation.")
 	_expect(booster.visual_ring_course_count == 37,"Booster construction detail should represent 33 standard courses plus four shorter aft courses.")
 	_expect(_count_named_nodes(booster.visual_detail_root,"BoosterMainRingSeam_") == 32,"Thirty-three main barrel courses should have 32 internal circumferential joints.")
 	_expect(_count_named_nodes(booster.visual_detail_root,"BoosterAftShortRingSeam_") == 3,"Four short aft courses should have three internal circumferential joints.")
 	_expect(_count_named_nodes(booster.visual_detail_root,"BoosterRaptorNozzle_") == 33,"All 33 Raptor nozzle visual positions should be present.")
 	_expect(_count_named_nodes(booster.visual_detail_root,"BoosterGridFin_") == 3,"V3 grid fin mesh group count should be three.")
+	_expect(_count_named_nodes(booster.visual_detail_root,"BoosterGridFinLatticeVertical_") == 12,"Each V3 grid fin should include four vertical lattice bars.")
+	_expect(_count_named_nodes(booster.visual_detail_root,"BoosterEngineMountSupportRing") == 1,"Booster engine cluster should have a distinct support-ring detail.")
 	_expect(not booster.configure({"id":"bad","dry_mass_kg":-1.0,"propellant_capacity_kg":1.0,"engines":[]}), "Invalid booster configuration must be rejected.")
 	_expect(booster.set_engine_running("engine_a", true), "Known engine should start.")
 	_expect(booster.set_engine_running("missing_engine", true) == false, "Unknown engine ID must be rejected.")
@@ -82,6 +85,7 @@ func _run() -> void:
 	early_config["id"] = "super_heavy_v1"
 	_expect(booster.configure(early_config),"V1 booster configuration should be accepted for visual variant selection.")
 	_expect(booster.visual_variant == "v1" and booster.visual_grid_fin_count == 4,"V1/V2 booster visual should use the earlier four-grid-fin arrangement.")
+	_expect(is_equal_approx(booster.visual_overall_height,71.0) and is_equal_approx(booster.visual_interstage_height,1.8),"V1/V2 booster should use the 71 m envelope and separate 1.8 m hot-staging ring.")
 	_expect(_count_named_nodes(booster.visual_detail_root,"BoosterGridFin_") == 4,"Early booster should instantiate four grid-fin assemblies.")
 
 	booster.queue_free()
