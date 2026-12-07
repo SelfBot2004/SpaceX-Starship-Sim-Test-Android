@@ -25,6 +25,71 @@ The owner-approved [initial release scope decision](INITIAL_RELEASE_SCOPE_DECISI
 
 The protected core remains independent Starship/Super Heavy flight, propulsion, staging, manual/autopilot handoff, Ship landing, booster recovery, physical Mechazilla catch, essential launch infrastructure, diagnostics, automated QA and reliable single-World save/load. Older sections describing wider content remain research/backlog material only where they conflict with this baseline; they must not create active implementation or release-gate obligations.
 
+## 7 December 2026 — V1 scope refinement and complexity cuts
+
+This section is an owner-approved refinement of the initial-release scope. It is authoritative wherever older wishlist, technical-design or phase text below describes a more ambitious V1. Older material may remain as research or future-expansion context; it must not silently become an implementation requirement or release gate.
+
+### Product direction
+
+Deliver a content-rich, playable Starship simulator with simplified supporting engineering. Remove unnecessary computational and tooling complexity, not player-visible depth. Prioritise complete and controllable flight/recovery operations, vehicle systems, a substantial focused Starbase, inspection, mission scenarios and useful diagnostics. Do not reduce V1 to a basic vertical-launch demonstration.
+
+### Keep as V1 gameplay and content
+
+- One persistent, substantial Starbase environment with a detailed playable launch/recovery complex, essential ground-support equipment, roads, lighting, buildings and focused surrounding scenery.
+- Independently simulated Starship and Super Heavy, including simultaneous post-separation flight and player control switching.
+- Vehicle configuration and data-driven current/major milestone variants; reusable component and asset generators.
+- Individual Raptor engine states and controls, engine-out scenarios, throttle, propellant consumption, changing vehicle mass and centre of mass as propellant burns.
+- Manual, assisted and autopilot flight; meaningful control handoff and live telemetry.
+- Launch preparation, ignition, ascent, Max Q, hot staging/separation, booster boostback/entry/landing/catch, Ship orbital coast, de-orbit, re-entry, belly-flop, flip and landing.
+- Mechazilla approach, alignment, capture, securing and failure/retry conditions. Use a robust hybrid physical/scripted implementation; preserve meaningful alignment and capture consequences.
+- Vehicle inspection, exterior detail and simplified/non-interactive technical cutaways where appropriate.
+- Mission/scenario presets, configurable failures, camera modes, event history, essential warning audio, diagnostics, save/load integrity and automated QA.
+- Basic wind, cloud cover and day/night; an optimised ocean with limited gameplay-relevant interaction.
+- A substantial asset gallery and performance-aware visual detail around player-interaction areas.
+
+### Simplify the implementation, not the experience
+
+- Propulsion: data-driven thrust, specific-impulse and mass-flow lookup tables/interpolation; retain individual engine states and credible throttle/engine-out consequences.
+- Aerodynamics: precomputed/reduced-order drag, lift and moment coefficients; retain flap/grid-fin controls and meaningful attitude response.
+- Thermal protection: approximate heating/load accumulation and tile/zone damage; no live CFD or detailed material thermodynamics.
+- Vehicle dynamics: use Godot rigid-body integration and bounded fixed-step/substep logic; preserve changing mass properties. Do not introduce a custom general-purpose physics solver.
+- Autopilot: PID/state-machine guidance with live-state replanning, command limits and immediate manual override.
+- Catch and landing: scripted/kinematic assistance may stabilise final capture, but approach geometry, alignment, contact and failure states remain meaningful.
+- Weather/ocean: basic wind and cloud presentation, day/night, shader-based water and limited recovery interaction; no expensive volumetric or full fluid simulation.
+- Visuals: high detail near the pad, vehicles and catch zone; LODs, impostors, MultiMesh and simplified distant scenery elsewhere. Reuse modular geometry, materials and data-driven variants.
+
+### Remove from V1 commitments
+
+The following are not V1 requirements and must not be scheduled as release blockers: real-time combustion/thermodynamics; cryogenic thermodynamics; detailed feed-system pressure/flow simulation; propellant slosh simulation; CFD/live aerodynamic solving; full structural finite-element analysis; a custom physics engine; full hydraulic/actuator-fluid simulation; full acoustic propagation simulation; N-body orbital mechanics; a general-purpose full orbital mechanics solver; full fluid/ocean simulation; volumetric/advanced weather; full structural failure simulation; and physically complete rigid-body simulation of every Mechazilla mechanism. Use bounded gameplay abstractions where they preserve visible consequences.
+
+Also remove from the critical development path: a separate on-device Gradle/GABE build system, godot-mcp-server, godot-ship-kit unless a demonstrated need emerges, routine Firebase/device-farm testing, mandatory remote logging/webhooks, multiple overlapping crash-reporting systems, exhaustive touch-layout permutation testing, a comprehensive pixel-perfect screenshot-diff system, and elaborate multi-agent orchestration. These are optional investigations only if a concrete bottleneck justifies them.
+
+### Defer to post-V1
+
+- Additional persistent worlds and other launch locations, including full Kennedy Space Center/VAB.
+- Advanced weather, precipitation/sea-state systems and high-fidelity ocean dynamics.
+- Propellant slosh, cryogenic/feed-system dynamics and deeper thermal/structural engineering.
+- Advanced orbital mechanics, rendezvous and N-body simulation.
+- Fully interactive internal vehicle systems and detailed internal cutaways.
+- Exhaustive historical/speculative vehicle variants.
+- Extensive procedural terrain, vegetation and buildings across large areas.
+- Extensive mission-control voice acting, full replay editor and advanced broadcast/review tooling.
+- Optional high-resolution asset packs and remote device-farm infrastructure.
+
+### Engineering safeguards and acceptance principles
+
+- Preserve existing working controllers, procedural generators, asset catalogs, scenes and diagnostics. Do not remove functioning code merely because its future scope is simplified.
+- Treat the existing `/data/` catalogs and established contracts as the source of truth; extend them rather than duplicating configuration.
+- Do not freeze centre of mass permanently: changing mass properties remain part of the intended flight model, implemented at an appropriate fidelity.
+- Do not lower the active vehicle's integration rate indiscriminately. Maintain a stable fixed-step flight model and use selective simulation tiers only when state continuity and accuracy are preserved.
+- Keep landing/catch contact credible; do not replace all contact with an unconditional bounce or teleport.
+- Profile on the Galaxy A15. Target stable 720p with scalable quality; 30 FPS is the minimum fallback target, while 60 FPS remains an optimisation goal rather than a promise.
+- Keep GitHub Actions, headless import/parse checks, automated flight/regression tests, Android APK export and one coherent AI-readable diagnostics path.
+- Every feature must be labelled planned, implemented, automated-tested, device-tested or released accurately. Never claim a build or device test succeeded without evidence.
+- Work in the designated feature branch, make small reviewable changes, and never merge to `main` without explicit owner approval.
+
+The guiding priority is: **ship a complete, believable, content-rich flight and recovery sandbox first; spend engineering effort where it changes player-visible behaviour, reliability or performance.**
+
 ## 1. Project vision
 
 Build a fully 3D, sandbox-first Starship flight simulator centred on flying, landing, catching, reusing and operating Starship and Super Heavy. The experience should combine the freedom of a spaceflight sandbox with the handling and systems depth of a flight simulator, while remaining usable on a mid-range Android phone.
