@@ -108,7 +108,8 @@ func step(delta_time_s: float, throttle: float, pitch_command_rad: float, wind_m
 	angular_velocity_rad_s += angular_acceleration_rad_s2 * dt
 	attitude_rad = wrapf(attitude_rad + angular_velocity_rad_s * dt, -PI, PI)
 	velocity_m_s += acceleration_m_s2 * dt
-	position_m += velocity_m_s * dt
+	position_m.x += velocity_m_s.x * dt * FlightModelRef.EARTH_RADIUS_M / local_radius
+	position_m.y += velocity_m_s.y * dt
 	if position_m.y < 0.0:
 		position_m.y = 0.0
 		velocity_m_s.y = maxf(0.0, velocity_m_s.y)
