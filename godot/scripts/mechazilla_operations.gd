@@ -210,7 +210,7 @@ func update_system(delta: float, active_vehicle: FlightVehicle) -> void:
 		var available_capacity := maxf(vehicle.initial_propellant_kg-vehicle.propellant_remaining_kg,0.0)
 		var transferred := minf(available_capacity,fuel_transfer_rate_kg_s*delta)
 		vehicle.propellant_remaining_kg += transferred
-		vehicle.mass = vehicle.dry_mass_kg+vehicle.propellant_remaining_kg
+		vehicle._sync_mass_properties()
 		fuel_transferred_this_session_kg += transferred
 	if operations_state == "COUNTDOWN":
 		countdown_seconds = maxf(countdown_seconds-delta,0.0)
