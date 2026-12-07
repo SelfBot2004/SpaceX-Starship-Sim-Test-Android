@@ -10,6 +10,11 @@ var velocity_m_s := Vector2.ZERO
 var attitude_rad := 0.0
 var thrust_direction_rad := 0.0
 var angular_velocity_rad_s := 0.0
+## Axial roll is a visual/control degree of freedom; it does not change the 2D flight plane.
+var axial_roll_rad := 0.0
+var axial_roll_rate_rad_s := 0.0
+var axial_roll_rate_limit_rad_s := PI * 0.5
+var axial_roll_acceleration_rad_s2 := 4.0
 var dry_mass_kg := 100000.0
 var propellant_kg := 100000.0
 var thrust_vacuum_n := 2000000.0
@@ -48,7 +53,7 @@ func orbital_velocity_m_s() -> Vector2:
 func total_mass_kg() -> float:
 	return maxf(1.0, dry_mass_kg + propellant_kg)
 
-func step(delta_time_s: float, throttle: float, pitch_command_rad: float, wind_m_s: Vector2 = Vector2.ZERO, feed_limit_kg: float = -1.0, thrust_gimbal_rad: float = 0.0) -> Dictionary:
+func step(delta_time_s: float, throttle: float, pitch_command_rad: float, wind_m_s: Vector2 = Vector2.ZERO, feed_limit_kg: float = -1.0, thrust_gimbal_rad: float = 0.0, axial_roll_command: float = 0.0) -> Dictionary:
 	var dt := clampf(delta_time_s, 0.0, 0.1)
 	if dt <= 0.0:
 		return telemetry()
@@ -107,6 +112,11 @@ func step(delta_time_s: float, throttle: float, pitch_command_rad: float, wind_m
 	angular_acceleration_rad_s2 = clampf(control_angular_acceleration + commanded_torque_acceleration, -maximum_angular_acceleration_rad_s2, maximum_angular_acceleration_rad_s2)
 	angular_velocity_rad_s += angular_acceleration_rad_s2 * dt
 	attitude_rad = wrapf(attitude_rad + angular_velocity_rad_s * dt, -PI, PI)
+	# Axial roll is intentionally decoupled from planar pitch/yaw physics.
+	var target_roll_rate := clampf(axial_roll_command, -1.0, 1.0) * axial_roll_rate_limit_rad_s
+	var roll_rate_delta := clampf(target_roll_rate - axial_roll_rate_rad_s, -axial_roll_acceleration_rad_s2 * dt, axial_roll_acceleration_rad_s2 * dt)
+	axial_roll_rate_rad_s += roll_rate_delta
+	axial_roll_rad = wrapf(axial_roll_rad + axial_roll_rate_rad_s * dt, -PI, PI)
 	velocity_m_s += acceleration_m_s2 * dt
 	position_m.x += velocity_m_s.x * dt * FlightModelRef.EARTH_RADIUS_M / local_radius
 	position_m.y += velocity_m_s.y * dt
@@ -141,6 +151,9 @@ func telemetry() -> Dictionary:
 		"acceleration_mps2": [acceleration_m_s2.x, acceleration_m_s2.y],
 		"attitude_deg": rad_to_deg(attitude_rad),
 		"angular_velocity_dps": rad_to_deg(angular_velocity_rad_s),
+		"axial_roll_rad": axial_roll_rad,
+		"axial_roll_deg": rad_to_deg(axial_roll_rad),
+		"axial_roll_rate_dps": rad_to_deg(axial_roll_rate_rad_s),
 		"angular_acceleration_rad_s2": angular_acceleration_rad_s2,
 		"throttle": last_throttle_command,
 		"thrust_gimbal_deg": rad_to_deg(last_gimbal_command_rad),
@@ -165,6 +178,8 @@ func to_dict() -> Dictionary:
 		"attitude_rad": attitude_rad,
 		"thrust_direction_rad": thrust_direction_rad,
 		"angular_velocity_rad_s": angular_velocity_rad_s,
+		"axial_roll_rad": axial_roll_rad,
+		"axial_roll_rate_rad_s": axial_roll_rate_rad_s,
 		"dry_mass_kg": dry_mass_kg,
 		"propellant_kg": propellant_kg,
 		"thrust_vacuum_n": thrust_vacuum_n,
@@ -202,6 +217,8 @@ func from_dict(data: Dictionary) -> bool:
 	attitude_rad = float(data.get("attitude_rad", 0.0))
 	thrust_direction_rad = float(data.get("thrust_direction_rad", attitude_rad))
 	angular_velocity_rad_s = float(data.get("angular_velocity_rad_s", 0.0))
+	axial_roll_rad = wrapf(float(data.get("axial_roll_rad", 0.0)), -PI, PI)
+	axial_roll_rate_rad_s = clampf(float(data.get("axial_roll_rate_rad_s", 0.0)), -axial_roll_rate_limit_rad_s, axial_roll_rate_limit_rad_s)
 	dry_mass_kg = maxf(1.0, float(data.get("dry_mass_kg", 1.0)))
 	propellant_kg = maxf(0.0, float(data.get("propellant_kg", 0.0)))
 	thrust_vacuum_n = maxf(0.0, float(data.get("thrust_vacuum_n", 0.0)))
