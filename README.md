@@ -22,3 +22,7 @@ Start with:
 ## Licence and provenance
 
 This project must not copy Spaceflight Simulator's proprietary source code, assets, branding or extracted game files. Third-party code is considered for reuse only after checking the exact repository, commit, licence, dependencies and Android/Godot compatibility. Every incorporated component must be recorded in a third-party notices register.
+
+
+## Android application and QA foundation
+The new branch now contains the initial Godot application shell, Android export preset, structured local diagnostics, CI smoke test and QA configuration. See [Android package setup](android/README.md), [QA system](qa/README.md) and [physical-device acceptance](qa/DEVICE_ACCEPTANCE.md). The APK is not yet built or device-tested.
