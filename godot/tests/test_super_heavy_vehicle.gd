@@ -99,7 +99,7 @@ func _run() -> void:
 	await process_frame
 	_expect(restored.configure(config), "A second booster instance should accept the same configuration.")
 	_expect(restored.apply_persistent_state(saved), "Booster state should restore against the matching configuration.")
-	_expect(is_equal_approx(restored.propellant_remaining_kg, booster.propellant_remaining_kg), "Restored booster must retain remaining propellant.")
+	_expect(is_equal_approx(restored.propellant_remaining_kg, float(saved.get("propellant_remaining_kg", -1.0))), "Restored booster must retain the propellant value captured in the saved snapshot.")
 	_expect(restored.engine_states[0]["running"], "Restored booster must retain individual engine states.")
 	_expect(restored.hot_staging_ring.ring_state == "SEPARATED","Restored booster must retain integrated hot-stage state.")
 	_expect(restored.recovery_target_configured and restored.recovery_target_position.is_equal_approx(Vector3(500.0,0.0,200.0)),"Booster recovery target must survive World persistence.")
