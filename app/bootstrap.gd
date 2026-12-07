@@ -214,6 +214,8 @@ func _on_hot_stage() -> void:
 func _on_separate() -> void:
 	if simulator.separate_stage(2.0):
 		autopilot_enabled = false
+		simulator.stop_plan()
+		simulator.set_manual_override(true)
 		status_label.text = "STAGE SEPARATION — %s ACTIVE" % simulator.stack.active_stage().display_name
 		engine_button.text = "SHIP ENGINE"
 	else:
@@ -257,6 +259,7 @@ func _on_ship_entry() -> void:
 	status_label.text = "SHIP ENTRY GUIDANCE ACTIVE — EXPERIMENTAL"
 
 func _on_booster_return() -> void:
+	simulator.set_manual_override(false)
 	if simulator.engage_booster_recovery(0.0):
 		status_label.text = "BOOSTER RETURN GUIDANCE ACTIVE — EXPERIMENTAL"
 	else:
