@@ -13,6 +13,17 @@ static func drag_magnitude(speed_m_s: float, altitude_m: float, drag_coefficient
 	return 0.5 * density * maxf(drag_coefficient, 0.0) * maxf(reference_area_m2, 0.0) * speed * speed
 
 
+static func aerodynamic_drag_force(air_velocity: Vector3, altitude_m: float, drag_coefficient: float, reference_area_m2: float, sea_level_density_kg_m3: float = 1.225, scale_height_m: float = 8500.0) -> Vector3:
+	var speed := air_velocity.length()
+	if speed <= 0.0001:
+		return Vector3.ZERO
+	return -air_velocity.normalized() * drag_magnitude(speed,altitude_m,drag_coefficient,reference_area_m2,sea_level_density_kg_m3,scale_height_m)
+
+
+static func dynamic_pressure(air_speed_m_s: float, altitude_m: float, sea_level_density_kg_m3: float = 1.225, scale_height_m: float = 8500.0) -> float:
+	return 0.5 * air_density(altitude_m,sea_level_density_kg_m3,scale_height_m) * maxf(air_speed_m_s,0.0) * maxf(air_speed_m_s,0.0)
+
+
 static func total_thrust(engine_count: int, thrust_per_engine_n: float, throttle: float) -> float:
 	return float(maxi(engine_count, 0)) * maxf(thrust_per_engine_n, 0.0) * clampf(throttle, 0.0, 1.0)
 
