@@ -504,10 +504,11 @@ func _monitor_flight_diagnostics(_delta: float) -> void:
 	var tps_damage := vehicle.tps_damage_fraction
 	if tps_damage >= 1.0:
 		_report_diagnostic("TPS_DAMAGE_LIMIT","THERMAL_PROTECTION","CRITICAL","Thermal protection damage has reached the modelled failure limit.",{"damage_fraction":tps_damage,"surface_temperature_k":vehicle.tps_surface_temperature_k,"zone_temperatures_k":vehicle.tps_zone_temperatures_k}, "Prioritise a controlled abort or landing; inspect heat-shield zones before another high-energy entry.")
-	elif tps_damage >= 0.5:
-		_report_diagnostic("TPS_DAMAGE_HIGH","THERMAL_PROTECTION","WARNING","Thermal protection damage is above the 50% inspection threshold.",{"damage_fraction":tps_damage,"surface_temperature_k":vehicle.tps_surface_temperature_k}, "Review heating history and avoid another high-energy entry until the heat shield is inspected.")
 	else:
 		diagnostics.resolve_code("TPS_DAMAGE_LIMIT","THERMAL_PROTECTION")
+	if tps_damage >= 0.5:
+		_report_diagnostic("TPS_DAMAGE_HIGH","THERMAL_PROTECTION","WARNING","Thermal protection damage is above the 50% inspection threshold.",{"damage_fraction":tps_damage,"surface_temperature_k":vehicle.tps_surface_temperature_k}, "Review heating history and avoid another high-energy entry until the heat shield is inspected.")
+	else:
 		diagnostics.resolve_code("TPS_DAMAGE_HIGH","THERMAL_PROTECTION")
 	if vehicle.landing_gear_enabled and vehicle.landing_gear_damage_fraction >= 0.75:
 		_report_diagnostic("LANDING_GEAR_DAMAGE_HIGH","LANDING_GEAR","ERROR","Landing gear damage exceeds the 75% inspection threshold.",{"damage_fraction":vehicle.landing_gear_damage_fraction,"vertical_speed_m_s":vehicle.linear_velocity.y,"phase":vehicle.autopilot_phase}, "Do not assume the landing gear can support another touchdown; inspect the leg assemblies and contact loads.")
