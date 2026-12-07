@@ -25,7 +25,8 @@ func register_entity(entity: Dictionary) -> bool:
 func get_entity(entity_id: String) -> Dictionary:
 	if not _entities.has(entity_id):
 		return {}
-	return (_entities[entity_id] as Dictionary).duplicate(true)
+	var entity: Dictionary = _entities[entity_id]
+	return entity.duplicate(true)
 
 func update_entity(entity_id: String, patch: Dictionary) -> bool:
 	if not _entities.has(entity_id) or patch.has("entity_id") or patch.has("world_id"):
