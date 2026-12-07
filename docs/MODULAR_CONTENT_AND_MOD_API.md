@@ -26,7 +26,7 @@ A content pack contributes definitions through stable IDs and versioned data con
 
 The initial base catalogue includes the Starship + Super Heavy two-stage stack and two compatible launch sites: Starbase Pad 1/Tower 1 and Pad 2/Tower 2. Selecting a pad sets the initial Ship and Booster catch-tower target to that pad's tower. The existing independent Ship/Booster tower selectors can then override those return targets.
 
-Mission profiles currently provide:
+The flight planner filters mission profiles against the selected rocket, pad and supported feature set. Mission profiles currently provide:
 - Full mission — ascent, flight plan, hot staging, entry, landing, booster recovery, tower catch, engine failures and axial roll.
 - Core ascent — manual/autopilot ascent, hot staging and axial-roll presentation; recovery and full-mission automation are omitted.
 - Recovery test — entry, landing and booster recovery/catch systems.
