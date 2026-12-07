@@ -33,12 +33,14 @@ func _run() -> void:
 	_expect(vented.ring_state == "SEPARATED" and vented.visible,"V2 ring should remain present before its jettison timer expires.")
 	vented.tick(0.2)
 	_expect(vented.ring_state == "JETTISONED" and not vented.visible,"V2 ring should jettison after its configured delay.")
+	_expect(vented.jettisoned_debris != null and is_instance_valid(vented.jettisoned_debris),"V2 ring jettison should spawn an independent physical debris body.")
 	var saved := vented.get_persistent_state()
 	var restored := HotStagingRingScript.new() as HotStagingRing
 	root.add_child(restored)
 	_expect(restored.configure({"design_id":"V2_VENTED_RING","ring_height_m":1.8,"vehicle_diameter_m":9.0,"vent_count":32}),"Restored V2 ring should configure.")
 	_expect(restored.restore_persistent_state(saved),"V2 ring state should restore against the matching variant.")
 	_expect(restored.ring_state == "JETTISONED" and not restored.visible,"Jettisoned ring state must survive persistence.")
+	_expect(restored.jettisoned_debris != null and is_instance_valid(restored.jettisoned_debris),"Restoring a jettisoned ring should reconstruct its debris body.")
 
 	var integrated := HotStagingRingScript.new() as HotStagingRing
 	root.add_child(integrated)
@@ -61,6 +63,10 @@ func _run() -> void:
 	_expect(bool(overload.get("valid",false)) and failed.ring_state == "FAILED","Extreme structural overload should latch ring failure.")
 	_expect(not failed.arm_for_hot_staging(),"Failed ring must not arm for another hot-stage event.")
 
+	if is_instance_valid(vented.jettisoned_debris):
+		vented.jettisoned_debris.queue_free()
+	if is_instance_valid(restored.jettisoned_debris):
+		restored.jettisoned_debris.queue_free()
 	vented.queue_free()
 	restored.queue_free()
 	integrated.queue_free()
