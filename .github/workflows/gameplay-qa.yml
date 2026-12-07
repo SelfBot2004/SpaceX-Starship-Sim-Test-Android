@@ -74,11 +74,18 @@ jobs:
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_runtime_foundation.gd
       - name: Run extended runtime contract suite
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_extended_runtime_contracts.gd
+      - name: Convene 15-member specialist QA council
+        if: always()
+        run: |
+          python3 -m py_compile tools/qa_council.py
+          python3 tools/qa_council.py --runtime-log gameplay-qa.log --out qa-council-report
       - name: Upload QA evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: gameplay-qa-report
-          path: gameplay-qa.log
+          path: |
+            gameplay-qa.log
+            qa-council-report/
           if-no-files-found: ignore
           retention-days: 14
