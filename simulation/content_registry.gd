@@ -83,6 +83,32 @@ func _load_pack_file(path: String, required: bool) -> void:
 		var item: Dictionary = entry.duplicate(true)
 		item["pack_id"] = pack_id
 		staged_profiles[str(item.id)] = item
+	for rocket_id in staged_rockets:
+		var rocket: Dictionary = staged_rockets[rocket_id]
+		for pad_id in rocket.get("compatible_launchpads", []):
+			if not staged_pads.has(str(pad_id)) and not launchpads.has(str(pad_id)):
+				_disable_pack(pack_id, "Rocket references missing launchpad: " + str(pad_id))
+				return
+		for feature_id in rocket.get("default_features", []):
+			if not staged_features.has(str(feature_id)) and not features.has(str(feature_id)):
+				_disable_pack(pack_id, "Rocket references missing feature: " + str(feature_id))
+				return
+	for pad_id in staged_pads:
+		for rocket_id in staged_pads[pad_id].get("compatible_rocket_ids", []):
+			if not staged_rockets.has(str(rocket_id)) and not rockets.has(str(rocket_id)):
+				_disable_pack(pack_id, "Launchpad references missing rocket: " + str(rocket_id))
+				return
+	for feature_id in staged_features:
+		var feature: Dictionary = staged_features[feature_id]
+		for related_id in feature.get("requires", []) + feature.get("conflicts", []):
+			if not staged_features.has(str(related_id)) and not features.has(str(related_id)):
+				_disable_pack(pack_id, "Feature references missing feature: " + str(related_id))
+				return
+	for profile_id in staged_profiles:
+		for feature_id in staged_profiles[profile_id].get("features", []):
+			if not staged_features.has(str(feature_id)) and not features.has(str(feature_id)):
+				_disable_pack(pack_id, "Mission profile references missing feature: " + str(feature_id))
+				return
 	for content_id in staged_rockets:
 		if rockets.has(content_id):
 			_disable_pack(pack_id, "Rocket ID collision: " + content_id)
@@ -112,7 +138,7 @@ func _validate_manifest(manifest: Dictionary) -> Dictionary:
 	if pack_id.is_empty() or not pack_id.is_valid_identifier():
 		return {"valid": false, "reason": "Invalid pack_id"}
 	for forbidden_key in ["scripts", "autoloads", "native_libraries", "scene_overrides", "gdscript"]:
-		if manifest.has(forbidden_key) and not manifest[forbidden_key].is_empty():
+		if manifest.has(forbidden_key) and manifest[forbidden_key] != [] and manifest[forbidden_key] != {}:
 			return {"valid": false, "reason": "Executable extension field is not supported: " + forbidden_key}
 	for collection in ["rockets", "launchpads", "features", "mission_profiles", "dependencies", "conflicts"]:
 		if not manifest.get(collection, []) is Array:
