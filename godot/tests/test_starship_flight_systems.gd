@@ -76,6 +76,17 @@ func _run() -> void:
 	vehicle._step_flap_actuators(0.1)
 	_expect(vehicle.current_flap_deflections[0] > 0.0, "Aerodynamic flap actuators must respond to the attitude command.")
 	_expect(vehicle.current_flap_deflections[0] < deg_to_rad(30.0), "Aerodynamic flap deflection must respect the actuator rate limit.")
+	vehicle.shutdown_all_engines()
+	_expect(vehicle.engine_restart_cooldown_remaining_s[0] > 0.0,"Engine shutdown must arm an individual restart cooldown.")
+	_expect(not vehicle.set_engine_running(0,true),"An engine must not restart while its cooldown is active.")
+	vehicle._step_engine_transients(0.4)
+	_expect(is_equal_approx(vehicle.engine_restart_cooldown_remaining_s[0],0.0),"Restart cooldown must expire after its configured interval.")
+	_expect(vehicle.set_engine_running(0,true),"A healthy engine may restart after its cooldown expires.")
+	vehicle.throttle_command = 0.5
+	vehicle._step_engine_transients(0.05)
+	_expect(is_equal_approx(vehicle.engine_actual_throttle[0],0.0),"A restarted engine must still observe its ignition delay.")
+	vehicle._step_engine_transients(0.05)
+	_expect(vehicle.engine_actual_throttle[0] > 0.0,"A restarted engine must spool after the ignition delay.")
 
 	var mass_at_full_load := vehicle.mass
 	var com_at_full_load := vehicle.center_of_mass_local.y
@@ -92,6 +103,7 @@ func _run() -> void:
 	vehicle.tps_zone_temperatures_k[0] = 1300.0
 	vehicle.tps_zone_damage_fractions[0] = 0.25
 	vehicle.structural_component_damage_fractions[0] = 0.2
+	vehicle.engine_restart_cooldown_remaining_s[2] = 0.2
 	var saved_state := vehicle.get_persistent_state()
 	var saved_throttle: Array = saved_state.get("engine_actual_throttle",[])
 	var saved_health: Array = saved_state.get("engine_health_fraction",[])
@@ -103,6 +115,7 @@ func _run() -> void:
 	_expect(saved_state.has("oxidizer_tank_pressure_pa") and saved_state.has("fuel_tank_pressure_pa"),"World snapshots must preserve independent tank pressures.")
 	_expect(saved_state.has("tps_zone_temperatures_k") and saved_state.has("tps_zone_damage_fractions"),"World snapshots must preserve per-zone TPS thermal state.")
 	_expect(saved_state.has("structural_component_damage_fractions"),"World snapshots must preserve component-level structural damage.")
+	_expect(saved_state.has("engine_restart_cooldown_remaining_s"),"World snapshots must preserve per-engine restart cooldowns.")
 	var saved_oxidizer := float(saved_state.get("oxidizer_remaining_kg",0.0))
 	var saved_oxidizer_pressure := float(saved_state.get("oxidizer_tank_pressure_pa",0.0))
 	vehicle.oxidizer_remaining_kg = 1.0
@@ -112,11 +125,13 @@ func _run() -> void:
 	vehicle.tps_zone_temperatures_k[0] = 800.0
 	vehicle.tps_zone_damage_fractions[0] = 0.0
 	vehicle.structural_component_damage_fractions[0] = 0.0
+	vehicle.engine_restart_cooldown_remaining_s[2] = 0.0
 	vehicle.apply_persistent_state(saved_state)
 	_expect(is_equal_approx(vehicle.oxidizer_remaining_kg,saved_oxidizer),"Restored World state must recover the oxidizer tank quantity.")
 	_expect(is_equal_approx(vehicle.oxidizer_tank_pressure_pa,saved_oxidizer_pressure),"Restored World state must recover oxidizer tank pressure.")
 	_expect(is_equal_approx(vehicle.tps_zone_temperatures_k[0],1300.0) and is_equal_approx(vehicle.tps_zone_damage_fractions[0],0.25),"Restored World state must recover per-zone TPS temperature and damage.")
 	_expect(is_equal_approx(vehicle.structural_component_damage_fractions[0],0.2),"Restored World state must recover pressure-vessel structural damage.")
+	_expect(is_equal_approx(vehicle.engine_restart_cooldown_remaining_s[2],0.2),"Restored World state must recover engine restart cooldowns.")
 
 	vehicle.dynamic_pressure_pa = vehicle.structural_max_q_pa*2.0
 	vehicle._previous_velocity_for_loads = vehicle.linear_velocity
