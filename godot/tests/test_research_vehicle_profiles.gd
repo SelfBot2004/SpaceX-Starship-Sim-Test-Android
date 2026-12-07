@@ -210,6 +210,7 @@ func _run_tests() -> void:
 	ground.queue_free()
 	vehicle.apply_research_profile("sn15",true)
 	vehicle.set_failure_scenario("none")
+	_expect(vehicle.ocean_recovery_outcome == "NOT_ATTEMPTED" and is_zero_approx(vehicle.ocean_damage_fraction),"Starting a new vehicle flight should clear the previous ocean impact outcome.")
 
 	var saved_state := vehicle.get_persistent_state()
 	var restored := VehicleScene.instantiate() as FlightVehicle
