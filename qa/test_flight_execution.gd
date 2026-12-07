@@ -4,6 +4,8 @@ const FlightModel = preload("res://simulation/flight_model.gd")
 const Simulator = preload("res://simulation/flight_simulator.gd")
 const FlightPlanModel = preload("res://simulation/flight_plan.gd")
 const Autopilot = preload("res://simulation/autopilot.gd")
+const StackModel = preload("res://simulation/vehicle_stack.gd")
+const StageModel = preload("res://simulation/vehicle_stage.gd")
 
 var failures: Array[String] = []
 
@@ -14,16 +16,35 @@ func _run() -> void:
 	_check(FlightModel.atmospheric_density_kg_m3(0.0) > 1.2, "Sea-level atmosphere density")
 	_check(FlightModel.atmospheric_density_kg_m3(100000.0) == 0.0, "Atmosphere cutoff")
 	var sim = Simulator.new()
+	var test_stack = StackModel.new()
+	var test_stage = StageModel.new()
+	test_stage.stage_id = "test_stage"
+	test_stage.dry_mass_kg = 100000.0
+	test_stage.propellant_mass_kg = 100000.0
+	test_stage.thrust_n = 2000000.0
+	test_stage.specific_impulse_s = 330.0
+	test_stack.stages = [test_stage]
+	test_stack.active_stage_index = 0
+	sim.configure_stage_stack(test_stack)
 	sim.vehicle.position_m = Vector2(0.0, 0.0)
-	sim.vehicle.dry_mass_kg = 100000.0
-	sim.vehicle.propellant_kg = 100000.0
-	sim.vehicle.thrust_vacuum_n = 2000000.0
 	for i in range(120):
 		sim.step(1.0 / 60.0, 1.0, 0.0)
 	_check(sim.vehicle.position_m.y > 0.0, "Powered vehicle lifts off")
 	_check(sim.vehicle.propellant_kg < 100000.0, "Propellant mass decreases")
 	_check(sim.vehicle.total_mass_kg() >= sim.vehicle.dry_mass_kg, "Vehicle mass never falls below dry mass")
 	_check(sim.telemetry_history.size() == 120, "Telemetry records every fixed-step sample")
+	var staging_sim = Simulator.new()
+	staging_sim.ignite_active_stage(1.0)
+	staging_sim.arm_hot_staging()
+	staging_sim.step(1.0 / 60.0, 1.0, 0.0)
+	var pre_separation_mass := staging_sim.vehicle.total_mass_kg()
+	_check(staging_sim.separate_stage(2.0), "Simulator separates live booster stage")
+	_check(staging_sim.booster_body != null, "Detached booster receives its own flight body")
+	_check(staging_sim.vehicle.total_mass_kg() < pre_separation_mass, "Ship mass drops to upper-stage mass after separation")
+	_check(staging_sim.stack.active_stage().stage_id == "starship", "Ship becomes active after staging")
+	var booster_start_altitude := staging_sim.booster_body.position_m.y
+	staging_sim.step(1.0 / 60.0, 0.0, 0.0)
+	_check(staging_sim.booster_body.position_m.y <= booster_start_altitude + 1.0, "Detached booster continues independent ballistic simulation")
 	var controller = Autopilot.new()
 	controller.engage(Autopilot.Mode.GRAVITY_TURN, 80000.0)
 	var command: Dictionary = controller.compute_commands({"altitude_m": 40000.0, "attitude_rad": 0.0, "vertical_speed_m_s": 100.0}, 1.0)
