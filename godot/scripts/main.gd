@@ -550,6 +550,15 @@ func _build_environment() -> void:
 	ocean_surface.material_override = ocean_material
 	ocean_surface.position = Vector3(1800.0,0.015,1800.0)
 	site_root.add_child(ocean_surface)
+	var ocean_contact := StaticBody3D.new()
+	ocean_contact.name = "OceanContactSurface"
+	ocean_contact.position = Vector3(1800.0,-0.25,1800.0)
+	var ocean_contact_shape := CollisionShape3D.new()
+	var ocean_box := BoxShape3D.new()
+	ocean_box.size = Vector3(2400.0,0.5,2400.0)
+	ocean_contact_shape.shape = ocean_box
+	ocean_contact.add_child(ocean_contact_shape)
+	site_root.add_child(ocean_contact)
 	var pad := MeshInstance3D.new()
 	var pad_mesh := CylinderMesh.new()
 	pad_mesh.top_radius = 20.0
