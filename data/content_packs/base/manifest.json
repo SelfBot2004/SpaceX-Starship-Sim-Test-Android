@@ -219,7 +219,6 @@
       "display_name": "Core ascent",
       "features": [
         "base.feature.autopilot",
-        "base.feature.flight_plan",
         "base.feature.hot_staging",
         "base.feature.axial_roll"
       ]
