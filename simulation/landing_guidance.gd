@@ -7,7 +7,7 @@ const FlightModelRef = preload("res://simulation/flight_model.gd")
 var target_vertical_speed_m_s := -1.5
 var maximum_sink_speed_m_s := 45.0
 var braking_acceleration_m_s2 := 18.0
-var proportional_gain := 0.12
+var proportional_gain := 0.55
 var derivative_gain := 0.0
 var last_velocity_error := 0.0
 var horizontal_gain := 0.08
@@ -24,7 +24,7 @@ func compute(altitude_m: float, vertical_speed_m_s: float, mass_kg: float, avail
 	var max_acceleration := maxf(0.0, available_thrust_n) / maxf(1.0, mass_kg)
 	var braking_limit := maxf(0.1, minf(braking_acceleration_m_s2, max_acceleration * 0.8))
 	var desired_sink := -minf(maximum_sink_speed_m_s, sqrt(maxf(0.0, 2.0 * braking_limit * altitude)))
-	desired_sink = minf(desired_sink, target_vertical_speed_m_s) if altitude < 30.0 else desired_sink
+	desired_sink = maxf(desired_sink, target_vertical_speed_m_s) if altitude < 5.0 else desired_sink
 	var velocity_error := desired_sink - vertical_speed_m_s
 	var dt := maxf(0.001, delta_time_s)
 	var derivative := (velocity_error - last_velocity_error) / dt
