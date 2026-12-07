@@ -58,6 +58,8 @@ jobs:
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_world_store.gd
       - name: Run two-stage separation dynamics suite
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_two_stage_stack.gd
+      - name: Hot-staging ring lifecycle regression
+        run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_hot_staging_ring.gd
       - name: Run Super Heavy propulsion and persistence suite
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_super_heavy_vehicle.gd
       - name: Run runtime foundation regression suite
