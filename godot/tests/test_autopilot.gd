@@ -116,6 +116,14 @@ func _run_tests() -> void:
 	_expect(not vehicle.freeze, "A captured vehicle must remain a dynamic rigid body constrained by the catch joints.")
 	_expect(vehicle.autopilot_phase == "CAUGHT", "Both real catch-pin contacts must be present before capture.")
 	_expect(vehicle.touchdown_detected, "Catch flag should be set.")
+	var caught_world_state: Dictionary = vehicle.get_persistent_state()
+	_expect(bool(caught_world_state.get("catch_latched",false)), "World snapshot should record that a physical catch latch exists.")
+	vehicle.apply_persistent_state(caught_world_state)
+	_expect(vehicle.autopilot_phase == "CAUGHT" and vehicle.catch_restore_pending and not vehicle.catch_latched, "Loading a caught World should wait for the physical tower contacts to be rebound.")
+	await physics_frame
+	await physics_frame
+	vehicle._update_autopilot_touchdown()
+	_expect(vehicle.catch_latched and not vehicle.catch_restore_pending and vehicle.catch_latch_joints.size() == 2, "A restored caught vehicle should recreate both physical catch constraints from the pad contacts.")
 	vehicle.set_atmosphere_settings({"sea_level_density_kg_m3":1.5,"scale_height_m":9000.0,"gravity_m_s2":8.5,"wind_speed_m_s":12.0,"wind_direction_degrees":180.0})
 	_expect(is_equal_approx(float(vehicle.atmosphere_settings.sea_level_density_kg_m3),1.5),"Density setting should apply.")
 	_expect(is_equal_approx(float(vehicle.atmosphere_settings.wind_speed_m_s),12.0),"Wind setting should apply.")
