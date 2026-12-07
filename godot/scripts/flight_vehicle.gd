@@ -1713,7 +1713,7 @@ func apply_persistent_state(state: Dictionary) -> void:
 	var saved_atmosphere: Variant = state.get("atmosphere_settings",{})
 	if saved_atmosphere is Dictionary:
 		set_atmosphere_settings(saved_atmosphere)
-	freeze = false
+	freeze = autopilot_phase == "LOST_AT_SEA"
 	sleeping = false
 
 
