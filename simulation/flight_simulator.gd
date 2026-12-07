@@ -129,6 +129,7 @@ func stop_plan() -> void:
 
 func engage_entry_guidance() -> void:
 	entry_guidance.reset()
+	stack.events.append({"event": "ENTRY_GUIDANCE_ENGAGED"})
 	entry_guidance_active = true
 	landing_guidance_active = false
 	orbital_guidance_active = false
@@ -149,6 +150,7 @@ func disengage_landing_guidance() -> void:
 
 func engage_orbital_guidance(target_altitude_m: float) -> void:
 	orbital_guidance.configure(target_altitude_m)
+	stack.events.append({"event": "ORBITAL_GUIDANCE_ENGAGED", "target_altitude_m": target_altitude_m})
 	orbital_guidance_active = true
 	landing_guidance_active = false
 	autopilot.disengage()
@@ -158,6 +160,8 @@ func engage_booster_recovery(target_downrange_m: float = 0.0) -> bool:
 		return false
 	booster_recovery.reset(target_downrange_m)
 	booster_recovery_active = true
+	booster_catch_ready = false
+	stack.events.append({"event": "BOOSTER_RECOVERY_ENGAGED", "target_downrange_m": target_downrange_m})
 	return true
 
 func disengage_booster_recovery() -> void:
@@ -182,6 +186,7 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 			throttle = float(entry_landing_command.throttle)
 			pitch = float(entry_landing_command.pitch_rad)
 		if bool(entry_command.touchdown):
+			stack.events.append({"event": "SHIP_TOUCHDOWN", "horizontal_speed_m_s": vehicle.velocity_m_s.x, "vertical_speed_m_s": vehicle.velocity_m_s.y})
 			disengage_entry_guidance()
 			disengage_landing_guidance()
 	elif orbital_guidance_active and not manual_override:
@@ -222,6 +227,7 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 			sample["booster_recovery_phase"] = booster_command.phase
 			sample["booster_catch_ready"] = booster_catch_ready
 			if booster_catch_ready:
+				stack.events.append({"event": "BOOSTER_CATCH_ENVELOPE_REACHED", "altitude_m": booster_body.position_m.y, "speed_m_s": booster_body.velocity_m_s.length()})
 				booster_recovery_active = false
 		booster_body.step(dt, booster_throttle, booster_pitch)
 	sample["autopilot_active"] = (autopilot.mode != AutopilotModel.Mode.OFF or landing_guidance_active or orbital_guidance_active or entry_guidance_active) and not manual_override
@@ -343,6 +349,7 @@ func _apply_current_step() -> void:
 			disengage_landing_guidance()
 			_advance_event_step()
 		"CUTOFF":
+			stack.events.append({"event": "ENGINE_CUTOFF", "stage_id": stack.active_stage().stage_id if stack.active_stage() != null else "NONE"})
 			disengage_landing_guidance()
 			autopilot.disengage()
 			vehicle.powered = false
@@ -378,6 +385,7 @@ func _advance_plan_if_complete() -> void:
 	if str(item.get("action", "")) == "ORBITAL_INSERTION":
 		var orbital_state: Dictionary = orbital_guidance.compute(vehicle.position_m.y, vehicle.velocity_m_s.x, vehicle.velocity_m_s.y, vehicle.total_mass_kg(), vehicle.thrust_vacuum_n)
 		if bool(orbital_state.complete):
+			stack.events.append({"event": "ORBITAL_INSERTION_COMPLETE", "altitude_m": vehicle.position_m.y, "horizontal_speed_m_s": vehicle.velocity_m_s.x})
 			orbital_guidance_active = false
 			current_step_index += 1
 			if current_step_index >= flight_plan.steps.size():
