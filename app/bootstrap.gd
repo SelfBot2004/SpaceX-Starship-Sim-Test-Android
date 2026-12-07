@@ -208,7 +208,7 @@ func _build_playable_console() -> void:
 	_on_plan_step_selected(plan_step_input.value)
 
 	var note := Label.new()
-	note.text = "Manual: throttle / pitch / gimbal / axial roll. Roll changes the ship sprite only; flight physics remain planar. Flight plan: automated ascent, hot staging and orbital-guidance prototype. Recovery remains experimental."
+	note.text = "Manual: throttle / pitch / gimbal / axial roll. Roll changes the ship sprite only; flight physics remain planar. Flight plan: automated ascent, hot staging and orbital-guidance prototype. Ship and booster return towers are independently selectable (Pad 1 or Pad 2); catch physics remains experimental."
 	note.add_theme_font_size_override("font_size", 11)
 	note.add_theme_color_override("font_color", Color(0.62, 0.7, 0.76))
 	controls.add_child(note)
