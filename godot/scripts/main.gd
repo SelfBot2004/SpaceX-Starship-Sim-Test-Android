@@ -814,10 +814,14 @@ void fragment() {
 		var support_angle := TAU * float(support_index) / 8.0
 		var support := StaticBody3D.new()
 		support.name = "SkirtSupport_%02d" % support_index
+		# Narrow the pedestal in the radial direction and rotate it around
+		# the skirt. The previous square footprint intruded into the 4.5 m
+		# booster collider, physically pushing the entire stack off-centre.
 		support.position = Vector3(cos(support_angle)*5.0,1.3,sin(support_angle)*5.0)
+		support.rotation.y = support_angle
 		var support_mesh := MeshInstance3D.new()
 		var support_box := BoxMesh.new()
-		support_box.size = Vector3(1.6,2.6,1.6)
+		support_box.size = Vector3(0.5,2.6,1.6)
 		support_mesh.mesh = support_box
 		support_mesh.material_override = mount_steel
 		support.add_child(support_mesh)
@@ -830,7 +834,7 @@ void fragment() {
 		support.add_child(clamp_mesh)
 		var support_collision := CollisionShape3D.new()
 		var support_shape := BoxShape3D.new()
-		support_shape.size = Vector3(1.6,2.6,1.6)
+		support_shape.size = Vector3(0.5,2.6,1.6)
 		support_collision.shape = support_shape
 		support.add_child(support_collision)
 		launch_mount.add_child(support)
