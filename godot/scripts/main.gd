@@ -50,6 +50,7 @@ var kennedy_scenery: Node3D
 var starbase_scenery: Node3D
 var launch_site_id := "STARBASE"
 var telemetry_accumulator := 0.0
+var diagnostics_accumulator := 0.0
 var debug_log: FileAccess
 var debug_sample_accumulator := 0.0
 var last_debug_phase := ""
@@ -173,7 +174,10 @@ func _process(delta: float) -> void:
 	elif mechazilla != null:
 		mechazilla.update_system(delta,vehicle)
 	_update_stage_operations(delta)
-	_monitor_flight_diagnostics(delta)
+	diagnostics_accumulator += delta
+	if diagnostics_accumulator >= 1.0:
+		diagnostics_accumulator = 0.0
+		_monitor_flight_diagnostics(delta)
 	telemetry_accumulator += delta
 	if telemetry_accumulator >= 0.12:
 		telemetry_accumulator = 0.0
@@ -477,7 +481,9 @@ func _report_diagnostic(code: String, subsystem: String, severity: String, summa
 	var issue := diagnostics.report_issue(code,subsystem,severity,summary,details,suggested_action)
 	if issue.is_empty():
 		return
-	_write_debug_event("DIAGNOSTIC_"+str(issue.get("severity","WARNING")),"id=%s;code=%s;subsystem=%s;status=%s;summary=%s" % [str(issue.get("id","")),str(issue.get("code","")),str(issue.get("subsystem","")),str(issue.get("status","")),str(issue.get("summary","")).replace("; ",", ")])
+	var occurrence_count := int(issue.get("occurrence_count",1))
+	if occurrence_count == 1 or occurrence_count % 10 == 0:
+		_write_debug_event("DIAGNOSTIC_"+str(issue.get("severity","WARNING")),"id=%s;code=%s;subsystem=%s;status=%s;occurrences=%d;summary=%s" % [str(issue.get("id","")),str(issue.get("code","")),str(issue.get("subsystem","")),str(issue.get("status","")),occurrence_count,str(issue.get("summary","")).replace("; ",", ")])
 	if hud != null:
 		hud.set_diagnostics_report(diagnostics.build_report(),diagnostics.get_summary())
 
