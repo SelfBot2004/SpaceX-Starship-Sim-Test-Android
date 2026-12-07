@@ -25,6 +25,7 @@ func _initialize() -> void:
 	_test_heat_damage_accumulation()
 	_test_structural_overload_damage()
 	_test_aerodynamic_coefficient_tables()
+	_test_separate_tank_mass_properties()
 	if failures.is_empty():
 		print("PASS: all flight-model tests passed.")
 		quit(0)
@@ -209,3 +210,16 @@ func _test_aerodynamic_coefficient_tables() -> void:
 	_expect(is_equal_approx(FlightModel.lift_coefficient_from_aoa(0.0),0.0),"Aligned flow must produce zero body lift.")
 	_expect(FlightModel.lift_coefficient_from_aoa(deg_to_rad(20.0)) > FlightModel.lift_coefficient_from_aoa(deg_to_rad(5.0)),"Body lift must increase through the attached-flow angle range.")
 	_expect(is_equal_approx(FlightModel.lift_coefficient_from_aoa(PI*0.5),0.0),"Broadside flow must not produce a false axial body-lift coefficient.")
+
+
+func _test_separate_tank_mass_properties() -> void:
+	var full := FlightModel.tank_mass_properties(120000.0,352350.0,97650.0,-2.5,6.5,-10.5)
+	var oxidizer_only := FlightModel.tank_mass_properties(120000.0,100000.0,0.0,-2.5,2.25,-10.5)
+	var full_inertia: Vector3 = full.inertia_kg_m2
+	var depleted_inertia: Vector3 = oxidizer_only.inertia_kg_m2
+	_expect(is_equal_approx(float(full.mass_kg),570000.0),"Separate-tank mass properties must conserve dry, oxidizer and fuel mass.")
+	_expect(is_finite(float(full.center_of_mass_y_m)) and float(full.center_of_mass_y_m) > -20.0 and float(full.center_of_mass_y_m) < 20.0,"Separate-tank centre of mass must remain within the vehicle envelope.")
+	_expect(full_inertia.x > 0.0 and full_inertia.y > 0.0 and full_inertia.z > 0.0,"Separate tank inertia tensor must remain positive.")
+	_expect(depleted_inertia.x != full_inertia.x and depleted_inertia.y != full_inertia.y,"Independent tank depletion must alter vehicle inertia.")
+	var offset := FlightModel.tank_mass_properties(120000.0,352350.0,97650.0,-2.5,6.5,-10.5,4.5,52.1,17.0,17.0,0.5,-0.25)
+	_expect(absf(float(offset.center_of_mass_x_m)) > 0.0 and absf(float(offset.center_of_mass_z_m)) > 0.0,"Tank slosh offset must shift the combined vehicle centre of mass.")
