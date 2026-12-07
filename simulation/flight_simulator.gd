@@ -260,6 +260,15 @@ func _advance_plan_if_complete() -> void:
 		stop_plan()
 		return
 	var item: Dictionary = flight_plan.steps[current_step_index]
+	if str(item.get("action", "")) == "BOOSTER_RECOVERY":
+		if booster_catch_ready:
+			booster_recovery_active = false
+			current_step_index += 1
+			if current_step_index >= flight_plan.steps.size():
+				stop_plan()
+			else:
+				_apply_current_step()
+		return
 	if str(item.get("action", "")) == "ORBITAL_INSERTION":
 		var orbital_state: Dictionary = orbital_guidance.compute(vehicle.position_m.y, vehicle.velocity_m_s.x, vehicle.velocity_m_s.y, vehicle.total_mass_kg(), vehicle.thrust_vacuum_n)
 		if bool(orbital_state.complete):
