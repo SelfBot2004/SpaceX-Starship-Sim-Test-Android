@@ -99,3 +99,27 @@ func evaluate_catch(tower_id: String, vehicle_type: String, position_m: Vector2,
 
 func _rejected(reason: String) -> Dictionary:
 	return {"accepted": false, "tower_id": "", "vehicle_type": "", "reasons": [reason]}
+
+func to_dict() -> Dictionary:
+	return {"schema_version": 1, "towers": towers.duplicate(true)}
+
+func from_dict(data: Dictionary) -> bool:
+	if int(data.get("schema_version", 0)) != 1:
+		return false
+	var incoming: Variant = data.get("towers", {})
+	if not incoming is Dictionary:
+		return false
+	for tower_id in [TOWER_1, TOWER_2]:
+		if not incoming.has(tower_id) or not incoming[tower_id] is Dictionary:
+			return false
+		var entry: Dictionary = incoming[tower_id]
+		for key in ["catch_ship", "catch_super_heavy", "available"]:
+			if not entry.get(key) is bool:
+				return false
+		for key in ["target_downrange_m", "catch_altitude_m", "max_horizontal_error_m", "max_vertical_error_m", "max_speed_m_s", "max_attitude_rad"]:
+			if not entry.has(key) or not is_finite(float(entry[key])):
+				return false
+		if float(entry["max_horizontal_error_m"]) < 0.0 or float(entry["max_vertical_error_m"]) < 0.0 or float(entry["max_speed_m_s"]) < 0.0 or float(entry["max_attitude_rad"]) < 0.0:
+			return false
+	towers = incoming.duplicate(true)
+	return true
