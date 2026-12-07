@@ -48,7 +48,8 @@ func _run_tests() -> void:
 	_expect(weld_root != null,"Procedural Ship should expose a dedicated ring-weld detail group.")
 	var ship_ring_seam_count := 0
 	var ship_longitudinal_weld_count := 0
-	for weld_node in weld_root.get_children():
+	var weld_nodes: Array = weld_root.get_children() if weld_root != null else []
+	for weld_node in weld_nodes:
 		if weld_node.name.begins_with("ShipRingSeam_"):
 			ship_ring_seam_count += 1
 		if weld_node.name.begins_with("ShipLongitudinalWeld_"):
