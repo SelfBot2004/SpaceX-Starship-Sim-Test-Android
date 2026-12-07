@@ -32,8 +32,8 @@
       "recovery_mode": "ocean_splashdown",
       "landing_gear_enabled": false,
       "catch_capable": false,
-      "notes": "Flight 1 preceded the separate hot-staging ring; later V1 flights used the updated staging interface. Reference profile only for now: the historically appropriate ocean splashdown/recovery environment is not yet implemented.",
-      "playable_recovery": false
+      "notes": "Flight 1 preceded the separate hot-staging ring; later V1 flights used the updated staging interface. Selectable and playable with the offshore ocean splashdown destination; recovery is a simplified flotation model, not a validated ship-sea interaction model.",
+      "playable_recovery": true
     },
     {
       "id": "v2_ship",
@@ -54,8 +54,8 @@
       "recovery_mode": "ocean_splashdown",
       "landing_gear_enabled": false,
       "catch_capable": false,
-      "notes": "V2 should be a distinct control-surface and systems configuration, not a taller V1 skin. Exact flap geometry remains reconstructed. Reference profile only for now: the historically appropriate ocean splashdown/recovery environment is not yet implemented.",
-      "playable_recovery": false
+      "notes": "V2 should be a distinct control-surface and systems configuration, not a taller V1 skin. Exact flap geometry remains reconstructed. Selectable and playable with the offshore ocean splashdown destination; recovery is a simplified flotation model, not a validated ship-sea interaction model.",
+      "playable_recovery": true
     },
     {
       "id": "v3_ship",
