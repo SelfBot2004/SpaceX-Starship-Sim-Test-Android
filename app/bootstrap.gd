@@ -47,6 +47,14 @@ func _process(delta: float) -> void:
 		fixed_step_accumulator -= 1.0 / 60.0
 		last_sample = sample
 		_update_telemetry(sample)
+		if autopilot_enabled and not simulator.plan_running:
+			autopilot_enabled = false
+			if simulator.vehicle.position_m.y <= 0.5:
+				status_label.text = "SHIP TOUCHDOWN — BOOSTER RETURN CONTINUES" if simulator.booster_recovery_active else "MISSION COMPLETE"
+			else:
+				status_label.text = "FLIGHT PLAN STOPPED"
+		if simulator.booster_catch_ready:
+			status_label.text = "BOOSTER CATCH ENVELOPE REACHED — GUIDANCE COMPLETE"
 	if flight_view != null:
 		flight_view.queue_redraw()
 
