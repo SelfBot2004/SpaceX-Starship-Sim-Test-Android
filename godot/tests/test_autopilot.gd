@@ -107,6 +107,8 @@ func _run_tests() -> void:
 	right_arm.add_child(right_pad)
 	await physics_frame
 	await physics_frame
+	_expect(vehicle.catch_contact_sample_sequence > 0 and vehicle.catch_load_peak_total_n > 0.0, "The physics solver should record non-zero left/right pin contact impulses before latching.")
+	_expect(vehicle.catch_load_history.size() <= 120, "Catch load history must remain bounded for mobile memory use.")
 	var position_before_latch := vehicle.global_position
 	vehicle.catch_arms_ready = true
 	vehicle._update_autopilot_touchdown()
@@ -118,6 +120,7 @@ func _run_tests() -> void:
 	_expect(vehicle.touchdown_detected, "Catch flag should be set.")
 	var caught_world_state: Dictionary = vehicle.get_persistent_state()
 	_expect(bool(caught_world_state.get("catch_latched",false)), "World snapshot should record that a physical catch latch exists.")
+	_expect(float(caught_world_state.get("catch_load_peak_total_n",0.0)) > 0.0, "World snapshot should retain measured catch-contact load peaks.")
 	vehicle.apply_persistent_state(caught_world_state)
 	_expect(vehicle.autopilot_phase == "CAUGHT" and vehicle.catch_restore_pending and not vehicle.catch_latched and vehicle.freeze, "Loading a caught World should hold the vehicle safely until physical tower contacts are rebound.")
 	await physics_frame
