@@ -69,6 +69,14 @@ Every third-party asset receives a record containing creator, asset/mod name, or
 - Candidate MIT source. Verify the exact revision and licence before adapting code or assets.
 - Potential relevance: procedural tile layout and thermal visual reference. Prefer a Godot-native implementation rather than embedding KSP/Unity runtime code.
 
+### Starship Expansion Project (SEP) — reference only
+
+- Source: https://github.com/Kari1407/Starship-Expansion-Project
+- Release: https://spacedock.info/mod/2959/Starship%20Expansion%20Project
+- Useful as a visual study for Ship/booster separation, engine cluster presentation, flap/grid-fin proportions and launch-site integration.
+- SpaceDock lists the art assets as All Rights Reserved. Do not copy, extract, convert, redistribute or bundle SEP meshes, textures or animations without written permission. Its public download does not grant reuse rights.
+- Treat SEP as a visual reference only. Rebuild required forms independently from public research and original procedural geometry.
+
 ### Excluded
 
 Starship Expansion Project (SEP) art assets are not to be copied or redistributed without explicit permission from the relevant creator. Public visibility or use as a reference does not grant asset rights.
@@ -76,6 +84,8 @@ Starship Expansion Project (SEP) art assets are not to be copied or redistribute
 ### Existing permissive sources
 
 Kenney, Quaternius, Poly Haven and ambientCG may be considered where the exact item is CC0 or otherwise explicitly compatible. NASA models/media require item-specific NASA usage review; do not assume every NASA image or model has identical rights.
+
+See [VEHICLE_VISUAL_FIDELITY_GUIDE.md](VEHICLE_VISUAL_FIDELITY_GUIDE.md) for the current Ship/booster ring-course, weld, wear, grid-fin and engine-cluster visual specification.
 
 ## KSP-to-Godot conversion
 
