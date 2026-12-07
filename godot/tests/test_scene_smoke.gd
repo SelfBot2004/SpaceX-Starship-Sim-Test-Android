@@ -179,7 +179,7 @@ func _run_smoke_test() -> void:
 		quit(1)
 		return
 	if vehicle.propellant_remaining_kg >= initial_propellant:
-		push_error("Propellant did not decrease during powered operation; before=%.3f kg after=%.3f kg throttle=%.3f actual=%s running=%s flow=%.3f kg/s delta=%.6f s last_burn=%.6f kg." % [initial_propellant,vehicle.propellant_remaining_kg,vehicle.throttle_command,str(vehicle.engine_actual_throttle),str(vehicle.engine_running),float(vehicle.telemetry().get("propellant_flow_kg_s",0.0)),vehicle.last_physics_delta_s,vehicle.last_propellant_burn_kg])
+		push_error("Propellant did not decrease during powered operation; before=%.3f kg after=%.3f kg throttle=%.3f actual=%s running=%s flow=%.3f kg/s delta=%.6f s burn=%.6f kg step_before=%.3f kg step_after=%.3f kg reset_source=%s." % [initial_propellant,vehicle.propellant_remaining_kg,vehicle.throttle_command,str(vehicle.engine_actual_throttle),str(vehicle.engine_running),float(vehicle.telemetry().get("propellant_flow_kg_s",0.0)),vehicle.last_physics_delta_s,vehicle.last_propellant_burn_kg,vehicle.last_propellant_before_kg,vehicle.last_propellant_after_kg,vehicle.last_propellant_reset_source])
 		quit(1)
 		return
 	if vehicle.mass >= initial_mass:
