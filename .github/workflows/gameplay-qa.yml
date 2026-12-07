@@ -91,7 +91,7 @@ jobs:
           QA_INTEGRATED_TWO_STAGE_OUTCOME: ${{ steps.integrated_two_stage.outcome }}
         run: |
           python3 -m py_compile tools/qa_council.py
-          python3 tools/qa_council.py --runtime-log gameplay-qa.log --out qa-council-report
+          python3 tools/qa_council.py --godot /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --project godot --runtime-log gameplay-qa.log --out qa-council-report
       - name: Upload QA evidence
         if: always()
         uses: actions/upload-artifact@v4
