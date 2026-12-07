@@ -20,7 +20,7 @@ var max_q_pa := 0.0
 func total_mass_kg() -> float:
 	return maxf(1.0, dry_mass_kg + propellant_kg)
 
-func step(delta_time_s: float, throttle: float, pitch_command_rad: float, wind_m_s: Vector2 = Vector2.ZERO) -> Dictionary:
+func step(delta_time_s: float, throttle: float, pitch_command_rad: float, wind_m_s: Vector2 = Vector2.ZERO, feed_limit_kg: float = -1.0) -> Dictionary:
 	var dt := clampf(delta_time_s, 0.0, 0.1)
 	if dt <= 0.0:
 		return telemetry()
@@ -38,7 +38,8 @@ func step(delta_time_s: float, throttle: float, pitch_command_rad: float, wind_m
 	var available_thrust := thrust_vacuum_n * command
 	var thrust_force := Vector2(sinf(attitude_rad), cosf(attitude_rad)) * available_thrust
 	var mass_flow := available_thrust / maxf(1.0, specific_impulse_s * FlightModel.STANDARD_GRAVITY)
-	var actual_flow := minf(mass_flow, propellant_kg / dt)
+	var available_feed := propellant_kg if feed_limit_kg < 0.0 else minf(propellant_kg, maxf(0.0, feed_limit_kg))
+	var actual_flow := minf(mass_flow, available_feed / dt)
 	if mass_flow > 0.0 and actual_flow < mass_flow:
 		thrust_force *= actual_flow / mass_flow
 	if propellant_kg <= 0.0:
