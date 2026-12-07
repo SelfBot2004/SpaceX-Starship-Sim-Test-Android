@@ -31,6 +31,7 @@ var manual_override := false
 var booster_separated := false
 var telemetry_history: Array[Dictionary] = []
 var max_history_samples := 1800
+var last_recorded_stack_event_index := 0
 
 func _init() -> void:
 	_sync_vehicle_from_stack()
@@ -39,6 +40,7 @@ func configure_stage_stack(new_stack = null) -> void:
 	stack = new_stack if new_stack != null else StackModel.new()
 	booster_separated = false
 	booster_body = null
+	last_recorded_stack_event_index = 0
 	_sync_vehicle_from_stack()
 
 func ignite_active_stage(throttle_command: float = 1.0) -> bool:
@@ -222,6 +224,23 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 	sample["active_engine_count"] = active.active_engine_count() if active != null else 0
 	sample["active_engine_failures"] = active.failed_engine_indices.size() if active != null else 0
 	sample["active_stage_gimbal_rad"] = active.gimbal_angle_rad() if active != null else 0.0
+	sample["engine_states"] = {
+		"stage_id": active.stage_id if active != null else "NONE",
+		"configured_engine_count": active.engine_count if active != null else 0,
+		"active_engine_count": active.active_engine_count() if active != null else 0,
+		"failed_engine_indices": active.failed_engine_indices.duplicate() if active != null else [],
+		"ignited": active.engines_ignited if active != null else false
+	}
+	sample["control_commands"] = {
+		"throttle": throttle,
+		"pitch_rad": pitch,
+		"gimbal_rad": gimbal_command
+	}
+	var new_event_codes: Array[String] = []
+	for event_index in range(last_recorded_stack_event_index, stack.events.size()):
+		new_event_codes.append(str(stack.events[event_index].get("event", "UNKNOWN")))
+	sample["event_codes"] = new_event_codes
+	last_recorded_stack_event_index = stack.events.size()
 	sample["stack_mass_kg"] = stack.total_mass_kg()
 	sample["booster_separated"] = booster_separated
 	sample["booster_recovery_active"] = booster_recovery_active
