@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "programme": "full_starship_simulator_asset_design",
   "branch": "assets/full-simulator-asset-design-programme",
-  "status": "twelve_procedural_blockouts_sixteen_gallery_options",
+  "status": "eighteen_procedural_blockouts_twenty_two_gallery_options",
   "target_engine": "Godot 4.4.1",
   "target_platform": "Android ARM64 first; Samsung Galaxy A15 5G validation target",
   "lod_levels": [
@@ -324,7 +324,7 @@
     "galaxy_a15_profiled": false,
     "merged_to_main": false,
     "procedural_blockout_generators_created": true,
-    "procedural_preview_scenes_created": 12,
+    "procedural_preview_scenes_created": 18,
     "selectable_asset_gallery_created": true,
     "headless_smoke_test_created": true,
     "headless_smoke_test_executed": false,
@@ -336,7 +336,8 @@
       "Super Heavy V2",
       "Super Heavy V3"
     ],
-    "support_asset_generator_created": true
+    "support_asset_generator_created": true,
+    "environment_vfx_ui_blockouts_created": true
   },
   "godot_project_root": "godot/",
   "asset_gallery_scene": "godot/scenes/asset_gallery.tscn",
@@ -358,7 +359,13 @@
     "godot/scenes/assets/hangar_procedural_preview.tscn",
     "godot/scenes/assets/satellite_payload_procedural_preview.tscn",
     "godot/scenes/assets/hls_lander_procedural_preview.tscn",
-    "godot/scenes/assets/inspection_stand_procedural_preview.tscn"
+    "godot/scenes/assets/inspection_stand_procedural_preview.tscn",
+    "godot/scenes/assets/coastal_terrain_procedural_preview.tscn",
+    "godot/scenes/assets/ocean_tile_procedural_preview.tscn",
+    "godot/scenes/assets/engine_plume_procedural_preview.tscn",
+    "godot/scenes/assets/reentry_plasma_procedural_preview.tscn",
+    "godot/scenes/assets/damage_panel_procedural_preview.tscn",
+    "godot/scenes/assets/mission_control_console_procedural_preview.tscn"
   ],
   "design_documents": [
     "docs/assets/DETAILED_ASSET_DESIGN_MASTER_PLAN.md",
@@ -367,5 +374,6 @@
     "docs/assets/ASSET_COLLISION_AND_ARTICULATION_CONTRACT.md"
   ],
   "support_asset_generator": "godot/tools/procedural_assets/procedural_support_asset.gd",
-  "gallery_option_count": 16
+  "gallery_option_count": 22,
+  "environment_asset_generator": "godot/tools/procedural_assets/procedural_environment_asset.gd"
 }
