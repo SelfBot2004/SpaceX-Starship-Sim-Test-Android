@@ -2129,7 +2129,7 @@ func telemetry() -> Dictionary:
 		"engine_states":engine_running.duplicate(),"fuel_kg":propellant_remaining_kg,
 		"fuel_fraction":fuel_fraction,"mode":control_mode,
 		"autopilot_phase":autopilot_phase,"touchdown":touchdown_detected,
-		"ocean_recovery_outcome":ocean_recovery_outcome,"ocean_damage_fraction":ocean_damage_fraction,"catch_state":"CAUGHT" if autopilot_phase == "CAUGHT" else "APPROACH",
+		"ocean_recovery_outcome":ocean_recovery_outcome,"ocean_damage_fraction":ocean_damage_fraction,"ocean_floating_elapsed_s":ocean_floating_elapsed_s,"catch_state":"CAUGHT" if autopilot_phase == "CAUGHT" else "APPROACH",
 		"gravity_m_s2":float(atmosphere_settings.gravity_m_s2),
 		"air_density_kg_m3":FlightModel.air_density(get_altitude_m(),float(atmosphere_settings.sea_level_density_kg_m3),float(atmosphere_settings.scale_height_m)),
 		"ambient_pressure_pa":ambient_pressure_pa,"ambient_temperature_k":ambient_temperature_k,"speed_of_sound_m_s":sqrt(1.4*287.05*ambient_temperature_k),
