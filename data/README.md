@@ -17,6 +17,7 @@ This directory contains machine-readable, versioned content definitions for Star
 - `flight_profiles/flight_manifest.json` — historical flight index and sourced high-level stage outcomes.
 - `failures/failure_scenarios.json` — component-level fault scenarios and propagation chains.
 - `orbital/orbital_operations.json` — tanker/depot/HLS and cryogenic transfer operations.
+- `payloads/payload_catalog.json` — initial gameplay-only training payloads with SI mass/dimensions and deployment envelopes.
 - `worlds/world_schema.json` — exactly four isolated persistent World slots.
 - `simulation/simulation_systems.json` — GNC modes, stage autonomy, simulation/render fidelity and mission-control events.
 
@@ -35,7 +36,7 @@ Do not merge IDs across these domains or infer equivalence from similar names. A
 
 ## Integration notes
 
-The Android app is currently a native Kotlin title-screen shell and the Godot project is a separate flight-test prototype. The JSON files are validated content contracts and initial content, not proof that the app currently loads them. The next code task is to add a Godot content loader, typed resource models, schema/version handling and runtime validation, then connect vehicle/facility profiles to instantiated simulation objects.
+The Android app is currently a native Kotlin title-screen shell and the Godot project is a separate flight-test prototype. The repository content package is validated by `tools/validate_game_data.py`. The Godot prototype now has a small bundled runtime manifest and payload catalogue under `godot/data/`; `RuntimeContentPackageLoader` validates that runtime slice and normalises dimensions to SI Vector3 values. The main scene loads the payload catalogue and saves its deployment-controller snapshot inside the active World. The wider repository catalogue is not yet fully mirrored into the APK runtime.
 
 All third-party datasets, imagery, models and code require a separate licence check before redistribution. A public URL is not permission to bundle the material.
 
@@ -44,5 +45,7 @@ All third-party datasets, imagery, models and code require a separate licence ch
 Run `python tools/validate_game_data.py` from the repository root. GitHub Actions runs this validator when data files or the validator change. It checks registered manifest paths and counts, JSON parsing, source IDs, vehicle/engine/capture-system references, profile-family compatibility, historical preset references, evidence vocabulary, unique IDs across catalogues, ordered flight-event indices and the exactly-four-World invariant.
 
 ## Known integration gaps
+- The first three payload records are explicitly GAME_DESIGN training placeholders, not recreations or performance claims for real spacecraft.
+- Runtime loading currently covers the payload catalogue only; the wider vehicle, engine, facility, historical and orbital catalogues still need staged integration.
 
 See [the full content-library audit](../docs/CONTENT_LIBRARY_AUDIT_2026-12-06.md). In particular, current runtime selection still uses a single prototype configuration; the location entries do not yet provide a complete coordinate/scene binding; item-level provenance and cross-catalogue IDs need strengthening; and the live catch implementation still uses a coordinate-envelope snap/freeze path rather than contact-driven physics.
