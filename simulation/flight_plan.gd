@@ -3,6 +3,21 @@ extends RefCounted
 ## Versioned, editable sequence of flight objectives. No execution logic lives here.
 
 const SCHEMA_VERSION := 1
+const SUPPORTED_ACTIONS := [
+	"AUTOPILOT_VERTICAL",
+	"AUTOPILOT_GRAVITY_TURN",
+	"AUTOPILOT_TARGET_ALTITUDE",
+	"IGNITE_ACTIVE_STAGE",
+	"ARM_HOT_STAGING",
+	"STAGE_SEPARATION",
+	"ORBITAL_INSERTION",
+	"ENTRY_SEQUENCE",
+	"BOOSTER_RECOVERY",
+	"BOOSTER_RECOVERY_START",
+	"LANDING_BURN",
+	"LANDING_GUIDANCE_OFF",
+	"CUTOFF"
+]
 var plan_id := "starship_launch_orbit_return"
 var display_name := "Starship launch, orbit and return"
 var steps: Array[Dictionary] = []
@@ -23,6 +38,10 @@ func _init() -> void:
 func add_step(step: Dictionary) -> bool:
 	if not _valid_step(step):
 		return false
+	var new_id := str(step.get("id", ""))
+	for existing in steps:
+		if str(existing.get("id", "")) == new_id:
+			return false
 	steps.append(step.duplicate(true))
 	return true
 
@@ -34,6 +53,10 @@ func update_step(index: int, changes: Dictionary) -> bool:
 		updated[key] = changes[key]
 	if not _valid_step(updated):
 		return false
+	var updated_id := str(updated.get("id", ""))
+	for existing_index in range(steps.size()):
+		if existing_index != index and str(steps[existing_index].get("id", "")) == updated_id:
+			return false
 	steps[index] = updated
 	return true
 
@@ -53,9 +76,14 @@ func from_dict(data: Dictionary) -> bool:
 	if int(data.get("schema_version", 0)) != SCHEMA_VERSION:
 		return false
 	var candidate: Array = data.get("steps", [])
+	var seen_ids: Array[String] = []
 	for item in candidate:
 		if not item is Dictionary or not _valid_step(item):
 			return false
+		var item_id := str(item.get("id", ""))
+		if seen_ids.has(item_id):
+			return false
+		seen_ids.append(item_id)
 	plan_id = str(data.get("plan_id", "custom_plan"))
 	display_name = str(data.get("display_name", "Custom flight plan"))
 	steps.clear()
@@ -77,4 +105,21 @@ func load_from_file(path: String) -> bool:
 	return parsed is Dictionary and from_dict(parsed)
 
 func _valid_step(step: Dictionary) -> bool:
-	return not str(step.get("id", "")).is_empty() and not str(step.get("action", "")).is_empty() and float(step.get("target_altitude_m", 0.0)) >= 0.0
+	var step_id := str(step.get("id", ""))
+	var action := str(step.get("action", ""))
+	var target_altitude := float(step.get("target_altitude_m", 0.0))
+	if step_id.is_empty() or not SUPPORTED_ACTIONS.has(action):
+		return false
+	if not is_finite(target_altitude) or target_altitude < 0.0:
+		return false
+	if step.has("throttle"):
+		var throttle := float(step.get("throttle", 0.0))
+		if not is_finite(throttle) or throttle < 0.0 or throttle > 1.0:
+			return false
+	if step.has("separation_impulse_m_s"):
+		var impulse := float(step.get("separation_impulse_m_s", 0.0))
+		if not is_finite(impulse) or impulse < 0.0:
+			return false
+	if step.has("target_downrange_m") and not is_finite(float(step.get("target_downrange_m", 0.0))):
+		return false
+	return true
