@@ -1098,7 +1098,7 @@ func apply_research_profile(profile_id: String, reset_state: bool = true) -> boo
 	var hull_collision := get_node_or_null("CollisionShape3D") as CollisionShape3D
 	if hull_collision != null and hull_collision.shape is CapsuleShape3D:
 		var capsule := (hull_collision.shape as CapsuleShape3D).duplicate() as CapsuleShape3D
-		capsule.height = vehicle_height-(3.1 if landing_gear_enabled else 0.0)
+		capsule.height = vehicle_height-(1.0 if landing_gear_enabled else 0.0)
 		hull_collision.shape = capsule
 		hull_collision.position.y = -22.5+capsule.height*0.5
 	if reset_state:
