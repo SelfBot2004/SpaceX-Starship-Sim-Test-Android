@@ -331,10 +331,14 @@ func _sync_content_selectors() -> bool:
 	if not rocket_found:
 		return false
 	_populate_launchpad_selector()
+	var pad_found := false
 	for index in range(launchpad_input.item_count):
 		if str(launchpad_input.get_item_metadata(index)) == simulator.selected_launchpad_id:
 			launchpad_input.select(index)
+			pad_found = true
 			break
+	if not pad_found:
+		return false
 	var profile_found := false
 	for index in range(mission_profile_input.item_count):
 		if str(mission_profile_input.get_item_metadata(index)) == simulator.selected_mission_profile_id:
