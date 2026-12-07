@@ -104,7 +104,7 @@ func _build_playable_console() -> void:
 	control_panel.name = "FlightControls"
 	control_panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	control_panel.offset_left = 12
-	control_panel.offset_top = -320
+	control_panel.offset_top = -358
 	control_panel.offset_right = -12
 	control_panel.offset_bottom = -10
 	add_child(control_panel)
@@ -136,7 +136,6 @@ func _build_playable_console() -> void:
 	var recovery_actions := HBoxContainer.new()
 	controls.add_child(recovery_actions)
 	_add_button(recovery_actions, "SHIP ENTRY", _on_ship_entry)
-	_add_button(recovery_actions, "SHIP CATCH", _on_ship_tower_catch)
 	_add_button(recovery_actions, "BOOSTER RETURN", _on_booster_return)
 	_add_button(recovery_actions, "ENGINE OUT", _on_engine_out)
 	_add_button(recovery_actions, "SAVE FLIGHT", _on_save_flight)
@@ -165,6 +164,9 @@ func _build_playable_console() -> void:
 	booster_tower_input.select(1)
 	booster_tower_input.item_selected.connect(_on_booster_tower_selected)
 	tower_selection_row.add_child(booster_tower_input)
+	var ship_catch_actions := HBoxContainer.new()
+	controls.add_child(ship_catch_actions)
+	_add_button(ship_catch_actions, "ATTEMPT SHIP TOWER CATCH", _on_ship_tower_catch)
 
 	var plan_editor := VBoxContainer.new()
 	plan_editor.add_theme_constant_override("separation", 3)
