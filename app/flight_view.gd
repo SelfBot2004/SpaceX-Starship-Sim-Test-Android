@@ -4,6 +4,7 @@ extends Control
 
 const VEHICLE_SPRITE_SHEET: Texture2D = preload("res://assets/sprites/starship_roll_sheet.svg")
 const WORLD_SPRITE_ATLAS: Texture2D = preload("res://assets/sprites/world_atlas.svg")
+const SKY_BACKGROUND: Texture2D = preload("res://assets/sprites/sky_background.svg")
 const VEHICLE_PARTS_ATLAS: Texture2D = preload("res://assets/sprites/vehicle_parts_atlas.svg")
 const SPRITE_FRAME_WIDTH := 80.0
 const SPRITE_FRAME_HEIGHT := 256.0
@@ -17,7 +18,7 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	var w := size.x
 	var h := size.y
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.018, 0.035, 0.065))
+	draw_texture_rect(SKY_BACKGROUND, Rect2(Vector2.ZERO, size), false)
 	var sim_time := simulator.vehicle.simulation_time_s if simulator != null else 0.0
 	_draw_world_sprites(w, h, sim_time)
 	var altitude := 0.0
