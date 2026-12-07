@@ -23,3 +23,12 @@ The initial stage masses/thrust values are game-prototype placeholders, not vali
 - `qa/test_orbit_model.gd`: circular low-Earth-orbit, prograde apoapsis increase and invalid-input checks.
 
 This is an analytical orbit utility layer, not yet an integrated orbital flight scene or a full propagator. It assumes a spherical Earth and two-body gravity.
+
+
+## Active stage and recovery foundations
+- The simulator now derives vehicle mass and engine thrust from the attached stage stack.
+- Engine propellant feed is limited to the active stage tank, so the booster cannot consume the ship's propellant.
+- Stage separation creates a detached booster flight body with its own mass, propellant, position and velocity; the ship continues as the active body.
+- The detached booster currently follows a ballistic trajectory. Boostback, entry burn, landing burn and tower catch remain future guidance/control phases.
+- Added a prototype vertical powered-descent controller with bounded throttle and touchdown cutoff. It is integrated as the `LANDING_BURN` flight-plan action.
+- Stage masses and thrust values remain placeholder game parameters pending research-backed vehicle profiles.
