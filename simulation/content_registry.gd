@@ -135,8 +135,13 @@ func _load_pack_file(path: String, required: bool) -> void:
 	for rocket_id in staged_rockets:
 		var rocket: Dictionary = staged_rockets[rocket_id]
 		for pad_id in rocket.get("compatible_launchpads", []):
-			if not staged_pads.has(str(pad_id)) and not launchpads.has(str(pad_id)):
-				_disable_pack(pack_id, "Rocket references missing launchpad: " + str(pad_id))
+			var pad_id_text := str(pad_id)
+			if not staged_pads.has(pad_id_text) and not launchpads.has(pad_id_text):
+				_disable_pack(pack_id, "Rocket references missing launchpad: " + pad_id_text)
+				return
+			var target_pad: Dictionary = staged_pads.get(pad_id_text, launchpads.get(pad_id_text, {}))
+			if not target_pad.get("compatible_rocket_ids", []).has(rocket_id):
+				_disable_pack(pack_id, "Rocket/pad compatibility is not reciprocal: " + rocket_id + " / " + pad_id_text)
 				return
 		for feature_id in rocket.get("default_features", []):
 			if not staged_features.has(str(feature_id)) and not features.has(str(feature_id)):
@@ -154,9 +159,18 @@ func _load_pack_file(path: String, required: bool) -> void:
 				_disable_pack(pack_id, "Feature references missing feature: " + str(related_id))
 				return
 	for profile_id in staged_profiles:
-		for feature_id in staged_profiles[profile_id].get("features", []):
+		var profile: Dictionary = staged_profiles[profile_id]
+		for feature_id in profile.get("features", []):
 			if not staged_features.has(str(feature_id)) and not features.has(str(feature_id)):
 				_disable_pack(pack_id, "Mission profile references missing feature: " + str(feature_id))
+				return
+		for rocket_id in profile.get("compatible_rocket_ids", []):
+			if not staged_rockets.has(str(rocket_id)) and not rockets.has(str(rocket_id)):
+				_disable_pack(pack_id, "Mission profile references missing rocket: " + str(rocket_id))
+				return
+		for pad_id in profile.get("compatible_launchpads", []):
+			if not staged_pads.has(str(pad_id)) and not launchpads.has(str(pad_id)):
+				_disable_pack(pack_id, "Mission profile references missing launchpad: " + str(pad_id))
 				return
 	for content_id in staged_rockets:
 		if rockets.has(content_id):
