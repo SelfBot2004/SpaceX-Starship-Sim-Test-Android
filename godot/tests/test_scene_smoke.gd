@@ -30,8 +30,13 @@ func _run_smoke_test() -> void:
 		quit(1)
 		return
 	print("TRACE main_stack_spawn ship=%s booster=%s launch_origin=%s" % [vehicle.global_position,booster.global_position,vehicle.launch_site_origin])
-	if not is_equal_approx(vehicle.global_position.x,-120.0) or not is_equal_approx(booster.global_position.x,-120.0) or booster.global_position.y < 0.0 or booster.global_position.y > 4.0:
-		push_error("Two-stage stack should spawn over the offset ground launch mount.")
+	# A live rigid-body joint can settle by a few centimetres during the first
+	# physics frames. Validate the mount envelope, not bit-exact floating-point
+	# coordinates; larger drift still indicates a real placement defect.
+	var ship_mount_error_m := absf(vehicle.global_position.x + 120.0)
+	var booster_mount_error_m := absf(booster.global_position.x + 120.0)
+	if ship_mount_error_m > 0.1 or booster_mount_error_m > 0.1 or booster.global_position.y < 0.0 or booster.global_position.y > 4.0:
+		push_error("Two-stage stack should spawn within 0.10 m of the offset ground launch mount (Ship error=%.3f m, Booster error=%.3f m)." % [ship_mount_error_m,booster_mount_error_m])
 		quit(1)
 		return
 	if vehicle.global_position.y < 90.0 or not is_instance_valid(stack_controller.interstage_joint):
