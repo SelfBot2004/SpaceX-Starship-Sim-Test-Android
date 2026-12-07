@@ -1,6 +1,6 @@
 extends Control
 
-const APP_VERSION := "0.1.0"
+const APP_VERSION := "0.2.0"
 const FlightSimulator = preload("res://simulation/flight_simulator.gd")
 const FlightAutopilot = preload("res://simulation/autopilot.gd")
 const FlightViewScript = preload("res://app/flight_view.gd")
@@ -20,8 +20,6 @@ var plan_altitude_input: SpinBox
 var time_warp_button: Button
 var time_warp_levels: Array[float] = [1.0, 2.0, 5.0, 10.0]
 var time_warp_index := 0
-var plan_step_input: SpinBox
-var plan_altitude_input: SpinBox
 var fixed_step_accumulator := 0.0
 var last_sample: Dictionary = {}
 
