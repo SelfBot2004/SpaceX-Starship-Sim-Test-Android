@@ -7,7 +7,7 @@
 
 ## Evidence basis and variant distinction
 
-The V3 booster profile uses SpaceX's public V3 description for the 72.3 m vehicle, 33 Raptor 3 engines, three larger/lower grid fins and integrated hot stage. SpaceX states that V3 removes the previous single-use protective interstage: the forward dome is exposed to Ship engine exhaust, with tank pressure and a non-structural steel layer providing protection. The integrated interface remains with the booster.
+The V3 booster profile uses SpaceX's public V3 description for the 72.3 m vehicle, 33 Raptor 3 engines, three larger/lower grid fins and integrated hot stage. SpaceX states that V3 has three larger grid fins, with new catch points, and replaces the previous single-use protective interstage with an integrated hot stage. The forward dome is exposed to Ship engine exhaust, with tank pressure and a non-structural steel layer providing protection; the interstage actuators retract after separation. SpaceX's public vehicle page lists a 3,650 t propellant capacity and 33 Raptor engines, with 13 maneuverable centre engines and 20 perimeter engines.
 
 V1/V2-style hardware is represented separately as a detachable, vented ring. SpaceX's Flight 11 timeline records hot staging followed later by hot-stage jettison. NASA's hot-staging CFD research describes Ship engine exhaust flowing through the interstage vents and expanding around the booster at separation altitude.
 
@@ -35,6 +35,7 @@ Public sources do not provide production CAD, ring material specifications, tank
 ### Hot-staging ring
 - New independent `HotStagingRing` component, rather than a decorative cylinder.
 - V1/V2-style vented ring: 32 separate vent panels, hoop rails, axial supports and louvres; detachable after the configured post-separation delay. Jettison creates an independent rigid-body debris object with a simplified collision envelope.
+- V3 integrated hot-stage: segmented shield, retractable actuator struts, pressure-supported forward-dome structural margin and a separate forward-dome thermal/damage state. The actuators animate to their retracted state after separation.
 - V3 integrated hot-stage: 24 shield segments and support geometry; remains attached after separation.
 - Explicit lifecycle: READY → ARMED → EXPOSED → SEPARATED → JETTISONED (where configured), or FAILED.
 - Ship ignition registration is required before a configured hot-stage stack may separate.
