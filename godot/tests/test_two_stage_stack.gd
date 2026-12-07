@@ -78,7 +78,7 @@ func _run() -> void:
 	_expect(saved_booster_state["engine_states"][0]["position_m"] is Array, "Engine position vectors must be converted to JSON-safe arrays.")
 	_expect(saved_booster_state["aerodynamic_surfaces"][0]["position_m"] is Array, "Grid-fin position vectors must be converted to JSON-safe arrays.")
 	_expect(booster.apply_persistent_state(saved_booster_state), "Booster engine, grid-fin and physical state should restore from the saved World record.")
-	_expect(is_equal_approx(float(booster.aerodynamic_surfaces[0]["command_rad"]), 0.12), "Grid-fin deflection should survive a World save and restore.")
+	_expect(is_equal_approx(float(booster.aerodynamic_surfaces[0]["target_command_rad"]), 0.12), "Grid-fin target deflection should survive a World save and restore.")
 	var restored_stack = StackControllerScript.new()
 	root.add_child(restored_stack)
 	_expect(restored_stack.restore_persistent_state(reloaded_world["vehicles"][0]["stack_state"], ship, booster), "A separated stack relationship should restore without recreating the interstage joint.")
