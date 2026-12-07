@@ -8,6 +8,21 @@ static func to_json(records: Array[Dictionary], metadata: Dictionary = {}) -> St
 		"records": records.duplicate(true)
 	}, "\t", true)
 
+static func to_jsonl(records: Array[Dictionary], metadata: Dictionary = {}) -> String:
+	var lines := PackedStringArray()
+	lines.append(JSON.stringify({
+		"record_type":"metadata",
+		"format_version":1,
+		"metadata":metadata.duplicate(true)
+	}))
+	for record in records:
+		lines.append(JSON.stringify({
+			"record_type":"telemetry",
+			"format_version":1,
+			"record":record.duplicate(true)
+		}))
+	return "\n".join(lines)+"\n"
+
 static func to_csv(records: Array[Dictionary]) -> String:
 	var lines := PackedStringArray(["sequence,time_s,channel,source,values_json"])
 	for record in records:
