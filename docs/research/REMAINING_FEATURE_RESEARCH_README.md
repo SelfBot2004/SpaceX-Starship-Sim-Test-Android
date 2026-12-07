@@ -14,6 +14,12 @@ This branch contains a full research expansion for the approved Starship Flight 
 - [Research source catalogue](STARSHIP_SIMULATOR_RESEARCH_SOURCES.md) — source links and limits.
 - [Feature research coverage matrix](../../data/research/simulator_feature_research_matrix.json) — maps all 31 approved categories to their research coverage.
 
+## Asset design programme
+
+- [Group 1 — Starship vehicle asset design](../assets/STARSHIP_VEHICLE_ASSET_DESIGN_GROUP_01.md) — versioned vehicle family, five LOD tiers, material/texture specification, geometry architecture, collision and animation requirements.
+- [Group 1 — Starship vehicle photo reference register](../assets/STARSHIP_VEHICLE_PHOTO_REFERENCE_REGISTER.md) — high-detail close-up photo sources for nose, TPS, flap hinges, hull access ports, pipework and generation comparisons.
+- [Machine-readable vehicle asset manifest](../../data/assets/starship_vehicle_asset_manifest.json) — variant catalogue, LOD budgets, photo IDs and honest implementation status.
+
 ## Heat-shield research carried forward
 
 - [Heat-shield design study](STARSHIP_HEATSHIELD_DESIGN_STUDY.md)
