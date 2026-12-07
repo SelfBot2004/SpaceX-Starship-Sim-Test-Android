@@ -49,6 +49,10 @@ func _run_smoke_test() -> void:
 		push_error("Offshore water collider must cover the finite 2,400 m by 2,400 m splashdown zone.")
 		quit(1)
 		return
+	if not is_equal_approx(ocean_contact.position.y,-0.25) or not is_equal_approx(ocean_visual.position.y,0.015):
+		push_error("Water visual must sit just above the sea-level collider without changing its physical contact height.")
+		quit(1)
+		return
 	var tower := scene.get_node_or_null("ActiveLaunchSite/MechazillaLaunchTower")
 	var catch_arms: Array = scene.get("mock_catch_arms")
 	if tower == null or tower.get_child_count() < 35 or catch_arms.size() != 2:
