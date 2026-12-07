@@ -177,6 +177,7 @@ func _build_playable_console() -> void:
 	_add_button(plan_edit_row, "APPLY", _on_apply_plan_step)
 	_add_button(plan_edit_row, "SAVE", _on_save_plan)
 	_add_button(plan_edit_row, "LOAD", _on_load_plan)
+	_on_plan_step_selected(plan_step_input.value)
 
 	var note := Label.new()
 	note.text = "Manual: throttle / pitch / gimbal. Flight plan: automated ascent, hot staging and orbital-guidance prototype. Recovery remains experimental."
