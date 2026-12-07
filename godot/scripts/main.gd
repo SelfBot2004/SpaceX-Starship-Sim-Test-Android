@@ -275,6 +275,10 @@ func _ensure_super_heavy_stack(enabled: bool, force_rebuild: bool = false, saved
 		if not stack_controller.connect_stages(vehicle,booster,"ship_001",booster.vehicle_id):
 			push_error("Super Heavy and Ship could not be connected into a two-stage stack.")
 			return false
+	# Ignore only the short constraint/contact resolution transient created by
+	# spawning a fresh full stack. Ordinary reset/model tests retain immediate
+	# structural failure sensitivity.
+	vehicle.begin_spawn_settling_grace(2.0)
 	await get_tree().physics_frame
 	if saved_booster_state.is_empty():
 		booster.set_recovery_target(vehicle.launch_site_origin)
