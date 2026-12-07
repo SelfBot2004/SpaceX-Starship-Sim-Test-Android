@@ -1,0 +1,174 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_status": "research_baseline_not_official_specification",
+  "units": "SI",
+  "evidence_classes": [
+    "published_estimate",
+    "photographic_observation",
+    "engineering_inference",
+    "game_approximation",
+    "unknown"
+  ],
+  "profiles": [
+    {
+      "id": "ift4_era_public_estimate",
+      "label": "IFT-4-era reference profile",
+      "scope": "Configuration described in the 2025 DLR-led comparative paper",
+      "source_ids": [
+        "dlr_ceas_2025"
+      ],
+      "evidence_class": "published_estimate",
+      "geometry": {
+        "tile_shape": "hexagonal",
+        "tile_short_diagonal_m": {
+          "value": 0.24,
+          "evidence_class": "published_estimate",
+          "note": "Approximate; configuration-specific"
+        },
+        "tile_thickness_m": {
+          "value": 0.033,
+          "evidence_class": "published_estimate"
+        },
+        "underlayer_thickness_m": {
+          "value": 0.033,
+          "evidence_class": "published_estimate"
+        },
+        "tile_gap_m": {
+          "value": null,
+          "evidence_class": "unknown"
+        }
+      },
+      "attachment": {
+        "strategy": "three_welded_pins_per_tile",
+        "evidence_class": "published_estimate",
+        "note": "Reported for IFT-4-era system only"
+      },
+      "materials": {
+        "tile": "not_publicly_confirmed",
+        "coating": "not_publicly_confirmed",
+        "underlayer": "not_publicly_confirmed"
+      },
+      "coverage": {
+        "windward_dominant": true,
+        "underside_and_fins": "reported_as_covered",
+        "leeward_upper_shell": "partial_coverage_around_nose_and_above_control_surfaces",
+        "side_rows_above_midline": {
+          "value": "7-8",
+          "evidence_class": "published_estimate"
+        },
+        "note": "Use revision-specific masks"
+      }
+    }
+  ],
+  "tile_classes": [
+    "regular_hex_acreage",
+    "small_hex_transition",
+    "clipped_edge",
+    "trapezoid_transition",
+    "half_tile",
+    "custom_nose_piece",
+    "flap_edge_tile",
+    "hinge_fairing_transition",
+    "experimental_patch"
+  ],
+  "regions": [
+    "nose_tip",
+    "nosecone_windward",
+    "nosecone_leeward_transition",
+    "shoulder_forward_dome",
+    "barrel_windward_acreage",
+    "barrel_edge_boundary",
+    "forward_flap_windward",
+    "forward_flap_edges",
+    "aft_flap_windward",
+    "aft_flap_edges",
+    "hinge_aerocovers",
+    "aft_dome_transition",
+    "base_and_engine_region"
+  ],
+  "tile_states": [
+    "installed",
+    "surface_discoloured",
+    "coating_degraded",
+    "edge_chipped",
+    "cracked",
+    "displaced",
+    "missing",
+    "underlayer_damaged",
+    "inspected",
+    "replaced"
+  ],
+  "gameplay": {
+    "thermal_solver": "low_order_lumped_nodes_per_zone_plus_sparse_critical_tiles",
+    "heat_input_factors": [
+      "density",
+      "relative_velocity",
+      "angle_of_attack",
+      "local_surface_orientation",
+      "zone_heat_multiplier",
+      "gap_or_protrusion_multiplier"
+    ],
+    "damage_modes": [
+      "cosmetic",
+      "coating",
+      "tile_fracture",
+      "tile_detachment",
+      "tile_loss",
+      "underlayer_failure",
+      "hull_overtemperature"
+    ],
+    "unpublished_parameters_label": "game_approximation"
+  },
+  "android": {
+    "near_lod": "instanced_tile_geometry",
+    "mid_lod": "reduced_instances_or_baked_surface",
+    "far_lod": "baked_albedo_normal_roughness",
+    "instancing": "MultiMeshInstance3D",
+    "per_tile_collision": false,
+    "persistent_state_key": "vehicle_id:profile_id:tile_id"
+  },
+  "sources": [
+    {
+      "id": "dlr_ceas_2025",
+      "title": "Comparison of SpaceX’s Starship with winged heavy-lift launcher options for Europe",
+      "publisher": "CEAS Space Journal / DLR repository",
+      "year": 2025,
+      "url": "https://doi.org/10.1007/s12567-025-00625-8",
+      "role": "published quantitative estimate for IFT-4-era geometry and attachment",
+      "limitations": "Not internal SpaceX data; material composition stated as not publicly known"
+    },
+    {
+      "id": "ringwatchers_s33_tps",
+      "title": "The Bestagons: Starship’s Upgraded Heat Shield",
+      "publisher": "Ringwatchers",
+      "url": "https://ringwatchers.com/article/s33-tps",
+      "role": "secondary photographic comparison",
+      "limitations": "Photo-based interpretation"
+    },
+    {
+      "id": "ringwatchers_s25_b9",
+      "title": "A Major Improvement: What Changed on Starship 25 & Booster 9?",
+      "publisher": "Ringwatchers",
+      "url": "https://ringwatchers.com/article/s25-b9-updates",
+      "role": "secondary photo comparison of tile patterns and flap hinge regions",
+      "limitations": "Configuration-specific"
+    },
+    {
+      "id": "ringwatchers_s37",
+      "title": "The Tilewatchers: Analyzing Ship 37’s Tile Experiments",
+      "publisher": "Ringwatchers",
+      "url": "https://ringwatchers.com/article/s37-tps",
+      "role": "secondary reporting on missing-tile flight experiments",
+      "limitations": "Flight-specific observations"
+    },
+    {
+      "id": "nasa_tps_workshop_2025",
+      "title": "NASA Perspective on the Future of Reusable Launch Vehicle Thermal Protection Systems",
+      "publisher": "NASA NTRS",
+      "year": 2025,
+      "url": "https://ntrs.nasa.gov/api/citations/20250006125/downloads/NASA_TPS_Perspectives_ReusableRocketsWorkshop_RevB.pdf",
+      "role": "general TPS context for local heating around interfaces and gaps",
+      "limitations": "Not a Starship tile specification"
+    }
+  ]
+}
