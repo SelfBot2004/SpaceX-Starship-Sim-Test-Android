@@ -196,3 +196,16 @@ I. Run CI, produce an Android APK and test on the actual Galaxy A15 before decla
 ## 11. Known limitations at start
 
 The existing renderer is an early atlas-based 2D blockout. It currently uses a single 16-frame roll sheet and generic world/parts atlases. The current repository contains no raster photographic references and no production normal/roughness/metallic texture maps. The existing art is not yet visually accurate enough to satisfy this specification. No visual QA capture, Android build or physical-device performance test is claimed by this document.
+
+
+## 12. Implementation progress — 7 December 2026
+
+Implemented on the development branch:
+- A 16-frame, two-row vehicle roll sheet remains the current blockout base.
+- A roll-aware surface overlay adds a shifting windward TPS tile field and separate booster weld/panel detail.
+- First-pass normal and specular SVG atlases exist for the vehicle, tile overlay and modular parts.
+- Three Godot CanvasTexture resources bind diffuse, normal and specular channels.
+- `app/vehicle_sprite_layer.gd` renders the vehicle assembly as a separate lit 2D CanvasItem layer, with a DirectionalLight2D restricted to that layer's light mask. The main HUD/world renderer remains outside this lighting layer.
+- `qa/test_sprite_assets.gd` checks the new CanvasTexture resources, their map channels and matching vehicle atlas dimensions. `qa/test_sprite_visual_manifest.gd` checks the variant/material manifest.
+
+These are technical foundations and first-pass procedural maps, not finished photographic-quality artwork. The directional azimuth view sets, calibrated generation-specific silhouettes, detailed Mechazilla/site sprite kits and actual device lighting/performance validation remain outstanding. The current normal/specular maps are stylised starting maps and must be replaced/refined against licensed references and inspected in-engine before they are called production-ready.
