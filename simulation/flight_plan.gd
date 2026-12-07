@@ -3,8 +3,8 @@ extends RefCounted
 ## Versioned, editable sequence of flight objectives. No execution logic lives here.
 
 const SCHEMA_VERSION := 1
-var plan_id := "starship_ascent_default"
-var display_name := "Starship ascent to target altitude"
+var plan_id := "starship_launch_orbit_return"
+var display_name := "Starship launch, orbit and return"
 var steps: Array[Dictionary] = []
 
 func _init() -> void:
