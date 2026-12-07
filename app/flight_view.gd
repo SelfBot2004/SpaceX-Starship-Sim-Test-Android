@@ -21,7 +21,7 @@ func _draw() -> void:
 		altitude = maxf(0.0, simulator.vehicle.position_m.y)
 		attitude = simulator.vehicle.attitude_rad
 		speed = simulator.vehicle.velocity_m_s.length()
-	var horizon_y := h * 0.78 - clampf(altitude / 250000.0, 0.0, 1.0) * h * 0.55
+	var horizon_y := h * 0.78 + clampf(altitude / 250000.0, 0.0, 1.0) * h * 0.12
 	draw_rect(Rect2(Vector2(0, horizon_y), Vector2(w, h - horizon_y)), Color(0.025, 0.065, 0.075))
 	draw_line(Vector2(0, horizon_y), Vector2(w, horizon_y), Color(0.25, 0.62, 0.57), 2.0)
 	for i in range(1, 12):
