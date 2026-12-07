@@ -24,6 +24,8 @@ var visual_variant: String = "v3"
 var visual_grid_fin_count := 3
 var visual_engine_count := 33
 var visual_ring_course_count := 37
+var visual_interstage_height := 5.0
+var visual_overall_height := 72.3
 
 
 func _ready() -> void:
@@ -40,6 +42,7 @@ func _build_booster_visuals(variant_id: String) -> void:
 	visual_engine_count = 33
 	visual_ring_course_count = 37
 	var overall_height := 71.0 if is_early else 72.3
+	visual_overall_height = overall_height
 	var collider := get_node_or_null("CollisionShape3D") as CollisionShape3D
 	if collider != null and collider.shape is CylinderShape3D:
 		var collision_cylinder := (collider.shape as CylinderShape3D).duplicate() as CylinderShape3D
@@ -111,6 +114,7 @@ func _build_booster_visuals(variant_id: String) -> void:
 	interstage_root.name = "VentedHotStagingInterstage"
 	visual_detail_root.add_child(interstage_root)
 	var interstage_height := 1.8 if is_early else 5.0
+	visual_interstage_height = interstage_height
 	var interstage_bottom := overall_height-interstage_height
 	var interstage_top := overall_height-0.15
 	for band_y in [interstage_bottom,interstage_top]:
