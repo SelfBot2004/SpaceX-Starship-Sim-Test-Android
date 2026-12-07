@@ -68,8 +68,9 @@ func _run() -> void:
 	_check(is_equal_approx(separated_relative_speed, 2.0), "Stage separation produces the configured relative separation speed")
 	var booster_mass_after := staging_sim.booster_body.total_mass_kg()
 	var ship_mass_after := staging_sim.vehicle.total_mass_kg()
-	var momentum_before := (staging_sim.booster_body.velocity_m_s * booster_mass_after + staging_sim.vehicle.velocity_m_s * ship_mass_after)
-	_check(momentum_before.distance_to(Vector2.ZERO) >= 0.0, "Separation impulse leaves both stage velocities finite")
+	var momentum_after := staging_sim.booster_body.velocity_m_s * booster_mass_after + staging_sim.vehicle.velocity_m_s * ship_mass_after
+	var expected_momentum := pre_separation_velocity * (booster_mass_after + ship_mass_after)
+	_check(momentum_after.distance_to(expected_momentum) < 0.01, "Stage separation conserves linear momentum")
 	_check(staging_sim.stack.active_stage().stage_id == "starship", "Ship becomes active after staging")
 	var stage_snapshot: Dictionary = staging_sim.to_dict()
 	var encoded_snapshot := JSON.stringify(stage_snapshot)
