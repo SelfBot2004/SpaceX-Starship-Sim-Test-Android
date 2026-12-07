@@ -580,10 +580,10 @@ func simulate_propulsion_step(delta_s: float, apply_to_body: bool = true) -> Dic
 		var target_throttle := throttle_command if running and ignition_ready else 0.0
 		var spool_rate := float(engine.get("spool_rate_per_s",8.0)) if target_throttle > float(engine.get("actual_throttle",0.0)) else float(engine.get("shutdown_rate_per_s",5.0))
 		var actual := move_toward(float(engine.get("actual_throttle",0.0)),target_throttle,spool_rate*delta_s)
-		actual = clampf(actual*float(engine.get("health_fraction",1.0)),0.0,1.0)
+		actual = clampf(actual,0.0,1.0)
 		engine["actual_throttle"] = actual
 		engine_states[index] = engine
-		var thrust := float(engine["max_thrust_n"])*actual
+		var thrust := float(engine["max_thrust_n"])*actual*clampf(float(engine.get("health_fraction",1.0)),0.0,1.0)
 		if thrust <= 0.0:
 			continue
 		var flow := thrust/(float(engine["specific_impulse_s"])*STANDARD_GRAVITY_M_S2)
