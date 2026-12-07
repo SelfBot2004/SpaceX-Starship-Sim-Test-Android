@@ -159,6 +159,7 @@ func telemetry() -> Dictionary:
 
 func to_dict() -> Dictionary:
 	return {
+		"schema_version": 1,
 		"position_m": [position_m.x, position_m.y],
 		"velocity_m_s": [velocity_m_s.x, velocity_m_s.y],
 		"attitude_rad": attitude_rad,
