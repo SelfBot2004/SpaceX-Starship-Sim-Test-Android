@@ -9,6 +9,7 @@ var throttle_control: HSlider
 var pitch_control: HSlider
 var telemetry_label: Label
 var guidance_button: Button
+var landing_button: Button
 var fixed_step_accumulator := 0.0
 var autopilot_enabled := false
 
@@ -87,6 +88,11 @@ func _build_flight_console() -> void:
 	plan_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	plan_button.pressed.connect(_run_flight_plan)
 	actions.add_child(plan_button)
+	landing_button = Button.new()
+	landing_button.text = "Landing assist"
+	landing_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	landing_button.pressed.connect(_toggle_landing_guidance)
+	actions.add_child(landing_button)
 	var reset_button := Button.new()
 	reset_button.text = "Reset flight"
 	reset_button.pressed.connect(_reset_flight)
@@ -104,9 +110,18 @@ func _toggle_autopilot() -> void:
 
 func _run_flight_plan() -> void:
 	autopilot_enabled = true
-	simulator.vehicle.powered = true
-	simulator.start_plan()
-	guidance_button.text = "Autopilot / plan active"
+	if simulator.start_plan():
+		guidance_button.text = "Autopilot / plan active"
+	else:
+		guidance_button.text = "Flight plan unavailable"
+
+func _toggle_landing_guidance() -> void:
+	if simulator.landing_guidance_active:
+		simulator.disengage_landing_guidance()
+		landing_button.text = "Landing assist"
+	else:
+		simulator.engage_landing_guidance()
+		landing_button.text = "Disable landing assist"
 
 func _reset_flight() -> void:
 	simulator = FlightSimulator.new()
@@ -119,11 +134,11 @@ func _reset_flight() -> void:
 func _update_telemetry(sample: Dictionary) -> void:
 	if telemetry_label == null:
 		return
-	var fuel_percent := 100.0 * float(sample.get("propellant_kg", 0.0)) / 100000.0
-	telemetry_label.text = "T+ %05.1fs  |  ALT %.0f m  |  SPEED %.0f m/s  |  FUEL %.1f%%  |  Q %.0f kPa" % [
+	var fuel_tonnes := float(sample.get("propellant_kg", 0.0)) / 1000.0
+	telemetry_label.text = "T+ %05.1fs  |  ALT %.0f m  |  SPEED %.0f m/s  |  FUEL %.1f t  |  Q %.0f kPa" % [
 		float(sample.get("time_s", 0.0)),
 		float(sample.get("altitude_m", 0.0)),
 		float(sample.get("speed_m_s", 0.0)),
-		fuel_percent,
+		fuel_tonnes,
 		float(sample.get("dynamic_pressure_pa", 0.0)) / 1000.0
 	]
