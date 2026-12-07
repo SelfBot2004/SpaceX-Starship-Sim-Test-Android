@@ -30,6 +30,10 @@ var methane_tank_height_m := 22.0
 var dry_center_of_mass_y_m := 30.0
 var propellant_slosh_offset_m := Vector2.ZERO
 var current_inertia_kg_m2 := Vector3.ZERO
+var boostback_engine_count := 13
+var landing_engine_stage := "IDLE"
+var guidance_status := "IDLE"
+var last_guidance_result: Dictionary = {}
 var throttle_command: float = 0.0
 var control_mode: String = "AUTOPILOT"
 var flight_phase: String = "PAD"
@@ -356,6 +360,11 @@ func configure(configuration: Dictionary) -> bool:
 			"ignition_elapsed_s":0.0,
 			"ignition_delay_s":maxf(float(item.get("ignition_delay_s",0.0)),0.0),
 			"spool_rate_per_s":maxf(float(item.get("spool_rate_per_s",8.0)),0.1),
+			"gimballed":bool(item.get("gimballed",false)),
+			"gimbal_limit_rad":maxf(float(item.get("gimbal_limit_rad",0.12)),0.0),
+			"gimbal_rate_rad_s":maxf(float(item.get("gimbal_rate_rad_s",0.08)),0.0),
+			"gimbal_command_rad":Vector2.ZERO,
+			"gimbal_actual_rad":Vector2.ZERO,
 			"shutdown_rate_per_s":maxf(float(item.get("shutdown_rate_per_s",5.0)),0.1),
 			"restart_cooldown_s":engine_restart_cooldown_s,
 			"restart_cooldown_remaining_s":0.0,
@@ -401,6 +410,7 @@ func configure(configuration: Dictionary) -> bool:
 	configuration_id = requested_id
 	var visual_id := "v1" if requested_id.to_lower().contains("v1") else ("v2" if requested_id.to_lower().contains("v2") else "v3")
 	_build_booster_visuals(visual_id)
+	boostback_engine_count = clampi(int(configuration.get("boostback_engine_count",13)),1,engine_states.size())
 	var requested_ring: Variant = configuration.get("hot_staging",{})
 	if requested_ring is Dictionary and not requested_ring.is_empty():
 		var ring_configuration: Dictionary = requested_ring.duplicate(true)
@@ -580,7 +590,14 @@ func simulate_propulsion_step(delta_s: float, apply_to_body: bool = true) -> Dic
 		requested_flow += flow
 		requested_thrust += thrust
 		active_count += 1
-		active_engines.append({"position_m":engine["position_m"],"thrust_n":thrust})
+		var gimbal_command: Vector2 = engine.get("gimbal_command_rad",Vector2.ZERO)
+		var gimbal_actual: Vector2 = engine.get("gimbal_actual_rad",Vector2.ZERO)
+		var gimbal_target := gimbal_command if bool(engine.get("gimballed",false)) else Vector2.ZERO
+		var gimbal_rate := float(engine.get("gimbal_rate_rad_s",0.08))*delta_s
+		gimbal_actual = Vector2(move_toward(gimbal_actual.x,gimbal_target.x,gimbal_rate),move_toward(gimbal_actual.y,gimbal_target.y,gimbal_rate))
+		engine["gimbal_actual_rad"] = gimbal_actual
+		engine_states[index] = engine
+		active_engines.append({"position_m":engine["position_m"],"thrust_n":thrust,"gimbal_actual_rad":gimbal_actual})
 	var feed_fraction := _update_tank_feed(delta_s,requested_flow)
 	var requested_mass := requested_flow*delta_s
 	var requested_oxidizer := requested_mass*oxidizer_mass_fraction
@@ -604,7 +621,9 @@ func simulate_propulsion_step(delta_s: float, apply_to_body: bool = true) -> Dic
 		for engine in active_engines:
 			var engine_thrust := float(engine["thrust_n"])*delivery_fraction
 			var local_position: Vector3 = engine["position_m"]
-			apply_force(global_basis*Vector3.UP*engine_thrust,global_basis*local_position)
+			var gimbal: Vector2 = engine.get("gimbal_actual_rad",Vector2.ZERO)
+			var thrust_axis_local := Vector3(sin(gimbal.x),cos(gimbal.x)*cos(gimbal.y),sin(gimbal.y)).normalized()
+			apply_force(global_basis*thrust_axis_local*engine_thrust,global_basis*local_position)
 	if propellant_remaining_kg <= 0.0:
 		for index in range(engine_states.size()):
 			engine_states[index]["running"] = false
@@ -628,9 +647,117 @@ func simulate_propulsion_step(delta_s: float, apply_to_body: bool = true) -> Dic
 		"active_engine_count":active_count,
 		"fuel_limited":delivery_fraction<1.0,
 		"delivery_fraction":delivery_fraction,
-		"engine_throttle_actual":engine_states.map(func(engine: Dictionary) -> float: return float(engine.get("actual_throttle",0.0)))
+		"engine_throttle_actual":engine_states.map(func(engine: Dictionary) -> float: return float(engine.get("actual_throttle",0.0))),
+		"engine_gimbal_actual_rad":engine_states.map(func(engine: Dictionary) -> Array: var value: Vector2 = engine.get("gimbal_actual_rad",Vector2.ZERO); return [value.x,value.y])
 	}
 	return last_propulsion_result.duplicate(true)
+
+
+func set_engine_gimbal(engine_id: String, pitch_rad: float, yaw_rad: float) -> bool:
+	if not is_finite(pitch_rad) or not is_finite(yaw_rad):
+		return false
+	for index in range(engine_states.size()):
+		if str(engine_states[index].get("id","")) != engine_id or not bool(engine_states[index].get("gimballed",false)):
+			continue
+		var limit := float(engine_states[index].get("gimbal_limit_rad",0.12))
+		engine_states[index]["gimbal_command_rad"] = Vector2(clampf(pitch_rad,-limit,limit),clampf(yaw_rad,-limit,limit))
+		return true
+	return false
+
+
+func _command_engine_roster(target_ids: Array[String]) -> void:
+	for index in range(engine_states.size()):
+		var engine_id := str(engine_states[index].get("id",""))
+		var should_run := target_ids.has(engine_id)
+		if bool(engine_states[index].get("running",false)) != should_run:
+			set_engine_running(engine_id,should_run)
+
+
+func _select_landing_engine_roster(altitude_m: float) -> Array[String]:
+	var center_ids: Array[String] = []
+	var inner_ids: Array[String] = []
+	for engine in engine_states:
+		var role := str(engine.get("role",""))
+		if role == "CENTER_GIMBALLED":
+			center_ids.append(str(engine.get("id","")))
+		elif role == "INNER_GIMBALLED":
+			inner_ids.append(str(engine.get("id","")))
+	if center_ids.is_empty():
+		var fallback: Array[String] = []
+		for index in range(mini(3,engine_states.size())):
+			fallback.append(str(engine_states[index].get("id","")))
+		return fallback
+	var selected := center_ids.duplicate()
+	if altitude_m > 100.0:
+		selected.append_array(inner_ids)
+		landing_engine_stage = "HIGH_THRUST_13"
+	elif altitude_m > 35.0:
+		for index in range(mini(2,inner_ids.size())):
+			selected.append(inner_ids[index])
+		landing_engine_stage = "DIVERT_5"
+	else:
+		landing_engine_stage = "TERMINAL_3"
+	return selected
+
+
+func update_return_guidance(delta_s: float, target_position: Vector3, relative_air_velocity_world: Vector3 = Vector3.ZERO, density_kg_m3: float = 0.0, gravity_m_s2: float = 9.81) -> Dictionary:
+	if not configured or control_mode != "AUTOPILOT" or not target_position.is_finite() or not is_finite(delta_s) or delta_s <= 0.0:
+		return {"valid":false,"reason":"invalid_guidance_state"}
+	if flight_phase not in ["BOOSTBACK","ENTRY","LANDING"]:
+		return {"valid":false,"reason":"booster_not_in_return_phase"}
+	var horizontal_error := Vector2(target_position.x-global_position.x,target_position.z-global_position.z)
+	var horizontal_velocity := Vector2(linear_velocity.x,linear_velocity.z)
+	var desired_horizontal_accel := horizontal_error*0.012-horizontal_velocity*0.18
+	var max_lateral := 12.0 if flight_phase == "BOOSTBACK" else 4.0
+	if desired_horizontal_accel.length() > max_lateral:
+		desired_horizontal_accel = desired_horizontal_accel.normalized()*max_lateral
+	var target_engine_ids: Array[String] = []
+	var target_vertical_accel := 0.0
+	if flight_phase == "BOOSTBACK":
+		for index in range(mini(boostback_engine_count,engine_states.size())):
+			target_engine_ids.append(str(engine_states[index].get("id","")))
+		landing_engine_stage = "BOOSTBACK"
+	elif flight_phase == "ENTRY":
+		landing_engine_stage = "COAST"
+	else:
+		target_vertical_accel = clampf((-1.0-linear_velocity.y)*0.7,-5.0,5.0)
+		target_engine_ids = _select_landing_engine_roster(maxf(global_position.y,0.0))
+	_command_engine_roster(target_engine_ids)
+	var desired_world_thrust := Vector3(desired_horizontal_accel.x,maxf(gravity_m_s2+target_vertical_accel,0.1),desired_horizontal_accel.y)
+	var desired_local_thrust := global_basis.inverse()*desired_world_thrust
+	var pitch_command := atan2(desired_local_thrust.x,maxf(absf(desired_local_thrust.y),0.001))
+	var yaw_command := atan2(desired_local_thrust.z,maxf(absf(desired_local_thrust.y),0.001))
+	var selected_max_thrust := 0.0
+	for engine in engine_states:
+		if target_engine_ids.has(str(engine.get("id",""))):
+			selected_max_thrust += float(engine.get("max_thrust_n",0.0))
+	var desired_accel := desired_world_thrust.length()
+	throttle_command = clampf(desired_accel*mass/maxf(selected_max_thrust,1.0),0.0,1.0) if flight_phase != "ENTRY" else 0.0
+	for engine in engine_states:
+		if bool(engine.get("gimballed",false)):
+			set_engine_gimbal(str(engine.get("id","")),pitch_command,yaw_command)
+	if flight_phase == "ENTRY":
+		var fin_command := clampf(horizontal_error.length()/5000.0-horizontal_velocity.length()/1500.0,-0.25,0.25)
+		for index in range(aerodynamic_surfaces.size()):
+			var sign := -1.0 if index%2==0 else 1.0
+			set_aerodynamic_surface_command(str(aerodynamic_surfaces[index].get("id","")),fin_command*sign)
+	if density_kg_m3 > 0.0 and relative_air_velocity_world.length_squared() > 0.0:
+		simulate_aerodynamic_step(relative_air_velocity_world,density_kg_m3,true)
+	guidance_status = "GUIDING_"+flight_phase
+	last_guidance_result = {
+		"valid":true,
+		"phase":flight_phase,
+		"target_position_m":[target_position.x,target_position.y,target_position.z],
+		"horizontal_error_m":horizontal_error.length(),
+		"desired_horizontal_acceleration_m_s2":[desired_horizontal_accel.x,desired_horizontal_accel.y],
+		"desired_thrust_axis_local":[desired_local_thrust.x,desired_local_thrust.y,desired_local_thrust.z],
+		"engine_stage":landing_engine_stage,
+		"selected_engine_count":target_engine_ids.size(),
+		"throttle_command":throttle_command,
+		"gimbal_pitch_command_rad":pitch_command,
+		"gimbal_yaw_command_rad":yaw_command
+	}
+	return last_guidance_result.duplicate(true)
 
 
 func set_aerodynamic_surface_command(surface_id: String, command_rad: float) -> bool:
@@ -732,6 +859,10 @@ func get_persistent_state() -> Dictionary:
 		"center_of_mass_m":[center_of_mass.x,center_of_mass.y,center_of_mass.z],
 		"inertia_kg_m2":[current_inertia_kg_m2.x,current_inertia_kg_m2.y,current_inertia_kg_m2.z],
 		"hot_staging_required":hot_staging_required,
+		"boostback_engine_count":boostback_engine_count,
+		"landing_engine_stage":landing_engine_stage,
+		"guidance_status":guidance_status,
+		"last_guidance_result":last_guidance_result.duplicate(true),
 		"hot_staging_ring":hot_staging_ring.get_persistent_state() if is_instance_valid(hot_staging_ring) else {},
 		"throttle_command": throttle_command,
 		"control_mode": control_mode,
@@ -766,6 +897,16 @@ func apply_persistent_state(state: Dictionary) -> bool:
 		engine_states[index]["restart_cooldown_remaining_s"] = maxf(float(saved_engine.get("restart_cooldown_remaining_s",0.0)),0.0)
 		engine_states[index]["health_fraction"] = clampf(float(saved_engine.get("health_fraction",1.0)),0.0,1.0)
 		engine_states[index]["failure_reason"] = str(saved_engine.get("failure_reason",""))
+		var saved_gimbal: Variant = saved_engine.get("gimbal_actual_rad",[0.0,0.0])
+		var saved_gimbal_command: Variant = saved_engine.get("gimbal_command_rad",[0.0,0.0])
+		if saved_gimbal is Vector2:
+			engine_states[index]["gimbal_actual_rad"] = saved_gimbal
+		elif saved_gimbal is Array and saved_gimbal.size() >= 2:
+			engine_states[index]["gimbal_actual_rad"] = Vector2(float(saved_gimbal[0]),float(saved_gimbal[1]))
+		if saved_gimbal_command is Vector2:
+			engine_states[index]["gimbal_command_rad"] = saved_gimbal_command
+		elif saved_gimbal_command is Array and saved_gimbal_command.size() >= 2:
+			engine_states[index]["gimbal_command_rad"] = Vector2(float(saved_gimbal_command[0]),float(saved_gimbal_command[1]))
 	var saved_surfaces: Variant = state.get("aerodynamic_surfaces", [])
 	if not saved_surfaces is Array or saved_surfaces.size() != aerodynamic_surfaces.size():
 		return false
@@ -808,6 +949,10 @@ func apply_persistent_state(state: Dictionary) -> bool:
 	if phase not in VALID_PHASES:
 		return false
 	flight_phase = phase
+	boostback_engine_count = clampi(int(state.get("boostback_engine_count",boostback_engine_count)),1,engine_states.size())
+	landing_engine_stage = str(state.get("landing_engine_stage","IDLE"))
+	guidance_status = str(state.get("guidance_status","IDLE"))
+	last_guidance_result = state.get("last_guidance_result",{}).duplicate(true) if state.get("last_guidance_result",{}) is Dictionary else {}
 	mission_id = str(state.get("mission_id", ""))
 	recovery_target_id = str(state.get("recovery_target_id", ""))
 	_apply_vector_state(state, "position_m", "global_position")
