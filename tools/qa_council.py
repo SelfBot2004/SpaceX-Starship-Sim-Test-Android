@@ -59,8 +59,8 @@ def main() -> int:
             "GAP", "HIGH", "HIGH", "No clear paired thrust and propellant assertions found in the test corpus.",
             "Add engine-level thrust, Isp, mixture-ratio, starvation and mass-flow assertions.")
 
-    private_calls = sorted(set(re.findall(r"\\b(vehicle|ship|booster)\\._[A-Za-z0-9_]+\\s*\\(", all_tests)))
-    velocity_match = re.search(r"ship_v=\\([^,]+,\\s*([-+0-9.eE]+)", runtime)
+    private_calls = sorted(set(re.findall(r"\b(vehicle|ship|booster)\._[A-Za-z0-9_]+\s*\(", all_tests)))
+    velocity_match = re.search(r"ship_v=\([^,]+,\s*([-+0-9.eE]+)", runtime)
     observed_vertical_speed = float(velocity_match.group(1)) if velocity_match else None
     if observed_vertical_speed is not None and abs(observed_vertical_speed) > 1000.0:
         add("02 — The Physics Purist", "Rigid-body integration and physical causality",
@@ -160,7 +160,7 @@ def main() -> int:
     required = ["test_super_heavy_vehicle.gd", "test_hot_staging_ring.gd",
                 "test_two_stage_stack.gd", "test_integrated_two_stage_flight.gd"]
     missing = [name for name in required if name not in tests]
-    runtime_failures = re.findall(r"(?:FAIL|ERROR):?[^\\n]*", runtime)
+    runtime_failures = re.findall(r"(?:FAIL|ERROR):?[^\n]*", runtime)
     critical_outcomes = {
         "hot_staging": os.environ.get("QA_HOT_STAGING_OUTCOME", "NOT_PROVIDED"),
         "booster": os.environ.get("QA_BOOSTER_OUTCOME", "NOT_PROVIDED"),
