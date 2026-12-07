@@ -46,6 +46,18 @@ func _run() -> void:
 	var booster_start_altitude := staging_sim.booster_body.position_m.y
 	staging_sim.step(1.0 / 60.0, 0.0, 0.0)
 	_check(staging_sim.booster_body.position_m.y <= booster_start_altitude + 1.0, "Detached booster continues independent ballistic simulation")
+	var engine_out_sim = Simulator.new()
+	var engine_out_stack = StackModel.new()
+	engine_out_stack.stages[0].fail_engine(0)
+	engine_out_stack.stages[0].gimbal_command_rad = deg_to_rad(7.0)
+	engine_out_sim.configure_stage_stack(engine_out_stack)
+	_check(is_equal_approx(engine_out_sim.vehicle.thrust_vacuum_n, 70000000.0 * 32.0 / 33.0), "Simulator applies engine-out thrust derating")
+	engine_out_sim.ignite_active_stage(1.0)
+	var engine_out_sample: Dictionary = engine_out_sim.step(1.0 / 60.0, 1.0, 0.0)
+	_check(int(engine_out_sample.get("active_engine_count", 0)) == 32, "Live telemetry reports surviving engine count")
+	_check(int(engine_out_sample.get("active_engine_failures", 0)) == 1, "Live telemetry reports engine failures")
+	_check(absf(float(engine_out_sample.get("active_stage_gimbal_rad", 0.0))) <= deg_to_rad(5.0), "Stage gimbal command is limited by its configured travel")
+	_check(float(engine_out_sample.get("thrust_direction_rad", 0.0)) > 0.0, "Gimbal deflection changes the thrust direction")
 	var plan_sim = Simulator.new()
 	var executable_plan = FlightPlanModel.new()
 	executable_plan.steps = [
