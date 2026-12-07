@@ -32,3 +32,9 @@ This is an analytical orbit utility layer, not yet an integrated orbital flight 
 - The detached booster currently follows a ballistic trajectory. Boostback, entry burn, landing burn and tower catch remain future guidance/control phases.
 - Added a prototype vertical powered-descent controller with bounded throttle and touchdown cutoff. It is integrated as the `LANDING_BURN` flight-plan action.
 - Stage masses and thrust values remain placeholder game parameters pending research-backed vehicle profiles.
+
+
+## Orbital insertion guidance
+- Added a planar local-tangent insertion controller targeting circular velocity at a selected altitude.
+- Flight plans can use the `ORBITAL_INSERTION` action; it remains active until altitude, vertical speed and horizontal circular-speed tolerances are met.
+- This is not yet a full curved-Earth orbital propagator. The analytical two-body utilities remain separate; integration of a true inertial position/velocity state is a later physics upgrade.
