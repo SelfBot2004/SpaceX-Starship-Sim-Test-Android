@@ -5,6 +5,35 @@
 **Canonical scope:** `docs/GAME_PLAN.md` and the Phase 1 catalogues  
 **Rule:** A feature is complete only when implemented, tested, documented, and its platform limitations are stated.
 
+## Current implementation status — 7 December 2026
+
+This status overlay supersedes older snapshot statements below where they conflict. It records the research-driven work on draft PR [#20](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/pull/20), branch `feature/research-driven-starship-profiles-and-landings`, stacked on `feature/physical-mechazilla-capture`. PR #20 remains draft and unmerged.
+
+| Area | Current status | Boundary |
+|---|---|---|
+| V1/V2/V3 and SN8/SN9/SN10/SN11/SN15 profile selection | IMPLEMENTED; AUTOMATED_TESTED | Evidence labels retained; SN dimensions are estimates and early Raptor thrust is game-tuned |
+| V1/V2 offshore splashdown | IMPLEMENTED; AUTOMATED_TESTED | Dedicated finite water collider, impact classes and simple buoyancy; not a real ship recovery/tow system |
+| V3 tower catch / ocean return | IMPLEMENTED; AUTOMATED_TESTED in the current stacked work | Tower catch is inherited from the physical-catch base branch; ocean mode is a separate simplified flotation outcome |
+| SN prototype landing-leg touchdown | IMPLEMENTED; AUTOMATED_TESTED | Reconstructed six-support geometry and ground-contact detection, not historical CAD |
+| Optional SN8/SN9/SN10/SN11/SN15 failures | IMPLEMENTED; AUTOMATED_TESTED | Default OFF; challenge multipliers, trigger delays and qualitative SN11 fog are game-design settings |
+| Research flight-history browser | IMPLEMENTED; AUTOMATED_TESTED | 20 ordered references; not a time-coded replay or a playable IFT mission suite |
+| V2 forward-flap variant | IMPLEMENTED; AUTOMATED_TESTED | Reconstructed angular spacing from public imagery, not measured CAD |
+| Ambient-pressure thrust response | IMPLEMENTED; AUTOMATED_TESTED | Linear interpolation between headline endpoints; not a measured engine thrust curve |
+| Planner recovery/trajectory defaults | IMPLEMENTED; AUTOMATED_TESTED | V1/V2 orbital-return and ocean defaults, SN high-altitude presets; user can change them |
+| Ocean outcome and loss-state persistence | IMPLEMENTED; AUTOMATED_TESTED | World saves flotation outcome/damage and restores loss-at-sea as frozen |
+| Complete two-stage historical mission suite | IN DEVELOPMENT | Super Heavy/two-stage foundations exist elsewhere in the branch stack; historical IFT sequences are still reference-only |
+| Full hydrodynamics, wave/current, flooding and vessel recovery | PLANNED | Not implemented |
+| Galaxy A15 physical validation | PLANNED | No device test is claimed |
+| Android APK built from this exact research branch head | PLANNED | Previous APK artifacts are not evidence for this latest branch revision |
+
+### Latest validation evidence
+
+- Gameplay QA [47795681620](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47795681620) passed the terminal splashdown, loss-state persistence, planner, research-profile, ocean-model and full gameplay/runtime suites.
+- Godot Prototype Validation [47795574565](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47795574565) passed project import, model preparation, flight-model, main-scene/powered-vehicle smoke, automated flight and four-World persistence.
+- Later runs [47795932098](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47795932098) and [47795932241](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47795932241) are validating the subsequent visual-scale and default-failure assertions; do not mark those latest assertions verified until those runs finish.
+- CI is desktop/headless evidence only. No Galaxy A15 frame-rate, thermal, touch, or APK installation result is claimed.
+
+
 ## Canonical approved product scope
 
 The full approved wishlist is recorded in [MASTER_FEATURE_REGISTER.md](MASTER_FEATURE_REGISTER.md). This includes the full application experience, four-World sandbox, vehicle and Super Heavy systems, physics/guidance, mission control, controls/cameras, Earth launch/recovery facilities, ground operations, environment, payloads, orbital operations, damage/maintenance, mission/scenario tools, research, telemetry, audio, visual effects, accessibility, Android optimisation, architecture, Flight Test Farm, modding and advanced engineering workflows. Lunar, Mars and deep-space features are approved long-term expansions only after the Earth simulator is complete. The register is a PLANNED backlog, not a status claim.
