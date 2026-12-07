@@ -67,6 +67,12 @@ jobs:
       - name: Run booster recovery guidance tests
         run: godot --headless --path . --script res://qa/test_booster_recovery_guidance.gd
 
+      - name: Run aerodynamic model tests
+        run: godot --headless --path . --script res://qa/test_aero_model.gd
+
+      - name: Run entry guidance tests
+        run: godot --headless --path . --script res://qa/test_entry_guidance.gd
+
       - name: Export Android debug APK
         run: |
           mkdir -p build/android
