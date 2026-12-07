@@ -21,14 +21,15 @@ The official mark is the unbranded, symmetrical launch-vehicle outline in `asset
 
 The SVG is the editable master. Raster exports, if needed, are generated from this source rather than becoming a separate source of truth.
 
-## Palette
+## Monochrome palette
 
 | Token | Hex | Use |
 |---|---|---|
 | Graphite | `#10151B` | Primary background |
 | Titanium | `#E7EBEF` | Emblem and primary text |
-| Launch orange | `#E66B35` | Restrained action/status accent only; not part of the emblem |
 | Industrial grey | `#65717D` | Secondary text, dividers and inactive controls |
+
+The brand is strictly monochrome. Do not introduce orange, coloured exhaust, warm highlights or additional accent colours. Use contrast, spacing, line weight and typography to establish hierarchy.
 
 ## Typography and interface
 
@@ -36,7 +37,7 @@ Use a clean technical sans-serif for headings and readable UI text. Use a monosp
 
 ## Application presentation
 
-The loading screen and main menu should use the same graphite/titanium system. The emblem should be rendered from the SVG master, with the full product name and tagline used where space allows. On small launcher surfaces, use the emblem alone.
+The loading screen and main menu should use the same graphite/titanium/industrial-grey system. The emblem should be rendered from the SVG master, with the full product name and tagline used where space allows. On small launcher surfaces, use the emblem alone.
 
 ## Implementation constraints
 
