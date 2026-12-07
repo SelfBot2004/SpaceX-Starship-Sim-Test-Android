@@ -71,6 +71,8 @@ func _run() -> void:
 	var failed := HotStagingRingScript.new() as HotStagingRing
 	root.add_child(failed)
 	_expect(failed.configure({"design_id":"V2_VENTED_RING","ring_height_m":1.8,"vehicle_diameter_m":9.0}),"Failure-test ring should configure.")
+	_expect(not bool(failed.step_thermal_exposure(0.0,60000.0,1.0e10,1.0).get("valid",false)),"Plume exposure must be rejected before Ship ignition is registered.")
+	_expect(failed.arm_for_hot_staging() and failed.register_ship_ignition(6,0.7),"Failure-test ring should arm and register Ship ignition.")
 	var overload := failed.step_thermal_exposure(0.0,60000.0,1.0e10,1.0)
 	_expect(bool(overload.get("valid",false)) and failed.ring_state == "FAILED","Extreme structural overload should latch ring failure.")
 	_expect(not failed.arm_for_hot_staging(),"Failed ring must not arm for another hot-stage event.")
