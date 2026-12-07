@@ -11,6 +11,7 @@ var telemetry_label: Label
 var guidance_button: Button
 var landing_button: Button
 var plan_altitude_input: SpinBox
+var plan_step_input: SpinBox
 var plan_status_label: Label
 var fixed_step_accumulator := 0.0
 var autopilot_enabled := false
@@ -97,8 +98,17 @@ func _build_flight_console() -> void:
 	actions.add_child(landing_button)
 	var plan_editor := HBoxContainer.new()
 	controls.add_child(plan_editor)
+	var step_label := Label.new()
+	step_label.text = "STEP"
+	plan_editor.add_child(step_label)
+	plan_step_input = SpinBox.new()
+	plan_step_input.min_value = 1.0
+	plan_step_input.max_value = 32.0
+	plan_step_input.step = 1.0
+	plan_step_input.value = 1.0
+	plan_editor.add_child(plan_step_input)
 	var altitude_label := Label.new()
-	altitude_label.text = "PLAN TARGET ALTITUDE (m)"
+	altitude_label.text = "TARGET ALTITUDE (m)"
 	plan_editor.add_child(altitude_label)
 	plan_altitude_input = SpinBox.new()
 	plan_altitude_input.min_value = 0.0
@@ -108,7 +118,7 @@ func _build_flight_console() -> void:
 	plan_altitude_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	plan_editor.add_child(plan_altitude_input)
 	var apply_plan_button := Button.new()
-	apply_plan_button.text = "Apply to step 1"
+	apply_plan_button.text = "Apply to selected step"
 	apply_plan_button.pressed.connect(_apply_plan_altitude)
 	plan_editor.add_child(apply_plan_button)
 	var plan_storage := HBoxContainer.new()
@@ -148,8 +158,9 @@ func _run_flight_plan() -> void:
 		guidance_button.text = "Flight plan unavailable"
 
 func _apply_plan_altitude() -> void:
-	if simulator.flight_plan.update_step(0, {"target_altitude_m": plan_altitude_input.value}):
-		plan_status_label.text = "Step 1 target updated: %.0f m" % plan_altitude_input.value
+	var selected_index := int(plan_step_input.value) - 1
+	if simulator.flight_plan.update_step(selected_index, {"target_altitude_m": plan_altitude_input.value}):
+		plan_status_label.text = "Step %d target updated: %.0f m" % [selected_index + 1, plan_altitude_input.value]
 	else:
 		plan_status_label.text = "Could not update plan step"
 
@@ -159,7 +170,8 @@ func _save_flight_plan() -> void:
 
 func _load_flight_plan() -> void:
 	if simulator.flight_plan.load_from_file("user://flight_plan.json"):
-		plan_altitude_input.value = float(simulator.flight_plan.steps[0].get("target_altitude_m", 1500.0)) if not simulator.flight_plan.steps.is_empty() else 1500.0
+		var selected_index := int(plan_step_input.value) - 1
+		plan_altitude_input.value = float(simulator.flight_plan.steps[selected_index].get("target_altitude_m", 1500.0)) if selected_index >= 0 and selected_index < simulator.flight_plan.steps.size() else 1500.0
 		plan_status_label.text = "Flight plan loaded"
 	else:
 		plan_status_label.text = "No valid saved flight plan found"
