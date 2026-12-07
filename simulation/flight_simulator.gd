@@ -87,6 +87,10 @@ func separate_stage(separation_impulse_m_s: float = 2.0) -> bool:
 	detached.specific_impulse_s = lower.specific_impulse_s
 	detached.position_m = vehicle.position_m
 	detached.velocity_m_s = vehicle.velocity_m_s
+	detached.attitude_rad = vehicle.attitude_rad
+	detached.angular_velocity_rad_s = vehicle.angular_velocity_rad_s
+	detached.body_length_m = 70.0
+	detached.reference_area_m2 = 100.0
 	var separation_direction := Vector2(-sin(vehicle.attitude_rad), -cos(vehicle.attitude_rad))
 	detached.velocity_m_s += separation_direction * maxf(0.0, separation_impulse_m_s)
 	if not stack.separate_active_stage(separation_impulse_m_s):
