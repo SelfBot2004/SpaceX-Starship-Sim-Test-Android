@@ -9,6 +9,10 @@ on:
       - rewrite/sfs-inspired-foundation
   workflow_dispatch:
 
+concurrency:
+  group: starship-android-qa-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
