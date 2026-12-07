@@ -270,7 +270,7 @@ func _ensure_super_heavy_stack(enabled: bool, force_rebuild: bool = false, saved
 	await get_tree().physics_frame
 	if saved_booster_state.is_empty():
 		booster.set_recovery_target(vehicle.launch_site_origin)
-	booster.set_control_mode("AUTOPILOT")
+		booster.set_control_mode("AUTOPILOT")
 	_write_debug_event("TWO_STAGE_STACK_READY","booster=%s;phase=%s;stack=%s" % [booster.vehicle_id,booster.flight_phase,stack_controller.stack_id])
 	return true
 
@@ -1789,6 +1789,9 @@ func _on_flight_plan_requested(plan: Dictionary) -> void:
 	if not await _set_launch_site(requested_site_id,true):
 		return
 	vehicle.start_planned_flight(plan)
+	if booster != null and is_instance_valid(booster) and stack_controller != null and not stack_controller.separation_complete:
+		vehicle.set_control_mode("MANUAL")
+		vehicle.shutdown_all_engines()
 	vehicle.landing_destination_id = str(plan.get("destination_id","LAUNCH_SITE"))
 	_restore_destination_target()
 	_write_debug_event("FLIGHT_PLAN_APPLIED","destination=%s;vehicle=%s;failure=%s;plan=%s" % [vehicle.landing_destination_id,vehicle.selected_vehicle_profile_id,vehicle.selected_failure_scenario_id,JSON.stringify(plan)])
@@ -1803,7 +1806,7 @@ func _on_attitude_changed(pitch: float,yaw: float,roll: float) -> void:
 func _on_master_cutoff() -> void:
 	_write_debug_event("MASTER_ENGINE_CUTOFF","manual_cutoff=true")
 	vehicle.shutdown_all_engines()
-	if booster != null and is_instance_valid(booster) and booster.stack_attached:
+	if booster != null and is_instance_valid(booster):
 		booster.shutdown_all_engines()
 
 
