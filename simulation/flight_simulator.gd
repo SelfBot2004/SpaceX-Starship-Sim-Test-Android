@@ -120,6 +120,8 @@ func command_active_stage_gimbal(angle_rad: float) -> bool:
 	return true
 
 func fail_active_engine(engine_index: int) -> bool:
+	if not has_feature("base.feature.engine_failures"):
+		return false
 	var active = stack.active_stage()
 	if active == null or not active.fail_engine(engine_index):
 		return false
@@ -136,7 +138,7 @@ func restore_active_engine(engine_index: int) -> bool:
 	return true
 
 func arm_hot_staging() -> bool:
-	return stack.arm_hot_staging()
+	return has_feature("base.feature.hot_staging") and stack.arm_hot_staging()
 
 func separate_stage(separation_impulse_m_s: float = 2.0) -> bool:
 	var lower = stack.active_stage()
@@ -174,6 +176,16 @@ func separate_stage(separation_impulse_m_s: float = 2.0) -> bool:
 func start_plan(plan: FlightPlan = null) -> bool:
 	if plan != null:
 		flight_plan = plan
+	if not has_feature("base.feature.flight_plan"):
+		plan_error = "Flight plans are not enabled in this mission loadout"
+		return false
+	for step in flight_plan.steps:
+		if not bool(step.get("enabled", true)):
+			continue
+		var required_feature := _required_feature_for_action(str(step.get("action", "")))
+		if not required_feature.is_empty() and not has_feature(required_feature):
+			plan_error = "Plan action %s requires %s" % [str(step.get("action", "")), required_feature]
+			return false
 	if flight_plan.steps.is_empty():
 		return false
 	current_step_index = 0
@@ -200,6 +212,8 @@ func stop_plan() -> void:
 	vehicle.attitude_rate_limit_rad_s = 0.45
 
 func engage_entry_guidance() -> void:
+	if not has_feature("base.feature.ship_entry"):
+		return
 	entry_guidance.reset()
 	stack.events.append({"event": "ENTRY_GUIDANCE_ENGAGED"})
 	entry_guidance_active = true
@@ -212,6 +226,8 @@ func disengage_entry_guidance() -> void:
 	vehicle.attitude_rate_limit_rad_s = 0.45
 
 func engage_landing_guidance() -> void:
+	if not has_feature("base.feature.ship_landing"):
+		return
 	landing_guidance.reset()
 	landing_guidance_active = true
 	orbital_guidance_active = false
@@ -221,6 +237,8 @@ func disengage_landing_guidance() -> void:
 	landing_guidance_active = false
 
 func engage_orbital_guidance(target_altitude_m: float) -> void:
+	if not has_feature("base.feature.orbital_guidance"):
+		return
 	orbital_guidance.configure(target_altitude_m)
 	stack.events.append({"event": "ORBITAL_GUIDANCE_ENGAGED", "target_altitude_m": target_altitude_m})
 	orbital_guidance_active = true
@@ -228,7 +246,7 @@ func engage_orbital_guidance(target_altitude_m: float) -> void:
 	autopilot.disengage()
 
 func engage_booster_recovery(target_downrange_m: float = 0.0) -> bool:
-	if booster_body == null:
+	if not has_feature("base.feature.booster_recovery") or booster_body == null:
 		return false
 	booster_recovery.reset(target_downrange_m)
 	booster_recovery_active = true
@@ -254,6 +272,8 @@ func set_ship_catch_tower(tower_id: String) -> bool:
 	return true
 
 func attempt_ship_tower_catch(tower_id: String = "") -> Dictionary:
+	if not has_feature("base.feature.tower_catch"):
+		return {"accepted": false, "reasons": ["TOWER_CATCH_FEATURE_DISABLED"]}
 	var target_tower := tower_id if not tower_id.is_empty() else selected_ship_tower_id
 	var result: Dictionary = catch_towers.evaluate_catch(target_tower, "ship", vehicle.position_m, vehicle.velocity_m_s, vehicle.attitude_rad)
 	if bool(result.get("accepted", false)) and not ship_caught:
@@ -264,6 +284,8 @@ func attempt_ship_tower_catch(tower_id: String = "") -> Dictionary:
 	return result
 
 func attempt_booster_tower_catch(tower_id: String = "") -> Dictionary:
+	if not has_feature("base.feature.tower_catch"):
+		return {"accepted": false, "reasons": ["TOWER_CATCH_FEATURE_DISABLED"]}
 	var target_tower := tower_id if not tower_id.is_empty() else selected_booster_tower_id
 	if booster_body == null:
 		return {"accepted": false, "tower_id": target_tower, "reasons": ["BOOSTER_NOT_SEPARATED"]}
@@ -394,6 +416,22 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 	if telemetry_history.size() > max_history_samples:
 		telemetry_history.pop_front()
 	return sample
+
+func _required_feature_for_action(action: String) -> String:
+	match action:
+		"AUTOPILOT_VERTICAL", "AUTOPILOT_GRAVITY_TURN", "AUTOPILOT_TARGET_ALTITUDE":
+			return "base.feature.autopilot"
+		"ARM_HOT_STAGING":
+			return "base.feature.hot_staging"
+		"ORBITAL_INSERTION":
+			return "base.feature.orbital_guidance"
+		"ENTRY_SEQUENCE":
+			return "base.feature.ship_entry"
+		"BOOSTER_RECOVERY", "BOOSTER_RECOVERY_START":
+			return "base.feature.booster_recovery"
+		"LANDING_BURN":
+			return "base.feature.ship_landing"
+	return ""
 
 func _sync_vehicle_from_stack() -> void:
 	var dry_total := 0.0
