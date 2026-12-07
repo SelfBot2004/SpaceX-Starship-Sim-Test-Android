@@ -14,6 +14,7 @@ func _init() -> void:
 			{"id": "gravity_turn", "phase": "ASCENT", "action": "AUTOPILOT_GRAVITY_TURN", "target_altitude_m": 80000.0, "enabled": true},
 			{"id": "upper_stage_preignition", "phase": "STAGING", "action": "ARM_HOT_STAGING", "enabled": true},
 			{"id": "stage_separation", "phase": "STAGING", "action": "STAGE_SEPARATION", "separation_impulse_m_s": 2.0, "enabled": true},
+			{"id": "booster_return_start", "phase": "RECOVERY", "action": "BOOSTER_RECOVERY_START", "target_downrange_m": 0.0, "enabled": true},
 			{"id": "orbit_insert", "phase": "ORBITAL", "action": "ORBITAL_INSERTION", "target_altitude_m": 200000.0, "enabled": true},
 			{"id": "ship_return", "phase": "ENTRY", "action": "ENTRY_SEQUENCE", "enabled": true},
 			{"id": "engine_cutoff", "phase": "LANDING", "action": "CUTOFF", "enabled": true}
