@@ -24,6 +24,9 @@ var powered := true
 var simulation_time_s := 0.0
 var flight_phase := "PAD"
 var max_q_pa := 0.0
+var acceleration_m_s2 := Vector2.ZERO
+var last_throttle_command := 0.0
+var last_gimbal_command_rad := 0.0
 
 func total_mass_kg() -> float:
 	return maxf(1.0, dry_mass_kg + propellant_kg)
@@ -33,6 +36,8 @@ func step(delta_time_s: float, throttle: float, pitch_command_rad: float, wind_m
 	if dt <= 0.0:
 		return telemetry()
 	var command := clampf(throttle, 0.0, 1.0) if powered else 0.0
+	last_throttle_command = command
+	last_gimbal_command_rad = thrust_gimbal_rad
 	attitude_rad = move_toward(attitude_rad, pitch_command_rad, attitude_rate_limit_rad_s * dt)
 	var density := FlightModelRef.atmospheric_density_kg_m3(maxf(0.0, position_m.y))
 	var relative_velocity := velocity_m_s - wind_m_s
@@ -67,8 +72,8 @@ func step(delta_time_s: float, throttle: float, pitch_command_rad: float, wind_m
 		actual_flow = 0.0
 	propellant_burn(actual_flow * dt)
 	var gravity := FlightModelRef.EARTH_MU / pow(FlightModelRef.EARTH_RADIUS_M + maxf(0.0, position_m.y), 2.0)
-	var acceleration := (thrust_force + drag_force + lift_force) / total_mass_kg() + Vector2(0.0, -gravity)
-	velocity_m_s += acceleration * dt
+	acceleration_m_s2 = (thrust_force + drag_force + lift_force) / total_mass_kg() + Vector2(0.0, -gravity)
+	velocity_m_s += acceleration_m_s2 * dt
 	position_m += velocity_m_s * dt
 	if position_m.y < 0.0:
 		position_m.y = 0.0
@@ -96,6 +101,13 @@ func telemetry() -> Dictionary:
 		"horizontal_speed_m_s": velocity_m_s.x,
 		"attitude_rad": attitude_rad,
 		"thrust_direction_rad": thrust_direction_rad,
+		"position_m": [position_m.x, position_m.y],
+		"velocity_mps": [velocity_m_s.x, velocity_m_s.y],
+		"acceleration_mps2": [acceleration_m_s2.x, acceleration_m_s2.y],
+		"attitude_deg": rad_to_deg(attitude_rad),
+		"angular_velocity_dps": rad_to_deg(angular_velocity_rad_s),
+		"throttle": last_throttle_command,
+		"thrust_gimbal_deg": rad_to_deg(last_gimbal_command_rad),
 		"propellant_kg": propellant_kg,
 		"mass_kg": total_mass_kg(),
 		"dynamic_pressure_pa": 0.5 * FlightModelRef.atmospheric_density_kg_m3(maxf(0.0, position_m.y)) * velocity_m_s.length_squared(),
