@@ -51,7 +51,7 @@ func _build_playable_console() -> void:
 	flight_view.name = "FlightView"
 	flight_view.set_script(FlightViewScript)
 	flight_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	flight_view.simulator = simulator
+	flight_view.set("simulator", simulator)
 	add_child(flight_view)
 	move_child(flight_view, 0)
 
