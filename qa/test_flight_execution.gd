@@ -73,6 +73,7 @@ func _run() -> void:
 	_check(restored_stage_sim.booster_body != null, "Detached booster state survives flight snapshot restore")
 	_check(restored_stage_sim.stack.active_stage().stage_id == "starship", "Active ship stage survives flight snapshot restore")
 	_check(restored_stage_sim.telemetry_history.size() == staging_sim.telemetry_history.size(), "Flight telemetry history survives snapshot restore")
+	_check(restored_stage_sim.stack.events.size() == staging_sim.stack.events.size(), "Mission event journal survives snapshot restore")
 	var booster_start_altitude := staging_sim.booster_body.position_m.y
 	staging_sim.step(1.0 / 60.0, 0.0, 0.0)
 	_check(staging_sim.booster_body.position_m.y <= booster_start_altitude + 1.0, "Detached booster continues independent ballistic simulation")
