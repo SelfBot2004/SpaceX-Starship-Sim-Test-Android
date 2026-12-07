@@ -411,6 +411,7 @@ func configure(configuration: Dictionary) -> bool:
 		})
 
 	configuration_id = requested_id
+	stack_attached = false
 	var visual_id := "v1" if requested_id.to_lower().contains("v1") else ("v2" if requested_id.to_lower().contains("v2") else "v3")
 	_build_booster_visuals(visual_id)
 	boostback_engine_count = maxi(int(configuration.get("boostback_engine_count",13)),1)
