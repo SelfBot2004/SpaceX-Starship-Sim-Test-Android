@@ -23,18 +23,18 @@ Public sources do not provide production CAD, ring material specifications, tank
 
 ### Booster vehicle foundation
 - Separate Super Heavy rigid body, scene, phase state and persistence.
-- Evidence-labelled V3 configuration: 72.3 m, 9 m diameter, 3.65 million kg propellant estimate, 33 individually addressable Raptor 3 engines and three grid-fin surfaces.
+- Evidence-labelled V2 and V3 configurations: V2 uses the 71 m / 33 Raptor 2 / four-grid-fin / 3,250 t propellant-estimate baseline; V3 uses the 72.3 m / 33 Raptor 3 / three-grid-fin / 3,650 t propellant-estimate baseline.
 - Engine roster distinguishes 3 centre gimballed, 10 inner gimballed and 20 fixed outer engines.
 - Published SpaceX Raptor 3 sea-level headline thrust is used as the per-engine thrust input. The 329.6 s specific impulse input is from DLR technical analysis, not an official SpaceX performance guarantee.
 - Per-engine ignition delay, spool-up/down, health, shutdown cooldown, failure latch, gimbal command and gimbal-rate state.
 - Separate LOX and methane inventories, mixture-ratio split, tank feed-pressure response, mass migration and simplified tank-derived inertia.
 - Existing grid-fin aerodynamic force/torque model retained and connected to entry guidance.
-- Initial boostback, entry and landing guidance command generation. Landing engine roster transitions through 13, 5 and 3 engines for the V3 profile.
+- Initial boostback, entry and landing guidance command generation is connected to the booster physics loop when an autopilot recovery target is configured. V2 boostback defaults to a 13-engine roster; V3's high-thrust boostback profile selects all 33. Landing engine roster transitions through 13, 5 and 3 engines for the V3 profile.
 - Per-engine, tank, mass-property, guidance and ring state included in persistence and telemetry.
 
 ### Hot-staging ring
 - New independent `HotStagingRing` component, rather than a decorative cylinder.
-- V1/V2-style vented ring: 32 separate vent panels, hoop rails, axial supports and louvres; detachable after the configured post-separation delay.
+- V1/V2-style vented ring: 32 separate vent panels, hoop rails, axial supports and louvres; detachable after the configured post-separation delay. Jettison creates an independent rigid-body debris object with a simplified collision envelope.
 - V3 integrated hot-stage: 24 shield segments and support geometry; remains attached after separation.
 - Explicit lifecycle: READY → ARMED → EXPOSED → SEPARATED → JETTISONED (where configured), or FAILED.
 - Ship ignition registration is required before a configured hot-stage stack may separate.
