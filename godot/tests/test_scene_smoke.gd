@@ -169,7 +169,10 @@ func _run_smoke_test() -> void:
 
 	var initial_mass := vehicle.mass
 	vehicle.set_throttle(1.0)
-	await physics_frame
+	# Engine ignition and throttle response are intentionally finite; allow the
+	# configured ignition delay, stagger and spool-up before checking powered thrust.
+	for frame in range(72):
+		await physics_frame
 	if vehicle.current_thrust_n <= 0.0:
 		push_error("Throttle command did not produce thrust.")
 		quit(1)
