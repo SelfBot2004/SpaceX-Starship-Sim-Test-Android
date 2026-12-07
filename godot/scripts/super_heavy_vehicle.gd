@@ -1094,5 +1094,5 @@ func _physics_process(delta: float) -> void:
 			if bool(engine.get("running",false)) or float(engine.get("actual_throttle",0.0)) > 0.001 or float(engine.get("restart_cooldown_remaining_s",0.0)) > 0.0:
 				propulsion_transient = true
 				break
-		if propulsion_transient:
+		if propulsion_transient and not stack_attached:
 			simulate_propulsion_step(delta,true)
