@@ -171,6 +171,7 @@ func _run_tests() -> void:
 	vehicle._update_autopilot_touchdown()
 	_expect(vehicle.autopilot_phase == "SPLASHDOWN" and vehicle.ocean_recovery_outcome == "CONTROLLED_SPLASHDOWN","Low-energy offshore contact should produce a controlled splashdown.")
 	_expect(vehicle.ocean_damage_fraction == 0.0,"Controlled splashdown should not record structural damage.")
+	_expect(vehicle.telemetry().has("ocean_floating_elapsed_s"),"Ocean recovery telemetry should expose elapsed flotation time.")
 	var ocean_saved_state := vehicle.get_persistent_state()
 	var ocean_restore := VehicleScene.instantiate() as FlightVehicle
 	root.add_child(ocean_restore)
