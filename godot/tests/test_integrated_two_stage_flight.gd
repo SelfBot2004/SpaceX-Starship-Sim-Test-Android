@@ -27,6 +27,10 @@ func _run() -> void:
 	root.add_child(booster)
 	root.add_child(stack)
 	await process_frame
+	# Ship engines must remain shut down during booster-only ascent; hot-stage ignition
+	# is commanded explicitly later in the test, immediately before separation.
+	ship.set_control_mode("MANUAL")
+	ship.shutdown_all_engines()
 
 	var profile: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://config/super_heavy_v3.json"))
 	_expect(profile is Dictionary, "The V3 Super Heavy profile must load for integrated flight.")
