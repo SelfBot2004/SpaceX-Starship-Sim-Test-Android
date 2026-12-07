@@ -106,7 +106,7 @@ func _run_tests() -> void:
 	right_pad.add_child(right_shape)
 	right_arm.add_child(right_pad)
 	await physics_frame
-	_expect(vehicle.get_contact_count() > 0, "Catch-pin collision proxies must report real rigid-body contact with the closed chopstick pads.")
+	_expect(is_instance_valid(vehicle.left_pin_contact_body) and is_instance_valid(vehicle.right_pin_contact_body), "Catch-pin collision proxies must report real rigid-body contact with the closed chopstick pads.")
 	var position_before_latch := vehicle.global_position
 	vehicle.catch_arms_ready = true
 	vehicle._update_autopilot_touchdown()

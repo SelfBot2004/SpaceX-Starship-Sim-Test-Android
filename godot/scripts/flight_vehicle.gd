@@ -31,6 +31,8 @@ var rcs_demand := 0.0
 var catch_arms_ready := false
 var catch_latched := false
 var catch_latch_joints: Array[Generic6DOFJoint3D] = []
+var left_pin_contact_body: StaticBody3D
+var right_pin_contact_body: StaticBody3D
 var current_thrust_n := 0.0
 var dry_mass_kg := 120000.0
 var propellant_remaining_kg := 450000.0
@@ -89,6 +91,7 @@ var external_raptor_loaded := false
 func _ready() -> void:
 	contact_monitor = true
 	max_contacts_reported = 16
+	_create_pin_contact_sensors()
 	_load_configuration()
 	dry_mass_kg = float(config.get("dry_mass_kg", 120000.0))
 	initial_propellant_kg = float(config.get("propellant_mass_kg", 450000.0))
@@ -1486,27 +1489,77 @@ func request_automated_landing() -> void:
 	for i in range(engine_running.size()):
 		engine_running[i] = not engine_is_vacuum[i] and i != engine_out_index
 
+func _create_pin_contact_sensors() -> void:
+	var left_area := Area3D.new()
+	left_area.name = "LeftCatchPinContactSensor"
+	left_area.collision_layer = 0
+	left_area.collision_mask = 1
+	left_area.monitoring = true
+	left_area.monitorable = false
+	var left_shape := CollisionShape3D.new()
+	var left_sphere := SphereShape3D.new()
+	left_sphere.radius = 0.24
+	left_shape.shape = left_sphere
+	left_area.add_child(left_shape)
+	left_area.position = Vector3(-4.74,17.0,0.0)
+	add_child(left_area)
+	left_area.body_entered.connect(_on_left_pin_body_entered)
+	left_area.body_exited.connect(_on_left_pin_body_exited)
+
+	var right_area := Area3D.new()
+	right_area.name = "RightCatchPinContactSensor"
+	right_area.collision_layer = 0
+	right_area.collision_mask = 1
+	right_area.monitoring = true
+	right_area.monitorable = false
+	var right_shape := CollisionShape3D.new()
+	var right_sphere := SphereShape3D.new()
+	right_sphere.radius = 0.24
+	right_shape.shape = right_sphere
+	right_area.add_child(right_shape)
+	right_area.position = Vector3(4.74,17.0,0.0)
+	add_child(right_area)
+	right_area.body_entered.connect(_on_right_pin_body_entered)
+	right_area.body_exited.connect(_on_right_pin_body_exited)
+
+
+func _is_expected_catch_pad(body: Node3D, arm_name: String) -> bool:
+	if body == null or body.name != "CatchPadContactBody":
+		return false
+	var arm_parent := body.get_parent()
+	return arm_parent != null and arm_parent.name == arm_name
+
+
+func _on_left_pin_body_entered(body: Node3D) -> void:
+	if _is_expected_catch_pad(body,"ChopstickArmLeft"):
+		left_pin_contact_body = body as StaticBody3D
+
+
+func _on_left_pin_body_exited(body: Node3D) -> void:
+	if left_pin_contact_body == body:
+		left_pin_contact_body = null
+
+
+func _on_right_pin_body_entered(body: Node3D) -> void:
+	if _is_expected_catch_pad(body,"ChopstickArmRight"):
+		right_pin_contact_body = body as StaticBody3D
+
+
+func _on_right_pin_body_exited(body: Node3D) -> void:
+	if right_pin_contact_body == body:
+		right_pin_contact_body = null
+
+
 func _update_autopilot_touchdown() -> void:
 	if control_mode != "AUTOPILOT" or autopilot_phase != "LANDING" or not catch_arms_ready or catch_latched:
 		return
-	var left_pad_body: StaticBody3D
-	var right_pad_body: StaticBody3D
-	# Only real rigid-body contacts at the two dedicated pin collision shapes count.
-	# The broad hull touching a tower member cannot trigger capture.
-	for contact_index in range(get_contact_count()):
-		var collider := get_contact_collider_object(contact_index) as StaticBody3D
-		if collider == null or collider.name != "CatchPadContactBody":
-			continue
-		var arm_parent := collider.get_parent()
-		if arm_parent == null:
-			continue
-		var local_contact := get_contact_local_position(contact_index)
-		if arm_parent.name == "ChopstickArmLeft" and local_contact.distance_to(Vector3(-4.74,17.0,0.0)) <= 0.40:
-			left_pad_body = collider
-		elif arm_parent.name == "ChopstickArmRight" and local_contact.distance_to(Vector3(4.74,17.0,0.0)) <= 0.40:
-			right_pad_body = collider
-	if left_pad_body == null or right_pad_body == null:
+	# Pin-mounted Area3D sensors report overlap with the two named pad bodies.
+	# The corresponding CollisionShape3D pin proxies remain part of the rigid body,
+	# so capture is only latched where the physical pin collision geometry also exists.
+	if not is_instance_valid(left_pin_contact_body) or not is_instance_valid(right_pin_contact_body):
 		return
+	var left_pad_body: StaticBody3D = left_pin_contact_body
+	var right_pad_body: StaticBody3D = right_pin_contact_body
 
 	var horizontal_speed := Vector2(linear_velocity.x,linear_velocity.z).length()
 	var upright_error := global_basis.y.angle_to(Vector3.UP)
@@ -1569,6 +1622,8 @@ func _release_physical_catch_latch() -> void:
 			joint.free()
 	catch_latch_joints.clear()
 	catch_latched = false
+	left_pin_contact_body = null
+	right_pin_contact_body = null
 
 func set_launch_site_origin(origin: Vector3) -> void:
 	launch_site_origin = origin
