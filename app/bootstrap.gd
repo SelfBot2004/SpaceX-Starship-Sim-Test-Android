@@ -20,6 +20,8 @@ var autopilot_enabled := false
 var plan_step_input: SpinBox
 var plan_altitude_input: SpinBox
 var plan_action_input: OptionButton
+var ship_tower_input: OptionButton
+var booster_tower_input: OptionButton
 var time_warp_button: Button
 var pause_button: Button
 var simulation_paused := false
@@ -102,7 +104,7 @@ func _build_playable_console() -> void:
 	control_panel.name = "FlightControls"
 	control_panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	control_panel.offset_left = 12
-	control_panel.offset_top = -286
+	control_panel.offset_top = -320
 	control_panel.offset_right = -12
 	control_panel.offset_bottom = -10
 	add_child(control_panel)
@@ -139,6 +141,29 @@ func _build_playable_console() -> void:
 	_add_button(recovery_actions, "SAVE FLIGHT", _on_save_flight)
 	_add_button(recovery_actions, "LOAD FLIGHT", _on_load_flight)
 	_add_button(recovery_actions, "RESET", _on_reset)
+
+	var tower_selection_row := HBoxContainer.new()
+	controls.add_child(tower_selection_row)
+	var ship_tower_label := Label.new()
+	ship_tower_label.text = "SHIP CATCH TOWER"
+	tower_selection_row.add_child(ship_tower_label)
+	ship_tower_input = OptionButton.new()
+	ship_tower_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ship_tower_input.add_item("PAD 1 / TOWER 1")
+	ship_tower_input.add_item("PAD 2 / TOWER 2")
+	ship_tower_input.select(1)
+	ship_tower_input.item_selected.connect(_on_ship_tower_selected)
+	tower_selection_row.add_child(ship_tower_input)
+	var booster_tower_label := Label.new()
+	booster_tower_label.text = "BOOSTER"
+	tower_selection_row.add_child(booster_tower_label)
+	booster_tower_input = OptionButton.new()
+	booster_tower_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	booster_tower_input.add_item("PAD 1 / TOWER 1")
+	booster_tower_input.add_item("PAD 2 / TOWER 2")
+	booster_tower_input.select(1)
+	booster_tower_input.item_selected.connect(_on_booster_tower_selected)
+	tower_selection_row.add_child(booster_tower_input)
 
 	var plan_editor := VBoxContainer.new()
 	plan_editor.add_theme_constant_override("separation", 3)
@@ -327,6 +352,22 @@ func _on_booster_return() -> void:
 	else:
 		status_label.text = "NO DETACHED BOOSTER AVAILABLE"
 
+func _on_ship_tower_selected(index: int) -> void:
+	var tower_id := "tower_1_pad_1" if index == 0 else "tower_2_pad_2"
+	if simulator.set_ship_catch_tower(tower_id):
+		status_label.text = "SHIP RETURN TARGET: %s" % ("PAD 1 / TOWER 1" if index == 0 else "PAD 2 / TOWER 2")
+
+func _on_booster_tower_selected(index: int) -> void:
+	var tower_id := "tower_1_pad_1" if index == 0 else "tower_2_pad_2"
+	if simulator.set_booster_catch_tower(tower_id):
+		status_label.text = "BOOSTER RETURN TARGET: %s" % ("PAD 1 / TOWER 1" if index == 0 else "PAD 2 / TOWER 2")
+
+func _sync_tower_selection_controls() -> void:
+	if ship_tower_input != null:
+		ship_tower_input.select(0 if simulator.selected_ship_tower_id == "tower_1_pad_1" else 1)
+	if booster_tower_input != null:
+		booster_tower_input.select(0 if simulator.selected_booster_tower_id == "tower_1_pad_1" else 1)
+
 func _on_engine_out() -> void:
 	var active = simulator.stack.active_stage()
 	if active == null:
@@ -362,6 +403,7 @@ func _on_load_flight() -> void:
 		return
 	simulator = restored
 	flight_view.set("simulator", simulator)
+	_sync_tower_selection_controls()
 	autopilot_enabled = simulator.plan_running or simulator.autopilot.mode != FlightAutopilot.Mode.OFF
 	status_label.text = "FLIGHT SNAPSHOT RESTORED"
 	_update_telemetry(simulator.vehicle.telemetry())
@@ -370,6 +412,7 @@ func _on_load_flight() -> void:
 func _on_reset() -> void:
 	simulator = FlightSimulator.new()
 	flight_view.set("simulator", simulator)
+	_sync_tower_selection_controls()
 	autopilot_enabled = false
 	throttle_control.value = 0.0
 	pitch_control.value = 0.0
