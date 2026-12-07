@@ -80,21 +80,30 @@ func separate_stage(separation_impulse_m_s: float = 2.0) -> bool:
 	var lower = stack.active_stage()
 	if lower == null or stack.active_stage_index + 1 >= stack.stages.size():
 		return false
+	var booster_mass := lower.total_mass_kg()
+	var ship_mass := 0.0
+	for index in range(stack.active_stage_index + 1, stack.stages.size()):
+		ship_mass += stack.stages[index].total_mass_kg()
+	if booster_mass <= 0.0 or ship_mass <= 0.0:
+		return false
+	var combined_mass := booster_mass + ship_mass
+	var pre_separation_velocity := vehicle.velocity_m_s
+	var relative_impulse := maxf(0.0, separation_impulse_m_s)
+	var separation_direction := Vector2(-sin(vehicle.attitude_rad), -cos(vehicle.attitude_rad))
 	var detached := FlightBody.new()
 	detached.dry_mass_kg = lower.dry_mass_kg
 	detached.propellant_kg = lower.propellant_mass_kg
 	detached.thrust_vacuum_n = lower.available_thrust_n()
 	detached.specific_impulse_s = lower.specific_impulse_s
 	detached.position_m = vehicle.position_m
-	detached.velocity_m_s = vehicle.velocity_m_s
+	detached.velocity_m_s = pre_separation_velocity + separation_direction * relative_impulse * (ship_mass / combined_mass)
 	detached.attitude_rad = vehicle.attitude_rad
 	detached.angular_velocity_rad_s = vehicle.angular_velocity_rad_s
 	detached.body_length_m = 70.0
 	detached.reference_area_m2 = 100.0
-	var separation_direction := Vector2(-sin(vehicle.attitude_rad), -cos(vehicle.attitude_rad))
-	detached.velocity_m_s += separation_direction * maxf(0.0, separation_impulse_m_s)
 	if not stack.separate_active_stage(separation_impulse_m_s):
 		return false
+	vehicle.velocity_m_s = pre_separation_velocity - separation_direction * relative_impulse * (booster_mass / combined_mass)
 	booster_body = detached
 	booster_separated = true
 	_sync_vehicle_from_stack()
