@@ -110,7 +110,8 @@ func _build_booster_visuals(variant_id: String) -> void:
 	var interstage_root := Node3D.new()
 	interstage_root.name = "VentedHotStagingInterstage"
 	visual_detail_root.add_child(interstage_root)
-	var interstage_bottom := overall_height-5.0
+	var interstage_height := 1.8 if is_early else 5.0
+	var interstage_bottom := overall_height-interstage_height
 	var interstage_top := overall_height-0.15
 	for band_y in [interstage_bottom,interstage_top]:
 		var band := MeshInstance3D.new()
@@ -138,7 +139,9 @@ func _build_booster_visuals(variant_id: String) -> void:
 	var fin_width := 3.2 if is_v3 else 2.45
 	var fin_height := 3.0 if is_v3 else 2.35
 	for fin_index in range(visual_grid_fin_count):
-		var angle_deg := [0.0,90.0,180.0][fin_index] if is_v3 else 90.0*float(fin_index)
+		var angle_deg: float = 90.0*float(fin_index)
+		if is_v3:
+			angle_deg = [0.0,90.0,180.0][fin_index]
 		var angle := deg_to_rad(angle_deg)
 		var fin_root := Node3D.new()
 		fin_root.name = "BoosterGridFin_%02d" % fin_index
