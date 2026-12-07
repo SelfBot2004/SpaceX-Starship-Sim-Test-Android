@@ -2,12 +2,16 @@ extends Node3D
 class_name ProceduralAssetGallery
 
 const ASSETS := {
-	"Starship": preload("res://scenes/assets/starship_procedural_preview.tscn"),
-	"Super Heavy": preload("res://scenes/assets/super_heavy_procedural_preview.tscn"),
-	"Raptor": preload("res://scenes/assets/raptor_engine_procedural_preview.tscn"),
-	"Mechazilla": preload("res://scenes/assets/mechazilla_tower_procedural_preview.tscn"),
-	"Pad 2 OLM": preload("res://scenes/assets/olm_pad2_procedural_preview.tscn"),
-	"Propellant farm": preload("res://scenes/assets/propellant_farm_procedural_preview.tscn")
+	"Starship V1": {"scene": preload("res://scenes/assets/starship_procedural_preview.tscn"), "property": "ship_generation", "value": 0},
+	"Starship V2": {"scene": preload("res://scenes/assets/starship_procedural_preview.tscn"), "property": "ship_generation", "value": 1},
+	"Starship V3": {"scene": preload("res://scenes/assets/starship_procedural_preview.tscn"), "property": "ship_generation", "value": 2},
+	"Super Heavy V1": {"scene": preload("res://scenes/assets/super_heavy_procedural_preview.tscn"), "property": "booster_generation", "value": 2},
+	"Super Heavy V2": {"scene": preload("res://scenes/assets/super_heavy_procedural_preview.tscn"), "property": "booster_generation", "value": 3},
+	"Super Heavy V3": {"scene": preload("res://scenes/assets/super_heavy_procedural_preview.tscn"), "property": "booster_generation", "value": 4},
+	"Raptor": {"scene": preload("res://scenes/assets/raptor_engine_procedural_preview.tscn")},
+	"Mechazilla": {"scene": preload("res://scenes/assets/mechazilla_tower_procedural_preview.tscn")},
+	"Pad 2 OLM": {"scene": preload("res://scenes/assets/olm_pad2_procedural_preview.tscn")},
+	"Propellant farm": {"scene": preload("res://scenes/assets/propellant_farm_procedural_preview.tscn")}
 }
 
 var preview_root: Node3D
@@ -94,8 +98,11 @@ func _select_asset(asset_name: String) -> void:
 	for child in preview_root.get_children():
 		preview_root.remove_child(child)
 		child.queue_free()
-	var packed: PackedScene = ASSETS[asset_name]
+	var config: Dictionary = ASSETS[asset_name]
+	var packed: PackedScene = config["scene"]
 	var instance := packed.instantiate() as Node3D
+	if config.has("property"):
+		instance.set(config["property"], config["value"])
 	instance.name = asset_name.replace(" ", "_")
 	preview_root.add_child(instance)
 	var target_height := 26.0
@@ -104,10 +111,10 @@ func _select_asset(asset_name: String) -> void:
 		"Mechazilla":
 			target_height = 70.0
 			distance = 220.0
-		"Super Heavy":
+		"Super Heavy V1", "Super Heavy V2", "Super Heavy V3":
 			target_height = 34.0
 			distance = 125.0
-		"Starship":
+		"Starship V1", "Starship V2", "Starship V3":
 			target_height = 25.0
 			distance = 100.0
 		"Raptor":
