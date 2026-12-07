@@ -503,9 +503,26 @@ func _monitor_flight_diagnostics(_delta: float) -> void:
 			diagnostics.resolve_code("HOT_STAGE_RING_FAILED","STAGING")
 
 
-func _refresh_diagnostics_window() -> void:
+func _refresh_diagnostics_window(severity_filter: String = "ALL", status_filter: String = "ALL") -> void:
 	if hud != null and diagnostics != null:
-		hud.set_diagnostics_report(diagnostics.build_report(),diagnostics.get_summary())
+		hud.set_diagnostics_report(diagnostics.build_report(severity_filter,status_filter),diagnostics.get_summary())
+
+
+func _on_diagnostics_action_requested(issue_id: String, action: String) -> void:
+	if diagnostics == null or issue_id.is_empty():
+		return
+	var changed := false
+	if action == "ACKNOWLEDGE":
+		changed = diagnostics.acknowledge_issue(issue_id)
+	elif action == "RESOLVE":
+		changed = diagnostics.resolve_issue(issue_id,"Marked resolved from the in-game diagnostics console.")
+	if changed:
+		_write_debug_event("DIAGNOSTIC_LIFECYCLE_CHANGE","issue_id=%s;action=%s" % [issue_id,action])
+	_refresh_diagnostics_window()
+
+
+func _on_diagnostics_filter_changed(severity_filter: String, status_filter: String) -> void:
+	_refresh_diagnostics_window(severity_filter,status_filter)
 
 func _open_flight_debug_log() -> void:
 	debug_log = FileAccess.open("user://flight_debug.log",FileAccess.READ_WRITE)
@@ -1614,6 +1631,8 @@ func _build_hud() -> void:
 	hud.reset_flight_requested.connect(_on_reset_requested)
 	hud.save_debug_log_requested.connect(_save_flight_debug_log)
 	hud.diagnostics_refresh_requested.connect(_refresh_diagnostics_window)
+	hud.diagnostics_action_requested.connect(_on_diagnostics_action_requested)
+	hud.diagnostics_filter_changed.connect(_on_diagnostics_filter_changed)
 	hud.engine_toggle_requested.connect(_toggle_engine)
 	hud.pause_requested.connect(_pause_simulation)
 	hud.resume_requested.connect(_resume_simulation)
