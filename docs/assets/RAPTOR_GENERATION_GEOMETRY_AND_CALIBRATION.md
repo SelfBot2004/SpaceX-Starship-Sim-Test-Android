@@ -66,3 +66,12 @@ Reference use does not grant permission to redistribute SpaceX photographs, illu
 - Nozzle normals face outward and no inverted/backface-visible profile is accepted.
 - The visual documentation labels dimensions as estimates until photo-calibrated.
 - Automated smoke tests pass in Godot before the branch is described as validated.
+
+
+## Additional procedural subassembly study
+
+The close-up procedural engine now separates the following inspectable visual proxies: oxidizer-side and fuel-side turbopump housings, paired preburner envelopes, drive-shaft proxies, a main injector-dome proxy and a chamber-jacket envelope. They are grouped under `Turbomachinery_layout_study` and are generated only in the two closest LOD tiers.
+
+These additions are deliberately not a claim about exact component placement, turbopump orientation, internal flow routing, preburner architecture, chamber wall thickness or engine dimensions. They provide named subassembly placeholders for later replacement with evidence-calibrated geometry. Raptor 2's external equipment proxies and Raptor 3's simplified integrated exterior treatment remain generation-specific presentation differences.
+
+The new components are visual only. They are not thermodynamic volumes, pressure boundaries, animated rotating machinery, or engine-cycle simulation elements.
