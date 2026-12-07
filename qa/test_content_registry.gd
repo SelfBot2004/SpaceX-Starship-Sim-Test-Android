@@ -44,7 +44,9 @@ func _run() -> void:
 
 	var ascent_simulator = Simulator.new()
 	var ascent_profile: Dictionary = registry.mission_profiles["base.profile.core_ascent"]
-	_check(ascent_simulator.configure_content(rocket, pad, str(ascent_profile.id), ascent_profile.features, {"base": "1.0.0"}), "Core ascent feature profile can be selected")
+	var ascent_features: Array = ascent_profile.features.duplicate()
+	ascent_features.append("base.feature.flight_plan")
+	_check(ascent_simulator.configure_content(rocket, pad, str(ascent_profile.id), ascent_features, {"base": "1.0.0"}), "Core ascent feature profile can be selected with the flight-plan interface enabled")
 	_check(not ascent_simulator.start_plan(), "Flight plan requiring disabled orbital/recovery modules is rejected")
 	_check(ascent_simulator.plan_error.contains("requires"), "Rejected plan explains the missing module")
 	_check(not ascent_simulator.fail_active_engine(0), "Disabled engine-failure module cannot inject a failure")
