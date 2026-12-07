@@ -59,9 +59,6 @@ var visual_overall_height := 72.3
 var hot_staging_ring: HotStagingRing
 var hot_staging_required := false
 var engine_restart_cooldown_s := 0.4
-var _pending_propulsion_force_world := Vector3.ZERO
-var _pending_propulsion_torque_world := Vector3.ZERO
-var physics_integration_count := 0
 
 
 func _ready() -> void:
@@ -650,10 +647,10 @@ func simulate_propulsion_step(delta_s: float, apply_to_body: bool = true) -> Dic
 			var gimbal: Vector2 = engine.get("gimbal_actual_rad",Vector2.ZERO)
 			var thrust_axis_local := Vector3(sin(gimbal.x),cos(gimbal.x)*cos(gimbal.y),sin(gimbal.y)).normalized()
 			var force_world := global_basis * thrust_axis_local * engine_thrust
-			# Accumulate forces for the rigid-body integration callback. This keeps
-			# propulsion and torque in the same physics integration as joint impulses.
-			_pending_propulsion_force_world += force_world
-			_pending_propulsion_torque_world += (global_basis * local_position).cross(force_world)
+			# Convert this frame's engine force to a physics impulse. The joint solver
+			# then transfers the booster impulse through the locked stack connection.
+			apply_central_impulse(force_world * delta_s)
+			apply_torque_impulse((global_basis * local_position).cross(force_world) * delta_s)
 	if propellant_remaining_kg <= 0.0:
 		for index in range(engine_states.size()):
 			engine_states[index]["running"] = false
@@ -1087,19 +1084,6 @@ func _vector_from_value(value: Variant) -> Vector3:
 	if value is Array and value.size() >= 3:
 		return Vector3(float(value[0]), float(value[1]), float(value[2]))
 	return Vector3.ZERO
-
-
-func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
-	physics_integration_count += 1
-	# Godot has already integrated native gravity and other forces when this
-	# callback runs. Add the pending engine impulse using the body's live inverse
-	# mass/inertia, leaving the physics server to solve the interstage joint.
-	if _pending_propulsion_force_world.length_squared() > 0.0:
-		state.linear_velocity += _pending_propulsion_force_world * state.inverse_mass * state.step
-	if _pending_propulsion_torque_world.length_squared() > 0.0:
-		state.angular_velocity += state.inverse_inertia * _pending_propulsion_torque_world * state.step
-	_pending_propulsion_force_world = Vector3.ZERO
-	_pending_propulsion_torque_world = Vector3.ZERO
 
 
 func _physics_process(delta: float) -> void:
