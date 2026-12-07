@@ -303,7 +303,12 @@ func _apply_selected_configuration() -> bool:
 	if not bool(validation.get("valid", false)):
 		status_label.text = "LOADOUT REJECTED — %s" % str(validation.get("reason", "Invalid configuration"))
 		return false
-	if not simulator.configure_content(rocket, pad, profile_id, selected_features):
+	var pack_versions: Dictionary = {}
+	for content_definition in [rocket, pad, profile]:
+		var pack_id := str(content_definition.get("pack_id", ""))
+		if content_registry.packs.has(pack_id):
+			pack_versions[pack_id] = str(content_registry.packs[pack_id].get("version", "0.0.0"))
+	if not simulator.configure_content(rocket, pad, profile_id, selected_features, pack_versions):
 		status_label.text = "LOADOUT CAN ONLY CHANGE BEFORE FLIGHT"
 		return false
 	flight_view.set("simulator", simulator)
