@@ -473,6 +473,7 @@ Production gates: directional silhouette comparison; material-channel inspection
 - [x] Define both towers as capable of catching either Starship Ship or Super Heavy Booster.
 - [x] Add tower selection, availability and catch-envelope validation.
 - [x] Add automated coverage for both towers and both vehicle stages.
+- [x] Save and restore tower availability, selected return towers and caught-stage state in flight snapshots.
 - [x] Add the dual-tower import and catch tests to CI.
 
 **Still open (do not mark complete):**
@@ -484,3 +485,5 @@ Production gates: directional silhouette comparison; material-channel inspection
 - [ ] Finish the Starbase environment kit and validate it at flight camera distances.
 - [ ] Run Godot import, startup, full QA and Android debug export successfully.
 - [ ] Install and profile on the Galaxy A15; verify frame pacing, memory and thermal performance.
+
+- [ ] Add a player-facing selector for the Ship and Booster return towers to the flight console.
