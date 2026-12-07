@@ -1010,6 +1010,12 @@ func _update_selected_profile_info(index: int) -> void:
 		vehicle_profile_info_label.text = "Research profile unavailable."
 		return
 	vehicle_profile_info_label.text = ResearchCatalog.get_profile_display(profile) + "\n" + str(profile.get("handling_summary","")) + "\n" + str(profile.get("notes",""))
+	# Keep the recovery destination aligned with the selected vehicle's supported hardware.
+	if destination_selector != null:
+		if profile_id in ["v1_ship","v2_ship"]:
+			destination_selector.select(2)
+		elif profile_id.begins_with("sn") and destination_selector.selected == 2:
+			destination_selector.select(0)
 	if profile_id.begins_with("sn") and plan_type_selector != null and plan_altitude_slider != null:
 		plan_type_selector.select(1)
 		plan_altitude_slider.min_value = 8000.0
