@@ -19,6 +19,32 @@ func _run() -> void:
 	_expect(vehicle.engine_start_elapsed_s.size() == 6, "All six engines must have independent ignition timers.")
 	_expect(vehicle.engine_health_fraction.size() == 6, "All six engines must have independent health state.")
 
+	var initial_oxidizer := vehicle.oxidizer_remaining_kg
+	var initial_fuel := vehicle.fuel_remaining_kg
+	_expect(is_equal_approx(initial_oxidizer+initial_fuel,vehicle.initial_propellant_kg),"Separate oxidizer and fuel tanks must conserve total initial propellant.")
+	_expect(initial_oxidizer > initial_fuel*3.0,"Tank split must retain the configured oxidizer-rich mixture.")
+	var full_tank_centroid := vehicle.propellant_center_of_mass_local.y
+	vehicle.oxidizer_remaining_kg *= 0.5
+	vehicle.fuel_remaining_kg *= 0.5
+	vehicle.propellant_remaining_kg = vehicle.oxidizer_remaining_kg+vehicle.fuel_remaining_kg
+	vehicle._update_propellant_geometry()
+	_expect(not is_equal_approx(vehicle.propellant_center_of_mass_local.y,full_tank_centroid),"Tank liquid centroids must move as fill levels fall.")
+	vehicle._reset_propellant_system()
+	vehicle._sync_mass_properties()
+	var pressure_before := vehicle.oxidizer_tank_pressure_pa
+	vehicle._step_propellant_system(5000.0,1.0)
+	_expect(vehicle.oxidizer_remaining_kg < initial_oxidizer,"Engine burn must draw from the oxidizer tank.")
+	_expect(vehicle.fuel_remaining_kg < initial_fuel,"Engine burn must draw from the fuel tank.")
+	_expect(vehicle.oxidizer_tank_pressure_pa <= pressure_before,"Propellant draw must not increase tank pressure without pressurant recovery.")
+	_expect(vehicle.get_propellant_feed_pressure_fraction() >= 0.0 and vehicle.get_propellant_feed_pressure_fraction() <= 1.0,"Feed pressure authority must remain bounded.")
+	vehicle.oxidizer_tank_pressure_pa = vehicle.tank_minimum_feed_pressure_pa
+	vehicle.fuel_tank_pressure_pa = vehicle.tank_minimum_feed_pressure_pa
+	_expect(is_equal_approx(vehicle.get_propellant_feed_pressure_fraction(),0.0),"Insufficient tank pressure must remove available engine thrust.")
+	vehicle.oxidizer_tank_pressure_pa = vehicle.tank_nominal_pressure_pa
+	vehicle.fuel_tank_pressure_pa = vehicle.tank_nominal_pressure_pa
+	vehicle._step_propellant_system(0.0,1.0)
+	_expect(vehicle.propellant_center_of_mass_local.y > -20.0 and vehicle.propellant_center_of_mass_local.y < 20.0,"Tank centroid must remain inside the vehicle envelope.")
+
 	for i in range(vehicle.engine_running.size()):
 		vehicle.engine_running[i] = i == 0
 	vehicle.throttle_command = 0.5
@@ -53,6 +79,17 @@ func _run() -> void:
 	_expect(saved_throttle.size() == 6, "World snapshots must preserve per-engine throttle transients.")
 	_expect(saved_health.size() == 6, "World snapshots must preserve per-engine health.")
 	_expect(saved_flaps.size() == 4, "World snapshots must preserve the four actual flap deflections.")
+	_expect(saved_state.has("oxidizer_remaining_kg") and saved_state.has("fuel_remaining_kg"),"World snapshots must preserve separate propellant tank masses.")
+	_expect(saved_state.has("oxidizer_tank_pressure_pa") and saved_state.has("fuel_tank_pressure_pa"),"World snapshots must preserve independent tank pressures.")
+	var saved_oxidizer := float(saved_state.get("oxidizer_remaining_kg",0.0))
+	var saved_oxidizer_pressure := float(saved_state.get("oxidizer_tank_pressure_pa",0.0))
+	vehicle.oxidizer_remaining_kg = 1.0
+	vehicle.fuel_remaining_kg = 1.0
+	vehicle.propellant_remaining_kg = 2.0
+	vehicle.oxidizer_tank_pressure_pa = 0.0
+	vehicle.apply_persistent_state(saved_state)
+	_expect(is_equal_approx(vehicle.oxidizer_remaining_kg,saved_oxidizer),"Restored World state must recover the oxidizer tank quantity.")
+	_expect(is_equal_approx(vehicle.oxidizer_tank_pressure_pa,saved_oxidizer_pressure),"Restored World state must recover oxidizer tank pressure.")
 
 	vehicle.dynamic_pressure_pa = vehicle.structural_max_q_pa*2.0
 	vehicle._previous_velocity_for_loads = vehicle.linear_velocity
