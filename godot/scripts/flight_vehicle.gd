@@ -1360,7 +1360,12 @@ func _complete_ground_landing() -> void:
 
 
 func _update_propellant_geometry() -> void:
-	_update_propellant_geometry()
+	var oxidizer_fill := oxidizer_remaining_kg/maxf(oxidizer_initial_kg,0.001)
+	var fuel_fill := fuel_remaining_kg/maxf(fuel_initial_kg,0.001)
+	var oxidizer_centroid := PropellantSystem.tank_liquid_centroid_y(oxidizer_tank_bottom_y_m,oxidizer_tank_height_m,oxidizer_fill)
+	var fuel_centroid := PropellantSystem.tank_liquid_centroid_y(fuel_tank_bottom_y_m,fuel_tank_height_m,fuel_fill)
+	var centroid_y := PropellantSystem.propellant_centroid_y(oxidizer_remaining_kg,oxidizer_centroid,fuel_remaining_kg,fuel_centroid)
+	propellant_center_of_mass_local = Vector3(0.0,centroid_y,0.0)
 
 
 func _reset_propellant_system() -> void:
