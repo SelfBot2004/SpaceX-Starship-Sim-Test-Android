@@ -218,6 +218,7 @@ func _on_save_flight() -> void:
 		"flight_plan": simulator.flight_plan.to_dict(),
 		"vehicle": simulator.vehicle.telemetry(),
 		"stack": simulator.stack.to_dict(),
+		"booster_body": simulator.booster_body.telemetry() if simulator.booster_body != null else {},
 		"autopilot_enabled": autopilot_enabled
 	}
 	file.store_string(JSON.stringify(snapshot, "\t"))
