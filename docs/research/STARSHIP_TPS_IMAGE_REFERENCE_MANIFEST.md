@@ -18,3 +18,8 @@ This is a source-discovery and attribution manifest. It does not grant permissio
 ## Required metadata before bundling
 
 For every image copied into assets add: exact original URL, creator/photographer, publisher, capture date, depicted vehicle/flight, licence URL/text, permission evidence, crop/alteration note and intended distribution (source repo, APK, screenshots). If any field is unknown, keep it as a link-only reference and do not package it.
+
+
+## Expanded texture-production atlas
+
+For actual image sources, verified Commons/NASA reuse status, current V2/V3 photo references, direct image URLs and the complete PBR texture shopping list, see [`STARSHIP_TPS_PHOTOGRAPHIC_REFERENCE_ATLAS.md`](STARSHIP_TPS_PHOTOGRAPHIC_REFERENCE_ATLAS.md), [`tps_texture_reference_manifest.json`](../../data/thermal_protection/tps_texture_reference_manifest.json), and [`TPS_TEXTURE_ASSET_PRODUCTION_SPEC.md`](TPS_TEXTURE_ASSET_PRODUCTION_SPEC.md). The older manifest remains a concise image-discovery and rights checklist; the expanded atlas is the current working reference.
