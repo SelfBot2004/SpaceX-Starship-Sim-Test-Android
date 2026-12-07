@@ -202,6 +202,7 @@ func _build_playable_console() -> void:
 	booster_tower_input.select(1)
 	booster_tower_input.item_selected.connect(_on_booster_tower_selected)
 	tower_selection_row.add_child(booster_tower_input)
+	_sync_tower_selection_controls()
 	var ship_catch_actions := HBoxContainer.new()
 	controls.add_child(ship_catch_actions)
 	_add_button(ship_catch_actions, "ATTEMPT SHIP TOWER CATCH", _on_ship_tower_catch)
