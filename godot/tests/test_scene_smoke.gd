@@ -235,7 +235,10 @@ func _run_smoke_test() -> void:
 		if booster.hot_staging_ring.is_separation_ready():
 			break
 	if not booster.hot_staging_ring.is_separation_ready():
-		push_error("Main-app Ship ignition must expose and clear the hot-staging ring before separation; phase=%s ring=%s engines=%d thrust=%.0fN throttle=%s ignition_registered=%s armed=%s." % [booster.flight_phase,booster.hot_staging_ring.ring_state,vehicle.get_running_engine_count(),vehicle.get_total_actual_thrust_n(),str(vehicle.engine_actual_throttle),str(stack_controller.ship_ignition_registered),str(stack_controller.hot_staging_armed)])
+		var diagnostic_ship_thrust_n := 0.0
+		for engine_index in range(vehicle.engine_actual_throttle.size()):
+			diagnostic_ship_thrust_n += vehicle.get_engine_available_thrust_n(engine_index)*vehicle.engine_actual_throttle[engine_index]
+		push_error("Main-app Ship ignition must expose and clear the hot-staging ring before separation; phase=%s ring=%s engines=%d thrust=%.0fN throttle=%s ignition_registered=%s armed=%s." % [booster.flight_phase,booster.hot_staging_ring.ring_state,vehicle.get_running_engine_count(),diagnostic_ship_thrust_n,str(vehicle.engine_actual_throttle),str(stack_controller.ship_ignition_registered),str(stack_controller.hot_staging_armed)])
 		quit(1)
 		return
 	scene.call("_on_stage_action_requested")
