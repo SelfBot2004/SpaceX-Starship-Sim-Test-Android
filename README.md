@@ -9,6 +9,7 @@ An Android-first, SFS-inspired Starship and Super Heavy flight sandbox. The proj
 - The initial environment is one Starbase/Earth setting.
 - The first playable path prioritises vehicle assembly, launch, staging, orbital flight, Starship entry/landing and Super Heavy recovery.
 - Build from working, narrow systems. Do not build a large simulation framework before the first complete flight loop.
+- Rocket, launch-pad and mission feature content is being moved into versioned data packs; the base game retains ownership of simulation and safety-critical interfaces.
 
 ## Research archive
 
@@ -18,6 +19,7 @@ Start with:
 - [Development plan](docs/DEVELOPMENT_PLAN.md)
 - [Code reuse audit](docs/CODE_REUSE_AUDIT.md)
 - [Research archive index](docs/RESEARCH_ARCHIVE_INDEX.md)
+- [Modular content and future mod API](docs/MODULAR_CONTENT_AND_MOD_API.md)
 
 ## Licence and provenance
 
