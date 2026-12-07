@@ -838,7 +838,9 @@ void fragment() {
 		# the skirt. The previous square footprint intruded into the 4.5 m
 		# booster collider, physically pushing the entire stack off-centre.
 		support.position = Vector3(cos(support_angle)*5.0,1.3,sin(support_angle)*5.0)
-		support.rotation.y = support_angle
+		# Godot's positive Y rotation maps local X toward negative Z;
+		# negate the azimuth so the thin axis follows the radial support line.
+		support.rotation.y = -support_angle
 		var support_mesh := MeshInstance3D.new()
 		var support_box := BoxMesh.new()
 		support_box.size = Vector3(0.5,2.6,1.6)
