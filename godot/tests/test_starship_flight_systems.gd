@@ -191,8 +191,55 @@ func _run() -> void:
 	_expect(ascent_sim.get_running_engine_count() == 0,"The engine roster must shut down at the 6 km transition.")
 	ascent_sim.queue_free()
 	await process_frame
+
+	var engine_out_sim := VehicleScene.instantiate() as FlightVehicle
+	root.add_child(engine_out_sim)
+	await process_frame
+	engine_out_sim.dry_mass_kg = 120000.0
+	engine_out_sim.initial_propellant_kg = 230000.0
+	engine_out_sim.propellant_remaining_kg = 230000.0
+	engine_out_sim.mass = 350000.0
+	engine_out_sim.config["propellant_mass_kg"] = 230000.0
+	engine_out_sim._reset_propellant_system()
+	engine_out_sim._sync_mass_properties()
+	engine_out_sim.set_failure_scenario("generic_ascent_engine_out_training")
+	engine_out_sim.start_automated_test_flight()
+	var engine_out_altitude_m := 0.0
+	var engine_out_vertical_speed_m_s := 0.0
+	var engine_out_seen := false
+	var engine_out_reached_bellyflop := false
+	for frame in range(30000):
+		engine_out_sim.global_position.y = 25.0+engine_out_altitude_m
+		engine_out_sim.linear_velocity = Vector3(0.0,engine_out_vertical_speed_m_s,0.0)
+		engine_out_sim._update_automated_flight(ascent_delta,9.81,2250000.0)
+		if engine_out_sim.engine_out_triggered and not engine_out_seen:
+			engine_out_seen = true
+			_expect(engine_out_sim.get_running_engine_count() == 2,"Engine-out ascent must continue on exactly two sea-level engines.")
+			_expect(engine_out_sim.engine_out_index >= 0 and engine_out_sim.engine_out_index < 3,"Engine-out must latch one sea-level Raptor index.")
+		engine_out_sim._step_engine_transients(ascent_delta)
+		var engine_out_thrust_n := 0.0
+		for engine_index in range(engine_out_sim.engine_actual_throttle.size()):
+			engine_out_thrust_n += engine_out_sim.get_engine_available_thrust_n(engine_index)*engine_out_sim.engine_actual_throttle[engine_index]
+		engine_out_sim.current_thrust_n = engine_out_thrust_n
+		var engine_out_flow_kg_s := engine_out_sim.get_current_propellant_flow_kg_s()
+		engine_out_sim._step_propellant_system(engine_out_flow_kg_s*ascent_delta,ascent_delta)
+		engine_out_sim._sync_mass_properties()
+		var engine_out_density := FlightModel.air_density(engine_out_altitude_m)
+		var engine_out_q := 0.5*engine_out_density*engine_out_vertical_speed_m_s*engine_out_vertical_speed_m_s
+		var engine_out_drag := engine_out_q*0.5*63.6
+		var engine_out_acceleration := engine_out_thrust_n/maxf(engine_out_sim.mass,1.0)-9.81-engine_out_drag*signf(engine_out_vertical_speed_m_s)/maxf(engine_out_sim.mass,1.0)
+		engine_out_vertical_speed_m_s += engine_out_acceleration*ascent_delta
+		engine_out_altitude_m += engine_out_vertical_speed_m_s*ascent_delta
+		if engine_out_sim.autopilot_phase == "BELLYFLOP":
+			engine_out_reached_bellyflop = true
+			break
+	_expect(engine_out_seen,"The engine-out challenge must trigger during the integrated ascent.")
+	_expect(engine_out_reached_bellyflop,"The remaining two engines must carry the vehicle through the 6 km cutoff.")
+	_expect(engine_out_sim.propellant_remaining_kg/engine_out_sim.initial_propellant_kg >= 0.15,"Engine-out ascent must preserve the configured emergency landing-fuel floor.")
+	engine_out_sim.queue_free()
+	await process_frame
 	if failures.is_empty():
-		print("PASS: Starship propulsion transients, restart envelope, tank/feed model, Mach/AoA aero, multi-zone TPS, structural damage, variable mass, persistence and integrated 6 km ascent.")
+		print("PASS: Starship propulsion transients, restart envelope, tank/feed model, Mach/AoA aero, multi-zone TPS, structural damage, variable mass, persistence, integrated 6 km ascent and two-engine engine-out ascent.")
 		quit(0)
 	else:
 		for failure in failures:
