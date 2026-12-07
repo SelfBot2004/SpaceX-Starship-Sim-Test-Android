@@ -17,7 +17,13 @@ const ASSETS := {
 	"Production hangar": {"scene": preload("res://scenes/assets/hangar_procedural_preview.tscn")},
 	"Satellite payload": {"scene": preload("res://scenes/assets/satellite_payload_procedural_preview.tscn")},
 	"Lunar HLS": {"scene": preload("res://scenes/assets/hls_lander_procedural_preview.tscn")},
-	"Inspection stand": {"scene": preload("res://scenes/assets/inspection_stand_procedural_preview.tscn")}
+	"Inspection stand": {"scene": preload("res://scenes/assets/inspection_stand_procedural_preview.tscn")},
+	"Coastal terrain": {"scene": preload("res://scenes/assets/coastal_terrain_procedural_preview.tscn")},
+	"Ocean tile": {"scene": preload("res://scenes/assets/ocean_tile_procedural_preview.tscn")},
+	"Engine plume": {"scene": preload("res://scenes/assets/engine_plume_procedural_preview.tscn")},
+	"Re-entry plasma": {"scene": preload("res://scenes/assets/reentry_plasma_procedural_preview.tscn")},
+	"TPS damage panel": {"scene": preload("res://scenes/assets/damage_panel_procedural_preview.tscn")},
+	"Mission control console": {"scene": preload("res://scenes/assets/mission_control_console_procedural_preview.tscn")}
 }
 
 var preview_root: Node3D
@@ -88,15 +94,21 @@ func _build_ui() -> void:
 	note.text = "Procedural blockouts • not final meshes"
 	note.add_theme_font_size_override("font_size", 10)
 	column.add_child(note)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(220, 310)
+	column.add_child(scroll)
+	var asset_list := VBoxContainer.new()
+	asset_list.add_theme_constant_override("separation", 4)
+	scroll.add_child(asset_list)
 	for asset_name in ASSETS.keys():
 		var button := Button.new()
 		button.text = asset_name
-		button.custom_minimum_size = Vector2(190, 38)
+		button.custom_minimum_size = Vector2(190, 36)
 		button.pressed.connect(_select_asset.bind(asset_name))
-		column.add_child(button)
+		asset_list.add_child(button)
 	status_label = Label.new()
 	status_label.text = "Select an asset"
-	status_label.position = Vector2(18, 370)
+	status_label.position = Vector2(260, 18)
 	status_label.add_theme_font_size_override("font_size", 12)
 	layer.add_child(status_label)
 
@@ -144,6 +156,18 @@ func _select_asset(asset_name: String) -> void:
 		"Inspection stand":
 			target_height = 4.0
 			distance = 34.0
+		"Coastal terrain", "Ocean tile":
+			target_height = 0.0
+			distance = 125.0
+		"Engine plume":
+			target_height = -8.0
+			distance = 38.0
+		"Re-entry plasma", "TPS damage panel":
+			target_height = 0.0
+			distance = 22.0
+		"Mission control console":
+			target_height = 1.8
+			distance = 22.0
 	var target := Vector3(0, target_height, 0)
 	camera.position = target + Vector3(distance * 0.82, distance * 0.52, distance)
 	camera.look_at(target, Vector3.UP)
