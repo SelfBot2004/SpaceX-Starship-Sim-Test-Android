@@ -64,6 +64,7 @@ func _run() -> void:
 	_check(int(engine_out_sample.get("active_engine_failures", 0)) == 1, "Live telemetry reports engine failures")
 	_check(absf(float(engine_out_sample.get("active_stage_gimbal_rad", 0.0))) <= deg_to_rad(5.0), "Stage gimbal command is limited by its configured travel")
 	_check(float(engine_out_sample.get("thrust_direction_rad", 0.0)) > 0.0, "Gimbal deflection changes the thrust direction")
+	_check((engine_out_sample.get("event_codes", []) as Array).has("ENGINE_FAILURE"), "Engine failure is recorded in the telemetry event stream")
 	var plan_sim = Simulator.new()
 	var executable_plan = FlightPlanModel.new()
 	executable_plan.steps = [
