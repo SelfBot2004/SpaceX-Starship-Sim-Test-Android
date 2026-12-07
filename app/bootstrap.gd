@@ -35,6 +35,10 @@ var time_warp_index := 0
 var fixed_step_accumulator := 0.0
 var last_sample: Dictionary = {}
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_RESIZED and is_node_ready():
+		_layout_mobile_ui()
+
 func _ready() -> void:
 	var content_report: Dictionary = content_registry.load_all(true)
 	Diagnostics.info("content", "Content registry loaded", {"loaded_packs": content_report.get("loaded_packs", [])})
@@ -96,7 +100,7 @@ func _build_playable_console() -> void:
 	var top_box := VBoxContainer.new()
 	top_panel.add_child(top_box)
 	var title := Label.new()
-	title.text = "STARSHIP FLIGHT SANDBOX  /  FLIGHT TEST"
+	title.text = "ASTERION  /  FLIGHT TEST"
 	title.add_theme_font_size_override("font_size", 18)
 	top_box.add_child(title)
 	telemetry_label = Label.new()
@@ -119,9 +123,15 @@ func _build_playable_console() -> void:
 	control_panel.offset_right = -12
 	control_panel.offset_bottom = -10
 	add_child(control_panel)
+	var controls_scroll := ScrollContainer.new()
+	controls_scroll.name = "ControlsScroll"
+	controls_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	controls_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	control_panel.add_child(controls_scroll)
 	var controls := VBoxContainer.new()
+	controls.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	controls.add_theme_constant_override("separation", 5)
-	control_panel.add_child(controls)
+	controls_scroll.add_child(controls)
 
 	var planner_title := Label.new()
 	planner_title.text = "FLIGHT PLANNER  /  CONTENT LOADOUT"
@@ -155,7 +165,8 @@ func _build_playable_console() -> void:
 	mission_profile_input.item_selected.connect(_on_mission_profile_selected)
 	_apply_selected_configuration()
 
-	var slider_row := HBoxContainer.new()
+	var slider_row := HFlowContainer.new()
+	slider_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	controls.add_child(slider_row)
 	throttle_control = _add_slider(slider_row, "THROTTLE", 0.0, 1.0, 0.0, "%")
 	pitch_control = _add_slider(slider_row, "PITCH", -90.0, 90.0, 0.0, "°")
@@ -166,7 +177,8 @@ func _build_playable_console() -> void:
 	throttle_control.value_changed.connect(_on_manual_control_changed)
 	pitch_control.value_changed.connect(_on_manual_control_changed)
 
-	var primary_actions := HBoxContainer.new()
+	var primary_actions := HFlowContainer.new()
+	primary_actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	controls.add_child(primary_actions)
 	engine_button = _add_button(primary_actions, "IGNITE", _on_ignite)
 	_add_button(primary_actions, "FLIGHT PLAN", _on_start_flight_plan)
@@ -176,7 +188,8 @@ func _build_playable_console() -> void:
 	time_warp_button = _add_button(primary_actions, "TIME 1X", _on_cycle_time_warp)
 	pause_button = _add_button(primary_actions, "PAUSE", _on_toggle_pause)
 
-	var recovery_actions := HBoxContainer.new()
+	var recovery_actions := HFlowContainer.new()
+	recovery_actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	controls.add_child(recovery_actions)
 	_add_button(recovery_actions, "SHIP ENTRY", _on_ship_entry)
 	_add_button(recovery_actions, "BOOSTER RETURN", _on_booster_return)
@@ -185,7 +198,8 @@ func _build_playable_console() -> void:
 	_add_button(recovery_actions, "LOAD FLIGHT", _on_load_flight)
 	_add_button(recovery_actions, "RESET", _on_reset)
 
-	var tower_selection_row := HBoxContainer.new()
+	var tower_selection_row := HFlowContainer.new()
+	tower_selection_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	controls.add_child(tower_selection_row)
 	var ship_tower_label := Label.new()
 	ship_tower_label.text = "SHIP CATCH TOWER"
@@ -208,14 +222,16 @@ func _build_playable_console() -> void:
 	booster_tower_input.item_selected.connect(_on_booster_tower_selected)
 	tower_selection_row.add_child(booster_tower_input)
 	_sync_tower_selection_controls()
-	var ship_catch_actions := HBoxContainer.new()
+	var ship_catch_actions := HFlowContainer.new()
+	ship_catch_actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	controls.add_child(ship_catch_actions)
 	_add_button(ship_catch_actions, "ATTEMPT SHIP TOWER CATCH", _on_ship_tower_catch)
 
 	var plan_editor := VBoxContainer.new()
 	plan_editor.add_theme_constant_override("separation", 3)
 	controls.add_child(plan_editor)
-	var plan_selection_row := HBoxContainer.new()
+	var plan_selection_row := HFlowContainer.new()
+	plan_selection_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	plan_editor.add_child(plan_selection_row)
 	var step_label := Label.new()
 	step_label.text = "PLAN STEP"
@@ -237,7 +253,8 @@ func _build_playable_console() -> void:
 	plan_selection_row.add_child(plan_action_input)
 	plan_step_input.value_changed.connect(_on_plan_step_selected)
 
-	var plan_edit_row := HBoxContainer.new()
+	var plan_edit_row := HFlowContainer.new()
+	plan_edit_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	plan_editor.add_child(plan_edit_row)
 	var target_label := Label.new()
 	target_label.text = "TARGET ALT (m)"
@@ -255,10 +272,30 @@ func _build_playable_console() -> void:
 	_on_plan_step_selected(plan_step_input.value)
 
 	var note := Label.new()
-	note.text = "Manual: throttle / pitch / gimbal / axial roll. Roll changes the ship sprite only; flight physics remain planar. Flight plan: automated ascent, hot staging and orbital-guidance prototype. Ship and booster return towers are independently selectable (Pad 1 or Pad 2); catch physics remains experimental."
+	note.text = "TOUCH CONTROLS: adjust throttle, pitch, gimbal and roll. Use FLIGHT PLAN for the automated test sequence. Roll is visual-only; flight physics remain planar. Recovery and tower catches are experimental."
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.add_theme_font_size_override("font_size", 11)
 	note.add_theme_color_override("font_color", Color(0.62, 0.7, 0.76))
 	controls.add_child(note)
+	_layout_mobile_ui()
+
+func _layout_mobile_ui() -> void:
+	var telemetry_panel := get_node_or_null("TelemetryPanel") as PanelContainer
+	var controls_panel := get_node_or_null("FlightControls") as PanelContainer
+	if telemetry_panel == null or controls_panel == null:
+		return
+	var viewport_size := get_viewport_rect().size
+	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
+		return
+	var side_margin := 10.0 if viewport_size.x < 600.0 else 12.0
+	telemetry_panel.position = Vector2(side_margin, side_margin)
+	telemetry_panel.size = Vector2(maxf(220.0, viewport_size.x - side_margin * 2.0), 88.0)
+	var panel_height := clampf(viewport_size.y * 0.58, 190.0, 438.0)
+	controls_panel.offset_left = side_margin
+	controls_panel.offset_top = -panel_height - side_margin
+	controls_panel.offset_right = -side_margin
+	controls_panel.offset_bottom = -side_margin
+
 
 func _populate_content_selectors() -> void:
 	rocket_input.clear()
@@ -371,8 +408,9 @@ func _sync_content_selectors() -> bool:
 			break
 	return profile_found
 
-func _add_slider(parent: HBoxContainer, caption: String, minimum: float, maximum: float, initial: float, suffix: String) -> HSlider:
+func _add_slider(parent: Container, caption: String, minimum: float, maximum: float, initial: float, suffix: String) -> HSlider:
 	var group := VBoxContainer.new()
+	group.custom_minimum_size = Vector2(145, 0)
 	group.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	parent.add_child(group)
 	var label := Label.new()
@@ -390,11 +428,11 @@ func _add_slider(parent: HBoxContainer, caption: String, minimum: float, maximum
 	)
 	return slider
 
-func _add_button(parent: HBoxContainer, caption: String, callback: Callable) -> Button:
+func _add_button(parent: Container, caption: String, callback: Callable) -> Button:
 	var button := Button.new()
 	button.text = caption
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.custom_minimum_size = Vector2(0, 42)
+	button.custom_minimum_size = Vector2(112, 44)
 	button.pressed.connect(callback)
 	parent.add_child(button)
 	return button
