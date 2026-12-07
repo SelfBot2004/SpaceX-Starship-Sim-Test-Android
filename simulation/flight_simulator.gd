@@ -177,6 +177,7 @@ func _apply_current_step() -> void:
 			var active = stack.active_stage()
 			if active != null:
 				active.engines_ignited = false
+			stop_plan()
 		_:
 			autopilot.disengage()
 
