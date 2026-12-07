@@ -366,7 +366,6 @@ func configure(configuration: Dictionary) -> bool:
 			"ignition_elapsed_s":0.0,
 			"ignition_delay_s":maxf(float(item.get("ignition_delay_s",0.0)),0.0),
 			"spool_rate_per_s":maxf(float(item.get("spool_rate_per_s",8.0)),0.1),
-			"gimballed":bool(item.get("gimballed",false)),
 			"gimbal_limit_rad":maxf(float(item.get("gimbal_limit_rad",0.12)),0.0),
 			"gimbal_rate_rad_s":maxf(float(item.get("gimbal_rate_rad_s",0.08)),0.0),
 			"gimbal_command_rad":Vector2.ZERO,
