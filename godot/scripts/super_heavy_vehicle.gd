@@ -37,6 +37,8 @@ var guidance_status := "IDLE"
 var last_guidance_result: Dictionary = {}
 var recovery_target_position := Vector3.ZERO
 var recovery_target_configured := false
+var recovery_outcome := "NONE"
+var recovery_event: Dictionary = {}
 var throttle_command: float = 0.0
 var control_mode: String = "AUTOPILOT"
 var flight_phase: String = "PAD"
@@ -904,6 +906,8 @@ func get_persistent_state() -> Dictionary:
 		"guidance_status":guidance_status,
 		"recovery_target_position_m":[recovery_target_position.x,recovery_target_position.y,recovery_target_position.z],
 		"recovery_target_configured":recovery_target_configured,
+		"recovery_outcome":recovery_outcome,
+		"recovery_event":recovery_event.duplicate(true),
 		"last_guidance_result":last_guidance_result.duplicate(true),
 		"hot_staging_ring":hot_staging_ring.get_persistent_state() if is_instance_valid(hot_staging_ring) else {},
 		"throttle_command": throttle_command,
@@ -996,6 +1000,8 @@ func apply_persistent_state(state: Dictionary) -> bool:
 	landing_engine_stage = str(state.get("landing_engine_stage","IDLE"))
 	guidance_status = str(state.get("guidance_status","IDLE"))
 	recovery_target_configured = bool(state.get("recovery_target_configured",false))
+	recovery_outcome = str(state.get("recovery_outcome","NONE"))
+	recovery_event = state.get("recovery_event",{}).duplicate(true) if state.get("recovery_event",{}) is Dictionary else {}
 	var saved_target: Variant = state.get("recovery_target_position_m",[0.0,0.0,0.0])
 	if saved_target is Array and saved_target.size() >= 3:
 		recovery_target_position = Vector3(float(saved_target[0]),float(saved_target[1]),float(saved_target[2]))
