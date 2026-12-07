@@ -1,0 +1,21 @@
+# Procedural Asset Gallery
+
+The gallery is a separate inspection scene and does not replace the flight simulator's normal main scene.
+
+## Open in Godot
+1. Open the project at this folder's parent: the Godot project root is this `godot/` directory.
+2. Open `scenes/asset_gallery.tscn`.
+3. Run the scene and use the left-hand list to switch between Starship, Super Heavy, Raptor, Mechazilla, Pad 2 OLM and the propellant farm.
+4. Individual preview scenes are in `scenes/assets/` and can be opened directly in the editor.
+
+## Headless smoke test
+Run from a machine with Godot 4.4.1 installed:
+
+```sh
+godot --headless --path godot --script tests/test_procedural_asset_previews.gd
+```
+
+The smoke test checks that all six PackedScenes load, generate visible mesh instances and (for the four vehicle/hardware generators) create five LOD holders. It does not validate dimensional accuracy, material quality, collision, articulation or Android performance.
+
+## Current limitations
+All six outputs are procedural blockouts. The Pad 2 and tank-farm assets are schematic. Raptor external proportions are generic. Tower dimensions are provisional. No calibrated photo overlays, production UVs, final PBR atlases, physics contact proxies or device profiling are claimed. Do not use the generated meshes as authoritative engineering drawings.
