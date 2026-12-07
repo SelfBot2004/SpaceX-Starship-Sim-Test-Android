@@ -3,6 +3,7 @@ extends RefCounted
 ## Versioned, editable sequence of flight objectives. No execution logic lives here.
 
 const SCHEMA_VERSION := 1
+const MAX_STEPS := 64
 const SUPPORTED_ACTIONS := [
 	"AUTOPILOT_VERTICAL",
 	"AUTOPILOT_GRAVITY_TURN",
@@ -36,7 +37,7 @@ func _init() -> void:
 		]
 
 func add_step(step: Dictionary) -> bool:
-	if not _valid_step(step):
+	if steps.size() >= MAX_STEPS or not _valid_step(step):
 		return false
 	var new_id := str(step.get("id", ""))
 	for existing in steps:
@@ -75,7 +76,10 @@ func to_json() -> String:
 func from_dict(data: Dictionary) -> bool:
 	if int(data.get("schema_version", 0)) != SCHEMA_VERSION:
 		return false
-	var candidate: Array = data.get("steps", [])
+	var candidate_data: Variant = data.get("steps", [])
+	if not candidate_data is Array or candidate_data.size() > MAX_STEPS:
+		return false
+	var candidate: Array = candidate_data
 	var seen_ids: Array[String] = []
 	for item in candidate:
 		if not item is Dictionary or not _valid_step(item):
