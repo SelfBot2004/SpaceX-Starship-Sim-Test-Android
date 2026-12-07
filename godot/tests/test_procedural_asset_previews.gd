@@ -46,14 +46,31 @@ func _run() -> void:
 	_test_starship_internal_cutaway(failures)
 	_test_booster_variants(failures)
 	_test_raptor_variants(failures)
+	_test_gallery_scene(failures)
 	if failures.is_empty():
-		print("ASSET_PREVIEW_SMOKE_TEST: PASS (%d base scenes plus ten vehicle and engine variants)" % PREVIEW_SCENES.size())
+		print("ASSET_PREVIEW_SMOKE_TEST: PASS (%d asset previews, gallery scene and ten vehicle/engine variants)" % PREVIEW_SCENES.size())
 		quit(0)
 	else:
 		for failure in failures:
 			push_error(failure)
 		print("ASSET_PREVIEW_SMOKE_TEST: FAIL (%d issue(s))" % failures.size())
 		quit(1)
+
+func _test_gallery_scene(failures: Array[String]) -> void:
+	var packed := load("res://scenes/asset_gallery.tscn") as PackedScene
+	if packed == null:
+		failures.append("Asset gallery: PackedScene failed to load")
+		return
+	var instance := packed.instantiate()
+	root.add_child(instance)
+	await process_frame
+	if not _has_named_node(instance, "PreviewRoot") or not _has_named_node(instance, "GalleryCamera"):
+		failures.append("Asset gallery: preview root or camera missing")
+	var preview_root := instance.get_node_or_null("PreviewRoot")
+	if preview_root == null or preview_root.get_child_count() == 0:
+		failures.append("Asset gallery: initial Starship preview was not generated")
+	instance.queue_free()
+	await process_frame
 
 func _test_ship_variants(failures: Array[String]) -> void:
 	var packed := load("res://scenes/assets/starship_procedural_preview.tscn") as PackedScene
