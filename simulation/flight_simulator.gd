@@ -83,6 +83,7 @@ func stop_plan() -> void:
 	autopilot.disengage()
 	landing_guidance_active = false
 	orbital_guidance_active = false
+	booster_recovery_active = false
 
 func engage_landing_guidance() -> void:
 	landing_guidance.reset()
