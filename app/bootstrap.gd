@@ -274,9 +274,25 @@ func _on_gimbal_changed(value: float) -> void:
 	if simulator != null:
 		simulator.command_active_stage_gimbal(deg_to_rad(value))
 
+func _on_plan_step_selected(value: float) -> void:
+	var index := int(value) - 1
+	if index < 0 or index >= simulator.flight_plan.steps.size():
+		return
+	var step: Dictionary = simulator.flight_plan.steps[index]
+	plan_altitude_input.value = float(step.get("target_altitude_m", 0.0))
+	var action := str(step.get("action", ""))
+	var action_index := FlightPlanModel.SUPPORTED_ACTIONS.find(action)
+	if action_index >= 0:
+		plan_action_input.select(action_index)
+
 func _on_apply_plan_step() -> void:
 	var index := int(plan_step_input.value) - 1
-	if simulator.flight_plan.update_step(index, {"target_altitude_m": plan_altitude_input.value}):
+	var selected_action := plan_action_input.get_item_text(plan_action_input.selected)
+	var changes := {
+		"target_altitude_m": plan_altitude_input.value,
+		"action": selected_action
+	}
+	if simulator.flight_plan.update_step(index, changes):
 		status_label.text = "FLIGHT PLAN STEP %d UPDATED" % (index + 1)
 	else:
 		status_label.text = "INVALID FLIGHT PLAN STEP"
@@ -287,6 +303,9 @@ func _on_save_plan() -> void:
 
 func _on_load_plan() -> void:
 	if simulator.flight_plan.load_from_file("user://flight_plan.json"):
+		plan_step_input.max_value = maxi(1, simulator.flight_plan.steps.size())
+		plan_step_input.value = 1
+		_on_plan_step_selected(plan_step_input.value)
 		status_label.text = "FLIGHT PLAN LOADED"
 	else:
 		status_label.text = "NO VALID SAVED FLIGHT PLAN"
