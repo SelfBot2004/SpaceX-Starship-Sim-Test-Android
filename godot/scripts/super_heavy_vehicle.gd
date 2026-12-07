@@ -34,6 +34,8 @@ var boostback_engine_count := 13
 var landing_engine_stage := "IDLE"
 var guidance_status := "IDLE"
 var last_guidance_result: Dictionary = {}
+var recovery_target_position := Vector3.ZERO
+var recovery_target_configured := false
 var throttle_command: float = 0.0
 var control_mode: String = "AUTOPILOT"
 var flight_phase: String = "PAD"
@@ -700,6 +702,19 @@ func _select_landing_engine_roster(altitude_m: float) -> Array[String]:
 	return selected
 
 
+func set_recovery_target(target_position: Vector3) -> bool:
+	if not target_position.is_finite() or flight_phase in ["SECURED","FAILED"]:
+		return false
+	recovery_target_position = target_position
+	recovery_target_configured = true
+	return true
+
+
+func clear_recovery_target() -> void:
+	recovery_target_configured = false
+	recovery_target_position = Vector3.ZERO
+
+
 func update_return_guidance(delta_s: float, target_position: Vector3, relative_air_velocity_world: Vector3 = Vector3.ZERO, density_kg_m3: float = 0.0, gravity_m_s2: float = 9.81) -> Dictionary:
 	if not configured or control_mode != "AUTOPILOT" or not target_position.is_finite() or not is_finite(delta_s) or delta_s <= 0.0:
 		return {"valid":false,"reason":"invalid_guidance_state"}
@@ -866,6 +881,8 @@ func get_persistent_state() -> Dictionary:
 		"boostback_engine_count":boostback_engine_count,
 		"landing_engine_stage":landing_engine_stage,
 		"guidance_status":guidance_status,
+		"recovery_target_position_m":[recovery_target_position.x,recovery_target_position.y,recovery_target_position.z],
+		"recovery_target_configured":recovery_target_configured,
 		"last_guidance_result":last_guidance_result.duplicate(true),
 		"hot_staging_ring":hot_staging_ring.get_persistent_state() if is_instance_valid(hot_staging_ring) else {},
 		"throttle_command": throttle_command,
@@ -956,6 +973,10 @@ func apply_persistent_state(state: Dictionary) -> bool:
 	boostback_engine_count = clampi(int(state.get("boostback_engine_count",boostback_engine_count)),1,engine_states.size())
 	landing_engine_stage = str(state.get("landing_engine_stage","IDLE"))
 	guidance_status = str(state.get("guidance_status","IDLE"))
+	recovery_target_configured = bool(state.get("recovery_target_configured",false))
+	var saved_target: Variant = state.get("recovery_target_position_m",[0.0,0.0,0.0])
+	if saved_target is Array and saved_target.size() >= 3:
+		recovery_target_position = Vector3(float(saved_target[0]),float(saved_target[1]),float(saved_target[2]))
 	last_guidance_result = state.get("last_guidance_result",{}).duplicate(true) if state.get("last_guidance_result",{}) is Dictionary else {}
 	mission_id = str(state.get("mission_id", ""))
 	recovery_target_id = str(state.get("recovery_target_id", ""))
@@ -995,4 +1016,7 @@ func _physics_process(delta: float) -> void:
 	if is_instance_valid(hot_staging_ring):
 		hot_staging_ring.tick(delta)
 	if configured and flight_phase not in ["SECURED", "FAILED"]:
+		if control_mode == "AUTOPILOT" and recovery_target_configured and flight_phase in ["BOOSTBACK","ENTRY","LANDING"]:
+			var local_density := FlightModel.air_density(maxf(global_position.y,0.0))
+			update_return_guidance(delta,recovery_target_position,linear_velocity,local_density,STANDARD_GRAVITY_M_S2)
 		simulate_propulsion_step(delta, true)
