@@ -272,7 +272,7 @@ func _spawn_jettisoned_debris() -> void:
 	var booster_velocity := Vector3.ZERO
 	if possible_booster is RigidBody3D:
 		booster_velocity = possible_booster.linear_velocity
-	debris.linear_velocity = booster_velocity+Vector3.UP*jettison_separation_speed_m_s
+	debris.linear_velocity = booster_velocity+Vector3.DOWN*jettison_separation_speed_m_s
 	debris.angular_velocity = Vector3(0.02,0.01,-0.015)
 	if geometry_root.get_parent() != null:
 		geometry_root.reparent(debris,true)
