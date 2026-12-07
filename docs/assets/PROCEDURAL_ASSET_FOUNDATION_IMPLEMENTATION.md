@@ -6,6 +6,8 @@ Target: Godot 4.4.1, Android ARM64 first.
 
 ## Included
 - `tools/procedural_assets/procedural_vehicle_asset.gd`: editor-capable procedural Starship / Super Heavy assembly generator.
+- `tools/procedural_assets/procedural_hardware_asset.gd`: procedural Raptor engine and Mechazilla tower/carriage blockout generator.
+- Four selectable preview scenes under `scenes/assets/` for Starship, Super Heavy, Raptor and Mechazilla.
 - Selectable Starship and Super Heavy configurations.
 - Five geometry tiers generated with decreasing radial tessellation and distance visibility ranges.
 - Separate named scene nodes for primary hull, aft skirt, TPS band/patches, flap pivots, engine mounts, grid-fin pivots/lattice and hot-stage interface.
