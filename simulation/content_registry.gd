@@ -34,8 +34,51 @@ func _load_user_mods() -> void:
 		return
 	var folders := directory.get_directories()
 	folders.sort()
+	var pending_paths: Array[String] = []
+	var pending_ids: Dictionary = {}
 	for folder in folders:
-		_load_pack_file(MODS_DIRECTORY.path_join(folder).path_join("manifest.json"), false)
+		var path := MODS_DIRECTORY.path_join(folder).path_join("manifest.json")
+		if not FileAccess.file_exists(path):
+			continue
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if parsed is Dictionary:
+			var pack_id := str(parsed.get("pack_id", ""))
+			if not pack_id.is_empty():
+				pending_paths.append(path)
+				pending_ids[pack_id] = path
+	while not pending_paths.is_empty():
+		var progressed := false
+		for path in pending_paths.duplicate():
+			var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+			var pack_id := str(parsed.get("pack_id", path)) if parsed is Dictionary else path
+			var missing_dependency := ""
+			var waiting_for_dependency := false
+			if parsed is Dictionary:
+				for dependency in parsed.get("dependencies", []):
+					var dependency_id := str(dependency)
+					if packs.has(dependency_id):
+						continue
+					if pending_ids.has(dependency_id):
+						waiting_for_dependency = true
+					else:
+						missing_dependency = dependency_id
+						break
+			if not missing_dependency.is_empty():
+				_disable_pack(pack_id, "Missing dependency: " + missing_dependency)
+				pending_paths.erase(path)
+				pending_ids.erase(pack_id)
+				progressed = true
+			elif not waiting_for_dependency:
+				_load_pack_file(path, false)
+				pending_paths.erase(path)
+				pending_ids.erase(pack_id)
+				progressed = true
+		if not progressed:
+			for path in pending_paths:
+				var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+				var pack_id := str(parsed.get("pack_id", path)) if parsed is Dictionary else path
+				_disable_pack(pack_id, "Dependency cycle or unresolved dependency")
+			break
 
 func _load_pack_file(path: String, required: bool) -> void:
 	if not FileAccess.file_exists(path):
