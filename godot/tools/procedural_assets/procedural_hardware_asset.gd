@@ -83,10 +83,14 @@ func rebuild() -> void:
 			_build_raptor(tier, lod)
 		else:
 			_build_tower(tier, lod)
-		for n in tier.get_children():
-			if n is GeometryInstance3D:
-				n.visibility_range_begin = LOD_BEGIN[lod] if generate_all_lods else 0.0
-				n.visibility_range_end = LOD_END[lod] if generate_all_lods else 100000.0
+		_apply_lod_ranges(tier, lod)
+
+func _apply_lod_ranges(node: Node, lod: int) -> void:
+	if node is GeometryInstance3D:
+		node.visibility_range_begin = LOD_BEGIN[lod] if generate_all_lods else 0.0
+		node.visibility_range_end = LOD_END[lod] if generate_all_lods else 100000.0
+	for child in node.get_children():
+		_apply_lod_ranges(child, lod)
 
 func _build_raptor(root: Node3D, lod: int) -> void:
 	var steel := _mat(STEEL)
