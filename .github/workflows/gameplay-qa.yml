@@ -2,7 +2,7 @@ name: Gameplay QA - Ten Flight Tests
 
 on:
   push:
-    branches: [ 'feature/**', 'phase/**' ]
+    branches: [ 'feature/**', 'phase/**', 'fix/**' ]
     paths:
       - 'godot/**'
       - 'tools/qa_council.py'
@@ -85,6 +85,9 @@ jobs:
       - name: Run physics and momentum forensic battery
         if: always()
         run: timeout 120 /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_qa_physics_forensics.gd
+      - name: Run coupled stack wrench conservation regression
+        if: always()
+        run: timeout 120 /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_stack_wrench_integration.gd
       - name: Run structural and engine-out fault injection battery
         if: always()
         run: timeout 120 /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_qa_structural_fault_injection.gd
