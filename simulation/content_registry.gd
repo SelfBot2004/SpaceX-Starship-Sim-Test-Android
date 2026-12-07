@@ -192,7 +192,7 @@ func _load_pack_file(path: String, required: bool) -> void:
 	launchpads.merge(staged_pads, true)
 	features.merge(staged_features, true)
 	mission_profiles.merge(staged_profiles, true)
-	packs[pack_id] = {"display_name": str(manifest.get("display_name", pack_id)), "version": str(manifest.get("version", "0.0.0")), "path": path}
+	packs[pack_id] = {"display_name": str(manifest.get("display_name", pack_id)), "version": str(manifest.get("version", "0.0.0")), "path": path, "dependencies": manifest.get("dependencies", []).duplicate()}
 
 func _validate_manifest(manifest: Dictionary) -> Dictionary:
 	if int(manifest.get("schema_version", 0)) != 1 or int(manifest.get("api_version", 0)) != API_VERSION:
@@ -346,6 +346,26 @@ func mission_profile_ids_for_configuration(rocket_id: String, launchpad_id: Stri
 			ids.append(str(profile_id))
 	ids.sort()
 	return ids
+
+func pack_versions_for_definitions(definitions: Array) -> Dictionary:
+	var versions: Dictionary = {}
+	var pending: Array[String] = []
+	for definition in definitions:
+		if definition is Dictionary:
+			var pack_id := str(definition.get("pack_id", ""))
+			if not pack_id.is_empty() and not pending.has(pack_id):
+				pending.append(pack_id)
+	while not pending.is_empty():
+		var pack_id := pending.pop_front()
+		if versions.has(pack_id) or not packs.has(pack_id):
+			continue
+		var pack: Dictionary = packs[pack_id]
+		versions[pack_id] = str(pack.get("version", "0.0.0"))
+		for dependency in pack.get("dependencies", []):
+			var dependency_id := str(dependency)
+			if not versions.has(dependency_id) and not pending.has(dependency_id):
+				pending.append(dependency_id)
+	return versions
 
 func mission_profile_ids() -> Array[String]:
 	var ids: Array[String] = []
