@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "package_id": "starship_runtime_content",
+  "files": {
+    "payloads": "payload_catalog.json"
+  },
+  "required_catalogs": ["payloads"]
+}
