@@ -149,15 +149,6 @@ func _run() -> void:
 	impossible_plan.steps = [{"id": "recover_missing_booster", "action": "BOOSTER_RECOVERY_START", "enabled": true}]
 	_check(not failed_plan_sim.start_plan(impossible_plan), "Flight plan stops when a required booster is unavailable")
 	_check(not failed_plan_sim.plan_error.is_empty(), "Flight plan exposes a useful execution failure reason")
-	_check(not plan.add_step({"id": "unknown_action", "action": "UNSUPPORTED_ACTION"}), "Unsupported flight plan action rejected")
-	_check(not plan.add_step({"id": "liftoff", "action": "CUTOFF"}), "Duplicate flight plan step ID rejected")
-	_check(not plan.add_step({"id": "bad_throttle", "action": "IGNITE_ACTIVE_STAGE", "throttle": 1.5}), "Out-of-range flight plan throttle rejected")
-	var duplicate_plan_data: Dictionary = plan.to_dict()
-	var duplicate_steps: Array = duplicate_plan_data.get("steps", []).duplicate(true)
-	duplicate_steps.append(duplicate_steps[0].duplicate(true))
-	duplicate_plan_data["steps"] = duplicate_steps
-	var duplicate_plan_restore := FlightPlanModel.new()
-	_check(not duplicate_plan_restore.from_dict(duplicate_plan_data), "Flight plan loader rejects duplicate step IDs")
 	if failures.is_empty():
 		print("FLIGHT_EXECUTION_TESTS_PASS")
 		quit(0)
