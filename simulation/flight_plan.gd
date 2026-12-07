@@ -1,0 +1,75 @@
+class_name FlightPlan
+extends RefCounted
+## Versioned, editable sequence of flight objectives. No execution logic lives here.
+
+const SCHEMA_VERSION := 1
+var plan_id := "starship_ascent_default"
+var display_name := "Starship ascent to target altitude"
+var steps: Array[Dictionary] = []
+
+func _init() -> void:
+	if steps.is_empty():
+		steps = [
+			{"id": "liftoff", "phase": "ASCENT", "action": "AUTOPILOT_VERTICAL", "target_altitude_m": 1500.0, "enabled": true},
+			{"id": "gravity_turn", "phase": "ASCENT", "action": "AUTOPILOT_GRAVITY_TURN", "target_altitude_m": 80000.0, "enabled": true},
+			{"id": "coast", "phase": "FLIGHT", "action": "CUTOFF", "target_altitude_m": 100000.0, "enabled": true}
+		]
+
+func add_step(step: Dictionary) -> bool:
+	if not _valid_step(step):
+		return false
+	steps.append(step.duplicate(true))
+	return true
+
+func update_step(index: int, changes: Dictionary) -> bool:
+	if index < 0 or index >= steps.size():
+		return false
+	var updated := steps[index].duplicate(true)
+	for key in changes:
+		updated[key] = changes[key]
+	if not _valid_step(updated):
+		return false
+	steps[index] = updated
+	return true
+
+func remove_step(index: int) -> bool:
+	if index < 0 or index >= steps.size():
+		return false
+	steps.remove_at(index)
+	return true
+
+func to_dict() -> Dictionary:
+	return {"schema_version": SCHEMA_VERSION, "plan_id": plan_id, "display_name": display_name, "steps": steps.duplicate(true)}
+
+func to_json() -> String:
+	return JSON.stringify(to_dict(), "\t")
+
+func from_dict(data: Dictionary) -> bool:
+	if int(data.get("schema_version", 0)) != SCHEMA_VERSION:
+		return false
+	var candidate: Array = data.get("steps", [])
+	for item in candidate:
+		if not item is Dictionary or not _valid_step(item):
+			return false
+	plan_id = str(data.get("plan_id", "custom_plan"))
+	display_name = str(data.get("display_name", "Custom flight plan"))
+	steps.clear()
+	for item in candidate:
+		steps.append(item.duplicate(true))
+	return true
+
+func save_to_file(path: String) -> Error:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		return FileAccess.get_open_error()
+	file.store_string(to_json())
+	return file.get_error()
+
+func load_from_file(path: String) -> bool:
+	if not FileAccess.file_exists(path):
+		return false
+	var parsed := JSON.parse_string(FileAccess.get_file_as_string(path))
+	return parsed is Dictionary and from_dict(parsed)
+
+func _valid_step(step: Dictionary) -> bool:
+	return not str(step.get("id", "")).is_empty() and not str(step.get("action", "")).is_empty() and float(step.get("target_altitude_m", 0.0)) >= 0.0
