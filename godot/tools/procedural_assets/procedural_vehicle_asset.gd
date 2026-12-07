@@ -295,6 +295,9 @@ func _build_starship_internal_systems(root: Node3D, seg: int, lod: int, height_s
 			_rod(root, "Forward_vent_and_fill_line_%s" % str(side), Vector3(side * 1.8, 39.0 * height_scale, 0), Vector3(side * 1.8, 23.0 * height_scale, 0), 0.075, pipe_material, 8)
 
 func _build_booster(root: Node3D, seg: int, lod: int, generation: int) -> void:
+	if internal_systems_preview:
+		_build_booster_internal_systems(root, seg, lod, generation)
+		return
 	var steel := _material(STEEL)
 	var dark := _material(DARK_STEEL)
 	var metal := _material(METAL)
@@ -352,3 +355,47 @@ func _build_booster(root: Node3D, seg: int, lod: int, generation: int) -> void:
 			for vent in range(12):
 				var angle := TAU * float(vent) / 12.0
 				_box(root, "Legacy_interstage_vent_%02d" % vent, Vector3(0.32, 1.1, 0.18), Vector3(cos(angle) * 4.48, 66.0, sin(angle) * 4.48), metal, -angle)
+
+
+func _build_booster_internal_systems(root: Node3D, seg: int, lod: int, generation: int) -> void:
+	# Sectioned engineering-study view. No complete public dimensioned internal arrangement exists;
+	# tank proportions, plumbing routes and structural details below are deliberately schematic.
+	var tank_material := _material(Color(0.46, 0.53, 0.57), 0.72, 0.4)
+	var bulkhead_material := _material(Color(0.22, 0.27, 0.3), 0.82, 0.36)
+	var structure_material := _material(Color(0.34, 0.39, 0.42), 0.78, 0.44)
+	var pipe_material := _material(Color(0.72, 0.76, 0.78), 0.68, 0.3)
+	var engine_material := _material(Color(0.17, 0.2, 0.23), 0.78, 0.34)
+	# Separate tank barrels and domed ends are display volumes, not fluid-capacity geometry.
+	_lathe(root, [Vector2(0.25, 4.0), Vector2(2.0, 4.2), Vector2(3.45, 5.0), Vector2(3.72, 6.0), Vector2(3.72, 29.0), Vector2(3.55, 30.2), Vector2(2.2, 31.1), Vector2(0.25, 31.4)], seg, tank_material, "Internal_forward_tank_volume_proxy")
+	_lathe(root, [Vector2(0.25, 32.0), Vector2(2.0, 32.2), Vector2(3.45, 33.0), Vector2(3.72, 34.0), Vector2(3.72, 61.0), Vector2(3.55, 62.2), Vector2(2.2, 63.1), Vector2(0.25, 63.4)], seg, tank_material, "Internal_aft_tank_volume_proxy")
+	_lathe(root, [Vector2(0.2, 31.25), Vector2(3.55, 31.25), Vector2(3.72, 31.55)], seg, bulkhead_material, "Internal_intertank_bulkhead_proxy")
+	_lathe(root, [Vector2(3.73, 5.7), Vector2(3.79, 6.0)], seg, structure_material, "Forward_tank_support_ring_proxy")
+	_lathe(root, [Vector2(3.73, 61.8), Vector2(3.79, 62.1)], seg, structure_material, "Aft_tank_support_ring_proxy")
+	_lathe(root, [Vector2(4.1, 0.8), Vector2(4.1, 2.0)], seg, structure_material, "Thrust_puck_ring_proxy")
+	_lathe(root, [Vector2(4.5, 2.0), Vector2(4.5, 3.8)], seg, structure_material, "Aft_thrust_structure_proxy")
+	if lod <= 1:
+		for i in range(12):
+			var angle := TAU * float(i) / 12.0
+			var radial := Vector3(cos(angle), 0.0, sin(angle))
+			_rod(root, "Longitudinal_load_path_proxy_%02d" % i, radial * 3.62 + Vector3.UP * 6.0, radial * 3.62 + Vector3.UP * 61.5, 0.065, structure_material, 6)
+		for side in [-1.0, 1.0]:
+			_rod(root, "Propellant_feed_trunk_proxy_%s" % str(side), Vector3(side * 1.35, 31.0, 0.0), Vector3(side * 1.35, 3.2, 0.0), 0.13, pipe_material, 10)
+			_rod(root, "Tank_vent_line_proxy_%s" % str(side), Vector3(side * 1.9, 61.0, 0.0), Vector3(side * 1.9, 33.0, 0.0), 0.075, pipe_material, 8)
+		for engine_index in range(33):
+			var centre_group := engine_index < 13
+			var slot := engine_index if centre_group else engine_index - 13
+			var ring_count := 13 if centre_group else 20
+			var angle := TAU * float(slot) / float(ring_count)
+			var radius := 1.55 if centre_group else 3.0
+			var engine_mount := Node3D.new()
+			engine_mount.name = ("Centre" if centre_group else "Outer") + "_engine_mount_proxy_%02d" % engine_index
+			engine_mount.position = Vector3(cos(angle) * radius, 1.2, sin(angle) * radius)
+			root.add_child(engine_mount)
+			_cylinder(engine_mount, "Engine_interface_ring", 0.48, 0.42, Vector3.ZERO, structure_material, 12)
+			_lathe(engine_mount, [Vector2(0.22, 0.0), Vector2(0.34, -0.35), Vector2(0.48, -1.0), Vector2(0.6, -1.6)], 12, engine_material, "Raptor_engine_envelope_proxy")
+		if generation == 4:
+			_lathe(root, [Vector2(4.42, 65.0), Vector2(4.42, 66.4)], seg, structure_material, "Integrated_hot_stage_interface_internal_proxy")
+		else:
+			_lathe(root, [Vector2(4.42, 65.0), Vector2(4.42, 67.0)], seg, bulkhead_material, "Legacy_interstage_interface_internal_proxy")
+		# COPVs are intentionally not placed: publicly available imagery does not establish a reliable
+		# complete booster COPV count, location and generation-specific arrangement.
