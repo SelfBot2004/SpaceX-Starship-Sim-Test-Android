@@ -2,6 +2,8 @@
 
 ## Implemented foundation
 - Headless Godot startup smoke test: `run_headless_smoke.gd`.
+- Dual Starbase tower catch test: `test_catch_tower_registry.gd` validates Pad 1 and Pad 2 against Ship and Super Heavy catch envelopes, rejection conditions, manual capture and snapshot persistence.
+- Sprite import test: `test_sprite_assets.gd` checks the dual-tower atlas alongside vehicle materials and sprite sheets.
 - Structured local diagnostics through the `Diagnostics` autoload.
 - 15-specialist evidence-based review council in `review_council.json`.
 - 40–80 full-flight campaign target and scenario dimensions in `flight_campaign_matrix.json`.
