@@ -11,6 +11,7 @@ var throttle_control: HSlider
 var pitch_control: HSlider
 var gimbal_control: HSlider
 var telemetry_label: Label
+var orbit_label: Label
 var status_label: Label
 var engine_button: Button
 var autopilot_enabled := false
@@ -76,6 +77,10 @@ func _build_playable_console() -> void:
 	telemetry_label = Label.new()
 	telemetry_label.text = "T+ 0.0s  ALT 0m  SPEED 0m/s"
 	top_box.add_child(telemetry_label)
+	orbit_label = Label.new()
+	orbit_label.text = "ORBIT: NOT ESTABLISHED"
+	orbit_label.add_theme_font_size_override("font_size", 12)
+	top_box.add_child(orbit_label)
 	status_label = Label.new()
 	status_label.text = "PAD READY — IGNITE ENGINES TO BEGIN"
 	status_label.add_theme_color_override("font_color", Color(0.45, 0.86, 0.73))
@@ -331,3 +336,12 @@ func _update_telemetry(sample: Dictionary) -> void:
 		float(sample.get("dynamic_pressure_pa", 0.0)) / 1000.0,
 		stage_name.to_upper()
 	]
+	var apsides: Dictionary = sample.get("orbital_apsides", {})
+	if bool(apsides.get("valid", false)):
+		orbit_label.text = "APO %.0f km   PERI %.0f km   ECC %.4f" % [
+			float(apsides.get("apoapsis_altitude_m", 0.0)) / 1000.0,
+			float(apsides.get("periapsis_altitude_m", 0.0)) / 1000.0,
+			float(apsides.get("eccentricity", 0.0))
+		]
+	else:
+		orbit_label.text = "ORBIT: NOT ESTABLISHED"
