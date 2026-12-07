@@ -167,10 +167,12 @@ func _run_smoke_test() -> void:
 		quit(1)
 		return
 
-	# Ground servicing must be isolated before a powered engine test.
+	# Ground servicing remains armed, but its transfer interlock must inhibit flow once engines are commanded.
 	var active_mechazilla := scene.get("mechazilla") as MechazillaOperations
+	var fuel_transfer_before := 0.0
 	if active_mechazilla != null:
-		active_mechazilla.fuel_service_active = false
+		active_mechazilla.fuel_service_active = true
+		fuel_transfer_before = active_mechazilla.fuel_transferred_this_session_kg
 	var initial_mass := vehicle.mass
 	var initial_propellant := vehicle.propellant_remaining_kg
 	vehicle.set_throttle(1.0)
@@ -188,6 +190,10 @@ func _run_smoke_test() -> void:
 		return
 	if vehicle.mass >= initial_mass:
 		push_error("Vehicle mass did not decrease as propellant was consumed.")
+		quit(1)
+		return
+	if active_mechazilla != null and active_mechazilla.fuel_transferred_this_session_kg > fuel_transfer_before:
+		push_error("Ground propellant servicing must interlock while engines are commanded or producing thrust.")
 		quit(1)
 		return
 
