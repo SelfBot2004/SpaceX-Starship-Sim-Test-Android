@@ -26,12 +26,14 @@ func _draw() -> void:
 	var axial_roll := 0.0
 	var speed := 0.0
 	var downrange := 0.0
+	var camera_scale := 1.0
 	if simulator != null and simulator.vehicle != null:
 		altitude = maxf(0.0, simulator.vehicle.position_m.y)
 		attitude = simulator.vehicle.attitude_rad
 		axial_roll = simulator.vehicle.axial_roll_rad
 		speed = simulator.vehicle.velocity_m_s.length()
 		downrange = simulator.vehicle.position_m.x
+		camera_scale = lerpf(1.0, 0.62, clampf(altitude / 150000.0, 0.0, 1.0))
 	var horizon_y := h * 0.78 + clampf(altitude / 250000.0, 0.0, 1.0) * h * 0.12
 	draw_rect(Rect2(Vector2(0, horizon_y), Vector2(w, h - horizon_y)), Color(0.025, 0.065, 0.075))
 	draw_line(Vector2(0, horizon_y), Vector2(w, horizon_y), Color(0.25, 0.62, 0.57), 2.0)
@@ -43,21 +45,23 @@ func _draw() -> void:
 	if simulator != null:
 		var active_stage = simulator.stack.active_stage()
 		var is_booster := active_stage != null and active_stage.stage_id == "super_heavy"
-		_draw_vehicle(craft_center, attitude, axial_roll, is_booster, simulator.vehicle.powered, simulator.vehicle.propellant_kg, active_stage)
+		_draw_vehicle(craft_center, attitude, axial_roll, is_booster, simulator.vehicle.powered, simulator.vehicle.propellant_kg, active_stage, camera_scale)
 		if simulator.booster_body != null:
 			var separation := Vector2(-w * 0.19, clampf((simulator.vehicle.position_m.y - simulator.booster_body.position_m.y) * 0.0008, -h * 0.2, h * 0.2))
-			_draw_booster(craft_center + separation, simulator.booster_body.attitude_rad, simulator.booster_body.axial_roll_rad, simulator.booster_body.powered)
+			_draw_booster(craft_center + separation, simulator.booster_body.attitude_rad, simulator.booster_body.axial_roll_rad, simulator.booster_body.powered, camera_scale)
 		if speed > 80.0:
 			_draw_motion_streaks(craft_center, speed, sim_time)
 	_draw_hud_text(Vector2(24, 34), "STARBASE FLIGHT TEST  /  2D FLIGHT PLANE", 17, Color(0.72, 0.85, 0.91))
 	_draw_hud_text(Vector2(24, 60), "ALT  %s   SPEED  %s   Q  %s" % [_format_number(altitude) + " m", _format_number(speed) + " m/s", _format_number(simulator.vehicle.max_q_pa) + " Pa" if simulator != null else "0 Pa"], 14, Color(0.48, 0.75, 0.77))
 	_draw_hud_text(Vector2(24, 84), "PITCH  %+.1f°   AXIAL ROLL  %+.1f°" % [rad_to_deg(attitude), rad_to_deg(axial_roll)], 13, Color(0.72, 0.8, 0.84))
+	if simulator != null:
+		_draw_trajectory_map(Vector2(w - 252.0, 20.0), simulator.telemetry_history)
 	_draw_hud_text(Vector2(24, h - 22), "2D PHYSICS  /  SPRITE-ANIMATED ROLL  /  NOT TO SCALE", 12, Color(0.5, 0.62, 0.68))
 
-func _draw_vehicle(center: Vector2, attitude: float, axial_roll: float, booster_frame: bool, powered: bool, propellant: float, active_stage) -> void:
+func _draw_vehicle(center: Vector2, attitude: float, axial_roll: float, booster_frame: bool, powered: bool, propellant: float, active_stage, camera_scale: float) -> void:
 	var frame := _roll_frame(axial_roll)
 	var row_y := SPRITE_FRAME_HEIGHT if booster_frame else 0.0
-	draw_set_transform(center, -attitude, Vector2.ONE)
+	draw_set_transform(center, -attitude, Vector2.ONE * camera_scale)
 	var source := Rect2(float(frame) * SPRITE_FRAME_WIDTH, row_y, SPRITE_FRAME_WIDTH, SPRITE_FRAME_HEIGHT)
 	draw_texture_rect_region(VEHICLE_SPRITE_SHEET, Rect2(-23.0, -65.0, 46.0, 130.0), source)
 	if powered and propellant > 0.0:
@@ -68,14 +72,45 @@ func _draw_vehicle(center: Vector2, attitude: float, axial_roll: float, booster_
 		draw_colored_polygon(PackedVector2Array([Vector2(-2.0, 60.0), Vector2(2.0, 60.0), Vector2(0.0, 60.0 + plume_length * 0.72)]), Color(1.0, 0.83, 0.48, 0.9))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
-func _draw_booster(center: Vector2, attitude: float, axial_roll: float, powered: bool) -> void:
+func _draw_booster(center: Vector2, attitude: float, axial_roll: float, powered: bool, camera_scale: float) -> void:
 	var frame := _roll_frame(axial_roll)
-	draw_set_transform(center, -attitude, Vector2.ONE)
+	draw_set_transform(center, -attitude, Vector2.ONE * camera_scale)
 	var source := Rect2(float(frame) * SPRITE_FRAME_WIDTH, SPRITE_FRAME_HEIGHT, SPRITE_FRAME_WIDTH, SPRITE_FRAME_HEIGHT)
 	draw_texture_rect_region(VEHICLE_SPRITE_SHEET, Rect2(-21.0, -59.0, 42.0, 118.0), source)
 	if powered:
 		draw_colored_polygon(PackedVector2Array([Vector2(-5.0, 56.0), Vector2(5.0, 56.0), Vector2(0.0, 88.0)]), Color(1.0, 0.48, 0.12, 0.9))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+func _draw_trajectory_map(origin: Vector2, history: Array[Dictionary]) -> void:
+	var panel := Rect2(origin, Vector2(228.0, 128.0))
+	draw_rect(panel, Color(0.015, 0.03, 0.045, 0.86))
+	draw_rect(panel, Color(0.24, 0.47, 0.53, 0.75), false, 1.0)
+	_draw_hud_text(origin + Vector2(10.0, 17.0), "FLIGHT PATH  /  LOCAL 2D", 10, Color(0.65, 0.8, 0.84))
+	var plot := Rect2(origin + Vector2(10.0, 25.0), Vector2(208.0, 91.0))
+	draw_line(plot.position + Vector2(0.0, plot.size.y), plot.position + plot.size, Color(0.35, 0.55, 0.59, 0.75), 1.0)
+	draw_line(plot.position, plot.position + Vector2(0.0, plot.size.y), Color(0.35, 0.55, 0.59, 0.75), 1.0)
+	if history.size() < 2:
+		_draw_hud_text(plot.position + Vector2(8.0, 45.0), "AWAITING FLIGHT DATA", 9, Color(0.48, 0.61, 0.65))
+		return
+	var max_downrange := 1.0
+	var max_altitude := 1.0
+	for sample in history:
+		var position: Array = sample.get("position_m", [0.0, 0.0])
+		if position.size() == 2:
+			max_downrange = maxf(max_downrange, absf(float(position[0])))
+			max_altitude = maxf(max_altitude, float(position[1]))
+	var path := PackedVector2Array()
+	for sample in history:
+		var position: Array = sample.get("position_m", [0.0, 0.0])
+		if position.size() != 2:
+			continue
+		var px := clampf(float(position[0]) / max_downrange, 0.0, 1.0) * plot.size.x
+		var py := plot.size.y - clampf(float(position[1]) / max_altitude, 0.0, 1.0) * plot.size.y
+		path.append(plot.position + Vector2(px, py))
+	if path.size() >= 2:
+		draw_polyline(path, Color(0.37, 0.88, 0.77, 0.95), 2.0, true)
+	if not path.is_empty():
+		draw_circle(path[path.size() - 1], 3.0, Color(0.95, 0.75, 0.35))
 
 func _roll_frame(roll_rad: float) -> int:
 	var degrees := fposmod(rad_to_deg(roll_rad), 360.0)
