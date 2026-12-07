@@ -175,6 +175,28 @@
       ],
       "channel": "specular intensity",
       "status": "first_pass_procedural_specular_map"
+    },
+    {
+      "id": "SPR-STARBASE-DUAL-CATCH-TOWERS",
+      "path": "assets/sprites/starbase_dual_tower_atlas.svg",
+      "dimensions": [
+        512,
+        512
+      ],
+      "layout": "4 columns x 2 rows; Tower 1, Tower 2, articulated chopsticks, carriage, Pad 1 OLM, Pad 2 OLM, contact pads, utilities",
+      "status": "first_pass_distinct_tower_kits_not_final_reference_calibrated_art",
+      "tower_ids": [
+        "tower_1_pad_1",
+        "tower_2_pad_2"
+      ],
+      "catch_capabilities": [
+        "Starship Ship",
+        "Super Heavy Booster"
+      ],
+      "notes": [
+        "Both towers have paired articulated chopstick sprite arms",
+        "Pad 1 and Pad 2 silhouettes and launch mount sprite regions are kept separate"
+      ]
     }
   ],
   "production_asset_families": [
@@ -372,7 +394,11 @@
     "booster_catch_contact",
     "tower_carriage_translation",
     "chopstick_rotation",
-    "qd_arm_rotation"
+    "qd_arm_rotation",
+    "tower_1_chopstick_open_close",
+    "tower_2_chopstick_open_close",
+    "tower_1_catch_contact",
+    "tower_2_catch_contact"
   ],
   "reference_registers": [
     "docs/assets/FULL_ASSET_PHOTOGRAPHIC_REFERENCE_REGISTER.md",
@@ -449,5 +475,34 @@
       "normal": "assets/sprites/vehicle_parts_normal.svg",
       "specular": "assets/sprites/vehicle_parts_specular.svg"
     }
-  ]
+  ],
+  "catch_tower_contract": {
+    "towers": [
+      {
+        "id": "tower_1_pad_1",
+        "pad": "pad_1",
+        "generation": "historic_tower_1",
+        "catch_ship": true,
+        "catch_super_heavy": true,
+        "independent_availability": true
+      },
+      {
+        "id": "tower_2_pad_2",
+        "pad": "pad_2",
+        "generation": "current_tower_2",
+        "catch_ship": true,
+        "catch_super_heavy": true,
+        "independent_availability": true
+      }
+    ],
+    "catch_checks": [
+      "horizontal_alignment",
+      "catch_height",
+      "relative_speed",
+      "vehicle_attitude",
+      "tower_available"
+    ],
+    "implementation": "simulation/catch_tower_registry.gd",
+    "limitations": "Simplified 2D catch envelope. No detailed structural load solver, full carriage kinematics or pad-specific dynamic collision geometry yet."
+  }
 }
