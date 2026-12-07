@@ -329,6 +329,12 @@ func _on_mission_profile_selected(_index: int) -> void:
 	_apply_selected_configuration()
 
 func _sync_content_selectors() -> bool:
+	for pack_id in simulator.selected_content_pack_versions:
+		if not content_registry.packs.has(str(pack_id)):
+			return false
+		var installed_version := str(content_registry.packs[str(pack_id)].get("version", "0.0.0"))
+		if installed_version != str(simulator.selected_content_pack_versions[pack_id]):
+			return false
 	var rocket_found := false
 	for index in range(rocket_input.item_count):
 		if str(rocket_input.get_item_metadata(index)) == simulator.selected_rocket_id:
