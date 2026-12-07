@@ -57,7 +57,7 @@ func _test_propulsion_accounting() -> void:
 func _test_rigidbody_impulse_mass_scaling() -> void:
 	var body := RigidBody3D.new()
 	body.name = "QAImpulseMassProbe"
-	body.mass = 3850000.0
+	body.mass = 1.0
 	body.gravity_scale = 0.0
 	var shape := CollisionShape3D.new()
 	var sphere := SphereShape3D.new()
@@ -65,6 +65,8 @@ func _test_rigidbody_impulse_mass_scaling() -> void:
 	shape.shape = sphere
 	body.add_child(shape)
 	root.add_child(body)
+	await physics_frame
+	body.mass = 3850000.0
 	await physics_frame
 	var server_mass := float(PhysicsServer3D.body_get_param(body.get_rid(),PhysicsServer3D.BODY_PARAM_MASS))
 	var impulse_ns := 48938.4296875
