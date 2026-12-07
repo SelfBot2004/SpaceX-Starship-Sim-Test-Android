@@ -12,7 +12,7 @@ This status overlay supersedes older snapshot statements below where they confli
 | Area | Current status | Boundary |
 |---|---|---|
 | V1/V2/V3 and SN8/SN9/SN10/SN11/SN15 profile selection | IMPLEMENTED; AUTOMATED_TESTED | Evidence labels retained; SN dimensions are estimates and early Raptor thrust is game-tuned |
-| V1/V2 offshore splashdown | IMPLEMENTED; AUTOMATED_TESTED | Dedicated finite water collider, impact classes and simple buoyancy; not a real ship recovery/tow system |
+| V1/V2 offshore splashdown | IMPLEMENTED; AUTOMATED_TESTED | Dedicated finite water collider aligned to each selected facility, animated visual-only wave shading, impact classes and simple buoyancy; not a real ship recovery/tow system |
 | V3 tower catch / ocean return | IMPLEMENTED; AUTOMATED_TESTED in the current stacked work | Tower catch is inherited from the physical-catch base branch; ocean mode is a separate simplified flotation outcome |
 | SN prototype landing-leg touchdown | IMPLEMENTED; AUTOMATED_TESTED | Reconstructed six-support geometry and ground-contact detection, not historical CAD |
 | Optional SN8/SN9/SN10/SN11/SN15 failures | IMPLEMENTED; AUTOMATED_TESTED | Default OFF; challenge multipliers, trigger delays and qualitative SN11 fog are game-design settings |
@@ -28,9 +28,9 @@ This status overlay supersedes older snapshot statements below where they confli
 
 ### Latest validation evidence
 
-- Gameplay QA [47795681620](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47795681620) passed the terminal splashdown, loss-state persistence, planner, research-profile, ocean-model and full gameplay/runtime suites.
-- Godot Prototype Validation [47795574565](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47795574565) passed project import, model preparation, flight-model, main-scene/powered-vehicle smoke, automated flight and four-World persistence.
-- Later runs [47795932098](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47795932098) and [47795932241](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47795932241) are validating the subsequent visual-scale and default-failure assertions; do not mark those latest assertions verified until those runs finish.
+- Gameplay QA [47797022110](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47797022110) passed all gameplay scenarios, flight-model/autopilot regressions, research profiles/landings, planner compatibility, ocean impact/flotation, scene smoke, World persistence, two-stage, Super Heavy and runtime contract suites.
+- Godot Prototype Validation [47797022041](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47797022041) passed import/parse, licensed model preparation, flight-model, main-scene/powered-vehicle smoke, automated ascent/landing/atmosphere and four-World persistence/isolation.
+- The scene smoke test now verifies the water material, finite collider dimensions and height, per-facility ocean-zone alignment, and splashdown target offset.
 - CI is desktop/headless evidence only. No Galaxy A15 frame-rate, thermal, touch, or APK installation result is claimed.
 
 
