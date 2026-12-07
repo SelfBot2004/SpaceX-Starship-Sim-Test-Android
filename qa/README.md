@@ -24,7 +24,7 @@ An integrated simulation runner, default multi-step flight plan, and end-to-end 
 ## Device QA
 Use both physical-device suites:
 - `DEVICE_ACCEPTANCE.md` — flight systems and mission behaviour.
-- `GALAXY_A15_UX_PERFORMANCE_ACCEPTANCE.md` — exact Galaxy A15 5G (SM-A156U1/DS) usability, all visible controls, cutout/status/navigation safe areas, Android gesture and 3-button navigation, load/resume time, frame-time spikes, memory, thermal behaviour, stability and recovery.
+- `GALAXY_A15_UX_PERFORMANCE_ACCEPTANCE.md` — exact Galaxy A15 5G (SM-A156U1/DS) usability, all visible controls, cutout/status/navigation safe areas, Android gesture and 3-button navigation, load/resume time, frame-time spikes, memory, thermal behaviour, stability and recovery. It also defines repeat-count campaigns, seeded interaction stress, per-control repetition, 50 save/load cycles, both navigation modes, three 60-minute soak runs, fix-and-retest rules and matched baseline comparisons.
 
 Record the exact APK SHA, device/Android/One UI version, navigation mode, display/font scaling, results, frame-time distributions, memory, temperature and evidence. CI, emulator and APK export are not physical-device validation. Both gesture and 3-button navigation modes must be tested on the physical phone.
 
