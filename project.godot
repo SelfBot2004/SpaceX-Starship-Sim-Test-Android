@@ -24,5 +24,3 @@ environment/defaults/default_clear_color=Color(0.018, 0.025, 0.04, 1)
 
 [physics]
 common/physics_ticks_per_second=60
-
-[application/run]
