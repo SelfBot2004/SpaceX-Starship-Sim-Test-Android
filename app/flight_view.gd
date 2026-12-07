@@ -5,7 +5,7 @@ extends Control
 const VEHICLE_SPRITE_SHEET: Texture2D = preload("res://assets/sprites/starship_roll_sheet.svg")
 const SPRITE_FRAME_WIDTH := 80.0
 const SPRITE_FRAME_HEIGHT := 256.0
-const SPRITE_FRAME_COUNT := 8
+const SPRITE_FRAME_COUNT := 16
 
 var simulator
 
