@@ -6,12 +6,23 @@ const EventBusScript = preload("res://scripts/mission_event_bus.gd")
 const OrbitalStoreScript = preload("res://scripts/orbital_object_store.gd")
 const ExporterScript = preload("res://scripts/flight_data_exporter.gd")
 const PayloadDeploymentScript = preload("res://scripts/payload_deployment_controller.gd")
+const RuntimeContentLoaderScript = preload("res://scripts/runtime_content_package_loader.gd")
 var failures: Array[String] = []
 
 func _initialize() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
+	var content_loader = RuntimeContentLoaderScript.new()
+	var content_result: Dictionary = content_loader.load_package()
+	_expect(bool(content_result.get("ok",false)), "Bundled runtime content package should load and validate.")
+	var runtime_payloads: Array = content_result.get("catalogs",{}).get("payloads",{}).get("entries",[])
+	_expect(runtime_payloads.size() == 3, "Runtime payload catalogue should expose all three training payloads.")
+	if runtime_payloads.size() == 3:
+		_expect(runtime_payloads[0].get("dimensions_m",Vector3.ZERO) is Vector3, "Runtime loader should convert SI dimension arrays into Vector3 values.")
+		_expect(is_equal_approx(PayloadScript.total_mass_kg(runtime_payloads),612.0), "Runtime payload catalogue mass total should match its declared entries.")
+	_expect(not content_loader.load_package("res://data/missing_manifest.json").get("ok",false), "Missing runtime manifest should fail visibly.")
+
 	var payloads: Array = [
 		{"id":"sat-a","mass_kg":120.0,"dimensions_m":Vector3(1.0,1.0,1.0)},
 		{"id":"sat-b","mass_kg":80.0}
