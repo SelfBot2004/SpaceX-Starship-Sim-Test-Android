@@ -56,17 +56,17 @@ func _run() -> void:
 	_expect(booster.set_flight_phase("ASCENT"), "The booster must enter powered ascent.")
 	for engine in booster.engine_states:
 		_expect(booster.set_engine_running(str(engine.get("id", "")), true), "Every configured booster engine must accept its ignition command.")
-	booster.set_throttle(0.65)
+	booster.set_throttle(0.85)
 
 	var initial_booster_fuel := booster.propellant_remaining_kg
 	var initial_ship_fuel := ship.propellant_remaining_kg
 	var initial_stack_position := (ship.global_position * ship.mass + booster.global_position * booster.mass) / maxf(ship.mass + booster.mass, 1.0)
 	var booster_ascent_thrust_seen := false
-	for frame in range(30):
+	for frame in range(120):
 		await physics_frame
 		var thrust := float(stack.last_shared_ascent_result.get("thrust_n", 0.0))
 		booster_ascent_thrust_seen = booster_ascent_thrust_seen or thrust > 0.0
-		if frame < 5 or frame == 29:
+		if frame < 5 or frame == 119:
 			print("TRACE ascent_frame=%d ship_v=%s booster_v=%s ship_p=%s booster_p=%s joint=%s thrust_n=%.1f stack_attached=%s impulse_ns=%.3f ship_mass=%.1f booster_mass=%.1f server_mass_booster=%.1f" % [frame,ship.linear_velocity,booster.linear_velocity,ship.global_position,booster.global_position,is_instance_valid(stack.interstage_joint),float(stack.last_shared_ascent_result.get("thrust_n",0.0)),str(stack.last_shared_ascent_result.get("stack_attached",false)),float(stack.last_shared_ascent_result.get("total_impulse_ns",0.0)),ship.mass,booster.mass,PhysicsServer3D.body_get_param(booster.get_rid(),PhysicsServer3D.BODY_PARAM_MASS)])
 	_expect(booster_ascent_thrust_seen, "Super Heavy must generate thrust through the shared-stack physics controller.")
 	var shared_vertical_speed := (ship.linear_velocity.y + booster.linear_velocity.y) * 0.5
@@ -76,8 +76,8 @@ func _run() -> void:
 	print("TRACE sleep_state ship=%s booster=%s can_sleep_ship=%s can_sleep_booster=%s" % [ship.sleeping,booster.sleeping,ship.can_sleep,booster.can_sleep])
 	print("TRACE physics_server_mass booster=%.3f ship=%.3f" % [PhysicsServer3D.body_get_param(booster.get_rid(),PhysicsServer3D.BODY_PARAM_MASS),PhysicsServer3D.body_get_param(ship.get_rid(),PhysicsServer3D.BODY_PARAM_MASS)])
 	_expect(shared_vertical_speed > 0.0 and stack_displacement.y > 0.0, "Booster thrust must accelerate the physically constrained two-stage stack upwards against gravity.")
-	_expect(shared_vertical_speed < 30.0, "Coupled ascent speed remains within a physically plausible first-half-second envelope; observed %.3f m/s." % shared_vertical_speed)
-	_expect(stack_displacement.y < 20.0, "Coupled stack displacement remains bounded during the first half-second; observed %.3f m." % stack_displacement.y)
+	_expect(shared_vertical_speed < 30.0, "Coupled ascent speed remains within a physically plausible two-second envelope; observed %.3f m/s." % shared_vertical_speed)
+	_expect(stack_displacement.y < 50.0, "Coupled stack displacement remains bounded during the first two seconds; observed %.3f m." % stack_displacement.y)
 	_expect(absf(ship.linear_velocity.y-booster.linear_velocity.y) < 0.15, "The locked interstage joint must keep both stage velocities coupled during ascent.")
 	_expect(str(stack.last_shared_ascent_result.get("integration", "")) == "godot_rigidbody_joint_shared_stack;gravity_once_per_body;booster_thrust_once", "Ascent telemetry must identify one thrust integration and native per-body gravity.")
 	_expect(booster.propellant_remaining_kg < initial_booster_fuel, "Booster propellant must be consumed during powered ascent.")
