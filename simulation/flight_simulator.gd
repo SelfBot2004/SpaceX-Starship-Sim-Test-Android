@@ -182,7 +182,7 @@ func disengage_booster_recovery() -> void:
 func set_manual_override(enabled: bool) -> void:
 	manual_override = enabled
 
-func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: float = 0.0) -> Dictionary:
+func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: float = 0.0, manual_roll_command: float = 0.0) -> Dictionary:
 	var dt := clampf(delta_time_s, 0.0, 0.1)
 	var throttle := clampf(manual_throttle, 0.0, 1.0)
 	var pitch := manual_pitch_rad
@@ -218,7 +218,7 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 	var active_feed = stack.active_stage()
 	var feed_limit := active_feed.propellant_mass_kg if active_feed != null else 0.0
 	var gimbal_command := active_feed.gimbal_angle_rad() if active_feed != null else 0.0
-	var sample := vehicle.step(dt, throttle, pitch, Vector2.ZERO, feed_limit, gimbal_command)
+	var sample := vehicle.step(dt, throttle, pitch, Vector2.ZERO, feed_limit, gimbal_command, manual_roll_command)
 	var burned := maxf(0.0, before_propellant - vehicle.propellant_kg)
 	var active = stack.active_stage()
 	if active != null and active.attached:
@@ -240,7 +240,7 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 			if booster_catch_ready:
 				stack.events.append({"event": "BOOSTER_CATCH_ENVELOPE_REACHED", "altitude_m": booster_body.position_m.y, "speed_m_s": booster_body.velocity_m_s.length()})
 				booster_recovery_active = false
-		booster_body.step(dt, booster_throttle, booster_pitch)
+		booster_body.step(dt, booster_throttle, booster_pitch, Vector2.ZERO, -1.0, 0.0, 0.0)
 	sample["autopilot_active"] = (autopilot.mode != AutopilotModel.Mode.OFF or landing_guidance_active or orbital_guidance_active or entry_guidance_active) and not manual_override
 	sample["landing_guidance_active"] = landing_guidance_active
 	sample["orbital_guidance_active"] = orbital_guidance_active
