@@ -6,7 +6,7 @@ from pathlib import Path
 
 BATTERIES = [
 ("01","The Propulsion Traditionalist","Engine ignition, thrust, propellant and feed",["test_super_heavy_vehicle.gd","test_qa_physics_forensics.gd"],["Thrust/mass-flow calibration sweep","Feed-pressure starvation response"]),
-("02","The Physics Purist","Rigid-body integration and coupled-stack momentum",["test_qa_physics_forensics.gd","test_integrated_two_stage_flight.gd","test_two_stage_stack.gd"],["Bounded per-tick acceleration and velocity","Single gravity and thrust accounting","Momentum-conservation sweep"]),
+("02","The Physics Purist","Rigid-body integration and coupled-stack momentum",["test_qa_physics_forensics.gd","test_integrated_two_stage_flight.gd","test_two_stage_stack.gd","test_stack_wrench_integration.gd"],["Bounded per-tick acceleration and velocity","Single gravity and thrust accounting","Momentum-conservation sweep"]),
 ("03","The Guidance Absolutist","Autopilot and flight-phase control",["test_autopilot.gd","test_starship_flight_systems.gd"],["Guidance state response","Full trajectory cross-track, attitude and dynamic-pressure envelope"]),
 ("04","The Structural Skeptic","Tank, engine-bay and stack loads",["test_super_heavy_vehicle.gd","test_qa_structural_fault_injection.gd","test_integrated_two_stage_flight.gd"],["Calibrated load injection by component","Damage propagation and safe shutdown"]),
 ("05","The Staging Hardliner","Hot-stage ignition and separation",["test_hot_staging_ring.gd","test_two_stage_stack.gd","test_qa_staging_fault_matrix.gd"],["Ignition interlocks and lifecycle","Multi-attitude, angular-rate and collision-free separation"]),

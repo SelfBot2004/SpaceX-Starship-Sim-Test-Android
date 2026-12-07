@@ -2,7 +2,7 @@ name: Godot Android Flight Test APK
 
 on:
   push:
-    branches: [ main, 'phase/**', 'feature/**' ]
+    branches: [ main, 'phase/**', 'feature/**', 'fix/**' ]
     paths:
       - 'godot/**'
       - 'tools/fetch_starship_v3_asset.sh'
@@ -112,9 +112,14 @@ jobs:
 
       - name: Run flight-model regression tests
         run: /tmp/godot-editor/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_flight_model.gd
+      - name: Run coupled stack wrench conservation regression
+        run: timeout 120 /tmp/godot-editor/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_stack_wrench_integration.gd
 
-      - name: Run main-scene and powered-vehicle smoke test
-        run: /tmp/godot-editor/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_scene_smoke.gd
+      - name: Run main-scene and live two-stage ascent smoke test
+        run: timeout 150 /tmp/godot-editor/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_android_build_smoke.gd
+
+      - name: Run integrated two-stage ascent, hot-staging and separation regression
+        run: timeout 120 /tmp/godot-editor/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_integrated_two_stage_flight.gd
 
       - name: Run automated ascent, landing and atmosphere tests
         run: /tmp/godot-editor/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_autopilot.gd
