@@ -1,6 +1,6 @@
 # Detailed Asset Design Master Plan — Full Simulation Library
 
-Status: DESIGN EXPANSION / PROCEDURAL BLOCKOUT IMPLEMENTATION. Nineteen preview scenes and twenty-six gallery configurations are tracked separately from production meshes; this document defines the full asset scope and evidence gates.
+Status: DESIGN EXPANSION / PROCEDURAL BLOCKOUT IMPLEMENTATION. Twenty preview scenes and twenty-seven gallery configurations are tracked separately from production meshes; this document defines the full asset scope and evidence gates.
 Target engine: Godot 4.4.1; Android ARM64 first.
 Coordinate convention: metres; vehicle longitudinal axis +Y; local +Z is nominal windward reference unless a scene config overrides it.
 
@@ -186,3 +186,16 @@ Implemented geometry improvements in this pass:
 - Headless Godot 4.4.1 validation workflow and expanded asset regression test script.
 
 These are procedural studies, not production assets. Godot execution, import validation, photo calibration and Galaxy A15 profiling remain unverified until the automated workflow runs successfully and the build is tested on hardware.
+
+
+## Current implementation delta — asset programme continuation
+
+The procedural gallery now includes a separate Super Heavy internal cutaway study alongside the Starship cutaway. The booster view exposes generic tank-volume envelopes, an intertank bulkhead proxy, aft thrust structure, longitudinal load-path proxies, feed/vent routing studies, engine-interface placeholders and a generation-sensitive hot-stage interface. Unsupported booster COPV placement is deliberately omitted.
+
+The Mechazilla blockout now separates the carriage from left/right chopstick rotation pivots, guide rails, roller blocks, contact-pad meshes and cable-run placeholders. Preview properties expose carriage height and chopstick angle for visual inspection. This is not yet a mechanical drive model or collision/contact simulation.
+
+The Pad 2 OLM blockout now uses a segmented deluge header pipe ring with risers, nozzle-head proxies and saddles instead of a solid disc. Hold-down modules and LOX/methane QD study assemblies remain separately named. No pressurised fluid network or deluge performance model is implied.
+
+The Raptor close-up study now has separately named turbopump housing, preburner, drive-shaft, injector-dome and chamber-jacket proxies. Their locations and geometry remain inferred placeholders, not verified engine internals.
+
+The twenty-scene / twenty-seven-option counts refer to procedural preview and gallery entries only. Production-grade CAD, calibrated photographic meshes, PBR texture atlases, collision proxies, physical actuation, fluid simulation, Android performance and automated test execution remain separate acceptance gates.
