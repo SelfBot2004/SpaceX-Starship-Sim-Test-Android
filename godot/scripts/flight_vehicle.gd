@@ -107,6 +107,9 @@ var structural_component_damage_fractions: Array[float] = [0.0,0.0,0.0,0.0]
 var _previous_velocity_for_loads := Vector3.ZERO
 var structural_max_q_pa := 55000.0
 var structural_max_axial_g := 5.0
+# Initial pad contact and the locked interstage joint can generate a brief
+# constraint-settling impulse. Do not interpret spawn resolution as flight damage.
+var structural_loads_grace_remaining_s := 2.0
 var structural_max_lateral_g := 3.0
 var initial_propellant_kg := 450000.0
 var atmosphere_settings := {"sea_level_density_kg_m3":1.225,"scale_height_m":8500.0,"gravity_m_s2":9.81,"wind_speed_m_s":0.0,"wind_direction_degrees":0.0}
@@ -1531,6 +1534,10 @@ func get_flap_thermal_authority() -> float:
 func _update_structural_loads(delta: float, gravity: float) -> void:
 	if structural_failure_triggered:
 		return
+	if structural_loads_grace_remaining_s > 0.0:
+		structural_loads_grace_remaining_s = maxf(structural_loads_grace_remaining_s-maxf(delta,0.0),0.0)
+		_previous_velocity_for_loads = linear_velocity
+		return
 	var safe_delta := maxf(delta,0.0001)
 	var measured_acceleration := (linear_velocity-_previous_velocity_for_loads)/safe_delta
 	var specific_acceleration := measured_acceleration-Vector3.DOWN*gravity
@@ -2582,6 +2589,7 @@ func reset_flight_test() -> void:
 	structural_damage_fraction = 0.0
 	structural_component_damage_fractions = [0.0,0.0,0.0,0.0]
 	structural_failure_triggered = false
+	structural_loads_grace_remaining_s = 2.0
 	_previous_velocity_for_loads = Vector3.ZERO
 	ambient_pressure_pa = 101325.0
 	ambient_temperature_k = 288.15
