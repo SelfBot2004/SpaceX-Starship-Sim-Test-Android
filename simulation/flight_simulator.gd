@@ -48,7 +48,7 @@ func _init() -> void:
 	_sync_vehicle_from_stack()
 
 func configure_content(rocket_definition: Dictionary, launchpad_definition: Dictionary, profile_id: String, feature_ids: Array) -> bool:
-	if vehicle.time_s > 0.0 or booster_separated:
+	if vehicle.time_s > 0.0 or vehicle.powered or booster_separated:
 		return false
 	var candidate_stack = StackModel.new()
 	var candidate_data := {
