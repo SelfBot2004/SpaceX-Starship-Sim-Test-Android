@@ -58,3 +58,13 @@ The first actual procedural geometry blockouts are now available on `assets/full
 - `data/assets/procedural_asset_selection_catalogue.json`
 
 These are selectable Godot procedural blockouts with five distance tiers and separate component nodes. They are not production assets: dimensions and proportions not publicly specified remain estimates; Raptor and tower geometry is generic; textures, collision proxies, calibrated reference overlays, import validation and Galaxy A15 profiling remain outstanding.
+
+
+## Detailed design expansion and additional blockouts
+
+- [Detailed asset design master plan](../assets/DETAILED_ASSET_DESIGN_MASTER_PLAN.md) — full component breakdowns, evidence confidence, materials, collision, mechanics, mobile budgets and acceptance gates.
+- [Asset variant configuration matrix](../assets/ASSET_VARIANT_CONFIGURATION_MATRIX.md) — generation-specific geometry and current V3 deltas.
+- New procedural previews: `scenes/assets/olm_pad2_procedural_preview.tscn` and `scenes/assets/propellant_farm_procedural_preview.tscn`.
+- New generator: `tools/procedural_assets/procedural_ground_asset.gd`.
+
+Important: the Git branch currently does not expose a root `project.godot` file, so Godot editor/import/headless validation cannot be run against this branch yet. All new scenes/scripts remain unvalidated by the engine until the actual project root is available. No Android device test is claimed.
