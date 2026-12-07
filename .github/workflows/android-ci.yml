@@ -51,6 +51,9 @@ jobs:
       - name: Run startup smoke test
         run: godot --headless --path . --script res://qa/run_headless_smoke.gd
 
+      - name: Run sprite asset import tests
+        run: godot --headless --path . --script res://qa/test_sprite_assets.gd
+
       - name: Run simulation contract tests
         run: godot --headless --path . --script res://qa/test_simulation_contracts.gd
 
