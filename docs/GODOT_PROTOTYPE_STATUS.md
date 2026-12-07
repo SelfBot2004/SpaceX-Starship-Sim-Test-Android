@@ -131,3 +131,14 @@ The flight planner now offers **Princess House / Scunthorpe — landing only** a
 The Princess House geometry is a low-poly, game-scale reconstruction from public building descriptions and general exterior references; it is not a surveyed BIM model, exact georeferenced replica, or representation of any individual flat or window. Its district coordinates, tower spacing, Mechazilla placement and town-centre direction are approximations for gameplay. The residential destination is not a launch site: the planner never offers it in the launch-site selector.
 
 Automated verification passed after integration: Gameplay QA run 47673809406 passed 10/10 scenarios plus flight-model, autopilot and scene-smoke suites; Godot Prototype Validation run 47673809354 passed import/parse, regression, scene-smoke, automated ascent/landing/atmosphere and four-World persistence tests. Manual Android inspection remains required for all facility configurations, countdown abort/restart, launch release, both-pin contact, failed catches, carriage travel, collision clearances and Princess House approach trajectories. No claim is made that all operational subsystems are engineering-grade or that a successful catch is structurally realistic.
+
+
+## Latest CI verification — 7 December 2026
+
+The exact feature-branch commit `02f200807ab47ab13e0d4eb6682072f179188d20` passed both current workflows:
+
+- Gameplay QA run [47719330584](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47719330584): facility/interlock, ten gameplay scenarios, flight-model regression, autopilot regression and scene smoke all passed.
+- Android ARM64 build run [47719330600](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47719330600): all 18 steps passed, including Godot import, flight-model tests, main-scene/powered-vehicle smoke, ascent/landing/atmosphere tests, four-World persistence, APK export, signature/package verification and artifact upload.
+- Artifact: `starship-flight-test-android-arm64-beta`, 38,087,916 bytes; GitHub artifact archive SHA-256 `03293683111f4c0445c833a910f48d8df239baece6f972b8b3908756ff84190b`; expiry 20 December 2026.
+
+This is a successful CI build, not a device test. The Kotlin V1 shell and Godot flight-test APK remain separate applications. The `data/` catalogues remain unconsumed by the Godot runtime, and the full World object graph, separate Super Heavy simulation, and true actuator/load-based catch remain incomplete. Galaxy A15 installation, touch, visual, frame-rate and thermal checks remain outstanding.
