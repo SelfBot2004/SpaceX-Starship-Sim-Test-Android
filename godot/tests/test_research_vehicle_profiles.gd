@@ -55,6 +55,11 @@ func _run_tests() -> void:
 			ship_longitudinal_weld_count += 1
 	_expect(ship_ring_seam_count == 20,"A 21-course Ship barrel must have 20 internal circumferential ring joints at 1.83 m spacing.")
 	_expect(ship_longitudinal_weld_count == 20,"Each rolled Ship ring course should have one longitudinal sheet-closing weld detail.")
+	vehicle.apply_research_profile("v1_ship",true)
+	_expect(is_equal_approx(vehicle.current_profile_scale_y,11.9/13.7),"V1 should shorten only the nose section while preserving the 38.4 m barrel.")
+	_expect(is_equal_approx(vehicle.body_visual_root.scale.y,1.0),"Historical Ship body barrel and 1.83 m ring courses must not be vertically compressed.")
+	var v1_nose_root := vehicle.get_node_or_null("ProceduralBodyFallback/ProfileScaledNoseAndForwardHardware") as Node3D
+	_expect(v1_nose_root != null and is_equal_approx(v1_nose_root.scale.y,11.9/13.7),"V1 nose should use the shorter 50.3 m overall envelope.")
 	vehicle.apply_research_profile("sn15",true)
 	var wear_root := vehicle.get_node_or_null("ProceduralBodyFallback/HistoricalSurfaceWear") as Node3D
 	_expect(wear_root != null and wear_root.visible,"Early SN articles should use the separate historical handling/weld-weathering layer.")
