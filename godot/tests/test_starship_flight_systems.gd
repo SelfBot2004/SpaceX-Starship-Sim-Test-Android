@@ -2,6 +2,7 @@ extends SceneTree
 
 const VehicleScene = preload("res://scenes/flight_vehicle.tscn")
 const PropellantSystem = preload("res://scripts/propellant_system.gd")
+const FlightModel = preload("res://scripts/flight_model.gd")
 
 var failures: Array[String] = []
 
@@ -150,8 +151,48 @@ func _run() -> void:
 
 	vehicle.queue_free()
 	await process_frame
+
+	var ascent_sim := VehicleScene.instantiate() as FlightVehicle
+	root.add_child(ascent_sim)
+	await process_frame
+	ascent_sim.start_automated_test_flight()
+	var altitude_m := 0.0
+	var vertical_speed_m_s := 0.0
+	var initial_mass_kg := ascent_sim.mass
+	var initial_propellant_kg := ascent_sim.propellant_remaining_kg
+	var ascent_delta := 1.0/60.0
+	var reached_bellyflop := false
+	for frame in range(30000):
+		ascent_sim.global_position.y = 25.0+altitude_m
+		ascent_sim.linear_velocity = Vector3(0.0,vertical_speed_m_s,0.0)
+		ascent_sim._update_automated_flight(ascent_delta,9.81,2250000.0)
+		ascent_sim._step_engine_transients(ascent_delta)
+		var thrust_n := 0.0
+		for engine_index in range(ascent_sim.engine_actual_throttle.size()):
+			thrust_n += ascent_sim.get_engine_available_thrust_n(engine_index)*ascent_sim.engine_actual_throttle[engine_index]
+		ascent_sim.current_thrust_n = thrust_n
+		var flow_kg_s := ascent_sim.get_current_propellant_flow_kg_s()
+		ascent_sim._step_propellant_system(flow_kg_s*ascent_delta,ascent_delta)
+		ascent_sim._sync_mass_properties()
+		var density := FlightModel.air_density(altitude_m)
+		var q_pa := 0.5*density*vertical_speed_m_s*vertical_speed_m_s
+		var drag_n := q_pa*0.5*63.6
+		var drag_sign := signf(vertical_speed_m_s)
+		var vertical_acceleration := thrust_n/maxf(ascent_sim.mass,1.0)-9.81-drag_n*drag_sign/maxf(ascent_sim.mass,1.0)
+		vertical_speed_m_s += vertical_acceleration*ascent_delta
+		altitude_m += vertical_speed_m_s*ascent_delta
+		if ascent_sim.autopilot_phase == "BELLYFLOP":
+			reached_bellyflop = true
+			break
+	_expect(reached_bellyflop,"Closed-loop engine transient ascent must reach the planned 6 km cutoff and belly-flop phase.")
+	_expect(altitude_m >= 5900.0 and altitude_m <= 6500.0,"Integrated ascent must reach the 6 km target envelope.")
+	_expect(ascent_sim.mass < initial_mass_kg and ascent_sim.propellant_remaining_kg < initial_propellant_kg,"Integrated ascent must consume propellant and update vehicle mass.")
+	_expect(is_equal_approx(ascent_sim.oxidizer_remaining_kg+ascent_sim.fuel_remaining_kg,ascent_sim.propellant_remaining_kg),"Integrated ascent must conserve separate tank and total propellant mass.")
+	_expect(ascent_sim.get_running_engine_count() == 0,"The engine roster must shut down at the 6 km transition.")
+	ascent_sim.queue_free()
+	await process_frame
 	if failures.is_empty():
-		print("PASS: Starship engine transients, gimbal rate limits, engine health, variable mass, centre of mass, inertia and persistence contracts.")
+		print("PASS: Starship propulsion transients, restart envelope, tank/feed model, Mach/AoA aero, multi-zone TPS, structural damage, variable mass, persistence and integrated 6 km ascent.")
 		quit(0)
 	else:
 		for failure in failures:
