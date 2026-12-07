@@ -61,6 +61,7 @@ var hot_staging_required := false
 var engine_restart_cooldown_s := 0.4
 var _pending_propulsion_force_world := Vector3.ZERO
 var _pending_propulsion_torque_world := Vector3.ZERO
+var physics_integration_count := 0
 
 
 func _ready() -> void:
@@ -1089,10 +1090,14 @@ func _vector_from_value(value: Variant) -> Vector3:
 
 
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
+	physics_integration_count += 1
+	# Godot has already integrated native gravity and other forces when this
+	# callback runs. Add the pending engine impulse using the body's live inverse
+	# mass/inertia, leaving the physics server to solve the interstage joint.
 	if _pending_propulsion_force_world.length_squared() > 0.0:
-		state.apply_central_force(_pending_propulsion_force_world)
+		state.linear_velocity += _pending_propulsion_force_world * state.inverse_mass * state.step
 	if _pending_propulsion_torque_world.length_squared() > 0.0:
-		state.apply_torque(_pending_propulsion_torque_world)
+		state.angular_velocity += state.inverse_inertia * _pending_propulsion_torque_world * state.step
 	_pending_propulsion_force_world = Vector3.ZERO
 	_pending_propulsion_torque_world = Vector3.ZERO
 
