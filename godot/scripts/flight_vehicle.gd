@@ -116,6 +116,8 @@ var surface_wear_root: Node3D
 var _hull_material: StandardMaterial3D
 var external_model_loaded := false
 var external_raptor_loaded := false
+var external_booster_group_found := false
+var external_booster_group_hidden := false
 
 func _ready() -> void:
 	contact_monitor = true
@@ -224,12 +226,17 @@ func _load_external_visual_asset() -> void:
 	if imported_stack == null:
 		push_warning("Licensed V3 GLB root was not Node3D; using procedural body fallback.")
 		return
+	# Audit the source hierarchy before hiding its incomplete Booster subtree from solo-Ship flight.
+	var source_booster_group := _find_visual_node(imported_stack,"superheavy") as Node3D
+	external_booster_group_found = source_booster_group != null
+	# Source analysis identifies only 13 Booster Raptor positions; the separate procedural booster scene supplies 33.
 	# Source model bounds: ship group y=14.5..25.1 within a 25.1-unit full stack.
 	# Scale that 10.6-unit ship envelope to 52.1 m and align skirt/nose to our physics origin.
 	var model_scale := 52.1/(25.1-14.5)
 	imported_stack.scale = Vector3.ONE*model_scale
 	imported_stack.position.y = -22.5-14.5*model_scale
 	_hide_external_subassembly(imported_stack)
+	external_booster_group_hidden = source_booster_group != null and not source_booster_group.visible
 	imported_stack.name = "LicensedStarshipV3Exterior"
 	external_model_root = imported_stack
 	add_child(imported_stack)
