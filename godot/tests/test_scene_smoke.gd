@@ -56,8 +56,11 @@ func _run_smoke_test() -> void:
 		return
 	# Super Heavy is the first-stage vehicle resting on the launch mount.
 	# Ship's aft skirt is at the top of the booster, not at ground level.
-	if absf(booster.global_position.y - 0.65) > 0.15:
-		push_error("Super Heavy aft skirt should sit on the elevated launch mount; booster_root_y=%.3f." % booster.global_position.y)
+	# The current eight-support mount has a 2.6 m support envelope and a
+	# torus alignment datum at 2.28 m; the booster root is intentionally above
+	# terrain level rather than at the obsolete 0.65 m legacy datum.
+	if absf(booster.global_position.y - 2.28) > 0.15:
+		push_error("Super Heavy aft skirt should align with the current elevated launch-mount datum (2.28 m); booster_root_y=%.3f." % booster.global_position.y)
 		quit(1)
 		return
 	var ocean_visual := scene.get_node_or_null("ActiveLaunchSite/OffshoreSplashdownWater") as MeshInstance3D
