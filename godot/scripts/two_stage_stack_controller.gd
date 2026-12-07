@@ -46,10 +46,12 @@ func _physics_process(delta: float) -> void:
 			var ship_torque_impulse: Vector3 = wrench["ship_angular_impulse_nms"]
 			var booster_torque_impulse: Vector3 = wrench["booster_angular_impulse_nms"]
 			last_shared_ascent_result["stack_attached"] = booster_body.stack_attached
-			last_shared_ascent_result["total_impulse_ns"] = Vector3(wrench["total_linear_impulse_ns"]).length()
+			var total_linear_impulse: Vector3 = wrench["total_linear_impulse_ns"]
+			var total_angular_impulse: Vector3 = wrench["total_angular_impulse_nms"]
+			last_shared_ascent_result["total_impulse_ns"] = total_linear_impulse.length()
 			last_shared_ascent_result["ship_impulse_ns"] = ship_impulse.length()
 			last_shared_ascent_result["booster_impulse_ns"] = booster_impulse.length()
-			last_shared_ascent_result["total_torque_impulse_nms"] = Vector3(wrench["total_angular_impulse_nms"]).length()
+			last_shared_ascent_result["total_torque_impulse_nms"] = total_angular_impulse.length()
 			last_shared_ascent_result["ship_torque_impulse_nms"] = ship_torque_impulse.length()
 			last_shared_ascent_result["booster_torque_impulse_nms"] = booster_torque_impulse.length()
 			last_shared_ascent_result["ship_body_mass_kg"] = ship_body.mass
