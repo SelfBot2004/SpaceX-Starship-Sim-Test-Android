@@ -48,8 +48,8 @@ func _run_smoke_test() -> void:
 		return
 	var skirt_bottom_y := vehicle.global_position.y - 22.5
 	var booster_top_y := booster.global_position.y + booster.visual_overall_height
-	if skirt_bottom_y <= booster_top_y:
-		push_error("Ship aft skirt must clear the booster nose without collider interpenetration.")
+	if absf(skirt_bottom_y - booster_top_y) > 0.15:
+		push_error("Ship aft skirt should seat at the booster top within 0.15 m; skirt_bottom=%.3f booster_top=%.3f." % [skirt_bottom_y,booster_top_y])
 		quit(1)
 		return
 	var launch_mount := scene.get_node_or_null("ActiveLaunchSite/LaunchMount")
