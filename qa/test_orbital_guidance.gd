@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Guidance = preload("res://simulation/orbital_guidance.gd")
+const Orbit = preload("res://simulation/orbit_model.gd")
 var failures: Array[String] = []
 
 func _initialize() -> void:
@@ -13,7 +14,8 @@ func _run() -> void:
 	_check(float(initial.target_circular_speed_m_s) > 7700.0, "Orbital guidance calculates LEO circular speed")
 	_check(float(initial.pitch_rad) > 0.0, "Horizontal velocity deficit commands downrange pitch")
 	_check(float(initial.throttle) >= 0.0 and float(initial.throttle) <= 1.0, "Orbital throttle is bounded")
-	var settled := guidance.compute(200000.0, float(initial.target_circular_speed_m_s), 0.0, 100000.0, 2000000.0)
+	var target_speed := Orbit.circular_velocity_m_s(Orbit.EARTH_RADIUS_M + 200000.0)
+	var settled := guidance.compute(200000.0, target_speed, 0.0, 100000.0, 2000000.0)
 	_check(bool(settled.complete), "Guidance recognises near-circular target conditions")
 	if failures.is_empty():
 		print("ORBITAL_GUIDANCE_TESTS_PASS")
