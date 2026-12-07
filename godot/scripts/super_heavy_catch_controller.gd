@@ -186,6 +186,8 @@ func reset() -> void:
 	left_contact = false
 	right_contact = false
 	contacted_booster_id = 0
+	contacted_vehicle_id = ""
+	pending_booster = null
 	pending_contact_elapsed_s = 0.0
 	last_failure_reason = ""
 	capture_event.clear()
