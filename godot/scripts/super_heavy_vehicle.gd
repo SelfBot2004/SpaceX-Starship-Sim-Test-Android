@@ -346,6 +346,8 @@ func configure(configuration: Dictionary) -> bool:
 		seen_ids[engine_id] = true
 		validated_engines.append({
 			"id": engine_id,
+			"role":str(item.get("role","UNSPECIFIED")),
+			"gimballed":bool(item.get("gimballed",false)),
 			"max_thrust_n": thrust,
 			"specific_impulse_s": isp,
 			"position_m": position,
@@ -399,11 +401,22 @@ func configure(configuration: Dictionary) -> bool:
 	configuration_id = requested_id
 	var visual_id := "v1" if requested_id.to_lower().contains("v1") else ("v2" if requested_id.to_lower().contains("v2") else "v3")
 	_build_booster_visuals(visual_id)
+	var requested_ring: Variant = configuration.get("hot_staging",{})
+	if requested_ring is Dictionary and not requested_ring.is_empty():
+		var ring_configuration: Dictionary = requested_ring.duplicate(true)
+		ring_configuration["design_id"] = str(ring_configuration.get("design_id","V3_INTEGRATED_HOT_STAGE" if visual_id == "v3" else "V2_VENTED_RING"))
+		ring_configuration["ring_height_m"] = float(ring_configuration.get("ring_height_m",visual_interstage_height))
+		ring_configuration["vehicle_diameter_m"] = float(configuration.get("diameter_m",9.0))
+		if not hot_staging_ring.configure(ring_configuration):
+			return false
+		visual_interstage_height = hot_staging_ring.ring_height_m
+		hot_staging_ring.position.y = visual_overall_height-visual_interstage_height
 	hot_staging_required = bool(configuration.get("hot_staging_required",false))
 	vehicle_id = str(configuration.get("vehicle_id", "super_heavy_001"))
 	dry_mass_kg = requested_dry_mass
 	propellant_capacity_kg = requested_propellant
 	propellant_remaining_kg = requested_propellant
+	var tank_layout: Dictionary = configuration.get("tank_layout",{}) if configuration.get("tank_layout",{}) is Dictionary else {}
 	var oxidizer_fraction := clampf(float(configuration.get("oxidizer_mass_fraction",0.783)),0.05,0.95)
 	oxidizer_mass_fraction = oxidizer_fraction
 	var tank_split := PropellantSystem.split_mass(requested_propellant,oxidizer_mass_fraction)
@@ -417,11 +430,11 @@ func configure(configuration: Dictionary) -> bool:
 	minimum_feed_pressure_pa = clampf(float(configuration.get("minimum_feed_pressure_pa",2.0e6)),0.0,nominal_feed_pressure_pa-1.0)
 	tank_pressure_recovery_pa_s = maxf(float(configuration.get("tank_pressure_recovery_pa_s",250000.0)),0.0)
 	tank_pressure_depletion_pa_s = maxf(float(configuration.get("tank_pressure_depletion_pa_s",450000.0)),0.0)
-	oxidizer_tank_bottom_y_m = float(configuration.get("oxidizer_tank_bottom_y_m",43.0))
-	oxidizer_tank_height_m = maxf(float(configuration.get("oxidizer_tank_height_m",22.0)),0.1)
-	methane_tank_bottom_y_m = float(configuration.get("methane_tank_bottom_y_m",17.0))
-	methane_tank_height_m = maxf(float(configuration.get("methane_tank_height_m",22.0)),0.1)
-	dry_center_of_mass_y_m = float(configuration.get("dry_center_of_mass_y_m",30.0))
+	oxidizer_tank_bottom_y_m = float(configuration.get("oxidizer_tank_bottom_y_m",tank_layout.get("oxidizer_tank_bottom_y_m",43.0)))
+	oxidizer_tank_height_m = maxf(float(configuration.get("oxidizer_tank_height_m",tank_layout.get("oxidizer_tank_height_m",22.0))),0.1)
+	methane_tank_bottom_y_m = float(configuration.get("methane_tank_bottom_y_m",tank_layout.get("methane_tank_bottom_y_m",17.0)))
+	methane_tank_height_m = maxf(float(configuration.get("methane_tank_height_m",tank_layout.get("methane_tank_height_m",22.0))),0.1)
+	dry_center_of_mass_y_m = float(configuration.get("dry_center_of_mass_y_m",tank_layout.get("dry_center_of_mass_y_m",30.0)))
 	propellant_slosh_offset_m = Vector2.ZERO
 	engine_states = validated_engines
 	aerodynamic_surfaces = validated_surfaces
