@@ -113,3 +113,6 @@ SN11's optional failure challenge applies the FOG weather preset as a qualitativ
 ## Ambient-pressure thrust response
 
 Sea-level engines now interpolate between the profile's published sea-level and vacuum headline thrust endpoints using ambient-pressure fraction. Vacuum-engine assemblies use their vacuum endpoint. This linear interpolation is explicitly a lightweight `GAME_DESIGN` thrust-response proxy; it is not a measured Raptor thrust curve, chamber-pressure model or nozzle-flow simulation. Early SN Raptor endpoints remain unknown and therefore use the same labelled game-tuned proxy at both ends.
+
+
+The 1,200 t orbital propellant value used when V1/V2 profiles do not provide a variant-specific capacity is a generic pre-V3 game/reference default, not a measured V1 or V2 tank capacity. V3's 1,600 t value is separately identified from the public SpaceX vehicle reference. The 450 t suborbital test load remains a gameplay preset.
