@@ -330,8 +330,8 @@ This ledger records code that has been added to the rewrite branch; it does not 
 - The atmosphere is a simple exponential approximation and aerodynamic lift, torque, gimbal dynamics and wind-field modelling are not yet implemented.
 - The console is a functional engineering prototype, not the final visual flight interface.
 - Stage configuration defaults are explicitly prototype placeholders; use the preserved research/configuration archive for evidence-tagged values before realism claims.
-- Stage separation currently updates the stage graph and event journal; it is not yet coupled to two independently simulated rigid bodies.
-- Flight plans currently execute a small set of altitude/phase actions. Full orbital insertion, entry, landing and recovery manoeuvres remain to be implemented.
+- Stage separation now creates a separate ballistic booster body and continues the ship as the active body; booster guidance and recovery are still pending.
+- Flight plans execute ascent, staging events, orbital insertion guidance and landing-burn actions. Full inertial orbital propagation, atmospheric entry/flip control and booster recovery remain to be implemented.
 - No complete flight campaign, successful APK export or physical-device acceptance is claimed until the relevant CI/device evidence exists.
 
 
