@@ -1540,6 +1540,10 @@ func _on_flight_plan_requested(plan: Dictionary) -> void:
 	if not vehicle.set_failure_scenario(requested_failure_id):
 		hud.show_debug_log_error("The selected optional failure scenario could not be applied.")
 		return
+	var scenario_weather := str(requested_failure.get("weather_preset",""))
+	if not scenario_weather.is_empty():
+		_set_weather_preset(scenario_weather)
+		_write_debug_event("HISTORICAL_SCENARIO_ENVIRONMENT","scenario=%s;weather=%s;qualitative_setting=true" % [requested_failure_id,scenario_weather])
 	hud.set_vehicle_profile_info(vehicle.get_research_profile())
 	_set_time_warp(1.0,"new flight plan")
 	if not _set_launch_site(requested_site_id,true):
