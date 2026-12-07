@@ -17,9 +17,11 @@ func _run() -> void:
 	var stack := StackControllerScript.new() as TwoStageStackController
 	ship.name = "IntegratedShipStage"
 	booster.name = "IntegratedSuperHeavyStage"
-	# The Ship capsule extends 22.5 m below its body origin; place its aft end
-	# just above the 72.3 m booster nose to avoid interpenetrating hulls.
-	ship.position = Vector3(0.0, 95.0, 0.0)
+	# CapsuleShape3D.height is the cylindrical section; its two 4.5 m end caps
+	# add 9 m to the total. With the collision shape centred at local y=3.55 m,
+	# the aft extent is 27.0 m below the body origin. Place the Ship at 100 m
+	# so its collider clears the booster nose (about 71.65 m) by >1 m.
+	ship.position = Vector3(0.0, 100.0, 0.0)
 	booster.position = Vector3.ZERO
 	ship.gravity_scale = 1.0
 	booster.gravity_scale = 1.0
