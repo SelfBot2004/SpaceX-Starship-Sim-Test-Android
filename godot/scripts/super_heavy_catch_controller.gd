@@ -179,9 +179,7 @@ func _process(delta: float) -> void:
 		return
 	pending_contact_elapsed_s += maxf(delta,0.0)
 	if pending_contact_elapsed_s >= contact_timeout_s:
-		contact_state = "MISSED"
-		last_failure_reason = "second_contact_timeout"
-		catch_failed.emit(pending_booster,last_failure_reason)
+		_fail(pending_booster,"second_contact_timeout")
 
 
 func reset() -> void:
