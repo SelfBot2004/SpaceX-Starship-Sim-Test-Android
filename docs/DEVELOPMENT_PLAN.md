@@ -380,3 +380,12 @@ This ledger records code that has been added to the rewrite branch; it does not 
 - The Android console now exposes a selectable plan-step index, target-altitude editing, JSON save/load and run controls.
 - Live telemetry now includes active stage and angle of attack in addition to time, altitude, speed, fuel, and dynamic pressure.
 - Added an execution regression case for a plan advancing from a triggered ascent step into terminal cutoff.
+
+### Additional implementation pass — engine-out and thrust-vector control
+
+- Added per-engine failure state to each vehicle stage, including validation of engine indices, recovery/reset support and JSON persistence.
+- Stage thrust now derates according to the surviving engine fraction rather than continuing to use the nominal cluster rating after an engine failure.
+- Added a configurable stage gimbal travel limit and a clamped gimbal command. The flight body now applies thrust along the attitude-plus-gimbal direction.
+- Integrated available engine thrust and gimbal command into the active-stage simulation and exposed active engine count, failure count and gimbal position in telemetry.
+- Added dedicated regression coverage for engine failure, thrust derating, serialization, gimbal limits and lateral thrust response. CI is configured to run it; execution remains pending.
+- This is a first-order cluster model: engine locations, individual ignition sequencing, asymmetric thrust torque, actuator dynamics and per-engine throttle are not yet modelled.
