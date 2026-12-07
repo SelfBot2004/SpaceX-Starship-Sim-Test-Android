@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "programme": "full_starship_simulator_asset_design",
   "branch": "assets/full-simulator-asset-design-programme",
-  "status": "eighteen_procedural_blockouts_twenty_five_gallery_options_raptor_generation_variants",
+  "status": "nineteen_procedural_preview_scenes_twenty_six_gallery_options",
   "target_engine": "Godot 4.4.1",
   "target_platform": "Android ARM64 first; Samsung Galaxy A15 5G validation target",
   "lod_levels": [
@@ -324,7 +324,7 @@
     "galaxy_a15_profiled": false,
     "merged_to_main": false,
     "procedural_blockout_generators_created": true,
-    "procedural_preview_scenes_created": 18,
+    "procedural_preview_scenes_created": 19,
     "selectable_asset_gallery_created": true,
     "headless_smoke_test_created": true,
     "headless_smoke_test_executed": false,
@@ -344,7 +344,8 @@
       "Raptor 3 sea-level",
       "Raptor 3 vacuum"
     ],
-    "raptor_nozzle_profile_and_uv_generation_implemented": true
+    "raptor_nozzle_profile_and_uv_generation_implemented": true,
+    "starship_internal_systems_cutaway_created": true
   },
   "godot_project_root": "godot/",
   "asset_gallery_scene": "godot/scenes/asset_gallery.tscn",
@@ -366,16 +367,18 @@
     "godot/scenes/assets/engine_plume_procedural_preview.tscn",
     "godot/scenes/assets/reentry_plasma_procedural_preview.tscn",
     "godot/scenes/assets/damage_panel_procedural_preview.tscn",
-    "godot/scenes/assets/mission_control_console_procedural_preview.tscn"
+    "godot/scenes/assets/mission_control_console_procedural_preview.tscn",
+    "godot/scenes/assets/starship_internal_cutaway_procedural_preview.tscn"
   ],
   "design_documents": [
     "docs/assets/DETAILED_ASSET_DESIGN_MASTER_PLAN.md",
     "docs/assets/ASSET_VARIANT_CONFIGURATION_MATRIX.md",
     "docs/assets/ASSET_MATERIAL_AND_TEXTURE_SPECIFICATION.md",
     "docs/assets/ASSET_COLLISION_AND_ARTICULATION_CONTRACT.md",
-    "docs/assets/RAPTOR_GENERATION_GEOMETRY_AND_CALIBRATION.md"
+    "docs/assets/RAPTOR_GENERATION_GEOMETRY_AND_CALIBRATION.md",
+    "docs/assets/STARSHIP_INTERNAL_SYSTEMS_CUTAWAY_NOTES.md"
   ],
   "support_asset_generator": "godot/tools/procedural_assets/procedural_support_asset.gd",
-  "gallery_option_count": 25,
+  "gallery_option_count": 26,
   "environment_asset_generator": "godot/tools/procedural_assets/procedural_environment_asset.gd"
 }
