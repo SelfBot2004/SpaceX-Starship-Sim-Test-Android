@@ -38,6 +38,11 @@ The in-memory history is bounded to 300 records. The active World stores its dia
 - DIAGNOSTICS_SAVE_INVALID — the saved diagnostics snapshot failed validation.
 - VEHICLE_STRUCTURAL_FAILURE — the Ship structural model entered a failed state; captures damage, load, peak load, axial-g and dynamic-pressure evidence.
 - HOT_STAGE_RING_FAILED — the hot-staging ring reached its modelled damage threshold.
+- TPS_DAMAGE_HIGH / TPS_DAMAGE_LIMIT — heat-shield damage crossed inspection or modelled failure thresholds; captures surface and zone temperatures.
+- LANDING_GEAR_DAMAGE_HIGH — landing-leg damage crossed the inspection threshold.
+- RCS_AUTHORITY_UNAVAILABLE — attitude-control demand exists while RCS authority is unavailable.
+- ORBITAL_PERIOD_INVALID — orbital insertion is marked complete with an invalid computed period.
+- MECHAZILLA_OPERATION_FAULT — the active ground-recovery controller reports a fault; captures facility state, alignment and estimated catch load.
 - HOT_STAGE_ARM_REJECTED — the hot-stage arming interlock rejected the request.
 - SHIP_ENGINE_START_PARTIAL — one or more Ship engines rejected the staging ignition request.
 - STAGE_SEPARATION_REJECTED — the separation interlock rejected the command.
@@ -46,7 +51,7 @@ Runtime monitoring is sampled once per second. Repeated faults are deduplicated 
 
 ## In-simulator interface
 
-The DIAGNOSTICS control opens the report window. It displays the active World, number of active issues and highest active severity. The report includes fault IDs, evidence and suggested next checks. COPY REPORT copies the report as plain text; REFRESH requests a fresh view.
+The DIAGNOSTICS control opens the report window. It displays the active World, number of active issues and highest active severity. Severity and lifecycle filters narrow the report. Entering an issue ID enables ACKNOWLEDGE and RESOLVE actions; acknowledgement records that the issue has been seen, while resolution records that it has been dealt with. COPY REPORT copies the visible report as plain text; REFRESH requests a fresh view.
 
 The existing flight debug log remains available and continues to carry high-rate telemetry and chronological events. The diagnostics report is appended when the debug log is exported.
 
@@ -62,10 +67,10 @@ Use res://scripts/flight_diagnostics.gd (FlightDiagnostics).
 - resolve_code(code, subsystem = "")
 - get_issue(issue_id), get_open_issues(), get_summary()
 - snapshot(), restore(state, expected_world_id = "")
-- build_report()
+- build_report(severity_filter = "ALL", status_filter = "ALL")
 
 Always report observed values as evidence. Do not insert guessed root causes into details. Use suggested_action for a cautious next diagnostic step. Never bypass physical interlocks merely to silence an error.
 
 ## Verification
 
-The test_flight_diagnostics.gd contract suite covers stable IDs, repeated-fault deduplication, severity summary, acknowledge/resolve lifecycle, vector evidence normalisation, snapshot restore, report generation, invalid input rejection and World isolation. It is included in the Godot prototype validation workflow.
+The test_flight_diagnostics.gd contract suite covers stable IDs, repeated-fault deduplication, severity summary, acknowledge/resolve lifecycle, vector evidence normalisation, snapshot restore, report generation and filtering, invalid input rejection and World isolation. It is included in the Godot prototype validation workflow.
