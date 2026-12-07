@@ -1811,8 +1811,9 @@ func start_planned_flight(plan: Dictionary) -> void:
 	flight_plan_inclination_degrees = clampf(float(plan.get("inclination_degrees",28.5)),0.0,90.0)
 	var maximum_target_altitude := 200000.0 if flight_plan_type == "ORBITAL" else 50000.0
 	autopilot_target_altitude_m = clampf(float(plan.get("target_altitude_m",6000.0)),80000.0 if flight_plan_type == "ORBITAL" else 6000.0,maximum_target_altitude)
-	# Publicly reported Starship propellant capacity is around 1,200 t; the older
-	# suborbital test intentionally keeps its smaller 450 t gameplay load.
+	# Pre-V3 orbital planning uses a 1,200 t generic game/reference default where
+	# no variant-specific capacity is supplied. V3 uses its public 1,600 t reference.
+	# The older suborbital test intentionally keeps its smaller 450 t gameplay load.
 	var orbital_propellant_value: Variant = selected_vehicle_profile.get("orbital_propellant_mass_kg")
 	var orbital_propellant_kg := 1600000.0 if selected_vehicle_profile_id == "v3_ship" else 1200000.0
 	if orbital_propellant_value != null:
