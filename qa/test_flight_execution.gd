@@ -33,6 +33,10 @@ func _run() -> void:
 	_check(sim.vehicle.propellant_kg < 100000.0, "Propellant mass decreases")
 	_check(sim.vehicle.total_mass_kg() >= sim.vehicle.dry_mass_kg, "Vehicle mass never falls below dry mass")
 	_check(sim.telemetry_history.size() == 120, "Telemetry records every fixed-step sample")
+	var first_sample: Dictionary = sim.telemetry_history[0]
+	_check(first_sample.has("position_m") and first_sample.has("velocity_mps") and first_sample.has("acceleration_mps2"), "Telemetry exposes campaign position, velocity and acceleration fields")
+	_check(first_sample.has("attitude_deg") and first_sample.has("angular_velocity_dps"), "Telemetry exposes engineering attitude and rate units")
+	_check(first_sample.has("throttle") and first_sample.has("engine_states") and first_sample.has("control_commands") and first_sample.has("event_codes"), "Telemetry exposes propulsion, controls and event codes")
 	var staging_sim = Simulator.new()
 	staging_sim.ignite_active_stage(1.0)
 	staging_sim.arm_hot_staging()
