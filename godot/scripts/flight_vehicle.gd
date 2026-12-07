@@ -1359,8 +1359,8 @@ func apply_persistent_state(state: Dictionary) -> void:
 	var saved_atmosphere: Variant = state.get("atmosphere_settings",{})
 	if saved_atmosphere is Dictionary:
 		set_atmosphere_settings(saved_atmosphere)
-	freeze = false
-	sleeping = false
+	freeze = catch_restore_pending
+	sleeping = catch_restore_pending
 
 
 func get_altitude_m() -> float:
@@ -1595,6 +1595,8 @@ func _update_autopilot_touchdown() -> void:
 	# translational and rotational loads into the two chopstick pad bodies.
 	catch_latched = true
 	catch_restore_pending = false
+	freeze = false
+	sleeping = false
 	autopilot_phase = "CAUGHT"
 	touchdown_detected = true
 	throttle_command = 0.0
