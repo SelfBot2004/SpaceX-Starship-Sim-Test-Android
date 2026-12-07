@@ -35,3 +35,14 @@ Build an Android-first, SFS-inspired Starship/Super Heavy flight sandbox. The cu
 - Treat `data/`, `docs/research/`, `docs/assets/` and the retained technical studies as an evidence archive.
 - Do not overwrite raw research to match game tuning.
 - Add new research rather than silently changing source findings.
+
+
+## Android and QA requirements
+- Keep an installable Android application structure in the repository from the start.
+- Android package ID is `com.selfbot2004.starshipflightsandbox`; debug builds target arm64-v8a.
+- Local structured diagnostics and QA evidence must work offline. Cloudflare upload is optional and must not block gameplay.
+- The 15-specialist review council is an evidence-based AI review layer, not a claim of human testing.
+- Target 40–80 complete automated flight runs; unit tests do not count as flights.
+- Keep a 10-test physical Galaxy A15 acceptance suite. CI/emulator/build success is not physical-device validation.
+- Never mark blocked or unimplemented gameplay scenarios as passing. No fabricated flight, device, performance or upload results.
+- Keep signing keys and credentials out of Git; release signing must use secure secrets.
