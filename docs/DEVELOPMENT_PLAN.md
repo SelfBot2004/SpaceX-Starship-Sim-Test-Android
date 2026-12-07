@@ -442,3 +442,12 @@ This ledger records code that has been added to the rewrite branch; it does not 
 - Replaced polygon exhaust with atlas-based flame sprites and layered modular vehicle hardware over the vehicle roll frames.
 - Added headless sprite-import and atlas-dimension QA, wired into Android CI.
 - Visuals remain 2D textures and sprite regions; no 3D meshes, 3D lighting or 3D scene nodes are required. The HUD remains native UI for legibility and touch input.
+
+
+## 2.5D sprite visual production
+
+The visual implementation is governed by [`SPRITE_2_5D_VISUAL_SYSTEM_SPEC.md`](SPRITE_2_5D_VISUAL_SYSTEM_SPEC.md). The target is sprite-only 2.5D: multiple directional vehicle views, layered articulated components, axial-roll sheets, material-specific albedo/normal/roughness/metallic channels, view-dependent highlights, contact shadows and camera-aware sprite selection. This is not a 3D renderer and must not introduce 3D nodes, meshes, cameras or physics.
+
+All visual assets must be variant-specific and traceable to the preserved research archive. Record evidence class, source, capture date, dimensions/confidence and licence status. Do not redistribute reference-only photographs or derive shipped textures from them without verified rights. The current repository contains URL registers rather than a checked-in photographic image library; the existing generic SVG atlases are blockout art, not final accurate vehicle artwork.
+
+Production gates: directional silhouette comparison; material-channel inspection under multiple lighting conditions; articulation/pivot validation; generation-leak tests; flight-stage screenshot review; automated asset import and runtime tests; and sustained Android device profiling. Device FPS and final visual accuracy remain unverified until those gates pass.
