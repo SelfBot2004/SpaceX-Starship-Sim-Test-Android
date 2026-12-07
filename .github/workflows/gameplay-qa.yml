@@ -5,11 +5,15 @@ on:
     branches: [ 'feature/**', 'phase/**' ]
     paths:
       - 'godot/**'
+      - 'tools/qa_council.py'
+      - 'docs/QA_COUNCIL.md'
       - '.github/workflows/gameplay-qa.yml'
   pull_request:
     branches: [ 'feature/**', 'phase/**', 'main', 'docs/**' ]
     paths:
       - 'godot/**'
+      - 'tools/qa_council.py'
+      - 'docs/QA_COUNCIL.md'
       - '.github/workflows/gameplay-qa.yml'
   workflow_dispatch:
 
