@@ -13,6 +13,26 @@ var ship_vehicle_id: String = ""
 var stack_id: String = ""
 var hot_staging_armed := false
 var ship_ignition_registered := false
+var shared_ascent_elapsed_s := 0.0
+var last_shared_ascent_result: Dictionary = {}
+
+
+# The engine solver advances the booster once; Godot integrates both rigid bodies
+# and the locked interstage joint transfers thrust into the complete stack.
+# Gravity remains native per-body physics and is never added by this controller.
+func _physics_process(delta: float) -> void:
+	if separation_complete or not is_instance_valid(ship_body) or not is_instance_valid(booster_body):
+		return
+	if not booster_body.stack_attached or booster_body.flight_phase != "ASCENT":
+		return
+	last_shared_ascent_result = booster_body.simulate_propulsion_step(delta, true)
+	if bool(last_shared_ascent_result.get("valid", false)):
+		shared_ascent_elapsed_s += delta
+		last_shared_ascent_result["elapsed_s"] = shared_ascent_elapsed_s
+		last_shared_ascent_result["ship_mass_kg"] = ship_body.mass
+		last_shared_ascent_result["booster_mass_kg"] = booster_body.mass
+		last_shared_ascent_result["combined_mass_kg"] = ship_body.mass + booster_body.mass
+		last_shared_ascent_result["integration"] = "godot_rigidbody_joint_shared_stack;gravity_once_per_body;booster_thrust_once"
 
 
 func connect_stages(ship: RigidBody3D, booster: SuperHeavyVehicle, stable_ship_id: String = "ship_001", stable_stack_id: String = "stack_001") -> bool:
@@ -35,6 +55,8 @@ func connect_stages(ship: RigidBody3D, booster: SuperHeavyVehicle, stable_ship_i
 
 	ship_body = ship
 	booster_body = booster
+	shared_ascent_elapsed_s = 0.0
+	last_shared_ascent_result = {}
 	booster_body.set_stack_attached(true)
 	ship_vehicle_id = stable_ship_id
 	stack_id = stable_stack_id
