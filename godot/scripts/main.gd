@@ -9,6 +9,8 @@ const CoastalSiteScenery = preload("res://scripts/coastal_site_scenery.gd")
 const MechazillaScript = preload("res://scripts/mechazilla_operations.gd")
 const LaunchFacilityRegistry = preload("res://scripts/launch_facility_registry.gd")
 const ResearchCatalog = preload("res://scripts/research_vehicle_catalog.gd")
+const RuntimeContentLoaderScript = preload("res://scripts/runtime_content_package_loader.gd")
+const PayloadDeploymentScript = preload("res://scripts/payload_deployment_controller.gd")
 var vehicle: FlightVehicle
 var booster: SuperHeavyVehicle
 var stack_controller: TwoStageStackController
@@ -20,6 +22,9 @@ var camera: Camera3D
 var scene_environment: Environment
 var hud: FlightHud
 var world_store: WorldStore
+var runtime_content_package: Dictionary = {}
+var payload_catalog_entries: Array = []
+var payload_deployment_controller: PayloadDeploymentController
 var active_world_index := -1
 var active_world: Dictionary = {}
 var world_autosave_accumulator := 0.0
@@ -71,6 +76,13 @@ var debug_session_started := false
 
 func _ready() -> void:
 	set_process(false)
+	var content_loader = RuntimeContentLoaderScript.new()
+	var content_result: Dictionary = content_loader.load_package()
+	if bool(content_result.get("ok",false)):
+		runtime_content_package = content_result
+		payload_catalog_entries = runtime_content_package.get("catalogs",{}).get("payloads",{}).get("entries",[])
+	else:
+		push_warning("Runtime content package unavailable; payload catalogue disabled: %s" % str(content_result.get("errors",[])))
 	_open_flight_debug_log()
 	world_store = WorldStoreScript.new() as WorldStore
 	_build_environment()
@@ -1590,6 +1602,18 @@ func _on_world_selected(slot_index: int) -> void:
 	active_world_index = slot_index
 	active_world = loaded
 	world_autosave_accumulator = 0.0
+	payload_deployment_controller = PayloadDeploymentScript.new() as PayloadDeploymentController
+	var saved_payload_deployment: Variant = active_world.get("payload_deployment_state",{})
+	if saved_payload_deployment is Dictionary and not saved_payload_deployment.is_empty():
+		if not payload_deployment_controller.restore(saved_payload_deployment):
+			push_warning("Saved payload deployment state failed validation; loading catalogue defaults.")
+			payload_deployment_controller.bind_world(str(active_world.get("world_id","")))
+			payload_deployment_controller.load_manifest(payload_catalog_entries)
+	else:
+		payload_deployment_controller.bind_world(str(active_world.get("world_id","")))
+		var payload_errors := payload_deployment_controller.load_manifest(payload_catalog_entries)
+		if not payload_errors.is_empty():
+			push_warning("Payload catalogue could not be attached to this World: %s" % str(payload_errors))
 	var sandbox_state: Variant = active_world.get("sandbox_settings",{})
 	var saved_site := str(sandbox_state.get("launch_site_id","STARBASE")) if sandbox_state is Dictionary else "STARBASE"
 	if not await _set_launch_site(saved_site,false,true):
@@ -1687,6 +1711,8 @@ func _save_active_world(reason: String) -> void:
 		"render_quality":render_quality
 	}
 	active_world["time_acceleration"] = time_warp_level
+	if payload_deployment_controller != null:
+		active_world["payload_deployment_state"] = payload_deployment_controller.snapshot()
 	active_world["last_saved_utc"] = Time.get_datetime_string_from_system(true)
 	if world_store.save_world(active_world_index,active_world):
 		_write_debug_event("WORLD_SAVED","slot=%d;reason=%s;simulation_time_s=%.1f" % [active_world_index,reason,float(active_world.get("simulation_time_s",0.0))])
