@@ -13,7 +13,7 @@ Build a focused, approachable spaceflight sandbox inspired by the development ph
 
 This is not a general-purpose Kerbal-style solar-system game. Its identity is Starship and Super Heavy: assembling the two-stage vehicle, launching it, hot-staging, flying the ship, performing atmospheric entry and landing, and recovering the booster.
 
-**Presentation recommendation:** simulate motion in a 2D flight plane and render it with a 2.5D visual treatment. Use orthographic side-on flight views, detailed 3D-looking vehicle models, lighting, particles and layered scenery. A separate simplified orbital map can display the trajectory. This avoids the cost and control complexity of a full 3D physics world while retaining visual depth.
+**Presentation direction:** keep both simulation and rendering 2D. Use side-on sprite artwork, sprite sheets for axial roll and moving surface details, layered 2D backgrounds, parallax, particles, exhaust animation and camera pan/zoom. A separate 2D orbital/trajectory map displays the path. Do not introduce 3D models, 3D scenes or 3D physics.
 
 ## 2. V1 player loop
 
@@ -51,7 +51,7 @@ The first playable milestone may use fixed, known-good vehicle presets before th
 
 ### Presentation — keep
 - Detailed Starship/Super Heavy silhouettes and visible variant differences.
-- 2.5D lighting/material treatment, exhaust, smoke, shock/heating effects and camera shake used sparingly.
+- 2D sprite shading, layered exhaust/smoke sprites, animated heating effects, parallax and camera shake used sparingly.
 - Side-on flight camera, chase camera, close-up/cinematic camera and a simple orbital map.
 - Sprite-sheet vehicle rendering with frame-based cylindrical surface highlights to communicate axial roll while retaining a true 2D flight plane.
 - Starbase launch-site set dressing sufficient to sell scale and the launch/recovery loop.
@@ -102,7 +102,7 @@ Use a clean implementation boundary: upstream code is a reference or a small lic
 - The preserved `data/` archive is input/reference material; validate and adapt it rather than blindly treating old runtime contracts as final.
 
 ### Rendering and UI
-- Keep the simulation plane separate from the 2.5D visual scene.
+- Keep the simulation plane and 2D sprite renderer on the same explicit coordinate convention; visual effects must not feed back into physics.
 - Render vehicle pose from simulation state; visuals must not drive flight physics.
 - Use LOD, pooled particles and bounded effects.
 - Touch controls are large, configurable and safe-area aware.
@@ -242,7 +242,7 @@ Exit: schema tests pass; deterministic replay matches within declared tolerances
 1. Adapt the simplest relevant ascent model from stevederico/starship-sim into GDScript, preserving MIT attribution and documenting changed assumptions.
 2. Implement mass, gravity, thrust, throttle, fuel consumption, atmospheric density, drag and pitch control in SI units.
 3. Add fixed-step runner, scenario seed, telemetry/event recorder and restart.
-4. Add manual touch input and basic stability assist; use a temporary 2D/2.5D placeholder vehicle if necessary.
+4. Add manual touch input and basic stability assist; use a temporary 2D sprite placeholder vehicle if necessary.
 5. Add regression scenarios for pad ignition, liftoff, throttle, pitch, fuel depletion, engine-out and deterministic repeat.
 Exit: repeatable player-controlled powered ascent; critical values logged; physics runner independent of UI.
 
