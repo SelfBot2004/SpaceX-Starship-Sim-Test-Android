@@ -47,6 +47,30 @@ func ignite_active_stage(throttle_command: float = 1.0) -> bool:
 		_sync_vehicle_from_stack()
 	return success
 
+func command_active_stage_gimbal(angle_rad: float) -> bool:
+	var active = stack.active_stage()
+	if active == null or not active.attached:
+		return false
+	active.gimbal_command_rad = clampf(angle_rad, -absf(active.maximum_gimbal_angle_rad), absf(active.maximum_gimbal_angle_rad))
+	stack.events.append({"event": "GIMBAL_COMMAND", "stage_id": active.stage_id, "angle_rad": active.gimbal_command_rad})
+	return true
+
+func fail_active_engine(engine_index: int) -> bool:
+	var active = stack.active_stage()
+	if active == null or not active.fail_engine(engine_index):
+		return false
+	stack.events.append({"event": "ENGINE_FAILURE", "stage_id": active.stage_id, "engine_index": engine_index, "active_engine_count": active.active_engine_count()})
+	_sync_vehicle_from_stack()
+	return true
+
+func restore_active_engine(engine_index: int) -> bool:
+	var active = stack.active_stage()
+	if active == null or not active.restore_engine(engine_index):
+		return false
+	stack.events.append({"event": "ENGINE_RESTORED", "stage_id": active.stage_id, "engine_index": engine_index, "active_engine_count": active.active_engine_count()})
+	_sync_vehicle_from_stack()
+	return true
+
 func arm_hot_staging() -> bool:
 	return stack.arm_hot_staging()
 
