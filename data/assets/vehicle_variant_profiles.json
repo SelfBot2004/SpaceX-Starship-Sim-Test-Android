@@ -1,0 +1,128 @@
+{
+  "schema_version": "1.0.0",
+  "units": "SI",
+  "evidence_classes": [
+    "PUBLISHED",
+    "OBSERVED",
+    "MEASURED_ESTIMATE",
+    "INFERRED",
+    "FICTIONAL_GAMEPLAY"
+  ],
+  "profiles": [
+    {
+      "id": "SHIP-V3-PUBLIC",
+      "family": "STARSHIP",
+      "generation": "V3",
+      "status": "current_public_reference",
+      "dimensions_m": {
+        "height": {
+          "value": 52,
+          "confidence": "PUBLISHED_ROUNDED"
+        },
+        "diameter": {
+          "value": 9,
+          "confidence": "PUBLISHED_ROUNDED"
+        }
+      },
+      "features": {
+        "aft_flap_actuation": "single_actuator_three_motors_per_flap",
+        "docking_drogues": 4,
+        "propellant_transfer_connections": true,
+        "rcs": "revised",
+        "propulsion": "clean_sheet_raptor_3_compatible",
+        "pez": "enhanced"
+      },
+      "source_urls": [
+        "https://new.spacex.com/vehicles/starship",
+        "https://new.spacex.com/updates"
+      ],
+      "geometry_state": "requires_photo_calibration"
+    },
+    {
+      "id": "BSTR-V3-PUBLIC",
+      "family": "SUPER_HEAVY",
+      "generation": "V3",
+      "status": "current_public_reference",
+      "dimensions_m": {
+        "height": {
+          "value": 72,
+          "confidence": "PUBLISHED_ROUNDED"
+        },
+        "diameter": {
+          "value": 9,
+          "confidence": "PUBLISHED_ROUNDED"
+        }
+      },
+      "features": {
+        "grid_fin_count": 3,
+        "grid_fin_planform_change": "each_50_percent_larger",
+        "grid_fin_clocking": "revised",
+        "grid_fin_vertical_placement": "lowered",
+        "grid_fin_actuator": "internal_to_main_tank_structure",
+        "catch_point": "new_generation",
+        "hot_stage": "integrated"
+      },
+      "source_urls": [
+        "https://new.spacex.com/vehicles/starship",
+        "https://new.spacex.com/updates"
+      ],
+      "geometry_state": "requires_photo_calibration"
+    },
+    {
+      "id": "RAPTOR-3-PUBLIC",
+      "family": "RAPTOR",
+      "generation": "R3",
+      "status": "current_public_reference",
+      "features": {
+        "sea_level_thrust_tf": 250,
+        "vacuum_thrust_tf": 275,
+        "external_sensor_controller_integration": true,
+        "individual_engine_shrouds": "removed_from_V3_external_configuration",
+        "ignition": "redesigned"
+      },
+      "source_urls": [
+        "https://new.spacex.com/updates"
+      ],
+      "geometry_state": "generic_proxy_only"
+    },
+    {
+      "id": "OLM-PAD2-PUBLIC",
+      "family": "OLM",
+      "generation": "PAD2",
+      "status": "current_public_reference",
+      "features": {
+        "mount": "redesigned",
+        "hold_downs": "redesigned_load_sharing",
+        "flame_diverter": "bidirectional",
+        "top_deck_flame_deflector": true,
+        "booster_qd": "separate_methane_and_oxygen_mechanisms",
+        "valve_bunker": "hardened"
+      },
+      "source_urls": [
+        "https://new.spacex.com/updates"
+      ],
+      "geometry_state": "schematic_blockout_only"
+    },
+    {
+      "id": "TOWER-PAD2-PUBLIC",
+      "family": "TOWER",
+      "generation": "TOWER2_PAD2",
+      "status": "current_public_reference",
+      "features": {
+        "chopsticks": "shorter",
+        "primary_actuators": "electromechanical",
+        "ship_qd_arm": "strengthened_repackaged_increased_rotation"
+      },
+      "source_urls": [
+        "https://new.spacex.com/updates"
+      ],
+      "geometry_state": "generic_proxy_only"
+    }
+  ],
+  "rules": [
+    "Do not extrapolate current-generation features onto historical hardware",
+    "A published envelope does not establish detailed surface geometry",
+    "Keep unknown dimensions null until measured or explicitly inferred",
+    "Never label a speculative internal layout as official"
+  ]
+}
