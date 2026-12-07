@@ -352,3 +352,15 @@ This ledger records code that has been added to the rewrite branch; it does not 
 - Added planar circular-orbit insertion guidance and the `ORBITAL_INSERTION` flight-plan action. This remains a local tangent-plane approximation, not full inertial orbital propagation.
 - Added phased booster boostback/entry/landing/terminal guidance, catch-envelope telemetry and a `BOOSTER_RECOVERY` flight-plan action. Tower contact physics, grid-fin aerodynamics and engine relight constraints remain outstanding.
 - Added dedicated landing, orbital guidance and booster recovery regression scripts to CI. All suites remain pending actual runner execution.
+
+
+### Current phase status — 7 December 2026
+
+- **Foundation:** Android project scaffold, diagnostics, export configuration and QA workflow are present. Export is still unverified because GitHub Actions jobs remain queued.
+- **Playable flight slice:** 2D ascent physics, manual throttle/pitch, gravity-turn autopilot, telemetry and a temporary on-screen flight console are implemented.
+- **Flight plans:** versioned plan data, JSON save/load, first-step altitude editing in the app and sequential execution are implemented.
+- **Vehicle stack:** booster/ship stage graph, active-stage propellant isolation, hot-staging event and detached ballistic booster body are implemented.
+- **Orbital:** analytical two-body utilities and a local-tangent circular insertion controller are implemented; full inertial orbit propagation remains open.
+- **Ship landing:** prototype vertical powered-descent controller is implemented; aerodynamic entry, belly-flop, flip and landing site contact are open.
+- **Booster recovery:** simplified boostback/entry/landing guidance and catch-envelope detection are implemented; grid-fin forces, engine relight, tower geometry and physical catch contact are open.
+- **QA:** startup, physics, execution, staging, orbit, landing, orbital guidance and booster guidance suites are configured in CI. None are marked passed until Actions executes them.
