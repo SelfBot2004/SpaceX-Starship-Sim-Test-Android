@@ -42,11 +42,17 @@ func _run() -> void:
 	var booster_config: Dictionary = profile.duplicate(true)
 	booster_config["hot_staging_required"] = true
 	_expect(booster.configure(booster_config), "The evidence-labelled V3 booster must configure.")
+	# Runtime mass/centre-of-mass changes are committed to the physics server on
+	# a physics tick. Do not connect or thrust against stale pre-configuration mass.
+	await physics_frame
 	if not booster.configured:
 		_cleanup(ship, booster, stack)
 		return
 
 	_expect(stack.connect_stages(ship, booster, "integrated_ship_001", "integrated_stack_001"), "Ship and Super Heavy must connect as one rigid stack.")
+	# Let the newly-created interstage constraint and attached COM mode settle
+	# before ignition so the first thrust tick cannot use stale solver state.
+	await physics_frame
 	_expect(booster.set_flight_phase("ASCENT"), "The booster must enter powered ascent.")
 	for engine in booster.engine_states:
 		_expect(booster.set_engine_running(str(engine.get("id", "")), true), "Every configured booster engine must accept its ignition command.")
