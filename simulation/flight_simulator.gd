@@ -126,7 +126,7 @@ func start_plan(plan: FlightPlan = null) -> bool:
 	autopilot.disengage()
 	vehicle.powered = true
 	_apply_current_step()
-	return true
+	return plan_running
 
 func stop_plan() -> void:
 	plan_running = false
