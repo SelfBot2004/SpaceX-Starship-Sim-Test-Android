@@ -306,3 +306,30 @@ Exit: documented green regression campaign, required device tests passed or expl
 - Physical-device acceptance: not run until a suitable APK and playable systems exist.
 
 **Immediate next task: Gate A.** Verify the scaffold can export a CI APK. Then proceed to Gate B and Gate C without building the full editor or environment prematurely.
+
+
+## 13. Live implementation ledger — 7 December 2026
+
+This ledger records code that has been added to the rewrite branch; it does not mark a gate passed until CI and scenario evidence support it.
+
+| Work item | Repository state | Gate |
+|---|---|---|
+| Godot Android shell, startup scene and diagnostics | Implemented | Phase 0 / CI pending |
+| Deterministic SI flight helper functions | Implemented | Phase 1 / CI pending |
+| 2D flight body with thrust, gravity, drag, propellant burn and telemetry | Implemented | Phase 1 / CI pending |
+| Interactive prototype console with throttle, pitch, reset and telemetry | Implemented | Phase 1 / device validation pending |
+| Gravity-turn autopilot and manual override | Implemented | Phase 1 / CI pending |
+| Editable versioned flight-plan sequence with JSON save/load | Implemented | Phase 1 / CI pending |
+| Integrated plan execution and bounded telemetry history | Implemented | Phase 1 / CI pending |
+| Data-driven booster/ship stage definitions and stack mass accounting | Implemented | Phase 2 / CI pending |
+| Upper-stage pre-ignition and hot-stage separation event | Implemented | Phase 2 / CI pending |
+| Automated execution and staging test suites | Added to CI workflow | Awaiting GitHub Actions execution |
+
+### Known limitations of this first implementation pass
+
+- The atmosphere is a simple exponential approximation and aerodynamic lift, torque, gimbal dynamics and wind-field modelling are not yet implemented.
+- The console is a functional engineering prototype, not the final visual flight interface.
+- Stage configuration defaults are explicitly prototype placeholders; use the preserved research/configuration archive for evidence-tagged values before realism claims.
+- Stage separation currently updates the stage graph and event journal; it is not yet coupled to two independently simulated rigid bodies.
+- Flight plans currently execute a small set of altitude/phase actions. Full orbital insertion, entry, landing and recovery manoeuvres remain to be implemented.
+- No complete flight campaign, successful APK export or physical-device acceptance is claimed until the relevant CI/device evidence exists.
