@@ -1,0 +1,31 @@
+extends SceneTree
+
+const Guidance = preload("res://simulation/orbital_guidance.gd")
+var failures: Array[String] = []
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
+	var guidance = Guidance.new()
+	guidance.configure(200000.0)
+	var initial := guidance.compute(100000.0, 1000.0, 100.0, 100000.0, 2000000.0)
+	_check(float(initial.target_circular_speed_m_s) > 7700.0, "Orbital guidance calculates LEO circular speed")
+	_check(float(initial.pitch_rad) > 0.0, "Horizontal velocity deficit commands downrange pitch")
+	_check(float(initial.throttle) >= 0.0 and float(initial.throttle) <= 1.0, "Orbital throttle is bounded")
+	var settled := guidance.compute(200000.0, float(initial.target_circular_speed_m_s), 0.0, 100000.0, 2000000.0)
+	_check(bool(settled.complete), "Guidance recognises near-circular target conditions")
+	if failures.is_empty():
+		print("ORBITAL_GUIDANCE_TESTS_PASS")
+		quit(0)
+	else:
+		for failure in failures:
+			push_error(failure)
+		print("ORBITAL_GUIDANCE_TESTS_FAIL count=%d" % failures.size())
+		quit(1)
+
+func _check(condition: bool, description: String) -> void:
+	if condition:
+		print("PASS: " + description)
+	else:
+		failures.append(description)
