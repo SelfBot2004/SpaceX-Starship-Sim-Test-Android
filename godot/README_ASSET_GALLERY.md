@@ -5,7 +5,7 @@ The gallery is a separate inspection scene and does not replace the flight simul
 ## Open in Godot
 1. Open the project at this folder's parent: the Godot project root is this `godot/` directory.
 2. Open `scenes/asset_gallery.tscn`.
-3. Run the scene and use the left-hand list to switch between Starship V1/V2/V3, Super Heavy V1/V2/V3, Raptor, Mechazilla, Pad 2 OLM, propellant farm, transporter, recovery barge, production hangar, satellite payload, lunar HLS and inspection stand.
+3. Run the scene and use the left-hand list to switch between Starship V1/V2/V3, Super Heavy V1/V2/V3, Raptor, Mechazilla, Pad 2 OLM, propellant farm, transporter, recovery barge, production hangar, satellite payload, lunar HLS and inspection stand, coastal terrain, ocean tile, engine plume, re-entry plasma, TPS damage panel and mission-control console.
 4. Individual preview scenes are in `scenes/assets/` and can be opened directly in the editor.
 
 ## Headless smoke test
@@ -15,7 +15,7 @@ Run from a machine with Godot 4.4.1 installed:
 godot --headless --path godot --script tests/test_procedural_asset_previews.gd
 ```
 
-The smoke test checks that all twelve PackedScenes load, generate visible mesh instances and (for the four vehicle/hardware generators) create five LOD holders. It does not validate dimensional accuracy, material quality, collision, articulation or Android performance.
+The smoke test checks that all eighteen PackedScenes load, generate visible mesh instances and (for the four vehicle/hardware generators) create five LOD holders. It does not validate dimensional accuracy, material quality, collision, articulation or Android performance.
 
 ## Current limitations
 All six outputs are procedural blockouts. The Pad 2 and tank-farm assets are schematic. Raptor external proportions are generic. Tower dimensions are provisional. No calibrated photo overlays, production UVs, final PBR atlases, physics contact proxies or device profiling are claimed. Do not use the generated meshes as authoritative engineering drawings.
