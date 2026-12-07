@@ -241,7 +241,7 @@ func _add_truss_strut(strut_name: String, from_point: Vector3, to_point: Vector3
 
 
 func arm_for_hot_staging() -> bool:
-	if ring_state != "READY" or structural_damage_fraction >= 1.0 or thermal_damage_fraction >= 1.0:
+	if ring_state != "READY" or structural_damage_fraction >= 1.0 or thermal_damage_fraction >= 1.0 or forward_dome_damage_fraction >= 1.0:
 		return false
 	ring_state = "ARMED"
 	return true
@@ -258,7 +258,7 @@ func register_ship_ignition(engine_count: int, thrust_fraction: float) -> bool:
 
 
 func is_separation_ready() -> bool:
-	return ring_state == "EXPOSED" and ship_ignition_seen and structural_damage_fraction < 1.0 and thermal_damage_fraction < 1.0
+	return ring_state == "EXPOSED" and ship_ignition_seen and structural_damage_fraction < 1.0 and thermal_damage_fraction < 1.0 and forward_dome_damage_fraction < 1.0
 
 
 func complete_stage_separation() -> bool:
