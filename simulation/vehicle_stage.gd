@@ -12,6 +12,34 @@ var engine_count := 1
 var attached := true
 var engines_ignited := false
 var throttle := 0.0
+var failed_engine_indices: Array[int] = []
+var maximum_gimbal_angle_rad := deg_to_rad(5.0)
+var gimbal_command_rad := 0.0
+
+func active_engine_count() -> int:
+	return maxi(0, engine_count - failed_engine_indices.size())
+
+func available_thrust_n() -> float:
+	if engine_count <= 0:
+		return 0.0
+	return maxf(0.0, thrust_n) * float(active_engine_count()) / float(engine_count)
+
+func gimbal_angle_rad() -> float:
+	return clampf(gimbal_command_rad, -absf(maximum_gimbal_angle_rad), absf(maximum_gimbal_angle_rad))
+
+func fail_engine(engine_index: int) -> bool:
+	if engine_index < 0 or engine_index >= engine_count or failed_engine_indices.has(engine_index):
+		return false
+	failed_engine_indices.append(engine_index)
+	failed_engine_indices.sort()
+	return true
+
+func restore_engine(engine_index: int) -> bool:
+	var index := failed_engine_indices.find(engine_index)
+	if index < 0:
+		return false
+	failed_engine_indices.remove_at(index)
+	return true
 
 func total_mass_kg() -> float:
 	return dry_mass_kg + propellant_mass_kg if attached else 0.0
@@ -19,7 +47,7 @@ func total_mass_kg() -> float:
 func current_thrust_n() -> float:
 	if not attached or not engines_ignited:
 		return 0.0
-	return maxf(0.0, thrust_n * clampf(throttle, 0.0, 1.0))
+	return available_thrust_n() * clampf(throttle, 0.0, 1.0)
 
 func to_dict() -> Dictionary:
 	return {
@@ -27,7 +55,10 @@ func to_dict() -> Dictionary:
 		"dry_mass_kg": dry_mass_kg, "propellant_mass_kg": propellant_mass_kg,
 		"thrust_n": thrust_n, "specific_impulse_s": specific_impulse_s,
 		"engine_count": engine_count, "attached": attached,
-		"engines_ignited": engines_ignited, "throttle": throttle
+		"engines_ignited": engines_ignited, "throttle": throttle,
+		"failed_engine_indices": failed_engine_indices.duplicate(),
+		"maximum_gimbal_angle_rad": maximum_gimbal_angle_rad,
+		"gimbal_command_rad": gimbal_command_rad
 	}
 
 static func from_dict(data: Dictionary) -> VehicleStage:
@@ -42,4 +73,9 @@ static func from_dict(data: Dictionary) -> VehicleStage:
 	stage.attached = bool(data.get("attached", true))
 	stage.engines_ignited = bool(data.get("engines_ignited", false))
 	stage.throttle = clampf(float(data.get("throttle", 0.0)), 0.0, 1.0)
+	stage.maximum_gimbal_angle_rad = clampf(float(data.get("maximum_gimbal_angle_rad", deg_to_rad(5.0))), 0.0, deg_to_rad(15.0))
+	stage.gimbal_command_rad = clampf(float(data.get("gimbal_command_rad", 0.0)), -stage.maximum_gimbal_angle_rad, stage.maximum_gimbal_angle_rad)
+	var failed: Array = data.get("failed_engine_indices", [])
+	for engine_index in failed:
+		stage.fail_engine(int(engine_index))
 	return stage
