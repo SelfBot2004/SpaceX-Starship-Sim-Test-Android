@@ -199,3 +199,19 @@ The audit is recorded in `docs/CODE_REUSE_AUDIT.md`. No upstream source has been
 ## 11. Implementation bias
 
 If an upstream implementation is already close to the required behaviour and has a compatible permissive licence, port it instead of rewriting it. If its framework, complexity or licence creates more work than it saves, study the algorithm and implement a smaller independent version. Do not add 6-DOF, MPC, machine learning, large world streaming or high-end rendering simply because a reference project contains them.
+
+
+## 12. Android application and QA foundation
+
+The repository now has a minimal Godot 4.4.1 application shell and Android arm64 debug export preset. The application ID is `com.selfbot2004.starshipflightsandbox`, display name is `Starship Flight Sandbox`, and the initial version is `0.1.0 (1)`. The shell includes a startup scene, bootstrap script and local JSONL diagnostics. This is a structural foundation only; no flight systems are integrated.
+
+A GitHub Actions workflow validates project/QA files, imports the Godot project, runs a headless startup smoke test and attempts an Android debug APK export. The workflow has not yet been run on GitHub, so export success is not claimed.
+
+The QA foundation carries forward the prior system:
+- 15 specialist AI review personas with evidence-linked findings, confidence, reproduction steps and severity-ranked recommendations. They are not represented as 15 human testers.
+- 40–80 complete deterministic/seeded flight campaigns across vehicle, propulsion, aero/control, environment, guidance, mission and persistence dimensions. Unit tests do not count as flights.
+- Local-first structured logs and run reports with build SHA, app/model version, scenario, seed, vehicle configuration, telemetry and event journal.
+- The 10-test physical Galaxy A15 acceptance suite, recorded separately from CI and emulator checks.
+- Optional Cloudflare reporting to the existing D1 `debugtest` database and R2 `appdebugtest` bucket. Cloud ingestion is not configured or claimed live in this scaffold; local evidence remains authoritative.
+
+Current QA status: bootstrap smoke test is implemented but not yet executed; complete-flight campaign is BLOCKED until the new simulation runner exists; all physical-device tests are NOT RUN. See `qa/README.md` and `qa/DEVICE_ACCEPTANCE.md`.
