@@ -40,13 +40,19 @@ func rebuild() -> void:
 		var holder := Node3D.new()
 		holder.name = "LOD%d" % lod
 		add_child(holder)
-		holder.owner = get_tree().edited_scene_root if Engine.is_editor_hint() else null
 		var segments := LOD_SEGMENTS[lod] if generate_all_lods else clampi(preview_segments, 8, 128)
 		if vehicle_kind == VehicleKind.STARSHIP:
 			_build_starship(holder, segments, lod)
 		else:
 			_build_booster(holder, segments, lod)
 		_apply_lod_ranges(holder, lod)
+		if Engine.is_editor_hint():
+			_assign_owner_recursive(holder, get_tree().edited_scene_root)
+
+func _assign_owner_recursive(node: Node, scene_root: Node) -> void:
+	node.owner = scene_root
+	for child in node.get_children():
+		_assign_owner_recursive(child, scene_root)
 
 func _apply_lod_ranges(node: Node, lod: int) -> void:
 	if node is GeometryInstance3D:
@@ -150,7 +156,7 @@ func _build_starship(root: Node3D, seg: int, lod: int) -> void:
 		engine.name = "Engine_mount_%02d" % i
 		engine.position = Vector3(x, -0.15, z)
 		root.add_child(engine)
-		_lathe(engine, [Vector2(0.34, 0.0), Vector2(0.42, -0.35), Vector2(0.52, -1.1), Vector2(0.68, -1.8)], max(8, seg / 4), dark, "Raptor_bell_proxy")
+		_lathe(engine, [Vector2(0.34, 0.0), Vector2(0.42, -0.35), Vector2(0.52, -1.1), Vector2(0.68, -1.8)], max(8, seg >> 2), dark, "Raptor_bell_proxy")
 	# Tile-field panels are modular patches, not a painted black half-cylinder.
 	if lod <= 1:
 		for row in range(8):
@@ -197,6 +203,6 @@ func _build_booster(root: Node3D, seg: int, lod: int) -> void:
 		engine.name = "Engine_mount_%02d" % i
 		engine.position = Vector3(cos(angle) * r, 0.15, sin(angle) * r)
 		root.add_child(engine)
-		_lathe(engine, [Vector2(0.25, 0), Vector2(0.32, -0.3), Vector2(0.48, -1.0), Vector2(0.62, -1.6)], max(8, seg / 8), dark, "Raptor_bell_proxy")
+		_lathe(engine, [Vector2(0.25, 0), Vector2(0.32, -0.3), Vector2(0.48, -1.0), Vector2(0.62, -1.6)], max(8, seg >> 3), dark, "Raptor_bell_proxy")
 	# Integrated V3 hot-stage deck is structurally distinct from older interstage variants.
 	_lathe(root, [Vector2(4.5, 65.4), Vector2(4.5, 66.8)], seg, metal, "Integrated_hot_stage_interface")
