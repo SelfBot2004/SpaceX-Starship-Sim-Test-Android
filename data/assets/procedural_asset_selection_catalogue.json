@@ -15,8 +15,8 @@
     {
       "id": "SHIP-PROC-001",
       "name": "Starship upper-stage procedural preview",
-      "scene": "scenes/assets/starship_procedural_preview.tscn",
-      "generator": "tools/procedural_assets/procedural_vehicle_asset.gd",
+      "scene": "godot/scenes/assets/starship_procedural_preview.tscn",
+      "generator": "godot/tools/procedural_assets/procedural_vehicle_asset.gd",
       "status": "procedural_blockout",
       "variants": [
         "V1",
@@ -66,8 +66,8 @@
     {
       "id": "BSTR-PROC-001",
       "name": "Super Heavy procedural preview",
-      "scene": "scenes/assets/super_heavy_procedural_preview.tscn",
-      "generator": "tools/procedural_assets/procedural_vehicle_asset.gd",
+      "scene": "godot/scenes/assets/super_heavy_procedural_preview.tscn",
+      "generator": "godot/tools/procedural_assets/procedural_vehicle_asset.gd",
       "status": "procedural_blockout",
       "variants": [
         "early_BN",
@@ -126,8 +126,8 @@
     {
       "id": "RAPT-PROC-001",
       "name": "Raptor engine procedural assembly preview",
-      "scene": "scenes/assets/raptor_engine_procedural_preview.tscn",
-      "generator": "tools/procedural_assets/procedural_hardware_asset.gd",
+      "scene": "godot/scenes/assets/raptor_engine_procedural_preview.tscn",
+      "generator": "godot/tools/procedural_assets/procedural_hardware_asset.gd",
       "status": "procedural_blockout",
       "variants": [
         "Raptor 1 sea-level",
@@ -157,8 +157,8 @@
     {
       "id": "MECH-PROC-001",
       "name": "Mechazilla tower and carriage procedural preview",
-      "scene": "scenes/assets/mechazilla_tower_procedural_preview.tscn",
-      "generator": "tools/procedural_assets/procedural_hardware_asset.gd",
+      "scene": "godot/scenes/assets/mechazilla_tower_procedural_preview.tscn",
+      "generator": "godot/tools/procedural_assets/procedural_hardware_asset.gd",
       "status": "procedural_blockout",
       "variants": [
         "Tower 1 study",
@@ -184,8 +184,8 @@
     {
       "id": "OLM-PROC-001",
       "name": "Pad 2 orbital launch mount procedural study",
-      "scene": "scenes/assets/olm_pad2_procedural_preview.tscn",
-      "generator": "tools/procedural_assets/procedural_ground_asset.gd",
+      "scene": "godot/scenes/assets/olm_pad2_procedural_preview.tscn",
+      "generator": "godot/tools/procedural_assets/procedural_ground_asset.gd",
       "status": "schematic_blockout",
       "variants": [
         "Pad 2 study"
@@ -212,8 +212,8 @@
     {
       "id": "FARM-PROC-001",
       "name": "Propellant farm procedural study",
-      "scene": "scenes/assets/propellant_farm_procedural_preview.tscn",
-      "generator": "tools/procedural_assets/procedural_ground_asset.gd",
+      "scene": "godot/scenes/assets/propellant_farm_procedural_preview.tscn",
+      "generator": "godot/tools/procedural_assets/procedural_ground_asset.gd",
       "status": "schematic_blockout",
       "variants": [
         "Generic cryogenic farm study"
