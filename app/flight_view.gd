@@ -112,14 +112,13 @@ func _draw_dual_catch_towers(w: float, ground_y: float, visual_scale: float, sim
 	draw_texture_rect_region(DUAL_TOWER_ATLAS, Rect2(left_x - pad_width * 0.5, ground_y - pad_height, pad_width, pad_height), Rect2(0.0, 256.0, 128.0, 256.0))
 	draw_texture_rect_region(DUAL_TOWER_ATLAS, Rect2(right_x - pad_width * 0.5, ground_y - pad_height, pad_width, pad_height), Rect2(128.0, 256.0, 128.0, 256.0))
 	# Left tower arms point inward; right tower arms are mirrored by a 180-degree pivot.
-	var idle_opening := sinf(sim_time * 0.18) * 0.018
 	for arm_index in range(2):
 		var vertical_offset := (float(arm_index) - 0.5) * 13.0 * visual_scale
 		var left_pivot := Vector2(left_x + tower_width * 0.28, catch_y + vertical_offset)
-		draw_set_transform(left_pivot, (0.06 if arm_index == 0 else -0.06) + idle_opening, Vector2.ONE)
+		draw_set_transform(left_pivot, (0.06 if arm_index == 0 else -0.06), Vector2.ONE)
 		draw_texture_rect_region(DUAL_TOWER_ATLAS, Rect2(0.0, -arm_height * 0.5, arm_length, arm_height), Rect2(256.0, 45.0, 128.0, 40.0))
 		var right_pivot := Vector2(right_x - tower_width * 0.28, catch_y + vertical_offset)
-		draw_set_transform(right_pivot, PI + (-0.06 if arm_index == 0 else 0.06) - idle_opening, Vector2.ONE)
+		draw_set_transform(right_pivot, PI + (-0.06 if arm_index == 0 else 0.06), Vector2.ONE)
 		draw_texture_rect_region(DUAL_TOWER_ATLAS, Rect2(0.0, -arm_height * 0.5, arm_length, arm_height), Rect2(256.0, 0.0, 128.0, 128.0))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	_draw_hud_text(Vector2(left_x - 31.0, ground_y + 13.0), "PAD 1", 9, Color(0.74, 0.82, 0.86))
