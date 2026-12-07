@@ -8,7 +8,7 @@ This branch contains an interactive 2D flight sandbox prototype. It is not a 3D 
 
 1. Launch the app and confirm the vehicle is on the pad.
 2. Use **FLIGHT PLAN** for the automated full mission, or **IGNITE** followed by manual throttle and pitch.
-3. The default plan commands vertical ascent, gravity turn, upper-stage pre-ignition, stage separation, orbital insertion, ship deorbit/entry, landing and engine cutoff.
+3. The default plan commands vertical ascent, gravity turn, upper-stage pre-ignition, stage separation, concurrent booster-return guidance, orbital insertion, ship deorbit/entry, landing and engine cutoff.
 4. Use **TIME 1X** to cycle through 1x, 2x, 5x and 10x simulation speed.
 
 ## Manual controls
