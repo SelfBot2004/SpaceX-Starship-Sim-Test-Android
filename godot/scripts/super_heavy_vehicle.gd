@@ -59,6 +59,8 @@ var visual_overall_height := 72.3
 var hot_staging_ring: HotStagingRing
 var hot_staging_required := false
 var engine_restart_cooldown_s := 0.4
+var _pending_propulsion_force_world := Vector3.ZERO
+var _pending_propulsion_torque_world := Vector3.ZERO
 
 
 func _ready() -> void:
@@ -647,11 +649,10 @@ func simulate_propulsion_step(delta_s: float, apply_to_body: bool = true) -> Dic
 			var gimbal: Vector2 = engine.get("gimbal_actual_rad",Vector2.ZERO)
 			var thrust_axis_local := Vector3(sin(gimbal.x),cos(gimbal.x)*cos(gimbal.y),sin(gimbal.y)).normalized()
 			var force_world := global_basis * thrust_axis_local * engine_thrust
-			# Apply translation explicitly at the centre of mass and preserve each
-			# engine's lever-arm moment as a separate torque. This avoids ambiguity
-			# in the RigidBody3D.apply_force position offset during stacked ascent.
-			apply_central_force(force_world)
-			apply_torque((global_basis * local_position).cross(force_world))
+			# Accumulate forces for the rigid-body integration callback. This keeps
+			# propulsion and torque in the same physics integration as joint impulses.
+			_pending_propulsion_force_world += force_world
+			_pending_propulsion_torque_world += (global_basis * local_position).cross(force_world)
 	if propellant_remaining_kg <= 0.0:
 		for index in range(engine_states.size()):
 			engine_states[index]["running"] = false
@@ -1085,6 +1086,15 @@ func _vector_from_value(value: Variant) -> Vector3:
 	if value is Array and value.size() >= 3:
 		return Vector3(float(value[0]), float(value[1]), float(value[2]))
 	return Vector3.ZERO
+
+
+func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
+	if _pending_propulsion_force_world.length_squared() > 0.0:
+		state.apply_central_force(_pending_propulsion_force_world)
+	if _pending_propulsion_torque_world.length_squared() > 0.0:
+		state.apply_torque(_pending_propulsion_torque_world)
+	_pending_propulsion_force_world = Vector3.ZERO
+	_pending_propulsion_torque_world = Vector3.ZERO
 
 
 func _physics_process(delta: float) -> void:
