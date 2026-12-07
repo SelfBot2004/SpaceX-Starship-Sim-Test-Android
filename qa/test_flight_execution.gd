@@ -46,6 +46,16 @@ func _run() -> void:
 	var booster_start_altitude := staging_sim.booster_body.position_m.y
 	staging_sim.step(1.0 / 60.0, 0.0, 0.0)
 	_check(staging_sim.booster_body.position_m.y <= booster_start_altitude + 1.0, "Detached booster continues independent ballistic simulation")
+	var plan_sim = Simulator.new()
+	var executable_plan = FlightPlanModel.new()
+	executable_plan.steps = [
+		{"id": "vertical", "action": "AUTOPILOT_VERTICAL", "target_altitude_m": 0.0, "enabled": true},
+		{"id": "cutoff", "action": "CUTOFF", "enabled": true}
+	]
+	_check(plan_sim.start_plan(executable_plan), "Simulator accepts an executable flight plan")
+	plan_sim.step(1.0 / 60.0)
+	_check(not plan_sim.plan_running, "Plan advances through altitude trigger to terminal cutoff")
+	_check(not plan_sim.stack.active_stage().engines_ignited, "Plan cutoff shuts down active-stage engines")
 	var controller = Autopilot.new()
 	controller.engage(Autopilot.Mode.GRAVITY_TURN, 80000.0)
 	var command: Dictionary = controller.compute_commands({"altitude_m": 40000.0, "attitude_rad": 0.0, "vertical_speed_m_s": 100.0}, 1.0)
