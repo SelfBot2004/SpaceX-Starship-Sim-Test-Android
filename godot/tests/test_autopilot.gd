@@ -81,17 +81,46 @@ func _run_tests() -> void:
 	vehicle.catch_arms_ready = false
 	vehicle._update_autopilot_touchdown()
 	_expect(vehicle.autopilot_phase != "CAUGHT", "Ship must not be captured while the chopsticks are open.")
+	var left_arm := Node3D.new()
+	left_arm.name = "ChopstickArmLeft"
+	left_arm.position = Vector3(-4.74,75.0,0.0)
+	root.add_child(left_arm)
+	var left_pad := StaticBody3D.new()
+	left_pad.name = "CatchPadContactBody"
+	var left_shape := CollisionShape3D.new()
+	var pad_shape := BoxShape3D.new()
+	pad_shape.size = Vector3(1.2,1.6,2.0)
+	left_shape.shape = pad_shape
+	left_pad.add_child(left_shape)
+	left_arm.add_child(left_pad)
+	var right_arm := Node3D.new()
+	right_arm.name = "ChopstickArmRight"
+	right_arm.position = Vector3(4.74,75.0,0.0)
+	root.add_child(right_arm)
+	var right_pad := StaticBody3D.new()
+	right_pad.name = "CatchPadContactBody"
+	var right_shape := CollisionShape3D.new()
+	var right_pad_shape := BoxShape3D.new()
+	right_pad_shape.size = Vector3(1.2,1.6,2.0)
+	right_shape.shape = right_pad_shape
+	right_pad.add_child(right_shape)
+	right_arm.add_child(right_pad)
+	await physics_frame
+	_expect(vehicle.get_contact_count() > 0, "Catch-pin collision proxies must report real rigid-body contact with the closed chopstick pads.")
+	var position_before_latch := vehicle.global_position
 	vehicle.catch_arms_ready = true
 	vehicle._update_autopilot_touchdown()
-	_expect(is_equal_approx(vehicle.global_position.y,58.0), "Catch should align the Ship origin so its catch-pin plane is at the 75 m chopstick height.")
-	_expect(vehicle.freeze, "A captured vehicle should stop simulating until reset.")
-	_expect(vehicle.autopilot_phase == "CAUGHT", "Both physical catch-pin proxy points must contact the closed chopstick pads before capture.")
+	_expect(vehicle.global_position.is_equal_approx(position_before_latch), "Physical capture must not teleport the Ship to a nominal catch transform.")
+	_expect(vehicle.catch_latched and vehicle.catch_latch_joints.size() == 2, "Both pin contacts must create two physical tower-supported latch joints.")
+	_expect(not vehicle.freeze, "A captured vehicle must remain a dynamic rigid body constrained by the catch joints.")
+	_expect(vehicle.autopilot_phase == "CAUGHT", "Both real catch-pin contacts must be present before capture.")
 	_expect(vehicle.touchdown_detected, "Catch flag should be set.")
 	vehicle.set_atmosphere_settings({"sea_level_density_kg_m3":1.5,"scale_height_m":9000.0,"gravity_m_s2":8.5,"wind_speed_m_s":12.0,"wind_direction_degrees":180.0})
 	_expect(is_equal_approx(float(vehicle.atmosphere_settings.sea_level_density_kg_m3),1.5),"Density setting should apply.")
 	_expect(is_equal_approx(float(vehicle.atmosphere_settings.wind_speed_m_s),12.0),"Wind setting should apply.")
 	vehicle.reset_flight_test()
 	_expect(vehicle.autopilot_phase == "IDLE","Reset should clear autopilot.")
+	_expect(not vehicle.catch_latched and vehicle.catch_latch_joints.is_empty(), "Reset should release both physical catch joints.")
 	vehicle.set_control_mode("AUTOPILOT")
 	vehicle.set_throttle(0.45)
 	vehicle._update_automated_flight(0.02,9.81,2250000.0)

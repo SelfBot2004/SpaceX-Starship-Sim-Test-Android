@@ -29,6 +29,8 @@ var rcs_available := true
 var rcs_active := false
 var rcs_demand := 0.0
 var catch_arms_ready := false
+var catch_latched := false
+var catch_latch_joints: Array[Generic6DOFJoint3D] = []
 var current_thrust_n := 0.0
 var dry_mass_kg := 120000.0
 var propellant_remaining_kg := 450000.0
@@ -85,6 +87,8 @@ var external_model_loaded := false
 var external_raptor_loaded := false
 
 func _ready() -> void:
+	contact_monitor = true
+	max_contacts_reported = 16
 	_load_configuration()
 	dry_mass_kg = float(config.get("dry_mass_kg", 120000.0))
 	initial_propellant_kg = float(config.get("propellant_mass_kg", 450000.0))
@@ -1483,35 +1487,88 @@ func request_automated_landing() -> void:
 		engine_running[i] = not engine_is_vacuum[i] and i != engine_out_index
 
 func _update_autopilot_touchdown() -> void:
-	if control_mode != "AUTOPILOT" or autopilot_phase != "LANDING" or not catch_arms_ready:
+	if control_mode != "AUTOPILOT" or autopilot_phase != "LANDING" or not catch_arms_ready or catch_latched:
 		return
-	# The Ship origin is 17 m below its catch-pin plane; the tower contact pads sit at 75 m.
-	# Both independent pin points must be inside their corresponding closed chopstick pads.
+	var left_pad_body: StaticBody3D
+	var right_pad_body: StaticBody3D
+	# Only real rigid-body contacts at the two dedicated pin collision shapes count.
+	# The broad hull touching a tower member cannot trigger capture.
+	for contact_index in range(get_contact_count()):
+		var collider := get_contact_collider_object(contact_index) as StaticBody3D
+		if collider == null or collider.name != "CatchPadContactBody":
+			continue
+		var arm_parent := collider.get_parent()
+		if arm_parent == null:
+			continue
+		var local_contact := get_contact_local_position(contact_index)
+		if arm_parent.name == "ChopstickArmLeft" and local_contact.distance_to(Vector3(-4.74,17.0,0.0)) <= 0.40:
+			left_pad_body = collider
+		elif arm_parent.name == "ChopstickArmRight" and local_contact.distance_to(Vector3(4.74,17.0,0.0)) <= 0.40:
+			right_pad_body = collider
+	if left_pad_body == null or right_pad_body == null:
+		return
+
 	var horizontal_speed := Vector2(linear_velocity.x,linear_velocity.z).length()
 	var upright_error := global_basis.y.angle_to(Vector3.UP)
-	var horizontal_error := Vector2(global_position.x-target_position.x,global_position.z-target_position.z).length()
-	var pin_y := global_position.y + 17.0
-	var left_pin := global_transform * Vector3(-4.74,17.0,0.0)
-	var right_pin := global_transform * Vector3(4.74,17.0,0.0)
-	var left_pad := target_position + Vector3(-5.25,catch_height_m,0.0)
-	var right_pad := target_position + Vector3(5.25,catch_height_m,0.0)
-	var left_contact := absf(left_pin.x-left_pad.x) <= 1.0 and absf(left_pin.y-left_pad.y) <= 1.1 and absf(left_pin.z-left_pad.z) <= 1.25
-	var right_contact := absf(right_pin.x-right_pad.x) <= 1.0 and absf(right_pin.y-right_pad.y) <= 1.1 and absf(right_pin.z-right_pad.z) <= 1.25
-	if left_contact and right_contact and absf(pin_y-catch_height_m) <= 1.1 and absf(global_position.y-catch_body_origin_m) <= 1.1 and absf(linear_velocity.y) <= 1.2 and horizontal_speed <= 1.0 and horizontal_error <= 1.0 and upright_error <= deg_to_rad(5.0):
-		autopilot_phase = "CAUGHT"
-		# Capture only after both catch pins have physically entered their pad envelopes.
-		# Do not teleport the vehicle to a nominal catch transform: the latch transfers
-		# the remaining small residual motion into a locked tower-supported state.
-		touchdown_detected = true
-		throttle_command = 0.0
-		shutdown_all_engines()
-		linear_velocity = Vector3.ZERO
-		angular_velocity = Vector3.ZERO
-		freeze = true
-		sleeping = true
-		last_flight_event = "TOWER_CATCH_CONTACT"
-		last_flight_event_detail = "left_pin_contact=true;right_pin_contact=true;position_preserved=true;residual_velocity_damped_by_latch=true"
-		flight_event_sequence += 1
+	if absf(linear_velocity.y) > 1.2 or horizontal_speed > 1.0 or angular_velocity.length() > 0.12 or upright_error > deg_to_rad(5.0):
+		return
+	if not _create_physical_catch_latch(left_pad_body,right_pad_body):
+		return
+
+	# The Ship remains a dynamic rigid body. Two locked joints transfer its residual
+	# translational and rotational loads into the two chopstick pad bodies.
+	catch_latched = true
+	autopilot_phase = "CAUGHT"
+	touchdown_detected = true
+	throttle_command = 0.0
+	shutdown_all_engines()
+	freeze = false
+	sleeping = false
+	last_flight_event = "TOWER_CATCH_CONTACT"
+	last_flight_event_detail = "left_pin_rigid_contact=true;right_pin_rigid_contact=true;latch_joints=2;position_preserved=true;residual_velocity_m_s=%.3f;angular_velocity_rad_s=%.3f;loads_transferred_through_constraints=true" % [linear_velocity.length(),angular_velocity.length()]
+	flight_event_sequence += 1
+
+
+func _create_physical_catch_latch(left_pad: StaticBody3D,right_pad: StaticBody3D) -> bool:
+	if left_pad == right_pad or get_parent() == null:
+		return false
+	var left_joint := _create_catch_joint(left_pad,Vector3(-4.74,17.0,0.0),"Left")
+	if left_joint == null:
+		return false
+	var right_joint := _create_catch_joint(right_pad,Vector3(4.74,17.0,0.0),"Right")
+	if right_joint == null:
+		left_joint.free()
+		return false
+	catch_latch_joints = [left_joint,right_joint]
+	return true
+
+
+func _create_catch_joint(pad_body: StaticBody3D,pin_local: Vector3,side: String) -> Generic6DOFJoint3D:
+	if not is_instance_valid(pad_body) or not pad_body.is_inside_tree():
+		return null
+	var joint := Generic6DOFJoint3D.new()
+	joint.name = "PhysicalMechazillaCatchJoint" + side
+	get_parent().add_child(joint)
+	joint.global_transform = Transform3D(global_basis,global_transform * pin_local)
+	joint.node_a = joint.get_path_to(self)
+	joint.node_b = joint.get_path_to(pad_body)
+	joint.exclude_nodes_from_collision = false
+	for axis in ["x","y","z"]:
+		joint.set("linear_limit_%s/enabled" % axis,true)
+		joint.set("linear_limit_%s/lower_distance" % axis,0.0)
+		joint.set("linear_limit_%s/upper_distance" % axis,0.0)
+		joint.set("angular_limit_%s/enabled" % axis,true)
+		joint.set("angular_limit_%s/lower_angle" % axis,0.0)
+		joint.set("angular_limit_%s/upper_angle" % axis,0.0)
+	return joint
+
+
+func _release_physical_catch_latch() -> void:
+	for joint in catch_latch_joints:
+		if is_instance_valid(joint):
+			joint.free()
+	catch_latch_joints.clear()
+	catch_latched = false
 
 func set_launch_site_origin(origin: Vector3) -> void:
 	launch_site_origin = origin
@@ -1559,6 +1616,7 @@ func reset_flight_test() -> void:
 	current_flap_deflections = [0.0,0.0,0.0,0.0]
 	for i in range(mini(flap_pivots.size(),flap_base_angles.size())):
 		flap_pivots[i].rotation.y = flap_base_angles[i]
+	_release_physical_catch_latch()
 	catch_arms_ready = false
 	touchdown_detected = false
 	max_q_pa = 0.0
