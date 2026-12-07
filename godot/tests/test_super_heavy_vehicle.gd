@@ -10,6 +10,8 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var booster = BoosterScript.new()
+	root.add_child(booster)
+	await process_frame
 	var config := {
 		"id": "qa_booster_config",
 		"vehicle_id": "booster_qa_01",
@@ -26,7 +28,7 @@ func _run() -> void:
 	_expect(booster.set_engine_running("missing_engine", true) == false, "Unknown engine ID must be rejected.")
 	booster.set_throttle(0.5)
 	var first: Dictionary = booster.simulate_propulsion_step(2.0, false)
-	var expected_thrust := 100000.0
+	var expected_thrust := 50000.0
 	var expected_flow := expected_thrust / (300.0 * BoosterScript.STANDARD_GRAVITY_M_S2)
 	_expect(bool(first.get("valid", false)), "Propulsion step should return a valid result.")
 	_expect(is_equal_approx(float(first.get("thrust_n", 0.0)), expected_thrust), "One active engine at half throttle should produce half configured thrust.")
@@ -35,6 +37,8 @@ func _run() -> void:
 
 	var saved: Dictionary = booster.get_persistent_state()
 	var restored = BoosterScript.new()
+	root.add_child(restored)
+	await process_frame
 	_expect(restored.configure(config), "A second booster instance should accept the same configuration.")
 	_expect(restored.apply_persistent_state(saved), "Booster state should restore against the matching configuration.")
 	_expect(is_equal_approx(restored.propellant_remaining_kg, booster.propellant_remaining_kg), "Restored booster must retain remaining propellant.")
@@ -51,6 +55,9 @@ func _run() -> void:
 	_expect(booster.set_engine_running("engine_a", true) == false, "Secured booster must reject engine starts.")
 	_expect(not booster.apply_persistent_state({"configuration_id":"qa_booster_config","propellant_remaining_kg":20000.0,"engine_states":[]}), "Invalid restored propellant or engine roster must be rejected.")
 
+	booster.queue_free()
+	restored.queue_free()
+	await process_frame
 	if failures.is_empty():
 		print("PASS: Super Heavy independent propulsion, mass-flow, engine state, phase gates and persistence contracts.")
 		quit(0)
