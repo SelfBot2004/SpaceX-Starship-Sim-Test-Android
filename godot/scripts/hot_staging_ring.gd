@@ -373,9 +373,17 @@ func restore_persistent_state(state: Dictionary) -> bool:
 	var saved_temperature := float(state.get("surface_temperature_k",-1.0))
 	var saved_structural := float(state.get("structural_damage_fraction",-1.0))
 	var saved_thermal := float(state.get("thermal_damage_fraction",-1.0))
-	if not is_finite(saved_temperature) or saved_temperature < 0.0 or saved_temperature > 4000.0:
+	var saved_dome_temperature := float(state.get("forward_dome_temperature_k",290.0))
+	var saved_dome_damage := float(state.get("forward_dome_damage_fraction",0.0))
+	var saved_dome_pressure_margin := float(state.get("forward_dome_pressure_margin",1.0))
+	var saved_actuator_state := str(state.get("actuator_state","NOT_APPLICABLE"))
+	if saved_actuator_state not in ["NOT_APPLICABLE","EXTENDED","RETRACTING","RETRACTED"]:
 		return false
-	if not is_finite(saved_structural) or saved_structural < 0.0 or saved_structural > 1.0 or not is_finite(saved_thermal) or saved_thermal < 0.0 or saved_thermal > 1.0:
+	if not is_finite(saved_temperature) or saved_temperature < 0.0 or saved_temperature > 4000.0 or not is_finite(saved_dome_temperature) or saved_dome_temperature < 0.0 or saved_dome_temperature > 4000.0:
+		return false
+	if not is_finite(saved_structural) or saved_structural < 0.0 or saved_structural > 1.0 or not is_finite(saved_thermal) or saved_thermal < 0.0 or saved_thermal > 1.0 or not is_finite(saved_dome_damage) or saved_dome_damage < 0.0 or saved_dome_damage > 1.0:
+		return false
+	if not is_finite(saved_dome_pressure_margin) or saved_dome_pressure_margin < 0.0 or saved_dome_pressure_margin > 1.5:
 		return false
 	var panels: Array[float] = []
 	for value in saved_panels:
@@ -391,11 +399,11 @@ func restore_persistent_state(state: Dictionary) -> bool:
 	peak_axial_load_n = maxf(float(state.get("peak_axial_load_n",0.0)),0.0)
 	structural_damage_fraction = saved_structural
 	thermal_damage_fraction = saved_thermal
-	forward_dome_temperature_k = clampf(float(state.get("forward_dome_temperature_k",290.0)),0.0,4000.0)
+	forward_dome_temperature_k = saved_dome_temperature
 	peak_forward_dome_temperature_k = maxf(float(state.get("peak_forward_dome_temperature_k",forward_dome_temperature_k)),forward_dome_temperature_k)
-	forward_dome_damage_fraction = clampf(float(state.get("forward_dome_damage_fraction",0.0)),0.0,1.0)
-	forward_dome_pressure_margin = clampf(float(state.get("forward_dome_pressure_margin",1.0)),0.0,1.5)
-	actuator_state = str(state.get("actuator_state","NOT_APPLICABLE"))
+	forward_dome_damage_fraction = saved_dome_damage
+	forward_dome_pressure_margin = saved_dome_pressure_margin
+	actuator_state = saved_actuator_state
 	actuator_retraction_elapsed_s = maxf(float(state.get("actuator_retraction_elapsed_s",0.0)),0.0)
 	vent_panel_damage = panels
 	ship_ignition_seen = bool(state.get("ship_ignition_seen",false))
