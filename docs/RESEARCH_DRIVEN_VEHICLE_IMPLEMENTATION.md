@@ -51,7 +51,7 @@ V3's orbital propellant capacity is set to the public 1,600 t reference. The und
 - **SN11:** poor-visibility flight; the documented retrospective describes an in-flight fire damaging engine-controller avionics and an abnormal landing engine start.
 - **SN15:** three-engine high-altitude ascent, header-tank transition, belly-flop, flip and successful soft landing.
 
-The mission manifest contains event ordering but not verified numeric timestamps for every event. Scenario altitudes (SN8 12.5 km; SN9/SN10/SN11/SN15 10 km) are mission-plan presets, not claims of digitised telemetry samples. No exact per-second flight timeline or undocumented thrust curve is invented.
+The mission manifest contains event ordering but not verified numeric timestamps for every event. Scenario altitudes (SN8 12.5 km; SN9/SN10/SN11/SN15 10 km) are mission-plan presets, not claims of digitised telemetry samples. No exact per-second flight timeline or undocumented thrust curve is invented. The planner also defaults V1/V2 to a 150 km orbital-return setup and offshore splashdown, but this is a convenient game starting configuration rather than a claim that every historical flight used that exact orbit.
 
 ## Optional failure challenges
 
