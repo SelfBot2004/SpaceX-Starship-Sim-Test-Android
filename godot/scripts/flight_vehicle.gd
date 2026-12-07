@@ -32,6 +32,14 @@ var catch_arms_ready := false
 var catch_latched := false
 var catch_restore_pending := false
 var catch_latch_joints: Array[Generic6DOFJoint3D] = []
+var catch_contact_force_left_n := 0.0
+var catch_contact_force_right_n := 0.0
+var catch_contact_force_total_n := 0.0
+var catch_load_peak_left_n := 0.0
+var catch_load_peak_right_n := 0.0
+var catch_load_peak_total_n := 0.0
+var catch_contact_sample_sequence := 0
+var catch_load_history: Array[Dictionary] = []
 var left_pin_contact_body: StaticBody3D
 var right_pin_contact_body: StaticBody3D
 var left_pin_sensor: Area3D
@@ -831,6 +839,42 @@ func _make_effect_ring(color: Color, radius: float, thickness: float) -> MeshIns
 	add_child(ring)
 	return ring
 
+func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
+	var left_impulse_ns := 0.0
+	var right_impulse_ns := 0.0
+	for contact_index in range(state.get_contact_count()):
+		var collider := state.get_contact_collider_object(contact_index) as StaticBody3D
+		if collider == null or collider.name != "CatchPadContactBody":
+			continue
+		var arm_parent := collider.get_parent()
+		if arm_parent == null:
+			continue
+		var impulse := state.get_contact_impulse(contact_index).length()
+		if arm_parent.name == "ChopstickArmLeft":
+			left_impulse_ns += impulse
+		elif arm_parent.name == "ChopstickArmRight":
+			right_impulse_ns += impulse
+	var step_s := maxf(state.step,0.000001)
+	catch_contact_force_left_n = left_impulse_ns / step_s
+	catch_contact_force_right_n = right_impulse_ns / step_s
+	catch_contact_force_total_n = catch_contact_force_left_n + catch_contact_force_right_n
+	catch_load_peak_left_n = maxf(catch_load_peak_left_n,catch_contact_force_left_n)
+	catch_load_peak_right_n = maxf(catch_load_peak_right_n,catch_contact_force_right_n)
+	catch_load_peak_total_n = maxf(catch_load_peak_total_n,catch_contact_force_total_n)
+	if catch_contact_force_total_n > 0.0:
+		catch_contact_sample_sequence += 1
+		catch_load_history.append({
+			"sequence": catch_contact_sample_sequence,
+			"physics_frame": Engine.get_physics_frames(),
+			"step_s": step_s,
+			"left_force_n": catch_contact_force_left_n,
+			"right_force_n": catch_contact_force_right_n,
+			"total_force_n": catch_contact_force_total_n
+		})
+		if catch_load_history.size() > 120:
+			catch_load_history.pop_front()
+
+
 func _physics_process(delta: float) -> void:
 	var aero: Dictionary = config.get("aerodynamics", {})
 	var engines: Dictionary = config.get("engines", {})
@@ -1276,6 +1320,14 @@ func get_persistent_state() -> Dictionary:
 		"engine_out_index":engine_out_index,
 		"catch_arms_ready":catch_arms_ready,
 		"catch_latched":catch_latched,
+		"catch_contact_force_left_n":catch_contact_force_left_n,
+		"catch_contact_force_right_n":catch_contact_force_right_n,
+		"catch_contact_force_total_n":catch_contact_force_total_n,
+		"catch_load_peak_left_n":catch_load_peak_left_n,
+		"catch_load_peak_right_n":catch_load_peak_right_n,
+		"catch_load_peak_total_n":catch_load_peak_total_n,
+		"catch_contact_sample_sequence":catch_contact_sample_sequence,
+		"catch_load_history":catch_load_history.duplicate(true),
 		"target_position_m":[target_position.x,target_position.y,target_position.z],
 		"landing_destination_id":landing_destination_id,
 		"catch_height_m":catch_height_m,
@@ -1345,6 +1397,15 @@ func apply_persistent_state(state: Dictionary) -> void:
 	engine_out_triggered = bool(state.get("engine_out_triggered",false))
 	engine_out_index = int(state.get("engine_out_index",-1))
 	catch_arms_ready = bool(state.get("catch_arms_ready",false))
+	catch_contact_force_left_n = maxf(float(state.get("catch_contact_force_left_n",0.0)),0.0)
+	catch_contact_force_right_n = maxf(float(state.get("catch_contact_force_right_n",0.0)),0.0)
+	catch_contact_force_total_n = maxf(float(state.get("catch_contact_force_total_n",0.0)),0.0)
+	catch_load_peak_left_n = maxf(float(state.get("catch_load_peak_left_n",0.0)),0.0)
+	catch_load_peak_right_n = maxf(float(state.get("catch_load_peak_right_n",0.0)),0.0)
+	catch_load_peak_total_n = maxf(float(state.get("catch_load_peak_total_n",0.0)),0.0)
+	catch_contact_sample_sequence = maxi(int(state.get("catch_contact_sample_sequence",0)),0)
+	var saved_catch_history: Variant = state.get("catch_load_history",[])
+	catch_load_history = saved_catch_history.duplicate(true) if saved_catch_history is Array else []
 	catch_restore_pending = saved_catch_state or str(state.get("autopilot_phase","")) == "CAUGHT"
 	var target_data: Array = state.get("target_position_m",[])
 	if target_data.size() >= 3:
@@ -1699,6 +1760,14 @@ func reset_flight_test() -> void:
 	for i in range(mini(flap_pivots.size(),flap_base_angles.size())):
 		flap_pivots[i].rotation.y = flap_base_angles[i]
 	_release_physical_catch_latch()
+	catch_contact_force_left_n = 0.0
+	catch_contact_force_right_n = 0.0
+	catch_contact_force_total_n = 0.0
+	catch_load_peak_left_n = 0.0
+	catch_load_peak_right_n = 0.0
+	catch_load_peak_total_n = 0.0
+	catch_contact_sample_sequence = 0
+	catch_load_history.clear()
 	catch_arms_ready = false
 	touchdown_detected = false
 	max_q_pa = 0.0
