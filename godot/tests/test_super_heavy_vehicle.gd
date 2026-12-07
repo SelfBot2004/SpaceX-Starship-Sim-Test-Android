@@ -11,6 +11,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var booster = BoosterScript.new()
 	root.add_child(booster)
+	booster.set_physics_process(false)
 	await process_frame
 	var config := {
 		"id": "qa_booster_config",
@@ -54,6 +55,7 @@ func _run() -> void:
 	var saved: Dictionary = booster.get_persistent_state()
 	var restored = BoosterScript.new()
 	root.add_child(restored)
+	restored.set_physics_process(false)
 	await process_frame
 	_expect(restored.configure(config), "A second booster instance should accept the same configuration.")
 	_expect(restored.apply_persistent_state(saved), "Booster state should restore against the matching configuration.")
@@ -72,9 +74,8 @@ func _run() -> void:
 	_expect(booster.set_engine_running("engine_a", true) == false, "Secured booster must reject engine starts.")
 	_expect(not booster.apply_persistent_state({"configuration_id":"qa_booster_config","propellant_remaining_kg":20000.0,"engine_states":[]}), "Invalid restored propellant or engine roster must be rejected.")
 
-	booster.queue_free()
-	restored.queue_free()
-	await process_frame
+	booster.free()
+	restored.free()
 
 	var transient_booster = BoosterScript.new()
 	var transient_config := {
