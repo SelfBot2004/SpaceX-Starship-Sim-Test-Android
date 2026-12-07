@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "programme": "full_starship_simulator_asset_design",
   "branch": "assets/full-simulator-asset-design-programme",
-  "status": "detailed_design_expanded_with_six_procedural_blockouts_and_selectable_gallery",
+  "status": "detailed_design_expanded_with_twelve_procedural_blockouts_and_sixteen_gallery_options",
   "target_engine": "Godot 4.4.1",
   "target_platform": "Android ARM64 first; Samsung Galaxy A15 5G validation target",
   "lod_levels": [
@@ -324,10 +324,18 @@
     "galaxy_a15_profiled": false,
     "merged_to_main": false,
     "procedural_blockout_generators_created": true,
-    "procedural_preview_scenes_created": 6,
+    "procedural_preview_scenes_created": 12,
     "selectable_asset_gallery_created": true,
     "headless_smoke_test_created": true,
-    "headless_smoke_test_executed": false
+    "headless_smoke_test_executed": false,
+    "vehicle_generation_variants_created": [
+      "Starship V1",
+      "Starship V2",
+      "Starship V3",
+      "Super Heavy V1",
+      "Super Heavy V2",
+      "Super Heavy V3"
+    ]
   },
   "godot_project_root": "godot/",
   "asset_gallery_scene": "godot/scenes/asset_gallery.tscn",
@@ -337,12 +345,20 @@
     "godot/scenes/assets/raptor_engine_procedural_preview.tscn",
     "godot/scenes/assets/mechazilla_tower_procedural_preview.tscn",
     "godot/scenes/assets/olm_pad2_procedural_preview.tscn",
-    "godot/scenes/assets/propellant_farm_procedural_preview.tscn"
+    "godot/scenes/assets/propellant_farm_procedural_preview.tscn",
+    "godot/scenes/assets/transporter_procedural_preview.tscn",
+    "godot/scenes/assets/barge_procedural_preview.tscn",
+    "godot/scenes/assets/hangar_procedural_preview.tscn",
+    "godot/scenes/assets/satellite_payload_procedural_preview.tscn",
+    "godot/scenes/assets/hls_lander_procedural_preview.tscn",
+    "godot/scenes/assets/inspection_stand_procedural_preview.tscn"
   ],
   "design_documents": [
     "docs/assets/DETAILED_ASSET_DESIGN_MASTER_PLAN.md",
     "docs/assets/ASSET_VARIANT_CONFIGURATION_MATRIX.md",
     "docs/assets/ASSET_MATERIAL_AND_TEXTURE_SPECIFICATION.md",
     "docs/assets/ASSET_COLLISION_AND_ARTICULATION_CONTRACT.md"
-  ]
+  ],
+  "support_asset_generator": "godot/tools/procedural_assets/procedural_support_asset.gd",
+  "gallery_option_count": 16
 }
