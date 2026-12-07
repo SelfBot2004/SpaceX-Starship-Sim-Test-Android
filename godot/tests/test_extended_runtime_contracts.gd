@@ -86,6 +86,18 @@ func _run() -> void:
 	var csv := ExporterScript.to_csv(samples)
 	_expect(csv.begins_with("sequence,time_s,channel,source,values_json"), "CSV export should include a stable header.")
 	_expect(ExporterScript.to_json(samples, {"build":"qa"}).contains("\"format_version\": 1"), "JSON export should include format version.")
+	var jsonl := ExporterScript.to_jsonl(samples, {"build":"qa","units":"SI","seed":42})
+	var jsonl_lines := jsonl.strip_edges().split("\\n")
+	_expect(jsonl_lines.size() == 3, "JSONL export should emit one metadata line and one line per telemetry record.")
+	var metadata_parser := JSON.new()
+	var first_parse := metadata_parser.parse(jsonl_lines[0])
+	_expect(first_parse == OK and metadata_parser.data.get("record_type","") == "metadata", "JSONL first line should be a parseable metadata record.")
+	var telemetry_parser := JSON.new()
+	var second_parse := telemetry_parser.parse(jsonl_lines[1])
+	_expect(second_parse == OK and telemetry_parser.data.get("record_type","") == "telemetry", "JSONL telemetry lines should be independently parseable.")
+	if second_parse == OK:
+		var jsonl_record: Dictionary = telemetry_parser.data.get("record",{})
+		_expect(jsonl_record.get("sequence",-1) == 0 and jsonl_record.get("values",{}).get("throttle",0.0) == 0.5, "JSONL should preserve sequence and telemetry values.")
 
 	if failures.is_empty():
 		print("PASS: payload manifest and deployment, facility placement, scenario, event bus, orbital object and flight export contracts.")
