@@ -29,6 +29,7 @@ signal flight_plan_requested(plan: Dictionary)
 signal world_selected(slot_index: int)
 signal world_reset_requested(slot_index: int)
 signal mechazilla_command_requested(command_name: String)
+signal stage_action_requested
 
 var telemetry_label: Label
 var vehicle_status_label: Label
@@ -38,6 +39,7 @@ var vehicle_profile_info_label: Label
 var failure_scenario_info_label: Label
 var plan_altitude_label: Label
 var fire_suppression_button: Button
+var stage_action_button: Button
 var flight_history_window: Window
 var historical_flight_selector: OptionButton
 var historical_flight_info_label: Label
@@ -154,6 +156,12 @@ func _ready() -> void:
 	pause_button.custom_minimum_size = Vector2(92,38)
 	pause_button.pressed.connect(func(): ui_action.emit("PAUSE_MENU","opened"); pause_requested.emit())
 	title_row.add_child(pause_button)
+	stage_action_button = Button.new()
+	stage_action_button.text = "ARM HOT STAGE"
+	stage_action_button.custom_minimum_size = Vector2(132,38)
+	stage_action_button.visible = false
+	stage_action_button.pressed.connect(func(): stage_action_requested.emit())
+	title_row.add_child(stage_action_button)
 	telemetry_label = Label.new()
 	telemetry_label.add_theme_font_size_override("font_size",13)
 	telemetry_label.text = "ALT 0 m  |  VERT 0 m/s\nFUEL 100%  |  MASS 570 t"
@@ -1085,6 +1093,31 @@ func _open_plan_flight() -> void:
 	plan_flight_window.popup_centered()
 
 
+func set_stage_control_state(state: String) -> void:
+	if stage_action_button == null:
+		return
+	match state:
+		"ARM":
+			stage_action_button.visible = true
+			stage_action_button.disabled = false
+			stage_action_button.text = "ARM HOT STAGE"
+		"WAIT":
+			stage_action_button.visible = true
+			stage_action_button.disabled = true
+			stage_action_button.text = "VERIFYING HOT STAGE"
+		"SEPARATE":
+			stage_action_button.visible = true
+			stage_action_button.disabled = false
+			stage_action_button.text = "SEPARATE STAGES"
+		"FAILED":
+			stage_action_button.visible = true
+			stage_action_button.disabled = true
+			stage_action_button.text = "HOT STAGE FAULT"
+		_:
+			stage_action_button.visible = false
+			stage_action_button.disabled = true
+
+
 func update_telemetry(data:Dictionary) -> void:
 	if telemetry_label == null: return
 	var fuel_time_s := float(data.get("fuel_time_to_empty_s",-1.0))
@@ -1100,6 +1133,8 @@ func update_telemetry(data:Dictionary) -> void:
 		float(data.get("fuel_reserve_margin_kg",0.0)),str(data.get("fuel_reserve_status","UNKNOWN")),fuel_time_text,
 		float(data.get("air_density_kg_m3",0.0)),float(data.get("drag_deceleration_m_s2",0.0))
 	]
+	if data.has("booster_phase"):
+		telemetry_label.text += "\nSUPER HEAVY %s  |  ALT %.0f m  |  SPEED %.1f m/s  |  FUEL %.0f t  |  THRUST %.1f MN" % [str(data.get("booster_phase","PAD")),float(data.get("booster_altitude_m",0.0)),float(data.get("booster_speed_m_s",0.0)),float(data.get("booster_fuel_kg",0.0))/1000.0,float(data.get("booster_thrust_n",0.0))/1000000.0]
 	var phase_text := str(data.get("autopilot_phase","IDLE"))
 	if str(data.get("fuel_reserve_status","")) == "LOW":
 		phase_text += "  /  LOW FUEL RESERVE"
