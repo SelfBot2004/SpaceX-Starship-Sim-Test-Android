@@ -31,3 +31,7 @@ The Starship outer envelope is based on the published rounded V3 dimensions; its
 3. Add UV coordinates/material IDs and photo-calibrated surface segmentation.
 4. Add tower, OLM and ground-system procedural blockouts.
 5. Generate reference comparison renders and run headless Godot validation.
+
+## Correct project location and opening previews
+The repository's Godot project is nested under `godot/`; scripts and scenes must live under that directory to resolve `res://` references. The gallery can be opened directly in Godot 4.4.1 as `godot/scenes/asset_gallery.tscn`. The normal flight-test main scene is not replaced.
+
