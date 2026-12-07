@@ -18,6 +18,14 @@ enum EngineVariant { RAPTOR_2_SEA_LEVEL, RAPTOR_2_VACUUM, RAPTOR_3_SEA_LEVEL, RA
 		generate_all_lods = value
 		if is_inside_tree(): rebuild()
 @export_range(8, 96, 1) var radial_segments := 32
+@export_range(35.0, 112.0, 0.5) var carriage_height := 88.0:
+	set(value):
+		carriage_height = value
+		if is_inside_tree(): rebuild()
+@export_range(-35.0, 35.0, 0.5) var chopstick_angle_degrees := 0.0:
+	set(value):
+		chopstick_angle_degrees = value
+		if is_inside_tree(): rebuild()
 
 const LOD_BEGIN := [0.0, 120.0, 300.0, 700.0, 1500.0]
 const LOD_END := [120.0, 300.0, 700.0, 1500.0, 3500.0]
@@ -195,16 +203,29 @@ func _build_tower(root: Node3D, lod: int) -> void:
 				var next_y := height * float(floor_index + 1) / floors
 				_beam(root, "X_brace_A_%d_%d" % [floor_index, i], corners[i] + Vector3(0, y, 0), corners[(i + 1) % 4] + Vector3(0, next_y, 0), 0.11, dark)
 				_beam(root, "X_brace_B_%d_%d" % [floor_index, i], corners[(i + 1) % 4] + Vector3(0, y, 0), corners[i] + Vector3(0, next_y, 0), 0.11, dark)
-	# Carriage, twin chopsticks and end contact pads are articulated design modules.
+	# Carriage, chopsticks and catch pads are separate visual articulation groups.
+	# These are inspectable transforms, not a constrained multibody or cable-drive simulation.
+	for rail_side in [-1.0, 1.0]:
+		_beam(root, "Carriage_guide_rail_%s" % str(rail_side), Vector3(rail_side * 6.7, 22.0, -3.2), Vector3(rail_side * 6.7, 132.0, -3.2), 0.34, dark)
+		_beam(root, "Carriage_roller_track_%s" % str(rail_side), Vector3(rail_side * 7.15, 22.0, -2.7), Vector3(rail_side * 7.15, 132.0, -2.7), 0.12, safety)
 	var carriage := Node3D.new()
 	carriage.name = "Carriage_moving_group"
-	carriage.position.y = 88.0
+	carriage.position.y = carriage_height
 	root.add_child(carriage)
 	_box(carriage, "Carriage_crosshead", Vector3(15.0, 5.0, 4.0), Vector3(0, 0, 0), dark)
-	_box(carriage, "Chopstick_left", Vector3(3.0, 3.0, 32.0), Vector3(-7.0, 2.0, -19.0), steel, -0.08)
-	_box(carriage, "Chopstick_right", Vector3(3.0, 3.0, 32.0), Vector3(7.0, 2.0, -19.0), steel, 0.08)
-	_box(carriage, "Left_contact_pad", Vector3(3.4, 1.2, 4.0), Vector3(-7.0, 2.0, -34.0), safety)
-	_box(carriage, "Right_contact_pad", Vector3(3.4, 1.2, 4.0), Vector3(7.0, 2.0, -34.0), safety)
+	_box(carriage, "Carriage_left_roller_block", Vector3(2.0, 6.0, 4.8), Vector3(-6.7, 0, -3.0), steel)
+	_box(carriage, "Carriage_right_roller_block", Vector3(2.0, 6.0, 4.8), Vector3(6.7, 0, -3.0), steel)
+	for side in [-1.0, 1.0]:
+		var stick_pivot := Node3D.new()
+		stick_pivot.name = "Chopstick_%s_rotation_pivot" % ("left" if side < 0.0 else "right")
+		stick_pivot.position = Vector3(side * 7.0, 2.0, -2.0)
+		stick_pivot.rotation.y = deg_to_rad(chopstick_angle_degrees * side)
+		carriage.add_child(stick_pivot)
+		_box(stick_pivot, "Chopstick_beam", Vector3(3.0, 3.0, 32.0), Vector3(0, 0, -16.0), steel)
+		_box(stick_pivot, "Catch_contact_pad", Vector3(3.4, 1.2, 4.0), Vector3(0, 0, -32.0), safety)
+		_box(stick_pivot, "Contact_pad_backing", Vector3(3.8, 1.6, 4.4), Vector3(0, -0.2, -32.0), dark)
 	if lod <= 1:
 		_box(root, "Service_elevator", Vector3(4.0, 8.0, 4.0), Vector3(7.5, 48.0, 0), dark)
 		_box(root, "Cable_and_pipe_rack", Vector3(1.1, 92.0, 1.4), Vector3(-7.0, 65.0, 4.0), safety)
+		for side in [-1.0, 1.0]:
+			_beam(root, "Carriage_cable_run_%s" % str(side), Vector3(side * 5.8, 24.0, 3.0), Vector3(side * 5.8, 128.0, 3.0), 0.07, steel)
