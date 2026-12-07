@@ -24,7 +24,8 @@ func compute(altitude_m: float, horizontal_speed_m_s: float, vertical_speed_m_s:
 	var ax := velocity_gain * speed_error
 	var ay := vertical_velocity_gain * (desired_vertical_speed - vertical_speed_m_s)
 	var gravity := FlightModelRef.gravitational_acceleration_m_s2(FlightModelRef.EARTH_MU, radius)
-	ay += gravity
+	var effective_radial_gravity := gravity - horizontal_speed_m_s * horizontal_speed_m_s / radius
+	ay += effective_radial_gravity
 	var required_acceleration := Vector2(ax, ay).length()
 	var maximum_acceleration := maxf(0.1, thrust_n / maxf(1.0, mass_kg))
 	var pitch := atan2(ax, ay)
