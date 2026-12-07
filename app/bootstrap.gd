@@ -196,10 +196,14 @@ func _update_telemetry(sample: Dictionary) -> void:
 	if telemetry_label == null:
 		return
 	var fuel_tonnes := float(sample.get("propellant_kg", 0.0)) / 1000.0
-	telemetry_label.text = "T+ %05.1fs  |  ALT %.0f m  |  SPEED %.0f m/s  |  FUEL %.1f t  |  Q %.0f kPa" % [
+	var aoa_degrees := rad_to_deg(float(sample.get("angle_of_attack_rad", 0.0)))
+	var stage_name := str(sample.get("active_stage", "UNKNOWN"))
+	telemetry_label.text = "T+ %05.1fs  |  ALT %.0f m  |  SPEED %.0f m/s  |  FUEL %.1f t  |  Q %.0f kPa  |  AOA %.0f°  |  %s" % [
 		float(sample.get("time_s", 0.0)),
 		float(sample.get("altitude_m", 0.0)),
 		float(sample.get("speed_m_s", 0.0)),
 		fuel_tonnes,
-		float(sample.get("dynamic_pressure_pa", 0.0)) / 1000.0
+		float(sample.get("dynamic_pressure_pa", 0.0)) / 1000.0,
+		aoa_degrees,
+		stage_name
 	]
