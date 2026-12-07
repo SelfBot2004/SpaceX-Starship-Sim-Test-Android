@@ -22,7 +22,9 @@ This status overlay supersedes older snapshot statements below where they confli
 | Ambient-pressure thrust response | IMPLEMENTED; AUTOMATED_TESTED | Linear interpolation between headline endpoints; not a measured engine thrust curve |
 | Planner recovery/trajectory defaults | IMPLEMENTED; AUTOMATED_TESTED | V1/V2 orbital-return and ocean defaults, SN high-altitude presets; user can change them |
 | Ocean outcome and loss-state persistence | IMPLEMENTED; AUTOMATED_TESTED | World saves flotation outcome/damage and restores loss-at-sea as frozen |
-| Complete two-stage historical mission suite | IN DEVELOPMENT | Super Heavy/two-stage foundations exist elsewhere in the branch stack; historical IFT sequences are still reference-only |
+| Super Heavy V3 booster foundation | IN DEVELOPMENT | 33-engine evidence-labelled profile, per-engine spool/health/gimbal, twin tanks, feed pressure, mass properties and initial boostback/entry/landing guidance; no validated full-stack trajectory yet |
+| Hot-staging ring (V1/V2 and V3) | IN DEVELOPMENT | Separate vented/jettisonable V1/V2 ring and retained V3 integrated hot-stage, ignition interlock, lumped thermal/structural damage and persistence; plume CFD and flight calibration outstanding |
+| Complete two-stage historical mission suite | IN DEVELOPMENT | Super Heavy/two-stage foundations exist; integrated booster guidance, coupled ascent, repeatable recovery and full-stack mission scenarios remain outstanding |
 | Full hydrodynamics, wave/current, flooding and vessel recovery | PLANNED | Not implemented |
 | Galaxy A15 physical validation | PLANNED | No device test is claimed |
 | Android APK built from this exact research branch head | PLANNED | Previous APK artifacts are not evidence for this latest branch revision |
@@ -35,6 +37,10 @@ This status overlay supersedes older snapshot statements below where they confli
 - Exterior visual regression tests now check the Ship's 20 circumferential joints and 1.83 m pitch, V1's 50.3 m envelope without barrel compression, and Super Heavy's 33+4 ring-course detail, 33 nozzles, grid-fin count/lattice and V1/V3 interstage dimensions. Latest visual QA runs [47800255968](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47800255968) and [47800255942](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47800255942) are queued; do not treat these checks as passed until they complete.
 - CI is desktop/headless evidence only. No Galaxy A15 frame-rate, thermal, touch, or APK installation result is claimed.
 
+
+### Phase 2 implementation overlay — 7 December 2026
+
+Development branch: `feature/super-heavy-booster-hot-staging-ring`, based on the Phase 1 Starship flight-systems branch. The branch contains the initial independent Super Heavy engine/tank/guidance foundation and generation-specific hot-staging ring component. Its automated tests are being expanded and must pass on the latest head before any implementation status is upgraded. See [SUPER_HEAVY_PHASE_2_IMPLEMENTATION.md](SUPER_HEAVY_PHASE_2_IMPLEMENTATION.md). Phase 2 is not complete; do not begin later phases or merge this work until the documented acceptance gates are met.
 
 ## Canonical approved product scope
 
