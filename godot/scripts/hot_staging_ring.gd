@@ -38,6 +38,14 @@ var last_thermal_result: Dictionary = {}
 var geometry_root: Node3D
 var jettisoned_debris: RigidBody3D
 var jettison_separation_speed_m_s := 2.0
+var actuator_state := "NOT_APPLICABLE"
+var actuator_retraction_duration_s := 0.8
+var actuator_retraction_elapsed_s := 0.0
+var actuator_meshes: Array[MeshInstance3D] = []
+var forward_dome_temperature_k := 290.0
+var peak_forward_dome_temperature_k := 290.0
+var forward_dome_damage_fraction := 0.0
+var forward_dome_pressure_margin := 1.0
 
 
 func configure(configuration: Dictionary) -> bool:
@@ -73,6 +81,7 @@ func configure(configuration: Dictionary) -> bool:
 	max_operating_temperature_k = maxf(float(configuration.get("max_operating_temperature_k",950.0)),300.0)
 	allowable_axial_load_n = maxf(float(configuration.get("allowable_axial_load_n",8.0e6)),1.0)
 	damage_rate_per_s = maxf(float(configuration.get("damage_rate_per_s",0.025)),0.0)
+	actuator_retraction_duration_s = maxf(float(configuration.get("actuator_retraction_duration_s",0.8)),0.05)
 	vent_panel_damage.clear()
 	for index in range(vent_count):
 		vent_panel_damage.append(0.0)
@@ -88,6 +97,12 @@ func configure(configuration: Dictionary) -> bool:
 	ship_ignition_engine_count = 0
 	ship_ignition_thrust_fraction = 0.0
 	separation_elapsed_s = 0.0
+	actuator_state = "EXTENDED" if design_id == "V3_INTEGRATED_HOT_STAGE" else "NOT_APPLICABLE"
+	actuator_retraction_elapsed_s = 0.0
+	forward_dome_temperature_k = 290.0
+	peak_forward_dome_temperature_k = 290.0
+	forward_dome_damage_fraction = 0.0
+	forward_dome_pressure_margin = 1.0
 	_build_geometry()
 	return true
 
@@ -97,6 +112,7 @@ func _build_geometry() -> void:
 		geometry_root.queue_free()
 	geometry_root = Node3D.new()
 	geometry_root.name = "HotStagingRingGeometry"
+	actuator_meshes.clear()
 	add_child(geometry_root)
 	var radius := vehicle_diameter_m*0.5
 	var bottom_y := 0.0
@@ -150,6 +166,17 @@ func _build_geometry() -> void:
 				slat.material_override = shield_material
 				panel.add_child(slat)
 		else:
+			var actuator := MeshInstance3D.new()
+			actuator.name = "RetractableInterstageActuator_%02d" % index
+			var actuator_mesh := BoxMesh.new()
+			actuator_mesh.size = Vector3(0.18,ring_height_m*0.86,0.18)
+			actuator.mesh = actuator_mesh
+			actuator.position = Vector3(cos(angle)*(radius-0.28),ring_height_m*0.5,sin(angle)*(radius-0.28))
+			actuator.rotation.y = -angle
+			actuator.material_override = frame_material
+			geometry_root.add_child(actuator)
+			if index%maxi(vent_count/4,1) == 0:
+				actuator_meshes.append(actuator)
 			var shield_segment := MeshInstance3D.new()
 			shield_segment.name = "IntegratedShieldSegment_%02d" % index
 			var shield_mesh := BoxMesh.new()
@@ -188,10 +215,13 @@ func complete_stage_separation() -> bool:
 		return false
 	ring_state = "SEPARATED"
 	separation_elapsed_s = 0.0
+	if design_id == "V3_INTEGRATED_HOT_STAGE":
+		actuator_state = "RETRACTING"
+		actuator_retraction_elapsed_s = 0.0
 	return true
 
 
-func step_thermal_exposure(heat_flux_w_m2: float, dynamic_pressure_pa: float, axial_load_n: float, delta_s: float, ambient_temperature_k: float = 290.0) -> Dictionary:
+func step_thermal_exposure(heat_flux_w_m2: float, dynamic_pressure_pa: float, axial_load_n: float, delta_s: float, ambient_temperature_k: float = 290.0, tank_pressure_pa: float = 4.5e6) -> Dictionary:
 	if not is_finite(heat_flux_w_m2) or not is_finite(dynamic_pressure_pa) or not is_finite(axial_load_n) or not is_finite(delta_s) or delta_s <= 0.0:
 		return {"valid":false,"reason":"invalid_thermal_or_load_input"}
 	if ring_state in ["JETTISONED","FAILED"]:
@@ -217,7 +247,19 @@ func step_thermal_exposure(heat_flux_w_m2: float, dynamic_pressure_pa: float, ax
 	var damage_step := damage_rate_per_s*delta_s*(thermal_overload+structural_overload)
 	thermal_damage_fraction = clampf(thermal_damage_fraction+damage_step*thermal_overload,0.0,1.0)
 	structural_damage_fraction = clampf(structural_damage_fraction+damage_step*structural_overload,0.0,1.0)
-	var combined_damage := maxf(thermal_damage_fraction,structural_damage_fraction)
+	if design_id == "V3_INTEGRATED_HOT_STAGE":
+		forward_dome_pressure_margin = clampf(maxf(tank_pressure_pa,0.0)/4.5e6,0.25,1.5)
+		var dome_area := PI*pow(vehicle_diameter_m*0.5,2.0)
+		var dome_absorbed_power := heat_flux*dome_area*0.22
+		var dome_cooling := effective_conductance_w_k*0.5*(forward_dome_temperature_k-ambient_temperature_k)
+		var dome_capacity := maxf(component_mass_kg*0.6*specific_heat_j_kg_k,1.0)
+		forward_dome_temperature_k = clampf(forward_dome_temperature_k+(dome_absorbed_power-dome_cooling)*delta_s/dome_capacity,ambient_temperature_k,4000.0)
+		peak_forward_dome_temperature_k = maxf(peak_forward_dome_temperature_k,forward_dome_temperature_k)
+		var dome_thermal_overload := maxf(forward_dome_temperature_k/max_operating_temperature_k-1.0,0.0)
+		var dome_structural_overload := maxf(axial_load/(allowable_axial_load_n*forward_dome_pressure_margin)-1.0,0.0)
+		var dome_damage_step := damage_rate_per_s*delta_s*(dome_thermal_overload+dome_structural_overload)
+		forward_dome_damage_fraction = clampf(forward_dome_damage_fraction+dome_damage_step*(dome_thermal_overload+dome_structural_overload),0.0,1.0)
+	var combined_damage := maxf(maxf(thermal_damage_fraction,structural_damage_fraction),forward_dome_damage_fraction)
 	for index in range(vent_panel_damage.size()):
 		var angular_factor := 0.75+0.25*cos(TAU*float(index)/float(maxi(vent_count,1)))
 		vent_panel_damage[index] = clampf(vent_panel_damage[index]+damage_step*angular_factor,0.0,1.0)
@@ -232,6 +274,10 @@ func step_thermal_exposure(heat_flux_w_m2: float, dynamic_pressure_pa: float, ax
 		"axial_load_n":axial_load,
 		"thermal_damage_fraction":thermal_damage_fraction,
 		"structural_damage_fraction":structural_damage_fraction,
+		"forward_dome_temperature_k":forward_dome_temperature_k,
+		"peak_forward_dome_temperature_k":peak_forward_dome_temperature_k,
+		"forward_dome_damage_fraction":forward_dome_damage_fraction,
+		"forward_dome_pressure_margin":forward_dome_pressure_margin,
 		"ring_state":ring_state
 	}
 	return last_thermal_result.duplicate(true)
@@ -241,6 +287,15 @@ func tick(delta_s: float) -> void:
 	if ring_state != "SEPARATED" or not is_finite(delta_s) or delta_s <= 0.0:
 		return
 	separation_elapsed_s += delta_s
+	if actuator_state == "RETRACTING":
+		actuator_retraction_elapsed_s += delta_s
+		var retraction_fraction := clampf(actuator_retraction_elapsed_s/actuator_retraction_duration_s,0.0,1.0)
+		for actuator in actuator_meshes:
+			if is_instance_valid(actuator):
+				actuator.scale.y = lerpf(1.0,0.15,retraction_fraction)
+				actuator.position.y = ring_height_m*0.5-ring_height_m*0.36*retraction_fraction
+		if retraction_fraction >= 1.0:
+			actuator_state = "RETRACTED"
 	if jettison_after_staging and separation_elapsed_s >= jettison_delay_s:
 		ring_state = "JETTISONED"
 		_spawn_jettisoned_debris()
@@ -296,7 +351,13 @@ func get_persistent_state() -> Dictionary:
 		"ship_ignition_seen":ship_ignition_seen,
 		"ship_ignition_engine_count":ship_ignition_engine_count,
 		"ship_ignition_thrust_fraction":ship_ignition_thrust_fraction,
-		"separation_elapsed_s":separation_elapsed_s
+		"separation_elapsed_s":separation_elapsed_s,
+		"actuator_state":actuator_state,
+		"actuator_retraction_elapsed_s":actuator_retraction_elapsed_s,
+		"forward_dome_temperature_k":forward_dome_temperature_k,
+		"peak_forward_dome_temperature_k":peak_forward_dome_temperature_k,
+		"forward_dome_damage_fraction":forward_dome_damage_fraction,
+		"forward_dome_pressure_margin":forward_dome_pressure_margin
 	}
 
 
@@ -328,6 +389,12 @@ func restore_persistent_state(state: Dictionary) -> bool:
 	peak_axial_load_n = maxf(float(state.get("peak_axial_load_n",0.0)),0.0)
 	structural_damage_fraction = saved_structural
 	thermal_damage_fraction = saved_thermal
+	forward_dome_temperature_k = clampf(float(state.get("forward_dome_temperature_k",290.0)),0.0,4000.0)
+	peak_forward_dome_temperature_k = maxf(float(state.get("peak_forward_dome_temperature_k",forward_dome_temperature_k)),forward_dome_temperature_k)
+	forward_dome_damage_fraction = clampf(float(state.get("forward_dome_damage_fraction",0.0)),0.0,1.0)
+	forward_dome_pressure_margin = clampf(float(state.get("forward_dome_pressure_margin",1.0)),0.0,1.5)
+	actuator_state = str(state.get("actuator_state","NOT_APPLICABLE"))
+	actuator_retraction_elapsed_s = maxf(float(state.get("actuator_retraction_elapsed_s",0.0)),0.0)
 	vent_panel_damage = panels
 	ship_ignition_seen = bool(state.get("ship_ignition_seen",false))
 	ship_ignition_engine_count = int(state.get("ship_ignition_engine_count",0))
