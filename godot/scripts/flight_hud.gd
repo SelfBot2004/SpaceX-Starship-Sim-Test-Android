@@ -2,6 +2,8 @@ extends CanvasLayer
 class_name FlightHud
 
 const LaunchFacilityRegistry = preload("res://scripts/launch_facility_registry.gd")
+const ResearchCatalog = preload("res://scripts/research_vehicle_catalog.gd")
+const HistoricalFlightCatalog = preload("res://scripts/historical_flight_catalog.gd")
 
 signal throttle_changed(value: float)
 signal attitude_changed(pitch: float,yaw: float,roll: float)
@@ -12,6 +14,7 @@ signal auto_test_flight_requested
 signal atmosphere_settings_changed(settings: Dictionary)
 signal render_quality_changed(quality: String)
 signal reset_flight_requested
+signal fire_suppression_requested
 signal save_debug_log_requested
 signal pause_requested
 signal resume_requested
@@ -28,6 +31,16 @@ signal world_reset_requested(slot_index: int)
 signal mechazilla_command_requested(command_name: String)
 
 var telemetry_label: Label
+var vehicle_status_label: Label
+var vehicle_profile_selector: OptionButton
+var failure_scenario_selector: OptionButton
+var vehicle_profile_info_label: Label
+var failure_scenario_info_label: Label
+var plan_altitude_label: Label
+var fire_suppression_button: Button
+var flight_history_window: Window
+var historical_flight_selector: OptionButton
+var historical_flight_info_label: Label
 var throttle_slider: HSlider
 var pitch_slider: HSlider
 var yaw_slider: HSlider
@@ -145,6 +158,17 @@ func _ready() -> void:
 	telemetry_label.add_theme_font_size_override("font_size",13)
 	telemetry_label.text = "ALT 0 m  |  VERT 0 m/s\nFUEL 100%  |  MASS 570 t"
 	box.add_child(telemetry_label)
+	vehicle_status_label = Label.new()
+	vehicle_status_label.text = "VEHICLE / STARSHIP V3 · 52.1 m × 9.0 m · DIMENSIONS DOCUMENTED"
+	vehicle_status_label.add_theme_font_size_override("font_size",12)
+	vehicle_status_label.add_theme_color_override("font_color",Color(0.72,0.82,0.88))
+	box.add_child(vehicle_status_label)
+	fire_suppression_button = Button.new()
+	fire_suppression_button.text = "SUPPRESS POST-LANDING FIRE"
+	fire_suppression_button.custom_minimum_size.y = 34
+	fire_suppression_button.visible = false
+	fire_suppression_button.pressed.connect(func(): fire_suppression_requested.emit())
+	box.add_child(fire_suppression_button)
 	facility_status_label = Label.new()
 	facility_status_label.text = "MECHAZILLA  /  STANDBY"
 	facility_status_label.add_theme_font_size_override("font_size",12)
@@ -197,6 +221,11 @@ func _ready() -> void:
 	plan_button.custom_minimum_size.y = 42
 	plan_button.pressed.connect(_open_plan_flight)
 	content.add_child(plan_button)
+	var history_button := Button.new()
+	history_button.text = "FLIGHT HISTORY / 20 RESEARCH REFERENCES"
+	history_button.custom_minimum_size.y = 40
+	history_button.pressed.connect(_open_flight_history)
+	content.add_child(history_button)
 	var auto_hint := Label.new()
 	auto_hint.text = "Plan the trajectory, then launch under manual or autopilot control."
 	auto_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -273,6 +302,7 @@ func _ready() -> void:
 	_build_time_warp_window()
 	_build_operations_window()
 	_build_plan_flight_window()
+	_build_flight_history_window()
 	_build_credits_window()
 
 
@@ -735,7 +765,7 @@ func _build_credits_window() -> void:
 	margin.add_child(stack)
 	var attribution := Label.new()
 	attribution.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	attribution.text = "Starship Block 3 exterior model: “SpaceX Starship Block 3” by Clarence365, licensed under Creative Commons Attribution 4.0 (CC BY 4.0). Source model: https://sketchfab.com/3d-models/spacex-starship-block-3-6f6c6f88a3eb4b4d822fdca66733fbb2. Retrieved through haskaomni/blueprint (https://github.com/haskaomni/blueprint). This project simplifies geometry and textures for mobile, hides the Super Heavy and flap mesh groups in the solo-Ship flight scene, and retains the detailed Ship Raptor 3 mesh group. Simulator-controlled plumes, gimbal movement, flap aerodynamics and flight-control systems are original simulator implementations. Not affiliated with or endorsed by SpaceX."
+	attribution.text = "STARSHIP V3 MODEL: “SpaceX Starship Block 3” by Clarence365, licensed under Creative Commons Attribution 4.0 (CC BY 4.0). Original source: https://sketchfab.com/3d-models/spacex-starship-block-3-6f6c6f88a3eb4b4d822fdca66733fbb2. Retrieved through haskaomni/blueprint (https://github.com/haskaomni/blueprint) and simplified for mobile using gltf-transform 4.5.1. The imported source contains a separate Ship and Super Heavy subtree; its Booster model has 13 Raptor positions, not the complete 33-engine arrangement, so the solo-Ship scene hides that Booster subtree. The separate Super Heavy visual uses original procedural 33-nozzle, ring-course, skirt, interstage and grid-fin geometry based on public research. Ship weld/course overlays and early-prototype weathering are procedural reconstructions, not SpaceX CAD. KSP Starship Expansion Project and Project StarCraft were used only as visual references; no KSP mod meshes or textures are copied. Simulator-controlled plumes, gimbal movement, flap aerodynamics and flight-control systems are original simulator implementations. Not affiliated with or endorsed by SpaceX."
 	stack.add_child(attribution)
 	var close := Button.new()
 	close.text = "CLOSE"
@@ -781,11 +811,69 @@ func _build_operations_window() -> void:
 func _open_operations() -> void:
 	operations_window.popup_centered()
 
+func _build_flight_history_window() -> void:
+	flight_history_window = Window.new()
+	flight_history_window.title = "STARSHIP FLIGHT HISTORY / RESEARCH REFERENCE"
+	flight_history_window.size = Vector2i(680,680)
+	flight_history_window.min_size = Vector2i(480,420)
+	add_child(flight_history_window)
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left",18)
+	margin.add_theme_constant_override("margin_right",18)
+	margin.add_theme_constant_override("margin_top",16)
+	margin.add_theme_constant_override("margin_bottom",16)
+	flight_history_window.add_child(margin)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation",10)
+	margin.add_child(stack)
+	var title := Label.new()
+	title.text = "SOURCE-ORDERED FLIGHT EVENTS  /  NO FABRICATED TIMECODES"
+	title.add_theme_color_override("font_color",Color(1.0,0.59,0.25))
+	stack.add_child(title)
+	historical_flight_selector = OptionButton.new()
+	for record in HistoricalFlightCatalog.get_records():
+		if not record is Dictionary:
+			continue
+		historical_flight_selector.add_item(str(record.get("id","Flight")))
+		historical_flight_selector.set_item_metadata(historical_flight_selector.item_count-1,str(record.get("id","")))
+	historical_flight_selector.item_selected.connect(_update_historical_flight_info)
+	stack.add_child(historical_flight_selector)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	stack.add_child(scroll)
+	historical_flight_info_label = Label.new()
+	historical_flight_info_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	historical_flight_info_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	historical_flight_info_label.add_theme_color_override("font_color",Color(0.83,0.87,0.89))
+	scroll.add_child(historical_flight_info_label)
+	if historical_flight_selector.item_count > 0:
+		historical_flight_selector.select(0)
+		_update_historical_flight_info(0)
+	var close := Button.new()
+	close.text = "CLOSE"
+	close.pressed.connect(flight_history_window.hide)
+	stack.add_child(close)
+
+
+func _update_historical_flight_info(index: int) -> void:
+	if historical_flight_selector == null or historical_flight_info_label == null:
+		return
+	var record_id := str(historical_flight_selector.get_item_metadata(index))
+	var record := HistoricalFlightCatalog.get_record(record_id)
+	historical_flight_info_label.text = HistoricalFlightCatalog.get_record_display(record)
+
+
+func _open_flight_history() -> void:
+	if flight_history_window != null:
+		flight_history_window.popup_centered_ratio(0.9)
+
+
 func _build_plan_flight_window() -> void:
 	plan_flight_window = Window.new()
 	plan_flight_window.title = "FLIGHT PLAN"
-	plan_flight_window.size = Vector2i(540,520)
-	plan_flight_window.min_size = Vector2i(460,360)
+	plan_flight_window.size = Vector2i(620,720)
+	plan_flight_window.min_size = Vector2i(500,560)
 	add_child(plan_flight_window)
 	var margin := MarginContainer.new()
 	margin.add_theme_constant_override("margin_left",18)
@@ -796,16 +884,68 @@ func _build_plan_flight_window() -> void:
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation",10)
 	margin.add_child(stack)
+	var vehicle_label := Label.new()
+	vehicle_label.text = "VEHICLE CONFIGURATION  /  HISTORICAL ARTICLE OR GENERATION"
+	stack.add_child(vehicle_label)
+	vehicle_profile_selector = OptionButton.new()
+	var profiles := ResearchCatalog.get_profiles()
+	var default_profile_index := 0
+	for profile in profiles:
+		if not profile is Dictionary:
+			continue
+		vehicle_profile_selector.add_item(str(profile.get("name","Vehicle")))
+		vehicle_profile_selector.set_item_metadata(vehicle_profile_selector.item_count-1,str(profile.get("id","")))
+		if str(profile.get("id","")) == "v3_ship":
+			default_profile_index = vehicle_profile_selector.item_count-1
+	vehicle_profile_selector.select(default_profile_index)
+	vehicle_profile_selector.item_selected.connect(_update_selected_profile_info)
+	stack.add_child(vehicle_profile_selector)
+	vehicle_profile_info_label = Label.new()
+	vehicle_profile_info_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	vehicle_profile_info_label.custom_minimum_size.y = 100
+	vehicle_profile_info_label.add_theme_color_override("font_color",Color(0.72,0.80,0.84))
+	stack.add_child(vehicle_profile_info_label)
+	_update_selected_profile_info(default_profile_index)
+	var failure_label := Label.new()
+	failure_label.text = "OPTIONAL FAILURE CHALLENGE  /  OFF BY DEFAULT"
+	stack.add_child(failure_label)
+	failure_scenario_selector = OptionButton.new()
+	for scenario in ResearchCatalog.get_failure_scenarios():
+		if not scenario is Dictionary:
+			continue
+		failure_scenario_selector.add_item(str(scenario.get("name","Failure scenario")))
+		failure_scenario_selector.set_item_metadata(failure_scenario_selector.item_count-1,str(scenario.get("id","none")))
+	failure_scenario_selector.select(0)
+	stack.add_child(failure_scenario_selector)
+	failure_scenario_info_label = Label.new()
+	failure_scenario_info_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	failure_scenario_info_label.add_theme_color_override("font_color",Color(0.72,0.80,0.84))
+	stack.add_child(failure_scenario_info_label)
+	failure_scenario_selector.item_selected.connect(_update_selected_failure_info)
+	_update_selected_failure_info(0)
 	var kind_label := Label.new()
 	kind_label.text = "AUTOPILOT TRAJECTORY"
 	stack.add_child(kind_label)
 	plan_type_selector = OptionButton.new()
-	plan_type_selector.add_item("SUBORBITAL TEST / RETURN TO TOWER")
+	plan_type_selector.add_item("SUBORBITAL TEST / 6 km")
+	plan_type_selector.add_item("HIGH-ALTITUDE LANDING PRACTICE / 10–12.5 km")
 	plan_type_selector.add_item("ORBITAL INSERTION / COAST")
 	plan_type_selector.item_selected.connect(func(i:int):
-		plan_altitude_slider.min_value = 80000.0 if i == 1 else 6000.0
-		plan_altitude_slider.max_value = 200000.0 if i == 1 else 50000.0
-		plan_altitude_slider.value = 150000.0 if i == 1 else 6000.0)
+		if i == 2:
+			plan_altitude_slider.min_value = 80000.0
+			plan_altitude_slider.max_value = 200000.0
+			plan_altitude_slider.value = 150000.0
+			plan_altitude_label.text = "TARGET ALTITUDE: 150.0 km"
+		elif i == 1:
+			plan_altitude_slider.min_value = 8000.0
+			plan_altitude_slider.max_value = 15000.0
+			plan_altitude_slider.value = 10000.0
+			plan_altitude_label.text = "TARGET ALTITUDE: 10.0 km"
+		else:
+			plan_altitude_slider.min_value = 6000.0
+			plan_altitude_slider.max_value = 50000.0
+			plan_altitude_slider.value = 6000.0
+			plan_altitude_label.text = "TARGET ALTITUDE: 6.0 km")
 	stack.add_child(plan_type_selector)
 	var site_label := Label.new()
 	site_label.text = "ACTIVE LAUNCH FACILITY  /  PRINCESS HOUSE IS DESTINATION ONLY"
@@ -822,16 +962,17 @@ func _build_plan_flight_window() -> void:
 	destination_selector = OptionButton.new()
 	destination_selector.add_item("RETURN TO SELECTED LAUNCH SITE")
 	destination_selector.add_item("PRINCESS HOUSE / SCUNTHORPE — LANDING ONLY")
+	destination_selector.add_item("OFFSHORE / OCEAN SPLASHDOWN")
 	stack.add_child(destination_selector)
-	var altitude_label := Label.new()
-	altitude_label.text = "TARGET ALTITUDE: 6 km"
-	stack.add_child(altitude_label)
+	plan_altitude_label = Label.new()
+	plan_altitude_label.text = "TARGET ALTITUDE: 6 km"
+	stack.add_child(plan_altitude_label)
 	plan_altitude_slider = HSlider.new()
 	plan_altitude_slider.min_value = 6000.0
 	plan_altitude_slider.max_value = 50000.0
-	plan_altitude_slider.step = 1000.0
+	plan_altitude_slider.step = 500.0
 	plan_altitude_slider.value = 6000.0
-	plan_altitude_slider.value_changed.connect(func(v:float): altitude_label.text = "TARGET ALTITUDE: %.0f km" % (v/1000.0))
+	plan_altitude_slider.value_changed.connect(func(v:float): plan_altitude_label.text = "TARGET ALTITUDE: %.1f km" % (v/1000.0))
 	stack.add_child(plan_altitude_slider)
 	var inclination_label := Label.new()
 	inclination_label.text = "ORBITAL INCLINATION: 28.5°"
@@ -851,13 +992,93 @@ func _build_plan_flight_window() -> void:
 	start.text = "APPLY PLAN + LAUNCH"
 	start.custom_minimum_size.y = 48
 	start.pressed.connect(func():
-		flight_plan_requested.emit({"type":"ORBITAL" if plan_type_selector.selected == 1 else "SUBORBITAL","target_altitude_m":plan_altitude_slider.value,"inclination_degrees":plan_inclination_slider.value,"launch_site_id":str(launch_site_selector.get_item_metadata(launch_site_selector.selected)),"destination_id":"PRINCESS_HOUSE" if destination_selector.selected == 1 else "LAUNCH_SITE"})
+		flight_plan_requested.emit({"type":"ORBITAL" if plan_type_selector.selected == 2 else "SUBORBITAL","target_altitude_m":plan_altitude_slider.value,"inclination_degrees":plan_inclination_slider.value,"launch_site_id":str(launch_site_selector.get_item_metadata(launch_site_selector.selected)),"destination_id":"PRINCESS_HOUSE" if destination_selector.selected == 1 else ("OCEAN_SPLASHDOWN" if destination_selector.selected == 2 else "LAUNCH_SITE"),"vehicle_profile_id":str(vehicle_profile_selector.get_item_metadata(vehicle_profile_selector.selected)),"failure_scenario_id":str(failure_scenario_selector.get_item_metadata(failure_scenario_selector.selected))})
 		plan_flight_window.hide())
 	stack.add_child(start)
 	var close := Button.new()
 	close.text = "CANCEL"
 	close.pressed.connect(plan_flight_window.hide)
 	stack.add_child(close)
+
+
+func _update_selected_profile_info(index: int) -> void:
+	if vehicle_profile_selector == null or vehicle_profile_info_label == null:
+		return
+	var profile_id := str(vehicle_profile_selector.get_item_metadata(index))
+	var profile := ResearchCatalog.get_profile(profile_id)
+	if profile.is_empty():
+		vehicle_profile_info_label.text = "Research profile unavailable."
+		return
+	vehicle_profile_info_label.text = ResearchCatalog.get_profile_display(profile) + "\n" + str(profile.get("handling_summary","")) + "\n" + str(profile.get("notes",""))
+	# Keep the recovery destination and starting trajectory aligned with the selected vehicle.
+	if profile_id in ["v1_ship","v2_ship"]:
+		if destination_selector != null:
+			destination_selector.select(2)
+		if plan_type_selector != null and plan_altitude_slider != null:
+			plan_type_selector.select(2)
+			plan_altitude_slider.min_value = 80000.0
+			plan_altitude_slider.max_value = 200000.0
+			plan_altitude_slider.value = 150000.0
+			if plan_altitude_label != null:
+				plan_altitude_label.text = "TARGET ALTITUDE: 150.0 km"
+	elif profile_id.begins_with("sn"):
+		if destination_selector != null:
+			destination_selector.select(0)
+		if plan_type_selector != null and plan_altitude_slider != null:
+			plan_type_selector.select(1)
+			plan_altitude_slider.min_value = 8000.0
+			plan_altitude_slider.max_value = 15000.0
+			var historical_altitude := 12500.0 if profile_id == "sn8" else 10000.0
+			plan_altitude_slider.value = historical_altitude
+			if plan_altitude_label != null:
+				plan_altitude_label.text = "TARGET ALTITUDE: %.1f km" % (historical_altitude/1000.0)
+	elif profile_id == "v3_ship" and plan_type_selector != null and plan_altitude_slider != null and plan_type_selector.selected == 1:
+		plan_type_selector.select(0)
+		plan_altitude_slider.min_value = 6000.0
+		plan_altitude_slider.max_value = 50000.0
+		plan_altitude_slider.value = 6000.0
+		if plan_altitude_label != null:
+			plan_altitude_label.text = "TARGET ALTITUDE: 6.0 km"
+
+
+func _update_selected_failure_info(index: int) -> void:
+	if failure_scenario_selector == null or failure_scenario_info_label == null:
+		return
+	var scenario_id := str(failure_scenario_selector.get_item_metadata(index))
+	var scenario := ResearchCatalog.get_failure_scenario(scenario_id)
+	if scenario.is_empty():
+		failure_scenario_info_label.text = "Failure scenario unavailable."
+		return
+	var reference_value: Variant = scenario.get("reference")
+	var reference_text := "No historical reference" if reference_value == null else str(reference_value)
+	failure_scenario_info_label.text = "%s · %s\n%s" % [
+		reference_text,
+		str(scenario.get("evidence_class","UNKNOWN")),
+		str(scenario.get("handling_note",""))
+	]
+
+
+func set_vehicle_profile_info(profile: Dictionary) -> void:
+	if profile.is_empty():
+		return
+	var profile_id := str(profile.get("id",""))
+	if vehicle_profile_selector != null:
+		for index in range(vehicle_profile_selector.item_count):
+			if str(vehicle_profile_selector.get_item_metadata(index)) == profile_id:
+				vehicle_profile_selector.select(index)
+				_update_selected_profile_info(index)
+				break
+	var profile_engine_count := int(profile.get("engine_count",6))
+	for engine_index in range(engine_buttons.size()):
+		engine_buttons[engine_index].disabled = engine_index >= profile_engine_count
+	if vehicle_status_label != null:
+		var height_value: Variant = profile.get("height_m")
+		var diameter_value: Variant = profile.get("diameter_m")
+		var height_text := "UNKNOWN HEIGHT" if height_value == null else "%.1f m" % float(height_value)
+		var diameter_text := "UNKNOWN DIAMETER" if diameter_value == null else "%.1f m" % float(diameter_value)
+		vehicle_status_label.text = "VEHICLE / %s · %s × %s · %s DIMENSIONS" % [
+			str(profile.get("name","UNKNOWN")),height_text,diameter_text,str(profile.get("dimension_evidence","UNKNOWN"))
+		]
 
 
 func _open_plan_flight() -> void:
@@ -887,6 +1108,20 @@ func update_telemetry(data:Dictionary) -> void:
 	phase_text += "  /  %s" % str(data.get("facility_label",data.get("launch_site_id","STARBASE")))
 	phase_text += "  /  V3 EXTERIOR" if bool(data.get("external_model_loaded",false)) else "  /  PROCEDURAL FALLBACK"
 	phase_text += "  /  RAPTOR 3 MESH" if bool(data.get("external_raptor_loaded",false)) else "  /  PROCEDURAL RAPTORS"
+	phase_text += "  /  LANDING GEAR" if bool(data.get("landing_gear_enabled",false)) else ""
+	if bool(data.get("post_landing_fire_pending",false)):
+		phase_text += "  /  FIRE WATCH"
+	if bool(data.get("post_landing_fire_active",false)):
+		phase_text += "  /  POST-LANDING FIRE"
+	if bool(data.get("post_landing_fire_suppressed",false)):
+		phase_text += "  /  FIRE SUPPRESSED"
+	var ocean_outcome := str(data.get("ocean_recovery_outcome","NOT_ATTEMPTED"))
+	if ocean_outcome != "NOT_ATTEMPTED":
+		phase_text += "  /  OCEAN %s · DAMAGE %.0f%%" % [ocean_outcome.replace("_"," "),float(data.get("ocean_damage_fraction",0.0))*100.0]
+		if str(data.get("autopilot_phase","")) == "SPLASHDOWN":
+			phase_text += "  /  FLOATING %.0f s" % float(data.get("ocean_floating_elapsed_s",0.0))
+	if fire_suppression_button != null:
+		fire_suppression_button.visible = bool(data.get("post_landing_fire_active",false))
 	if str(data.get("flight_plan_type","SUBORBITAL")) == "ORBITAL":
 		phase_text += "  /  ORBITAL %.0f km" % (float(data.get("altitude_m",0.0))/1000.0)
 		if bool(data.get("orbital_insertion_complete",false)):

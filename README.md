@@ -1,3 +1,7 @@
+## Vehicle visual fidelity
+
+Ship and Super Heavy construction detail targets, ring-course counts, weld treatment, prototype weathering, variant grid fins and KSP reference/licensing rules are documented in [docs/VEHICLE_VISUAL_FIDELITY_GUIDE.md](docs/VEHICLE_VISUAL_FIDELITY_GUIDE.md). These are procedural reconstructions with explicit evidence limits, not SpaceX CAD. The imported V3 Ship model is `SpaceX Starship Block 3` by Clarence365 (CC BY 4.0); attribution, processing and its incomplete 13-engine Booster subtree are documented in [docs/ASSET_LICENSE_AND_SCALE_PIPELINE.md](docs/ASSET_LICENSE_AND_SCALE_PIPELINE.md).
+
 # Starship Flight Simulator
 
 A sandbox-first, fully 3D Starship and Super Heavy flight simulator project for Android, initially targeting the Samsung Galaxy A15 5G.
@@ -10,7 +14,7 @@ The project uses the plain title **Starship Flight Simulator** and an original h
 
 ## Android V1
 
-The repository includes a native Android beta title-screen shell and a separate Godot 4 flight-test prototype. The Godot project now has a 3D test vehicle, automated vertical flight/landing demonstrator and live atmosphere controls. A standalone ARM64 Android beta APK has been exported and signature-verified; the original Kotlin APK remains the menu/diagnostics shell. See [Android V1 details](docs/ANDROID_V1.md), and the [APK handler and verifier](tools/README_APK.md). A GitHub Actions workflow builds and verifies a development APK. The app includes user-controlled, AI-readable diagnostics exports; see [the diagnostics format](docs/AI_READABLE_DIAGNOSTICS.md).
+The repository includes a native Android beta title-screen shell and a separate Godot 4 flight-test prototype. The Godot project now has selectable research-informed V1/V2/V3 Ship profiles and SN high-altitude prototypes, a 20-record in-game flight-history browser, optional historical failure challenges, SN landing-leg touchdown, V1/V2 offshore splashdown, and V3 tower-catch or ocean-return recovery. V2 has its own reconstructed forward-flap arrangement; the optional SN11 challenge applies a qualitative low-visibility weather preset. Controlled and hard splashdowns remain afloat in the simulation only; no real-world vessel recovery or tow operation is modelled. Recovery physics remain explicitly game-tuned and are not a validated digital twin. A standalone ARM64 Android beta APK has been exported and signature-verified; the original Kotlin APK remains the menu/diagnostics shell. See [Android V1 details](docs/ANDROID_V1.md), and the [APK handler and verifier](tools/README_APK.md). A GitHub Actions workflow builds and verifies a development APK. The app includes user-controlled, AI-readable diagnostics exports; see [the diagnostics format](docs/AI_READABLE_DIAGNOSTICS.md).
 
 ## AI transparency
 
@@ -25,6 +29,7 @@ This repository currently contains the living design and technical plan. Feature
 - [Godot flight test quick start](docs/GODOT_TEST_FLIGHT_GUIDE.md)
 - [Cinematography and camera direction study](docs/CINEMATOGRAPHY_AND_CAMERA_DIRECTION_STUDY.md)
 - [Research sources, licences and attribution register](docs/RESEARCH_SOURCES.md)
+- [Research-driven vehicle profiles, historical handling, optional failures and landings](docs/RESEARCH_DRIVEN_VEHICLE_IMPLEMENTATION.md)
 - [Project credits and third-party notices](CREDITS.md)
 - [In-game credits screen specification](docs/CREDITS_SCREEN_SPEC.md)
 

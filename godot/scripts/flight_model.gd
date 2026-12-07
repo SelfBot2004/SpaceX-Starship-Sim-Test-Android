@@ -28,6 +28,12 @@ static func total_thrust(engine_count: int, thrust_per_engine_n: float, throttle
 	return float(maxi(engine_count, 0)) * maxf(thrust_per_engine_n, 0.0) * clampf(throttle, 0.0, 1.0)
 
 
+static func pressure_interpolated_engine_thrust(sea_level_thrust_n: float, vacuum_thrust_n: float, ambient_pressure_pa: float, sea_level_pressure_pa: float = 101325.0) -> float:
+	# Linear pressure interpolation is a lightweight game proxy, not a measured Raptor thrust curve.
+	var pressure_fraction := clampf(ambient_pressure_pa/maxf(sea_level_pressure_pa,1.0),0.0,1.0)
+	return lerpf(maxf(vacuum_thrust_n,0.0),maxf(sea_level_thrust_n,0.0),pressure_fraction)
+
+
 static func vertical_acceleration(thrust_n: float, mass_kg: float, gravity_m_s2: float = 9.81) -> float:
 	var safe_mass := maxf(mass_kg, 0.001)
 	return thrust_n / safe_mass - gravity_m_s2

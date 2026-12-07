@@ -38,6 +38,30 @@ func _run_smoke_test() -> void:
 		push_error("Aft skirt should sit on the elevated launch mount; root_y=%.3f skirt_bottom_y=%.3f." % [vehicle.global_position.y,skirt_bottom_y])
 		quit(1)
 		return
+	var ocean_visual := scene.get_node_or_null("ActiveLaunchSite/OffshoreSplashdownWater") as MeshInstance3D
+	var ocean_contact := scene.get_node_or_null("ActiveLaunchSite/OceanContactSurface") as StaticBody3D
+	if ocean_visual == null or ocean_contact == null or not ocean_visual.material_override is ShaderMaterial:
+		push_error("Offshore splashdown must include an animated water visual and a separate physical water-contact collider.")
+		quit(1)
+		return
+	var ocean_shape := ocean_contact.get_node_or_null("WaterColliderShape") as CollisionShape3D
+	if ocean_shape == null or ocean_shape.shape == null:
+		push_error("Offshore water collider is missing its collision shape.")
+		quit(1)
+		return
+	var ocean_box := ocean_shape.shape as BoxShape3D
+	if ocean_box == null:
+		push_error("Offshore water collider must use a BoxShape3D; actual shape=%s." % ocean_shape.shape.get_class())
+		quit(1)
+		return
+	if not is_equal_approx(ocean_box.size.x,2400.0) or not is_equal_approx(ocean_box.size.z,2400.0):
+		push_error("Offshore water collider must cover 2,400 m by 2,400 m; actual size=%s." % str(ocean_box.size))
+		quit(1)
+		return
+	if not is_equal_approx(ocean_contact.position.y,-0.25) or not is_equal_approx(ocean_visual.position.y,0.015):
+		push_error("Water visual must sit just above the sea-level collider without changing its physical contact height.")
+		quit(1)
+		return
 	var tower := scene.get_node_or_null("ActiveLaunchSite/MechazillaLaunchTower")
 	var catch_arms: Array = scene.get("mock_catch_arms")
 	if tower == null or tower.get_child_count() < 35 or catch_arms.size() != 2:
@@ -81,6 +105,10 @@ func _run_smoke_test() -> void:
 			return
 		if not vehicle.external_raptor_loaded:
 			push_error("The licensed V3 GLB must expose its detailed Ship Raptor 3 mesh group.")
+			quit(1)
+			return
+		if not vehicle.external_booster_group_found or not vehicle.external_booster_group_hidden:
+			push_error("The imported full-stack GLB must expose its Booster subtree and keep it hidden in solo-Ship flight; the independent 33-engine booster visual is used separately.")
 			quit(1)
 			return
 		var imported_model := vehicle.get_node_or_null("LicensedStarshipV3Exterior") as Node3D
@@ -200,6 +228,11 @@ func _run_smoke_test() -> void:
 		var site_group := str(facility.get("site_group","STARBASE"))
 		var expected_origin := Vector3(10000.0,0.0,0.0) if site_group == "KENNEDY" else Vector3.ZERO
 		expected_origin += facility_position
+		var expected_ocean_center := facility_position + Vector3(1800.0,0.0,1800.0)
+		if ocean_visual.position.distance_to(expected_ocean_center+Vector3(0.0,0.015,0.0)) > 0.1 or ocean_contact.position.distance_to(expected_ocean_center+Vector3(0.0,-0.25,0.0)) > 0.1:
+			push_error("Offshore splashdown zone must follow the selected facility's local launch origin.")
+			quit(1)
+			return
 		if active == null or active.site_id != facility_id:
 			push_error("Selected facility %s did not receive its own active controller." % facility_id)
 			quit(1)
@@ -228,6 +261,14 @@ func _run_smoke_test() -> void:
 					push_error("Active prototype %s still shows a duplicate static tower leg." % facility_id)
 					quit(1)
 					return
+	vehicle.landing_destination_id = "OCEAN_SPLASHDOWN"
+	scene.call("_restore_destination_target")
+	if vehicle.target_position.distance_to(vehicle.launch_site_origin+Vector3(1800.0,0.0,1800.0)) > 0.1:
+		push_error("Offshore splashdown target must be offset from the active facility's own launch origin.")
+		quit(1)
+		return
+	vehicle.landing_destination_id = "LAUNCH_SITE"
+	scene.call("_restore_destination_target")
 	if not scene.call("_set_launch_site","CATCH_TOWER_WEST",true):
 		push_error("Catch-only facility must remain selectable.")
 		quit(1)

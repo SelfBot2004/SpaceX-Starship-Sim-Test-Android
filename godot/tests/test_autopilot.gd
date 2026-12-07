@@ -51,6 +51,7 @@ func _run_tests() -> void:
 	vehicle.dry_mass_kg = 120000.0
 	vehicle.propellant_remaining_kg = 230000.0
 	vehicle.mass = 350000.0
+	vehicle.set_failure_scenario("generic_ascent_engine_out_training")
 	vehicle.global_position.y = 4825.0
 	vehicle.linear_velocity = Vector3.ZERO
 	vehicle._update_automated_flight(0.02,9.81,2250000.0)
@@ -152,7 +153,7 @@ func _run_tests() -> void:
 	orbital_vehicle.start_planned_flight({"type":"ORBITAL","target_altitude_m":150000.0,"inclination_degrees":28.5})
 	_expect(orbital_vehicle.flight_plan_type == "ORBITAL","Flight planner must select the orbital flight path.")
 	_expect(is_equal_approx(orbital_vehicle.autopilot_target_altitude_m,150000.0),"Orbital flight plan must retain its selected target altitude.")
-	_expect(is_equal_approx(orbital_vehicle.initial_propellant_kg,1200000.0),"Orbital test must use the public-reference 1,200 t propellant capacity assumption.")
+	_expect(is_equal_approx(orbital_vehicle.initial_propellant_kg,1600000.0),"V3 orbital test must use the published 1,600 t propellant capacity reference.")
 	_expect(orbital_vehicle.get_running_engine_count() == 6,"Experimental orbital test starts the six-engine ship propulsion roster.")
 	_expect(orbital_vehicle.get_altitude_m() < 1.0,"Earth-centred orbital coordinates must place the launch vehicle on the surface.")
 	_expect(is_equal_approx(orbital_vehicle._orbital_tangent(Vector3.UP).length(),1.0),"Orbital guidance must generate a normalized tangential heading.")
@@ -179,6 +180,7 @@ func _run_tests() -> void:
 	var ascent_sim := VehicleScene.instantiate() as FlightVehicle
 	root.add_child(ascent_sim)
 	await process_frame
+	ascent_sim.set_failure_scenario("generic_ascent_engine_out_training")
 	ascent_sim.start_automated_test_flight()
 	var sim_altitude := 0.0
 	var sim_vertical_speed := 0.0
@@ -193,14 +195,14 @@ func _run_tests() -> void:
 			_expect(ascent_sim.get_running_engine_count() == 2, "Engine-out state expected two active sea-level Raptors; phase=%s count=%d index=%d states=%s" % [ascent_sim.autopilot_phase,ascent_sim.get_running_engine_count(),ascent_sim.engine_out_index,str(ascent_sim.engine_running)])
 		if ascent_sim.autopilot_phase == "BELLYFLOP":
 			break
-		var thrust_n := float(ascent_sim.get_running_engine_count()) * 2250000.0 * ascent_sim.throttle_command
+		var thrust_n := ascent_sim.get_available_thrust_n() * ascent_sim.throttle_command
 		var flow_kg_s := FlightModel.mass_flow_rate(thrust_n,float(ascent_sim.config.get("specific_impulse_s",330.0)))
 		ascent_sim.propellant_remaining_kg = maxf(ascent_sim.propellant_remaining_kg - flow_kg_s * sim_dt,0.0)
 		ascent_sim.mass = ascent_sim.dry_mass_kg + ascent_sim.propellant_remaining_kg
 		var vertical_accel := thrust_n / maxf(ascent_sim.mass,0.001) - 9.81
 		sim_vertical_speed += vertical_accel * sim_dt
 		sim_altitude += sim_vertical_speed * sim_dt
-	_expect(engine_out_seen, "The integrated 6 km ascent should exercise the conditional Raptor engine-out.")
+	_expect(engine_out_seen, "The integrated 6 km ascent should exercise the explicitly selected engine-out training scenario.")
 	_expect(ascent_sim.autopilot_phase == "BELLYFLOP" and sim_altitude >= 5900.0, "The two-engine vehicle should still reach the 6 km cutoff.")
 	_expect(ascent_sim.propellant_remaining_kg / ascent_sim.initial_propellant_kg >= 0.15, "The integrated ascent must preserve at least the 15% landing fuel floor.")
 	ascent_sim.queue_free()

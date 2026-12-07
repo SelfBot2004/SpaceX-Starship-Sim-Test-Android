@@ -9,6 +9,7 @@ func _initialize() -> void:
 	_test_drag()
 	_test_bellyflop_atmosphere()
 	_test_thrust()
+	_test_engine_pressure_interpolation()
 	_test_vertical_acceleration()
 	_test_vertical_hold()
 	_test_mass_flow()
@@ -61,6 +62,17 @@ func _test_thrust() -> void:
 	_expect(is_equal_approx(FlightModel.total_thrust(5, 2250000.0, 1.0), 11250000.0), "Engine-out thrust must remove one engine's contribution.")
 	_expect(is_equal_approx(FlightModel.total_thrust(6, 2250000.0, 0.5), 6750000.0), "Throttle scaling must be linear in this prototype model.")
 	_expect(is_equal_approx(FlightModel.total_thrust(6, 2250000.0, 2.0), 13500000.0), "Throttle commands must clamp to 100 percent.")
+
+
+func _test_engine_pressure_interpolation() -> void:
+	var sea_level := FlightModel.pressure_interpolated_engine_thrust(2.45e6,2.70e6,101325.0)
+	var half_pressure := FlightModel.pressure_interpolated_engine_thrust(2.45e6,2.70e6,50662.5)
+	var vacuum := FlightModel.pressure_interpolated_engine_thrust(2.45e6,2.70e6,0.0)
+	_expect(is_equal_approx(sea_level,2.45e6),"Sea-level pressure should retain the published sea-level thrust endpoint.")
+	_expect(is_equal_approx(half_pressure,2.575e6),"Ambient pressure interpolation should remain bounded between the two headline endpoints.")
+	_expect(is_equal_approx(vacuum,2.70e6),"Vacuum should reach the published vacuum thrust endpoint.")
+	_expect(is_equal_approx(FlightModel.pressure_interpolated_engine_thrust(2.45e6,2.70e6,200000.0),2.45e6),"Pressure above sea level must clamp to the sea-level endpoint.")
+	_expect(is_equal_approx(FlightModel.pressure_interpolated_engine_thrust(2.45e6,2.70e6,-1.0),2.70e6),"Negative ambient pressure must clamp to the vacuum endpoint.")
 
 
 func _test_vertical_acceleration() -> void:

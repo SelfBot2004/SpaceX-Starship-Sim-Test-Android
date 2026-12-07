@@ -6,6 +6,7 @@ const WorldStoreScript = preload("res://scripts/world_store.gd")
 const CoastalSiteScenery = preload("res://scripts/coastal_site_scenery.gd")
 const MechazillaScript = preload("res://scripts/mechazilla_operations.gd")
 const LaunchFacilityRegistry = preload("res://scripts/launch_facility_registry.gd")
+const ResearchCatalog = preload("res://scripts/research_vehicle_catalog.gd")
 var vehicle: FlightVehicle
 var mechazilla: MechazillaOperations
 var princess_mechazilla: MechazillaOperations
@@ -180,7 +181,9 @@ func _add_tower_beam(parent: Node3D, start: Vector3, finish: Vector3, thickness:
 
 
 func _build_mock_mechazilla() -> void:
-	var facility := LaunchFacilityRegistry.get_facility(launch_site_id)
+	var facility := LaunchFacilityRegistry.get_facility(launch_site_id).duplicate(true)
+	if vehicle != null and not vehicle.catch_capable:
+		facility["catch_enabled"] = false
 	mechazilla = MechazillaScript.new() as MechazillaOperations
 	mechazilla.configure(site_root,vehicle,launch_site_id,Vector3(facility.get("position",Vector3.ZERO)),0.0,false,facility)
 	mock_catch_arms = mechazilla.arm_pivots
@@ -221,7 +224,7 @@ func _update_mock_catch(delta: float) -> void:
 	var phase := str(vehicle.autopilot_phase)
 	var altitude := vehicle.get_altitude_m()
 	var horizontal_error := Vector2(vehicle.global_position.x-vehicle.target_position.x,vehicle.global_position.z-vehicle.target_position.z).length()
-	var approach_ready := phase == "LANDING" and altitude >= 25.0 and altitude <= 43.0 and horizontal_error <= 18.0
+	var approach_ready := vehicle.catch_capable and phase == "LANDING" and altitude >= 25.0 and altitude <= 43.0 and horizontal_error <= 18.0
 	var caught := phase == "CAUGHT"
 	mock_catch_amount = move_toward(mock_catch_amount,1.0 if (approach_ready or caught) else 0.0,delta * (0.50 if approach_ready or caught else 0.45))
 	vehicle.catch_arms_ready = mock_catch_amount >= 0.98
@@ -517,6 +520,7 @@ func _build_environment() -> void:
 	add_child(site_root)
 	_build_cloud_layer(site_root)
 	var ground_body := StaticBody3D.new()
+	ground_body.name = "GroundContactSurface"
 	var ground_shape := CollisionShape3D.new()
 	ground_shape.shape = WorldBoundaryShape3D.new()
 	ground_body.add_child(ground_shape)
@@ -531,6 +535,45 @@ func _build_environment() -> void:
 	ground.material_override = gm
 	ground.position.y = -0.1
 	site_root.add_child(ground)
+	# Offshore recovery area: visual water surface over the shared sea-level collision plane.
+	var ocean_surface := MeshInstance3D.new()
+	ocean_surface.name = "OffshoreSplashdownWater"
+	var ocean_mesh := PlaneMesh.new()
+	ocean_mesh.size = Vector2(2400.0,2400.0)
+	ocean_surface.mesh = ocean_mesh
+	# Animated surface shading is visual-only; the physical water collider remains a flat sea-level plane.
+	var ocean_shader := Shader.new()
+	ocean_shader.code = """
+shader_type spatial;
+render_mode cull_disabled;
+void fragment() {
+	vec2 p = UV * 72.0;
+	float long_wave = sin(p.x * 0.62 + p.y * 0.12 + TIME * 0.65);
+	float cross_wave = cos(p.y * 0.54 - p.x * 0.19 - TIME * 0.42);
+	float short_wave = sin((p.x + p.y) * 0.93 + TIME * 0.90);
+	float sheen = clamp(0.50 + 0.20 * long_wave + 0.17 * cross_wave + 0.08 * short_wave, 0.0, 1.0);
+	vec3 deep_water = vec3(0.008, 0.035, 0.050);
+	vec3 wave_sheen = vec3(0.045, 0.160, 0.190);
+	ALBEDO = mix(deep_water, wave_sheen, sheen);
+	METALLIC = 0.14;
+	ROUGHNESS = 0.28;
+}
+"""
+	var ocean_material := ShaderMaterial.new()
+	ocean_material.shader = ocean_shader
+	ocean_surface.material_override = ocean_material
+	ocean_surface.position = Vector3(1800.0,0.015,1800.0)
+	site_root.add_child(ocean_surface)
+	var ocean_contact := StaticBody3D.new()
+	ocean_contact.name = "OceanContactSurface"
+	ocean_contact.position = Vector3(1800.0,-0.25,1800.0)
+	var ocean_contact_shape := CollisionShape3D.new()
+	ocean_contact_shape.name = "WaterColliderShape"
+	var ocean_box := BoxShape3D.new()
+	ocean_box.size = Vector3(2400.0,0.5,2400.0)
+	ocean_contact_shape.shape = ocean_box
+	ocean_contact.add_child(ocean_contact_shape)
+	site_root.add_child(ocean_contact)
 	var pad := MeshInstance3D.new()
 	var pad_mesh := CylinderMesh.new()
 	pad_mesh.top_radius = 20.0
@@ -842,7 +885,9 @@ func _build_kennedy_scenery() -> void:
 
 func _set_launch_site(site_id: String, reset_vehicle: bool = true, force: bool = false) -> bool:
 	var normalized_site := site_id if LaunchFacilityRegistry.contains(site_id) else "STARBASE"
-	var facility := LaunchFacilityRegistry.get_facility(normalized_site)
+	var facility := LaunchFacilityRegistry.get_facility(normalized_site).duplicate(true)
+	if vehicle != null and not vehicle.catch_capable:
+		facility["catch_enabled"] = false
 	if normalized_site != launch_site_id and not force and vehicle.autopilot_phase not in ["IDLE","CAUGHT","LANDED","NO FUEL"]:
 		hud.show_debug_log_error("Return to the pad or finish recovery before changing launch facilities.")
 		hud.set_launch_site_id(launch_site_id)
@@ -872,6 +917,7 @@ func _set_launch_site(site_id: String, reset_vehicle: bool = true, force: bool =
 		vehicle.catch_body_origin_m = maxf(vehicle.catch_height_m-17.0,0.0)
 		if reset_vehicle:
 			vehicle.reset_flight_test()
+		_restore_destination_target()
 	if hud != null:
 		hud.set_launch_site_id(launch_site_id)
 	_write_debug_event("LAUNCH_SITE_SELECTED","facility=%s;label=%s;origin=%s;launch=%s;catch=%s;olm=%s" % [launch_site_id,str(facility.get("label","")),str(world_origin+facility_position),str(facility.get("launch_enabled",false)),str(facility.get("catch_enabled",false)),str(facility.get("has_olm",false))])
@@ -1292,6 +1338,7 @@ func _build_hud() -> void:
 	hud.time_warp_changed.connect(_set_time_warp)
 	hud.time_warp_event_requested.connect(_warp_to_event)
 	hud.flight_plan_requested.connect(_on_flight_plan_requested)
+	hud.fire_suppression_requested.connect(_on_fire_suppression_requested)
 	hud.mechazilla_command_requested.connect(_on_mechazilla_command)
 	hud.throttle_override_reset_requested.connect(_on_throttle_override_reset)
 	hud.enter_flight_deck_requested.connect(_enter_flight_deck)
@@ -1300,6 +1347,7 @@ func _build_hud() -> void:
 	hud.ui_action.connect(_on_ui_action)
 	hud.render_quality_changed.connect(_on_render_quality_changed)
 	hud.set_atmosphere_settings(vehicle.atmosphere_settings)
+	hud.set_vehicle_profile_info(vehicle.get_research_profile())
 	hud.set_render_quality(render_quality)
 	_refresh_world_menu()
 	hud.show_main_menu()
@@ -1339,6 +1387,7 @@ func _on_world_selected(slot_index: int) -> void:
 		vehicle.apply_persistent_state(vehicle_state)
 	else:
 		vehicle.reset_flight_test()
+	hud.set_vehicle_profile_info(vehicle.get_research_profile())
 	var environment_state: Variant = active_world.get("environment_settings",{})
 	if environment_state is Dictionary and not environment_state.is_empty():
 		vehicle.set_atmosphere_settings(environment_state)
@@ -1444,17 +1493,37 @@ func _on_mechazilla_command(command_name: String) -> void:
 		hud.show_debug_log_error(selected_system.fault_reason if not selected_system.fault_reason.is_empty() else "Mechazilla interlock rejected that command.")
 
 func _restore_destination_target() -> void:
+	# Keep the finite offshore water patch centred on the currently selected launch site's return vector.
+	if site_root != null:
+		var ocean_local_center := site_root.to_local(vehicle.launch_site_origin) + Vector3(1800.0,0.0,1800.0)
+		var ocean_visual := site_root.get_node_or_null("OffshoreSplashdownWater") as Node3D
+		var ocean_contact := site_root.get_node_or_null("OceanContactSurface") as Node3D
+		if ocean_visual != null:
+			ocean_visual.position = ocean_local_center + Vector3(0.0,0.015,0.0)
+		if ocean_contact != null:
+			ocean_contact.position = ocean_local_center + Vector3(0.0,-0.25,0.0)
 	if vehicle.landing_destination_id == "PRINCESS_HOUSE" and princess_mechazilla != null:
 		princess_scenery.visible = true
 		vehicle.target_position = princess_mechazilla.global_position
 		vehicle.catch_height_m = 47.0
 		vehicle.catch_body_origin_m = 30.0
+	elif vehicle.landing_destination_id == "OCEAN_SPLASHDOWN":
+		princess_scenery.visible = false
+		vehicle.target_position = vehicle.launch_site_origin + Vector3(1800.0,0.0,1800.0)
+		vehicle.catch_height_m = 75.0
+		vehicle.catch_body_origin_m = 58.0
 	else:
 		princess_scenery.visible = false
 		vehicle.landing_destination_id = "LAUNCH_SITE"
 		vehicle.target_position = vehicle.launch_site_origin
 		vehicle.catch_height_m = 75.0
 		vehicle.catch_body_origin_m = 58.0
+
+
+func _on_fire_suppression_requested() -> void:
+	if vehicle != null and vehicle.suppress_post_landing_fire():
+		_write_debug_event("POST_LANDING_FIRE_SUPPRESSED","vehicle=%s;operator_command=true" % vehicle.selected_vehicle_profile_id)
+		_save_active_world("post_landing_fire_suppression")
 
 
 func _on_flight_plan_requested(plan: Dictionary) -> void:
@@ -1468,13 +1537,58 @@ func _on_flight_plan_requested(plan: Dictionary) -> void:
 		hud.show_debug_log_error("This is a recovery-only facility. Select a launch-capable pad before starting a flight.")
 		_write_debug_event("FLIGHT_PLAN_REJECTED","facility=%s;launch_enabled=false" % requested_site_id)
 		return
+	var requested_profile_id := str(plan.get("vehicle_profile_id",vehicle.selected_vehicle_profile_id))
+	var requested_profile := ResearchCatalog.get_profile(requested_profile_id)
+	if requested_profile.is_empty():
+		hud.show_debug_log_error("The selected research vehicle profile could not be loaded.")
+		return
+	if not bool(requested_profile.get("playable_recovery",true)):
+		hud.show_debug_log_error("This research profile is reference-only; its documented recovery mode is not playable in this build.")
+		return
+	if str(plan.get("type","SUBORBITAL")) == "ORBITAL" and requested_profile_id not in ["v1_ship","v2_ship","v3_ship"]:
+		hud.show_debug_log_error("Orbital mode is not available for this high-altitude prototype configuration.")
+		return
+	var requested_destination := str(plan.get("destination_id","LAUNCH_SITE"))
+	if requested_profile_id in ["v1_ship","v2_ship"] and requested_destination != "OCEAN_SPLASHDOWN":
+		hud.show_debug_log_error("V1 and V2 historical Ship profiles require the offshore splashdown destination. They do not have V3 catch pins or SN landing legs.")
+		return
+	if requested_destination == "OCEAN_SPLASHDOWN" and str(requested_profile.get("recovery_mode","")) not in ["ocean_splashdown","tower_catch_or_ocean_splashdown"]:
+		hud.show_debug_log_error("This prototype's documented recovery is a landing-leg pad touchdown, not an ocean splashdown.")
+		return
+	if requested_destination == "PRINCESS_HOUSE" and bool(requested_profile.get("landing_gear_enabled",false)):
+		hud.show_debug_log_error("Princess House is a catch-only recovery site. SN prototype landing legs must use a ground landing pad.")
+		return
+	if requested_profile_id == "v3_ship" and requested_destination == "LAUNCH_SITE" and not bool(requested_facility.get("catch_enabled",false)):
+		hud.show_debug_log_error("This facility has no Ship catch system. Select a catch-capable facility or choose an SN prototype with landing legs.")
+		return
+	var requested_failure_id := str(plan.get("failure_scenario_id","none"))
+	var requested_failure := ResearchCatalog.get_failure_scenario(requested_failure_id)
+	if requested_failure.is_empty():
+		hud.show_debug_log_error("The selected optional failure scenario could not be loaded.")
+		return
+	var failure_reference_value: Variant = requested_failure.get("reference")
+	var failure_reference := "" if failure_reference_value == null else str(failure_reference_value).to_lower()
+	if not failure_reference.is_empty() and failure_reference != requested_profile_id:
+		hud.show_debug_log_error("That historical failure belongs to a different Ship prototype. Select the matching SN vehicle or turn the failure challenge off.")
+		return
+	if not vehicle.apply_research_profile(requested_profile_id,true):
+		hud.show_debug_log_error("The selected research vehicle profile could not be applied.")
+		return
+	if not vehicle.set_failure_scenario(requested_failure_id):
+		hud.show_debug_log_error("The selected optional failure scenario could not be applied.")
+		return
+	var scenario_weather := str(requested_failure.get("weather_preset",""))
+	if not scenario_weather.is_empty():
+		_set_weather_preset(scenario_weather)
+		_write_debug_event("HISTORICAL_SCENARIO_ENVIRONMENT","scenario=%s;weather=%s;qualitative_setting=true" % [requested_failure_id,scenario_weather])
+	hud.set_vehicle_profile_info(vehicle.get_research_profile())
 	_set_time_warp(1.0,"new flight plan")
 	if not _set_launch_site(requested_site_id,true):
 		return
 	vehicle.start_planned_flight(plan)
 	vehicle.landing_destination_id = str(plan.get("destination_id","LAUNCH_SITE"))
 	_restore_destination_target()
-	_write_debug_event("FLIGHT_PLAN_APPLIED","destination=%s;plan=%s" % [vehicle.landing_destination_id,JSON.stringify(plan)])
+	_write_debug_event("FLIGHT_PLAN_APPLIED","destination=%s;vehicle=%s;failure=%s;plan=%s" % [vehicle.landing_destination_id,vehicle.selected_vehicle_profile_id,vehicle.selected_failure_scenario_id,JSON.stringify(plan)])
 	_save_active_world("flight_plan")
 
 
