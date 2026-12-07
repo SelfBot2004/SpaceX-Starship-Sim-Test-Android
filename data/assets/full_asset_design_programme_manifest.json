@@ -388,5 +388,53 @@
   ],
   "support_asset_generator": "godot/tools/procedural_assets/procedural_support_asset.gd",
   "gallery_option_count": 27,
-  "environment_asset_generator": "godot/tools/procedural_assets/procedural_environment_asset.gd"
+  "environment_asset_generator": "godot/tools/procedural_assets/procedural_environment_asset.gd",
+  "initial_release_scope": {
+    "decision_document": "docs/INITIAL_RELEASE_SCOPE_DECISIONS.md",
+    "status": "owner_approved_scope_reduction",
+    "persistent_worlds": 1,
+    "primary_location": "Starbase",
+    "active_vehicle_variants": {
+      "Starship": [
+        "current",
+        "major_milestones"
+      ],
+      "Super_Heavy": [
+        "current",
+        "major_milestones"
+      ]
+    },
+    "deferred": [
+      "four_world_persistence",
+      "full_kennedy_vab_recreation",
+      "advanced_dynamic_weather",
+      "high_fidelity_ocean_waves",
+      "detailed_interactive_internal_cutaways",
+      "exhaustive_historical_and_speculative_variants",
+      "large_scale_procedural_terrain_buildings_vegetation",
+      "extensive_voice_and_mission_control_audio",
+      "full_replay_editor_and_cinematic_timeline"
+    ],
+    "retained_simplifications": [
+      "basic_wind_cloud_cover_day_night",
+      "optimised_ocean_visuals_and_basic_water_interaction",
+      "simplified_technical_cutaways",
+      "focused_starbase_scenery",
+      "essential_warning_audio",
+      "flight_telemetry_and_event_history"
+    ],
+    "protected_core": [
+      "independent_starship_and_super_heavy_flight",
+      "propulsion_and_staging",
+      "manual_and_autopilot_handoff",
+      "ship_landing",
+      "booster_recovery",
+      "physical_mechazilla_catch",
+      "essential_launch_infrastructure",
+      "diagnostics",
+      "automated_qa",
+      "single_world_save_integrity"
+    ],
+    "preview_policy": "Existing preview scenes may remain in developer tooling; deferred content is not a mandatory production or shipped-runtime requirement."
+  }
 }
