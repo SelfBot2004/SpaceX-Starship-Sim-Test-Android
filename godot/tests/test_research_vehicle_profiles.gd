@@ -47,6 +47,10 @@ func _run_tests() -> void:
 	_expect(vehicle.selected_engine_count == 6 and vehicle.get_running_engine_count() == 6,"V3 profile should retain six engines while in standby.")
 	_expect(is_equal_approx(vehicle.get_nominal_engine_thrust_n(0),2451662.5),"V3 sea-level Raptor 3 should use its published headline thrust.")
 	_expect(is_equal_approx(vehicle.get_nominal_engine_thrust_n(3),2696828.75),"V3 vacuum Raptor 3 should use its published headline thrust.")
+	vehicle.ambient_pressure_pa = 0.0
+	_expect(is_equal_approx(vehicle.get_nominal_engine_thrust_n(0),2696828.75),"Sea-level engines should approach the vacuum headline endpoint as ambient pressure falls.")
+	_expect(is_equal_approx(vehicle.get_nominal_engine_thrust_n(3),2696828.75),"Vacuum engines should retain their vacuum headline thrust.")
+	vehicle.ambient_pressure_pa = 101325.0
 	_expect(not vehicle.landing_gear_enabled and vehicle.catch_capable,"V3 should use the Ship catch configuration, not prototype landing legs.")
 
 	vehicle.set_failure_scenario("none")
