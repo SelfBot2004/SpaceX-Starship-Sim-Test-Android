@@ -96,3 +96,49 @@ static func convective_heat_flux(speed_m_s: float, density_kg_m3: float, nose_ra
 	var density := maxf(density_kg_m3,0.0)
 	var radius := maxf(nose_radius_m,0.05)
 	return 1.83e-4*sqrt(density/radius)*speed*speed*speed
+
+
+# First-order dynamic response helpers. Rates and mass geometry are explicit game-model
+# parameters; these are deterministic simulation primitives, not Raptor flight data.
+static func rate_limit(current: float, target: float, rate_per_second: float, delta_s: float) -> float:
+	var maximum_step := maxf(rate_per_second, 0.0) * maxf(delta_s, 0.0)
+	return move_toward(current, target, maximum_step)
+
+
+static func engine_throttle_step(current: float, target: float, delta_s: float, spool_up_per_s: float = 1.8, spool_down_per_s: float = 2.6) -> float:
+	var bounded_target := clampf(target, 0.0, 1.0)
+	var rate := spool_up_per_s if bounded_target > current else spool_down_per_s
+	return clampf(rate_limit(current, bounded_target, rate, delta_s), 0.0, 1.0)
+
+
+static func gimbal_step(current_rad: float, target_rad: float, max_rate_rad_s: float, delta_s: float) -> float:
+	return rate_limit(current_rad, target_rad, max_rate_rad_s, delta_s)
+
+
+static func combined_mass_properties(dry_mass_kg: float, propellant_mass_kg: float, dry_com_y_m: float, propellant_com_y_m: float, radius_m: float = 4.5, dry_height_m: float = 52.1, propellant_height_m: float = 30.0) -> Dictionary:
+	var dry_mass := maxf(dry_mass_kg, 0.001)
+	var propellant_mass := maxf(propellant_mass_kg, 0.0)
+	var total_mass := dry_mass + propellant_mass
+	var centre_y := (dry_mass * dry_com_y_m + propellant_mass * propellant_com_y_m) / total_mass
+	var radius := maxf(radius_m, 0.05)
+	var dry_height := maxf(dry_height_m, 0.1)
+	var propellant_height := maxf(propellant_height_m, 0.1)
+	# Solid-cylinder approximations with the parallel-axis theorem. Tank slosh,
+	# baffling and changing fill geometry are deliberately not represented here.
+	var dry_ixz := dry_mass * (3.0 * radius * radius + dry_height * dry_height) / 12.0
+	var prop_ixz := propellant_mass * (3.0 * radius * radius + propellant_height * propellant_height) / 12.0
+	var dry_iy := 0.5 * dry_mass * radius * radius
+	var prop_iy := 0.5 * propellant_mass * radius * radius
+	var dry_offset := dry_com_y_m - centre_y
+	var prop_offset := propellant_com_y_m - centre_y
+	var inertia := Vector3(
+		dry_ixz + dry_mass * dry_offset * dry_offset + prop_ixz + propellant_mass * prop_offset * prop_offset,
+		dry_iy + prop_iy,
+		dry_ixz + dry_mass * dry_offset * dry_offset + prop_ixz + propellant_mass * prop_offset * prop_offset
+	)
+	return {"mass_kg": total_mass, "center_of_mass_y_m": centre_y, "inertia_kg_m2": inertia}
+
+
+static func heat_damage_step(current_damage: float, temperature_k: float, threshold_k: float, delta_s: float, damage_rate_per_k_s: float) -> float:
+	var excess := maxf(temperature_k - threshold_k, 0.0)
+	return clampf(current_damage + excess * maxf(delta_s, 0.0) * maxf(damage_rate_per_k_s, 0.0), 0.0, 1.0)
