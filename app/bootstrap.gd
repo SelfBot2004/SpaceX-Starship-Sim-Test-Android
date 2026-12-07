@@ -10,6 +10,8 @@ var pitch_control: HSlider
 var telemetry_label: Label
 var guidance_button: Button
 var landing_button: Button
+var plan_altitude_input: SpinBox
+var plan_status_label: Label
 var fixed_step_accumulator := 0.0
 var autopilot_enabled := false
 
@@ -93,6 +95,35 @@ func _build_flight_console() -> void:
 	landing_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	landing_button.pressed.connect(_toggle_landing_guidance)
 	actions.add_child(landing_button)
+	var plan_editor := HBoxContainer.new()
+	controls.add_child(plan_editor)
+	var altitude_label := Label.new()
+	altitude_label.text = "PLAN TARGET ALTITUDE (m)"
+	plan_editor.add_child(altitude_label)
+	plan_altitude_input = SpinBox.new()
+	plan_altitude_input.min_value = 0.0
+	plan_altitude_input.max_value = 2000000.0
+	plan_altitude_input.step = 1000.0
+	plan_altitude_input.value = 1500.0
+	plan_altitude_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	plan_editor.add_child(plan_altitude_input)
+	var apply_plan_button := Button.new()
+	apply_plan_button.text = "Apply to step 1"
+	apply_plan_button.pressed.connect(_apply_plan_altitude)
+	plan_editor.add_child(apply_plan_button)
+	var plan_storage := HBoxContainer.new()
+	controls.add_child(plan_storage)
+	var save_plan_button := Button.new()
+	save_plan_button.text = "Save flight plan"
+	save_plan_button.pressed.connect(_save_flight_plan)
+	plan_storage.add_child(save_plan_button)
+	var load_plan_button := Button.new()
+	load_plan_button.text = "Load flight plan"
+	load_plan_button.pressed.connect(_load_flight_plan)
+	plan_storage.add_child(load_plan_button)
+	plan_status_label = Label.new()
+	plan_status_label.text = "Default plan ready"
+	controls.add_child(plan_status_label)
 	var reset_button := Button.new()
 	reset_button.text = "Reset flight"
 	reset_button.pressed.connect(_reset_flight)
@@ -112,8 +143,26 @@ func _run_flight_plan() -> void:
 	autopilot_enabled = true
 	if simulator.start_plan():
 		guidance_button.text = "Autopilot / plan active"
+		plan_status_label.text = "Executing: %s" % simulator.flight_plan.display_name
 	else:
 		guidance_button.text = "Flight plan unavailable"
+
+func _apply_plan_altitude() -> void:
+	if simulator.flight_plan.update_step(0, {"target_altitude_m": plan_altitude_input.value}):
+		plan_status_label.text = "Step 1 target updated: %.0f m" % plan_altitude_input.value
+	else:
+		plan_status_label.text = "Could not update plan step"
+
+func _save_flight_plan() -> void:
+	var result: Error = simulator.flight_plan.save_to_file("user://flight_plan.json")
+	plan_status_label.text = "Flight plan saved" if result == OK else "Save failed: %s" % error_string(result)
+
+func _load_flight_plan() -> void:
+	if simulator.flight_plan.load_from_file("user://flight_plan.json"):
+		plan_altitude_input.value = float(simulator.flight_plan.steps[0].get("target_altitude_m", 1500.0)) if not simulator.flight_plan.steps.is_empty() else 1500.0
+		plan_status_label.text = "Flight plan loaded"
+	else:
+		plan_status_label.text = "No valid saved flight plan found"
 
 func _toggle_landing_guidance() -> void:
 	if simulator.landing_guidance_active:
