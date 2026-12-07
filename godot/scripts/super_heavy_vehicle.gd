@@ -827,7 +827,11 @@ func get_persistent_state() -> Dictionary:
 	for engine in engine_states:
 		var saved_engine := engine.duplicate(true)
 		var engine_position: Vector3 = engine["position_m"]
+		var gimbal_actual: Vector2 = engine.get("gimbal_actual_rad",Vector2.ZERO)
+		var gimbal_command: Vector2 = engine.get("gimbal_command_rad",Vector2.ZERO)
 		saved_engine["position_m"] = [engine_position.x, engine_position.y, engine_position.z]
+		saved_engine["gimbal_actual_rad"] = [gimbal_actual.x,gimbal_actual.y]
+		saved_engine["gimbal_command_rad"] = [gimbal_command.x,gimbal_command.y]
 		saved_engines.append(saved_engine)
 	var saved_surfaces: Array[Dictionary] = []
 	for surface in aerodynamic_surfaces:
