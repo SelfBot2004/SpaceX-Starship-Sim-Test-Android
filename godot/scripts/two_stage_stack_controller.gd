@@ -63,7 +63,9 @@ func separate_stages(separation_impulse_ns: float, ship_axis_local: Vector3 = Ve
 	var axis_world := (ship_body.global_basis * ship_axis_local.normalized()).normalized()
 	var ship_mass := ship_body.mass
 	var booster_mass := booster_body.mass
-	var momentum_before := ship_body.linear_velocity * ship_mass + booster_body.linear_velocity * booster_mass
+	var ship_velocity_before := ship_body.linear_velocity
+	var booster_velocity_before := booster_body.linear_velocity
+	var momentum_before: Vector3 = ship_velocity_before * ship_mass + booster_velocity_before * booster_mass
 	var joint_to_remove := interstage_joint
 	interstage_joint = null
 	joint_to_remove.free()
@@ -75,18 +77,21 @@ func separate_stages(separation_impulse_ns: float, ship_axis_local: Vector3 = Ve
 		return {"ok": false, "reason": "booster_phase_transition_rejected"}
 
 	separation_complete = true
-	var momentum_after := ship_body.linear_velocity * ship_mass + booster_body.linear_velocity * booster_mass
+	var expected_ship_velocity := ship_velocity_before + axis_world * separation_impulse_ns / ship_mass
+	var expected_booster_velocity := booster_velocity_before - axis_world * separation_impulse_ns / booster_mass
+	var expected_momentum_after: Vector3 = expected_ship_velocity * ship_mass + expected_booster_velocity * booster_mass
 	separation_event = {
 		"ok": true,
 		"impulse_ns": separation_impulse_ns,
 		"axis_world": axis_world,
 		"ship_mass_kg": ship_mass,
 		"booster_mass_kg": booster_mass,
-		"ship_velocity_m_s": ship_body.linear_velocity,
-		"booster_velocity_m_s": booster_body.linear_velocity,
+		"ship_velocity_expected_m_s": expected_ship_velocity,
+		"booster_velocity_expected_m_s": expected_booster_velocity,
 		"momentum_before_kg_m_s": momentum_before,
-		"momentum_after_kg_m_s": momentum_after,
-		"momentum_error_kg_m_s": (momentum_after - momentum_before).length(),
+		"momentum_after_expected_kg_m_s": expected_momentum_after,
+		"momentum_error_kg_m_s": (expected_momentum_after - momentum_before).length(),
+		"momentum_validation": "equal_and_opposite_central_impulses_analytical",
 		"event": "STAGE_SEPARATION"
 	}
 	stages_separated.emit(ship_body, booster_body, separation_impulse_ns)

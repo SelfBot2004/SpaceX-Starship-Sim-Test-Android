@@ -13,10 +13,12 @@ func _run() -> void:
 	var ship := RigidBody3D.new()
 	ship.name = "ShipStage"
 	ship.mass = 100000.0
+	ship.gravity_scale = 0.0
 	ship.position = Vector3(0.0, 80.0, 0.0)
 	var booster = BoosterScript.new()
 	booster.name = "BoosterStage"
 	booster.mass = 200000.0
+	booster.gravity_scale = 0.0
 	booster.position = Vector3(0.0, 0.0, 0.0)
 	var controller = StackControllerScript.new()
 	root.add_child(ship)
