@@ -5,6 +5,7 @@ const ScenarioScript = preload("res://scripts/scenario_definition.gd")
 const EventBusScript = preload("res://scripts/mission_event_bus.gd")
 const OrbitalStoreScript = preload("res://scripts/orbital_object_store.gd")
 const ExporterScript = preload("res://scripts/flight_data_exporter.gd")
+const PayloadDeploymentScript = preload("res://scripts/payload_deployment_controller.gd")
 var failures: Array[String] = []
 
 func _initialize() -> void:
@@ -18,6 +19,22 @@ func _run() -> void:
 	_expect(PayloadScript.validate(payloads, 250.0).is_empty(), "Valid payload manifest should pass.")
 	_expect(is_equal_approx(PayloadScript.total_mass_kg(payloads), 200.0), "Payload mass should be summed.")
 	_expect(not PayloadScript.validate([{"id":"bad","mass_kg":-1.0}], 10.0).is_empty(), "Negative payload mass should fail.")
+
+	var deployment = PayloadDeploymentScript.new()
+	_expect(deployment.bind_world("world-1"), "Payload deployment should bind to a persistent World.")
+	_expect(deployment.load_manifest([{"id":"comms-sat","mass_kg":250.0,"dimensions_m":Vector3(1.2,0.8,0.8)}], 500.0).is_empty(), "Deployable satellite manifest should validate.")
+	_expect(not deployment.arm_payload("comms-sat", 70000.0, 7600.0), "Payload arming must reject an altitude below the release envelope.")
+	_expect(not deployment.arm_payload("comms-sat", 120000.0, 500.0), "Payload arming must reject insufficient host speed.")
+	_expect(deployment.arm_payload("comms-sat", 120000.0, 7600.0), "Payload should arm inside the release envelope.")
+	var released: Dictionary = deployment.deploy_payload("comms-sat", Vector3(6771000.0,0.0,0.0), Vector3(0.0,7600.0,0.0), Vector3(0.0,0.5,0.0))
+	_expect(not released.is_empty(), "Armed payload should deploy with orbital state.")
+	_expect(is_equal_approx((released.get("velocity_m_s",Vector3.ZERO) as Vector3).y, 7600.5), "Deployment velocity should include physical separation velocity.")
+	_expect(deployment.get_payload("comms-sat").get("state") == "DEPLOYED", "Deployed payload state should persist.")
+	var deployment_snapshot: Dictionary = deployment.snapshot()
+	var restored_deployment = PayloadDeploymentScript.new()
+	_expect(restored_deployment.restore(deployment_snapshot), "Payload deployment state should restore.")
+	_expect(restored_deployment.get_payload("comms-sat").get("state") == "DEPLOYED", "Restored World should retain deployed payload state.")
+	_expect(not restored_deployment.bind_world("world-2") or restored_deployment.list_payloads().is_empty(), "Switching World must isolate payloads.")
 
 	var placement = {
 		"id":"tower-test","position_m":Vector3(10.0,0.0,20.0),
@@ -58,7 +75,7 @@ func _run() -> void:
 	_expect(ExporterScript.to_json(samples, {"build":"qa"}).contains("\"format_version\": 1"), "JSON export should include format version.")
 
 	if failures.is_empty():
-		print("PASS: payload, facility placement, scenario, event bus, orbital object and flight export contracts.")
+		print("PASS: payload manifest and deployment, facility placement, scenario, event bus, orbital object and flight export contracts.")
 		quit(0)
 	else:
 		for failure in failures:
