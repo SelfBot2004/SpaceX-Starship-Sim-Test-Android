@@ -182,8 +182,14 @@ func simulate_propulsion_step(delta_s: float, apply_to_body: bool = true) -> Dic
 		var current_spool := clampf(float(engine.get("spool_fraction",0.0)),0.0,1.0)
 		var target_spool := 1.0 if bool(engine.get("target_running",false)) and not bool(engine.get("failed",false)) else 0.0
 		var spool_rate := float(engine.get("start_spool_rate_per_s",0.0)) if target_spool > current_spool else float(engine.get("shutdown_spool_rate_per_s",0.0))
-		var next_spool := target_spool if spool_rate <= 0.0 else move_toward(current_spool,target_spool,spool_rate*delta_s)
-		var average_spool := (current_spool + next_spool) * 0.5
+		var next_spool: float
+		var average_spool: float
+		if spool_rate <= 0.0:
+			next_spool = target_spool
+			average_spool = target_spool
+		else:
+			next_spool = move_toward(current_spool,target_spool,spool_rate*delta_s)
+			average_spool = (current_spool + next_spool) * 0.5
 		engine["spool_fraction"] = next_spool
 		engine["running"] = next_spool > 0.0001
 		engine_states[index] = engine
