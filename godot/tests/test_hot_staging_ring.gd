@@ -52,10 +52,13 @@ func _run() -> void:
 		"design_id":"V3_INTEGRATED_HOT_STAGE",
 		"ring_height_m":5.0,
 		"vehicle_diameter_m":9.0,
-		"vent_count":24,
+		"vent_count":0,
+		"truss_station_count":20,
+		"vent_open_area_fraction":0.82,
 		"jettison_after_staging":false
 	}),"V3 integrated hot-stage configuration should validate.")
-	_expect(_count_named(integrated,"IntegratedShieldSegment_") == 24,"V3 integrated shield should build 24 segments.")
+	_expect(_count_named(integrated,"IntegratedTrussStrut_") == 40 and _count_named(integrated,"IntegratedTrussLowerBracket_") == 20,"V3 integrated hot stage should build an open 20-station truss with 40 diagonal struts.")
+	_expect(_count_named(integrated,"RetractableInterstageActuator_") == 4,"V3 integrated hot stage should build four retractable actuator assemblies.")
 	_expect(integrated.arm_for_hot_staging() and integrated.register_ship_ignition(6,0.7),"V3 integrated hot-stage should arm and register Ship ignition.")
 	_expect(integrated.complete_stage_separation(),"V3 integrated hot-stage should record separation.")
 	_expect(integrated.actuator_state == "RETRACTING","V3 interstage actuators should begin retracting after stage separation.")
