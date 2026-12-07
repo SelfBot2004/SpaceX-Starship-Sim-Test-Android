@@ -221,7 +221,7 @@ func _run_smoke_test() -> void:
 		quit(1)
 		return
 	if booster.global_position.y <= launch_start_y + 0.1:
-		push_error("Two-stage powered physics did not lift the stack clear of the launch mount.")
+		push_error("Two-stage powered physics did not lift the stack clear of the launch mount; booster_y=%.3f start_y=%.3f booster_v=%s ship_v=%s booster_frozen=%s stack_attached=%s thrust=%.0f force=%s total_impulse=%.0f ship_impulse=%.0f booster_impulse=%.0f." % [booster.global_position.y,launch_start_y,str(booster.linear_velocity),str(vehicle.linear_velocity),str(booster.freeze),str(booster.stack_attached),float(stack_controller.last_shared_ascent_result.get("thrust_n",0.0)),str(stack_controller.last_shared_ascent_result.get("thrust_force_world_n",Vector3.ZERO)),float(stack_controller.last_shared_ascent_result.get("total_impulse_ns",0.0)),float(stack_controller.last_shared_ascent_result.get("ship_impulse_ns",0.0)),float(stack_controller.last_shared_ascent_result.get("booster_impulse_ns",0.0))])
 		quit(1)
 		return
 	if active_mechazilla != null and active_mechazilla.fuel_transferred_this_session_kg > fuel_transfer_before:
