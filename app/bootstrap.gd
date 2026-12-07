@@ -321,20 +321,27 @@ func _on_launchpad_selected(_index: int) -> void:
 func _on_mission_profile_selected(_index: int) -> void:
 	_apply_selected_configuration()
 
-func _sync_content_selectors() -> void:
+func _sync_content_selectors() -> bool:
+	var rocket_found := false
 	for index in range(rocket_input.item_count):
 		if str(rocket_input.get_item_metadata(index)) == simulator.selected_rocket_id:
 			rocket_input.select(index)
+			rocket_found = true
 			break
+	if not rocket_found:
+		return false
 	_populate_launchpad_selector()
 	for index in range(launchpad_input.item_count):
 		if str(launchpad_input.get_item_metadata(index)) == simulator.selected_launchpad_id:
 			launchpad_input.select(index)
 			break
+	var profile_found := false
 	for index in range(mission_profile_input.item_count):
 		if str(mission_profile_input.get_item_metadata(index)) == simulator.selected_mission_profile_id:
 			mission_profile_input.select(index)
+			profile_found = true
 			break
+	return profile_found
 
 func _add_slider(parent: HBoxContainer, caption: String, minimum: float, maximum: float, initial: float, suffix: String) -> HSlider:
 	var group := VBoxContainer.new()
@@ -555,10 +562,10 @@ func _on_load_flight() -> void:
 		return
 	simulator = restored
 	flight_view.set("simulator", simulator)
-	_sync_content_selectors()
+	var content_available := _sync_content_selectors()
 	_sync_tower_selection_controls()
 	autopilot_enabled = simulator.plan_running or simulator.autopilot.mode != FlightAutopilot.Mode.OFF
-	status_label.text = "FLIGHT SNAPSHOT RESTORED"
+	status_label.text = "FLIGHT SNAPSHOT RESTORED" if content_available else "SNAPSHOT RESTORED — REQUIRED CONTENT PACK MISSING; SIMULATION STATE PRESERVED"
 	_update_telemetry(simulator.vehicle.telemetry())
 
 
