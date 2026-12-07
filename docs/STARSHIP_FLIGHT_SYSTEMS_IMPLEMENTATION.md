@@ -14,13 +14,15 @@ This milestone is limited to the standalone Starship flight vehicle. It does not
 - All four aerodynamic flap surfaces follow commanded deflection through a bounded actuator rate; the same actual deflection drives both rendered hinge pose and aerodynamic force calculation.
 - Actual flap deflections are saved and restored with the vehicle state.
 - Actual engine output, rather than commanded throttle, drives thrust and propellant mass flow.
+- Sea-level and vacuum engine classes use separate configured Isp inputs and their individual mass-flow contributions are summed. The vacuum Isp value is explicitly labelled gameplay tuning, not a measured Raptor 3 value.
 - Failed/degraded engine health scales available thrust; a fully failed engine is interlocked against restart.
 - Ground propellant servicing is inhibited whenever the vehicle has a nonzero throttle command or is still producing thrust, preventing simultaneous fueling and engine operation.
 - Engine transients, gimbal state and health are included in persistent vehicle state and telemetry.
 
 ### Variable mass and mass properties
 - Vehicle mass is recalculated from dry mass plus remaining propellant every physics step.
-- A deterministic two-centroid dry-vehicle/propellant approximation updates local centre of mass as propellant is depleted.
+- Oxidizer and methane inventories are tracked separately with a configurable mixture split; each tank has a fill-dependent liquid centroid, and the combined propellant centre of mass migrates as the tanks deplete.
+- A bounded first-order lateral slosh offset perturbs the propellant centre of mass in vehicle-local axes.
 - A solid-cylinder approximation plus the parallel-axis theorem updates principal inertia.
 - Engine thrust moment arms are measured from the current centre of mass rather than the vehicle origin.
 - The Godot rigid body receives the updated mass, custom centre of mass and inertia.
@@ -28,9 +30,11 @@ This milestone is limited to the standalone Starship flight vehicle. It does not
 ### Aerodynamics and thermal response
 - Body drag and lift now apply at offset centres of pressure, producing aerodynamic moments rather than acting as torque-free central forces.
 - Flap forces continue to apply at their hinge-relative pressure points.
+- Aerodynamic drag uses provisional Mach-indexed coefficients with a transonic drag rise; body lift uses an angle-of-attack coefficient table. These curves are game-tuning tables, not measured Starship data.
 - Convective heating includes a bounded windward-exposure factor based on vehicle alignment to the air-relative flow.
-- TPS damage accumulation uses a deterministic thresholded helper and remains bounded from 0 to 1.
-- A first-order structural envelope monitors dynamic pressure, axial specific-force g-load and lateral g-load. Overload damage accumulates above configured limits, persists with the vehicle and triggers a structural-failure flight state with engine shutdown and autopilot disengagement.
+- TPS uses separate nose, windward-hull, leeward-hull and flap thermal states, each with its own heat capacity and damage threshold. Zone temperatures and damage persist with the World.
+- TPS flap-zone damage and structural hinge damage reduce flap actuator and aerodynamic authority; structural damage also reduces engine gimbal authority.
+- A first-order structural envelope monitors dynamic pressure, axial specific-force g-load and lateral g-load. Separate pressure-vessel, engine-frame, flap-hinge and catch-pin damage states accumulate above component load envelopes, persist with the vehicle and derate relevant systems. Total structural failure shuts down engines and disengages autopilot.
 
 ## Model assumptions and limitations
 
@@ -41,20 +45,20 @@ This remains a game simulation, not an engineering-grade digital twin or validat
 - Oxidizer and methane are tracked as separate gameplay tank inventories using a configurable mass split. Tank liquid centroids move with fill level; a bounded first-order lateral slosh offset perturbs the combined centre of mass. This is not a free-surface CFD or baffled-tank model.
 - Tank pressure uses a first-order regulator/recovery and drawdown proxy, with feed-pressure derating below a configurable minimum. Tank pressure, individual propellant masses and slosh state persist across World saves. The pressure setpoint, minimum, recovery and drawdown rates are game-tuning values; public evidence does not establish the real operating limits or pressurisation plumbing.
 - Inertia uses solid-cylinder approximations. It is not a validated CAD-derived inertia tensor and does not include flap/engine articulation inertia.
-- The aerodynamic centre-of-pressure offsets and windward thermal factor are first-order gameplay approximations. No CFD or TPS certification is claimed.
-- Existing exponential atmosphere, headline-thrust pressure interpolation, simplified body lift, flap coefficients and guidance remain approximations.
+- The aerodynamic centre-of-pressure offsets, Mach/AoA coefficient tables and windward thermal factors are first-order gameplay approximations. No CFD or TPS certification is claimed.
+- Existing exponential atmosphere, headline-thrust pressure interpolation, simplified body/flap coefficients and guidance remain approximations.
 - No measured Raptor thrust curves, chamber pressure, mixture-ratio control, restart envelope or engine-specific thermal limits are claimed.
 
 ## Verification
 
 Latest branch verification (Godot 4.4.1 CI):
 - Godot Prototype Validation: PASS, including project import, flight-model regression, integrated Starship systems, main-scene powered-vehicle smoke test, autopilot/landing/atmosphere and four-World persistence tests.
-- The Starship-specific test sequence passed in the latest Gameplay QA run, including the 6 km ascent/belly-flop/flip/catch phase test. The broader workflow later fails in the separate Super Heavy persistence test (`Restored booster must retain remaining propellant`), outside this Starship-only milestone.
-- The wider Gameplay QA workflow continues beyond Starship and currently stops later in the separate Super Heavy propulsion/persistence suite (`Restored booster must retain remaining propellant`). That is outside this Starship-only milestone and has not been changed here.
+- Godot Prototype Validation: latest verified run passed on the earlier tank/engine-flow head; rerun after the current multi-zone TPS and structural-component changes is required.
+- Gameplay QA: Starship integrated systems, 6 km autopilot, research-profile and scene smoke tests passed on the earlier tank/engine-flow head. The wider workflow then failed in the separate Super Heavy persistence test (`Restored booster must retain remaining propellant`). Rerun after current changes is required.
 
 The CI gameplay QA workflow now runs:
 - Existing flight-model regression tests, extended for rate limiting, engine spool response, combined mass properties and bounded TPS damage.
-- A new integrated Starship flight-systems suite checking six independent engine states, ignition delay, progressive throttle, gimbal rate limits, engine failure interlocks, changing rigid-body mass/centre-of-mass/inertia, separate oxidizer/fuel inventories, tank pressure derating, liquid-centroid movement, slosh bounds and persistent-state coverage.
+- A new integrated Starship flight-systems suite checking six independent engine states, ignition delay, progressive throttle, gimbal rate limits, engine failure interlocks, changing rigid-body mass/centre-of-mass/inertia, separate oxidizer/fuel inventories, tank pressure derating, liquid-centroid movement, slosh bounds, multi-zone TPS heating/damage, structural component propagation and persistent-state coverage.
 
 Passing automated tests does not establish a complete end-to-end flight or Android device verification. The Galaxy A15 5G still requires a real device test after the branch builds successfully.
 
@@ -63,7 +67,7 @@ Passing automated tests does not establish a complete end-to-end flight or Andro
 - Replace the current two-inventory pressure proxy with a research-calibrated pressurant-gas/ullage model when defensible public data is available; current implementation is a deterministic gameplay approximation.
 - Validated 6-DOF inertia and changing tank/vehicle mass distribution.
 - Engine-specific start, shutdown, throttle and restart envelopes.
-- Calibrated Mach/angle-of-attack aerodynamic coefficient tables.
+- Research-calibrated Mach/angle-of-attack aerodynamic coefficient tables; the current tables are provisional gameplay curves.
 - Research-validated structural load envelopes, fatigue curves and component-specific failure propagation.
 - More complete flap hinge/actuator dynamics, actuator torque limits and aeroelastic limits.
 - Multi-zone TPS thermal state and component-level heat damage.
