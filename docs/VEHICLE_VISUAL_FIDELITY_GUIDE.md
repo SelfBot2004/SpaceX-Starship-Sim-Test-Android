@@ -43,6 +43,7 @@ The visual reference uses the reported manufacturing description of 33 standard 
 - V3 booster envelope: approximately 72.3 m, with an integrated vented hot-staging/interstage structure.
 - V1/V2 use four grid fins; V3 uses three grid fins in a 90°/90°/180° T arrangement. V3 fins are represented larger and lower than the earlier arrangement.
 - V3 engine presentation uses 33 nozzle positions: three central, ten in an inner ring and twenty in an outer ring. The meshes are visual placeholders, not exact Raptor CAD.
+- Earlier V1/V2 booster profiles use a rougher, darker weld finish and local handling/heat-scuff patches. This is a qualitative generation-level visual treatment, not a photo-matched damage map for a specific Booster serial.
 - The aft engine skirt, thrust puck, downcomer/service pipes, quick-disconnect housings, grid-fin frames and vented interstage are separate visual groups so they can be revised independently.
 - Grid-fin hardpoints, actuator housings, COPVs, chines, vents, header-tank hardware and the exact aft dome/thrust-puck contours still need article/block-specific photo measurement.
 
@@ -72,7 +73,7 @@ The upstream model-analysis notes describe 243 nodes, 211 meshes and about 876k 
 
 - Ship fallback: 21 barrel courses represented by 20 circumferential joints at 1.83 m spacing, 20 per-course longitudinal weld details, five section-joint accents, two approximate raceway collars and an optional early-prototype weathering layer.
 - V1 height handling: the 38.4 m barrel is kept full-size; only the nose/upper hardware envelope is shortened to reach the 50.3 m total.
-- Super Heavy: 33 main plus four short aft ring courses, course welds, separate skirt, vented interstage, 3/4 variant grid-fin assemblies, 33 simplified nozzle bells, thrust puck, downcomers and QD blocks.
+- Super Heavy: 33 main plus four short aft ring courses, course welds, separate skirt, vented interstage, 3/4 variant grid-fin assemblies, 33 simplified nozzle bells, and a rougher V1/V2-only wear layer, thrust puck, downcomers and QD blocks.
 - These details are procedural fallback geometry. A supplied GLB may replace the V3 Ship fallback; imported-asset topology, UV weld placement and licensing must be audited independently.
 
 ## Remaining fidelity work
