@@ -143,8 +143,18 @@ func _run_tests() -> void:
 	vehicle.apply_research_profile("v1_ship",true)
 	vehicle.set_failure_scenario("none")
 	vehicle.landing_destination_id = "OCEAN_SPLASHDOWN"
-	# The shared hull capsule is offset +3.55 m from the rigid-body origin; place its lower end at sea level.
-	vehicle.global_position = Vector3(0.0,22.45,0.0)
+	# Give the offshore zone its own finite water-contact collider; the visual water plane is not itself a collider.
+	var ocean_body := StaticBody3D.new()
+	ocean_body.name = "OceanContactSurface"
+	var ocean_shape := CollisionShape3D.new()
+	var ocean_box := BoxShape3D.new()
+	ocean_box.size = Vector3(100.0,0.5,100.0)
+	ocean_shape.shape = ocean_box
+	ocean_body.add_child(ocean_shape)
+	ocean_body.position.y = -0.25
+	root.add_child(ocean_body)
+	# The shared hull capsule is offset +3.55 m from the rigid-body origin; place its lower end at the water surface.
+	vehicle.global_position = Vector3(0.0,22.30,0.0)
 	vehicle.linear_velocity = Vector3(0.0,-0.2,0.0)
 	vehicle.angular_velocity = Vector3.ZERO
 	vehicle.control_mode = "AUTOPILOT"
@@ -154,7 +164,7 @@ func _run_tests() -> void:
 	await physics_frame
 	await physics_frame
 	_expect(not vehicle.landing_gear_enabled and not vehicle.catch_capable,"V1 must not inherit SN landing legs or V3 catch hardware.")
-	_expect(vehicle.get_colliding_bodies().has(ground),"V1 ocean recovery must use physical sea-level contact.")
+	_expect(vehicle.get_colliding_bodies().has(ocean_body),"V1 ocean recovery must use physical water-surface contact.")
 	vehicle._update_autopilot_touchdown()
 	_expect(vehicle.autopilot_phase == "SPLASHDOWN" and vehicle.ocean_recovery_outcome == "CONTROLLED_SPLASHDOWN","Low-energy offshore contact should produce a controlled splashdown.")
 	_expect(vehicle.ocean_damage_fraction == 0.0,"Controlled splashdown should not record structural damage.")
@@ -165,6 +175,7 @@ func _run_tests() -> void:
 	ocean_restore.apply_persistent_state(ocean_saved_state)
 	_expect(ocean_restore.autopilot_phase == "SPLASHDOWN" and ocean_restore.ocean_recovery_outcome == "CONTROLLED_SPLASHDOWN","World persistence should restore the offshore recovery outcome.")
 	ocean_restore.queue_free()
+	ocean_body.queue_free()
 	ground.queue_free()
 	vehicle.apply_research_profile("sn15",true)
 	vehicle.set_failure_scenario("none")
