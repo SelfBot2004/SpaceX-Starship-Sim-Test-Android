@@ -1,15 +1,60 @@
 class_name FlightSimulator
 extends RefCounted
-## Coordinates fixed-step vehicle physics, autopilot and sequential plan execution.
+## Fixed-step coordinator for active ship/stack and detached booster bodies.
 
-var vehicle := FlightState.new()
+const StackModel = preload("res://simulation/vehicle_stack.gd")
+const FlightBody = preload("res://simulation/flight_state.gd")
+const Orbit = preload("res://simulation/orbit_model.gd")
+
+var vehicle := FlightBody.new()
+var booster_body: FlightBody
+var stack = StackModel.new()
 var autopilot := FlightAutopilot.new()
 var flight_plan := FlightPlan.new()
 var current_step_index := 0
 var plan_running := false
 var manual_override := false
+var booster_separated := false
 var telemetry_history: Array[Dictionary] = []
 var max_history_samples := 1800
+
+func _init() -> void:
+	_sync_vehicle_from_stack()
+
+func configure_stage_stack(new_stack = null) -> void:
+	stack = new_stack if new_stack != null else StackModel.new()
+	booster_separated = false
+	booster_body = null
+	_sync_vehicle_from_stack()
+
+func ignite_active_stage(throttle_command: float = 1.0) -> bool:
+	var success: bool = stack.ignite_active_stage(throttle_command)
+	if success:
+		_sync_vehicle_from_stack()
+	return success
+
+func arm_hot_staging() -> bool:
+	return stack.arm_hot_staging()
+
+func separate_stage(separation_impulse_m_s: float = 2.0) -> bool:
+	var lower = stack.active_stage()
+	if lower == null or stack.active_stage_index + 1 >= stack.stages.size():
+		return false
+	var detached := FlightBody.new()
+	detached.dry_mass_kg = lower.dry_mass_kg
+	detached.propellant_kg = lower.propellant_mass_kg
+	detached.thrust_vacuum_n = lower.thrust_n
+	detached.specific_impulse_s = lower.specific_impulse_s
+	detached.position_m = vehicle.position_m
+	detached.velocity_m_s = vehicle.velocity_m_s
+	var separation_direction := Vector2(-sin(vehicle.attitude_rad), -cos(vehicle.attitude_rad))
+	detached.velocity_m_s += separation_direction * maxf(0.0, separation_impulse_m_s)
+	if not stack.separate_active_stage(separation_impulse_m_s):
+		return false
+	booster_body = detached
+	booster_separated = true
+	_sync_vehicle_from_stack()
+	return true
 
 func start_plan(plan: FlightPlan = null) -> bool:
 	if plan != null:
@@ -18,6 +63,7 @@ func start_plan(plan: FlightPlan = null) -> bool:
 		return false
 	current_step_index = 0
 	plan_running = true
+	vehicle.powered = true
 	_apply_current_step()
 	return true
 
@@ -29,22 +75,75 @@ func set_manual_override(enabled: bool) -> void:
 	manual_override = enabled
 
 func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: float = 0.0) -> Dictionary:
+	var dt := clampf(delta_time_s, 0.0, 0.1)
 	var throttle := clampf(manual_throttle, 0.0, 1.0)
 	var pitch := manual_pitch_rad
 	if plan_running and current_step_index < flight_plan.steps.size():
-		var commands := autopilot.compute_commands(vehicle.telemetry(), delta_time_s, manual_override)
+		var commands := autopilot.compute_commands(vehicle.telemetry(), dt, manual_override)
 		if commands.active:
 			throttle = float(commands.throttle)
 			pitch = float(commands.pitch_rad)
 		_advance_plan_if_complete()
-	var sample := vehicle.step(delta_time_s, throttle, pitch)
+	_sync_active_stage_controls(throttle)
+	var before_propellant := vehicle.propellant_kg
+	var sample := vehicle.step(dt, throttle, pitch)
+	var burned := maxf(0.0, before_propellant - vehicle.propellant_kg)
+	var active = stack.active_stage()
+	if active != null and active.attached:
+		active.propellant_mass_kg = maxf(0.0, active.propellant_mass_kg - burned)
+	if booster_body != null:
+		booster_body.step(dt, 0.0, booster_body.attitude_rad)
 	sample["autopilot_active"] = autopilot.mode != FlightAutopilot.Mode.OFF and not manual_override
 	sample["flight_plan_id"] = flight_plan.plan_id if plan_running else ""
 	sample["flight_plan_step"] = current_step_index
+	sample["active_stage"] = active.stage_id if active != null else "NONE"
+	sample["stack_mass_kg"] = stack.total_mass_kg()
+	sample["booster_separated"] = booster_separated
+	if booster_body != null:
+		sample["booster_altitude_m"] = booster_body.position_m.y
+		sample["booster_speed_m_s"] = booster_body.velocity_m_s.length()
 	telemetry_history.append(sample.duplicate(true))
 	if telemetry_history.size() > max_history_samples:
 		telemetry_history.pop_front()
 	return sample
+
+func _sync_vehicle_from_stack() -> void:
+	var dry_total := 0.0
+	var propellant_total := 0.0
+	for stage in stack.stages:
+		if stage.attached:
+			dry_total += stage.dry_mass_kg
+			propellant_total += stage.propellant_mass_kg
+	vehicle.dry_mass_kg = maxf(1.0, dry_total)
+	vehicle.propellant_kg = propellant_total
+	var active = stack.active_stage()
+	if active != null:
+		vehicle.thrust_vacuum_n = active.thrust_n
+		vehicle.specific_impulse_s = maxf(1.0, active.specific_impulse_s)
+		vehicle.powered = active.engines_ignited
+
+func _sync_active_stage_controls(throttle: float) -> void:
+	var active = stack.active_stage()
+	if active == null:
+		vehicle.powered = false
+		return
+	active.throttle = clampf(throttle, 0.0, 1.0)
+	vehicle.thrust_vacuum_n = active.thrust_n
+	vehicle.specific_impulse_s = maxf(1.0, active.specific_impulse_s)
+	vehicle.powered = active.engines_ignited or throttle > 0.0
+	if vehicle.powered and not active.engines_ignited:
+		active.engines_ignited = true
+	_sync_attached_mass_only()
+
+func _sync_attached_mass_only() -> void:
+	var dry_total := 0.0
+	var propellant_total := 0.0
+	for stage in stack.stages:
+		if stage.attached:
+			dry_total += stage.dry_mass_kg
+			propellant_total += stage.propellant_mass_kg
+	vehicle.dry_mass_kg = maxf(1.0, dry_total)
+	vehicle.propellant_kg = propellant_total
 
 func _apply_current_step() -> void:
 	if current_step_index >= flight_plan.steps.size():
@@ -64,9 +163,18 @@ func _apply_current_step() -> void:
 			autopilot.engage(FlightAutopilot.Mode.GRAVITY_TURN, target)
 		"AUTOPILOT_TARGET_ALTITUDE":
 			autopilot.engage(FlightAutopilot.Mode.TARGET_ALTITUDE, target)
+		"IGNITE_ACTIVE_STAGE":
+			ignite_active_stage(float(item.get("throttle", 1.0)))
+		"ARM_HOT_STAGING":
+			arm_hot_staging()
+		"STAGE_SEPARATION":
+			separate_stage(float(item.get("separation_impulse_m_s", 2.0)))
 		"CUTOFF":
 			autopilot.disengage()
 			vehicle.powered = false
+			var active = stack.active_stage()
+			if active != null:
+				active.engines_ignited = false
 		_:
 			autopilot.disengage()
 
