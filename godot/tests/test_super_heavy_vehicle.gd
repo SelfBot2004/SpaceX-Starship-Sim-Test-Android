@@ -109,6 +109,31 @@ func _run() -> void:
 	_expect(booster.set_flight_phase("SECURED"), "Booster should transition to secured.")
 	_expect(booster.set_engine_running("engine_a", true) == false, "Secured booster must reject engine starts.")
 	_expect(not booster.apply_persistent_state({"configuration_id":"qa_booster_config","propellant_remaining_kg":20000.0,"engine_states":[]}), "Invalid restored propellant or engine roster must be rejected.")
+	var profile_json := JSON.parse_string(FileAccess.get_file_as_string("res://config/super_heavy_v3.json"))
+	_expect(profile_json is Dictionary,"Evidence-labelled Super Heavy V3 profile must parse.")
+	var v3_profile_booster := BoosterScene.instantiate() as SuperHeavyVehicle
+	root.add_child(v3_profile_booster)
+	await process_frame
+	_expect(v3_profile_booster.configure(profile_json),"Super Heavy V3 profile must configure the independent booster.")
+	_expect(v3_profile_booster.engine_states.size() == 33,"V3 profile must configure 33 independently addressable Raptor 3 engines.")
+	var gimballed_count := 0
+	var fixed_count := 0
+	for engine in v3_profile_booster.engine_states:
+		if bool(engine.get("gimballed",false)):
+			gimballed_count += 1
+		else:
+			fixed_count += 1
+	_expect(gimballed_count == 13 and fixed_count == 20,"V3 booster profile must distinguish 13 gimballed engines from 20 fixed outer engines.")
+	_expect(is_equal_approx(v3_profile_booster.propellant_capacity_kg,3650000.0),"V3 booster profile must load the documented estimate for propellant capacity.")
+	v3_profile_booster.set_throttle(0.1)
+	_expect(v3_profile_booster.set_engine_running("raptor3_center_01",true),"V3 centre engine must be independently startable.")
+	var tank_step := v3_profile_booster.simulate_propulsion_step(1.0,false)
+	_expect(bool(tank_step.get("valid",false)) and float(tank_step.get("oxidizer_consumed_kg",0.0)) > float(tank_step.get("methane_consumed_kg",0.0)),"Booster propulsion must consume both propellants using its configured mixture.")
+	_expect(is_equal_approx(float(tank_step.get("propellant_remaining_kg",0.0)),v3_profile_booster.oxidizer_remaining_kg+v3_profile_booster.methane_remaining_kg),"Booster total propellant must equal its independent tank inventories.")
+	_expect(v3_profile_booster.current_inertia_kg_m2.x > 0.0 and v3_profile_booster.current_inertia_kg_m2.y > 0.0 and v3_profile_booster.current_inertia_kg_m2.z > 0.0,"Booster tank depletion must maintain positive principal inertia.")
+	v3_profile_booster.queue_free()
+	await process_frame
+
 	var early_config := config.duplicate(true)
 	early_config["id"] = "super_heavy_v1"
 	_expect(booster.configure(early_config),"V1 booster configuration should be accepted for visual variant selection.")
