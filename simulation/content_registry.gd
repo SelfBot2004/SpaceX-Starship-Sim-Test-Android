@@ -46,6 +46,8 @@ func _load_user_mods() -> void:
 			if not pack_id.is_empty():
 				pending_paths.append(path)
 				pending_ids[pack_id] = path
+		else:
+			_disable_pack(folder, "Manifest is not a valid JSON object")
 	while not pending_paths.is_empty():
 		var progressed := false
 		for path in pending_paths.duplicate():
