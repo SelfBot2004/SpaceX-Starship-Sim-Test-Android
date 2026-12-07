@@ -259,7 +259,11 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 		if commands.active:
 			throttle = float(commands.throttle)
 			pitch = float(commands.pitch_rad)
-	_sync_active_stage_controls(throttle)
+	if ship_caught:
+		throttle = 0.0
+		vehicle.powered = false
+	else:
+		_sync_active_stage_controls(throttle)
 	var before_propellant := vehicle.propellant_kg
 	var active_feed = stack.active_stage()
 	var feed_limit := active_feed.propellant_mass_kg if active_feed != null else 0.0
