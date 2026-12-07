@@ -21,7 +21,7 @@ static func evaluate_impact(vertical_speed_m_s: float, lateral_speed_m_s: float,
 		return {
 			"outcome":"LOST_AT_SEA",
 			"damage_fraction":1.0,
-			"recoverable":false,
+			"remains_afloat":false,
 			"evidence_class":"GAME_DESIGN"
 		}
 	var soft := vertical <= SOFT_VERTICAL_SPEED_M_S and lateral <= SOFT_LATERAL_SPEED_M_S and attitude <= SOFT_ATTITUDE_ERROR_DEG and angular <= SOFT_ANGULAR_RATE_RAD_S
@@ -31,7 +31,7 @@ static func evaluate_impact(vertical_speed_m_s: float, lateral_speed_m_s: float,
 	return {
 		"outcome":"CONTROLLED_SPLASHDOWN" if soft else "HARD_SPLASHDOWN",
 		"damage_fraction":damage,
-		"recoverable":true,
+		"remains_afloat":true,
 		"evidence_class":"GAME_DESIGN"
 	}
 
