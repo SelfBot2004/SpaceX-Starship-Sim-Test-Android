@@ -10,7 +10,7 @@
   "dry_mass_kg": 200000,
   "dry_mass_evidence": "GAME_DESIGN",
   "propellant_capacity_kg": 3650000,
-  "propellant_capacity_evidence": "SECONDARY_PUBLISHED_ESTIMATE",
+  "propellant_capacity_evidence": "PRIMARY_PUBLISHED",
   "oxidizer_mass_fraction": 0.783,
   "mixture_ratio_mass": 3.6,
   "engines": [
@@ -590,7 +590,7 @@
     "dry_center_of_mass_y_m": 30,
     "geometry_evidence": "SIMPLIFIED_GAME_MODEL"
   },
-  "notes": "Publicly documented 72.3 m height, 9 m diameter, 33 Raptor 3 engines, 3 grid fins and integrated hot stage. SpaceX publishes 250 tf sea-level Raptor 3 thrust. Isp is drawn from published DLR analysis, not a SpaceX performance guarantee. Dry mass, grid-fin coefficients, tank geometry, ring mass/thermal properties and spool rates are gameplay assumptions.",
+  "notes": "Publicly documented 72.3 m height, 9 m diameter, 33 Raptor 3 engines, three grid fins and 3,650 t propellant capacity. SpaceX publishes 250 tf sea-level Raptor 3 thrust. The 329.6 s specific impulse input is drawn from DLR technical analysis, not a SpaceX performance guarantee. Dry mass, grid-fin coefficients, tank geometry, ring mass/thermal properties, pressure response and spool rates are gameplay assumptions.",
   "boostback_engine_count": 33,
   "tank_pressure_recovery_pa_s": 50000,
   "tank_pressure_depletion_pa_s": 250000
