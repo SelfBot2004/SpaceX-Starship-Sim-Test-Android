@@ -518,7 +518,7 @@ func register_ship_hot_stage_ignition(engine_count: int, thrust_fraction: float)
 func step_hot_staging_ring(heat_flux_w_m2: float, dynamic_pressure_pa: float, axial_load_n: float, delta_s: float) -> Dictionary:
 	if not is_instance_valid(hot_staging_ring):
 		return {"valid":false,"reason":"hot_staging_ring_missing"}
-	return hot_staging_ring.step_thermal_exposure(heat_flux_w_m2,dynamic_pressure_pa,axial_load_n,delta_s)
+	return hot_staging_ring.step_thermal_exposure(heat_flux_w_m2,dynamic_pressure_pa,axial_load_n,delta_s,290.0,minf(oxidizer_tank_pressure_pa,methane_tank_pressure_pa))
 
 
 func set_control_mode(mode: String) -> bool:
