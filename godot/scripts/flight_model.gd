@@ -147,3 +147,32 @@ static func heat_damage_step(current_damage: float, temperature_k: float, thresh
 static func overload_damage_step(current_damage: float, load_fraction: float, delta_s: float, damage_rate_per_s: float = 0.04) -> float:
 	var overload := maxf(load_fraction - 1.0, 0.0)
 	return clampf(current_damage + overload * maxf(delta_s, 0.0) * maxf(damage_rate_per_s, 0.0), 0.0, 1.0)
+
+
+# Gameplay coefficient tables interpolate between Mach/AoA anchors. They are
+# explicit provisional curves, not measured Starship aerodynamic data.
+static func mach_drag_multiplier(mach: float) -> float:
+	var x := maxf(mach,0.0)
+	var table := [
+		Vector2(0.0,1.0),Vector2(0.8,1.0),Vector2(1.0,1.32),
+		Vector2(1.2,1.20),Vector2(2.0,1.02),Vector2(5.0,0.90),Vector2(10.0,0.86)
+	]
+	for i in range(table.size()-1):
+		if x <= table[i+1].x:
+			var span := maxf(table[i+1].x-table[i].x,0.0001)
+			return lerpf(table[i].y,table[i+1].y,clampf((x-table[i].x)/span,0.0,1.0))
+	return table[table.size()-1].y
+
+
+static func lift_coefficient_from_aoa(angle_of_attack_rad: float) -> float:
+	var angle_deg := clampf(rad_to_deg(absf(angle_of_attack_rad)),0.0,90.0)
+	var table := [
+		Vector2(0.0,0.0),Vector2(5.0,0.35),Vector2(10.0,0.65),
+		Vector2(20.0,0.90),Vector2(30.0,1.0),Vector2(45.0,0.85),
+		Vector2(60.0,0.50),Vector2(90.0,0.0)
+	]
+	for i in range(table.size()-1):
+		if angle_deg <= table[i+1].x:
+			var span := maxf(table[i+1].x-table[i].x,0.0001)
+			return lerpf(table[i].y,table[i+1].y,clampf((angle_deg-table[i].x)/span,0.0,1.0))
+	return 0.0
