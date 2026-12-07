@@ -1947,7 +1947,7 @@ func _update_autopilot_touchdown() -> void:
 		return
 	if landing_destination_id == "OCEAN_SPLASHDOWN" and str(selected_vehicle_profile.get("recovery_mode","")) in ["ocean_splashdown","tower_catch_or_ocean_splashdown"]:
 		for water_contact in get_colliding_bodies():
-			if water_contact != null and water_contact.name == "GroundContactSurface":
+			if water_contact != null and water_contact.name == "OceanContactSurface":
 				_complete_ocean_splashdown()
 				return
 	if landing_gear_enabled:
