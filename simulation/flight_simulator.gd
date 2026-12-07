@@ -386,3 +386,71 @@ func _advance_event_step() -> void:
 		stop_plan()
 	else:
 		_apply_current_step()
+
+func to_dict() -> Dictionary:
+	return {
+		"schema_version": 1,
+		"vehicle": vehicle.to_dict(),
+		"stack": stack.to_dict(),
+		"booster_body": booster_body.to_dict() if booster_body != null else {},
+		"booster_separated": booster_separated,
+		"flight_plan": flight_plan.to_dict(),
+		"current_step_index": current_step_index,
+		"plan_running": plan_running,
+		"manual_override": manual_override,
+		"autopilot_mode": int(autopilot.mode),
+		"autopilot_target_altitude_m": autopilot.target_altitude_m,
+		"landing_guidance_active": landing_guidance_active,
+		"orbital_guidance_active": orbital_guidance_active,
+		"booster_recovery_active": booster_recovery_active,
+		"booster_catch_ready": booster_catch_ready,
+		"entry_guidance_active": entry_guidance_active,
+		"telemetry_history": telemetry_history.duplicate(true)
+	}
+
+func from_dict(data: Dictionary) -> bool:
+	if int(data.get("schema_version", 0)) != 1:
+		return false
+	var vehicle_data: Variant = data.get("vehicle", {})
+	var stack_data: Variant = data.get("stack", {})
+	var plan_data: Variant = data.get("flight_plan", {})
+	if not vehicle_data is Dictionary or not stack_data is Dictionary or not plan_data is Dictionary:
+		return false
+	var restored_stack = StackModel.new()
+	if not restored_stack.from_dict(stack_data):
+		return false
+	var restored_vehicle = FlightBody.new()
+	if not restored_vehicle.from_dict(vehicle_data):
+		return false
+	var restored_plan = FlightPlanModel.new()
+	if not restored_plan.from_dict(plan_data):
+		return false
+	var booster_data: Variant = data.get("booster_body", {})
+	var restored_booster: FlightBody = null
+	if booster_data is Dictionary and not booster_data.is_empty():
+		restored_booster = FlightBody.new()
+		if not restored_booster.from_dict(booster_data):
+			return false
+	stack = restored_stack
+	vehicle = restored_vehicle
+	flight_plan = restored_plan
+	booster_body = restored_booster
+	booster_separated = bool(data.get("booster_separated", booster_body != null))
+	current_step_index = clampi(int(data.get("current_step_index", 0)), 0, maxi(0, flight_plan.steps.size()))
+	plan_running = bool(data.get("plan_running", false))
+	manual_override = bool(data.get("manual_override", false))
+	autopilot.mode = clampi(int(data.get("autopilot_mode", 0)), 0, AutopilotModel.Mode.size() - 1)
+	autopilot.target_altitude_m = maxf(0.0, float(data.get("autopilot_target_altitude_m", 100000.0)))
+	landing_guidance_active = bool(data.get("landing_guidance_active", false))
+	orbital_guidance_active = bool(data.get("orbital_guidance_active", false))
+	booster_recovery_active = bool(data.get("booster_recovery_active", false))
+	booster_catch_ready = bool(data.get("booster_catch_ready", false))
+	entry_guidance_active = bool(data.get("entry_guidance_active", false))
+	telemetry_history.clear()
+	var history: Array = data.get("telemetry_history", [])
+	var history_start := maxi(0, history.size() - max_history_samples)
+	for sample in history.slice(history_start):
+		if sample is Dictionary:
+			telemetry_history.append(sample.duplicate(true))
+	last_recorded_stack_event_index = stack.events.size()
+	return true
