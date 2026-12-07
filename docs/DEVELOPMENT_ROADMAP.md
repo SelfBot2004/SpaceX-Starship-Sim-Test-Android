@@ -5,6 +5,10 @@
 **Canonical scope:** `docs/GAME_PLAN.md` and the Phase 1 catalogues  
 **Rule:** A feature is complete only when implemented, tested, documented, and its platform limitations are stated.
 
+## Canonical approved product scope
+
+The full approved wishlist is recorded in [MASTER_FEATURE_REGISTER.md](MASTER_FEATURE_REGISTER.md). This includes the full application experience, four-World sandbox, vehicle and Super Heavy systems, physics/guidance, mission control, controls/cameras, Earth launch/recovery facilities, ground operations, environment, payloads, orbital operations, damage/maintenance, mission/scenario tools, research, telemetry, audio, visual effects, accessibility, Android optimisation, architecture, Flight Test Farm, modding and advanced engineering workflows. Lunar, Mars and deep-space features are approved long-term expansions only after the Earth simulator is complete. The register is a PLANNED backlog, not a status claim.
+
 ## Product invariants
 
 1. Sandbox-first. No career progression and no replay system.
