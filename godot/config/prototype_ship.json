@@ -75,7 +75,9 @@
       }
     ],
     "vacuum_specific_impulse_s": 380,
-    "specific_impulse_evidence": "GAMEPLAY_TUNING_ONLY"
+    "specific_impulse_evidence": "GAMEPLAY_TUNING_ONLY",
+    "restart_cooldown_s": 0.35,
+    "restart_cooldown_evidence": "GAMEPLAY_TUNING_ONLY"
   },
   "rcs": {
     "installed": true,
