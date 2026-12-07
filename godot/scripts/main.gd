@@ -501,6 +501,34 @@ func _monitor_flight_diagnostics(_delta: float) -> void:
 			_report_diagnostic("HOT_STAGE_RING_FAILED","STAGING","CRITICAL","The hot-staging ring has reached its failure damage threshold.",{"ring_state":booster.hot_staging_ring.ring_state,"damage_fraction":ring_damage,"temperature_k":booster.hot_staging_ring.surface_temperature_k}, "Do not command separation. Abort the hot-stage sequence and inspect the ring thermal and structural model.")
 		else:
 			diagnostics.resolve_code("HOT_STAGE_RING_FAILED","STAGING")
+	var tps_damage := vehicle.tps_damage_fraction
+	if tps_damage >= 1.0:
+		_report_diagnostic("TPS_DAMAGE_LIMIT","THERMAL_PROTECTION","CRITICAL","Thermal protection damage has reached the modelled failure limit.",{"damage_fraction":tps_damage,"surface_temperature_k":vehicle.tps_surface_temperature_k,"zone_temperatures_k":vehicle.tps_zone_temperatures_k}, "Prioritise a controlled abort or landing; inspect heat-shield zones before another high-energy entry.")
+	elif tps_damage >= 0.5:
+		_report_diagnostic("TPS_DAMAGE_HIGH","THERMAL_PROTECTION","WARNING","Thermal protection damage is above the 50% inspection threshold.",{"damage_fraction":tps_damage,"surface_temperature_k":vehicle.tps_surface_temperature_k}, "Review heating history and avoid another high-energy entry until the heat shield is inspected.")
+	else:
+		diagnostics.resolve_code("TPS_DAMAGE_LIMIT","THERMAL_PROTECTION")
+		diagnostics.resolve_code("TPS_DAMAGE_HIGH","THERMAL_PROTECTION")
+	if vehicle.landing_gear_enabled and vehicle.landing_gear_damage_fraction >= 0.75:
+		_report_diagnostic("LANDING_GEAR_DAMAGE_HIGH","LANDING_GEAR","ERROR","Landing gear damage exceeds the 75% inspection threshold.",{"damage_fraction":vehicle.landing_gear_damage_fraction,"vertical_speed_m_s":vehicle.linear_velocity.y,"phase":vehicle.autopilot_phase}, "Do not assume the landing gear can support another touchdown; inspect the leg assemblies and contact loads.")
+	else:
+		diagnostics.resolve_code("LANDING_GEAR_DAMAGE_HIGH","LANDING_GEAR")
+	if vehicle.rcs_demand > 0.2 and not vehicle.rcs_available and vehicle.autopilot_phase not in ["IDLE","PAD","CAUGHT","LANDED"]:
+		_report_diagnostic("RCS_AUTHORITY_UNAVAILABLE","ATTITUDE_CONTROL","ERROR","Attitude control is demanding RCS authority but the RCS system is unavailable.",{"rcs_demand":vehicle.rcs_demand,"rcs_active":vehicle.rcs_active,"dynamic_pressure_pa":vehicle.dynamic_pressure_pa,"phase":vehicle.autopilot_phase}, "Check RCS propellant, availability and dynamic-pressure limits; avoid relying on unavailable attitude authority.")
+	else:
+		diagnostics.resolve_code("RCS_AUTHORITY_UNAVAILABLE","ATTITUDE_CONTROL")
+	if vehicle.orbital_insertion_complete and (not is_finite(vehicle.orbital_period_s) or vehicle.orbital_period_s <= 0.0):
+		_report_diagnostic("ORBITAL_PERIOD_INVALID","ORBITAL_MECHANICS","ERROR","Orbital insertion is marked complete but the computed orbital period is invalid.",{"orbital_period_s":vehicle.orbital_period_s,"altitude_m":vehicle.global_position.y,"speed_m_s":vehicle.linear_velocity.length()}, "Do not treat this orbit as validated; inspect the orbital radius, velocity and gravitational model.")
+	else:
+		diagnostics.resolve_code("ORBITAL_PERIOD_INVALID","ORBITAL_MECHANICS")
+	var active_facility: MechazillaOperations = princess_mechazilla if vehicle.landing_destination_id == "PRINCESS_HOUSE" else mechazilla
+	if active_facility != null:
+		var facility_status: Dictionary = active_facility.get_status()
+		var facility_fault := str(facility_status.get("fault_reason",""))
+		if not facility_fault.is_empty():
+			_report_diagnostic("MECHAZILLA_OPERATION_FAULT","GROUND_RECOVERY","ERROR","The active Mechazilla operations controller reports a fault.",{"site_id":facility_status.get("site_id","UNKNOWN"),"operations_state":facility_status.get("state","UNKNOWN"),"fault_reason":facility_fault,"catch_alignment":facility_status.get("catch_alignment",0.0),"catch_load_estimate_n":facility_status.get("catch_load_estimate_n",0.0)}, "Review the facility fault reason and mechanical alignment; do not force a catch or carriage movement.")
+		else:
+			diagnostics.resolve_code("MECHAZILLA_OPERATION_FAULT","GROUND_RECOVERY")
 
 
 func _refresh_diagnostics_window(severity_filter: String = "ALL", status_filter: String = "ALL") -> void:
