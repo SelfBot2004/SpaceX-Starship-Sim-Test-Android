@@ -1,28 +1,85 @@
-# Asset Group 04 — Mechazilla, Launch Towers and Catch Systems
+# Asset Group 04 — Mechazilla, Dual Catch Towers and Launch Pads
 
-Status: DESIGN SPECIFICATION / PHOTO RESEARCH FIRST PASS.
-Reference collection: https://commons.wikimedia.org/wiki/Category:SpaceX_Starbase_launch_and_catch_tower_1 ; high-resolution tower/booster photograph by Jenny Hautmann https://commons.wikimedia.org/wiki/File:Tower_%2B_Booster.jpg ; early tower/chopsticks construction video by NASASpaceflight (footage reuse restricted) https://www.youtube.com/watch?v=uxFnY9DiaHw ; SpaceX official V3 system changes https://new.spacex.com/updates ; recent catch views https://www.space.com/space-exploration/launches-spacecraft/the-view-from-the-tower-watch-starship-come-in-for-chopsticks-catch-in-epic-slo-mo-video .
+**Status:** First-pass dual-tower sprite kit and catch registry implemented; reference-calibrated art and full mechanism simulation remain open.
 
-## Asset breakdown
-Tower primary legs, cross-bracing, platforms, ladders, elevators, cable trays, lightning protection, service lifts, work lights, cameras, chopstick carriage/skates, paired arms, arm tips/contact pads, carriage rails, winches/drive systems, hydraulic/electric service modules, Ship QD arm, booster QD/umbilical arms, tower foundations, flame deflector and launch mount. Each tower generation/site receives its own configuration. Do not assume Pad A, Pad B, older tower and future tower share exact geometry.
+## Scope and gameplay requirement
 
-## Mechanical model
-The chopsticks are a constrained articulated mechanism: carriage translation along tower rails; arm rotation and opening/closing; local contact pad compliance; mechanical stops; load distribution; motor/brake state; emergency stop and maintenance lockout. Contact must be resolved through simplified collision proxies with a stable catch envelope; visual steel lattice is not a collision surface.
-Support booster and ship catch modes separately. Catch acceptance depends on vehicle position, attitude, velocity, grid-fin/catch interface geometry, tower state, wind and allowable structural load. Failed catch should be caused by measurable envelope/constraint violations, not arbitrary probability.
-QD arms need multi-axis articulation, approach limits, soft contact, connection/disconnection state, umbilical tension and purge/vent behaviour. No rigid arm snapping through the vehicle.
+The Starbase environment contains two distinct launch/catch installations:
 
-## Geometry and LOD
-| LOD | Triangles | Detail |
-|---|---:|---|
-| LOD0 | 1.2m–2.0m | Full tower bracing, platforms, stairs, rails, machinery, bolts, cables and close-up arm mechanisms |
-| LOD1 | 400k–700k | Reduced secondary steelwork, merged cable trays and simplified machinery |
-| LOD2 | 100k–220k | Major structural members and moving arm silhouettes |
-| LOD3 | 25k–55k | Tower silhouette, platforms, arms, major QD shapes |
-| LOD4 | 5k–12k | Distant tower outline |
-These are whole-tower visual ceilings; use occlusion culling, meshlets/instances and spatial streaming. Never render all tower steel at LOD0 on mobile. Mechanical collision stays low-poly and independent.
+- **Pad 1 / Tower 1:** historic first tower and launch mount. Retain its own dated silhouette, carriage, chopsticks, QD arms and ground equipment.
+- **Pad 2 / Tower 2:** newer tower and redesigned launch mount. Its shorter chopsticks, revised electromechanical drive arrangement and updated QD arm must not be copied onto Tower 1.
 
-## Animation / simulation integration
-All moving assets read from a single tower controller state model. Record carriage height, arm angle, pad compression, motor torque/current proxy, brake state, QD connection, tower wind load, contact forces, structural strain and interlocks. Define deterministic states: parked, inspection, carriage travel, arm deploy, vehicle approach, capture, hold, release, safing and fault. Add maintenance access and visible inspection damage only when the simulation says so.
+Both towers are independently selectable and both support catching either vehicle:
+- Starship Ship (upper stage)
+- Super Heavy Booster (first stage)
 
-## Acceptance
-Build a scale-checked structural bay first; verify carriage travel and arm clearances with ship and booster envelopes. Check tower height and member layout from orthographic photo references. Run contact/constraint stress tests and mobile occlusion/performance tests before claiming catch fidelity.
+Do not hard-code Tower 1 as booster-only or Tower 2 as ship-only. A tower may be marked unavailable independently for maintenance, damage or mission configuration. The player may select the return tower for each stage separately.
+
+## Reference register
+
+- SpaceX official Starship V3 and Pad 2 update: https://new.spacex.com/updates
+- SpaceX Starbase overview / original tower catch description: https://www.spacex.com/vehicles/starship/assets/media/Starbase%20Overview.pdf
+- Space.com second tower construction imagery: https://www.space.com/spacex-starbase-starship-second-launch-tower-photos
+- Spaceflight Now coverage of the November 2026 first Ship tower catch and booster divert: https://spaceflightnow.com/2026/11/13/live-coverage-starship-flight-15-attempts-to-recover-full-vehicle-in-double-launch-pad-catch/
+- Space.com Flight 15 Ship catch photo report: https://www.space.com/space-exploration/launches-spacecraft/relive-starships-historic-flight-15-with-our-best-photos-from-launch-and-mechazilla-tower-catch
+- Existing image/asset archive: `docs/assets/FULL_ASSET_PHOTOGRAPHIC_REFERENCE_REGISTER.md` and `docs/assets/ASSET_GROUP_04_MECHAZILLA_AND_LAUNCH_TOWERS.md`.
+
+Reference dates, hardware generation and image rights must be retained in the asset manifest. A source URL is not a redistribution licence.
+
+## Sprite asset breakdown
+
+Each tower has a separate sprite identity and shared modular hardware:
+- four-leg lattice structure, cross-bracing and platform silhouettes;
+- upper carriage, vertical travel rails, drive housings and protective cladding;
+- two chopstick arms with separate pivot points and contact pads;
+- pad-specific orbital launch mount, hold-downs and support hardware;
+- Ship quick-disconnect arm and booster LOX/methane QD interfaces;
+- cable trays, lights, cameras, service lines, ladders and foundations;
+- flame deflector, water-deluge and ground service sprites.
+
+The current atlas is `assets/sprites/starbase_dual_tower_atlas.svg`. It contains distinct Tower 1 and Tower 2 silhouettes, arm artwork, carriage, separate Pad 1/Pad 2 OLM sprites and utility/contact-pad regions. It is a first-pass blockout, not final dimensionally calibrated artwork.
+
+## Mechanical and simulation contract
+
+All moving hardware must read from a single tower controller state per tower. Required deterministic states:
+- parked / ready;
+- carriage travel;
+- chopstick deploy / open / close;
+- vehicle approach;
+- capture / contact confirmation;
+- hold / stabilise;
+- lower / release;
+- safing / maintenance;
+- fault / abort.
+
+Catch eligibility is checked independently for each tower and each vehicle. The first-pass registry checks:
+- horizontal alignment with the tower's target;
+- vertical catch-height tolerance;
+- relative speed;
+- vehicle attitude;
+- tower availability and vehicle compatibility.
+
+Current implementation: `simulation/catch_tower_registry.gd` and integration points in `simulation/flight_simulator.gd`. Both tower IDs advertise Ship and Super Heavy catch capability. A valid booster catch records a tower-specific event and freezes the recovered booster body. A Ship catch-attempt API exists for the future Ship return-guidance path.
+
+The present envelope is a simplified 2D gameplay check. It is not a full mechanical model. Do not claim structural load fidelity or successful autonomous Ship return-to-tower guidance yet.
+
+## Remaining mechanism work
+
+- Calibrate tower and pad silhouettes against orthographic and photographic references for each site snapshot.
+- Implement independent carriage translation, chopstick rotation, end-effector/contact-pad travel and load settling.
+- Add collision proxies for the vehicle catch interfaces and tower contact points.
+- Add interlocks, braking, emergency stop, maintenance lockout and tower availability events.
+- Add allowable relative velocity, attitude, lateral/vertical offset and structural load envelopes from evidence-tagged engineering estimates.
+- Connect Ship return guidance to either tower and provide safe divert/abort behaviour.
+- Capture visual regression frames for both towers in parked, open, capture, hold and release states.
+
+## Acceptance tests
+
+- Exactly two independent tower definitions exist.
+- Both towers can accept Ship and Super Heavy catches.
+- Both towers can be disabled independently.
+- Valid catch envelopes are accepted; excessive speed, misalignment, height error or attitude are rejected.
+- The selected tower ID is retained in mission telemetry and catch events.
+- Tower arms and carriage animate from controller state, not decorative random motion.
+- No tower or vehicle artwork is used as a collision surface.
+- Import, headless runtime, flight regression and Galaxy A15 performance checks pass before release.
