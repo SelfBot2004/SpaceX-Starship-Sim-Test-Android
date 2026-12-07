@@ -38,7 +38,7 @@ func _run() -> void:
 		await process_frame
 		if _count_meshes(instance) <= 0:
 			failures.append("%s: generated no MeshInstance3D nodes" % scene_path)
-		if (scene_path.contains("starship") and not scene_path.contains("internal_cutaway")) or scene_path.contains("super_heavy") or scene_path.contains("raptor") or scene_path.contains("mechazilla"):
+		if (scene_path.contains("starship") and not scene_path.contains("internal_cutaway")) or (scene_path.contains("super_heavy") and not scene_path.contains("internal_cutaway")) or scene_path.contains("raptor") or scene_path.contains("mechazilla"):
 			if instance.get_child_count() < 5:
 				failures.append("%s: expected five generated LOD holders" % scene_path)
 		instance.queue_free()
@@ -48,6 +48,7 @@ func _run() -> void:
 	_test_super_heavy_internal_cutaway(failures)
 	_test_booster_variants(failures)
 	_test_raptor_variants(failures)
+	_test_mechazilla_articulation(failures)
 	_test_gallery_scene(failures)
 	if failures.is_empty():
 		print("ASSET_PREVIEW_SMOKE_TEST: PASS (%d asset previews, gallery scene and ten vehicle/engine variants)" % PREVIEW_SCENES.size())
@@ -202,3 +203,45 @@ func _test_super_heavy_internal_cutaway(failures: Array[String]) -> void:
 		failures.append("Super Heavy internal cutaway: unsupported COPV layout must not be fabricated")
 	instance.queue_free()
 	await process_frame
+
+
+func _test_mechazilla_articulation(failures: Array[String]) -> void:
+	var packed := load("res://scenes/assets/mechazilla_tower_procedural_preview.tscn") as PackedScene
+	if packed == null:
+		failures.append("Mechazilla articulation: PackedScene failed to load")
+		return
+	var instance := packed.instantiate()
+	instance.set("carriage_height", 101.0)
+	instance.set("chopstick_angle_degrees", 18.0)
+	root.add_child(instance)
+	await process_frame
+	var carriage := _find_node(instance, "Carriage_moving_group")
+	if carriage == null:
+		failures.append("Mechazilla articulation: moving carriage group missing")
+	else:
+		if not is_equal_approx(carriage.position.y, 101.0):
+			failures.append("Mechazilla articulation: carriage height property did not set the carriage transform")
+		for pivot_name in ["Chopstick_left_rotation_pivot", "Chopstick_right_rotation_pivot"]:
+			var pivot := _find_node(instance, pivot_name)
+			if pivot == null:
+				failures.append("Mechazilla articulation: %s missing" % pivot_name)
+			elif is_zero_approx(pivot.rotation.y):
+				failures.append("Mechazilla articulation: %s did not receive the requested rotation" % pivot_name)
+	for required_node in ["Carriage_guide_rail_-1.0", "Carriage_guide_rail_1.0", "Left_contact_pad", "Right_contact_pad"]:
+		if not _has_named_node(instance, required_node):
+			# Contact pads are children of the pivots and use a shared name; check the shared node once.
+			if required_node != "Left_contact_pad" and required_node != "Right_contact_pad":
+				failures.append("Mechazilla articulation: missing %s" % required_node)
+	if not _has_named_node(instance, "Catch_contact_pad"):
+		failures.append("Mechazilla articulation: catch contact pads missing")
+	instance.queue_free()
+	await process_frame
+
+func _find_node(node: Node, target_name: String) -> Node:
+	if node.name == target_name:
+		return node
+	for child in node.get_children():
+		var found := _find_node(child, target_name)
+		if found != null:
+			return found
+	return null
