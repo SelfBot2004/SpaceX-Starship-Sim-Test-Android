@@ -29,6 +29,8 @@ func _run() -> void:
 	}
 	_expect(booster.configure(config), "A valid independent booster configuration should load.")
 	_expect(booster.visual_variant == "v3" and booster.visual_grid_fin_count == 3,"Default V3 booster visual should use the documented three-grid-fin layout.")
+	var booster_wear := booster.visual_detail_root.get_node_or_null("BoosterHistoricalWear") as Node3D
+	_expect(booster_wear != null and not booster_wear.visible,"V3 booster should not inherit the earlier-block weathering layer.")
 	_expect(booster.visual_engine_count == 33,"Booster visual should expose the documented 33-engine cluster.")
 	_expect(is_equal_approx(booster.visual_overall_height,72.3) and is_equal_approx(booster.visual_interstage_height,5.0),"V3 booster visual should use its 72.3 m envelope and integrated interstage representation.")
 	var booster_hull := booster.get_node_or_null("BoosterHull") as MeshInstance3D
@@ -90,6 +92,7 @@ func _run() -> void:
 	early_config["id"] = "super_heavy_v1"
 	_expect(booster.configure(early_config),"V1 booster configuration should be accepted for visual variant selection.")
 	_expect(booster.visual_variant == "v1" and booster.visual_grid_fin_count == 4,"V1/V2 booster visual should use the earlier four-grid-fin arrangement.")
+	_expect(booster_wear != null and booster_wear.visible and _count_named_nodes(booster_wear,"BoosterWeldHeatScuff_") == 10,"Earlier boosters should show a distinct qualitative weld/handling scuff layer.")
 	_expect(is_equal_approx(booster.visual_overall_height,71.0) and is_equal_approx(booster.visual_interstage_height,1.8),"V1/V2 booster should use the 71 m envelope and separate 1.8 m hot-staging ring.")
 	_expect(booster_hull != null and booster_hull.mesh is CylinderMesh and is_equal_approx((booster_hull.mesh as CylinderMesh).height,71.0),"Switching to V1 must resize the actual booster scene hull to 71 m.")
 	_expect(booster_collision != null and booster_collision.shape is CylinderShape3D and is_equal_approx((booster_collision.shape as CylinderShape3D).height,71.0),"Switching to V1 must resize the actual booster collision envelope to 71 m.")
