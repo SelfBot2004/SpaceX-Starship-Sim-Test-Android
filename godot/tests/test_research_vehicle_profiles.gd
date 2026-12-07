@@ -206,6 +206,23 @@ func _run_tests() -> void:
 	_expect(vehicle.get_colliding_bodies().has(ocean_body),"V3 ocean return must use the dedicated physical water surface.")
 	vehicle._update_autopilot_touchdown()
 	_expect(vehicle.autopilot_phase == "SPLASHDOWN" and vehicle.catch_capable and not vehicle.landing_gear_enabled,"V3 ocean return must splash down without enabling prototype landing legs or requiring tower catch.")
+
+	# A severe water impact is terminal and must remain terminal across a World restore.
+	vehicle.apply_research_profile("v1_ship",true)
+	vehicle.set_failure_scenario("none")
+	vehicle.landing_destination_id = "OCEAN_SPLASHDOWN"
+	vehicle.linear_velocity = Vector3(0.0,-16.0,0.0)
+	vehicle.control_mode = "AUTOPILOT"
+	vehicle.autopilot_phase = "LANDING"
+	vehicle._complete_ocean_splashdown()
+	_expect(vehicle.autopilot_phase == "LOST_AT_SEA" and vehicle.freeze,"Severe impact should enter a frozen loss-at-sea terminal state.")
+	var lost_state := vehicle.get_persistent_state()
+	var lost_restore := VehicleScene.instantiate() as FlightVehicle
+	root.add_child(lost_restore)
+	await process_frame
+	lost_restore.apply_persistent_state(lost_state)
+	_expect(lost_restore.autopilot_phase == "LOST_AT_SEA" and lost_restore.freeze,"Loss-at-sea terminal state should survive World restore without resuming physics.")
+	lost_restore.queue_free()
 	ocean_body.queue_free()
 	ground.queue_free()
 	vehicle.apply_research_profile("sn15",true)
