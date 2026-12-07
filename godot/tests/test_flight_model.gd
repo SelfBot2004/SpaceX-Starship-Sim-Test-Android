@@ -24,6 +24,7 @@ func _initialize() -> void:
 	_test_variable_mass_properties()
 	_test_heat_damage_accumulation()
 	_test_structural_overload_damage()
+	_test_aerodynamic_coefficient_tables()
 	if failures.is_empty():
 		print("PASS: all flight-model tests passed.")
 		quit(0)
@@ -199,3 +200,12 @@ func _test_structural_overload_damage() -> void:
 	_expect(is_equal_approx(below_limit,0.2), "Structural damage must not accumulate below the configured load envelope.")
 	_expect(is_equal_approx(overloaded,0.4), "Structural overload damage must accumulate deterministically above the load envelope.")
 	_expect(is_equal_approx(FlightModel.overload_damage_step(0.99,3.0,100.0,0.04),1.0), "Structural damage must saturate at complete failure.")
+
+
+func _test_aerodynamic_coefficient_tables() -> void:
+	_expect(is_equal_approx(FlightModel.mach_drag_multiplier(0.5),1.0),"Subsonic drag multiplier should remain at its baseline.")
+	_expect(FlightModel.mach_drag_multiplier(1.0) > FlightModel.mach_drag_multiplier(0.8),"The provisional transonic curve must model a drag rise near Mach 1.")
+	_expect(FlightModel.mach_drag_multiplier(5.0) < FlightModel.mach_drag_multiplier(1.0),"The provisional supersonic drag curve should relax after the transonic rise.")
+	_expect(is_equal_approx(FlightModel.lift_coefficient_from_aoa(0.0),0.0),"Aligned flow must produce zero body lift.")
+	_expect(FlightModel.lift_coefficient_from_aoa(deg_to_rad(20.0)) > FlightModel.lift_coefficient_from_aoa(deg_to_rad(5.0)),"Body lift must increase through the attached-flow angle range.")
+	_expect(is_equal_approx(FlightModel.lift_coefficient_from_aoa(PI*0.5),0.0),"Broadside flow must not produce a false axial body-lift coefficient.")
