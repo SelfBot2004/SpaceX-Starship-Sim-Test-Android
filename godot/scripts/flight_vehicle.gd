@@ -1425,9 +1425,10 @@ func _physics_process(delta: float) -> void:
 	# Each running engine uses its own published headline thrust class. Unknown early
 	# Raptor performance uses the explicitly game-tuned proxy in the research profile.
 	var requested_thrust := 0.0
-	for i in range(engine_running.size()):
-		if engine_running[i] and i < engine_actual_throttle.size():
-			requested_thrust += get_engine_available_thrust_n(i) * engine_actual_throttle[i]
+	for i in range(engine_actual_throttle.size()):
+		# Include residual spool-down thrust after a shutdown command so fuel flow,
+		# total thrust and per-engine forces remain physically consistent.
+		requested_thrust += get_engine_available_thrust_n(i) * engine_actual_throttle[i]
 	var isp := float(config.get("specific_impulse_s",350.0))
 	var flow := FlightModel.mass_flow_rate(requested_thrust,isp)
 	var burn := minf(flow * delta,propellant_remaining_kg)
