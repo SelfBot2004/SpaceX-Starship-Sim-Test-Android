@@ -116,6 +116,64 @@
         "V3 three-fin arrangement must not be applied to earlier booster variants",
         "Raptor cluster is a silhouette proxy"
       ]
+    },
+    {
+      "id": "RAPT-PROC-001",
+      "name": "Raptor engine procedural assembly preview",
+      "scene": "scenes/assets/raptor_engine_procedural_preview.tscn",
+      "generator": "tools/procedural_assets/procedural_hardware_asset.gd",
+      "status": "procedural_blockout",
+      "variants": [
+        "Raptor 1 sea-level",
+        "Raptor 1 vacuum",
+        "Raptor 2 sea-level",
+        "Raptor 2 vacuum",
+        "Raptor 3 sea-level",
+        "Raptor 3 vacuum"
+      ],
+      "geometry": [
+        "combustion_chamber",
+        "injector_head",
+        "throat",
+        "nozzle_bell",
+        "turbopump_proxy",
+        "valve_proxy",
+        "feed_pipe_proxies",
+        "gimbal_ring",
+        "trunnions"
+      ],
+      "caveats": [
+        "Generic visual proportions only; not a validated Raptor drawing",
+        "Turbomachinery internals and cooling channels are not modelled",
+        "Sea-level and vacuum variants currently share this generic blockout"
+      ]
+    },
+    {
+      "id": "MECH-PROC-001",
+      "name": "Mechazilla tower and carriage procedural preview",
+      "scene": "scenes/assets/mechazilla_tower_procedural_preview.tscn",
+      "generator": "tools/procedural_assets/procedural_hardware_asset.gd",
+      "status": "procedural_blockout",
+      "variants": [
+        "Tower 1 study",
+        "Tower 2 study",
+        "later tower generation study"
+      ],
+      "geometry": [
+        "four_leg_lattice_frame",
+        "cross_members",
+        "X_bracing",
+        "carriage_group",
+        "chopstick_pair",
+        "contact_pad_proxies",
+        "service_elevator_proxy",
+        "cable_rack_proxy"
+      ],
+      "caveats": [
+        "145 m height and tower width are blockout assumptions pending photo calibration",
+        "Chopsticks and carriage are geometry groups without actuated constraints",
+        "Tower generations are not yet differentiated"
+      ]
     }
   ],
   "queued_selectable_families": [
