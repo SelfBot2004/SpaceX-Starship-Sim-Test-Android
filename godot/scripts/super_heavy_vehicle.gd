@@ -1020,4 +1020,10 @@ func _physics_process(delta: float) -> void:
 		if control_mode == "AUTOPILOT" and recovery_target_configured and flight_phase in ["BOOSTBACK","ENTRY","LANDING"]:
 			var local_density := FlightModel.air_density(maxf(global_position.y,0.0))
 			update_return_guidance(delta,recovery_target_position,linear_velocity,local_density,STANDARD_GRAVITY_M_S2)
-		simulate_propulsion_step(delta, true)
+		var propulsion_transient := throttle_command > 0.001
+		for engine in engine_states:
+			if bool(engine.get("running",false)) or float(engine.get("actual_throttle",0.0)) > 0.001 or float(engine.get("restart_cooldown_remaining_s",0.0)) > 0.0:
+				propulsion_transient = true
+				break
+		if propulsion_transient:
+			simulate_propulsion_step(delta,true)
