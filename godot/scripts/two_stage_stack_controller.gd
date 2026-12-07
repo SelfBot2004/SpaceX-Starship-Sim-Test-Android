@@ -79,12 +79,11 @@ func connect_stages(ship: RigidBody3D, booster: SuperHeavyVehicle, stable_ship_i
 	var joint := Generic6DOFJoint3D.new()
 	joint.name = "ShipBoosterInterstageJoint"
 	joint.exclude_nodes_from_collision = true
-	ship.get_parent().add_child(joint)
-	# Bind both bodies before positioning the joint frame. The pivot belongs at the
-	# physical interstage interface (booster nose / Ship aft skirt), not halfway
-	# between body origins; a midpoint pivot creates unnecessarily long lever arms.
-	joint.node_a = joint.get_path_to(ship)
-	joint.node_b = joint.get_path_to(booster)
+	# Configure the joint's body paths and pivot before it enters the scene tree.
+	# Adding it first creates a live, unbound PhysicsServer joint; binding bodies
+	# afterwards can leave stale local frames and produce a huge first-step impulse.
+	joint.node_a = NodePath("../" + ship.name)
+	joint.node_b = NodePath("../" + booster.name)
 	var interface_position := booster.global_position + booster.global_basis * Vector3(0.0,booster.visual_overall_height,0.0)
 	joint.global_transform = Transform3D(ship.global_basis,interface_position)
 	for axis in ["x", "y", "z"]:
@@ -94,6 +93,7 @@ func connect_stages(ship: RigidBody3D, booster: SuperHeavyVehicle, stable_ship_i
 		joint.set("angular_limit_%s/enabled" % axis, true)
 		joint.set("angular_limit_%s/lower_angle" % axis, -0.001)
 		joint.set("angular_limit_%s/upper_angle" % axis, 0.001)
+	ship.get_parent().add_child(joint)
 	interstage_joint = joint
 	stages_connected.emit(ship_body, booster_body)
 	hot_staging_armed = false
