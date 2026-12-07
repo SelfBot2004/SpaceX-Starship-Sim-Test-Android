@@ -1,6 +1,7 @@
 extends SceneTree
 
 const BoosterScript = preload("res://scripts/super_heavy_vehicle.gd")
+const BoosterScene = preload("res://scenes/super_heavy_vehicle.tscn")
 var failures: Array[String] = []
 
 
@@ -9,7 +10,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var booster = BoosterScript.new()
+	var booster := BoosterScene.instantiate() as SuperHeavyVehicle
 	root.add_child(booster)
 	await process_frame
 	var config := {
@@ -30,6 +31,10 @@ func _run() -> void:
 	_expect(booster.visual_variant == "v3" and booster.visual_grid_fin_count == 3,"Default V3 booster visual should use the documented three-grid-fin layout.")
 	_expect(booster.visual_engine_count == 33,"Booster visual should expose the documented 33-engine cluster.")
 	_expect(is_equal_approx(booster.visual_overall_height,72.3) and is_equal_approx(booster.visual_interstage_height,5.0),"V3 booster visual should use its 72.3 m envelope and integrated interstage representation.")
+	var booster_hull := booster.get_node_or_null("BoosterHull") as MeshInstance3D
+	var booster_collision := booster.get_node_or_null("CollisionShape3D") as CollisionShape3D
+	_expect(booster_hull != null and booster_hull.mesh is CylinderMesh and is_equal_approx((booster_hull.mesh as CylinderMesh).height,72.3),"The actual booster scene hull mesh should resize to the V3 72.3 m envelope.")
+	_expect(booster_collision != null and booster_collision.shape is CylinderShape3D and is_equal_approx((booster_collision.shape as CylinderShape3D).height,72.3),"The actual booster collision envelope should match the V3 visual height.")
 	_expect(booster.visual_ring_course_count == 37,"Booster construction detail should represent 33 standard courses plus four shorter aft courses.")
 	_expect(_count_named_nodes(booster.visual_detail_root,"BoosterMainRingSeam_") == 32,"Thirty-three main barrel courses should have 32 internal circumferential joints.")
 	_expect(_count_named_nodes(booster.visual_detail_root,"BoosterAftShortRingSeam_") == 3,"Four short aft courses should have three internal circumferential joints.")
@@ -86,6 +91,8 @@ func _run() -> void:
 	_expect(booster.configure(early_config),"V1 booster configuration should be accepted for visual variant selection.")
 	_expect(booster.visual_variant == "v1" and booster.visual_grid_fin_count == 4,"V1/V2 booster visual should use the earlier four-grid-fin arrangement.")
 	_expect(is_equal_approx(booster.visual_overall_height,71.0) and is_equal_approx(booster.visual_interstage_height,1.8),"V1/V2 booster should use the 71 m envelope and separate 1.8 m hot-staging ring.")
+	_expect(booster_hull != null and booster_hull.mesh is CylinderMesh and is_equal_approx((booster_hull.mesh as CylinderMesh).height,71.0),"Switching to V1 must resize the actual booster scene hull to 71 m.")
+	_expect(booster_collision != null and booster_collision.shape is CylinderShape3D and is_equal_approx((booster_collision.shape as CylinderShape3D).height,71.0),"Switching to V1 must resize the actual booster collision envelope to 71 m.")
 	_expect(_count_named_nodes(booster.visual_detail_root,"BoosterGridFin_") == 4,"Early booster should instantiate four grid-fin assemblies.")
 
 	booster.queue_free()
