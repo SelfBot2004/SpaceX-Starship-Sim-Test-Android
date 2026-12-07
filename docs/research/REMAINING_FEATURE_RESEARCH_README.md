@@ -43,3 +43,18 @@ This branch extends the approved Starship Flight Simulator feature backlog with 
 - Keep render meshes, collision proxies, simulation state and animation controllers separate.
 - Existing PRs remain open/unmerged. No asset branch authorises a merge.
 - Lifecycle: design → geometry → materials/textures → import → automated validation → device profiling → release.
+
+
+## Procedural asset implementation foundation
+
+The first actual procedural geometry blockouts are now available on `assets/full-simulator-asset-design-programme`:
+
+- `scenes/assets/starship_procedural_preview.tscn`
+- `scenes/assets/super_heavy_procedural_preview.tscn`
+- `scenes/assets/raptor_engine_procedural_preview.tscn`
+- `scenes/assets/mechazilla_tower_procedural_preview.tscn`
+- `tools/procedural_assets/procedural_vehicle_asset.gd`
+- `tools/procedural_assets/procedural_hardware_asset.gd`
+- `data/assets/procedural_asset_selection_catalogue.json`
+
+These are selectable Godot procedural blockouts with five distance tiers and separate component nodes. They are not production assets: dimensions and proportions not publicly specified remain estimates; Raptor and tower geometry is generic; textures, collision proxies, calibrated reference overlays, import validation and Galaxy A15 profiling remain outstanding.
