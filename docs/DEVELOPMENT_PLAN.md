@@ -389,3 +389,11 @@ This ledger records code that has been added to the rewrite branch; it does not 
 - Integrated available engine thrust and gimbal command into the active-stage simulation and exposed active engine count, failure count and gimbal position in telemetry.
 - Added dedicated regression coverage for engine failure, thrust derating, serialization, gimbal limits and lateral thrust response. CI is configured to run it; execution remains pending.
 - This is a first-order cluster model: engine locations, individual ignition sequencing, asymmetric thrust torque, actuator dynamics and per-engine throttle are not yet modelled.
+
+### Additional implementation pass — campaign telemetry contract
+
+- Extended each flight sample with JSON-safe position, velocity and acceleration vectors, attitude in degrees, angular rate in degrees per second, throttle and gimbal telemetry.
+- Added active engine-state snapshots, commanded controls and per-sample event codes to simulator telemetry.
+- Added an event cursor so the simulator emits newly recorded stack events once rather than repeating the entire event journal on every frame.
+- Added regression assertions for the campaign telemetry fields and engine-failure event reporting.
+- The schema is now better aligned with the flight campaign matrix, but a full scenario runner, complete mission event coverage and 40–80 end-to-end flights are still outstanding.
