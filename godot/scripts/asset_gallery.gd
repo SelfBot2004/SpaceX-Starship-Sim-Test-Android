@@ -8,7 +8,10 @@ const ASSETS := {
 	"Super Heavy V1": {"scene": preload("res://scenes/assets/super_heavy_procedural_preview.tscn"), "property": "booster_generation", "value": 2},
 	"Super Heavy V2": {"scene": preload("res://scenes/assets/super_heavy_procedural_preview.tscn"), "property": "booster_generation", "value": 3},
 	"Super Heavy V3": {"scene": preload("res://scenes/assets/super_heavy_procedural_preview.tscn"), "property": "booster_generation", "value": 4},
-	"Raptor": {"scene": preload("res://scenes/assets/raptor_engine_procedural_preview.tscn")},
+	"Raptor 2 sea-level": {"scene": preload("res://scenes/assets/raptor_engine_procedural_preview.tscn"), "property": "engine_variant", "value": 0},
+	"Raptor 2 vacuum": {"scene": preload("res://scenes/assets/raptor_engine_procedural_preview.tscn"), "property": "engine_variant", "value": 1},
+	"Raptor 3 sea-level": {"scene": preload("res://scenes/assets/raptor_engine_procedural_preview.tscn"), "property": "engine_variant", "value": 2},
+	"Raptor 3 vacuum": {"scene": preload("res://scenes/assets/raptor_engine_procedural_preview.tscn"), "property": "engine_variant", "value": 3},
 	"Mechazilla": {"scene": preload("res://scenes/assets/mechazilla_tower_procedural_preview.tscn")},
 	"Pad 2 OLM": {"scene": preload("res://scenes/assets/olm_pad2_procedural_preview.tscn")},
 	"Propellant farm": {"scene": preload("res://scenes/assets/propellant_farm_procedural_preview.tscn")},
@@ -135,9 +138,9 @@ func _select_asset(asset_name: String) -> void:
 		"Starship V1", "Starship V2", "Starship V3":
 			target_height = 25.0
 			distance = 100.0
-		"Raptor":
-			target_height = 0.0
-			distance = 18.0
+		"Raptor 2 sea-level", "Raptor 2 vacuum", "Raptor 3 sea-level", "Raptor 3 vacuum":
+			target_height = -0.35
+			distance = 4.8
 		"Pad 2 OLM", "Propellant farm":
 			target_height = 8.0
 			distance = 125.0
