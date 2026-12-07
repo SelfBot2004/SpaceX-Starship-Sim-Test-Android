@@ -56,7 +56,7 @@ The registry validates a pack before committing any of its entries. Duplicate pa
 - Features may declare compatible rocket/pad filters, required features and conflicts.
 - A mission loadout is validated before it can be applied to the simulator.
 - Content IDs are namespaced to avoid collisions.
-- The selected rocket, launch pad, profile and enabled feature IDs are saved with the flight snapshot.
+- The selected rocket, launch pad, profile, enabled feature IDs and versions of their transitive content-pack dependencies are saved with the flight snapshot.
 - Existing flight snapshots retain their resolved stage state; missing optional content must be reported rather than silently substituted with a different vehicle.
 
 ## Security boundary — important
