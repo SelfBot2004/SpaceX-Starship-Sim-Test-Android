@@ -198,6 +198,8 @@ func _run() -> void:
 	var overload := damaged_ring.step_thermal_exposure(0.0,50000.0,1.0e10,1.0)
 	_expect(bool(overload.get("valid",false)) and damaged_ring.ring_state == "FAILED","Extreme axial overload must latch a structural ring failure.")
 	damaged_ring.queue_free()
+	if is_instance_valid(booster.hot_staging_ring.jettisoned_debris):
+		booster.hot_staging_ring.jettisoned_debris.queue_free()
 
 	booster.queue_free()
 	restored.queue_free()
