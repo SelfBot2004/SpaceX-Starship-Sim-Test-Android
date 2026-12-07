@@ -17,6 +17,14 @@ The first release is a single persistent Starbase sandbox focused on a complete 
 
 Preserve independent Ship/booster simulation, propulsion, staging, manual/autopilot handoff, Ship landing, booster recovery, Mechazilla physical catch, essential Starbase launch infrastructure, telemetry, diagnostics, save/load integrity, automated QA and Android optimisation.
 
+
+
+## Initial-release scope authority — 7 December 2026
+
+The owner-approved [initial release scope decision](INITIAL_RELEASE_SCOPE_DECISIONS.md) supersedes older broad wishlist and phase text in this living plan. For the initial release, implement one persistent primary Starbase World, one focused Starbase launch/recovery area, current and major milestone vehicle configurations, simplified technical cutaways, basic wind/cloud/day-night, optimised water visuals/basic interaction, focused scenery, essential warning audio and flight telemetry. Four Worlds, full Kennedy/VAB, advanced weather, high-fidelity ocean simulation, detailed interactive internals, exhaustive historical/speculative variants, large-scale procedural scenery, extensive mission-control voice content and a full replay editor/timeline are not initial-release commitments.
+
+The protected core remains independent Starship/Super Heavy flight, propulsion, staging, manual/autopilot handoff, Ship landing, booster recovery, physical Mechazilla catch, essential launch infrastructure, diagnostics, automated QA and reliable single-World save/load. Older sections describing wider content remain research/backlog material only where they conflict with this baseline; they must not create active implementation or release-gate obligations.
+
 ## 1. Project vision
 
 Build a fully 3D, sandbox-first Starship flight simulator centred on flying, landing, catching, reusing and operating Starship and Super Heavy. The experience should combine the freedom of a spaceflight sandbox with the handling and systems depth of a flight simulator, while remaining usable on a mid-range Android phone.
@@ -445,9 +453,9 @@ Do not make the game text-heavy or clicky. Flight Director should communicate th
 
 Include free external, chase, cockpit, engine, belly, landing, tower, booster onboard, Starship onboard, ground tracking, orbital and cinematic views. Switch instantly. Add automatic broadcast camera direction and camera feeds for major flight/recovery events.
 
-## 12. Four independent persistent Worlds
+## 12. One persistent Starbase World — initial release
 
-The game must have exactly four save slots, named **Worlds**. Each World is a separate persistent Earth/sandbox instance with independent state.
+The initial release has one persistent save slot: the primary **Starbase World**. Its state is isolated, versioned and reliably saved. Four independent Worlds are deferred expansion work and are not an initial-release requirement.
 
 Each World stores:
 - Facility locations, tower positions, condition and availability.
@@ -538,7 +546,7 @@ The following is a suggested order, not a claim that these systems are implement
 ### Phase 0 — Project foundation
 - Maintain Godot 4 project structure; select the Android renderer after target-device benchmarking.
 - Establish device performance profiling and touch-control foundation.
-- Create the four-World save architecture early.
+- Create a robust single-World save architecture early; keep future expansion straightforward without implementing four slots.
 - Establish vehicle/component data models and versioned save format.
 
 ### Phase 1 — Core Earth flight
@@ -611,7 +619,7 @@ This is only a rudimentary prototype. Its physics are game-scaled and not aerosp
 ## 17. Project rules and decision control
 
 1. Sandbox-first; no career mode or tycoon progression.
-2. Exactly four persistent Worlds.
+2. One persistent primary Starbase World in the initial release; four-slot persistence is deferred.
 3. No replay system for now.
 4. Both Starship and Super Heavy must be independently flyable and recoverable.
 5. Both stages must be capable of Mechazilla catch.
@@ -909,12 +917,12 @@ The project should be built in dependency order. Content breadth comes after the
 - [x] Add a pinned headless Godot validation workflow and initial flight-model regression tests.
 - [ ] Integrate the Godot runtime into the Android application and establish a reproducible Godot Android export pipeline.
 - [ ] Benchmark Mobile and Compatibility renderers on the Galaxy A15 5G before selecting the production renderer.
-- [ ] Implement and test exactly four independent persistent Worlds in the runtime.
+- [ ] Implement and test one persistent Starbase World in the runtime.
 - [ ] Record target-device frame-time, memory and thermal measurements; CI/editor success is not device verification.
 
 The current Godot prototype is a separate project and is not yet part of the Android APK. Its initial rigid-body flight model is a gameplay prototype, not a validated 6-DOF simulator.
 
-**Exit gate:** reproducible Android debug APK; 3D scene boots on target hardware; input works; four Worlds can be created, saved, loaded and reset independently; memory and frame-time measurements recorded.
+**Exit gate:** reproducible Android debug APK; 3D scene boots on target hardware; input works; the primary Starbase World can be created, saved, loaded and reset reliably; memory and frame-time measurements recorded.
 
 ### Stage 1 — One vehicle and trustworthy physics
 - Build one representative Ship configuration first (SN15-style or a simplified V3-derived test vehicle; choose one documented baseline and do not mix specifications).
@@ -954,9 +962,9 @@ The current Godot prototype is a separate project and is not yet part of the And
 - Implement causal failure propagation and emergency response.
 - Add weather, wind, sea state, ground hazards, debris and facility maintenance.
 - Add scenario setup tools, vehicle spawning, repair controls and sandbox time controls.
-- Verify all four Worlds under repeated save/load and crash/interruption tests.
+- Verify the single initial-release World under repeated save/load and crash/interruption tests.
 
-**Exit gate:** damage, servicing and facility states persist independently in all four Worlds; no cross-World contamination; fault injection and recovery tests pass.
+**Exit gate:** damage, servicing and facility states persist correctly in the primary World across scene changes, restarts and interruption; fault injection and recovery tests pass.
 
 ### Stage 6 — Vehicle family, sites and V4 infrastructure
 - Add data-driven historical vehicle roster and mixed-generation configurations.
