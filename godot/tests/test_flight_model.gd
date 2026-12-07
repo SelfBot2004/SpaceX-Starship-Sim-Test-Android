@@ -20,6 +20,9 @@ func _initialize() -> void:
 	_test_atmosphere_profile_bounds()
 	_test_convective_heating()
 	_test_heating_parameter_sensitivity()
+	_test_dynamic_response_helpers()
+	_test_variable_mass_properties()
+	_test_heat_damage_accumulation()
 	if failures.is_empty():
 		print("PASS: all flight-model tests passed.")
 		quit(0)
@@ -160,3 +163,30 @@ func _test_heating_parameter_sensitivity() -> void:
 	_expect(larger_nose < baseline*0.51 and larger_nose > baseline*0.49,"Heating proxy must scale inversely with the square root of nose radius.")
 	_expect(is_equal_approx(FlightModel.convective_heat_flux(-100.0,0.1,4.5),0.0),"Negative speed must be clamped to zero heating.")
 	_expect(FlightModel.convective_heat_flux(1500.0,0.1,0.0) > 0.0,"Nose radius must be bounded away from zero.")
+
+
+func _test_dynamic_response_helpers() -> void:
+	var spooling := FlightModel.engine_throttle_step(0.0,1.0,0.2,1.8,2.6)
+	_expect(is_equal_approx(spooling,0.36), "Engine throttle must spool at the configured finite rate, not jump instantly.")
+	var spooling_down := FlightModel.engine_throttle_step(spooling,0.0,0.1,1.8,2.6)
+	_expect(spooling_down < spooling and spooling_down > 0.0, "Engine shutdown must ramp down at its own finite rate.")
+	_expect(is_equal_approx(FlightModel.gimbal_step(0.0,0.2,0.1,0.5),0.05), "Gimbal actuator movement must respect its rate limit.")
+	_expect(is_equal_approx(FlightModel.rate_limit(0.4,0.0,2.0,0.1),0.2), "Rate limiter must move toward the target without overshoot.")
+
+
+func _test_variable_mass_properties() -> void:
+	var full := FlightModel.combined_mass_properties(120000.0,450000.0,-2.5,1.8)
+	var depleted := FlightModel.combined_mass_properties(120000.0,100000.0,-2.5,1.8)
+	_expect(is_equal_approx(float(full.mass_kg),570000.0), "Combined mass must conserve dry mass plus propellant.")
+	_expect(float(depleted.mass_kg) < float(full.mass_kg), "Vehicle mass must fall as propellant is consumed.")
+	_expect(float(depleted.center_of_mass_y_m) < float(full.center_of_mass_y_m), "Centre of mass must move toward the dry-vehicle centroid as propellant is depleted.")
+	var inertia: Vector3 = full.inertia_kg_m2
+	_expect(inertia.x > 0.0 and inertia.y > 0.0 and inertia.z > 0.0, "All principal inertia terms must remain positive.")
+	_expect(is_finite(inertia.x) and is_finite(inertia.y) and is_finite(inertia.z), "Mass-property inertia must remain finite.")
+
+
+func _test_heat_damage_accumulation() -> void:
+	var unchanged := FlightModel.heat_damage_step(0.2,1600.0,1750.0,10.0,1.0/180000.0)
+	var damaged := FlightModel.heat_damage_step(0.2,1900.0,1750.0,10.0,1.0/180000.0)
+	_expect(is_equal_approx(unchanged,0.2), "TPS damage must not accumulate below its configured threshold.")
+	_expect(damaged > unchanged and damaged <= 1.0, "TPS damage must accumulate above the configured threshold and remain bounded.")
