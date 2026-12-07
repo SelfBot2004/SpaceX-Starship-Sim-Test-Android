@@ -176,3 +176,36 @@ static func lift_coefficient_from_aoa(angle_of_attack_rad: float) -> float:
 			var span := maxf(table[i+1].x-table[i].x,0.0001)
 			return lerpf(table[i].y,table[i+1].y,clampf((angle_deg-table[i].x)/span,0.0,1.0))
 	return 0.0
+
+
+static func tank_mass_properties(dry_mass_kg: float, oxidizer_mass_kg: float, fuel_mass_kg: float, dry_com_y_m: float, oxidizer_com_y_m: float, fuel_com_y_m: float, radius_m: float = 4.5, dry_height_m: float = 52.1, oxidizer_height_m: float = 17.0, fuel_height_m: float = 17.0, slosh_x_m: float = 0.0, slosh_z_m: float = 0.0) -> Dictionary:
+	var dry_mass := maxf(dry_mass_kg,0.001)
+	var oxidizer_mass := maxf(oxidizer_mass_kg,0.0)
+	var fuel_mass := maxf(fuel_mass_kg,0.0)
+	var total_mass := dry_mass+oxidizer_mass+fuel_mass
+	var centre_x := (oxidizer_mass+fuel_mass)*slosh_x_m/total_mass
+	var centre_y := (dry_mass*dry_com_y_m+oxidizer_mass*oxidizer_com_y_m+fuel_mass*fuel_com_y_m)/total_mass
+	var centre_z := (oxidizer_mass+fuel_mass)*slosh_z_m/total_mass
+	var radius := maxf(radius_m,0.05)
+	var dry_height := maxf(dry_height_m,0.1)
+	var oxidizer_height := maxf(oxidizer_height_m,0.1)
+	var fuel_height := maxf(fuel_height_m,0.1)
+	var dry_ixz := dry_mass*(3.0*radius*radius+dry_height*dry_height)/12.0
+	var oxidizer_ixz := oxidizer_mass*(3.0*radius*radius+oxidizer_height*oxidizer_height)/12.0
+	var fuel_ixz := fuel_mass*(3.0*radius*radius+fuel_height*fuel_height)/12.0
+	var dry_iy := 0.5*dry_mass*radius*radius
+	var oxidizer_iy := 0.5*oxidizer_mass*radius*radius
+	var fuel_iy := 0.5*fuel_mass*radius*radius
+	var dry_dy := dry_com_y_m-centre_y
+	var oxidizer_dy := oxidizer_com_y_m-centre_y
+	var fuel_dy := fuel_com_y_m-centre_y
+	var dry_dx := -centre_x
+	var dry_dz := -centre_z
+	var liquid_dx := slosh_x_m-centre_x
+	var liquid_dz := slosh_z_m-centre_z
+	var inertia := Vector3(
+		dry_ixz+dry_mass*(dry_dy*dry_dy+dry_dz*dry_dz)+oxidizer_ixz+oxidizer_mass*(oxidizer_dy*oxidizer_dy+liquid_dz*liquid_dz)+fuel_ixz+fuel_mass*(fuel_dy*fuel_dy+liquid_dz*liquid_dz),
+		dry_iy+dry_mass*(dry_dx*dry_dx+dry_dz*dry_dz)+oxidizer_iy+oxidizer_mass*(liquid_dx*liquid_dx+liquid_dz*liquid_dz)+fuel_iy+fuel_mass*(liquid_dx*liquid_dx+liquid_dz*liquid_dz),
+		dry_ixz+dry_mass*(dry_dy*dry_dy+dry_dx*dry_dx)+oxidizer_ixz+oxidizer_mass*(oxidizer_dy*oxidizer_dy+liquid_dx*liquid_dx)+fuel_ixz+fuel_mass*(fuel_dy*fuel_dy+liquid_dx*liquid_dx)
+	)
+	return {"mass_kg":total_mass,"center_of_mass_x_m":centre_x,"center_of_mass_y_m":centre_y,"center_of_mass_z_m":centre_z,"inertia_kg_m2":inertia}
