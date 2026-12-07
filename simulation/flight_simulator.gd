@@ -27,6 +27,7 @@ var entry_guidance = EntryGuidanceModel.new()
 var entry_guidance_active := false
 var current_step_index := 0
 var plan_running := false
+var plan_error := ""
 var manual_override := false
 var booster_separated := false
 var telemetry_history: Array[Dictionary] = []
@@ -116,6 +117,7 @@ func start_plan(plan: FlightPlan = null) -> bool:
 		return false
 	current_step_index = 0
 	plan_running = true
+	plan_error = ""
 	manual_override = false
 	landing_guidance_active = false
 	orbital_guidance_active = false
@@ -244,6 +246,7 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 	sample["orbital_guidance_active"] = orbital_guidance_active
 	sample["entry_guidance_active"] = entry_guidance_active
 	sample["flight_plan_id"] = flight_plan.plan_id if plan_running else ""
+	sample["flight_plan_error"] = plan_error
 	sample["flight_plan_step"] = current_step_index
 	sample["active_stage"] = active.stage_id if active != null else "NONE"
 	sample["active_engine_count"] = active.active_engine_count() if active != null else 0
@@ -335,14 +338,20 @@ func _apply_current_step() -> void:
 		"AUTOPILOT_TARGET_ALTITUDE":
 			autopilot.engage(AutopilotModel.Mode.TARGET_ALTITUDE, target)
 		"IGNITE_ACTIVE_STAGE":
-			ignite_active_stage(float(item.get("throttle", 1.0)))
-			_advance_event_step()
+			if ignite_active_stage(float(item.get("throttle", 1.0))):
+				_advance_event_step()
+			else:
+				_fail_current_plan_step(action, "Active stage ignition was rejected")
 		"ARM_HOT_STAGING":
-			arm_hot_staging()
-			_advance_event_step()
+			if arm_hot_staging():
+				_advance_event_step()
+			else:
+				_fail_current_plan_step(action, "Upper stage could not be pre-ignited")
 		"STAGE_SEPARATION":
-			separate_stage(float(item.get("separation_impulse_m_s", 2.0)))
-			_advance_event_step()
+			if separate_stage(float(item.get("separation_impulse_m_s", 2.0))):
+				_advance_event_step()
+			else:
+				_fail_current_plan_step(action, "Stage separation conditions were not met")
 		"ORBITAL_INSERTION":
 			engage_orbital_guidance(target)
 		"ENTRY_SEQUENCE":
@@ -350,8 +359,10 @@ func _apply_current_step() -> void:
 		"BOOSTER_RECOVERY":
 			engage_booster_recovery(float(item.get("target_downrange_m", 0.0)))
 		"BOOSTER_RECOVERY_START":
-			engage_booster_recovery(float(item.get("target_downrange_m", 0.0)))
-			_advance_event_step()
+			if engage_booster_recovery(float(item.get("target_downrange_m", 0.0))):
+				_advance_event_step()
+			else:
+				_fail_current_plan_step(action, "No detached booster is available for recovery")
 		"LANDING_BURN":
 			engage_landing_guidance()
 		"LANDING_GUIDANCE_OFF":
@@ -371,7 +382,23 @@ func _apply_current_step() -> void:
 			entry_guidance_active = false
 			vehicle.attitude_rate_limit_rad_s = 0.45
 		_:
-			autopilot.disengage()
+			_fail_current_plan_step(action, "Unsupported flight-plan action")
+
+func _fail_current_plan_step(action: String, reason: String) -> void:
+	plan_error = "%s: %s" % [action, reason]
+	stack.events.append({
+		"event": "FLIGHT_PLAN_STEP_FAILED",
+		"step_index": current_step_index,
+		"action": action,
+		"reason": reason
+	})
+	plan_running = false
+	autopilot.disengage()
+	landing_guidance_active = false
+	orbital_guidance_active = false
+	booster_recovery_active = false
+	entry_guidance_active = false
+	vehicle.attitude_rate_limit_rad_s = 0.45
 
 func _advance_plan_if_complete() -> void:
 	if current_step_index >= flight_plan.steps.size():
@@ -431,6 +458,7 @@ func to_dict() -> Dictionary:
 		"flight_plan": flight_plan.to_dict(),
 		"current_step_index": current_step_index,
 		"plan_running": plan_running,
+		"plan_error": plan_error,
 		"manual_override": manual_override,
 		"autopilot_mode": int(autopilot.mode),
 		"autopilot_target_altitude_m": autopilot.target_altitude_m,
@@ -477,6 +505,7 @@ func from_dict(data: Dictionary) -> bool:
 	booster_separated = bool(data.get("booster_separated", booster_body != null))
 	current_step_index = clampi(int(data.get("current_step_index", 0)), 0, maxi(0, flight_plan.steps.size()))
 	plan_running = bool(data.get("plan_running", false))
+	plan_error = str(data.get("plan_error", ""))
 	manual_override = bool(data.get("manual_override", false))
 	autopilot.mode = clampi(int(data.get("autopilot_mode", 0)), 0, AutopilotModel.Mode.size() - 1)
 	autopilot.target_altitude_m = maxf(0.0, float(data.get("autopilot_target_altitude_m", 100000.0)))
