@@ -88,9 +88,9 @@ func _draw_environment_sprites(w: float, h: float, horizon_y: float, downrange: 
 		draw_texture_rect_region(WORLD_SPRITE_ATLAS, Rect2(gx, ground_y, 128.0, 128.0), Rect2(0.0, 384.0, 128.0, 128.0))
 	draw_texture_rect_region(WORLD_SPRITE_ATLAS, Rect2(w * 0.56, ground_y + 12.0, w * 0.5, h - ground_y), Rect2(128.0, 384.0, 128.0, 128.0))
 	var scale := clampf(1.0 - altitude / 180000.0, 0.45, 1.0)
-	_draw_dual_catch_towers(w, ground_y, scale)
 	draw_texture_rect_region(WORLD_SPRITE_ATLAS, Rect2(w * 0.08, ground_y - 54.0, 86.0, 70.0), Rect2(384.0, 384.0, 128.0, 128.0))
 	draw_texture_rect_region(WORLD_SPRITE_ATLAS, Rect2(w * 0.77, ground_y - 58.0, 96.0, 72.0), Rect2(512.0, 256.0, 128.0, 128.0))
+	_draw_dual_catch_towers(w, ground_y, scale)
 
 
 func _draw_dual_catch_towers(w: float, ground_y: float, visual_scale: float) -> void:
