@@ -117,7 +117,7 @@ func _draw_dual_catch_towers(w: float, ground_y: float, visual_scale: float, sim
 		var vertical_offset := (float(arm_index) - 0.5) * 13.0 * visual_scale
 		var left_pivot := Vector2(left_x + tower_width * 0.28, catch_y + vertical_offset)
 		draw_set_transform(left_pivot, (0.06 if arm_index == 0 else -0.06) + idle_opening, Vector2.ONE)
-		draw_texture_rect_region(DUAL_TOWER_ATLAS, Rect2(0.0, -arm_height * 0.5, arm_length, arm_height), Rect2(256.0, 0.0, 128.0, 128.0))
+		draw_texture_rect_region(DUAL_TOWER_ATLAS, Rect2(0.0, -arm_height * 0.5, arm_length, arm_height), Rect2(256.0, 45.0, 128.0, 40.0))
 		var right_pivot := Vector2(right_x - tower_width * 0.28, catch_y + vertical_offset)
 		draw_set_transform(right_pivot, PI + (-0.06 if arm_index == 0 else 0.06) - idle_opening, Vector2.ONE)
 		draw_texture_rect_region(DUAL_TOWER_ATLAS, Rect2(0.0, -arm_height * 0.5, arm_length, arm_height), Rect2(256.0, 0.0, 128.0, 128.0))
