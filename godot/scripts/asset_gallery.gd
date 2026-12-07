@@ -34,7 +34,7 @@ func _ready() -> void:
 	_build_stage()
 	_build_camera()
 	_build_ui()
-	_select_asset("Starship")
+	_select_asset("Starship V3")
 
 func _build_stage() -> void:
 	preview_root = Node3D.new()
