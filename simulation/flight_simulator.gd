@@ -170,6 +170,8 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 		var entry_command: Dictionary = entry_guidance.compute(vehicle.position_m.y, vehicle.velocity_m_s, vehicle.attitude_rad)
 		pitch = float(entry_command.target_attitude_rad)
 		vehicle.attitude_rate_limit_rad_s = float(entry_command.attitude_rate_limit_rad_s)
+		if bool(entry_command.deorbit_burn_required):
+			throttle = float(entry_command.throttle)
 		if bool(entry_command.landing_burn_required):
 			var entry_landing_command: Dictionary = landing_guidance.compute(vehicle.position_m.y, vehicle.velocity_m_s.y, vehicle.total_mass_kg(), vehicle.thrust_vacuum_n, dt, vehicle.velocity_m_s.x)
 			throttle = float(entry_landing_command.throttle)
