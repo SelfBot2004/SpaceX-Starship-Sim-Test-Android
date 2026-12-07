@@ -33,7 +33,7 @@ static func apsides_altitude_m(position_m: Vector2, velocity_m_s: Vector2, body_
 	var a := semi_major_axis_m(position_m, velocity_m_s, mu)
 	var e := eccentricity(position_m, velocity_m_s, mu)
 	if is_inf(a) or a <= 0.0 or e >= 1.0:
-		return {"valid": false, "apoapsis_altitude_m": INF, "periapsis_altitude_m": -INF, "eccentricity": e}
+		return {"valid": false, "apoapsis_altitude_m": null, "periapsis_altitude_m": null, "eccentricity": e}
 	var apo := a * (1.0 + e) - body_radius_m
 	var peri := a * (1.0 - e) - body_radius_m
 	return {"valid": true, "apoapsis_altitude_m": apo, "periapsis_altitude_m": peri, "eccentricity": e, "semi_major_axis_m": a}
