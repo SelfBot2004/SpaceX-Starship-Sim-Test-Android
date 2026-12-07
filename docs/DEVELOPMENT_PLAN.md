@@ -424,7 +424,7 @@ This ledger records code that has been added to the rewrite branch; it does not 
 ### Additional implementation pass — strict 2D sprite presentation and axial roll
 
 - Locked the presentation direction to 2D rendering as well as 2D physics: no 3D vehicle models, 3D scenes or 3D physics are in scope.
-- Added an eight-frame SVG sprite atlas for Starship and Super Heavy. Surface bands and heat-shield visibility shift between frames to suggest a cylindrical vehicle rotating around its long axis.
+- Added a 16-frame SVG sprite atlas for Starship and Super Heavy. Surface bands and heat-shield visibility shift between frames to suggest a cylindrical vehicle rotating around its long axis.
 - Added independent axial-roll angle/rate state, rate-limited roll control, telemetry and save/restore support. Axial roll is explicitly visual-only and does not modify the planar trajectory or aerodynamic model.
 - Added a manual touch slider for axial roll and a HUD readout of pitch and roll.
 - Replaced polygon-only vehicle silhouettes with sprite-sheet rendering, added animated 2D exhaust layers, altitude-aware sprite scaling and a local 2D trajectory-history inset.
