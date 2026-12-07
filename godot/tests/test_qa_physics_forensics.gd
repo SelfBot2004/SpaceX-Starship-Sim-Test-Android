@@ -28,6 +28,7 @@ func _make_booster(vehicle_id: String) -> SuperHeavyVehicle:
 	}
 	_check(booster.configure(config), "Booster fixture configures.")
 	return booster
+	return booster
 
 func _test_propulsion_accounting() -> void:
 	var booster := await _make_booster("qa_physics_propulsion")
