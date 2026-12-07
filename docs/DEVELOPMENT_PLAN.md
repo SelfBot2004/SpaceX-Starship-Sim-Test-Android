@@ -511,3 +511,15 @@ The base game owns physics, guidance contracts, flight planning, rendering, UI, 
 - [ ] Add a user-facing content manager/installer only after the pack contract stabilises.
 
 **Scope guard:** no DLC or third-party mods are being authored now. This phase creates the base-game interfaces and data contracts only.
+
+
+## Future rocket-family data scaffolds
+
+- [x] Reserve separate vehicle-family directories for Saturn V, Falcon 9, Falcon Heavy, Titan II GLV (Gemini), Soyuz, N1, New Glenn, New Shepard, Neutron and Electron.
+- [x] Add dedicated definition, variant, sprite, reference and flight-profile subfolders for each family.
+- [x] Document family-specific data separation and evidence requirements.
+- [x] Keep all new families out of the runtime content registry until their definitions and compatibility data are validated.
+- [ ] Research and implement each vehicle as its own data-only content pack when scheduled.
+- [ ] Add any related spacecraft, payloads and HASTE as separate content items rather than conflating them with launch vehicles.
+
+These are empty development scaffolds only. No new rocket is currently selectable or simulated.
