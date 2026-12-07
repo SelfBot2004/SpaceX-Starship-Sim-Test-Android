@@ -1503,8 +1503,6 @@ func _step_tps_thermal_zones(delta: float, radiative_sink_k: float) -> void:
 		)
 	tps_surface_temperature_k = 290.0
 	tps_damage_fraction = 0.0
-	tps_zone_temperatures_k = [290.0,290.0,290.0,290.0]
-	tps_zone_damage_fractions = [0.0,0.0,0.0,0.0]
 	for i in range(tps_zone_temperatures_k.size()):
 		tps_surface_temperature_k = maxf(tps_surface_temperature_k,tps_zone_temperatures_k[i])
 		tps_damage_fraction = maxf(tps_damage_fraction,tps_zone_damage_fractions[i])
@@ -2565,6 +2563,8 @@ func reset_flight_test() -> void:
 	peak_convective_heat_flux_w_m2 = 0.0
 	tps_surface_temperature_k = 290.0
 	tps_damage_fraction = 0.0
+	tps_zone_temperatures_k = [290.0,290.0,290.0,290.0]
+	tps_zone_damage_fractions = [0.0,0.0,0.0,0.0]
 	aerodynamic_drag_n = 0.0
 	mach_number = 0.0
 	target_error_m = 0.0
