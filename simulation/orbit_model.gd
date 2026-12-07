@@ -43,7 +43,7 @@ static func circular_velocity_m_s(radius_m: float, mu: float = MU_EARTH_M3_S2) -
 		return 0.0
 	return sqrt(mu / radius_m)
 
-static func vis_viva_velocity_m_s(radius_m: float, semi_major_axis_m_value: float, mu: float = MU_EARTH_MU) -> float:
+static func vis_viva_velocity_m_s(radius_m: float, semi_major_axis_m_value: float, mu: float = MU_EARTH_M3_S2) -> float:
 	if radius_m <= 0.0 or semi_major_axis_m_value <= 0.0 or mu <= 0.0:
 		return 0.0
 	var speed_squared := mu * (2.0 / radius_m - 1.0 / semi_major_axis_m_value)
