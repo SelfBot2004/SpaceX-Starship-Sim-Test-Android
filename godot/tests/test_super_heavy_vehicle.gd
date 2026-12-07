@@ -1,6 +1,7 @@
 extends SceneTree
 
 const BoosterScript = preload("res://scripts/super_heavy_vehicle.gd")
+const HotStagingRingScript = preload("res://scripts/hot_staging_ring.gd")
 const BoosterScene = preload("res://scenes/super_heavy_vehicle.tscn")
 var failures: Array[String] = []
 
@@ -32,6 +33,9 @@ func _run() -> void:
 	var booster_wear := booster.visual_detail_root.get_node_or_null("BoosterHistoricalWear") as Node3D
 	_expect(booster_wear != null and not booster_wear.visible,"V3 booster should not inherit the earlier-block weathering layer.")
 	_expect(booster.visual_engine_count == 33,"Booster visual should expose the documented 33-engine cluster.")
+	_expect(booster.hot_staging_ring != null and booster.hot_staging_ring.design_id == "V3_INTEGRATED_HOT_STAGE","V3 should use the integrated hot-stage component.")
+	_expect(_count_named_nodes(booster.hot_staging_ring,"IntegratedShieldSegment_") == 24,"V3 integrated hot-stage should have segmented shield coverage.")
+	_expect(not booster.hot_staging_ring.jettison_after_staging,"V3 integrated hot-stage must remain attached rather than jettisoning as a single-use ring.")
 	_expect(is_equal_approx(booster.visual_overall_height,72.3) and is_equal_approx(booster.visual_interstage_height,5.0),"V3 booster visual should use its 72.3 m envelope and integrated interstage representation.")
 	var booster_hull := booster.get_node_or_null("BoosterHull") as MeshInstance3D
 	var booster_collision := booster.get_node_or_null("CollisionShape3D") as CollisionShape3D
@@ -54,6 +58,10 @@ func _run() -> void:
 	_expect(bool(first.get("valid", false)), "Propulsion step should return a valid result.")
 	_expect(is_equal_approx(float(first.get("thrust_n", 0.0)), expected_thrust), "One active engine at half throttle should produce half configured thrust.")
 	_expect(is_equal_approx(float(first.get("propellant_consumed_kg", 0.0)), expected_flow * 2.0), "Propellant consumption must follow thrust / (Isp * g0).")
+	_expect(is_equal_approx(float(first.get("engine_throttle_actual",[])[0]),0.5),"Booster engine must spool to commanded throttle rather than changing instantaneously.")
+	_expect(not booster.set_engine_running("engine_a",true),"A shutdown booster engine must observe its restart cooldown.")
+	booster.simulate_propulsion_step(0.5,false)
+	_expect(booster.set_engine_running("engine_a",true),"A healthy booster engine may restart after cooldown.")
 	_expect(is_equal_approx(float(first.get("mass_kg", 0.0)), 110000.0 - expected_flow * 2.0), "Vehicle mass must decrease with consumed propellant.")
 
 
@@ -68,6 +76,17 @@ func _run() -> void:
 	_expect(aero_force.x > 0.0, "Positive fin deflection must generate force along the configured lift direction.")
 	_expect(not booster.simulate_aerodynamic_step(Vector3.ZERO, -1.0, false).get("valid", true), "Negative atmospheric density must be rejected.")
 
+	_expect(booster.set_flight_phase("ASCENT"),"Booster should enter ascent before hot staging.")
+	_expect(booster.set_flight_phase("STAGING"),"Booster should enter staging before Ship ignition.")
+	_expect(booster.arm_hot_staging(),"Integrated hot-stage ring should arm in staging.")
+	_expect(booster.register_ship_hot_stage_ignition(6,0.65),"Six Ship engines should be accepted as an ignition event.")
+	var ring_thermal := booster.step_hot_staging_ring(100000.0,35000.0,2500000.0,0.25)
+	_expect(bool(ring_thermal.get("valid",false)),"Hot-stage ring should accept finite exhaust heat and structural loads.")
+	_expect(float(ring_thermal.get("peak_heat_flux_w_m2",ring_thermal.get("heat_flux_w_m2",0.0))) > 0.0,"Hot-stage ring should record peak heat flux.")
+	_expect(booster.hot_staging_ring.is_separation_ready(),"Healthy exposed integrated ring should permit separation.")
+	_expect(booster.hot_staging_ring.complete_stage_separation(),"Integrated hot-stage ring should record stage separation.")
+	booster.hot_staging_ring.tick(120.0)
+	_expect(booster.hot_staging_ring.ring_state == "SEPARATED","V3 integrated hot-stage must remain attached after the nominal V2 jettison delay.")
 	var saved: Dictionary = booster.get_persistent_state()
 	var restored = BoosterScript.new()
 	root.add_child(restored)
@@ -76,6 +95,8 @@ func _run() -> void:
 	_expect(restored.apply_persistent_state(saved), "Booster state should restore against the matching configuration.")
 	_expect(is_equal_approx(restored.propellant_remaining_kg, booster.propellant_remaining_kg), "Restored booster must retain remaining propellant.")
 	_expect(restored.engine_states[0]["running"], "Restored booster must retain individual engine states.")
+	_expect(restored.hot_staging_ring.ring_state == "SEPARATED","Restored booster must retain integrated hot-stage state.")
+	_expect(restored.hot_staging_ring.peak_temperature_k >= booster.hot_staging_ring.peak_temperature_k,"Restored hot-stage ring must retain thermal history.")
 	_expect(not restored.engine_states[1]["running"], "Restored booster must not start an engine that was shut down.")
 	_expect(is_equal_approx(float(restored.aerodynamic_surfaces[0]["command_rad"]), 0.25), "Grid-fin command should survive persistent-state restoration.")
 
@@ -92,6 +113,8 @@ func _run() -> void:
 	early_config["id"] = "super_heavy_v1"
 	_expect(booster.configure(early_config),"V1 booster configuration should be accepted for visual variant selection.")
 	_expect(booster.visual_variant == "v1" and booster.visual_grid_fin_count == 4,"V1/V2 booster visual should use the earlier four-grid-fin arrangement.")
+	_expect(booster.hot_staging_ring.design_id == "V2_VENTED_RING" and booster.hot_staging_ring.jettison_after_staging,"Earlier booster should use the detachable vented hot-staging ring.")
+	_expect(_count_named_nodes(booster.hot_staging_ring,"VentedPanel_") == 32,"Vented hot-stage ring should expose 32 separately modelled vent panels.")
 	booster_wear = booster.visual_detail_root.get_node_or_null("BoosterHistoricalWear") as Node3D
 	_expect(booster_wear != null and booster_wear.visible and _count_named_nodes(booster_wear,"BoosterWeldHeatScuff_") == 10,"Earlier boosters should show a distinct qualitative weld/handling scuff layer.")
 	_expect(is_equal_approx(booster.visual_overall_height,71.0) and is_equal_approx(booster.visual_interstage_height,1.8),"V1/V2 booster should use the 71 m envelope and separate 1.8 m hot-staging ring.")
