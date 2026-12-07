@@ -131,6 +131,27 @@ func _run() -> void:
 	_expect(bool(tank_step.get("valid",false)) and float(tank_step.get("oxidizer_consumed_kg",0.0)) > float(tank_step.get("methane_consumed_kg",0.0)),"Booster propulsion must consume both propellants using its configured mixture.")
 	_expect(is_equal_approx(float(tank_step.get("propellant_remaining_kg",0.0)),v3_profile_booster.oxidizer_remaining_kg+v3_profile_booster.methane_remaining_kg),"Booster total propellant must equal its independent tank inventories.")
 	_expect(v3_profile_booster.current_inertia_kg_m2.x > 0.0 and v3_profile_booster.current_inertia_kg_m2.y > 0.0 and v3_profile_booster.current_inertia_kg_m2.z > 0.0,"Booster tank depletion must maintain positive principal inertia.")
+	_expect(v3_profile_booster.set_flight_phase("ASCENT"),"V3 booster should transition through ascent before return guidance.")
+	_expect(v3_profile_booster.set_flight_phase("STAGING"),"V3 booster should enter staging before boostback.")
+	_expect(v3_profile_booster.set_flight_phase("BOOSTBACK"),"V3 booster should enter boostback after stage separation.")
+	var boostback_guidance := v3_profile_booster.update_return_guidance(0.1,Vector3(100.0,0.0,50.0))
+	_expect(bool(boostback_guidance.get("valid",false)) and int(boostback_guidance.get("selected_engine_count",0)) == 13,"V3 boostback guidance should select the configured 13-engine inner cluster.")
+	_expect(float(boostback_guidance.get("throttle_command",0.0)) > 0.0,"Boostback guidance should calculate a positive thrust command.")
+	_expect(v3_profile_booster.engine_states[0]["gimbal_command_rad"] is Vector2,"Gimballed engine command must be represented as a two-axis vector.")
+	_expect(v3_profile_booster.set_flight_phase("ENTRY"),"V3 booster should transition from boostback to entry.")
+	var entry_guidance := v3_profile_booster.update_return_guidance(0.1,Vector3(0.0,0.0,0.0),Vector3(0.0,-150.0,20.0),0.4)
+	_expect(bool(entry_guidance.get("valid",false)) and is_equal_approx(v3_profile_booster.throttle_command,0.0),"Entry guidance should coast on aerodynamic control rather than request a continuous burn.")
+	_expect(absf(float(v3_profile_booster.aerodynamic_surfaces[0]["command_rad"])) > 0.0,"Entry guidance should command grid-fin control surfaces.")
+	_expect(v3_profile_booster.set_flight_phase("LANDING"),"V3 booster should transition from entry to landing.")
+	v3_profile_booster.global_position.y = 200.0
+	var landing_high := v3_profile_booster.update_return_guidance(0.1,Vector3.ZERO)
+	_expect(int(landing_high.get("selected_engine_count",0)) == 13 and v3_profile_booster.landing_engine_stage == "HIGH_THRUST_13","Landing high-thrust stage should use the 13-engine cluster.")
+	v3_profile_booster.global_position.y = 80.0
+	var landing_divert := v3_profile_booster.update_return_guidance(0.1,Vector3.ZERO)
+	_expect(int(landing_divert.get("selected_engine_count",0)) == 5 and v3_profile_booster.landing_engine_stage == "DIVERT_5","Landing divert stage should transition to five engines.")
+	v3_profile_booster.global_position.y = 20.0
+	var landing_terminal := v3_profile_booster.update_return_guidance(0.1,Vector3.ZERO)
+	_expect(int(landing_terminal.get("selected_engine_count",0)) == 3 and v3_profile_booster.landing_engine_stage == "TERMINAL_3","Terminal landing stage should transition to three centre engines.")
 	v3_profile_booster.queue_free()
 	await process_frame
 
