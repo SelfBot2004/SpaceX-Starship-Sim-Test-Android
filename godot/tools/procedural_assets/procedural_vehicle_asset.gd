@@ -9,6 +9,14 @@ enum VehicleKind { STARSHIP, SUPER_HEAVY }
 	set(value):
 		vehicle_kind = value
 		if is_inside_tree(): rebuild()
+@export_enum("V1", "V2", "V3") var ship_generation: int = 2:
+	set(value):
+		ship_generation = value
+		if is_inside_tree(): rebuild()
+@export_enum("Early BN", "Flight-test", "V1", "V2", "V3") var booster_generation: int = 4:
+	set(value):
+		booster_generation = value
+		if is_inside_tree(): rebuild()
 @export_range(8, 128, 1) var preview_segments: int = 48:
 	set(value):
 		preview_segments = value
@@ -42,9 +50,9 @@ func rebuild() -> void:
 		add_child(holder)
 		var segments := LOD_SEGMENTS[lod] if generate_all_lods else clampi(preview_segments, 8, 128)
 		if vehicle_kind == VehicleKind.STARSHIP:
-			_build_starship(holder, segments, lod)
+			_build_starship(holder, segments, lod, ship_generation)
 		else:
-			_build_booster(holder, segments, lod)
+			_build_booster(holder, segments, lod, booster_generation)
 		_apply_lod_ranges(holder, lod)
 		if Engine.is_editor_hint():
 			_assign_owner_recursive(holder, get_tree().edited_scene_root)
@@ -118,56 +126,85 @@ func _rod(parent: Node3D, node_name: String, a: Vector3, b: Vector3, radius: flo
 	instance.basis = Basis(Quaternion(Vector3.UP, delta.normalized()))
 	parent.add_child(instance)
 
-func _build_starship(root: Node3D, seg: int, lod: int) -> void:
+func _build_starship(root: Node3D, seg: int, lod: int, generation: int) -> void:
 	var hull := _material(STEEL)
 	var dark := _material(DARK_STEEL)
 	var tile := _material(TILE, 0.15, 0.82)
 	var metal := _material(METAL)
-	# 52 m / 9 m public V3 envelope; nose profile is a controllable reconstruction.
-	var profile: Array[Vector2] = [
+	var ship_heights := [50.3, 52.1, 52.0]
+	var height_scale: float = ship_heights[generation] / 52.0
+	# Public rounded envelope is 52 m x 9 m for V3; earlier values are reference estimates.
+	var raw_profile: Array[Vector2] = [
 		Vector2(4.05, 0.0), Vector2(4.48, 0.8), Vector2(4.5, 2.0),
 		Vector2(4.5, 8.0), Vector2(4.5, 20.0), Vector2(4.5, 34.0),
 		Vector2(4.48, 42.0), Vector2(4.35, 44.5), Vector2(3.9, 46.5),
 		Vector2(3.1, 48.5), Vector2(2.0, 50.2), Vector2(0.35, 52.0)
 	]
+	var profile: Array[Vector2] = []
+	for point in raw_profile:
+		profile.append(Vector2(point.x, point.y * height_scale))
 	_lathe(root, profile, seg, hull, "Primary_pressure_hull")
-	# Aft skirt and heat-shield annulus are separate replaceable parts.
 	_lathe(root, [Vector2(4.53, 0.0), Vector2(4.53, 1.1), Vector2(4.43, 2.1)], seg, dark, "Aft_skirt")
 	_lathe(root, [Vector2(4.54, 0.06), Vector2(4.54, 0.24)], seg, tile, "Aft_thermal_protection_band")
-	# Four flap pivots remain separate nodes for later articulation/actuator binding.
+	# Four control surfaces remain independently pivoted; proportions are still photo-calibration targets.
 	for i in range(4):
 		var angle := TAU * float(i) / 4.0 + PI / 4.0
 		var radial := Vector3(cos(angle), 0, sin(angle))
 		var pivot := Node3D.new()
 		pivot.name = "Flap_pivot_%d" % i
-		pivot.position = radial * 4.48 + Vector3.UP * (43.5 if i < 2 else 3.1)
+		pivot.position = radial * 4.48 + Vector3.UP * ((43.5 if i < 2 else 3.1) * height_scale)
 		pivot.rotation.y = -angle
 		root.add_child(pivot)
-		_box(pivot, "Flap_surface", Vector3(2.0, 0.22, 5.8), Vector3(0, 0, 2.4), dark)
+		_box(pivot, "Flap_surface", Vector3(2.0, 0.22, 5.8 * height_scale), Vector3(0, 0, 2.4 * height_scale), dark)
 		_rod(pivot, "Hinge_barrel", Vector3(-0.95, 0, 0), Vector3(0.95, 0, 0), 0.12, metal)
-	# Engines are deliberately simplified visual placeholders; group 03 will replace them.
+	# Generation-specific aft flap actuation: V3 has one actuator with three motors per aft flap.
+	if generation == 2:
+		for flap in range(2):
+			_box(root, "V3_aft_flap_actuator_%d" % flap, Vector3(0.42, 2.2, 0.55), Vector3(-2.1 + flap * 4.2, 4.0, -3.9), metal)
+			for motor in range(3):
+				_box(root, "V3_aft_flap_motor_%d_%d" % [flap, motor], Vector3(0.22, 0.48, 0.22), Vector3(-2.45 + flap * 4.2 + motor * 0.32, 4.8, -4.0), dark)
+	else:
+		for flap in range(2):
+			for actuator in range(2):
+				_box(root, "Legacy_aft_flap_actuator_%d_%d" % [flap, actuator], Vector3(0.28, 1.8, 0.38), Vector3(-2.0 + flap * 4.0 + actuator * 0.35, 3.7, -3.8), metal)
+	# The six-engine ship cluster is a visual proxy: three sea-level and three vacuum bells.
 	var engine_count := 6 if lod <= 1 else 3
 	for i in range(engine_count):
-		var angle := TAU * float(i) / engine_count
-		var radius := 1.65 if i > 2 else 2.65
-		var x := cos(angle) * radius
-		var z := sin(angle) * radius
+		var slot := i % 3
+		var angle := TAU * float(slot) / 3.0
+		var is_vacuum := i >= 3
+		var radius := 2.65 if is_vacuum else 1.45
 		var engine := Node3D.new()
-		engine.name = "Engine_mount_%02d" % i
-		engine.position = Vector3(x, -0.15, z)
+		engine.name = ("Raptor_VAC_" if is_vacuum else "Raptor_SL_") + "%02d" % i
+		engine.position = Vector3(cos(angle) * radius, -0.15, sin(angle) * radius)
 		root.add_child(engine)
-		_lathe(engine, [Vector2(0.34, 0.0), Vector2(0.42, -0.35), Vector2(0.52, -1.1), Vector2(0.68, -1.8)], max(8, seg >> 2), dark, "Raptor_bell_proxy")
-	# Tile-field panels are modular patches, not a painted black half-cylinder.
+		_lathe(engine, [Vector2(0.34, 0.0), Vector2(0.42, -0.35), Vector2(0.52, -1.1), Vector2(0.68 if is_vacuum else 0.58, -1.8)], max(8, seg >> 2), dark, "Raptor_bell_proxy")
+	if generation < 2:
+		_lathe(root, [Vector2(3.4, 0.25), Vector2(3.4, 1.2)], seg, dark, "Legacy_engine_shroud_proxy")
+	else:
+		# V3 has the revised aft layout and omits the previous individual engine shroud arrangement.
+		_box(root, "V3_aft_service_interface_proxy", Vector3(4.8, 0.22, 0.7), Vector3(0, 2.3, -4.0), metal)
+	# V3 docking drogues and transfer connections are separate inspectable fittings.
+	if generation == 2:
+		for i in range(4):
+			var angle := TAU * float(i) / 4.0
+			var direction := Vector3(cos(angle), 0, sin(angle))
+			var start_point := direction * 4.42 + Vector3.UP * (28.0 * height_scale)
+			var end_point := direction * 4.82 + Vector3.UP * (28.0 * height_scale)
+			_rod(root, "V3_docking_drogue_%d" % i, start_point, end_point, 0.16, metal, 10)
+			_box(root, "V3_propellant_transfer_cover_%d" % i, Vector3(0.36, 0.48, 0.5), direction * 4.48 + Vector3.UP * (26.5 * height_scale), dark)
+		_box(root, "V3_enhanced_PEZ_actuator_proxy", Vector3(2.2, 0.5, 0.8), Vector3(0, 39.0 * height_scale, -4.1), metal)
+	# TPS patch geometry is deliberately sparse until the real tile field is built.
 	if lod <= 1:
 		for row in range(8):
-			var y := 5.0 + row * 4.0
-			_box(root, "TPS_patch_%02d" % row, Vector3(0.045, 3.65, 7.8), Vector3(-4.49, y, 0), tile)
+			var y := (5.0 + row * 4.0) * height_scale
+			_box(root, "TPS_patch_%02d" % row, Vector3(0.045, 3.65 * height_scale, 7.8), Vector3(-4.49, y, 0), tile)
 
-func _build_booster(root: Node3D, seg: int, lod: int) -> void:
+func _build_booster(root: Node3D, seg: int, lod: int, generation: int) -> void:
 	var steel := _material(STEEL)
 	var dark := _material(DARK_STEEL)
 	var metal := _material(METAL)
-	# Booster height and internal tank transitions are provisional photo-reconstruction values.
+	# 72 m x 9 m is the current rounded public Super Heavy envelope; detailed profile remains estimated.
 	var profile: Array[Vector2] = [
 		Vector2(4.45, 0.0), Vector2(4.5, 1.0), Vector2(4.5, 8.0),
 		Vector2(4.5, 25.0), Vector2(4.5, 44.0), Vector2(4.5, 61.0),
@@ -176,33 +213,48 @@ func _build_booster(root: Node3D, seg: int, lod: int) -> void:
 	]
 	_lathe(root, profile, seg, steel, "Booster_primary_tank_shell")
 	_lathe(root, [Vector2(4.53, 0), Vector2(4.53, 1.8)], seg, dark, "Aft_thrust_skirt")
-	# Tank separation and barrel weld bands remain independent visual parts.
 	for y in [8.0, 25.0, 44.0, 61.0]:
 		_lathe(root, [Vector2(4.515, y - 0.055), Vector2(4.515, y + 0.055)], seg, metal, "Circumferential_weld")
-	# Three-fin V3 configuration; earlier booster variants need separate config assets.
-	for i in range(3):
-		var angle := TAU * float(i) / 3.0
+	# Earlier boosters retain four-fin study geometry; V3 uses three larger, lower, re-clocked fins.
+	var fin_count := 3 if generation == 4 else 4
+	var fin_y := 57.0 if generation == 4 else 58.5
+	var fin_width := 3.2 if generation == 4 else 2.8
+	var fin_length := 3.9 if generation == 4 else 3.4
+	for i in range(fin_count):
+		var angle := TAU * float(i) / fin_count
 		var pivot := Node3D.new()
-		pivot.name = "V3_grid_fin_pivot_%d" % i
-		pivot.position = Vector3(cos(angle) * 4.48, 57.0, sin(angle) * 4.48)
+		pivot.name = ("V3" if generation == 4 else "Legacy") + "_grid_fin_pivot_%d" % i
+		pivot.position = Vector3(cos(angle) * 4.48, fin_y, sin(angle) * 4.48)
 		pivot.rotation.y = -angle
 		root.add_child(pivot)
-		_box(pivot, "Grid_fin_frame", Vector3(3.0, 0.24, 3.7), Vector3(0, 0, 1.8), dark)
+		_box(pivot, "Grid_fin_frame", Vector3(fin_width, 0.24, fin_length), Vector3(0, 0, fin_length * 0.49), dark)
 		if lod <= 1:
 			for bar in range(5):
-				var z := 0.35 + bar * 0.7
-				_rod(pivot, "Lattice_long_%d" % bar, Vector3(-1.35, 0, z), Vector3(1.35, 0, z), 0.045, metal, 6)
-				_rod(pivot, "Lattice_cross_%d" % bar, Vector3(-1.35 + bar * 0.67, 0, 0.25), Vector3(-1.35 + bar * 0.67, 0, 3.35), 0.045, metal, 6)
-	# Engine-bay ring and engine bells; no physics or thrust simulation is embedded here.
+				var z := 0.3 + bar * (fin_length - 0.6) / 4.0
+				_rod(pivot, "Lattice_long_%d" % bar, Vector3(-fin_width * 0.45, 0, z), Vector3(fin_width * 0.45, 0, z), 0.045, metal, 6)
+				var x := -fin_width * 0.45 + bar * fin_width * 0.9 / 4.0
+				_rod(pivot, "Lattice_cross_%d" % bar, Vector3(x, 0, 0.2), Vector3(x, 0, fin_length - 0.2), 0.045, metal, 6)
+		if generation == 4:
+			_box(root, "V3_grid_fin_catch_point_%d" % i, Vector3(0.45, 0.55, 0.7), Vector3(cos(angle) * 4.72, fin_y, sin(angle) * 4.72), metal)
+	# 33-engine arrangement proxy: 13 centre-group positions and 20 outer-ring positions.
 	_lathe(root, [Vector2(4.56, 0.2), Vector2(4.56, 2.0)], seg, dark, "Engine_bay_ring")
 	var engines := 33 if lod == 0 else (13 if lod == 1 else 3)
 	for i in range(engines):
-		var angle := TAU * float(i) / engines
-		var r := 2.7 if i % 3 == 0 else 1.55
+		var centre_group := i < 13
+		var slot := i if centre_group else i - 13
+		var ring_count := 13 if centre_group else 20
+		var angle := TAU * float(slot) / ring_count
+		var radius := 1.65 if centre_group else 3.05
 		var engine := Node3D.new()
-		engine.name = "Engine_mount_%02d" % i
-		engine.position = Vector3(cos(angle) * r, 0.15, sin(angle) * r)
+		engine.name = ("Centre_Raptor_" if centre_group else "Outer_Raptor_") + "%02d" % i
+		engine.position = Vector3(cos(angle) * radius, 0.15, sin(angle) * radius)
 		root.add_child(engine)
 		_lathe(engine, [Vector2(0.25, 0), Vector2(0.32, -0.3), Vector2(0.48, -1.0), Vector2(0.62, -1.6)], max(8, seg >> 3), dark, "Raptor_bell_proxy")
-	# Integrated V3 hot-stage deck is structurally distinct from older interstage variants.
-	_lathe(root, [Vector2(4.5, 65.4), Vector2(4.5, 66.8)], seg, metal, "Integrated_hot_stage_interface")
+	if generation == 4:
+		_lathe(root, [Vector2(4.5, 65.4), Vector2(4.5, 66.8)], seg, metal, "V3_integrated_hot_stage_interface")
+	else:
+		_lathe(root, [Vector2(4.5, 65.0), Vector2(4.5, 67.0)], seg, dark, "Legacy_vented_interstage_proxy")
+		if lod <= 1:
+			for vent in range(12):
+				var angle := TAU * float(vent) / 12.0
+				_box(root, "Legacy_interstage_vent_%02d" % vent, Vector3(0.32, 1.1, 0.18), Vector3(cos(angle) * 4.48, 66.0, sin(angle) * 4.48), metal, -angle)
