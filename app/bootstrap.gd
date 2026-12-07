@@ -49,7 +49,9 @@ func _process(delta: float) -> void:
 		_update_telemetry(sample)
 		if autopilot_enabled and not simulator.plan_running:
 			autopilot_enabled = false
-			if simulator.vehicle.position_m.y <= 0.5:
+			if not simulator.plan_error.is_empty():
+				status_label.text = "FLIGHT PLAN FAILED — %s" % simulator.plan_error
+			elif simulator.vehicle.position_m.y <= 0.5:
 				status_label.text = "SHIP TOUCHDOWN — BOOSTER RETURN CONTINUES" if simulator.booster_recovery_active else "MISSION COMPLETE"
 			else:
 				status_label.text = "FLIGHT PLAN STOPPED"
@@ -205,7 +207,8 @@ func _on_start_flight_plan() -> void:
 		autopilot_enabled = true
 		status_label.text = "FLIGHT PLAN RUNNING — %s" % plan.display_name
 	else:
-		status_label.text = "FLIGHT PLAN COULD NOT START"
+		autopilot_enabled = false
+		status_label.text = "FLIGHT PLAN FAILED — %s" % simulator.plan_error if not simulator.plan_error.is_empty() else "FLIGHT PLAN COULD NOT START"
 
 func _on_toggle_autopilot() -> void:
 	autopilot_enabled = not autopilot_enabled
