@@ -23,7 +23,7 @@ func _run() -> void:
 			{"id":"engine_b","max_thrust_n":100000.0,"specific_impulse_s":300.0,"position_m":Vector3(1.0,0.0,0.0)}
 		],
 		"aerodynamic_surfaces": [
-			{"id":"grid_fin_a","area_m2":2.0,"drag_coefficient":0.8,"lift_coefficient_per_rad":1.5,"control_limit_rad":0.25,"position_m":Vector3(4.0,30.0,0.0),"normal_local":Vector3.RIGHT},
+			{"id":"grid_fin_a","area_m2":2.0,"drag_coefficient":0.8,"lift_coefficient_per_rad":1.5,"control_limit_rad":0.25,"actuator_rate_rad_s":0.5,"position_m":Vector3(4.0,30.0,0.0),"normal_local":Vector3.RIGHT},
 			{"id":"grid_fin_b","area_m2":2.0,"drag_coefficient":0.8,"lift_coefficient_per_rad":1.5,"control_limit_rad":0.25,"position_m":Vector3(-4.0,30.0,0.0),"normal_local":Vector3.LEFT}
 		]
 	}
@@ -42,14 +42,16 @@ func _run() -> void:
 
 
 	_expect(booster.set_aerodynamic_surface_command("grid_fin_a", 0.5), "Known grid fin command should be accepted and bounded.")
-	_expect(is_equal_approx(float(booster.aerodynamic_surfaces[0]["command_rad"]), 0.25), "Grid fin deflection must clamp to its configured limit.")
+	_expect(is_equal_approx(float(booster.aerodynamic_surfaces[0]["target_command_rad"]), 0.25), "Grid fin target deflection must clamp to its configured limit.")
 	_expect(booster.set_aerodynamic_surface_command("missing_fin", 0.1) == false, "Unknown grid fin IDs must be rejected.")
-	var aero: Dictionary = booster.simulate_aerodynamic_step(Vector3(0.0,0.0,100.0), 1.2, false)
+	var aero: Dictionary = booster.simulate_aerodynamic_step(Vector3(0.0,0.0,100.0), 1.2, false, 0.2)
 	_expect(bool(aero.get("valid", false)), "Valid airflow should produce an aerodynamic result.")
 	_expect(is_equal_approx(float(aero.get("dynamic_pressure_pa", 0.0)), 6000.0), "Dynamic pressure must use one half rho V squared.")
+	_expect(is_equal_approx(float(booster.aerodynamic_surfaces[0]["command_rad"]), 0.1), "Grid-fin actual deflection must slew at the configured actuator rate.")
 	var aero_force: Vector3 = aero.get("total_force_n", Vector3.ZERO)
 	_expect(aero_force.z < 0.0, "Grid-fin drag must oppose relative airflow.")
 	_expect(aero_force.x > 0.0, "Positive fin deflection must generate force along the configured lift direction.")
+	_expect(is_equal_approx(aero_force.x,900.0,0.02), "Grid-fin lift must use average actuator deflection over the simulation step.")
 	_expect(not booster.simulate_aerodynamic_step(Vector3.ZERO, -1.0, false).get("valid", true), "Negative atmospheric density must be rejected.")
 
 	var saved: Dictionary = booster.get_persistent_state()
@@ -62,7 +64,7 @@ func _run() -> void:
 	_expect(is_equal_approx(restored.propellant_remaining_kg, booster.propellant_remaining_kg), "Restored booster must retain remaining propellant.")
 	_expect(restored.engine_states[0]["running"], "Restored booster must retain individual engine states.")
 	_expect(not restored.engine_states[1]["running"], "Restored booster must not start an engine that was shut down.")
-	_expect(is_equal_approx(float(restored.aerodynamic_surfaces[0]["command_rad"]), 0.25), "Grid-fin command should survive persistent-state restoration.")
+	_expect(is_equal_approx(float(restored.aerodynamic_surfaces[0]["command_rad"]), 0.1) and is_equal_approx(float(restored.aerodynamic_surfaces[0]["target_command_rad"]),0.25), "Grid-fin actual and target commands should survive persistent-state restoration.")
 
 	_expect(booster.set_flight_phase("ASCENT"), "Booster should transition from pad to ascent.")
 	_expect(booster.set_flight_phase("LANDING") == false, "Booster must reject impossible phase skips.")

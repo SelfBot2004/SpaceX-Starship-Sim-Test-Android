@@ -76,6 +76,7 @@ func configure(configuration: Dictionary) -> bool:
 		var drag_coefficient := float(item.get("drag_coefficient", 0.0))
 		var lift_slope := float(item.get("lift_coefficient_per_rad", 0.0))
 		var control_limit := float(item.get("control_limit_rad", 0.0))
+		var actuator_rate := float(item.get("actuator_rate_rad_s",0.0))
 		var position := _vector_from_value(item.get("position_m", Vector3.ZERO))
 		var normal := _vector_from_value(item.get("normal_local", Vector3.RIGHT))
 		if surface_id.is_empty() or surface_ids.has(surface_id):
@@ -83,6 +84,8 @@ func configure(configuration: Dictionary) -> bool:
 		if not is_finite(area) or area <= 0.0 or not is_finite(drag_coefficient) or drag_coefficient < 0.0:
 			return false
 		if not is_finite(lift_slope) or lift_slope < 0.0 or not is_finite(control_limit) or control_limit <= 0.0:
+			return false
+		if not is_finite(actuator_rate) or actuator_rate < 0.0:
 			return false
 		if not position.is_finite() or not normal.is_finite() or normal.length_squared() < 0.000001:
 			return false
@@ -93,9 +96,11 @@ func configure(configuration: Dictionary) -> bool:
 			"drag_coefficient": drag_coefficient,
 			"lift_coefficient_per_rad": lift_slope,
 			"control_limit_rad": control_limit,
+			"actuator_rate_rad_s": actuator_rate,
 			"position_m": position,
 			"normal_local": normal.normalized(),
-			"command_rad": 0.0
+			"command_rad": 0.0,
+			"target_command_rad": 0.0
 		})
 
 	configuration_id = requested_id
@@ -248,15 +253,15 @@ func set_aerodynamic_surface_command(surface_id: String, command_rad: float) -> 
 		return false
 	for index in range(aerodynamic_surfaces.size()):
 		if str(aerodynamic_surfaces[index]["id"]) == surface_id:
-			aerodynamic_surfaces[index]["command_rad"] = clampf(command_rad, -float(aerodynamic_surfaces[index]["control_limit_rad"]), float(aerodynamic_surfaces[index]["control_limit_rad"]))
+			aerodynamic_surfaces[index]["target_command_rad"] = clampf(command_rad, -float(aerodynamic_surfaces[index]["control_limit_rad"]), float(aerodynamic_surfaces[index]["control_limit_rad"]))
 			return true
 	return false
 
 
 # Coefficient-based grid-fin / aerodynamic-surface model.
 # Relative airflow is vehicle velocity minus local wind; coefficients and geometry are configuration inputs.
-func simulate_aerodynamic_step(relative_air_velocity_world: Vector3, density_kg_m3: float, apply_to_body: bool = true) -> Dictionary:
-	if not configured or not relative_air_velocity_world.is_finite() or not is_finite(density_kg_m3) or density_kg_m3 < 0.0:
+func simulate_aerodynamic_step(relative_air_velocity_world: Vector3, density_kg_m3: float, apply_to_body: bool = true, delta_s: float = 0.016666667) -> Dictionary:
+	if not configured or not relative_air_velocity_world.is_finite() or not is_finite(density_kg_m3) or density_kg_m3 < 0.0 or not is_finite(delta_s) or delta_s <= 0.0:
 		return {"valid": false, "reason": "invalid_aerodynamic_inputs"}
 	var speed := relative_air_velocity_world.length()
 	var dynamic_pressure := 0.5 * density_kg_m3 * speed * speed
@@ -265,10 +270,18 @@ func simulate_aerodynamic_step(relative_air_velocity_world: Vector3, density_kg_
 	var surface_results: Array[Dictionary] = []
 	if speed > 0.0001 and dynamic_pressure > 0.0:
 		var flow_direction := relative_air_velocity_world / speed
-		for surface in aerodynamic_surfaces:
+		for index in range(aerodynamic_surfaces.size()):
+			var surface: Dictionary = aerodynamic_surfaces[index]
+			var current_command := float(surface.get("command_rad",0.0))
+			var target_command := float(surface.get("target_command_rad",current_command))
+			var actuator_rate := float(surface.get("actuator_rate_rad_s",0.0))
+			var next_command := target_command if actuator_rate <= 0.0 else move_toward(current_command,target_command,actuator_rate*delta_s)
+			var average_command := target_command if actuator_rate <= 0.0 else (current_command + next_command) * 0.5
+			surface["command_rad"] = next_command
+			aerodynamic_surfaces[index] = surface
 			var area := float(surface["area_m2"])
 			var drag := dynamic_pressure * area * float(surface["drag_coefficient"])
-			var command := float(surface["command_rad"])
+			var command := average_command
 			var lift_coefficient := float(surface["lift_coefficient_per_rad"]) * command
 			var normal_local: Vector3 = surface["normal_local"]
 			var normal_world := (global_basis * normal_local).normalized()
@@ -290,7 +303,9 @@ func simulate_aerodynamic_step(relative_air_velocity_world: Vector3, density_kg_
 				"lift_force_n": lift_force,
 				"net_force_n": force,
 				"torque_nm": torque,
-				"command_rad": command
+				"command_rad": next_command,
+				"target_command_rad": target_command,
+				"average_command_rad": average_command
 			})
 			if apply_to_body and force.length_squared() > 0.0:
 				apply_force(force, lever_arm)
@@ -376,12 +391,19 @@ func apply_persistent_state(state: Dictionary) -> bool:
 	for item in saved_surfaces:
 		if not item is Dictionary:
 			return false
-		saved_commands[str(item.get("id", ""))] = float(item.get("command_rad", 0.0))
+		saved_commands[str(item.get("id", ""))] = item
 	for index in range(aerodynamic_surfaces.size()):
 		var surface_id := str(aerodynamic_surfaces[index]["id"])
-		if not saved_commands.has(surface_id) or not is_finite(float(saved_commands[surface_id])):
+		if not saved_commands.has(surface_id):
 			return false
-		aerodynamic_surfaces[index]["command_rad"] = clampf(float(saved_commands[surface_id]), -float(aerodynamic_surfaces[index]["control_limit_rad"]), float(aerodynamic_surfaces[index]["control_limit_rad"]))
+		var saved_surface: Dictionary = saved_commands[surface_id]
+		var current_command := float(saved_surface.get("command_rad",0.0))
+		var target_command := float(saved_surface.get("target_command_rad",current_command))
+		if not is_finite(current_command) or not is_finite(target_command):
+			return false
+		var limit := float(aerodynamic_surfaces[index]["control_limit_rad"])
+		aerodynamic_surfaces[index]["command_rad"] = clampf(current_command,-limit,limit)
+		aerodynamic_surfaces[index]["target_command_rad"] = clampf(target_command,-limit,limit)
 	propellant_remaining_kg = remaining
 	mass = dry_mass_kg + propellant_remaining_kg
 	throttle_command = clampf(float(state.get("throttle_command", 0.0)), 0.0, 1.0)
