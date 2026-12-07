@@ -646,7 +646,12 @@ func simulate_propulsion_step(delta_s: float, apply_to_body: bool = true) -> Dic
 			var local_position: Vector3 = engine["position_m"]
 			var gimbal: Vector2 = engine.get("gimbal_actual_rad",Vector2.ZERO)
 			var thrust_axis_local := Vector3(sin(gimbal.x),cos(gimbal.x)*cos(gimbal.y),sin(gimbal.y)).normalized()
-			apply_force(global_basis*thrust_axis_local*engine_thrust,global_basis*local_position)
+			var force_world := global_basis * thrust_axis_local * engine_thrust
+			# Apply translation explicitly at the centre of mass and preserve each
+			# engine's lever-arm moment as a separate torque. This avoids ambiguity
+			# in the RigidBody3D.apply_force position offset during stacked ascent.
+			apply_central_force(force_world)
+			apply_torque((global_basis * local_position).cross(force_world))
 	if propellant_remaining_kg <= 0.0:
 		for index in range(engine_states.size()):
 			engine_states[index]["running"] = false
