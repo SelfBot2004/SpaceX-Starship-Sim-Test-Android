@@ -50,8 +50,16 @@ static func slosh_offset_step(current_offset_m: Vector2, lateral_acceleration_m_
 		clampf(-lateral_acceleration_m_s2.x/9.80665,-1.0,1.0)*maximum,
 		clampf(-lateral_acceleration_m_s2.y/9.80665,-1.0,1.0)*maximum
 	)
+	if target.length() > maximum and maximum > 0.0:
+		target = target.normalized()*maximum
+	var current := current_offset_m
+	if current.length() > maximum and maximum > 0.0:
+		current = current.normalized()*maximum
 	var rate := maxf(response_rate_per_s,0.0)*maxf(delta_s,0.0)
-	return Vector2(
-		move_toward(current_offset_m.x,target.x,rate),
-		move_toward(current_offset_m.y,target.y,rate)
+	var next := Vector2(
+		move_toward(current.x,target.x,rate),
+		move_toward(current.y,target.y,rate)
 	)
+	if next.length() > maximum and maximum > 0.0:
+		next = next.normalized()*maximum
+	return next
