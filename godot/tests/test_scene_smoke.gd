@@ -44,6 +44,11 @@ func _run_smoke_test() -> void:
 		push_error("Offshore splashdown must include an animated water visual and a separate physical water-contact collider.")
 		quit(1)
 		return
+	var ocean_shape := ocean_contact.get_node_or_null("CollisionShape3D") as CollisionShape3D
+	if ocean_shape == null or not ocean_shape.shape is BoxShape3D or not is_equal_approx((ocean_shape.shape as BoxShape3D).size.x,2400.0) or not is_equal_approx((ocean_shape.shape as BoxShape3D).size.z,2400.0):
+		push_error("Offshore water collider must cover the finite 2,400 m by 2,400 m splashdown zone.")
+		quit(1)
+		return
 	var tower := scene.get_node_or_null("ActiveLaunchSite/MechazillaLaunchTower")
 	var catch_arms: Array = scene.get("mock_catch_arms")
 	if tower == null or tower.get_child_count() < 35 or catch_arms.size() != 2:
