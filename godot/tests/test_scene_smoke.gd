@@ -168,6 +168,7 @@ func _run_smoke_test() -> void:
 		return
 
 	var initial_mass := vehicle.mass
+	var initial_propellant := vehicle.propellant_remaining_kg
 	vehicle.set_throttle(1.0)
 	# Engine ignition and throttle response are intentionally finite; allow the
 	# configured ignition delay, stagger and spool-up before checking powered thrust.
@@ -177,8 +178,8 @@ func _run_smoke_test() -> void:
 		push_error("Throttle command did not produce thrust.")
 		quit(1)
 		return
-	if vehicle.propellant_remaining_kg >= 450000.0:
-		push_error("Propellant did not decrease during powered operation.")
+	if vehicle.propellant_remaining_kg >= initial_propellant:
+		push_error("Propellant did not decrease during powered operation; before=%.3f kg after=%.3f kg." % [initial_propellant,vehicle.propellant_remaining_kg])
 		quit(1)
 		return
 	if vehicle.mass >= initial_mass:
