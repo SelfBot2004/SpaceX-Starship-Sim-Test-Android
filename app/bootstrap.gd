@@ -36,7 +36,12 @@ var fixed_step_accumulator := 0.0
 var last_sample: Dictionary = {}
 
 func _ready() -> void:
-	content_registry.load_all(true)
+	var content_report: Dictionary = content_registry.load_all(true)
+	Diagnostics.info("content", "Content registry loaded", {"loaded_packs": content_report.get("loaded_packs", [])})
+	for disabled_pack in content_registry.disabled_packs:
+		Diagnostics.warning("content", "Content pack disabled", disabled_pack)
+	for content_error in content_registry.load_errors:
+		Diagnostics.warning("content", "Content loading issue", {"message": content_error})
 	simulator = FlightSimulator.new()
 	Diagnostics.info("app", "Application bootstrap completed", {
 		"app_version": APP_VERSION,
