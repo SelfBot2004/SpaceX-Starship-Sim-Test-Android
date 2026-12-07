@@ -77,9 +77,6 @@ func _run() -> void:
 	await process_frame
 
 	var transient_booster = BoosterScript.new()
-	root.add_child(transient_booster)
-	transient_booster.set_physics_process(false)
-	await physics_frame
 	var transient_config := {
 		"id": "engine_transient_qa",
 		"vehicle_id": "booster_transient_qa",
@@ -102,9 +99,6 @@ func _run() -> void:
 	_expect(is_equal_approx(float(transient_booster.engine_states[0]["spool_fraction"]),0.5), "Engine should reach half spool after one second.")
 	var transient_saved: Dictionary = transient_booster.get_persistent_state()
 	var transient_restored = BoosterScript.new()
-	root.add_child(transient_restored)
-	transient_restored.set_physics_process(false)
-	await physics_frame
 	_expect(transient_restored.configure(transient_config), "Restored transient engine should accept its matching configuration.")
 	_expect(transient_restored.apply_persistent_state(transient_saved), "Mid-spool engine state should restore.")
 	_expect(is_equal_approx(float(transient_restored.engine_states[0]["spool_fraction"]),0.5), "Saved engine spool fraction should survive restore.")
@@ -120,9 +114,8 @@ func _run() -> void:
 	transient_restored.simulate_propulsion_step(1.0,false)
 	_expect(is_equal_approx(float(transient_restored.engine_states[0]["spool_fraction"]),0.0), "Failed engine should finish its shutdown transient.")
 	_expect(bool(transient_restored.engine_states[0]["failed"]), "Failure state should remain latched after shutdown.")
-	transient_booster.queue_free()
-	transient_restored.queue_free()
-	await process_frame
+	transient_booster.free()
+	transient_restored.free()
 
 	if failures.is_empty():
 		print("PASS: Super Heavy independent propulsion, mass-flow, engine state, phase gates and persistence contracts.")
