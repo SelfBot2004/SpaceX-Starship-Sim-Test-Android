@@ -1325,6 +1325,10 @@ func _complete_ground_landing() -> void:
 
 
 
+func _update_propellant_geometry() -> void:
+	_update_propellant_geometry()
+
+
 func _reset_propellant_system() -> void:
 	var split := PropellantSystem.split_mass(initial_propellant_kg)
 	oxidizer_initial_kg = float(split.oxidizer_kg)
@@ -1335,6 +1339,7 @@ func _reset_propellant_system() -> void:
 	fuel_tank_pressure_pa = tank_nominal_pressure_pa
 	propellant_slosh_offset_local = Vector2.ZERO
 	_previous_velocity_for_slosh = linear_velocity
+	_update_propellant_geometry()
 
 
 func _reconcile_propellant_tanks() -> void:
@@ -1898,6 +1903,8 @@ func get_persistent_state() -> Dictionary:
 		"propellant_remaining_kg":propellant_remaining_kg,
 		"oxidizer_remaining_kg":oxidizer_remaining_kg,
 		"fuel_remaining_kg":fuel_remaining_kg,
+		"oxidizer_initial_kg":oxidizer_initial_kg,
+		"fuel_initial_kg":fuel_initial_kg,
 		"oxidizer_tank_pressure_pa":oxidizer_tank_pressure_pa,
 		"fuel_tank_pressure_pa":fuel_tank_pressure_pa,
 		"propellant_slosh_offset_local_m":[propellant_slosh_offset_local.x,propellant_slosh_offset_local.y],
@@ -2001,6 +2008,8 @@ func apply_persistent_state(state: Dictionary) -> void:
 	var saved_slosh: Array = state.get("propellant_slosh_offset_local_m",[])
 	if saved_slosh.size() >= 2:
 		propellant_slosh_offset_local = Vector2(float(saved_slosh[0]),float(saved_slosh[1]))
+	_update_propellant_geometry()
+	_previous_velocity_for_slosh = linear_velocity
 	mass = dry_mass_kg+propellant_remaining_kg
 	var restored_position := global_position
 	var restored_rotation := global_rotation
@@ -2516,6 +2525,7 @@ func telemetry() -> Dictionary:
 		"propellant_flow_kg_s":current_flow_kg_s,
 		"oxidizer_remaining_kg":oxidizer_remaining_kg,"fuel_remaining_kg":fuel_remaining_kg,
 		"oxidizer_tank_pressure_pa":oxidizer_tank_pressure_pa,"fuel_tank_pressure_pa":fuel_tank_pressure_pa,
+		"oxidizer_initial_kg":oxidizer_initial_kg,"fuel_initial_kg":fuel_initial_kg,
 		"propellant_feed_pressure_fraction":get_propellant_feed_pressure_fraction(),
 		"propellant_slosh_offset_local_m":[propellant_slosh_offset_local.x,propellant_slosh_offset_local.y],
 		"fuel_reserve_target_met":propellant_remaining_kg >= initial_propellant_kg * landing_fuel_target_fraction,
