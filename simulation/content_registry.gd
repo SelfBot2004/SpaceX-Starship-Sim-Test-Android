@@ -113,18 +113,22 @@ func _load_pack_file(path: String, required: bool) -> void:
 	for entry in manifest.get("rockets", []):
 		var item: Dictionary = entry.duplicate(true)
 		item["pack_id"] = pack_id
+		item["pack_version"] = str(manifest.get("version", "0.0.0"))
 		staged_rockets[str(item.id)] = item
 	for entry in manifest.get("launchpads", []):
 		var item: Dictionary = entry.duplicate(true)
 		item["pack_id"] = pack_id
+		item["pack_version"] = str(manifest.get("version", "0.0.0"))
 		staged_pads[str(item.id)] = item
 	for entry in manifest.get("features", []):
 		var item: Dictionary = entry.duplicate(true)
 		item["pack_id"] = pack_id
+		item["pack_version"] = str(manifest.get("version", "0.0.0"))
 		staged_features[str(item.id)] = item
 	for entry in manifest.get("mission_profiles", []):
 		var item: Dictionary = entry.duplicate(true)
 		item["pack_id"] = pack_id
+		item["pack_version"] = str(manifest.get("version", "0.0.0"))
 		staged_profiles[str(item.id)] = item
 	for rocket_id in staged_rockets:
 		var rocket: Dictionary = staged_rockets[rocket_id]
