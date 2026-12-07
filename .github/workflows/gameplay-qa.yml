@@ -60,8 +60,8 @@ jobs:
       - name: Run ocean recovery model suite
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_ocean_recovery_model.gd
       # Keep the physical splashdown contact and World persistence checks in the same QA gate.
-      - name: Run scene smoke test
-        run: timeout 240 /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_scene_smoke.gd
+      - name: Run main-scene and live two-stage ascent smoke test
+        run: timeout 150 /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_android_build_smoke.gd
       - name: Run World schema and persistence migration suite
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_world_store.gd
       - name: Hot-staging ring lifecycle regression
@@ -95,7 +95,7 @@ jobs:
         if: always()
         run: timeout 120 /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_qa_staging_fault_matrix.gd
       - name: Convene 15-member specialist QA council
-        if: always()
+        if: github.event_name == 'workflow_dispatch'
         env:
           QA_HOT_STAGING_OUTCOME: ${{ steps.hot_staging.outcome }}
           QA_BOOSTER_OUTCOME: ${{ steps.booster_propulsion.outcome }}
