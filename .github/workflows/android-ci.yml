@@ -46,6 +46,9 @@ jobs:
       - name: Run startup smoke test
         run: godot --headless --path . --script res://qa/run_headless_smoke.gd
 
+      - name: Run flight model unit tests
+        run: godot --headless --path . --script res://qa/test_flight_model.gd
+
       - name: Export Android debug APK
         run: |
           mkdir -p build/android
