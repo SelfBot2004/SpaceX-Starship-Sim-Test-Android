@@ -1,37 +1,96 @@
 {
-  "schema_version": "1.0.0",
-  "dataset_status": "research_baseline_not_official_specification",
+  "schema_version": "1.1.0",
+  "dataset_status": "evidence_qualified_research_baseline_not_official_specification",
+  "snapshot_date": "2026-12-07",
   "units": "SI",
   "evidence_classes": [
-    "published_estimate",
+    "primary_public_statement",
+    "published_technical_estimate",
     "photographic_observation",
+    "secondary_interpretation",
     "engineering_inference",
     "game_approximation",
     "unknown"
   ],
   "profiles": [
     {
-      "id": "ift4_era_public_estimate",
-      "label": "IFT-4-era reference profile",
-      "scope": "Configuration described in the 2025 DLR-led comparative paper",
+      "id": "ift4_v1_reference",
+      "label": "IFT-4-era V1 reference",
+      "era": "V1 / IFT-4",
+      "scope": "Configuration described by 2025 DLR-led comparative paper",
+      "evidence_class": "published_technical_estimate",
       "source_ids": [
-        "dlr_ceas_2025"
+        "dlr_ceas_2025",
+        "faa_environmental_review"
       ],
-      "evidence_class": "published_estimate",
       "geometry": {
         "tile_shape": "hexagonal",
         "tile_short_diagonal_m": {
           "value": 0.24,
-          "evidence_class": "published_estimate",
-          "note": "Approximate; configuration-specific"
+          "evidence_class": "published_technical_estimate",
+          "confidence": "medium",
+          "note": "Approximate published estimate; do not generalize to later blocks"
         },
         "tile_thickness_m": {
           "value": 0.033,
-          "evidence_class": "published_estimate"
+          "evidence_class": "published_technical_estimate",
+          "confidence": "medium"
         },
         "underlayer_thickness_m": {
           "value": 0.033,
-          "evidence_class": "published_estimate"
+          "evidence_class": "published_technical_estimate",
+          "confidence": "medium"
+        },
+        "tile_gap_m": {
+          "value": null,
+          "evidence_class": "unknown"
+        },
+        "tile_count": {
+          "value": null,
+          "evidence_class": "unknown"
+        }
+      },
+      "attachment": {
+        "strategy": "three_welded_pins_per_tile",
+        "evidence_class": "published_technical_estimate",
+        "note": "IFT-4-era description only"
+      },
+      "underlayer": {
+        "insulation_mat": true,
+        "ablative_backup": "not established for every region in this profile"
+      },
+      "coverage": {
+        "underside": "reported_full",
+        "fins": "reported_full",
+        "upper_nose": "partial",
+        "above_control_surfaces": "partial",
+        "side_rows_above_midline": {
+          "value": "7-8",
+          "evidence_class": "published_technical_estimate"
+        }
+      },
+      "material": {
+        "tile": "composition_not_publicly_confirmed_in_DLR_paper",
+        "coating": "not_publicly_confirmed",
+        "underlayer": "not_publicly_confirmed"
+      }
+    },
+    {
+      "id": "v2_upgraded_family",
+      "label": "V2 upgraded / robustified family",
+      "era": "Ship 25–37 / Flights 5–11 (family-level)",
+      "scope": "Photo comparisons and public statements; exact ship-to-ship variations remain",
+      "evidence_class": "secondary_interpretation_plus_primary_public_statement",
+      "source_ids": [
+        "ringwatchers_s33",
+        "ringwatchers_s28",
+        "ars_crunch_wrap_2025"
+      ],
+      "geometry": {
+        "tile_shape": "hexagonal_acreage_with_special_transition_pieces",
+        "tile_short_diagonal_m": {
+          "value": null,
+          "evidence_class": "unknown"
         },
         "tile_gap_m": {
           "value": null,
@@ -39,136 +98,372 @@
         }
       },
       "attachment": {
-        "strategy": "three_welded_pins_per_tile",
-        "evidence_class": "published_estimate",
-        "note": "Reported for IFT-4-era system only"
+        "strategy": "mechanical_pin_or_clip_reported_with_local_adhesive_or_other_variants",
+        "evidence_class": "secondary_interpretation",
+        "note": "Do not assume all tiles use one method"
       },
-      "materials": {
-        "tile": "not_publicly_confirmed",
-        "coating": "not_publicly_confirmed",
-        "underlayer": "not_publicly_confirmed"
+      "underlayer": {
+        "ablative_backup": "reported_in_pinned_regions_and_other_selected_areas",
+        "gap_wrap": "crunch_wrap_described_by_SpaceX_for_Flight_11"
       },
       "coverage": {
         "windward_dominant": true,
-        "underside_and_fins": "reported_as_covered",
-        "leeward_upper_shell": "partial_coverage_around_nose_and_above_control_surfaces",
-        "side_rows_above_midline": {
-          "value": "7-8",
-          "evidence_class": "published_estimate"
+        "nose_and_flap_boundaries": "revised_by_configuration"
+      },
+      "features": [
+        "revised_nose_edge_pattern",
+        "reduced_tiny_irregular_flap_edge_tiles_on_some_ships",
+        "stringer_infill_tiles",
+        "retained_horizontal_reset_seams_where_required",
+        "aft_aerocover_transition_tiles",
+        "gap_management_experiments"
+      ]
+    },
+    {
+      "id": "v3_flight12_13_test_family",
+      "label": "V3 test family, Flights 12-13",
+      "era": "V3 / Flights 12-13",
+      "scope": "Public Flight 13 test plan and independent rollout/photo analysis",
+      "evidence_class": "primary_public_statement_plus_secondary_interpretation",
+      "source_ids": [
+        "spaceflightnow_f13",
+        "ars_f13",
+        "spacecraft_models_dimensions"
+      ],
+      "geometry": {
+        "tile_shape": "revised_hexagonal_field_with_special_transition_shapes",
+        "tile_short_diagonal_m": {
+          "value": null,
+          "evidence_class": "unknown"
         },
-        "note": "Use revision-specific masks"
-      }
+        "tile_gap_m": {
+          "value": null,
+          "evidence_class": "unknown"
+        }
+      },
+      "attachment": {
+        "strategy": "revised_attachment_mechanisms_under_test",
+        "evidence_class": "primary_public_statement",
+        "note": "Exact pin/clip geometry not public"
+      },
+      "underlayer": {
+        "ablative_backup": "reported_as_part_of_V2_V3_TPS_evolution_exact_map_and_material_stack_uncertain"
+      },
+      "features": [
+        "revised_tile_geometry_reported",
+        "leeward_test_patches_reported_on_Ships_39_and_40",
+        "aft_flap_attachment_comparison",
+        "aft_skirt_attachment_comparison",
+        "load_sensing_tiles_reported_for_Flight_13",
+        "nose_transition_seam_changes_reported"
+      ],
+      "test_events": [
+        {
+          "flight": 13,
+          "date": "2026-07",
+          "event": "SpaceX-reported tests of modified tiles and attachment mechanisms, multiple tiles on metallic aft flap surfaces, aft-skirt attachment options and load-sensing tiles for higher ascent dynamic pressure",
+          "source_ids": [
+            "spaceflightnow_f13",
+            "ars_f13"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v3_flight14_observed",
+      "label": "V3 Flight 14 Ship 41 observation profile",
+      "era": "V3 / Flight 14",
+      "scope": "Flight-specific public mission observations, not a complete hardware spec",
+      "evidence_class": "primary_mission_reporting_plus_video_observation",
+      "source_ids": [
+        "space_com_f14",
+        "liftoff_f14"
+      ],
+      "features": [
+        "camera_equipped_Starlink_satellites_used_for_post_deployment_heatshield_inspection",
+        "sample_tiles_in_test_programme",
+        "tile_shedding_reported_during_hot_staging_footage"
+      ],
+      "limits": "No complete verified tile-loss count or official post-flight tile map in sources listed."
+    },
+    {
+      "id": "v3_flight15_ship42_observed",
+      "label": "V3 Flight 15 Ship 42 return observation",
+      "era": "V3 / Flight 15",
+      "scope": "Publicly reported return and high-level post-flight comments",
+      "evidence_class": "primary_public_statement_reported_by_reuters_plus_secondary_reporting",
+      "source_ids": [
+        "reuters_f15",
+        "shattered_f15"
+      ],
+      "features": [
+        "22_5_hour_mission",
+        "14_orbits_reported",
+        "tower_catch_on_2026_11_14",
+        "positive_public_heatshield_assessment_reported"
+      ],
+      "limits": "No formal tile-by-tile inspection report, damage count or certification located; do not set every tile to pristine or mark the shield maintenance-free."
     }
   ],
   "tile_classes": [
     "regular_hex_acreage",
-    "small_hex_transition",
-    "clipped_edge",
-    "trapezoid_transition",
-    "half_tile",
-    "custom_nose_piece",
-    "flap_edge_tile",
-    "hinge_fairing_transition",
-    "experimental_patch"
+    "reduced_hex",
+    "partial_hex",
+    "clipped_boundary",
+    "trapezoid_edge",
+    "wedge_keystone_transition",
+    "stringer_infill",
+    "nose_ring_transition",
+    "flap_leading_edge",
+    "hinge_aerocover_ramp",
+    "penetration_vent_piece",
+    "experimental_patch",
+    "load_sensing_instrumented"
   ],
   "regions": [
-    "nose_tip",
+    "nose_tip_cap",
     "nosecone_windward",
     "nosecone_leeward_transition",
-    "shoulder_forward_dome",
+    "forward_dome_shoulder",
     "barrel_windward_acreage",
-    "barrel_edge_boundary",
-    "forward_flap_windward",
-    "forward_flap_edges",
-    "aft_flap_windward",
-    "aft_flap_edges",
-    "hinge_aerocovers",
+    "barrel_coverage_boundary",
+    "stringer_infill_bands",
+    "forward_flap_surface",
+    "forward_flap_leading_edge",
+    "forward_hinge_aerocover",
+    "aft_flap_surface",
+    "aft_flap_leading_edge",
+    "aft_hinge_aerocover",
     "aft_dome_transition",
-    "base_and_engine_region"
+    "aft_skirt",
+    "base_heatshield",
+    "engine_bay_interfaces",
+    "vents_and_penetrations"
+  ],
+  "attachment_modes": [
+    "welded_pin_three_point_ift4_estimate",
+    "mechanical_pin_or_clip_reported",
+    "adhesive_or_bonded_local",
+    "compliant_gap_wrap_reported",
+    "experimental",
+    "unknown"
   ],
   "tile_states": [
     "installed",
-    "surface_discoloured",
+    "cosmetic_discolouration",
     "coating_degraded",
+    "surface_pitted",
     "edge_chipped",
     "cracked",
     "displaced",
+    "retention_failed",
     "missing",
+    "joint_seal_failed",
+    "underlayer_eroded",
     "underlayer_damaged",
+    "hull_overtemperature",
     "inspected",
     "replaced"
   ],
-  "gameplay": {
-    "thermal_solver": "low_order_lumped_nodes_per_zone_plus_sparse_critical_tiles",
-    "heat_input_factors": [
-      "density",
-      "relative_velocity",
-      "angle_of_attack",
-      "local_surface_orientation",
-      "zone_heat_multiplier",
-      "gap_or_protrusion_multiplier"
-    ],
-    "damage_modes": [
-      "cosmetic",
-      "coating",
-      "tile_fracture",
-      "tile_detachment",
-      "tile_loss",
-      "underlayer_failure",
-      "hull_overtemperature"
-    ],
-    "unpublished_parameters_label": "game_approximation"
-  },
-  "android": {
-    "near_lod": "instanced_tile_geometry",
-    "mid_lod": "reduced_instances_or_baked_surface",
-    "far_lod": "baked_albedo_normal_roughness",
-    "instancing": "MultiMeshInstance3D",
-    "per_tile_collision": false,
-    "persistent_state_key": "vehicle_id:profile_id:tile_id"
-  },
   "sources": [
     {
       "id": "dlr_ceas_2025",
       "title": "Comparison of SpaceX’s Starship with winged heavy-lift launcher options for Europe",
-      "publisher": "CEAS Space Journal / DLR repository",
+      "publisher": "CEAS Space Journal / DLR",
       "year": 2025,
       "url": "https://doi.org/10.1007/s12567-025-00625-8",
-      "role": "published quantitative estimate for IFT-4-era geometry and attachment",
-      "limitations": "Not internal SpaceX data; material composition stated as not publicly known"
+      "type": "technical_paper",
+      "claims": [
+        "IFT4 approximate tile and underlayer dimensions",
+        "three welded pin attachment estimate",
+        "coverage description"
+      ],
+      "limits": "Paper explicitly says exact tile and mat composition not publicly known."
     },
     {
-      "id": "ringwatchers_s33_tps",
-      "title": "The Bestagons: Starship’s Upgraded Heat Shield",
+      "id": "ringwatchers_s33",
+      "title": "The Bestagons: Starship's Upgraded Heat Shield",
       "publisher": "Ringwatchers",
       "url": "https://ringwatchers.com/article/s33-tps",
-      "role": "secondary photographic comparison",
-      "limitations": "Photo-based interpretation"
+      "type": "specialist_photo_analysis",
+      "claims": [
+        "V2 tile pattern",
+        "pins and local variants",
+        "stringer infill",
+        "ablative layer and gaps",
+        "aft aerocover trapezoid transitions"
+      ],
+      "limits": "Secondary interpretation from public imagery."
     },
     {
-      "id": "ringwatchers_s25_b9",
-      "title": "A Major Improvement: What Changed on Starship 25 & Booster 9?",
+      "id": "ringwatchers_s28",
+      "title": "Time for Round 3: What's New on Starship 28 & Booster 10?",
       "publisher": "Ringwatchers",
-      "url": "https://ringwatchers.com/article/s25-b9-updates",
-      "role": "secondary photo comparison of tile patterns and flap hinge regions",
-      "limitations": "Configuration-specific"
+      "url": "https://ringwatchers.com/article/s28-b10-updates",
+      "type": "specialist_photo_analysis",
+      "claims": [
+        "nose edge and flap aerocover tile pattern revisions"
+      ],
+      "limits": "Secondary interpretation."
     },
     {
-      "id": "ringwatchers_s37",
-      "title": "The Tilewatchers: Analyzing Ship 37’s Tile Experiments",
-      "publisher": "Ringwatchers",
-      "url": "https://ringwatchers.com/article/s37-tps",
-      "role": "secondary reporting on missing-tile flight experiments",
-      "limitations": "Flight-specific observations"
+      "id": "ars_crunch_wrap_2025",
+      "title": "SpaceX's lesson from last Starship flight? We need to seal the tiles",
+      "publisher": "Ars Technica",
+      "year": 2025,
+      "url": "https://arstechnica.com/space/2025/09/spacexs-lesson-from-last-starship-flight-we-need-to-seal-the-tiles/",
+      "type": "reporting_on_spaceX_public_briefing",
+      "claims": [
+        "under-tile ablative erosion from gap leakage",
+        "SpaceX crunch-wrap description for Flight 11"
+      ],
+      "limits": "Reported public briefing; exact material and design dimensions not published."
     },
     {
-      "id": "nasa_tps_workshop_2025",
-      "title": "NASA Perspective on the Future of Reusable Launch Vehicle Thermal Protection Systems",
+      "id": "spaceflightnow_f13",
+      "title": "Flight 13 preview and SpaceX TPS test description",
+      "publisher": "Spaceflight Now",
+      "year": 2026,
+      "url": "https://spaceflightnow.com/2026/07/23/live-coverage-spacex-ready-for-2nd-attempt-to-launch-starship-flight-13-following-post-abort-engine-work/",
+      "type": "reporting_on_spaceX_statement",
+      "claims": [
+        "modified tile and attachment tests",
+        "aft flap and aft skirt test locations",
+        "load sensing tiles"
+      ],
+      "limits": "Statement describes test intent, not detailed results."
+    },
+    {
+      "id": "ars_f13",
+      "title": "SpaceX is gearing up for Starship's 13th test flight",
+      "publisher": "Ars Technica",
+      "year": 2026,
+      "url": "https://arstechnica.com/space/2026/07/spacex-is-gearing-up-for-starships-13th-test-flight-later-this-week/",
+      "type": "reporting",
+      "claims": [
+        "higher dynamic pressure test context",
+        "load sensing tile test context"
+      ],
+      "limits": "Reporting, not engineering specification."
+    },
+    {
+      "id": "spacecraft_models_dimensions",
+      "title": "Starship dimensions repository — heat shield section",
+      "publisher": "Spacecraft Models community repository",
+      "url": "https://github.com/spacecraft-models/starship/blob/main/dimensions.md",
+      "type": "community_maintained_reference",
+      "claims": [
+        "image-derived V3 coverage boundary estimates and V3 differences"
+      ],
+      "limits": "Low-confidence community measurements; not official. Verify against primary photos before use."
+    },
+    {
+      "id": "nasa_tps_2025",
+      "title": "Considerations for future reusable launch vehicles",
       "publisher": "NASA NTRS",
       "year": 2025,
       "url": "https://ntrs.nasa.gov/api/citations/20250006125/downloads/NASA_TPS_Perspectives_ReusableRocketsWorkshop_RevB.pdf",
-      "role": "general TPS context for local heating around interfaces and gaps",
-      "limitations": "Not a Starship tile specification"
+      "type": "government_technical_presentation",
+      "claims": [
+        "base/acreage/control-surface/interface distinctions",
+        "gaps, steps and protrusions can alter flow and heating"
+      ],
+      "limits": "General TPS engineering, not Starship design."
+    },
+    {
+      "id": "failure_analysis_2025",
+      "title": "Failure Analysis of Heat Shield Tiles in Spacecraft Thermal Protection Systems",
+      "publisher": "Journal of Failure Analysis and Prevention",
+      "year": 2025,
+      "url": "https://doi.org/10.1007/s11668-025-02339-9",
+      "type": "technical_paper",
+      "claims": [
+        "describes Starship silica composite substrate and black borosilicate coating"
+      ],
+      "limits": "Not a SpaceX official material specification; reconcile with DLR's explicit uncertainty."
+    },
+    {
+      "id": "faa_environmental_review",
+      "title": "Mitigated Finding of No Significant Impact and Record of Decision",
+      "publisher": "Federal Aviation Administration",
+      "url": "https://www.faa.gov/media/94336",
+      "type": "government_environmental_document",
+      "claims": [
+        "describes recovered/discarded heat tiles as primarily silica"
+      ],
+      "limits": "Does not specify full production composition or layer architecture."
+    },
+    {
+      "id": "space_com_f14",
+      "title": "Starship Flight 14 live coverage",
+      "publisher": "Space.com",
+      "year": 2026,
+      "url": "https://www.space.com/news/live/spacex-starship-flight-14-live-updates-sept-28-2026-starship-first-orbital-launch-attempt",
+      "type": "mission_reporting",
+      "claims": [
+        "camera-equipped Starlink satellites for heatshield inspection",
+        "sample tile test programme"
+      ],
+      "limits": "Mission reporting; not full inspection data."
+    },
+    {
+      "id": "liftoff_f14",
+      "title": "Starship Flight 14 video index",
+      "publisher": "Liftoff Videos",
+      "year": 2026,
+      "url": "https://liftoffvideos.com/program/starship/",
+      "type": "video_index",
+      "claims": [
+        "links to Flight 14 video including hot-staging tile shedding footage"
+      ],
+      "limits": "Video titles are discovery evidence; verify original video frames."
+    },
+    {
+      "id": "reuters_f15",
+      "title": "SpaceX's Starship aces first return to Texas",
+      "publisher": "Reuters",
+      "year": 2026,
+      "url": "https://www.reuters.com/business/aerospace-defense/spacexs-starship-aces-first-return-texas-2026-11-14/",
+      "type": "news_reporting",
+      "claims": [
+        "Flight 15 Ship 42 22.5-hour return and tower catch",
+        "heat shield still requires improvement for reduced refurbishment"
+      ],
+      "limits": "Does not provide tile-by-tile inspection data."
+    },
+    {
+      "id": "shattered_f15",
+      "title": "Starship Heat Shield Survives 22.5-Hour Flight",
+      "publisher": "Shattered",
+      "year": 2026,
+      "url": "https://shattered.io/starship-heat-shield-looks-great-22-5-hour-flight-14-orbits/",
+      "type": "secondary_reporting",
+      "claims": [
+        "reported SpaceX positive public assessment"
+      ],
+      "limits": "No formal damage map or certification."
     }
-  ]
+  ],
+  "image_reference_policy": {
+    "redistribution": "not_authorized_by_reference_list",
+    "require_fields": [
+      "source_url",
+      "original_publisher",
+      "photographer_or_creator",
+      "capture_date_or_vehicle",
+      "licence",
+      "permission_status",
+      "intended_use"
+    ],
+    "default_permission_status": "not_verified_do_not_bundle"
+  },
+  "android_rendering": {
+    "near_lod": "instanced_tile_geometry",
+    "mid_lod": "reduced_tile_instances_or_baked_surface",
+    "far_lod": "baked_albedo_normal_roughness",
+    "instancing": "MultiMeshInstance3D",
+    "per_tile_collision": false,
+    "thermal_simulation": "zone_aggregated_plus_sparse_critical_tiles",
+    "persistent_state_key": "world_id:vehicle_id:profile_id:region_id:tile_id"
+  }
 }
