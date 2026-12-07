@@ -6,6 +6,7 @@ const ASSETS := {
 	"Starship V2": {"scene": preload("res://scenes/assets/starship_procedural_preview.tscn"), "property": "ship_generation", "value": 1},
 	"Starship V3": {"scene": preload("res://scenes/assets/starship_procedural_preview.tscn"), "property": "ship_generation", "value": 2},
 	"Starship internal tank cutaway": {"scene": preload("res://scenes/assets/starship_internal_cutaway_procedural_preview.tscn"), "properties": {"ship_generation": 2, "internal_systems_preview": true}},
+	"Super Heavy internal cutaway": {"scene": preload("res://scenes/assets/super_heavy_internal_cutaway_procedural_preview.tscn"), "properties": {"booster_generation": 4, "internal_systems_preview": true}},
 	"Super Heavy V1": {"scene": preload("res://scenes/assets/super_heavy_procedural_preview.tscn"), "property": "booster_generation", "value": 2},
 	"Super Heavy V2": {"scene": preload("res://scenes/assets/super_heavy_procedural_preview.tscn"), "property": "booster_generation", "value": 3},
 	"Super Heavy V3": {"scene": preload("res://scenes/assets/super_heavy_procedural_preview.tscn"), "property": "booster_generation", "value": 4},
@@ -164,6 +165,9 @@ func _select_asset(asset_name: String) -> void:
 		"Starship internal tank cutaway":
 			target_height = 23.0
 			distance = 90.0
+		"Super Heavy internal cutaway":
+			target_height = 34.0
+			distance = 125.0
 		"Raptor 2 sea-level", "Raptor 2 vacuum", "Raptor 3 sea-level", "Raptor 3 vacuum":
 			target_height = -0.35
 			distance = 4.8
