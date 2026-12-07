@@ -45,7 +45,7 @@ func _draw() -> void:
 		downrange = simulator.vehicle.position_m.x
 		camera_scale = lerpf(1.0, 0.62, clampf(altitude / 150000.0, 0.0, 1.0))
 	var horizon_y := h * 0.78 + clampf(altitude / 250000.0, 0.0, 1.0) * h * 0.12
-	_draw_environment_sprites(w, h, horizon_y, downrange, altitude, sim_time)
+	_draw_environment_sprites(w, h, horizon_y, downrange, altitude)
 	var craft_center := Vector2(w * 0.5, h * 0.53)
 	if simulator != null:
 		var active_stage = simulator.stack.active_stage()
@@ -81,7 +81,7 @@ func _draw_world_sprites(w: float, h: float, sim_time: float) -> void:
 		var y := 55.0 + float((i * 67) % maxi(1, int(h * 0.3)))
 		draw_texture_rect_region(WORLD_SPRITE_ATLAS, Rect2(x, y, 128.0, 64.0), Rect2(768.0, 0.0, 128.0, 128.0))
 
-func _draw_environment_sprites(w: float, h: float, horizon_y: float, downrange: float, altitude: float, sim_time: float) -> void:
+func _draw_environment_sprites(w: float, h: float, horizon_y: float, downrange: float, altitude: float) -> void:
 	var ground_y := horizon_y
 	for i in range(10):
 		var gx := fposmod(float(i) * 128.0 - downrange * 0.012, w + 128.0) - 64.0
