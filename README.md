@@ -1,3 +1,7 @@
+## Vehicle visual fidelity
+
+Ship and Super Heavy construction detail targets, ring-course counts, weld treatment, prototype weathering, variant grid fins and KSP reference/licensing rules are documented in [docs/VEHICLE_VISUAL_FIDELITY_GUIDE.md](docs/VEHICLE_VISUAL_FIDELITY_GUIDE.md). These are procedural reconstructions with explicit evidence limits, not SpaceX CAD.
+
 # Starship Flight Simulator
 
 A sandbox-first, fully 3D Starship and Super Heavy flight simulator project for Android, initially targeting the Samsung Galaxy A15 5G.
