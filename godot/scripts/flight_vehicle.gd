@@ -100,6 +100,8 @@ var structural_load_fraction := 0.0
 var peak_structural_load_fraction := 0.0
 var structural_damage_fraction := 0.0
 var structural_failure_triggered := false
+var structural_component_names: Array[String] = ["PRESSURE_VESSEL","ENGINE_THRUST_FRAME","FLAP_HINGES","CATCH_PIN_ATTACHMENTS"]
+var structural_component_damage_fractions: Array[float] = [0.0,0.0,0.0,0.0]
 var _previous_velocity_for_loads := Vector3.ZERO
 var structural_max_q_pa := 55000.0
 var structural_max_axial_g := 5.0
@@ -1240,7 +1242,8 @@ func get_current_propellant_flow_kg_s() -> float:
 
 
 func get_engine_available_thrust_n(index: int) -> float:
-	var thrust := get_nominal_engine_thrust_n(index) * get_propellant_feed_pressure_fraction()
+	var engine_mount_health := 1.0-structural_component_damage_fractions[1]*0.7 if structural_component_damage_fractions.size() > 1 else 1.0
+	var thrust := get_nominal_engine_thrust_n(index) * get_propellant_feed_pressure_fraction() * engine_mount_health
 	if selected_failure_scenario_id == "sn8_header_tank_pressure_shortfall" and autopilot_phase in ["FLIP","LANDING"]:
 		landing_feed_pressure_fraction = float(selected_failure_scenario.get("landing_thrust_multiplier",1.0))
 		thrust *= landing_feed_pressure_fraction
@@ -1435,7 +1438,8 @@ func _step_propellant_system(burn_kg: float, delta: float) -> void:
 func get_propellant_feed_pressure_fraction() -> float:
 	var oxidizer_fraction := PropellantSystem.feed_pressure_fraction(oxidizer_tank_pressure_pa,tank_minimum_feed_pressure_pa,tank_nominal_pressure_pa)
 	var fuel_fraction := PropellantSystem.feed_pressure_fraction(fuel_tank_pressure_pa,tank_minimum_feed_pressure_pa,tank_nominal_pressure_pa)
-	return minf(oxidizer_fraction,fuel_fraction)
+	var pressure_vessel_health := 1.0-structural_component_damage_fractions[0]*0.7 if structural_component_damage_fractions.size() > 0 else 1.0
+	return minf(oxidizer_fraction,fuel_fraction)*pressure_vessel_health
 
 
 func _sync_mass_properties() -> void:
@@ -1508,7 +1512,8 @@ func _step_tps_thermal_zones(delta: float, radiative_sink_k: float) -> void:
 
 func get_flap_thermal_authority() -> float:
 	var flap_damage := tps_zone_damage_fractions[3] if tps_zone_damage_fractions.size() > 3 else 0.0
-	return clampf(1.0-flap_damage*0.7-structural_damage_fraction*0.35,0.2,1.0)
+	var hinge_damage := structural_component_damage_fractions[2] if structural_component_damage_fractions.size() > 2 else 0.0
+	return clampf(1.0-flap_damage*0.7-hinge_damage*0.7-structural_damage_fraction*0.2,0.2,1.0)
 
 
 func _update_structural_loads(delta: float, gravity: float) -> void:
@@ -1526,7 +1531,20 @@ func _update_structural_loads(delta: float, gravity: float) -> void:
 	var lateral_load_fraction := lateral_g/maxf(structural_max_lateral_g,0.1)
 	structural_load_fraction = maxf(q_load_fraction,maxf(axial_load_fraction,lateral_load_fraction))
 	peak_structural_load_fraction = maxf(peak_structural_load_fraction,structural_load_fraction)
+	var component_loads := [
+		maxf(q_load_fraction,axial_load_fraction),
+		maxf(axial_load_fraction,lateral_load_fraction*0.75),
+		maxf(q_load_fraction*0.75,lateral_load_fraction),
+		maxf(axial_load_fraction*0.55,lateral_load_fraction*0.8)
+	]
+	var component_rates := [0.04,0.045,0.05,0.035]
+	for component_index in range(mini(structural_component_damage_fractions.size(),component_loads.size())):
+		structural_component_damage_fractions[component_index] = FlightModel.overload_damage_step(
+			structural_component_damage_fractions[component_index],component_loads[component_index],delta,component_rates[component_index]
+		)
 	structural_damage_fraction = FlightModel.overload_damage_step(structural_damage_fraction,structural_load_fraction,delta,0.04)
+	for component_damage in structural_component_damage_fractions:
+		structural_damage_fraction = maxf(structural_damage_fraction,component_damage)
 	_previous_velocity_for_loads = linear_velocity
 	if structural_damage_fraction >= 1.0:
 		structural_failure_triggered = true
@@ -1995,6 +2013,7 @@ func get_persistent_state() -> Dictionary:
 		"tps_zone_temperatures_k":tps_zone_temperatures_k.duplicate(),
 		"tps_zone_damage_fractions":tps_zone_damage_fractions.duplicate(),
 		"structural_damage_fraction":structural_damage_fraction,
+		"structural_component_damage_fractions":structural_component_damage_fractions.duplicate(),
 		"peak_structural_load_fraction":peak_structural_load_fraction,
 		"structural_failure_triggered":structural_failure_triggered,
 		"control_mode":control_mode,
@@ -2114,6 +2133,9 @@ func apply_persistent_state(state: Dictionary) -> void:
 	var saved_gimbal_yaw: Array = state.get("engine_gimbal_yaw_actual",[])
 	var saved_health: Array = state.get("engine_health_fraction",[])
 	structural_damage_fraction = clampf(float(state.get("structural_damage_fraction",0.0)),0.0,1.0)
+	var saved_component_damage: Array = state.get("structural_component_damage_fractions",[])
+	for i in range(mini(structural_component_damage_fractions.size(),saved_component_damage.size())):
+		structural_component_damage_fractions[i] = clampf(float(saved_component_damage[i]),0.0,1.0)
 	peak_structural_load_fraction = maxf(float(state.get("peak_structural_load_fraction",0.0)),0.0)
 	structural_failure_triggered = bool(state.get("structural_failure_triggered",false))
 	var saved_tps_temperatures: Array = state.get("tps_zone_temperatures_k",[])
@@ -2533,6 +2555,7 @@ func reset_flight_test() -> void:
 	structural_load_fraction = 0.0
 	peak_structural_load_fraction = 0.0
 	structural_damage_fraction = 0.0
+	structural_component_damage_fractions = [0.0,0.0,0.0,0.0]
 	structural_failure_triggered = false
 	_previous_velocity_for_loads = Vector3.ZERO
 	ambient_pressure_pa = 101325.0
@@ -2635,6 +2658,7 @@ func telemetry() -> Dictionary:
 		"flap_thermal_authority":get_flap_thermal_authority(),
 		"structural_load_fraction":structural_load_fraction,"peak_structural_load_fraction":peak_structural_load_fraction,
 		"structural_damage_fraction":structural_damage_fraction,"structural_failure_triggered":structural_failure_triggered,
+		"structural_component_names":structural_component_names.duplicate(),"structural_component_damage_fractions":structural_component_damage_fractions.duplicate(),
 		"mass_kg":mass,"dry_mass_kg":dry_mass_kg,"propellant_ratio":ratio,
 		"center_of_mass_local_m":[center_of_mass_local.x,center_of_mass_local.y,center_of_mass_local.z],
 		"inertia_kg_m2":[current_inertia_kg_m2.x,current_inertia_kg_m2.y,current_inertia_kg_m2.z],
