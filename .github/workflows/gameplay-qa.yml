@@ -65,14 +65,18 @@ jobs:
       - name: Run World schema and persistence migration suite
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_world_store.gd
       - name: Hot-staging ring lifecycle regression
+        id: hot_staging
         run: timeout 120 /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_hot_staging_ring.gd
       - name: Super Heavy contact-driven catch regression
         run: timeout 120 /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_super_heavy_catch.gd
       - name: Run Super Heavy propulsion and persistence suite
+        id: booster_propulsion
         run: timeout 120 /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_super_heavy_vehicle.gd
       - name: Run two-stage separation dynamics suite
+        id: stage_separation
         run: timeout 120 /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_two_stage_stack.gd
       - name: Run integrated two-stage powered flight suite
+        id: integrated_two_stage
         run: timeout 120 /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_integrated_two_stage_flight.gd
       - name: Run runtime foundation regression suite
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_runtime_foundation.gd
@@ -80,6 +84,11 @@ jobs:
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_extended_runtime_contracts.gd
       - name: Convene 15-member specialist QA council
         if: always()
+        env:
+          QA_HOT_STAGING_OUTCOME: ${{ steps.hot_staging.outcome }}
+          QA_BOOSTER_OUTCOME: ${{ steps.booster_propulsion.outcome }}
+          QA_SEPARATION_OUTCOME: ${{ steps.stage_separation.outcome }}
+          QA_INTEGRATED_TWO_STAGE_OUTCOME: ${{ steps.integrated_two_stage.outcome }}
         run: |
           python3 -m py_compile tools/qa_council.py
           python3 tools/qa_council.py --runtime-log gameplay-qa.log --out qa-council-report
