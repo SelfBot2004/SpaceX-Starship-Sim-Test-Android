@@ -9,6 +9,7 @@ const FlightPlanModel = preload("res://simulation/flight_plan.gd")
 const LandingGuidanceModel = preload("res://simulation/landing_guidance.gd")
 const OrbitalGuidanceModel = preload("res://simulation/orbital_guidance.gd")
 const BoosterRecoveryModel = preload("res://simulation/booster_recovery_guidance.gd")
+const EntryGuidanceModel = preload("res://simulation/entry_guidance.gd")
 
 var vehicle := FlightBody.new()
 var booster_body: FlightBody
@@ -22,6 +23,8 @@ var orbital_guidance_active := false
 var booster_recovery = BoosterRecoveryModel.new()
 var booster_recovery_active := false
 var booster_catch_ready := false
+var entry_guidance = EntryGuidanceModel.new()
+var entry_guidance_active := false
 var current_step_index := 0
 var plan_running := false
 var manual_override := false
@@ -77,6 +80,7 @@ func start_plan(plan: FlightPlan = null) -> bool:
 	landing_guidance_active = false
 	orbital_guidance_active = false
 	booster_recovery_active = false
+	entry_guidance_active = false
 	autopilot.disengage()
 	vehicle.powered = true
 	_apply_current_step()
@@ -89,6 +93,17 @@ func stop_plan() -> void:
 	orbital_guidance_active = false
 	booster_recovery_active = false
 	booster_catch_ready = false
+
+func engage_entry_guidance() -> void:
+	entry_guidance.reset()
+	entry_guidance_active = true
+	landing_guidance_active = false
+	orbital_guidance_active = false
+	autopilot.disengage()
+
+func disengage_entry_guidance() -> void:
+	entry_guidance_active = false
+	vehicle.attitude_rate_limit_rad_s = 0.45
 
 func engage_landing_guidance() -> void:
 	landing_guidance.reset()
@@ -123,7 +138,17 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 	var dt := clampf(delta_time_s, 0.0, 0.1)
 	var throttle := clampf(manual_throttle, 0.0, 1.0)
 	var pitch := manual_pitch_rad
-	if orbital_guidance_active and not manual_override:
+	if entry_guidance_active and not manual_override:
+		var entry_command: Dictionary = entry_guidance.compute(vehicle.position_m.y, vehicle.velocity_m_s, vehicle.attitude_rad)
+		pitch = float(entry_command.target_attitude_rad)
+		vehicle.attitude_rate_limit_rad_s = float(entry_command.attitude_rate_limit_rad_s)
+		if bool(entry_command.landing_burn_required):
+			var entry_landing_command: Dictionary = landing_guidance.compute(vehicle.position_m.y, vehicle.velocity_m_s.y, vehicle.total_mass_kg(), vehicle.thrust_vacuum_n, dt)
+			throttle = float(entry_landing_command.throttle)
+		if bool(entry_command.touchdown):
+			disengage_entry_guidance()
+			disengage_landing_guidance()
+	elif orbital_guidance_active and not manual_override:
 		var orbital_command: Dictionary = orbital_guidance.compute(vehicle.position_m.y, vehicle.velocity_m_s.x, vehicle.velocity_m_s.y, vehicle.total_mass_kg(), vehicle.thrust_vacuum_n)
 		throttle = float(orbital_command.throttle)
 		pitch = float(orbital_command.pitch_rad)
@@ -160,9 +185,10 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 			sample["booster_recovery_phase"] = booster_command.phase
 			sample["booster_catch_ready"] = booster_catch_ready
 		booster_body.step(dt, booster_throttle, booster_pitch)
-	sample["autopilot_active"] = (autopilot.mode != AutopilotModel.Mode.OFF or landing_guidance_active or orbital_guidance_active) and not manual_override
+	sample["autopilot_active"] = (autopilot.mode != AutopilotModel.Mode.OFF or landing_guidance_active or orbital_guidance_active or entry_guidance_active) and not manual_override
 	sample["landing_guidance_active"] = landing_guidance_active
 	sample["orbital_guidance_active"] = orbital_guidance_active
+	sample["entry_guidance_active"] = entry_guidance_active
 	sample["flight_plan_id"] = flight_plan.plan_id if plan_running else ""
 	sample["flight_plan_step"] = current_step_index
 	sample["active_stage"] = active.stage_id if active != null else "NONE"
@@ -244,6 +270,8 @@ func _apply_current_step() -> void:
 			_advance_event_step()
 		"ORBITAL_INSERTION":
 			engage_orbital_guidance(target)
+		"ENTRY_SEQUENCE":
+			engage_entry_guidance()
 		"BOOSTER_RECOVERY":
 			engage_booster_recovery(float(item.get("target_downrange_m", 0.0)))
 		"LANDING_BURN":
@@ -267,6 +295,14 @@ func _advance_plan_if_complete() -> void:
 		stop_plan()
 		return
 	var item: Dictionary = flight_plan.steps[current_step_index]
+	if str(item.get("action", "")) == "ENTRY_SEQUENCE":
+		if not entry_guidance_active:
+			current_step_index += 1
+			if current_step_index >= flight_plan.steps.size():
+				stop_plan()
+			else:
+				_apply_current_step()
+		return
 	if str(item.get("action", "")) == "BOOSTER_RECOVERY":
 		if booster_catch_ready:
 			booster_recovery_active = false
