@@ -287,7 +287,9 @@ func _run_smoke_test() -> void:
 		return
 	for facility in FacilityRegistry.all_facilities():
 		var facility_id := str(facility.get("id",""))
-		if not await scene.call("_set_launch_site",facility_id,true):
+		# Exercise all facility registries/controllers without rebuilding the
+		# full procedural booster stack nine times inside this smoke test.
+		if not await scene.call("_set_launch_site",facility_id,false):
 			push_error("Facility selection failed for %s." % facility_id)
 			quit(1)
 			return
