@@ -268,14 +268,7 @@ func _populate_content_selectors() -> void:
 	if rocket_input.item_count > 0:
 		rocket_input.select(0)
 	_populate_launchpad_selector()
-	mission_profile_input.clear()
-	for profile_id in content_registry.mission_profile_ids():
-		mission_profile_input.add_item(str(content_registry.mission_profiles[profile_id].get("display_name", profile_id)))
-		mission_profile_input.set_item_metadata(mission_profile_input.item_count - 1, profile_id)
-	for index in range(mission_profile_input.item_count):
-		if str(mission_profile_input.get_item_metadata(index)) == "base.profile.full_mission":
-			mission_profile_input.select(index)
-			break
+	_populate_mission_profile_selector()
 
 func _populate_launchpad_selector() -> void:
 	if rocket_input.item_count <= 0:
@@ -287,6 +280,20 @@ func _populate_launchpad_selector() -> void:
 		launchpad_input.set_item_metadata(launchpad_input.item_count - 1, pad_id)
 	if launchpad_input.item_count > 0:
 		launchpad_input.select(0)
+
+func _populate_mission_profile_selector() -> void:
+	mission_profile_input.clear()
+	var rocket_id := _selected_content_id(rocket_input)
+	var pad_id := _selected_content_id(launchpad_input)
+	for profile_id in content_registry.mission_profile_ids_for_configuration(rocket_id, pad_id):
+		mission_profile_input.add_item(str(content_registry.mission_profiles[profile_id].get("display_name", profile_id)))
+		mission_profile_input.set_item_metadata(mission_profile_input.item_count - 1, profile_id)
+	for index in range(mission_profile_input.item_count):
+		if str(mission_profile_input.get_item_metadata(index)) == "base.profile.full_mission":
+			mission_profile_input.select(index)
+			return
+	if mission_profile_input.item_count > 0:
+		mission_profile_input.select(0)
 
 func _selected_content_id(control: OptionButton) -> String:
 	if control == null or control.item_count <= 0 or control.selected < 0:
@@ -325,9 +332,11 @@ func _apply_selected_configuration() -> bool:
 
 func _on_rocket_selected(_index: int) -> void:
 	_populate_launchpad_selector()
+	_populate_mission_profile_selector()
 	_apply_selected_configuration()
 
 func _on_launchpad_selected(_index: int) -> void:
+	_populate_mission_profile_selector()
 	_apply_selected_configuration()
 
 func _on_mission_profile_selected(_index: int) -> void:
@@ -357,6 +366,7 @@ func _sync_content_selectors() -> bool:
 			break
 	if not pad_found:
 		return false
+	_populate_mission_profile_selector()
 	var profile_found := false
 	for index in range(mission_profile_input.item_count):
 		if str(mission_profile_input.get_item_metadata(index)) == simulator.selected_mission_profile_id:
