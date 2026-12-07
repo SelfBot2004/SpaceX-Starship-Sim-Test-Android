@@ -9,7 +9,8 @@
 - 15-specialist evidence-based review council in `review_council.json`.
 - 40–80 full-flight campaign target and scenario dimensions in `flight_campaign_matrix.json`.
 - Versioned QA run report schema in `run_report.schema.json`.
-- Ten-test physical-device acceptance suite in `DEVICE_ACCEPTANCE.md`.
+- Flight-system physical-device acceptance suite in `DEVICE_ACCEPTANCE.md`.
+- Expanded physical-device usability, Android navigation, safe-area, button reliability, loading, performance, memory, thermal and lifecycle suite in `GALAXY_A15_UX_PERFORMANCE_ACCEPTANCE.md`.
 - Optional Cloudflare D1/R2 schema and API contract in `cloudflare/`.
 
 ## Review council
@@ -18,10 +19,14 @@ The 15 reviewers are specialist AI-review personas, not 15 real human testers. E
 ## Automated flight farm
 The campaign target is 40–80 complete simulated flights. Unit tests do not count. Every counted run must execute a complete objective or record a legitimate failure outcome. Each run stores build SHA, simulation-model version, scenario, seed, vehicle configuration, telemetry, event journal, elapsed time, outcome and evidence paths.
 
-An integrated simulation runner, default multi-step flight plan, and end-to-end mission regression test are now present. The automated campaign target remains **BLOCKED pending execution and validation**: CI must first run the tests, then a seeded 40–80-flight campaign runner must produce complete per-flight evidence. A single mission regression test does not count as 40–80 campaign flights. Do not fabricate results or mark the campaign complete until those runs execute.
+An integrated simulation runner, default multi-step flight plan, and end-to-end mission regression test are present. The automated campaign target remains **BLOCKED pending execution and validation**: CI must first run the tests, then a seeded 40–80-flight campaign runner must produce complete per-flight evidence. A single mission regression test does not count as 40–80 campaign flights. Do not fabricate results or mark the campaign complete until those runs execute.
 
 ## Device QA
-Use `DEVICE_ACCEPTANCE.md` for the 10-test Galaxy A15 acceptance suite. Record exact APK SHA, device/Android version, results, frame-time, memory, temperature and logs. CI, emulator and APK export are not device validation.
+Use both physical-device suites:
+- `DEVICE_ACCEPTANCE.md` — flight systems and mission behaviour.
+- `GALAXY_A15_UX_PERFORMANCE_ACCEPTANCE.md` — exact Galaxy A15 5G (SM-A156U1/DS) usability, all visible controls, cutout/status/navigation safe areas, Android gesture and 3-button navigation, load/resume time, frame-time spikes, memory, thermal behaviour, stability and recovery.
+
+Record the exact APK SHA, device/Android/One UI version, navigation mode, display/font scaling, results, frame-time distributions, memory, temperature and evidence. CI, emulator and APK export are not physical-device validation. Both gesture and 3-button navigation modes must be tested on the physical phone.
 
 ## Cloud reporting
 Cloudflare D1 database `debugtest` and R2 bucket `appdebugtest` are optional reporting destinations. The schema and API contract are preparatory only; no live Worker integration or deployment is claimed. Local evidence is authoritative and must remain available offline. Do not add credentials to Git or upload private logs without explicit user action.
