@@ -2,7 +2,8 @@ extends RefCounted
 class_name WorldStore
 
 const WORLD_COUNT: int = 4
-const SCHEMA_VERSION: int = 1
+const SCHEMA_VERSION: int = 2
+const LEGACY_SCHEMA_VERSION: int = 1
 const WORLD_DIRECTORY: String = "user://worlds"
 
 
@@ -30,17 +31,14 @@ func list_slots() -> Array[Dictionary]:
 func create_world(slot_index: int, display_name: String = "") -> bool:
 	if not _valid_slot(slot_index) or FileAccess.file_exists(_world_path(slot_index)):
 		return false
-	var world := _default_world(slot_index, display_name)
-	return save_world(slot_index, world)
+	return save_world(slot_index, _default_world(slot_index, display_name))
 
 
 func reset_world(slot_index: int, display_name: String = "") -> bool:
 	if not _valid_slot(slot_index):
 		return false
-	var world := _default_world(slot_index, display_name)
-	if not save_world(slot_index, world):
+	if not save_world(slot_index, _default_world(slot_index, display_name)):
 		return false
-	# A deliberate reset must not leave the old World as a recoverable backup.
 	var backup_path := _backup_path(slot_index)
 	if FileAccess.file_exists(backup_path):
 		var remove_error := DirAccess.remove_absolute(ProjectSettings.globalize_path(backup_path))
@@ -52,13 +50,17 @@ func reset_world(slot_index: int, display_name: String = "") -> bool:
 func save_world(slot_index: int, world: Dictionary) -> bool:
 	if not _valid_slot(slot_index) or world.is_empty():
 		return false
-	var payload := world.duplicate(true)
+	var payload := _migrate_world_payload(world, int(world.get("schema_version", LEGACY_SCHEMA_VERSION)))
 	payload["schema_version"] = SCHEMA_VERSION
 	payload["slot_index"] = slot_index
 	if not payload.has("world_id") or str(payload["world_id"]).is_empty():
 		return false
 	if not payload.has("display_name"):
 		payload["display_name"] = "World %d" % (slot_index + 1)
+	var validation_error := validate_world(payload)
+	if not validation_error.is_empty():
+		push_warning("World save rejected: %s" % validation_error)
+		return false
 
 	var payload_json := JSON.stringify(payload, "", true, true)
 	var envelope := {
@@ -75,12 +77,123 @@ func load_world(slot_index: int) -> Dictionary:
 	var primary := _read_world_path(_world_path(slot_index))
 	if bool(primary.get("ok", false)):
 		return primary["world"]
-
-	# Recovery is restricted to the same slot's last-known-good backup.
 	var backup := _read_world_path(_backup_path(slot_index))
 	if bool(backup.get("ok", false)):
 		return backup["world"]
 	return {}
+
+
+# Record helpers keep stable IDs unique inside each World and preserve unrelated records.
+func upsert_vehicle(world: Dictionary, record: Dictionary) -> bool:
+	return _upsert_record(world, "vehicles", "vehicle_id", record)
+
+
+func upsert_orbital_object(world: Dictionary, record: Dictionary) -> bool:
+	return _upsert_record(world, "orbital_objects", "id", record)
+
+
+func upsert_payload(world: Dictionary, record: Dictionary) -> bool:
+	return _upsert_record(world, "payloads", "id", record)
+
+
+func upsert_mission(world: Dictionary, record: Dictionary) -> bool:
+	return _upsert_record(world, "missions", "mission_id", record)
+
+
+func remove_record(world: Dictionary, collection_name: String, id_field: String, record_id: String) -> bool:
+	if not world.has(collection_name) or not world[collection_name] is Array:
+		return false
+	var records: Array = world[collection_name]
+	for index in range(records.size()):
+		var item: Variant = records[index]
+		if item is Dictionary and str(item.get(id_field, "")) == record_id:
+			records.remove_at(index)
+			world[collection_name] = records
+			return true
+	return false
+
+
+func _upsert_record(world: Dictionary, collection_name: String, id_field: String, record: Dictionary) -> bool:
+	var record_id := str(record.get(id_field, "")).strip_edges()
+	if record_id.is_empty():
+		return false
+	var records: Variant = world.get(collection_name, [])
+	if not records is Array:
+		return false
+	var replacement := record.duplicate(true)
+	for index in range(records.size()):
+		var existing: Variant = records[index]
+		if existing is Dictionary and str(existing.get(id_field, "")) == record_id:
+			records[index] = replacement
+			world[collection_name] = records
+			return true
+	records.append(replacement)
+	world[collection_name] = records
+	return true
+
+
+func validate_world(world: Dictionary) -> String:
+	if str(world.get("world_id", "")).strip_edges().is_empty():
+		return "world_id is required."
+	if not world.get("vehicles", []) is Array:
+		return "vehicles must be an array."
+	if not world.get("orbital_objects", []) is Array:
+		return "orbital_objects must be an array."
+	if not world.get("payloads", []) is Array:
+		return "payloads must be an array."
+	if not world.get("missions", []) is Array:
+		return "missions must be an array."
+	for spec in [
+		{"collection": "vehicles", "field": "vehicle_id"},
+		{"collection": "orbital_objects", "field": "id"},
+		{"collection": "payloads", "field": "id"},
+		{"collection": "missions", "field": "mission_id"}
+	]:
+		var seen: Dictionary = {}
+		for record in world.get(spec["collection"], []):
+			if not record is Dictionary:
+				return "%s contains a non-object record." % spec["collection"]
+			var record_id := str(record.get(spec["field"], "")).strip_edges()
+			if record_id.is_empty():
+				return "%s contains a record without %s." % [spec["collection"], spec["field"]]
+			if seen.has(record_id):
+				return "%s contains duplicate id '%s'." % [spec["collection"], record_id]
+			seen[record_id] = true
+	return ""
+
+
+func _migrate_world_payload(source: Dictionary, source_version: int) -> Dictionary:
+	var payload := source.duplicate(true)
+	if source_version < LEGACY_SCHEMA_VERSION or source_version > SCHEMA_VERSION:
+		return {}
+	# Schema 1 already stored the active Ship separately. Preserve it as a vehicle record.
+	for key in [
+		"facilities", "component_condition", "propellant_inventories", "damage",
+		"environment_settings", "weather", "sandbox_settings"
+	]:
+		if not payload.has(key):
+			payload[key] = {}
+	for key in [
+		"vehicles", "barges_and_mobile_assets", "locations", "orbital_objects",
+		"depots", "payloads", "missions", "inspections", "repairs",
+		"continuity_event_history"
+	]:
+		if not payload.has(key):
+			payload[key] = []
+	if not payload.has("vehicles") or not payload["vehicles"] is Array:
+		payload["vehicles"] = []
+	if payload["vehicles"].is_empty():
+		var legacy_state: Variant = payload.get("vehicle_state", {})
+		if legacy_state is Dictionary and not legacy_state.is_empty():
+			payload["vehicles"].append({
+				"vehicle_id": "ship_001",
+				"vehicle_type": "STARSHIP",
+				"variant": "V3",
+				"state": legacy_state.duplicate(true),
+				"migration_source": "legacy_vehicle_state"
+			})
+	payload["schema_version"] = SCHEMA_VERSION
+	return payload
 
 
 func delete_world(slot_index: int) -> bool:
@@ -120,6 +233,7 @@ func _default_world(slot_index: int, display_name: String) -> Dictionary:
 		"orbital_objects": [],
 		"depots": [],
 		"payloads": [],
+		"missions": [],
 		"active_mission": null,
 		"mission_phase": "SANDBOX",
 		"weather": {},
@@ -163,29 +277,18 @@ func _write_atomic(slot_index: int, contents: String) -> bool:
 	if FileAccess.file_exists(target):
 		if FileAccess.file_exists(backup):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(backup))
-		var backup_error := DirAccess.rename_absolute(
-			ProjectSettings.globalize_path(target),
-			ProjectSettings.globalize_path(backup)
-		)
+		var backup_error := DirAccess.rename_absolute(ProjectSettings.globalize_path(target), ProjectSettings.globalize_path(backup))
 		if backup_error != OK:
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(temporary))
 			push_error("Could not preserve previous World snapshot.")
 			return false
 
-	var commit_error := DirAccess.rename_absolute(
-		ProjectSettings.globalize_path(temporary),
-		ProjectSettings.globalize_path(target)
-	)
+	var commit_error := DirAccess.rename_absolute(ProjectSettings.globalize_path(temporary), ProjectSettings.globalize_path(target))
 	if commit_error != OK:
 		if FileAccess.file_exists(backup):
-			DirAccess.rename_absolute(
-				ProjectSettings.globalize_path(backup),
-				ProjectSettings.globalize_path(target)
-			)
+			DirAccess.rename_absolute(ProjectSettings.globalize_path(backup), ProjectSettings.globalize_path(target))
 		push_error("Could not commit new World snapshot: %s" % error_string(commit_error))
 		return false
-
-	# Keep one previous valid snapshot as same-World corruption recovery.
 	return true
 
 
@@ -203,14 +306,21 @@ func _read_world_path(path: String) -> Dictionary:
 	var payload_json: Variant = envelope.get("payload_json")
 	if not payload_json is String:
 		return {"ok": false, "error": "missing_payload"}
-	if int(envelope.get("schema_version", -1)) != SCHEMA_VERSION:
+	var envelope_version := int(envelope.get("schema_version", -1))
+	if envelope_version not in [LEGACY_SCHEMA_VERSION, SCHEMA_VERSION]:
 		return {"ok": false, "error": "unsupported_schema"}
 	if str(envelope.get("checksum_sha256", "")) != _checksum_text(payload_json):
 		return {"ok": false, "error": "checksum_mismatch"}
 	var payload: Variant = JSON.parse_string(payload_json)
 	if not payload is Dictionary:
 		return {"ok": false, "error": "invalid_payload"}
-	return {"ok": true, "world": payload}
+	var migrated := _migrate_world_payload(payload, envelope_version)
+	if migrated.is_empty():
+		return {"ok": false, "error": "migration_failed"}
+	var validation_error := validate_world(migrated)
+	if not validation_error.is_empty():
+		return {"ok": false, "error": "invalid_world:" + validation_error}
+	return {"ok": true, "world": migrated, "migrated_from": envelope_version}
 
 
 func _checksum_text(contents: String) -> String:

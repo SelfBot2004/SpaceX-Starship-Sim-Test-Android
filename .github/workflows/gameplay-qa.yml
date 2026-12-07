@@ -2,12 +2,12 @@ name: Gameplay QA - Ten Flight Tests
 
 on:
   push:
-    branches: [ 'feature/cinematic-camera-gameplay-qa-demo', 'phase/**' ]
+    branches: [ 'feature/**', 'phase/**' ]
     paths:
       - 'godot/**'
       - '.github/workflows/gameplay-qa.yml'
   pull_request:
-    branches: [ 'phase/**', 'main' ]
+    branches: [ 'feature/**', 'phase/**', 'main', 'docs/**' ]
     paths:
       - 'godot/**'
       - '.github/workflows/gameplay-qa.yml'
@@ -45,6 +45,12 @@ jobs:
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_autopilot.gd
       - name: Run scene smoke test
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_scene_smoke.gd
+      - name: Run World schema and persistence migration suite
+        run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_world_store.gd
+      - name: Run runtime foundation regression suite
+        run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_runtime_foundation.gd
+      - name: Run extended runtime contract suite
+        run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_extended_runtime_contracts.gd
       - name: Upload QA evidence
         if: always()
         uses: actions/upload-artifact@v4
