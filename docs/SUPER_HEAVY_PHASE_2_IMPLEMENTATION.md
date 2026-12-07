@@ -7,7 +7,7 @@
 
 ## Evidence basis and variant distinction
 
-The V3 booster profile uses SpaceX's public V3 description for the 72.3 m vehicle, 33 Raptor 3 engines, three larger/lower grid fins and integrated hot stage. SpaceX states that V3 has three larger grid fins, with new catch points, and replaces the previous single-use protective interstage with an integrated hot stage. The forward dome is exposed to Ship engine exhaust, with tank pressure and a non-structural steel layer providing protection; the interstage actuators retract after separation. SpaceX's public vehicle page lists a 3,650 t propellant capacity and 33 Raptor engines, with 13 maneuverable centre engines and 20 perimeter engines.
+The V3 booster profile uses SpaceX's public V3 description for 33 Raptor 3 engines, three larger/lower grid fins and the integrated hot stage. The 72.3 m model envelope is a more detailed image-derived estimate; SpaceX's public vehicle page rounds Super Heavy height to 72 m. SpaceX states that V3 has three larger grid fins, with new catch points, and replaces the previous single-use protective interstage with an integrated hot stage. The forward dome is exposed to Ship engine exhaust, with tank pressure and a non-structural steel layer providing protection; the interstage actuators retract after separation. SpaceX's public vehicle page lists a 3,650 t propellant capacity and 33 Raptor engines, with 13 maneuverable centre engines and 20 perimeter engines.
 
 V1/V2-style hardware is represented separately as a detachable, vented ring. SpaceX's Flight 11 timeline records hot staging followed later by hot-stage jettison. NASA's hot-staging CFD research describes Ship engine exhaust flowing through the interstage vents and expanding around the booster at separation altitude.
 
@@ -37,11 +37,10 @@ Public sources do not provide production CAD, exact V3 truss station/strut count
 - New independent `HotStagingRing` component, rather than a decorative cylinder.
 - V1/V2-style vented ring: 32 separate vent panels, hoop rails, axial supports and louvres; detachable after the configured post-separation delay. Jettison creates an independent rigid-body debris object with a simplified collision envelope.
 - V3 integrated hot-stage: an open truss with a top hoop, 20 lower bracket stations and 40 diagonal struts, plus four representative retractable actuator assemblies. There is no V2-style disposable ring or solid shield panel. The forward dome is modelled separately with a non-structural steel protection layer, tank-pressure-supported structural margin and its own thermal/damage state. The actuators animate to their retracted state after separation.
-- V3 integrated hot-stage: 24 shield segments and support geometry; remains attached after separation.
 - Explicit lifecycle: READY → ARMED → EXPOSED → SEPARATED → JETTISONED (where configured), or FAILED.
 - Ship ignition registration is required before a configured hot-stage stack may separate.
 - Heat-flux, dynamic-pressure and axial-load inputs update thermal response, peak telemetry and provisional structural/thermal damage.
-- Ring state and per-panel damage persist with the booster.
+- V2 vent-panel damage and V3 truss/forward-dome thermal state persist with the booster.
 
 ### Automated tests added
 - Full 33-engine V3 roster and 13/20 gimballed/fixed split.
@@ -71,7 +70,7 @@ Public sources do not provide production CAD, exact V3 truss station/strut count
 
 - Booster dry mass, tank geometry, centre-of-mass/inertia distribution, tank pressures, feed-response coefficients, engine spool rates, restart cooldowns, gimbal limits, grid-fin coefficients, guidance gains, ring mass, vent area, heat capacity, emissivity, conductance and allowable loads are gameplay assumptions unless explicitly identified otherwise in the configuration.
 - DLR Isp values are analytical estimates under stated assumptions; they are not manufacturer-guaranteed operating maps.
-- The current hot-stage ring heat model is a lumped thermal approximation. It does not resolve plume CFD, local shock interactions, radiative view factors, transient panel temperatures or actual material failure.
+- The current hot-stage ring and forward-dome heat models are lumped thermal approximations. They do not resolve plume CFD, local shock interactions, radiative view factors, transient panel temperatures or actual material failure.
 - The current booster guidance produces control commands; it is not yet an end-to-end validated flight-control system.
 - No physical Android test or release build is claimed.
 
