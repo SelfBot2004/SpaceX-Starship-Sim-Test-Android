@@ -116,3 +116,6 @@ Sea-level engines now interpolate between the profile's published sea-level and 
 
 
 The 1,200 t orbital propellant value used when V1/V2 profiles do not provide a variant-specific capacity is a generic pre-V3 game/reference default, not a measured V1 or V2 tank capacity. V3's 1,600 t value is separately identified from the public SpaceX vehicle reference. The 450 t suborbital test load remains a gameplay preset.
+
+
+The offshore water plane uses a lightweight animated surface-shading shader for visual wave bands. Its collision surface remains flat and static; there is no vertex-displaced wave geometry, hydrodynamic force coupling, wave-height simulation or sea-state-dependent impact model.
