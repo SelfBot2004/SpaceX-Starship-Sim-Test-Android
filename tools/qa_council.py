@@ -7,6 +7,7 @@ It audits test design and supplied runtime evidence, never invents observations.
 from __future__ import annotations
 import argparse
 import json
+import os
 import re
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
@@ -58,8 +59,14 @@ def main() -> int:
             "GAP", "HIGH", "HIGH", "No clear paired thrust and propellant assertions found in the test corpus.",
             "Add engine-level thrust, Isp, mixture-ratio, starvation and mass-flow assertions.")
 
-    private_calls = sorted(set(re.findall(r"\b(vehicle|ship|booster)\._[A-Za-z0-9_]+\s*\(", all_tests)))
-    if private_calls:
+    private_calls = sorted(set(re.findall(r"\\b(vehicle|ship|booster)\\._[A-Za-z0-9_]+\\s*\\(", all_tests)))
+    velocity_match = re.search(r"ship_v=\\([^,]+,\\s*([-+0-9.eE]+)", runtime)
+    observed_vertical_speed = float(velocity_match.group(1)) if velocity_match else None
+    if observed_vertical_speed is not None and abs(observed_vertical_speed) > 1000.0:
+        add("02 — The Physics Purist", "Rigid-body integration and physical causality",
+            "BLOCK", "CRITICAL", "HIGH", f"Runtime trace reports Ship vertical velocity {observed_vertical_speed:.2f} m/s in the short coupled-ascent regression.",
+            "Trace every physics tick, identify the first velocity discontinuity, and assert bounded acceleration/Δv. Do not clamp the result or loosen the assertion.")
+    elif private_calls:
         add("02 — The Physics Purist", "Rigid-body integration and physical causality",
             "OBJECTS", "HIGH", "HIGH", "Tests call private simulation methods directly: " + ", ".join(private_calls[:8]),
             "Keep these as unit tests, but add scene-driven tests that advance physics frames and observe resulting state without calling private update methods.")
@@ -78,10 +85,15 @@ def main() -> int:
             "Add deterministic full-profile guidance flights and phase-transition boundary tests.")
 
     damage_terms = re.findall(r"structural|damage|failure|overload|health", all_tests, re.I)
-    add("04 — The Structural Skeptic", "Loads, damage propagation, failure containment",
-        "CONDITIONAL PASS" if damage_terms else "GAP", "HIGH" if not damage_terms else "MEDIUM",
-        "MEDIUM", f"Found {len(damage_terms)} structural/damage-related references in test source.",
-        "Inject known axial, bending, engine-bay and tank loads; assert damage location, propagation, telemetry and safe shutdown.")
+    if "phase=STRUCTURAL_FAILURE" in runtime:
+        add("04 — The Structural Skeptic", "Loads, damage propagation, failure containment",
+            "BLOCK", "CRITICAL", "HIGH", "The integrated-flight runtime trace shows the Ship entering STRUCTURAL_FAILURE before the intended hot-stage ignition.",
+            "Capture the first structural-failure event with timestamp, component, applied load, allowable load and damage increment; correct the initiating cause before ignition.")
+    else:
+        add("04 — The Structural Skeptic", "Loads, damage propagation, failure containment",
+            "CONDITIONAL PASS" if damage_terms else "GAP", "HIGH" if not damage_terms else "MEDIUM",
+            "MEDIUM", f"Found {len(damage_terms)} structural/damage-related references in test source.",
+            "Inject known axial, bending, engine-bay and tank loads; assert damage location, propagation, telemetry and safe shutdown.")
 
     staging_terms = ["separate_stages", "hot_staging", "interstage_joint"]
     staging_hits = [x for x in staging_terms if x in all_tests]
@@ -148,15 +160,23 @@ def main() -> int:
     required = ["test_super_heavy_vehicle.gd", "test_hot_staging_ring.gd",
                 "test_two_stage_stack.gd", "test_integrated_two_stage_flight.gd"]
     missing = [name for name in required if name not in tests]
-    runtime_failures = re.findall(r"(?:FAIL|ERROR):?[^\n]*", runtime)
-    if missing or runtime_failures:
+    runtime_failures = re.findall(r"(?:FAIL|ERROR):?[^\\n]*", runtime)
+    critical_outcomes = {
+        "hot_staging": os.environ.get("QA_HOT_STAGING_OUTCOME", "NOT_PROVIDED"),
+        "booster": os.environ.get("QA_BOOSTER_OUTCOME", "NOT_PROVIDED"),
+        "separation": os.environ.get("QA_SEPARATION_OUTCOME", "NOT_PROVIDED"),
+        "integrated_two_stage": os.environ.get("QA_INTEGRATED_TWO_STAGE_OUTCOME", "NOT_PROVIDED"),
+    }
+    failed_outcomes = {k: v for k, v in critical_outcomes.items() if v.lower() in ("failure", "cancelled", "skipped")}
+    unreported_outcomes = {k: v for k, v in critical_outcomes.items() if v == "NOT_PROVIDED"}
+    if missing or runtime_failures or failed_outcomes:
         verdict = "BLOCK"
         severity = "CRITICAL"
-        evidence = (f"Missing critical suites: {missing}. " if missing else "") + (f"Runtime failure lines: {runtime_failures[:5]}" if runtime_failures else "")
+        evidence = (f"Missing critical suites: {missing}. " if missing else "") + (f"Runtime failure lines: {runtime_failures[:5]}. " if runtime_failures else "") + (f"Critical CI step outcomes: {failed_outcomes}." if failed_outcomes else "")
     else:
         verdict = "NOT RELEASE APPROVED"
         severity = "HIGH"
-        evidence = "Critical suite files exist. File presence and source inspection do not establish that the latest CI run passed."
+        evidence = "Critical CI outcomes: " + str(critical_outcomes) + (". Unreported: " + str(unreported_outcomes) if unreported_outcomes else ".")
     add("15 — The Release Gatekeeper", "Evidence quality and release readiness",
         verdict, severity, "HIGH", evidence,
         "Require green CI on the exact commit, reviewed council findings, no unresolved critical/high defects, repeatability evidence and a separate physical Android device sign-off.")
@@ -170,7 +190,7 @@ def main() -> int:
         "runtime_log_supplied": bool(args.runtime_log and args.runtime_log.exists()),
         "summary": {"reviewers": len(findings), "severity_counts": counts,
                     "release_approval": "NOT APPROVED",
-                    "reason": "Council findings are advisory; passing CI and handset evidence are separate gates."},
+                    "reason": "Council findings are advisory; passing CI and handset evidence are separate gates.", "critical_ci_outcomes": critical_outcomes},
         "findings": [asdict(f) for f in findings],
     }
     out = args.out
