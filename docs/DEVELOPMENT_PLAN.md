@@ -333,3 +333,11 @@ This ledger records code that has been added to the rewrite branch; it does not 
 - Stage separation currently updates the stage graph and event journal; it is not yet coupled to two independently simulated rigid bodies.
 - Flight plans currently execute a small set of altitude/phase actions. Full orbital insertion, entry, landing and recovery manoeuvres remain to be implemented.
 - No complete flight campaign, successful APK export or physical-device acceptance is claimed until the relevant CI/device evidence exists.
+
+
+### Additional implementation pass — orbital mechanics
+
+- Added a planar two-body orbital utility module with energy, angular momentum, eccentricity, semi-major axis, apsides, circular velocity and vis-viva calculations.
+- Added a dedicated orbital regression suite and wired it into GitHub Actions.
+- Corrected the final-propellant-timestep thrust calculation so the simulation does not apply a full timestep of thrust after propellant runs out.
+- These additions advance the analytical part of Phase 3, but do not yet constitute an integrated orbital flight mode or complete orbit insertion guidance.
