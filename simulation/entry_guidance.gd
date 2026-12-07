@@ -2,13 +2,14 @@ class_name EntryGuidance
 extends RefCounted
 ## Prototype 2D entry attitude sequencer. Aerodynamic loads remain a simplified coefficient model.
 
-enum Phase { ENTRY, BELLY_FLOP, FLIP, LANDING_BURN, TOUCHDOWN }
+enum Phase { DEORBIT, ENTRY, BELLY_FLOP, FLIP, LANDING_BURN, TOUCHDOWN }
 
 var entry_interface_altitude_m := 100000.0
 var flip_start_altitude_m := 2500.0
 var landing_burn_altitude_m := 1500.0
 var target_bellyflop_aoa_rad := deg_to_rad(55.0)
 var flip_rate_limit_rad_s := 1.2
+var deorbit_speed_fraction := 0.96
 var phase: Phase = Phase.ENTRY
 
 func reset() -> void:
@@ -20,7 +21,14 @@ func compute(altitude_m: float, velocity_m_s: Vector2, current_attitude_rad: flo
 	var bellyflop_attitude := clampf(flight_path_angle - target_bellyflop_aoa_rad, 0.0, PI * 0.5)
 	var target_attitude := bellyflop_attitude
 	var rate_limit := 0.45
-	if altitude > entry_interface_altitude_m:
+	var deorbit_required := false
+	var deorbit_target_speed := OrbitModelRef.circular_velocity_m_s(FlightModelRef.EARTH_RADIUS_M + altitude) * deorbit_speed_fraction
+	if altitude > entry_interface_altitude_m and absf(velocity_m_s.x) > deorbit_target_speed:
+		phase = Phase.DEORBIT
+		target_attitude = -signf(velocity_m_s.x) * PI * 0.5
+		rate_limit = 0.45
+		deorbit_required = true
+	elif altitude > entry_interface_altitude_m:
 		phase = Phase.ENTRY
 	elif altitude > flip_start_altitude_m:
 		phase = Phase.BELLY_FLOP
@@ -41,5 +49,8 @@ func compute(altitude_m: float, velocity_m_s: Vector2, current_attitude_rad: flo
 		"attitude_error_rad": target_attitude - current_attitude_rad,
 		"attitude_rate_limit_rad_s": rate_limit,
 		"landing_burn_required": phase == Phase.LANDING_BURN,
+		"deorbit_burn_required": deorbit_required,
+		"throttle": 1.0 if deorbit_required else 0.0,
+		"target_deorbit_speed_m_s": deorbit_target_speed,
 		"touchdown": phase == Phase.TOUCHDOWN
 	}
