@@ -70,6 +70,8 @@ var right_pin_contact_body: StaticBody3D
 var left_pin_sensor: Area3D
 var right_pin_sensor: Area3D
 var current_thrust_n := 0.0
+var last_physics_delta_s := 0.0
+var last_propellant_burn_kg := 0.0
 var dry_mass_kg := 120000.0
 var propellant_remaining_kg := 450000.0
 var dry_center_of_mass_local := Vector3(0.0,-2.5,0.0)
@@ -1343,6 +1345,7 @@ func _step_engine_transients(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	last_physics_delta_s = delta
 	var aero: Dictionary = config.get("aerodynamics", {})
 	var engines: Dictionary = config.get("engines", {})
 	var control: Dictionary = config.get("attitude_control", {})
@@ -1431,6 +1434,7 @@ func _physics_process(delta: float) -> void:
 	var isp := float(config.get("specific_impulse_s",350.0))
 	var flow := FlightModel.mass_flow_rate(requested_thrust,isp)
 	var burn := minf(flow * delta,propellant_remaining_kg)
+	last_propellant_burn_kg = burn
 	var fraction := burn / maxf(flow * delta,0.000001) if flow > 0.0 else 1.0
 	current_thrust_n = requested_thrust * fraction
 	for i in range(engine_running.size()):
@@ -2279,6 +2283,8 @@ func reset_flight_test() -> void:
 	propellant_remaining_kg = initial_propellant_kg
 	mass = dry_mass_kg + propellant_remaining_kg
 	current_thrust_n = 0.0
+	last_physics_delta_s = 0.0
+	last_propellant_burn_kg = 0.0
 	dynamic_pressure_pa = 0.0
 	ambient_pressure_pa = 101325.0
 	ambient_temperature_k = 288.15
@@ -2342,6 +2348,7 @@ func telemetry() -> Dictionary:
 	return {
 		"altitude_m":get_altitude_m(),"speed_m_s":linear_velocity.length(),"vertical_speed_m_s":linear_velocity.y,
 		"throttle":throttle_command,"thrust_n":current_thrust_n,"engines":get_running_engine_count(),
+		"physics_delta_s":last_physics_delta_s,"last_propellant_burn_kg":last_propellant_burn_kg,
 		"external_model_loaded":external_model_loaded,
 		"external_raptor_loaded":external_raptor_loaded,
 		"flight_plan_type":flight_plan_type,"flight_plan_target_altitude_m":autopilot_target_altitude_m,
