@@ -8,6 +8,11 @@ enum HardwareKind { RAPTOR_ENGINE, MECHAZILLA_TOWER }
 	set(value):
 		hardware_kind = value
 		if is_inside_tree(): rebuild()
+enum EngineVariant { RAPTOR_2_SEA_LEVEL, RAPTOR_2_VACUUM, RAPTOR_3_SEA_LEVEL, RAPTOR_3_VACUUM }
+@export var engine_variant: EngineVariant = EngineVariant.RAPTOR_3_SEA_LEVEL:
+	set(value):
+		engine_variant = value
+		if is_inside_tree(): rebuild()
 @export var generate_all_lods := true:
 	set(value):
 		generate_all_lods = value
@@ -99,31 +104,76 @@ func _apply_lod_ranges(node: Node, lod: int) -> void:
 	for child in node.get_children():
 		_apply_lod_ranges(child, lod)
 
+func _lathe(parent: Node3D, profile: Array[Vector2], segments: int, mat: Material, node_name: String) -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var descending := profile[profile.size() - 1].y < profile[0].y
+	for ring in range(profile.size() - 1):
+		for side in range(segments):
+			var u0 := float(side) / float(segments)
+			var u1 := float(side + 1) / float(segments)
+			var a0 := TAU * u0
+			var a1 := TAU * u1
+			var p00 := Vector3(cos(a0) * profile[ring].x, profile[ring].y, sin(a0) * profile[ring].x)
+			var p01 := Vector3(cos(a1) * profile[ring].x, profile[ring].y, sin(a1) * profile[ring].x)
+			var p10 := Vector3(cos(a0) * profile[ring + 1].x, profile[ring + 1].y, sin(a0) * profile[ring + 1].x)
+			var p11 := Vector3(cos(a1) * profile[ring + 1].x, profile[ring + 1].y, sin(a1) * profile[ring + 1].x)
+			var v0 := float(ring) / float(profile.size() - 1)
+			var v1 := float(ring + 1) / float(profile.size() - 1)
+			if descending:
+				st.set_uv(Vector2(u0, v0)); st.add_vertex(p00)
+				st.set_uv(Vector2(u0, v1)); st.add_vertex(p10)
+				st.set_uv(Vector2(u1, v1)); st.add_vertex(p11)
+				st.set_uv(Vector2(u0, v0)); st.add_vertex(p00)
+				st.set_uv(Vector2(u1, v1)); st.add_vertex(p11)
+				st.set_uv(Vector2(u1, v0)); st.add_vertex(p01)
+			else:
+				st.set_uv(Vector2(u0, v0)); st.add_vertex(p00)
+				st.set_uv(Vector2(u1, v1)); st.add_vertex(p11)
+				st.set_uv(Vector2(u0, v1)); st.add_vertex(p10)
+				st.set_uv(Vector2(u0, v0)); st.add_vertex(p00)
+				st.set_uv(Vector2(u1, v0)); st.add_vertex(p01)
+				st.set_uv(Vector2(u1, v1)); st.add_vertex(p11)
+	st.generate_normals()
+	var mesh := st.commit()
+	var instance := MeshInstance3D.new()
+	instance.name = node_name
+	instance.mesh = mesh
+	instance.material_override = mat
+	parent.add_child(instance)
+	return instance
+
 func _build_raptor(root: Node3D, lod: int) -> void:
 	var steel := _mat(STEEL)
 	var dark := _mat(DARK)
 	var hot := _mat(HOT)
-	# Engine coordinate: chamber at y=0; nozzle expands downward to negative Y.
+	var is_vacuum := engine_variant == EngineVariant.RAPTOR_2_VACUUM or engine_variant == EngineVariant.RAPTOR_3_VACUUM
+	var is_raptor_3 := engine_variant == EngineVariant.RAPTOR_3_SEA_LEVEL or engine_variant == EngineVariant.RAPTOR_3_VACUUM
+	var exit_radius := 1.08 if is_vacuum else 0.72
+	var exit_y := -2.45 if is_vacuum else -1.75
+	# Axisymmetric chamber, throat and bell profile; dimensions are visual study values, not released engine drawings.
 	_cylinder(root, "Combustion_chamber", 0.42, 0.95, Vector3(0, 0.35, 0), steel, max(8, radial_segments >> lod))
-	_cylinder(root, "Throat", 0.25, 0.45, Vector3(0, -0.32, 0), hot, max(8, radial_segments >> lod))
-	_cylinder(root, "Nozzle_exit_bell", 0.72, 1.45, Vector3(0, -1.22, 0), dark, max(8, radial_segments >> lod))
+	_lathe(root, [Vector2(0.42, 0.82), Vector2(0.38, 0.48), Vector2(0.27, 0.05), Vector2(0.24, -0.22), Vector2(0.32, -0.55), Vector2(exit_radius, exit_y)], max(12, radial_segments >> lod), dark, "Regenerative_nozzle_bell")
 	_cylinder(root, "Injector_head", 0.46, 0.16, Vector3(0, 0.92, 0), hot, max(8, radial_segments >> lod))
-	_box(root, "Turbopump_module", Vector3(0.72, 0.58, 0.62), Vector3(0.58, 0.55, 0), steel)
-	_box(root, "Valve_module", Vector3(0.38, 0.34, 0.48), Vector3(-0.55, 0.62, 0.12), dark)
+	if not is_raptor_3:
+		_box(root, "External_turbopump_module_proxy", Vector3(0.72, 0.58, 0.62), Vector3(0.58, 0.55, 0), steel)
+		_box(root, "External_valve_module_proxy", Vector3(0.38, 0.34, 0.48), Vector3(-0.55, 0.62, 0.12), dark)
+	else:
+		# Raptor 3's externally simplified appearance is represented by integrated protected service surfaces.
+		_cylinder(root, "Integrated_controller_housing_proxy", 0.5, 0.22, Vector3(0, 0.88, 0), hot, max(12, radial_segments >> lod))
 	if lod <= 2:
 		for i in range(6):
 			var a := TAU * float(i) / 6.0
 			var start := Vector3(cos(a) * 0.4, 0.6, sin(a) * 0.4)
 			var finish := Vector3(cos(a) * 0.68, -0.12, sin(a) * 0.68)
 			_beam(root, "Chamber_pipe_%d" % i, start, finish, 0.045, steel)
-		# Gimbal ring and trunnion stubs are independent of the engine body.
 		_cylinder(root, "Gimbal_outer_ring", 0.86, 0.12, Vector3(0, -0.12, 0), hot, max(12, radial_segments >> lod))
 		_beam(root, "Gimbal_trunnion_left", Vector3(-0.9, -0.12, 0), Vector3(-1.15, -0.12, 0), 0.09, steel)
 		_beam(root, "Gimbal_trunnion_right", Vector3(0.9, -0.12, 0), Vector3(1.15, -0.12, 0), 0.09, steel)
 	if lod == 0:
 		for i in range(12):
 			var a := TAU * float(i) / 12.0
-			_beam(root, "Nozzle_stiffener_%02d" % i, Vector3(cos(a) * 0.42, -0.55, sin(a) * 0.42), Vector3(cos(a) * 0.68, -1.8, sin(a) * 0.68), 0.025, steel)
+			_beam(root, "Nozzle_stiffener_%02d" % i, Vector3(cos(a) * 0.42, -0.55, sin(a) * 0.42), Vector3(cos(a) * exit_radius, exit_y, sin(a) * exit_radius), 0.025, steel)
 
 func _build_tower(root: Node3D, lod: int) -> void:
 	var steel := _mat(STEEL)
