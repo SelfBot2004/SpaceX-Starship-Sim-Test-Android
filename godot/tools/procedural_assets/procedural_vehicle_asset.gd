@@ -26,6 +26,10 @@ enum VehicleKind { STARSHIP, SUPER_HEAVY }
 		generate_all_lods = value
 		if is_inside_tree(): rebuild()
 @export var auto_rebuild := true
+@export var internal_systems_preview := false:
+	set(value):
+		internal_systems_preview = value
+		if is_inside_tree(): rebuild()
 
 const LOD_SEGMENTS := [96, 64, 32, 16, 8]
 const LOD_RANGES := [0.0, 180.0, 450.0, 1000.0, 2200.0]
@@ -143,9 +147,12 @@ func _build_starship(root: Node3D, seg: int, lod: int, generation: int) -> void:
 	var profile: Array[Vector2] = []
 	for point in raw_profile:
 		profile.append(Vector2(point.x, point.y * height_scale))
-	_lathe(root, profile, seg, hull, "Primary_pressure_hull")
-	_lathe(root, [Vector2(4.53, 0.0), Vector2(4.53, 1.1), Vector2(4.43, 2.1)], seg, dark, "Aft_skirt")
-	_lathe(root, [Vector2(4.54, 0.06), Vector2(4.54, 0.24)], seg, tile, "Aft_thermal_protection_band")
+	if internal_systems_preview:
+		_build_starship_internal_systems(root, seg, lod, height_scale)
+	else:
+		_lathe(root, profile, seg, hull, "Primary_pressure_hull")
+		_lathe(root, [Vector2(4.53, 0.0), Vector2(4.53, 1.1), Vector2(4.43, 2.1)], seg, dark, "Aft_skirt")
+		_lathe(root, [Vector2(4.54, 0.06), Vector2(4.54, 0.24)], seg, tile, "Aft_thermal_protection_band")
 	# Four control surfaces remain independently pivoted; proportions are still photo-calibration targets.
 	for i in range(4):
 		var angle := TAU * float(i) / 4.0 + PI / 4.0
@@ -235,6 +242,57 @@ func _build_curved_tps_field(root: Node3D, height_scale: float, columns: int, ro
 	tile_field.mesh = tile_mesh
 	tile_field.material_override = material
 	root.add_child(tile_field)
+
+
+func _build_starship_internal_systems(root: Node3D, seg: int, lod: int, height_scale: float) -> void:
+	var tank_shell := _material(Color(0.48, 0.55, 0.59), 0.72, 0.38)
+	var bulkhead := _material(Color(0.22, 0.27, 0.3), 0.82, 0.34)
+	var pipe_material := _material(Color(0.72, 0.75, 0.76), 0.68, 0.3)
+	var support_material := _material(Color(0.32, 0.37, 0.4), 0.75, 0.46)
+	# Two generic pressure-vessel volumes and common bulkhead: proportions are intentionally schematic.
+	var aft_profile: Array[Vector2] = [
+		Vector2(0.2, 3.0), Vector2(1.8, 3.1), Vector2(3.0, 3.6), Vector2(3.65, 4.5),
+		Vector2(3.72, 5.2), Vector2(3.72, 19.0), Vector2(3.65, 20.0), Vector2(3.0, 20.9),
+		Vector2(1.8, 21.4), Vector2(0.2, 21.5)
+	]
+	var forward_profile: Array[Vector2] = [
+		Vector2(0.2, 22.0), Vector2(1.8, 22.1), Vector2(3.0, 22.7), Vector2(3.65, 23.5),
+		Vector2(3.72, 24.2), Vector2(3.72, 39.2), Vector2(3.6, 40.2), Vector2(2.8, 41.1),
+		Vector2(1.5, 41.8), Vector2(0.2, 42.0)
+	]
+	var scaled_aft: Array[Vector2] = []
+	var scaled_forward: Array[Vector2] = []
+	for point in aft_profile:
+		scaled_aft.append(Vector2(point.x, point.y * height_scale))
+	for point in forward_profile:
+		scaled_forward.append(Vector2(point.x, point.y * height_scale))
+	_lathe(root, scaled_aft, seg, tank_shell, "Internal_main_tank_volume_A")
+	_lathe(root, scaled_forward, seg, tank_shell, "Internal_main_tank_volume_B")
+	_lathe(root, [Vector2(0.2, 21.35 * height_scale), Vector2(3.55, 21.35 * height_scale), Vector2(3.72, 21.55 * height_scale)], seg, bulkhead, "Internal_common_bulkhead_proxy")
+	_lathe(root, [Vector2(3.73, 4.8 * height_scale), Vector2(3.78, 5.0 * height_scale)], seg, bulkhead, "Aft_tank_support_ring")
+	_lathe(root, [Vector2(3.73, 39.0 * height_scale), Vector2(3.78, 39.2 * height_scale)], seg, bulkhead, "Forward_tank_support_ring")
+	if lod <= 1:
+		for i in range(8):
+			var angle := TAU * float(i) / 8.0
+			var radial := Vector3(cos(angle), 0.0, sin(angle))
+			_rod(root, "Longitudinal_internal_stringer_%02d" % i, radial * 3.68 + Vector3.UP * (5.0 * height_scale), radial * 3.68 + Vector3.UP * (39.0 * height_scale), 0.055, support_material, 6)
+		for i in range(4):
+			var angle := TAU * float(i) / 4.0
+			var pos := Vector3(cos(angle) * 2.45, 44.0 * height_scale, sin(angle) * 2.45)
+			var copv := CylinderMesh.new()
+			copv.top_radius = 0.34
+			copv.bottom_radius = 0.34
+			copv.height = 3.8
+			copv.radial_segments = 12
+			var copv_node := MeshInstance3D.new()
+			copv_node.name = "COPV_study_proxy_%02d" % i
+			copv_node.mesh = copv
+			copv_node.material_override = bulkhead
+			copv_node.position = pos
+			root.add_child(copv_node)
+		for side in [-1.0, 1.0]:
+			_rod(root, "Main_feed_trunk_%s" % str(side), Vector3(side * 1.25, 20.0 * height_scale, 0), Vector3(side * 1.25, 1.0, 0), 0.11, pipe_material, 10)
+			_rod(root, "Forward_vent_and_fill_line_%s" % str(side), Vector3(side * 1.8, 39.0 * height_scale, 0), Vector3(side * 1.8, 23.0 * height_scale, 0), 0.075, pipe_material, 8)
 
 func _build_booster(root: Node3D, seg: int, lod: int, generation: int) -> void:
 	var steel := _material(STEEL)
