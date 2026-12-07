@@ -98,7 +98,7 @@ func _on_sensor_body_entered(body: Node3D, side: String) -> void:
 func register_contact(side: String, booster: SuperHeavyVehicle) -> bool:
 	if contact_state not in ["ARMED","CONTACT_PENDING"] or side not in ["LEFT","RIGHT"]:
 		return false
-	if booster == null or not is_instance_valid(booster) or booster.flight_phase != "LANDING":
+	if booster == null or not is_instance_valid(booster) or not booster.configured or booster.flight_phase != "LANDING":
 		return false
 	if not _is_within_capture_envelope(booster):
 		_fail(booster,"outside_capture_envelope")
