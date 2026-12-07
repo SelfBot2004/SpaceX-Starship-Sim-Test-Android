@@ -83,6 +83,9 @@ var tank_nominal_pressure_pa := 1800000.0
 var tank_minimum_feed_pressure_pa := 1200000.0
 var tank_pressure_recovery_pa_s := 200000.0
 var tank_pressure_drawdown_pa_s := 800000.0
+var propellant_oxidizer_mass_fraction := 0.783
+var propellant_slosh_response_rate_per_s := 0.8
+var propellant_maximum_slosh_m := 0.65
 var oxidizer_tank_bottom_y_m := -2.0
 var oxidizer_tank_height_m := 17.0
 var fuel_tank_bottom_y_m := -19.0
@@ -164,6 +167,7 @@ func _ready() -> void:
 	max_contacts_reported = 16
 	_create_pin_contact_sensors()
 	_load_configuration()
+	_load_propellant_configuration()
 	dry_mass_kg = float(config.get("dry_mass_kg", 120000.0))
 	initial_propellant_kg = float(config.get("propellant_mass_kg", 450000.0))
 	propellant_remaining_kg = initial_propellant_kg
@@ -189,6 +193,21 @@ func _load_configuration() -> void:
 		config = parsed
 	else:
 		push_error("Prototype vehicle configuration is invalid JSON.")
+
+func _load_propellant_configuration() -> void:
+	var settings: Dictionary = config.get("propellant_system",{})
+	propellant_oxidizer_mass_fraction = clampf(float(settings.get("oxidizer_mass_fraction",0.783)),0.0,1.0)
+	tank_nominal_pressure_pa = maxf(float(settings.get("nominal_tank_pressure_pa",1800000.0)),1.0)
+	tank_minimum_feed_pressure_pa = clampf(float(settings.get("minimum_feed_pressure_pa",1200000.0)),0.0,tank_nominal_pressure_pa)
+	tank_pressure_recovery_pa_s = maxf(float(settings.get("pressure_recovery_pa_s",200000.0)),0.0)
+	tank_pressure_drawdown_pa_s = maxf(float(settings.get("pressure_drawdown_pa_s",800000.0)),0.0)
+	oxidizer_tank_bottom_y_m = float(settings.get("oxidizer_tank_bottom_y_m",-2.0))
+	oxidizer_tank_height_m = maxf(float(settings.get("oxidizer_tank_height_m",17.0)),0.1)
+	fuel_tank_bottom_y_m = float(settings.get("fuel_tank_bottom_y_m",-19.0))
+	fuel_tank_height_m = maxf(float(settings.get("fuel_tank_height_m",17.0)),0.1)
+	propellant_slosh_response_rate_per_s = maxf(float(settings.get("slosh_response_rate_per_s",0.8)),0.0)
+	propellant_maximum_slosh_m = maxf(float(settings.get("maximum_lateral_slosh_m",0.65)),0.0)
+
 
 func _build_textures() -> void:
 	var hull_image := Image.create(256, 512, false, Image.FORMAT_RGBA8)
@@ -1196,6 +1215,21 @@ func get_nominal_engine_thrust_n(index: int) -> float:
 	return FlightModel.pressure_interpolated_engine_thrust(sea_level_thrust,vacuum_thrust,ambient_pressure_pa)
 
 
+func get_engine_specific_impulse_s(index: int) -> float:
+	var engines: Dictionary = config.get("engines",{})
+	if index >= 0 and index < engine_is_vacuum.size() and engine_is_vacuum[index]:
+		return maxf(float(engines.get("vacuum_specific_impulse_s",config.get("specific_impulse_s",330.0))),1.0)
+	return maxf(float(config.get("specific_impulse_s",330.0)),1.0)
+
+
+func get_current_propellant_flow_kg_s() -> float:
+	var flow := 0.0
+	for i in range(engine_actual_throttle.size()):
+		var engine_thrust := get_engine_available_thrust_n(i)*engine_actual_throttle[i]
+		flow += FlightModel.mass_flow_rate(engine_thrust,get_engine_specific_impulse_s(i))
+	return flow
+
+
 func get_engine_available_thrust_n(index: int) -> float:
 	var thrust := get_nominal_engine_thrust_n(index) * get_propellant_feed_pressure_fraction()
 	if selected_failure_scenario_id == "sn8_header_tank_pressure_shortfall" and autopilot_phase in ["FLIP","LANDING"]:
@@ -1330,7 +1364,7 @@ func _update_propellant_geometry() -> void:
 
 
 func _reset_propellant_system() -> void:
-	var split := PropellantSystem.split_mass(initial_propellant_kg)
+	var split := PropellantSystem.split_mass(initial_propellant_kg,propellant_oxidizer_mass_fraction)
 	oxidizer_initial_kg = float(split.oxidizer_kg)
 	fuel_initial_kg = float(split.fuel_kg)
 	oxidizer_remaining_kg = oxidizer_initial_kg
@@ -1345,7 +1379,7 @@ func _reset_propellant_system() -> void:
 func _reconcile_propellant_tanks() -> void:
 	var tank_total := oxidizer_remaining_kg + fuel_remaining_kg
 	if absf(tank_total-propellant_remaining_kg) > 0.5:
-		var split := PropellantSystem.split_mass(propellant_remaining_kg)
+		var split := PropellantSystem.split_mass(propellant_remaining_kg,propellant_oxidizer_mass_fraction)
 		oxidizer_remaining_kg = float(split.oxidizer_kg)
 		fuel_remaining_kg = float(split.fuel_kg)
 		oxidizer_initial_kg = maxf(oxidizer_initial_kg,oxidizer_remaining_kg)
@@ -1354,7 +1388,7 @@ func _reconcile_propellant_tanks() -> void:
 
 func _step_propellant_system(burn_kg: float, delta: float) -> void:
 	var safe_burn := clampf(burn_kg,0.0,oxidizer_remaining_kg+fuel_remaining_kg)
-	var split := PropellantSystem.split_mass(safe_burn)
+	var split := PropellantSystem.split_mass(safe_burn,propellant_oxidizer_mass_fraction)
 	var oxidizer_burn := minf(float(split.oxidizer_kg),oxidizer_remaining_kg)
 	var fuel_burn := minf(float(split.fuel_kg),fuel_remaining_kg)
 	oxidizer_remaining_kg = maxf(oxidizer_remaining_kg-oxidizer_burn,0.0)
@@ -1378,7 +1412,8 @@ func _step_propellant_system(burn_kg: float, delta: float) -> void:
 		(linear_velocity.x-_previous_velocity_for_slosh.x)/maxf(delta,0.0001),
 		(linear_velocity.z-_previous_velocity_for_slosh.z)/maxf(delta,0.0001)
 	)
-	propellant_slosh_offset_local = PropellantSystem.slosh_offset_step(propellant_slosh_offset_local,lateral_acceleration,0.8,0.65,delta)
+	var local_lateral := global_basis.inverse() * Vector3(lateral_acceleration.x,0.0,lateral_acceleration.y)
+	propellant_slosh_offset_local = PropellantSystem.slosh_offset_step(propellant_slosh_offset_local,Vector2(local_lateral.x,local_lateral.z),propellant_slosh_response_rate_per_s,propellant_maximum_slosh_m,delta)
 	_previous_velocity_for_slosh = linear_velocity
 
 
@@ -1545,12 +1580,14 @@ func _physics_process(delta: float) -> void:
 	# Each running engine uses its own published headline thrust class. Unknown early
 	# Raptor performance uses the explicitly game-tuned proxy in the research profile.
 	var requested_thrust := 0.0
+	var flow := 0.0
 	for i in range(engine_actual_throttle.size()):
 		# Include residual spool-down thrust after a shutdown command so fuel flow,
-		# total thrust and per-engine forces remain physically consistent.
-		requested_thrust += get_engine_available_thrust_n(i) * engine_actual_throttle[i]
-	var isp := float(config.get("specific_impulse_s",350.0))
-	var flow := FlightModel.mass_flow_rate(requested_thrust,isp)
+		# total thrust and per-engine forces remain physically consistent. Each
+		# engine class uses its own explicitly tuned Isp input.
+		var engine_thrust := get_engine_available_thrust_n(i)*engine_actual_throttle[i]
+		requested_thrust += engine_thrust
+		flow += FlightModel.mass_flow_rate(engine_thrust,get_engine_specific_impulse_s(i))
 	var burn := minf(flow * delta,propellant_remaining_kg)
 	var fraction := burn / maxf(flow * delta,0.000001) if flow > 0.0 else 1.0
 	current_thrust_n = requested_thrust * fraction
@@ -2499,7 +2536,7 @@ func reset_flight_test() -> void:
 func telemetry() -> Dictionary:
 	var ratio := propellant_remaining_kg / maxf(mass,0.001)
 	var fuel_fraction := propellant_remaining_kg / maxf(initial_propellant_kg,0.001)
-	var current_flow_kg_s := FlightModel.mass_flow_rate(current_thrust_n,float(config.get("specific_impulse_s",350.0))) if current_thrust_n > 0.0 else 0.0
+	var current_flow_kg_s := get_current_propellant_flow_kg_s()
 	var fuel_time_to_empty_s := propellant_remaining_kg / current_flow_kg_s if current_flow_kg_s > 0.001 else -1.0
 	var reserve_status := "LOW" if fuel_fraction < landing_fuel_floor_fraction else ("BELOW TARGET" if fuel_fraction < landing_fuel_target_fraction else "ON TARGET")
 	target_error_m = Vector2(global_position.x - target_position.x,global_position.z - target_position.z).length()
