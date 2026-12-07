@@ -5,12 +5,17 @@ extends RefCounted
 const StackModel = preload("res://simulation/vehicle_stack.gd")
 const FlightBody = preload("res://simulation/flight_state.gd")
 const Orbit = preload("res://simulation/orbit_model.gd")
+const AutopilotModel = preload("res://simulation/autopilot.gd")
+const FlightPlanModel = preload("res://simulation/flight_plan.gd")
+const LandingGuidanceModel = preload("res://simulation/landing_guidance.gd")
 
 var vehicle := FlightBody.new()
 var booster_body: FlightBody
 var stack = StackModel.new()
-var autopilot := FlightAutopilot.new()
-var flight_plan := FlightPlan.new()
+var autopilot = AutopilotModel.new()
+var flight_plan = FlightPlanModel.new()
+var landing_guidance = LandingGuidanceModel.new()
+var landing_guidance_active := false
 var current_step_index := 0
 var plan_running := false
 var manual_override := false
@@ -71,6 +76,14 @@ func stop_plan() -> void:
 	plan_running = false
 	autopilot.disengage()
 
+func engage_landing_guidance() -> void:
+	landing_guidance.reset()
+	landing_guidance_active = true
+	autopilot.disengage()
+
+func disengage_landing_guidance() -> void:
+	landing_guidance_active = false
+
 func set_manual_override(enabled: bool) -> void:
 	manual_override = enabled
 
@@ -78,8 +91,12 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 	var dt := clampf(delta_time_s, 0.0, 0.1)
 	var throttle := clampf(manual_throttle, 0.0, 1.0)
 	var pitch := manual_pitch_rad
-	if plan_running and current_step_index < flight_plan.steps.size():
-		var commands := autopilot.compute_commands(vehicle.telemetry(), dt, manual_override)
+	if landing_guidance_active and not manual_override:
+		var landing_command: Dictionary = landing_guidance.compute(vehicle.position_m.y, vehicle.velocity_m_s.y, vehicle.total_mass_kg(), vehicle.thrust_vacuum_n, dt)
+		throttle = float(landing_command.throttle)
+		pitch = float(landing_command.pitch_rad)
+	elif plan_running and current_step_index < flight_plan.steps.size():
+		var commands: Dictionary = autopilot.compute_commands(vehicle.telemetry(), dt, manual_override)
 		if commands.active:
 			throttle = float(commands.throttle)
 			pitch = float(commands.pitch_rad)
@@ -95,7 +112,8 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 	_advance_plan_if_complete()
 	if booster_body != null:
 		booster_body.step(dt, 0.0, booster_body.attitude_rad)
-	sample["autopilot_active"] = autopilot.mode != FlightAutopilot.Mode.OFF and not manual_override
+	sample["autopilot_active"] = (autopilot.mode != AutopilotModel.Mode.OFF or landing_guidance_active) and not manual_override
+	sample["landing_guidance_active"] = landing_guidance_active
 	sample["flight_plan_id"] = flight_plan.plan_id if plan_running else ""
 	sample["flight_plan_step"] = current_step_index
 	sample["active_stage"] = active.stage_id if active != null else "NONE"
@@ -171,7 +189,12 @@ func _apply_current_step() -> void:
 			arm_hot_staging()
 		"STAGE_SEPARATION":
 			separate_stage(float(item.get("separation_impulse_m_s", 2.0)))
+		"LANDING_BURN":
+			engage_landing_guidance()
+		"LANDING_GUIDANCE_OFF":
+			disengage_landing_guidance()
 		"CUTOFF":
+			disengage_landing_guidance()
 			autopilot.disengage()
 			vehicle.powered = false
 			var active = stack.active_stage()
