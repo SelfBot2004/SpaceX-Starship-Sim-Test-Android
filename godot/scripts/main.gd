@@ -837,26 +837,26 @@ void fragment() {
 		# Narrow the pedestal in the radial direction and rotate it around
 		# the skirt. The previous square footprint intruded into the 4.5 m
 		# booster collider, physically pushing the entire stack off-centre.
-		support.position = Vector3(cos(support_angle)*5.0,1.3,sin(support_angle)*5.0)
+		support.position = Vector3(cos(support_angle)*4.95,0.325,sin(support_angle)*4.95)
 		# Godot's positive Y rotation maps local X toward negative Z;
 		# negate the azimuth so the thin axis follows the radial support line.
 		support.rotation.y = -support_angle
 		var support_mesh := MeshInstance3D.new()
 		var support_box := BoxMesh.new()
-		support_box.size = Vector3(0.5,2.6,1.6)
+		support_box.size = Vector3(1.2,0.65,1.6)
 		support_mesh.mesh = support_box
 		support_mesh.material_override = mount_steel
 		support.add_child(support_mesh)
 		var clamp_mesh := MeshInstance3D.new()
 		var clamp_box := BoxMesh.new()
-		clamp_box.size = Vector3(1.8,0.28,1.8)
+		clamp_box.size = Vector3(1.2,0.18,1.6)
 		clamp_mesh.mesh = clamp_box
-		clamp_mesh.position.y = 1.16
+		clamp_mesh.position.y = 0.56
 		clamp_mesh.material_override = mount_hazard
 		support.add_child(clamp_mesh)
 		var support_collision := CollisionShape3D.new()
 		var support_shape := BoxShape3D.new()
-		support_shape.size = Vector3(0.5,2.6,1.6)
+		support_shape.size = Vector3(1.2,0.65,1.6)
 		support_collision.shape = support_shape
 		support.add_child(support_collision)
 		launch_mount.add_child(support)
