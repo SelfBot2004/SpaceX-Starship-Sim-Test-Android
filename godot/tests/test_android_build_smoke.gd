@@ -71,7 +71,9 @@ func _run() -> void:
 		_fail("Ship and Super Heavy velocities diverged while the interstage joint was locked.")
 	else:
 		print("ANDROID_BUILD_SMOKE_PASS scene_ready=true;worlds=4;ship_engines=6;interstage_joint=true;main_app_ascent=true;thrust_n=%.0f;booster_fuel_consumed=true;stack_velocity_coupled=true" % thrust_n)
+		scene.queue_free()
 		quit(0)
+		return
 	scene.queue_free()
 	quit(1)
 
