@@ -132,6 +132,15 @@ func _run() -> void:
 	_check(parsed is Dictionary and restored.from_dict(parsed), "Flight plan JSON round-trip")
 	_check(restored.steps[0].target_altitude_m == 2000.0, "Edited flight plan value survives round-trip")
 	_check(not restored.add_step({"id": "", "action": "CUTOFF"}), "Invalid flight plan step rejected")
+	_check(not plan.add_step({"id": "unknown_action", "action": "UNSUPPORTED_ACTION"}), "Unsupported flight plan action rejected")
+	_check(not plan.add_step({"id": "liftoff", "action": "CUTOFF"}), "Duplicate flight plan step ID rejected")
+	_check(not plan.add_step({"id": "bad_throttle", "action": "IGNITE_ACTIVE_STAGE", "throttle": 1.5}), "Out-of-range flight plan throttle rejected")
+	var duplicate_plan_data: Dictionary = plan.to_dict()
+	var duplicate_steps: Array = duplicate_plan_data.get("steps", []).duplicate(true)
+	duplicate_steps.append(duplicate_steps[0].duplicate(true))
+	duplicate_plan_data["steps"] = duplicate_steps
+	var duplicate_plan_restore := FlightPlanModel.new()
+	_check(not duplicate_plan_restore.from_dict(duplicate_plan_data), "Flight plan loader rejects duplicate step IDs")
 	if failures.is_empty():
 		print("FLIGHT_EXECUTION_TESTS_PASS")
 		quit(0)
