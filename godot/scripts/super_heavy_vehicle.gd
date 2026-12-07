@@ -140,8 +140,8 @@ func _build_booster_visuals(variant_id: String) -> void:
 		interstage_root.add_child(strut)
 	# Three/four large grid-fin frames with visible lattice bars. V3 uses a three-fin T layout.
 	var fin_y := 51.0 if is_v3 else 56.0
-	var fin_width := 3.2 if is_v3 else 2.45
-	var fin_height := 3.0 if is_v3 else 2.35
+	var fin_width := 3.675 if is_v3 else 2.45
+	var fin_height := 3.525 if is_v3 else 2.35
 	for fin_index in range(visual_grid_fin_count):
 		var angle_deg: float = 90.0*float(fin_index)
 		if is_v3:
