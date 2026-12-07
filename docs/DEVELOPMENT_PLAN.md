@@ -1,11 +1,11 @@
-# Development Plan — SFS-Inspired Starship Flight Sandbox
+# Development Plan — Starship Flight Sandbox
 
 **Revision:** 1.0  
 **Date:** 7 December 2026  
 **Status:** New direction / planning baseline  
 **Engine:** Godot 4.x (retain current engine family; no migration approved)  
 **Target:** Android first  
-**Working branch:** `rewrite/sfs-inspired-foundation`
+**Working branch:** `development`
 
 ## 1. Product definition
 
@@ -288,7 +288,7 @@ Exit: cohesive sandbox with launch, ship-return and booster-recovery loops acces
 Exit: documented green regression campaign, required device tests passed or explicitly waived, no critical/high blockers, verified release artifact and licence notices.
 
 ### Work discipline
-- One small, reviewable change set per task; stay on rewrite/sfs-inspired-foundation until explicit merge approval.
+- One small, reviewable change set per task; stay on development until explicit merge approval.
 - Never delete the preserved research archive or import entire upstream game frameworks.
 - Do not build the full UI before the state contract exists; temporary debug controls are acceptable.
 - Every new physics behaviour gets at least one nominal and one failure regression case.
