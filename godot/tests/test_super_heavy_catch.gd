@@ -35,10 +35,13 @@ func _make_landing_booster(vehicle_id: String) -> SuperHeavyVehicle:
 
 
 func _run() -> void:
+	var sensor_parent := Node3D.new()
+	sensor_parent.name = "CatchSensorTestParent"
+	root.add_child(sensor_parent)
 	var controller := CatchScript.new() as SuperHeavyCatchController
-	root.add_child(controller)
+	sensor_parent.add_child(controller)
 	await process_frame
-	_expect(controller.configure(root,Vector3.ZERO,0.0,51.0,10.0),"Booster catch controller should configure its two tower contact sensors.")
+	_expect(controller.configure(sensor_parent,Vector3.ZERO,0.0,51.0,10.0),"Booster catch controller should configure its two tower contact sensors.")
 	_expect(controller.left_sensor != null and controller.right_sensor != null,"Both independent grid-fin catch sensors should exist.")
 	var booster := await _make_landing_booster("booster_catch_qa")
 	booster.linear_velocity = Vector3(0.0,-0.5,0.0)
@@ -59,7 +62,7 @@ func _run() -> void:
 	var restored_controller := CatchScript.new() as SuperHeavyCatchController
 	root.add_child(restored_controller)
 	await process_frame
-	_expect(restored_controller.configure(root,Vector3.ZERO,0.0,51.0,10.0),"A second catch controller should configure for persistence restore.")
+	_expect(restored_controller.configure(sensor_parent,Vector3.ZERO,0.0,51.0,10.0),"A second catch controller should configure for persistence restore.")
 	_expect(restored_controller.restore_persistent_state(saved,booster),"Captured booster catch state should restore.")
 	_expect(restored_controller.contact_state == "CAPTURED","Restored catch controller should remain captured.")
 
@@ -81,6 +84,7 @@ func _run() -> void:
 
 	controller.queue_free()
 	restored_controller.queue_free()
+	sensor_parent.queue_free()
 	booster.queue_free()
 	missed_booster.queue_free()
 	timeout_booster.queue_free()
