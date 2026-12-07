@@ -4,7 +4,6 @@ extends RefCounted
 
 const StackModel = preload("res://simulation/vehicle_stack.gd")
 const FlightBody = preload("res://simulation/flight_state.gd")
-const Orbit = preload("res://simulation/orbit_model.gd")
 const AutopilotModel = preload("res://simulation/autopilot.gd")
 const FlightPlanModel = preload("res://simulation/flight_plan.gd")
 const LandingGuidanceModel = preload("res://simulation/landing_guidance.gd")
@@ -110,6 +109,9 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 	if active != null and active.attached:
 		active.propellant_mass_kg = maxf(0.0, active.propellant_mass_kg - burned)
 	_advance_plan_if_complete()
+	if landing_guidance_active and vehicle.position_m.y <= 0.5 and absf(vehicle.velocity_m_s.y) <= 2.0:
+		disengage_landing_guidance()
+		stop_plan()
 	if booster_body != null:
 		booster_body.step(dt, 0.0, booster_body.attitude_rad)
 	sample["autopilot_active"] = (autopilot.mode != AutopilotModel.Mode.OFF or landing_guidance_active) and not manual_override
@@ -178,21 +180,25 @@ func _apply_current_step() -> void:
 	var target := float(item.get("target_altitude_m", 100000.0))
 	match action:
 		"AUTOPILOT_VERTICAL":
-			autopilot.engage(FlightAutopilot.Mode.VERTICAL_ASCENT, target)
+			autopilot.engage(AutopilotModel.Mode.VERTICAL_ASCENT, target)
 		"AUTOPILOT_GRAVITY_TURN":
 			autopilot.engage(FlightAutopilot.Mode.GRAVITY_TURN, target)
 		"AUTOPILOT_TARGET_ALTITUDE":
 			autopilot.engage(FlightAutopilot.Mode.TARGET_ALTITUDE, target)
 		"IGNITE_ACTIVE_STAGE":
 			ignite_active_stage(float(item.get("throttle", 1.0)))
+			_advance_event_step()
 		"ARM_HOT_STAGING":
 			arm_hot_staging()
+			_advance_event_step()
 		"STAGE_SEPARATION":
 			separate_stage(float(item.get("separation_impulse_m_s", 2.0)))
+			_advance_event_step()
 		"LANDING_BURN":
 			engage_landing_guidance()
 		"LANDING_GUIDANCE_OFF":
 			disengage_landing_guidance()
+			_advance_event_step()
 		"CUTOFF":
 			disengage_landing_guidance()
 			autopilot.disengage()
@@ -216,3 +222,10 @@ func _advance_plan_if_complete() -> void:
 			stop_plan()
 		else:
 			_apply_current_step()
+
+func _advance_event_step() -> void:
+	current_step_index += 1
+	if current_step_index >= flight_plan.steps.size():
+		stop_plan()
+	else:
+		_apply_current_step()
