@@ -94,6 +94,7 @@ var landing_fuel_target_fraction := 0.18
 var landing_fuel_floor_fraction := 0.15
 var landing_burn_budget_seconds := 23.0
 var current_flap_deflections: Array[float] = [0.0,0.0,0.0,0.0]
+var flap_actuator_rate_rad_s := deg_to_rad(18.0)
 var flight_event_sequence := 0
 var last_flight_event := ""
 var last_flight_event_detail := ""
@@ -1393,6 +1394,7 @@ func _physics_process(delta: float) -> void:
 	if control_mode == "AUTOPILOT":
 		_update_automated_flight(delta,gravity,float(engines.get("sea_level_thrust_n",engines.get("thrust_per_engine_n",0.0))))
 	_step_engine_transients(delta)
+	_step_flap_actuators(delta)
 
 	aerodynamic_drag_n = 0.0
 	if air_speed > 0.05:
@@ -1458,15 +1460,22 @@ func _physics_process(delta: float) -> void:
 	_update_ocean_floating(delta,gravity)
 
 
-func _apply_flap_aerodynamics(air_direction: Vector3,q_pa: float,total_flap_area_m2: float) -> void:
+func _step_flap_actuators(delta: float) -> void:
 	if flap_pivots.is_empty():
 		return
 	var commands := _get_flap_commands()
-	var area_each := total_flap_area_m2 / float(maxi(flap_pivots.size(),1))
 	for i in range(mini(flap_pivots.size(),commands.size())):
-		var deflection := commands[i] * deg_to_rad(30.0)
-		current_flap_deflections[i] = deflection
-		flap_pivots[i].rotation.y = flap_base_angles[i] + deflection
+		var target_deflection := commands[i] * deg_to_rad(30.0)
+		current_flap_deflections[i] = FlightModel.rate_limit(current_flap_deflections[i],target_deflection,flap_actuator_rate_rad_s,delta)
+		flap_pivots[i].rotation.y = flap_base_angles[i] + current_flap_deflections[i]
+
+
+func _apply_flap_aerodynamics(air_direction: Vector3,q_pa: float,total_flap_area_m2: float) -> void:
+	if flap_pivots.is_empty():
+		return
+	var area_each := total_flap_area_m2 / float(maxi(flap_pivots.size(),1))
+	for i in range(mini(flap_pivots.size(),current_flap_deflections.size())):
+		var deflection := current_flap_deflections[i]
 		if q_pa < 25.0:
 			continue
 		# Approximate panel normal and centre of pressure from the same hinge rotation used visually.
@@ -1759,12 +1768,7 @@ func _update_visual_effects(air_speed: float, air_velocity: Vector3) -> void:
 	_mach_ring.visible = mach_number >= 1.0 and get_altitude_m() < 30000.0
 	_mach_ring.scale = Vector3.ONE * (1.0 + clampf((mach_number - 1.0) * 0.08,0.0,1.0))
 	_belly_flow.visible = dynamic_pressure_pa > 2500.0 and absf(global_basis.y.dot(air_velocity.normalized())) < 0.7 if air_speed > 1.0 else false
-	# Display the same per-surface deflection used by the aerodynamic force model.
-	var flap_commands := _get_flap_commands()
-	for i in range(mini(flap_pivots.size(),flap_commands.size())):
-		var deflection := flap_commands[i] * deg_to_rad(30.0)
-		current_flap_deflections[i] = deflection
-		flap_pivots[i].rotation.y = flap_base_angles[i] + deflection
+	# Flap pivots are updated by the rate-limited actuator model before force evaluation.
 
 
 func get_persistent_state() -> Dictionary:
@@ -1782,6 +1786,7 @@ func get_persistent_state() -> Dictionary:
 		"engine_gimbal_pitch_actual":engine_gimbal_pitch_actual.duplicate(),
 		"engine_gimbal_yaw_actual":engine_gimbal_yaw_actual.duplicate(),
 		"engine_health_fraction":engine_health_fraction.duplicate(),
+		"flap_deflections_rad":current_flap_deflections.duplicate(),
 		"control_mode":control_mode,
 		"autopilot_phase":autopilot_phase,
 		"flight_plan_type":flight_plan_type,
@@ -1880,6 +1885,11 @@ func apply_persistent_state(state: Dictionary) -> void:
 	var saved_gimbal_pitch: Array = state.get("engine_gimbal_pitch_actual",[])
 	var saved_gimbal_yaw: Array = state.get("engine_gimbal_yaw_actual",[])
 	var saved_health: Array = state.get("engine_health_fraction",[])
+	var saved_flap_deflections: Array = state.get("flap_deflections_rad",[])
+	for i in range(mini(current_flap_deflections.size(),saved_flap_deflections.size())):
+		current_flap_deflections[i] = clampf(float(saved_flap_deflections[i]),-deg_to_rad(30.0),deg_to_rad(30.0))
+		if i < flap_pivots.size():
+			flap_pivots[i].rotation.y = flap_base_angles[i] + current_flap_deflections[i]
 	for i in range(engine_running.size()):
 		engine_actual_throttle[i] = clampf(float(saved_actual_throttle[i]),0.0,1.0) if i < saved_actual_throttle.size() else 0.0
 		engine_start_elapsed_s[i] = maxf(float(saved_start_elapsed[i]),0.0) if i < saved_start_elapsed.size() else 0.0
