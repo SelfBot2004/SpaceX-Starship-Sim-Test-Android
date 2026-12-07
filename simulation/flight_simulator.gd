@@ -83,14 +83,16 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 		if commands.active:
 			throttle = float(commands.throttle)
 			pitch = float(commands.pitch_rad)
-		_advance_plan_if_complete()
 	_sync_active_stage_controls(throttle)
 	var before_propellant := vehicle.propellant_kg
-	var sample := vehicle.step(dt, throttle, pitch)
+	var active_feed = stack.active_stage()
+	var feed_limit := active_feed.propellant_mass_kg if active_feed != null else 0.0
+	var sample := vehicle.step(dt, throttle, pitch, Vector2.ZERO, feed_limit)
 	var burned := maxf(0.0, before_propellant - vehicle.propellant_kg)
 	var active = stack.active_stage()
 	if active != null and active.attached:
 		active.propellant_mass_kg = maxf(0.0, active.propellant_mass_kg - burned)
+	_advance_plan_if_complete()
 	if booster_body != null:
 		booster_body.step(dt, 0.0, booster_body.attitude_rad)
 	sample["autopilot_active"] = autopilot.mode != FlightAutopilot.Mode.OFF and not manual_override
