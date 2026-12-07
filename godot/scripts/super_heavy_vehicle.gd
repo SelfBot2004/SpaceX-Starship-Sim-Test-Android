@@ -593,6 +593,8 @@ func simulate_propulsion_step(delta_s: float, apply_to_body: bool = true) -> Dic
 	var requested_thrust := 0.0
 	var active_count := 0
 	var active_engines: Array[Dictionary] = []
+	var total_force_world := Vector3.ZERO
+	var total_torque_world := Vector3.ZERO
 	for index in range(engine_states.size()):
 		var engine := engine_states[index]
 		engine["restart_cooldown_remaining_s"] = maxf(float(engine.get("restart_cooldown_remaining_s",0.0))-delta_s,0.0)
@@ -647,14 +649,14 @@ func simulate_propulsion_step(delta_s: float, apply_to_body: bool = true) -> Dic
 			var gimbal: Vector2 = engine.get("gimbal_actual_rad",Vector2.ZERO)
 			var thrust_axis_local := Vector3(sin(gimbal.x),cos(gimbal.x)*cos(gimbal.y),sin(gimbal.y)).normalized()
 			var force_world := global_basis * thrust_axis_local * engine_thrust
-			# Convert this frame's engine force to a physics impulse. The joint solver
-			# then transfers the booster impulse through the locked stack connection.
-			apply_central_impulse(force_world * delta_s)
-			# While attached, the joint solver couples the stages and the current
-			# engine roster is treated as an axial resultant. Apply individual
-			# nozzle lever-arm moments only after the booster is a free body.
+			total_force_world += force_world
+			total_torque_world += (global_basis * local_position).cross(force_world)
+		if total_force_world.length_squared() > 0.0:
+			# Apply the complete engine resultant once per physics step. The joint
+			# solver transfers this booster impulse through the connected stack.
+			apply_central_impulse(total_force_world * delta_s)
 			if not stack_attached:
-				apply_torque_impulse((global_basis * local_position).cross(force_world) * delta_s)
+				apply_torque_impulse(total_torque_world * delta_s)
 	if propellant_remaining_kg <= 0.0:
 		for index in range(engine_states.size()):
 			engine_states[index]["running"] = false
