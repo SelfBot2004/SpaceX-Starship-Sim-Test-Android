@@ -30,6 +30,7 @@ var methane_tank_height_m := 22.0
 var dry_center_of_mass_y_m := 30.0
 var propellant_slosh_offset_m := Vector2.ZERO
 var current_inertia_kg_m2 := Vector3.ZERO
+var stack_attached := false
 var boostback_engine_count := 13
 var landing_engine_stage := "IDLE"
 var guidance_status := "IDLE"
@@ -471,10 +472,19 @@ func _sync_mass_properties() -> void:
 		oxidizer_tank_height_m,methane_tank_height_m,propellant_slosh_offset_m.x,propellant_slosh_offset_m.y
 	)
 	mass = float(properties.get("mass_kg",dry_mass_kg+propellant_remaining_kg))
-	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
-	center_of_mass = Vector3(float(properties.get("center_of_mass_x_m",0.0)),float(properties.get("center_of_mass_y_m",0.0)),float(properties.get("center_of_mass_z_m",0.0)))
 	current_inertia_kg_m2 = properties.get("inertia_kg_m2",Vector3.ZERO)
-	inertia = current_inertia_kg_m2
+	if not stack_attached:
+		center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
+		center_of_mass = Vector3(float(properties.get("center_of_mass_x_m",0.0)),float(properties.get("center_of_mass_y_m",0.0)),float(properties.get("center_of_mass_z_m",0.0)))
+		inertia = current_inertia_kg_m2
+
+
+func set_stack_attached(attached: bool) -> void:
+	stack_attached = attached
+	if stack_attached:
+		center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_AUTO
+	else:
+		_sync_mass_properties()
 
 
 func _update_tank_feed(delta_s: float, total_flow_kg_s: float) -> float:
@@ -879,6 +889,7 @@ func get_persistent_state() -> Dictionary:
 		"center_of_mass_m":[center_of_mass.x,center_of_mass.y,center_of_mass.z],
 		"inertia_kg_m2":[current_inertia_kg_m2.x,current_inertia_kg_m2.y,current_inertia_kg_m2.z],
 		"hot_staging_required":hot_staging_required,
+		"stack_attached":stack_attached,
 		"boostback_engine_count":boostback_engine_count,
 		"landing_engine_stage":landing_engine_stage,
 		"guidance_status":guidance_status,
@@ -962,6 +973,7 @@ func apply_persistent_state(state: Dictionary) -> bool:
 	if saved_slosh is Array and saved_slosh.size() >= 2:
 		propellant_slosh_offset_m = Vector2(float(saved_slosh[0]),float(saved_slosh[1]))
 	propellant_remaining_kg = remaining
+	stack_attached = bool(state.get("stack_attached",false))
 	_sync_mass_properties()
 	throttle_command = clampf(float(state.get("throttle_command", 0.0)), 0.0, 1.0)
 	control_mode = str(state.get("control_mode", "AUTOPILOT"))
