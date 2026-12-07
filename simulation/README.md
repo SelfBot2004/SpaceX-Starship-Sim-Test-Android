@@ -46,3 +46,9 @@ This is an analytical orbit utility layer, not yet an integrated orbital flight 
 - Telemetry records recovery phase and whether the tower catch envelope is met.
 - Flight plans support the `BOOSTER_RECOVERY` action and wait for the catch envelope before advancing.
 - The current controller is simplified planar guidance; it does not yet include grid-fin aerodynamics, engine relight constraints, full 6-DOF dynamics, tower contact geometry or a physical chopstick catch.
+
+
+## Entry and aerodynamic response
+- Flight state now calculates angle of attack from body attitude and relative flight-path direction, applies a bounded lift coefficient and lift force alongside drag, and reports AoA/Cl in telemetry.
+- Added an entry sequencer for entry, belly-flop, flip, landing-burn and touchdown phases. The simulator can execute it as an `ENTRY_SEQUENCE` flight-plan action.
+- Attitude slew rate is increased during the flip and reset after guidance ends. This is still a simplified 2D aerodynamic/control model; flap-specific force tables, heating, structural loads, 6-DOF attitude dynamics and realistic entry corridor logic remain open.
