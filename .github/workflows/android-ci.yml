@@ -52,6 +52,9 @@ jobs:
       - name: Run integrated flight execution tests
         run: godot --headless --path . --script res://qa/test_flight_execution.gd
 
+      - name: Run vehicle staging tests
+        run: godot --headless --path . --script res://qa/test_vehicle_staging.gd
+
       - name: Export Android debug APK
         run: |
           mkdir -p build/android
