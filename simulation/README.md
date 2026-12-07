@@ -38,3 +38,11 @@ This is an analytical orbit utility layer, not yet an integrated orbital flight 
 - Added a planar local-tangent insertion controller targeting circular velocity at a selected altitude.
 - Flight plans can use the `ORBITAL_INSERTION` action; it remains active until altitude, vertical speed and horizontal circular-speed tolerances are met.
 - This is not yet a full curved-Earth orbital propagator. The analytical two-body utilities remain separate; integration of a true inertial position/velocity state is a later physics upgrade.
+
+
+## Booster recovery guidance
+- Added a phased prototype controller for boostback, entry, landing and terminal approach.
+- The detached booster can be given an independent recovery guidance command through the simulator.
+- Telemetry records recovery phase and whether the tower catch envelope is met.
+- Flight plans support the `BOOSTER_RECOVERY` action and wait for the catch envelope before advancing.
+- The current controller is simplified planar guidance; it does not yet include grid-fin aerodynamics, engine relight constraints, full 6-DOF dynamics, tower contact geometry or a physical chopstick catch.
