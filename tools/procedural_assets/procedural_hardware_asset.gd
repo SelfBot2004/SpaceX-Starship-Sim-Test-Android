@@ -1,0 +1,149 @@
+@tool
+extends Node3D
+class_name ProceduralHardwareAsset
+
+## Modular first-pass Raptor / tower blockouts. Geometry is visual scaffolding, not certified engineering data.
+enum HardwareKind { RAPTOR_ENGINE, MECHAZILLA_TOWER }
+@export var hardware_kind: HardwareKind = HardwareKind.RAPTOR_ENGINE:
+	set(value):
+		hardware_kind = value
+		if is_inside_tree(): rebuild()
+@export var generate_all_lods := true:
+	set(value):
+		generate_all_lods = value
+		if is_inside_tree(): rebuild()
+@export_range(8, 96, 1) var radial_segments := 32
+
+const LOD_BEGIN := [0.0, 120.0, 300.0, 700.0, 1500.0]
+const LOD_END := [120.0, 300.0, 700.0, 1500.0, 3500.0]
+const STEEL := Color(0.58, 0.62, 0.65)
+const DARK := Color(0.16, 0.19, 0.22)
+const HOT := Color(0.29, 0.32, 0.35)
+const YELLOW := Color(0.82, 0.62, 0.18)
+
+func _ready() -> void:
+	rebuild()
+
+func _mat(c: Color, metallic := 0.65) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = c
+	m.metallic = metallic
+	m.roughness = 0.48
+	return m
+
+func _box(parent: Node3D, name: String, size: Vector3, pos: Vector3, mat: Material, rot := 0.0) -> void:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	var node := MeshInstance3D.new()
+	node.name = name
+	node.mesh = mesh
+	node.material_override = mat
+	node.position = pos
+	node.rotation.y = rot
+	parent.add_child(node)
+
+func _cylinder(parent: Node3D, name: String, radius: float, height: float, pos: Vector3, mat: Material, sides: int) -> void:
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius * 0.82
+	mesh.bottom_radius = radius
+	mesh.height = height
+	mesh.radial_segments = sides
+	var node := MeshInstance3D.new()
+	node.name = name
+	node.mesh = mesh
+	node.material_override = mat
+	node.position = pos
+	parent.add_child(node)
+
+func _beam(parent: Node3D, name: String, a: Vector3, b: Vector3, width: float, mat: Material) -> void:
+	var d := b - a
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = width
+	mesh.bottom_radius = width
+	mesh.height = d.length()
+	mesh.radial_segments = 6
+	var node := MeshInstance3D.new()
+	node.name = name
+	node.mesh = mesh
+	node.material_override = mat
+	node.position = (a + b) * 0.5
+	node.basis = Basis(Quaternion(Vector3.UP, d.normalized()))
+	parent.add_child(node)
+
+func rebuild() -> void:
+	for child in get_children():
+		remove_child(child)
+		child.queue_free()
+	var tiers := 5 if generate_all_lods else 1
+	for lod in range(tiers):
+		var tier := Node3D.new()
+		tier.name = "LOD%d" % lod
+		add_child(tier)
+		if hardware_kind == HardwareKind.RAPTOR_ENGINE:
+			_build_raptor(tier, lod)
+		else:
+			_build_tower(tier, lod)
+		for n in tier.get_children():
+			if n is GeometryInstance3D:
+				n.visibility_range_begin = LOD_BEGIN[lod] if generate_all_lods else 0.0
+				n.visibility_range_end = LOD_END[lod] if generate_all_lods else 100000.0
+
+func _build_raptor(root: Node3D, lod: int) -> void:
+	var steel := _mat(STEEL)
+	var dark := _mat(DARK)
+	var hot := _mat(HOT)
+	# Engine coordinate: chamber at y=0; nozzle expands downward to negative Y.
+	_cylinder(root, "Combustion_chamber", 0.42, 0.95, Vector3(0, 0.35, 0), steel, max(8, radial_segments >> lod))
+	_cylinder(root, "Throat", 0.25, 0.45, Vector3(0, -0.32, 0), hot, max(8, radial_segments >> lod))
+	_cylinder(root, "Nozzle_exit_bell", 0.72, 1.45, Vector3(0, -1.22, 0), dark, max(8, radial_segments >> lod))
+	_cylinder(root, "Injector_head", 0.46, 0.16, Vector3(0, 0.92, 0), hot, max(8, radial_segments >> lod))
+	_box(root, "Turbopump_module", Vector3(0.72, 0.58, 0.62), Vector3(0.58, 0.55, 0), steel)
+	_box(root, "Valve_module", Vector3(0.38, 0.34, 0.48), Vector3(-0.55, 0.62, 0.12), dark)
+	if lod <= 2:
+		for i in range(6):
+			var a := TAU * float(i) / 6.0
+			var start := Vector3(cos(a) * 0.4, 0.6, sin(a) * 0.4)
+			var finish := Vector3(cos(a) * 0.68, -0.12, sin(a) * 0.68)
+			_beam(root, "Chamber_pipe_%d" % i, start, finish, 0.045, steel)
+		# Gimbal ring and trunnion stubs are independent of the engine body.
+		_cylinder(root, "Gimbal_outer_ring", 0.86, 0.12, Vector3(0, -0.12, 0), hot, max(12, radial_segments >> lod))
+		_beam(root, "Gimbal_trunnion_left", Vector3(-0.9, -0.12, 0), Vector3(-1.15, -0.12, 0), 0.09, steel)
+		_beam(root, "Gimbal_trunnion_right", Vector3(0.9, -0.12, 0), Vector3(1.15, -0.12, 0), 0.09, steel)
+	if lod == 0:
+		for i in range(12):
+			var a := TAU * float(i) / 12.0
+			_beam(root, "Nozzle_stiffener_%02d" % i, Vector3(cos(a) * 0.42, -0.55, sin(a) * 0.42), Vector3(cos(a) * 0.68, -1.8, sin(a) * 0.68), 0.025, steel)
+
+func _build_tower(root: Node3D, lod: int) -> void:
+	var steel := _mat(STEEL)
+	var dark := _mat(DARK)
+	var safety := _mat(YELLOW, 0.35)
+	var half := 6.0
+	var height := 145.0
+	var corners := [Vector3(-half, 0, -half), Vector3(half, 0, -half), Vector3(half, 0, half), Vector3(-half, 0, half)]
+	for i in range(4):
+		var p := corners[i]
+		_beam(root, "Tower_leg_%d" % i, p, p + Vector3(0, height, 0), 0.42, steel)
+		_beam(root, "Tower_foot_%d" % i, p + Vector3(-1, 0, 0), p + Vector3(1, 0, 0), 0.6, dark)
+	var floors := 5 if lod < 3 else 2
+	for floor_index in range(floors + 1):
+		var y := height * float(floor_index) / floors
+		for i in range(4):
+			_beam(root, "Cross_member_%d_%d" % [floor_index, i], corners[i] + Vector3(0, y, 0), corners[(i + 1) % 4] + Vector3(0, y, 0), 0.18, steel)
+			if floor_index < floors and lod <= 2:
+				var next_y := height * float(floor_index + 1) / floors
+				_beam(root, "X_brace_A_%d_%d" % [floor_index, i], corners[i] + Vector3(0, y, 0), corners[(i + 1) % 4] + Vector3(0, next_y, 0), 0.11, dark)
+				_beam(root, "X_brace_B_%d_%d" % [floor_index, i], corners[(i + 1) % 4] + Vector3(0, y, 0), corners[i] + Vector3(0, next_y, 0), 0.11, dark)
+	# Carriage, twin chopsticks and end contact pads are articulated design modules.
+	var carriage := Node3D.new()
+	carriage.name = "Carriage_moving_group"
+	carriage.position.y = 88.0
+	root.add_child(carriage)
+	_box(carriage, "Carriage_crosshead", Vector3(15.0, 5.0, 4.0), Vector3(0, 0, 0), dark)
+	_box(carriage, "Chopstick_left", Vector3(3.0, 3.0, 32.0), Vector3(-7.0, 2.0, -19.0), steel, -0.08)
+	_box(carriage, "Chopstick_right", Vector3(3.0, 3.0, 32.0), Vector3(7.0, 2.0, -19.0), steel, 0.08)
+	_box(carriage, "Left_contact_pad", Vector3(3.4, 1.2, 4.0), Vector3(-7.0, 2.0, -34.0), safety)
+	_box(carriage, "Right_contact_pad", Vector3(3.4, 1.2, 4.0), Vector3(7.0, 2.0, -34.0), safety)
+	if lod <= 1:
+		_box(root, "Service_elevator", Vector3(4.0, 8.0, 4.0), Vector3(7.5, 48.0, 0), dark)
+		_box(root, "Cable_and_pipe_rack", Vector3(1.1, 92.0, 1.4), Vector3(-7.0, 65.0, 4.0), safety)
