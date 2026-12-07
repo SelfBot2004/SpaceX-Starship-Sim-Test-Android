@@ -117,7 +117,7 @@ func _run() -> void:
 	_expect(booster.set_flight_phase("SECURED"), "Booster should transition to secured.")
 	_expect(booster.set_engine_running("engine_a", true) == false, "Secured booster must reject engine starts.")
 	_expect(not booster.apply_persistent_state({"configuration_id":"qa_booster_config","propellant_remaining_kg":20000.0,"engine_states":[]}), "Invalid restored propellant or engine roster must be rejected.")
-	var profile_json := JSON.parse_string(FileAccess.get_file_as_string("res://config/super_heavy_v3.json"))
+	var profile_json: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://config/super_heavy_v3.json"))
 	_expect(profile_json is Dictionary,"Evidence-labelled Super Heavy V3 profile must parse.")
 	var v3_profile_booster := BoosterScene.instantiate() as SuperHeavyVehicle
 	root.add_child(v3_profile_booster)
@@ -164,7 +164,7 @@ func _run() -> void:
 	_expect(int(landing_terminal.get("selected_engine_count",0)) == 3 and v3_profile_booster.landing_engine_stage == "TERMINAL_3","Terminal landing stage should transition to three centre engines.")
 	v3_profile_booster.queue_free()
 	await process_frame
-	var v2_profile_json := JSON.parse_string(FileAccess.get_file_as_string("res://config/super_heavy_v2.json"))
+	var v2_profile_json: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://config/super_heavy_v2.json"))
 	_expect(v2_profile_json is Dictionary,"Evidence-labelled Super Heavy V2 profile must parse.")
 	var v2_profile_booster := BoosterScene.instantiate() as SuperHeavyVehicle
 	root.add_child(v2_profile_booster)
