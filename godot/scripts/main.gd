@@ -1517,6 +1517,9 @@ func _on_flight_plan_requested(plan: Dictionary) -> void:
 	if requested_profile.is_empty():
 		hud.show_debug_log_error("The selected research vehicle profile could not be loaded.")
 		return
+	if not bool(requested_profile.get("playable_recovery",true)):
+		hud.show_debug_log_error("This research profile is reference-only; its documented recovery mode is not playable in this build.")
+		return
 	if str(plan.get("type","SUBORBITAL")) == "ORBITAL" and requested_profile_id not in ["v1_ship","v2_ship","v3_ship"]:
 		hud.show_debug_log_error("Orbital mode is not available for this high-altitude prototype configuration.")
 		return
