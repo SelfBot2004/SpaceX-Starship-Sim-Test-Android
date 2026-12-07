@@ -372,3 +372,11 @@ This ledger records code that has been added to the rewrite branch; it does not 
 - Added entry/belly-flop/flip/landing-burn/touchdown sequencing and a configurable faster attitude slew during the flip.
 - Added dedicated aerodynamic and entry-guidance regression scripts to CI.
 - This is still a 2D prototype: no grid-fin/flap force maps, thermal protection model, structural loads, 6-DOF attitude dynamics or validated entry corridor are claimed.
+
+
+### Flight console and default mission update
+
+- The default saved-plan template now runs vertical ascent, gravity turn, local-tangent orbital insertion to a configurable target altitude, then engine cutoff.
+- The Android console now exposes a selectable plan-step index, target-altitude editing, JSON save/load and run controls.
+- Live telemetry now includes active stage and angle of attack in addition to time, altitude, speed, fuel, and dynamic pressure.
+- Added an execution regression case for a plan advancing from a triggered ascent step into terminal cutoff.
