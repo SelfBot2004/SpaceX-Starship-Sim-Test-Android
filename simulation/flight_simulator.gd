@@ -182,7 +182,7 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 		throttle = float(orbital_command.throttle)
 		pitch = float(orbital_command.pitch_rad)
 	elif landing_guidance_active and not manual_override:
-		var landing_command: Dictionary = landing_guidance.compute(vehicle.position_m.y, vehicle.velocity_m_s.y, vehicle.total_mass_kg(), vehicle.thrust_vacuum_n, dt)
+		var landing_command: Dictionary = landing_guidance.compute(vehicle.position_m.y, vehicle.velocity_m_s.y, vehicle.total_mass_kg(), vehicle.thrust_vacuum_n, dt, vehicle.velocity_m_s.x)
 		throttle = float(landing_command.throttle)
 		pitch = float(landing_command.pitch_rad)
 	elif plan_running and current_step_index < flight_plan.steps.size():
