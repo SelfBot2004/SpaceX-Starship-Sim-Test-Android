@@ -30,6 +30,7 @@ var rcs_active := false
 var rcs_demand := 0.0
 var catch_arms_ready := false
 var catch_latched := false
+var catch_restore_pending := false
 var catch_latch_joints: Array[Generic6DOFJoint3D] = []
 var left_pin_contact_body: StaticBody3D
 var right_pin_contact_body: StaticBody3D
@@ -1274,6 +1275,7 @@ func get_persistent_state() -> Dictionary:
 		"engine_out_triggered":engine_out_triggered,
 		"engine_out_index":engine_out_index,
 		"catch_arms_ready":catch_arms_ready,
+		"catch_latched":catch_latched,
 		"target_position_m":[target_position.x,target_position.y,target_position.z],
 		"landing_destination_id":landing_destination_id,
 		"catch_height_m":catch_height_m,
@@ -1289,6 +1291,10 @@ func get_persistent_state() -> Dictionary:
 func apply_persistent_state(state: Dictionary) -> void:
 	if state.is_empty():
 		return
+	# Recreate physical catch constraints from pad contacts after a caught-vehicle
+	# World restore; never persist runtime Joint instance IDs.
+	_release_physical_catch_latch()
+	var saved_catch_state := bool(state.get("catch_latched",false))
 	# Freeze the rigid body while restoring its transform and velocities so the
 	# next physics tick cannot overwrite a partially restored World snapshot.
 	freeze = true
@@ -1339,6 +1345,7 @@ func apply_persistent_state(state: Dictionary) -> void:
 	engine_out_triggered = bool(state.get("engine_out_triggered",false))
 	engine_out_index = int(state.get("engine_out_index",-1))
 	catch_arms_ready = bool(state.get("catch_arms_ready",false))
+	catch_restore_pending = saved_catch_state or str(state.get("autopilot_phase","")) == "CAUGHT"
 	var target_data: Array = state.get("target_position_m",[])
 	if target_data.size() >= 3:
 		target_position = Vector3(float(target_data[0]),float(target_data[1]),float(target_data[2]))
@@ -1352,8 +1359,8 @@ func apply_persistent_state(state: Dictionary) -> void:
 	var saved_atmosphere: Variant = state.get("atmosphere_settings",{})
 	if saved_atmosphere is Dictionary:
 		set_atmosphere_settings(saved_atmosphere)
-	freeze = false
-	sleeping = false
+	freeze = catch_restore_pending
+	sleeping = catch_restore_pending
 
 
 func get_altitude_m() -> float:
@@ -1564,7 +1571,8 @@ func _on_right_pin_body_exited(body: Node3D) -> void:
 
 
 func _update_autopilot_touchdown() -> void:
-	if control_mode != "AUTOPILOT" or autopilot_phase != "LANDING" or not catch_arms_ready or catch_latched:
+	var restoring_latch := autopilot_phase == "CAUGHT" and catch_restore_pending
+	if control_mode != "AUTOPILOT" or (autopilot_phase != "LANDING" and not restoring_latch) or not catch_arms_ready or catch_latched:
 		return
 	# Pin-mounted Area3D sensors report overlap with the two named pad bodies.
 	# The corresponding CollisionShape3D pin proxies remain part of the rigid body,
@@ -1586,6 +1594,9 @@ func _update_autopilot_touchdown() -> void:
 	# The Ship remains a dynamic rigid body. Two locked joints transfer its residual
 	# translational and rotational loads into the two chopstick pad bodies.
 	catch_latched = true
+	catch_restore_pending = false
+	freeze = false
+	sleeping = false
 	autopilot_phase = "CAUGHT"
 	touchdown_detected = true
 	throttle_command = 0.0
@@ -1637,6 +1648,7 @@ func _release_physical_catch_latch() -> void:
 			joint.free()
 	catch_latch_joints.clear()
 	catch_latched = false
+	catch_restore_pending = false
 	left_pin_contact_body = null
 	right_pin_contact_body = null
 

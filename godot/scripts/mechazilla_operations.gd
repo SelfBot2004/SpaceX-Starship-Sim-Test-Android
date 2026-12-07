@@ -264,7 +264,7 @@ func update_system(delta: float, active_vehicle: FlightVehicle) -> void:
 		arm_pivots[i].position.x = side*lerpf(11.5,5.25,arm_extension)
 		arm_pivots[i].position.y = carriage_height
 		arm_pivots[i].rotation.y = arm_sweep_yaw + side*deg_to_rad(lerpf(42.0 if residential_mode else 8.0,0.0,arm_extension))
-	vehicle.catch_arms_ready = catch_enabled and phase == "LANDING" and arm_extension >= 0.98
+	vehicle.catch_arms_ready = catch_enabled and arm_extension >= 0.98 and (phase == "LANDING" or (phase == "CAUGHT" and vehicle.catch_restore_pending))
 	carriage.position.y = carriage_height
 	service_boom.rotation.y = deg_to_rad(18.0 if fuel_service_active else -72.0)
 	if service_hose != null:
