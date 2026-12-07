@@ -114,13 +114,19 @@ func _build_olm(steel: Material, concrete: Material, dark: Material, yellow: Mat
 		_box(base, label + "_QD_pedestal", Vector3(2.0, 5.0, 2.0), Vector3(x, 3.0, 0), dark)
 		_beam(base, label + "_QD_arm", Vector3(x, 5.0, 0), Vector3(x * 0.55, 7.0, 0), 0.32, steel)
 		_cylinder(base, label + "_umbilical_coupling", 0.48, 0.7, Vector3(x * 0.55, 7.0, 0), pipe_mat, 16)
-	# Perimeter deluge header and risers.
-	_cylinder(base, "Deluge_header_ring", 9.4, 0.22, Vector3(0, 3.0, 0), ox, 48)
-	if detail_level <= 2:
-		for i in range(12):
-			var a := TAU * float(i) / 12.0
-			var p := Vector3(cos(a) * 9.4, 3.2, sin(a) * 9.4)
-			_beam(base, "Deluge_riser_%02d" % i, p, p + Vector3(0, 2.4, 0), 0.08, ox)
+	# Perimeter deluge header: segmented pipework, not a solid disc masquerading as a pipe.
+	# The ring, risers and nozzle heads are independent visual modules for later fluid-system binding.
+	for i in range(12):
+		var a0 := TAU * float(i) / 12.0
+		var a1 := TAU * float(i + 1) / 12.0
+		var p0 := Vector3(cos(a0) * 9.4, 3.0, sin(a0) * 9.4)
+		var p1 := Vector3(cos(a1) * 9.4, 3.0, sin(a1) * 9.4)
+		_beam(base, "Deluge_header_pipe_segment_%02d" % i, p0, p1, 0.12, ox)
+		if detail_level <= 2:
+			var riser_top := p0 + Vector3(0, 2.4, 0)
+			_beam(base, "Deluge_riser_%02d" % i, p0, riser_top, 0.08, ox)
+			_cylinder(base, "Deluge_nozzle_head_%02d" % i, 0.16, 0.3, riser_top, steel, 10)
+			_box(base, "Deluge_pipe_saddle_%02d" % i, Vector3(0.42, 0.12, 0.42), p0 + Vector3(0, -0.2, 0), dark)
 	# Pad 2 study includes a bidirectional flame-diverter proxy; Pad 1 is separate.
 	if ground_kind == GroundKind.OLM_PAD2_STUDY:
 		_box(base, "Bidirectional_flame_diverter_body", Vector3(18, 2.4, 9), Vector3(0, 1.0, -19), dark)
