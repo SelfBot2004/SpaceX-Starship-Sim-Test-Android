@@ -209,3 +209,20 @@ Implemented on the development branch:
 - `qa/test_sprite_assets.gd` checks the new CanvasTexture resources, their map channels and matching vehicle atlas dimensions. `qa/test_sprite_visual_manifest.gd` checks the variant/material manifest.
 
 These are technical foundations and first-pass procedural maps, not finished photographic-quality artwork. The directional azimuth view sets, calibrated generation-specific silhouettes, detailed Mechazilla/site sprite kits and actual device lighting/performance validation remain outstanding. The current normal/specular maps are stylised starting maps and must be replaced/refined against licensed references and inspected in-engine before they are called production-ready.
+
+
+## 10. Dual-tower Starbase requirement
+
+The initial Starbase world must show two distinct launch/catch installations, not a duplicated single tower sprite:
+- Pad 1 / Tower 1 uses its own historic structure and launch-mount artwork.
+- Pad 2 / Tower 2 uses its own updated structure and redesigned mount artwork.
+- Each has a visible paired chopstick arm set, separate pivots and contact pads.
+- Either tower can be selected to catch either Starship Ship or Super Heavy Booster. Their availability is independent.
+
+The first-pass atlas is `assets/sprites/starbase_dual_tower_atlas.svg`. The visual layer currently draws both tower silhouettes, paired inward-facing arms and separate Pad 1/Pad 2 mounts. The arms have a small idle pose variation only; true carriage/arm controller animation remains a follow-up.
+
+The simulation contract is `simulation/catch_tower_registry.gd`. It validates vehicle compatibility, tower availability, horizontal alignment, catch height, relative speed and attitude. `FlightSimulator` exposes separate Ship and Booster tower selection and catch-attempt methods; the booster recovery path uses the selected tower and records a tower-specific catch event when the simplified envelope passes.
+
+Reference baseline: SpaceX's official update describes the redesigned Pad 2 launch mount and shorter, faster chopsticks, while the November 2026 Flight 15 coverage documents the first Ship tower catch. These are distinct observations and should not be blended into a generic one-size-fits-all tower. Sources: https://new.spacex.com/updates and https://spaceflightnow.com/2026/11/13/live-coverage-starship-flight-15-attempts-to-recover-full-vehicle-in-double-launch-pad-catch/.
+
+**Not yet complete:** reference-calibrated dimensions, full carriage and arm kinematics, physical contact proxies, structural/load limits, Ship return guidance to either tower, and device visual/performance acceptance.
