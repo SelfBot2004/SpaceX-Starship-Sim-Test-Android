@@ -77,6 +77,8 @@ func start_plan(plan: FlightPlan = null) -> bool:
 func stop_plan() -> void:
 	plan_running = false
 	autopilot.disengage()
+	landing_guidance_active = false
+	orbital_guidance_active = false
 
 func engage_landing_guidance() -> void:
 	landing_guidance.reset()
