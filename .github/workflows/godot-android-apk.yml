@@ -2,13 +2,13 @@ name: Godot Android Flight Test APK
 
 on:
   push:
-    branches: [ main, 'phase/**' ]
+    branches: [ main, 'phase/**', 'feature/**' ]
     paths:
       - 'godot/**'
       - 'tools/fetch_starship_v3_asset.sh'
       - '.github/workflows/godot-android-apk.yml'
   pull_request:
-    branches: [ main, 'phase/**' ]
+    branches: [ main, 'phase/**', 'feature/**' ]
     paths:
       - 'godot/**'
       - 'tools/fetch_starship_v3_asset.sh'
