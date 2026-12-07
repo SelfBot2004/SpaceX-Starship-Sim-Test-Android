@@ -3,6 +3,8 @@ class_name SuperHeavyVehicle
 
 const STANDARD_GRAVITY_M_S2: float = 9.80665
 const HotStagingRingScript = preload("res://scripts/hot_staging_ring.gd")
+const PropellantSystem = preload("res://scripts/propellant_system.gd")
+const FlightModel = preload("res://scripts/flight_model.gd")
 const VALID_PHASES: Array[String] = ["PAD", "ASCENT", "STAGING", "BOOSTBACK", "ENTRY", "LANDING", "SECURED", "FAILED"]
 
 var vehicle_id: String = "super_heavy_001"
@@ -10,6 +12,24 @@ var configuration_id: String = ""
 var dry_mass_kg: float = 0.0
 var propellant_capacity_kg: float = 0.0
 var propellant_remaining_kg: float = 0.0
+var oxidizer_initial_kg := 0.0
+var oxidizer_remaining_kg := 0.0
+var methane_initial_kg := 0.0
+var methane_remaining_kg := 0.0
+var oxidizer_mass_fraction := 0.783
+var oxidizer_tank_pressure_pa := 4.5e6
+var methane_tank_pressure_pa := 4.5e6
+var nominal_feed_pressure_pa := 4.5e6
+var minimum_feed_pressure_pa := 2.0e6
+var tank_pressure_recovery_pa_s := 250000.0
+var tank_pressure_depletion_pa_s := 450000.0
+var oxidizer_tank_bottom_y_m := 43.0
+var oxidizer_tank_height_m := 22.0
+var methane_tank_bottom_y_m := 17.0
+var methane_tank_height_m := 22.0
+var dry_center_of_mass_y_m := 30.0
+var propellant_slosh_offset_m := Vector2.ZERO
+var current_inertia_kg_m2 := Vector3.ZERO
 var throttle_command: float = 0.0
 var control_mode: String = "AUTOPILOT"
 var flight_phase: String = "PAD"
@@ -384,15 +404,60 @@ func configure(configuration: Dictionary) -> bool:
 	dry_mass_kg = requested_dry_mass
 	propellant_capacity_kg = requested_propellant
 	propellant_remaining_kg = requested_propellant
+	var oxidizer_fraction := clampf(float(configuration.get("oxidizer_mass_fraction",0.783)),0.05,0.95)
+	oxidizer_mass_fraction = oxidizer_fraction
+	var tank_split := PropellantSystem.split_mass(requested_propellant,oxidizer_mass_fraction)
+	oxidizer_initial_kg = float(tank_split.oxidizer_kg)
+	oxidizer_remaining_kg = oxidizer_initial_kg
+	methane_initial_kg = float(tank_split.fuel_kg)
+	methane_remaining_kg = methane_initial_kg
+	oxidizer_tank_pressure_pa = maxf(float(configuration.get("oxidizer_tank_pressure_pa",4.5e6)),0.0)
+	methane_tank_pressure_pa = maxf(float(configuration.get("methane_tank_pressure_pa",4.5e6)),0.0)
+	nominal_feed_pressure_pa = maxf(float(configuration.get("nominal_feed_pressure_pa",4.5e6)),1.0)
+	minimum_feed_pressure_pa = clampf(float(configuration.get("minimum_feed_pressure_pa",2.0e6)),0.0,nominal_feed_pressure_pa-1.0)
+	tank_pressure_recovery_pa_s = maxf(float(configuration.get("tank_pressure_recovery_pa_s",250000.0)),0.0)
+	tank_pressure_depletion_pa_s = maxf(float(configuration.get("tank_pressure_depletion_pa_s",450000.0)),0.0)
+	oxidizer_tank_bottom_y_m = float(configuration.get("oxidizer_tank_bottom_y_m",43.0))
+	oxidizer_tank_height_m = maxf(float(configuration.get("oxidizer_tank_height_m",22.0)),0.1)
+	methane_tank_bottom_y_m = float(configuration.get("methane_tank_bottom_y_m",17.0))
+	methane_tank_height_m = maxf(float(configuration.get("methane_tank_height_m",22.0)),0.1)
+	dry_center_of_mass_y_m = float(configuration.get("dry_center_of_mass_y_m",30.0))
+	propellant_slosh_offset_m = Vector2.ZERO
 	engine_states = validated_engines
 	aerodynamic_surfaces = validated_surfaces
 	mission_id = str(configuration.get("mission_id", ""))
 	recovery_target_id = str(configuration.get("recovery_target_id", ""))
-	mass = dry_mass_kg + propellant_remaining_kg
+	_sync_mass_properties()
 	flight_phase = "PAD"
 	throttle_command = 0.0
 	configured = true
 	return true
+
+
+func _sync_mass_properties() -> void:
+	var oxidizer_fill := oxidizer_remaining_kg/maxf(oxidizer_initial_kg,0.001)
+	var methane_fill := methane_remaining_kg/maxf(methane_initial_kg,0.001)
+	var oxidizer_centroid := PropellantSystem.tank_liquid_centroid_y(oxidizer_tank_bottom_y_m,oxidizer_tank_height_m,oxidizer_fill)
+	var methane_centroid := PropellantSystem.tank_liquid_centroid_y(methane_tank_bottom_y_m,methane_tank_height_m,methane_fill)
+	var properties := FlightModel.tank_mass_properties(
+		dry_mass_kg,oxidizer_remaining_kg,methane_remaining_kg,dry_center_of_mass_y_m,
+		oxidizer_centroid,methane_centroid,4.5,visual_overall_height,
+		oxidizer_tank_height_m,methane_tank_height_m,propellant_slosh_offset_m.x,propellant_slosh_offset_m.y
+	)
+	mass = float(properties.get("mass_kg",dry_mass_kg+propellant_remaining_kg))
+	center_of_mass = Vector3(float(properties.get("center_of_mass_x_m",0.0)),float(properties.get("center_of_mass_y_m",0.0)),float(properties.get("center_of_mass_z_m",0.0)))
+	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
+	current_inertia_kg_m2 = properties.get("inertia_kg_m2",Vector3.ZERO)
+	inertia = current_inertia_kg_m2
+
+
+func _update_tank_feed(delta_s: float, total_flow_kg_s: float) -> float:
+	var draw_fraction := clampf(total_flow_kg_s/maxf(propellant_remaining_kg,1.0),0.0,1.0)
+	oxidizer_tank_pressure_pa = PropellantSystem.pressure_step(oxidizer_tank_pressure_pa,nominal_feed_pressure_pa,draw_fraction,delta_s,tank_pressure_recovery_pa_s,tank_pressure_depletion_pa_s)
+	methane_tank_pressure_pa = PropellantSystem.pressure_step(methane_tank_pressure_pa,nominal_feed_pressure_pa,draw_fraction,delta_s,tank_pressure_recovery_pa_s,tank_pressure_depletion_pa_s)
+	var oxidizer_feed := PropellantSystem.feed_pressure_fraction(oxidizer_tank_pressure_pa,minimum_feed_pressure_pa,nominal_feed_pressure_pa)
+	var methane_feed := PropellantSystem.feed_pressure_fraction(methane_tank_pressure_pa,minimum_feed_pressure_pa,nominal_feed_pressure_pa)
+	return minf(oxidizer_feed,methane_feed)
 
 
 func set_throttle(value: float) -> void:
@@ -479,23 +544,21 @@ func set_flight_phase(next_phase: String) -> bool:
 # Engine performance is supplied by the selected configuration; no universal Raptor values are assumed.
 func simulate_propulsion_step(delta_s: float, apply_to_body: bool = true) -> Dictionary:
 	if not configured or not is_finite(delta_s) or delta_s <= 0.0:
-		return {"valid": false, "reason": "invalid_configuration_or_delta"}
+		return {"valid":false,"reason":"invalid_configuration_or_delta"}
 	var requested_flow := 0.0
 	var requested_thrust := 0.0
 	var active_count := 0
 	var active_engines: Array[Dictionary] = []
 	for index in range(engine_states.size()):
 		var engine := engine_states[index]
-		var cooldown := maxf(float(engine.get("restart_cooldown_remaining_s",0.0))-delta_s,0.0)
-		engine["restart_cooldown_remaining_s"] = cooldown
-		var healthy := float(engine.get("health_fraction",1.0)) > 0.0
-		var running := bool(engine.get("running",false)) and healthy and propellant_remaining_kg > 0.0
+		engine["restart_cooldown_remaining_s"] = maxf(float(engine.get("restart_cooldown_remaining_s",0.0))-delta_s,0.0)
+		var running := bool(engine.get("running",false)) and float(engine.get("health_fraction",1.0)) > 0.0 and propellant_remaining_kg > 0.0
 		if running:
 			engine["ignition_elapsed_s"] = float(engine.get("ignition_elapsed_s",0.0))+delta_s
 		var ignition_ready := float(engine.get("ignition_elapsed_s",0.0)) >= float(engine.get("ignition_delay_s",0.0))
 		var target_throttle := throttle_command if running and ignition_ready else 0.0
-		var rate := float(engine.get("spool_rate_per_s",8.0)) if target_throttle > float(engine.get("actual_throttle",0.0)) else float(engine.get("shutdown_rate_per_s",5.0))
-		var actual := move_toward(float(engine.get("actual_throttle",0.0)),target_throttle,rate*delta_s)
+		var spool_rate := float(engine.get("spool_rate_per_s",8.0)) if target_throttle > float(engine.get("actual_throttle",0.0)) else float(engine.get("shutdown_rate_per_s",5.0))
+		var actual := move_toward(float(engine.get("actual_throttle",0.0)),target_throttle,spool_rate*delta_s)
 		actual = clampf(actual*float(engine.get("health_fraction",1.0)),0.0,1.0)
 		engine["actual_throttle"] = actual
 		engine_states[index] = engine
@@ -507,15 +570,25 @@ func simulate_propulsion_step(delta_s: float, apply_to_body: bool = true) -> Dic
 		requested_thrust += thrust
 		active_count += 1
 		active_engines.append({"position_m":engine["position_m"],"thrust_n":thrust})
+	var feed_fraction := _update_tank_feed(delta_s,requested_flow)
 	var requested_mass := requested_flow*delta_s
-	var delivery_fraction := 1.0
-	if requested_mass > propellant_remaining_kg and requested_mass > 0.0:
-		delivery_fraction = propellant_remaining_kg/requested_mass
-	var consumed := minf(requested_mass,propellant_remaining_kg)
+	var requested_oxidizer := requested_mass*oxidizer_mass_fraction
+	var requested_methane := requested_mass*(1.0-oxidizer_mass_fraction)
+	var delivery_fraction := feed_fraction
+	if requested_oxidizer > oxidizer_remaining_kg and requested_oxidizer > 0.0:
+		delivery_fraction = minf(delivery_fraction,oxidizer_remaining_kg/requested_oxidizer)
+	if requested_methane > methane_remaining_kg and requested_methane > 0.0:
+		delivery_fraction = minf(delivery_fraction,methane_remaining_kg/requested_methane)
+	delivery_fraction = clampf(delivery_fraction,0.0,1.0)
+	var consumed := requested_mass*delivery_fraction
+	var oxidizer_consumed := requested_oxidizer*delivery_fraction
+	var methane_consumed := requested_methane*delivery_fraction
+	oxidizer_remaining_kg = maxf(oxidizer_remaining_kg-oxidizer_consumed,0.0)
+	methane_remaining_kg = maxf(methane_remaining_kg-methane_consumed,0.0)
+	propellant_remaining_kg = oxidizer_remaining_kg+methane_remaining_kg
 	var delivered_thrust := requested_thrust*delivery_fraction
 	var delivered_flow := requested_flow*delivery_fraction
-	propellant_remaining_kg = maxf(propellant_remaining_kg-consumed,0.0)
-	mass = dry_mass_kg+propellant_remaining_kg
+	_sync_mass_properties()
 	if apply_to_body and delivered_thrust > 0.0:
 		for engine in active_engines:
 			var engine_thrust := float(engine["thrust_n"])*delivery_fraction
@@ -530,8 +603,17 @@ func simulate_propulsion_step(delta_s: float, apply_to_body: bool = true) -> Dic
 		"thrust_n":delivered_thrust,
 		"propellant_flow_kg_s":delivered_flow,
 		"propellant_consumed_kg":consumed,
+		"oxidizer_consumed_kg":oxidizer_consumed,
+		"methane_consumed_kg":methane_consumed,
+		"oxidizer_remaining_kg":oxidizer_remaining_kg,
+		"methane_remaining_kg":methane_remaining_kg,
+		"oxidizer_tank_pressure_pa":oxidizer_tank_pressure_pa,
+		"methane_tank_pressure_pa":methane_tank_pressure_pa,
+		"feed_pressure_fraction":feed_fraction,
 		"propellant_remaining_kg":propellant_remaining_kg,
 		"mass_kg":mass,
+		"center_of_mass_m":center_of_mass,
+		"inertia_kg_m2":current_inertia_kg_m2,
 		"active_engine_count":active_count,
 		"fuel_limited":delivery_fraction<1.0,
 		"delivery_fraction":delivery_fraction,
@@ -629,6 +711,15 @@ func get_persistent_state() -> Dictionary:
 		"dry_mass_kg": dry_mass_kg,
 		"propellant_capacity_kg": propellant_capacity_kg,
 		"propellant_remaining_kg": propellant_remaining_kg,
+		"oxidizer_initial_kg":oxidizer_initial_kg,
+		"oxidizer_remaining_kg":oxidizer_remaining_kg,
+		"methane_initial_kg":methane_initial_kg,
+		"methane_remaining_kg":methane_remaining_kg,
+		"oxidizer_tank_pressure_pa":oxidizer_tank_pressure_pa,
+		"methane_tank_pressure_pa":methane_tank_pressure_pa,
+		"propellant_slosh_offset_m":[propellant_slosh_offset_m.x,propellant_slosh_offset_m.y],
+		"center_of_mass_m":[center_of_mass.x,center_of_mass.y,center_of_mass.z],
+		"inertia_kg_m2":[current_inertia_kg_m2.x,current_inertia_kg_m2.y,current_inertia_kg_m2.z],
 		"hot_staging_required":hot_staging_required,
 		"hot_staging_ring":hot_staging_ring.get_persistent_state() if is_instance_valid(hot_staging_ring) else {},
 		"throttle_command": throttle_command,
@@ -678,10 +769,27 @@ func apply_persistent_state(state: Dictionary) -> bool:
 			return false
 		aerodynamic_surfaces[index]["command_rad"] = clampf(float(saved_commands[surface_id]), -float(aerodynamic_surfaces[index]["control_limit_rad"]), float(aerodynamic_surfaces[index]["control_limit_rad"]))
 	var saved_ring: Variant = state.get("hot_staging_ring",{})
-	if not saved_ring is Dictionary or not is_instance_valid(hot_staging_ring) or not hot_staging_ring.restore_persistent_state(saved_ring):
+	if not is_instance_valid(hot_staging_ring):
 		return false
-	propellant_remaining_kg = remaining
-	mass = dry_mass_kg + propellant_remaining_kg
+	if saved_ring is Dictionary and not saved_ring.is_empty():
+		if not hot_staging_ring.restore_persistent_state(saved_ring):
+			return false
+	# Older World records only carried total propellant; split them using the
+	# configuration's oxidizer fraction rather than rejecting the entire save.
+	var saved_oxidizer := float(state.get("oxidizer_remaining_kg",remaining*oxidizer_mass_fraction))
+	var saved_methane := float(state.get("methane_remaining_kg",remaining-saved_oxidizer))
+	if not is_finite(saved_oxidizer) or not is_finite(saved_methane) or saved_oxidizer < 0.0 or saved_methane < 0.0 or absf(saved_oxidizer+saved_methane-remaining) > 0.1:
+		return false
+	oxidizer_remaining_kg = saved_oxidizer
+	methane_remaining_kg = saved_methane
+	oxidizer_tank_pressure_pa = maxf(float(state.get("oxidizer_tank_pressure_pa",nominal_feed_pressure_pa)),0.0)
+	methane_tank_pressure_pa = maxf(float(state.get("methane_tank_pressure_pa",nominal_feed_pressure_pa)),0.0)
+	var saved_slosh: Variant = state.get("propellant_slosh_offset_m",[0.0,0.0])
+	if saved_slosh is Array and saved_slosh.size() >= 2:
+		propellant_slosh_offset_m = Vector2(float(saved_slosh[0]),float(saved_slosh[1]))
+	prop
+ellant_remaining_kg = remaining
+	_sync_mass_properties()
 	throttle_command = clampf(float(state.get("throttle_command", 0.0)), 0.0, 1.0)
 	control_mode = str(state.get("control_mode", "AUTOPILOT"))
 	if control_mode not in ["MANUAL", "AUTOPILOT"]:
