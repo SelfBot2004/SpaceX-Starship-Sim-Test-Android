@@ -111,6 +111,8 @@ var _q_ring: MeshInstance3D
 var _mach_ring: MeshInstance3D
 var _belly_flow: MeshInstance3D
 var body_visual_root: Node3D
+var surface_wear_root: Node3D
+var _hull_material: StandardMaterial3D
 var external_model_loaded := false
 var external_raptor_loaded := false
 
@@ -246,11 +248,11 @@ func _load_external_visual_asset() -> void:
 func _build_vehicle_visuals() -> void:
 	body_visual_root = Node3D.new()
 	body_visual_root.name = "ProceduralBodyFallback"
-	var hull_material := StandardMaterial3D.new()
-	hull_material.albedo_texture = _hull_texture
-	hull_material.metallic = 0.58
-	hull_material.roughness = 0.27
-	hull_material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
+	_hull_material = StandardMaterial3D.new()
+	_hull_material.albedo_texture = _hull_texture
+	_hull_material.metallic = 0.58
+	_hull_material.roughness = 0.27
+	_hull_material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
 
 	# V3 public-envelope target: 9 m diameter and approximately 52.1 m overall ship height.
 	# The 38.4 m barrel meets the 13.7 m ogive at y=15.9 m; total envelope is 52.1 m.
@@ -263,7 +265,7 @@ func _build_vehicle_visuals() -> void:
 	hull_mesh.rings = 12
 	hull.mesh = hull_mesh
 	hull.position.y = -3.3
-	hull.material_override = hull_material
+	hull.material_override = _hull_material
 	body_visual_root.add_child(hull)
 
 	var nose_profile: Array[Vector2] = [
@@ -273,25 +275,96 @@ func _build_vehicle_visuals() -> void:
 	]
 	var nose := MeshInstance3D.new()
 	nose.mesh = _make_revolved_profile(nose_profile, 64)
-	nose.material_override = hull_material
+	nose.material_override = _hull_material
 	body_visual_root.add_child(nose)
 
-	# Fine circumferential ring joints, not oversized cartoon stripes.
+	# The V3 research reference describes 21 barrel rings at 1.83 m each.
+	# 20 internal circumferential joints are placed from the actual barrel datum.
+	var weld_root := Node3D.new()
+	weld_root.name = "ShipRingWeldDetails"
+	body_visual_root.add_child(weld_root)
 	var seam_material := StandardMaterial3D.new()
-	seam_material.albedo_color = Color(0.42, 0.45, 0.47)
-	seam_material.metallic = 0.65
-	seam_material.roughness = 0.42
-	for y in [-20.7,-18.9,-17.1,-15.3,-13.5,-11.7,-9.9,-8.1,-6.3,-4.5,-2.7,-0.9,0.9,2.7,4.5,6.3,8.1,9.9,11.7,13.5,15.3]:
+	seam_material.albedo_color = Color(0.39, 0.42, 0.44)
+	seam_material.metallic = 0.72
+	seam_material.roughness = 0.48
+	var seam_highlight := StandardMaterial3D.new()
+	seam_highlight.albedo_color = Color(0.66,0.68,0.68)
+	seam_highlight.metallic = 0.78
+	seam_highlight.roughness = 0.38
+	for ring_index in range(1,21):
+		var seam_y := -22.5 + 1.83*float(ring_index)
 		var seam := MeshInstance3D.new()
+		seam.name = "ShipRingSeam_%02d" % ring_index
 		var seam_mesh := TorusMesh.new()
-		seam_mesh.inner_radius = 4.475
-		seam_mesh.outer_radius = 4.505
+		seam_mesh.inner_radius = 4.482
+		seam_mesh.outer_radius = 4.501
 		seam_mesh.ring_segments = 64
 		seam.mesh = seam_mesh
-		seam.rotation.x = PI / 2.0
-		seam.position.y = y
+		seam.rotation.x = PI/2.0
+		seam.position.y = seam_y
 		seam.material_override = seam_material
-		body_visual_root.add_child(seam)
+		weld_root.add_child(seam)
+		# Each rolled course has one longitudinal sheet-closing weld.
+		var weld_angle := deg_to_rad(fposmod(float(ring_index)*137.507,360.0))
+		var longitudinal := MeshInstance3D.new()
+		longitudinal.name = "ShipLongitudinalWeld_%02d" % ring_index
+		var longitudinal_mesh := CylinderMesh.new()
+		longitudinal_mesh.top_radius = 0.014
+		longitudinal_mesh.bottom_radius = 0.014
+		longitudinal_mesh.height = 1.79
+		longitudinal_mesh.radial_segments = 6
+		longitudinal.mesh = longitudinal_mesh
+		longitudinal.position = Vector3(cos(weld_angle)*4.502,seam_y+0.915,sin(weld_angle)*4.502)
+		longitudinal.material_override = seam_highlight
+		weld_root.add_child(longitudinal)
+	# Six barrel subassemblies are described in the research; their exterior joins are subtle.
+	for section_ring_boundary in [4,8,11,14,18]:
+		var section_joint := MeshInstance3D.new()
+		section_joint.name = "ShipBarrelSectionJoint_%02d" % section_ring_boundary
+		var joint_mesh := TorusMesh.new()
+		joint_mesh.inner_radius = 4.478
+		joint_mesh.outer_radius = 4.507
+		joint_mesh.ring_segments = 64
+		section_joint.mesh = joint_mesh
+		section_joint.rotation.x = PI/2.0
+		section_joint.position.y = -22.5 + 1.83*float(section_ring_boundary)
+		section_joint.material_override = seam_highlight
+		weld_root.add_child(section_joint)
+	# Bronze-coloured raceway collars are approximate photo-derived cues.
+	var collar_material := StandardMaterial3D.new()
+	collar_material.albedo_color = Color(0.34,0.27,0.17)
+	collar_material.metallic = 0.74
+	collar_material.roughness = 0.42
+	for collar_y in [-1.0,6.8]:
+		var collar := MeshInstance3D.new()
+		collar.name = "ApproximateRacewayCollar"
+		var collar_mesh := TorusMesh.new()
+		collar_mesh.inner_radius = 4.49
+		collar_mesh.outer_radius = 4.535
+		collar_mesh.ring_segments = 64
+		collar.mesh = collar_mesh
+		collar.rotation.x = PI/2.0
+		collar.position.y = collar_y
+		collar.material_override = collar_material
+		weld_root.add_child(collar)
+	surface_wear_root = Node3D.new()
+	surface_wear_root.name = "HistoricalSurfaceWear"
+	surface_wear_root.visible = false
+	body_visual_root.add_child(surface_wear_root)
+	var wear_palette := [Color(0.34,0.35,0.34),Color(0.49,0.47,0.42),Color(0.28,0.30,0.31),Color(0.58,0.55,0.48)]
+	for wear_index in range(12):
+		var wear_patch := MeshInstance3D.new()
+		wear_patch.name = "WeldHeatAndHandlingScuff_%02d" % wear_index
+		var wear_angle := deg_to_rad(fposmod(float(wear_index)*97.0+31.0,360.0))
+		var patch_height := 0.28+float((wear_index*7)%5)*0.16
+		var patch_y := -19.5+float((wear_index*11)%34)*0.92
+		wear_patch.mesh = _make_cylinder_sector_mesh(4.512,patch_y-patch_height*0.5,patch_y+patch_height*0.5,rad_to_deg(wear_angle)-2.0,rad_to_deg(wear_angle)+2.0,3)
+		var wear_material := StandardMaterial3D.new()
+		wear_material.albedo_color = wear_palette[wear_index%wear_palette.size()]
+		wear_material.metallic = 0.38
+		wear_material.roughness = 0.78
+		wear_patch.material_override = wear_material
+		surface_wear_root.add_child(wear_patch)
 
 	var dark := StandardMaterial3D.new()
 	dark.albedo_color = Color(0.045, 0.052, 0.060)
@@ -957,6 +1030,11 @@ func apply_research_profile(profile_id: String, reset_state: bool = true) -> boo
 	if body_visual_root != null:
 		body_visual_root.scale = Vector3(1.0,current_profile_scale_y,1.0)
 		body_visual_root.visible = profile_id != "v3_ship" or not external_model_loaded
+	if surface_wear_root != null:
+		surface_wear_root.visible = profile_id.begins_with("sn")
+		if _hull_material != null:
+			_hull_material.roughness = 0.34 if profile_id.begins_with("sn") else (0.29 if profile_id == "v1_ship" else 0.25)
+			_hull_material.metallic = 0.46 if profile_id.begins_with("sn") else 0.58
 	if external_model_root != null:
 		external_model_root.visible = profile_id == "v3_ship"
 	for i in range(nozzle_nodes.size()):
