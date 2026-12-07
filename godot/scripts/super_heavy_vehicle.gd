@@ -19,6 +19,240 @@ var last_aerodynamic_result: Dictionary = {}
 var last_propulsion_result: Dictionary = {}
 var mission_id: String = ""
 var recovery_target_id: String = ""
+var visual_detail_root: Node3D
+var visual_variant: String = "v3"
+var visual_grid_fin_count := 3
+var visual_engine_count := 33
+var visual_ring_course_count := 37
+
+
+func _ready() -> void:
+	_build_booster_visuals("v3")
+
+
+func _build_booster_visuals(variant_id: String) -> void:
+	if visual_detail_root != null and is_instance_valid(visual_detail_root):
+		visual_detail_root.queue_free()
+	visual_variant = variant_id
+	var is_early := variant_id in ["v1","v2"]
+	var is_v3 := not is_early
+	visual_grid_fin_count = 4 if is_early else 3
+	visual_engine_count = 33
+	visual_ring_course_count = 37
+	var overall_height := 71.0 if is_early else 72.3
+	var collider := get_node_or_null("CollisionShape3D") as CollisionShape3D
+	if collider != null and collider.shape is CylinderShape3D:
+		var collision_cylinder := (collider.shape as CylinderShape3D).duplicate() as CylinderShape3D
+		collision_cylinder.height = overall_height
+		collider.shape = collision_cylinder
+		collider.position.y = overall_height*0.5
+	var hull := get_node_or_null("BoosterHull") as MeshInstance3D
+	if hull != null and hull.mesh is CylinderMesh:
+		var hull_cylinder := (hull.mesh as CylinderMesh).duplicate() as CylinderMesh
+		hull_cylinder.height = overall_height
+		hull.mesh = hull_cylinder
+		hull.position.y = overall_height*0.5
+		var hull_material := StandardMaterial3D.new()
+		hull_material.albedo_color = Color(0.70,0.72,0.72) if is_v3 else Color(0.63,0.65,0.65)
+		hull_material.metallic = 0.72
+		hull_material.roughness = 0.29 if is_v3 else 0.40
+		hull.material_override = hull_material
+	visual_detail_root = Node3D.new()
+	visual_detail_root.name = "BoosterVisualDetails"
+	add_child(visual_detail_root)
+	var seam_material := StandardMaterial3D.new()
+	seam_material.albedo_color = Color(0.34,0.37,0.39)
+	seam_material.metallic = 0.72
+	seam_material.roughness = 0.48
+	var bead_material := StandardMaterial3D.new()
+	bead_material.albedo_color = Color(0.73,0.75,0.74)
+	bead_material.metallic = 0.82
+	bead_material.roughness = 0.36
+	# Four shorter aft courses (~1.4 m) plus 33 standard barrel courses (~1.83 m).
+	# The published/reporting literature describes this construction; exact section joints vary by block.
+	for short_index in range(1,4):
+		_add_booster_ring_seam("BoosterAftShortRingSeam_%02d" % short_index,1.4*float(short_index),seam_material)
+	for main_index in range(1,33):
+		_add_booster_ring_seam("BoosterMainRingSeam_%02d" % main_index,5.6+1.83*float(main_index),seam_material)
+	# Vertical welds are one per rolled course; they are deliberately low-profile.
+	for course_index in range(37):
+		var course_bottom := 1.4*float(course_index) if course_index < 4 else 5.6+1.83*float(course_index-4)
+		var course_height := 1.4 if course_index < 4 else 1.83
+		var angle := deg_to_rad(fposmod(float(course_index)*137.507+18.0,360.0))
+		var vertical_weld := MeshInstance3D.new()
+		vertical_weld.name = "BoosterLongitudinalWeld_%02d" % course_index
+		var weld_mesh := CylinderMesh.new()
+		weld_mesh.top_radius = 0.012
+		weld_mesh.bottom_radius = 0.012
+		weld_mesh.height = course_height*0.96
+		weld_mesh.radial_segments = 6
+		vertical_weld.mesh = weld_mesh
+		vertical_weld.position = Vector3(cos(angle)*4.502,course_bottom+course_height*0.5,sin(angle)*4.502)
+		vertical_weld.material_override = bead_material
+		visual_detail_root.add_child(vertical_weld)
+	# Dark aft skirt / engine-bay band.
+	var skirt := MeshInstance3D.new()
+	skirt.name = "BoosterAftEngineSkirt"
+	var skirt_mesh := CylinderMesh.new()
+	skirt_mesh.top_radius = 4.49
+	skirt_mesh.bottom_radius = 4.42
+	skirt_mesh.height = 5.6
+	skirt_mesh.radial_segments = 64
+	skirt.mesh = skirt_mesh
+	skirt.position.y = 2.8
+	var skirt_material := StandardMaterial3D.new()
+	skirt_material.albedo_color = Color(0.075,0.083,0.09)
+	skirt_material.metallic = 0.55
+	skirt_material.roughness = 0.68
+	skirt.material_override = skirt_material
+	visual_detail_root.add_child(skirt)
+	# Hot-staging interstage: open vented frame, not a solid extra cylinder.
+	var interstage_root := Node3D.new()
+	interstage_root.name = "VentedHotStagingInterstage"
+	visual_detail_root.add_child(interstage_root)
+	var interstage_bottom := overall_height-5.0
+	var interstage_top := overall_height-0.15
+	for band_y in [interstage_bottom,interstage_top]:
+		var band := MeshInstance3D.new()
+		var band_mesh := TorusMesh.new()
+		band_mesh.inner_radius = 4.43
+		band_mesh.outer_radius = 4.50
+		band_mesh.ring_segments = 64
+		band.mesh = band_mesh
+		band.rotation.x = PI/2.0
+		band.position.y = band_y
+		band.material_override = seam_material
+		interstage_root.add_child(band)
+	for strut_index in range(16):
+		var angle := TAU*float(strut_index)/16.0
+		var strut := MeshInstance3D.new()
+		var strut_mesh := BoxMesh.new()
+		strut_mesh.size = Vector3(0.075,interstage_top-interstage_bottom,0.10)
+		strut.mesh = strut_mesh
+		strut.position = Vector3(cos(angle)*4.46,(interstage_bottom+interstage_top)*0.5,sin(angle)*4.46)
+		strut.rotation.y = -angle
+		strut.material_override = bead_material
+		interstage_root.add_child(strut)
+	# Three/four large grid-fin frames with visible lattice bars. V3 uses a three-fin T layout.
+	var fin_y := 51.0 if is_v3 else 56.0
+	var fin_width := 3.2 if is_v3 else 2.45
+	var fin_height := 3.0 if is_v3 else 2.35
+	for fin_index in range(visual_grid_fin_count):
+		var angle_deg := [0.0,90.0,180.0][fin_index] if is_v3 else 90.0*float(fin_index)
+		var angle := deg_to_rad(angle_deg)
+		var fin_root := Node3D.new()
+		fin_root.name = "BoosterGridFin_%02d" % fin_index
+		fin_root.position = Vector3(cos(angle)*4.58,fin_y,sin(angle)*4.58)
+		fin_root.rotation.y = -angle
+		visual_detail_root.add_child(fin_root)
+		for edge in [Vector3(0.0,fin_height*0.5,0.0),Vector3(0.0,-fin_height*0.5,0.0),Vector3(-fin_width*0.5,0.0,0.0),Vector3(fin_width*0.5,0.0,0.0)]:
+			var rail := MeshInstance3D.new()
+			var rail_mesh := BoxMesh.new()
+			rail_mesh.size = Vector3(0.16,0.16,0.20) if absf(edge.x)>0.01 else Vector3(fin_width,0.16,0.20)
+			if absf(edge.x)>0.01:
+				rail_mesh.size = Vector3(0.16,fin_height,0.20)
+			rail.mesh = rail_mesh
+			rail.position = edge
+			trail.material_override = skirt_material
+			fin_root.add_child(rail)
+		for lattice_index in range(1,5):
+			var lattice := MeshInstance3D.new()
+			var lattice_mesh := BoxMesh.new()
+			lattice_mesh.size = Vector3(fin_width*0.92,0.055,0.11)
+			lattice.mesh = lattice_mesh
+			lattice.position.y = -fin_height*0.5+fin_height*float(lattice_index)/5.0
+			lattice.rotation.z = deg_to_rad(25.0 if lattice_index%2==0 else -25.0)
+			lattice.material_override = bead_material
+			fin_root.add_child(lattice)
+	# 33-engine cluster: 3 centre, 10 inner-ring and 20 outer-ring nozzles.
+	var engine_plate := MeshInstance3D.new()
+	engine_plate.name = "BoosterThrustPuck"
+	var plate_mesh := CylinderMesh.new()
+	plate_mesh.top_radius = 3.95
+	plate_mesh.bottom_radius = 3.95
+	plate_mesh.height = 0.42
+	plate_mesh.radial_segments = 64
+	engine_plate.mesh = plate_mesh
+	engine_plate.position.y = 0.10
+	engine_plate.material_override = skirt_material
+	visual_detail_root.add_child(engine_plate)
+	var nozzle_material := StandardMaterial3D.new()
+	nozzle_material.albedo_color = Color(0.12,0.14,0.16)
+	nozzle_material.metallic = 0.78
+	nozzle_material.roughness = 0.42
+	var nozzle_lip_material := StandardMaterial3D.new()
+	nozzle_lip_material.albedo_color = Color(0.42,0.44,0.45)
+	nozzle_lip_material.metallic = 0.88
+	nozzle_lip_material.roughness = 0.32
+	var engine_positions: Array[Vector2] = []
+	for centre_index in range(3):
+		var centre_angle := TAU*float(centre_index)/3.0
+		engine_positions.append(Vector2(cos(centre_angle)*0.52,sin(centre_angle)*0.52))
+	for inner_index in range(10):
+		var inner_angle := TAU*float(inner_index)/10.0
+		engine_positions.append(Vector2(cos(inner_angle)*1.68,sin(inner_angle)*1.68))
+	for outer_index in range(20):
+		var outer_angle := TAU*(float(outer_index)+0.5)/20.0
+		engine_positions.append(Vector2(cos(outer_angle)*3.35,sin(outer_angle)*3.35))
+	for engine_index in range(engine_positions.size()):
+		var nozzle := MeshInstance3D.new()
+		nozzle.name = "BoosterRaptorNozzle_%02d" % engine_index
+		var nozzle_mesh := CylinderMesh.new()
+		nozzle_mesh.top_radius = 0.18
+		nozzle_mesh.bottom_radius = 0.39
+		nozzle_mesh.height = 1.05
+		nozzle_mesh.radial_segments = 12
+		nozzle.mesh = nozzle_mesh
+		nozzle.position = Vector3(engine_positions[engine_index].x, -0.58, engine_positions[engine_index].y)
+		nozzle.material_override = nozzle_material
+		visual_detail_root.add_child(nozzle)
+		var lip := MeshInstance3D.new()
+		lip.name = "BoosterRaptorNozzleLip_%02d" % engine_index
+		var lip_mesh := TorusMesh.new()
+		lip_mesh.inner_radius = 0.34
+		lip_mesh.outer_radius = 0.39
+		lip_mesh.ring_segments = 12
+		lip.mesh = lip_mesh
+		lip.position = nozzle.position+Vector3(0.0,-0.525,0.0)
+		lip.material_override = nozzle_lip_material
+		visual_detail_root.add_child(lip)
+	# External service pipes and quick-disconnect hardware break up the otherwise bare cylinder.
+	for pipe_index in range(3):
+		var pipe_angle := deg_to_rad(30.0+120.0*float(pipe_index))
+		var pipe := MeshInstance3D.new()
+		pipe.name = "BoosterExternalDowncomer_%02d" % pipe_index
+		var pipe_mesh := CylinderMesh.new()
+		pipe_mesh.top_radius = 0.055
+		pipe_mesh.bottom_radius = 0.055
+		pipe_mesh.height = 38.0
+		pipe_mesh.radial_segments = 8
+		pipe.mesh = pipe_mesh
+		pipe.position = Vector3(cos(pipe_angle)*4.53,29.0,sin(pipe_angle)*4.53)
+		pipe.material_override = bead_material
+		visual_detail_root.add_child(pipe)
+	for qd_index in range(2):
+		var qd := MeshInstance3D.new()
+		qd.name = "BoosterQuickDisconnect_%02d" % qd_index
+		var qd_mesh := BoxMesh.new()
+		qd_mesh.size = Vector3(0.75,0.9,0.35)
+		qd.mesh = qd_mesh
+		qd.position = Vector3(-4.55,40.0+float(qd_index)*4.0,0.0)
+		qd.material_override = skirt_material
+		visual_detail_root.add_child(qd)
+
+
+func _add_booster_ring_seam(node_name: String, seam_y: float, material: Material) -> void:
+	var seam := MeshInstance3D.new()
+	seam.name = node_name
+	var seam_mesh := TorusMesh.new()
+	seam_mesh.inner_radius = 4.482
+	seam_mesh.outer_radius = 4.505
+	seam_mesh.ring_segments = 64
+	seam.mesh = seam_mesh
+	seam.rotation.x = PI/2.0
+	seam.position.y = seam_y
+	seam.material_override = material
+	visual_detail_root.add_child(seam)
 
 
 func configure(configuration: Dictionary) -> bool:
@@ -89,6 +323,8 @@ func configure(configuration: Dictionary) -> bool:
 		})
 
 	configuration_id = requested_id
+	var visual_id := "v1" if requested_id.to_lower().contains("v1") else ("v2" if requested_id.to_lower().contains("v2") else "v3")
+	_build_booster_visuals(visual_id)
 	vehicle_id = str(configuration.get("vehicle_id", "super_heavy_001"))
 	dry_mass_kg = requested_dry_mass
 	propellant_capacity_kg = requested_propellant
