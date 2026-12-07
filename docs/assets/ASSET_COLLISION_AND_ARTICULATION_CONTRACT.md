@@ -29,6 +29,8 @@ Grid-fin pivot and actuator assemblies are generation-specific. V3 internal actu
 ### Tower
 Carriage rail travel; carriage body; left/right chopstick pivots; contact-pad compliance; mechanical travel stops; drive/brake state. QD arms require multiple pivots, hose payout and soft contact volumes. Tower structural frame collision is simplified and static; only contact regions use high precision.
 
+The current procedural tower preview exposes `Carriage_moving_group`, two guide-rail/roller-track pairs, `Chopstick_left_rotation_pivot` and `Chopstick_right_rotation_pivot`, plus child `Catch_contact_pad` meshes. `carriage_height` and `chopstick_angle_degrees` are editor/runtime preview properties that rebuild the visual blockout. They are not yet a physical lift model: no winch, brake, cable tension, hard-stop constraint, contact compliance, collision proxy, actuator torque, or fault-state simulation is implemented. Keep this distinction explicit until the mechanical subsystem is connected to the flight/ground simulation.
+
 ### OLM and ground systems
 Hold-downs and QD interfaces use discrete attachment volumes. Flame diverter, mount deck and trench use static collision with separate thermal zones. Pipe racks and valves need interaction proxies only when players can inspect or operate them.
 
