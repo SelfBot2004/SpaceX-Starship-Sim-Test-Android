@@ -12,6 +12,7 @@ var ring_state := "READY"
 var ring_height_m := 1.8
 var vehicle_diameter_m := 9.0
 var vent_count := 32
+var truss_station_count := 20
 var vent_open_area_fraction := 0.42
 var jettison_after_staging := true
 var jettison_delay_s := 62.0
@@ -55,16 +56,19 @@ func configure(configuration: Dictionary) -> bool:
 	var requested_design := str(configuration.get("design_id","")).strip_edges()
 	var requested_height := float(configuration.get("ring_height_m",0.0))
 	var requested_diameter := float(configuration.get("vehicle_diameter_m",9.0))
-	var requested_vents := int(configuration.get("vent_count",32))
+	var requested_vents := int(configuration.get("vent_count",32 if requested_design == "V2_VENTED_RING" else 0))
+	var requested_truss_stations := int(configuration.get("truss_station_count",0 if requested_design == "V2_VENTED_RING" else 20))
 	var requested_mass := float(configuration.get("component_mass_kg",1800.0))
-	var requested_open_fraction := float(configuration.get("vent_open_area_fraction",0.42))
+	var requested_open_fraction := float(configuration.get("vent_open_area_fraction",0.42 if requested_design == "V2_VENTED_RING" else 0.82))
 	if requested_design not in ["V2_VENTED_RING","V3_INTEGRATED_HOT_STAGE"]:
 		return false
 	if not is_finite(requested_height) or requested_height <= 0.2 or requested_height > 8.0:
 		return false
 	if not is_finite(requested_diameter) or requested_diameter <= 1.0:
 		return false
-	if requested_vents < 8 or requested_vents > 96:
+	if requested_design == "V2_VENTED_RING" and (requested_vents < 8 or requested_vents > 96):
+		return false
+	if requested_design == "V3_INTEGRATED_HOT_STAGE" and (requested_truss_stations < 8 or requested_truss_stations > 40):
 		return false
 	if not is_finite(requested_mass) or requested_mass <= 0.0:
 		return false
@@ -74,6 +78,7 @@ func configure(configuration: Dictionary) -> bool:
 	ring_height_m = requested_height
 	vehicle_diameter_m = requested_diameter
 	vent_count = requested_vents
+	truss_station_count = requested_truss_stations
 	component_mass_kg = requested_mass
 	vent_open_area_fraction = requested_open_fraction
 	jettison_after_staging = bool(configuration.get("jettison_after_staging",design_id == "V2_VENTED_RING"))
@@ -141,18 +146,18 @@ func _build_geometry() -> void:
 		band.position.y = band_y
 		band.material_override = frame_material
 		geometry_root.add_child(band)
-	for index in range(vent_count):
-		var angle := TAU*float(index)/float(vent_count)
-		var support := MeshInstance3D.new()
-		support.name = "RingAxialSupport_%02d" % index
-		var support_mesh := BoxMesh.new()
-		support_mesh.size = Vector3(0.10,ring_height_m,0.13)
-		support.mesh = support_mesh
-		support.position = Vector3(cos(angle)*(radius-0.025),ring_height_m*0.5,sin(angle)*(radius-0.025))
-		support.rotation.y = -angle
-		support.material_override = frame_material
-		geometry_root.add_child(support)
-		if design_id == "V2_VENTED_RING":
+	if design_id == "V2_VENTED_RING":
+		for index in range(vent_count):
+			var angle := TAU*float(index)/float(vent_count)
+			var support := MeshInstance3D.new()
+			support.name = "RingAxialSupport_%02d" % index
+			var support_mesh := BoxMesh.new()
+			support_mesh.size = Vector3(0.10,ring_height_m,0.13)
+			support.mesh = support_mesh
+			support.position = Vector3(cos(angle)*(radius-0.025),ring_height_m*0.5,sin(angle)*(radius-0.025))
+			support.rotation.y = -angle
+			support.material_override = frame_material
+			geometry_root.add_child(support)
 			var panel := Node3D.new()
 			panel.name = "VentedPanel_%02d" % index
 			panel.position = Vector3(cos(angle)*(radius-0.02),ring_height_m*0.5,sin(angle)*(radius-0.02))
@@ -168,27 +173,71 @@ func _build_geometry() -> void:
 				slat.position.y = -ring_height_m*0.34+float(slat_index)*ring_height_m*0.34
 				slat.material_override = shield_material
 				panel.add_child(slat)
-		else:
+	else:
+		# V3 is an integrated open truss, not the earlier disposable solid/vented ring.
+		var station_count := truss_station_count
+		var bracket_radius := radius-0.08
+		var attachment_radius := radius+0.12
+		for index in range(station_count):
+			var lower_angle := TAU*float(index)/float(station_count)
+			var upper_angle := lower_angle+PI/float(station_count)
+			var lower_point := Vector3(cos(lower_angle)*bracket_radius,0.0,sin(lower_angle)*bracket_radius)
+			var next_lower_angle := TAU*float(index+1)/float(station_count)
+			var next_lower_point := Vector3(cos(next_lower_angle)*bracket_radius,0.0,sin(next_lower_angle)*bracket_radius)
+			var upper_point := Vector3(cos(upper_angle)*attachment_radius,ring_height_m,sin(upper_angle)*attachment_radius)
+			var bracket := MeshInstance3D.new()
+			bracket.name = "IntegratedTrussLowerBracket_%02d" % index
+			var bracket_mesh := BoxMesh.new()
+			bracket_mesh.size = Vector3(0.38,0.34,0.24)
+			bracket.mesh = bracket_mesh
+			bracket.position = lower_point
+			bracket.rotation.y = -lower_angle
+			bracket.material_override = frame_material
+			geometry_root.add_child(bracket)
+			_add_truss_strut("IntegratedTrussStrut_%02d_A" % index,upper_point,lower_point,frame_material)
+			_add_truss_strut("IntegratedTrussStrut_%02d_B" % index,upper_point,next_lower_point,frame_material)
+		# Four representative interstage actuator assemblies retract after Ship separation.
+		for actuator_index in range(4):
+			var actuator_angle := TAU*float(actuator_index)/4.0
 			var actuator := MeshInstance3D.new()
-			actuator.name = "RetractableInterstageActuator_%02d" % index
+			actuator.name = "RetractableInterstageActuator_%02d" % actuator_index
 			var actuator_mesh := BoxMesh.new()
 			actuator_mesh.size = Vector3(0.18,ring_height_m*0.86,0.18)
 			actuator.mesh = actuator_mesh
-			actuator.position = Vector3(cos(angle)*(radius-0.28),ring_height_m*0.5,sin(angle)*(radius-0.28))
-			actuator.rotation.y = -angle
+			actuator.position = Vector3(cos(actuator_angle)*(radius-0.28),ring_height_m*0.5,sin(actuator_angle)*(radius-0.28))
+			actuator.rotation.y = -actuator_angle
 			actuator.material_override = frame_material
 			geometry_root.add_child(actuator)
 			actuator_meshes.append(actuator)
-			var shield_segment := MeshInstance3D.new()
-			shield_segment.name = "IntegratedShieldSegment_%02d" % index
-			var shield_mesh := BoxMesh.new()
-			shield_mesh.size = Vector3(TAU*radius/float(vent_count)*0.72,ring_height_m*0.82,0.07)
-			shield_segment.mesh = shield_mesh
-			shield_segment.position = Vector3(cos(angle)*(radius-0.08),ring_height_m*0.5,sin(angle)*(radius-0.08))
-			shield_segment.rotation.y = -angle
-			shield_segment.material_override = shield_material
-			geometry_root.add_child(shield_segment)
+		var dome_layer := MeshInstance3D.new()
+		dome_layer.name = "ForwardDomeNonStructuralSteelLayer"
+		var dome_mesh := SphereMesh.new()
+		dome_mesh.radius = radius
+		dome_mesh.height = 1.0
+		dome_mesh.radial_segments = 48
+		dome_mesh.rings = 12
+		dome_layer.mesh = dome_mesh
+		dome_layer.scale = Vector3(1.0,0.42,1.0)
+		dome_layer.position.y = -0.08
+		dome_layer.material_override = shield_material
+		geometry_root.add_child(dome_layer)
 	visible = true
+
+
+func _add_truss_strut(strut_name: String, from_point: Vector3, to_point: Vector3, material: Material) -> void:
+	var direction := to_point-from_point
+	var length := direction.length()
+	if length <= 0.001:
+		return
+	var strut := MeshInstance3D.new()
+	strut.name = strut_name
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(0.12,length,0.12)
+	strut.mesh = mesh
+	strut.position = (from_point+to_point)*0.5
+	strut.basis = Basis(Quaternion(Vector3.UP,direction.normalized()))
+	strut.material_override = material
+	geometry_root.add_child(strut)
 
 
 func arm_for_hot_staging() -> bool:
@@ -342,6 +391,7 @@ func get_persistent_state() -> Dictionary:
 		"ring_state":ring_state,
 		"ring_height_m":ring_height_m,
 		"vent_count":vent_count,
+		"truss_station_count":truss_station_count,
 		"surface_temperature_k":surface_temperature_k,
 		"peak_temperature_k":peak_temperature_k,
 		"peak_heat_flux_w_m2":peak_heat_flux_w_m2,
@@ -364,7 +414,7 @@ func get_persistent_state() -> Dictionary:
 
 
 func restore_persistent_state(state: Dictionary) -> bool:
-	if str(state.get("design_id","")) != design_id or int(state.get("vent_count",-1)) != vent_count:
+	if str(state.get("design_id","")) != design_id or int(state.get("vent_count",-1)) != vent_count or int(state.get("truss_station_count",truss_station_count)) != truss_station_count:
 		return false
 	var restored_state := str(state.get("ring_state","READY"))
 	var saved_panels: Variant = state.get("vent_panel_damage",[])
