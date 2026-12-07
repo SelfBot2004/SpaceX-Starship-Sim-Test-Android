@@ -200,6 +200,7 @@ func _run() -> void:
 	var damaged_ring := HotStagingRingScript.new() as HotStagingRing
 	root.add_child(damaged_ring)
 	_expect(damaged_ring.configure({"design_id":"V2_VENTED_RING","ring_height_m":1.8,"vehicle_diameter_m":9.0}),"Standalone vented ring should configure for structural damage tests.")
+	_expect(damaged_ring.arm_for_hot_staging() and damaged_ring.register_ship_ignition(6,0.7),"Standalone failure-test ring should arm after Ship ignition.")
 	var overload := damaged_ring.step_thermal_exposure(0.0,50000.0,1.0e10,1.0)
 	_expect(bool(overload.get("valid",false)) and damaged_ring.ring_state == "FAILED","Extreme axial overload must latch a structural ring failure.")
 	damaged_ring.queue_free()
