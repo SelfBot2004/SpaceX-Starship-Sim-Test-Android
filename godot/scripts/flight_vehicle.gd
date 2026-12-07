@@ -33,6 +33,8 @@ var catch_latched := false
 var catch_latch_joints: Array[Generic6DOFJoint3D] = []
 var left_pin_contact_body: StaticBody3D
 var right_pin_contact_body: StaticBody3D
+var left_pin_sensor: Area3D
+var right_pin_sensor: Area3D
 var current_thrust_n := 0.0
 var dry_mass_kg := 120000.0
 var propellant_remaining_kg := 450000.0
@@ -1495,7 +1497,7 @@ func _create_pin_contact_sensors() -> void:
 	left_area.collision_layer = 0
 	left_area.collision_mask = 1
 	left_area.monitoring = true
-	left_area.monitorable = false
+	left_area.monitorable = true
 	var left_shape := CollisionShape3D.new()
 	var left_sphere := SphereShape3D.new()
 	left_sphere.radius = 0.24
@@ -1503,6 +1505,7 @@ func _create_pin_contact_sensors() -> void:
 	left_area.add_child(left_shape)
 	left_area.position = Vector3(-4.74,17.0,0.0)
 	add_child(left_area)
+	left_pin_sensor = left_area
 	left_area.body_entered.connect(_on_left_pin_body_entered)
 	left_area.body_exited.connect(_on_left_pin_body_exited)
 
@@ -1511,7 +1514,7 @@ func _create_pin_contact_sensors() -> void:
 	right_area.collision_layer = 0
 	right_area.collision_mask = 1
 	right_area.monitoring = true
-	right_area.monitorable = false
+	right_area.monitorable = true
 	var right_shape := CollisionShape3D.new()
 	var right_sphere := SphereShape3D.new()
 	right_sphere.radius = 0.24
@@ -1519,8 +1522,18 @@ func _create_pin_contact_sensors() -> void:
 	right_area.add_child(right_shape)
 	right_area.position = Vector3(4.74,17.0,0.0)
 	add_child(right_area)
+	right_pin_sensor = right_area
 	right_area.body_entered.connect(_on_right_pin_body_entered)
 	right_area.body_exited.connect(_on_right_pin_body_exited)
+
+
+func _find_pad_body(sensor: Area3D, arm_name: String) -> StaticBody3D:
+	if sensor == null or not is_instance_valid(sensor) or not sensor.monitoring:
+		return null
+	for body in sensor.get_overlapping_bodies():
+		if _is_expected_catch_pad(body,arm_name):
+			return body as StaticBody3D
+	return null
 
 
 func _is_expected_catch_pad(body: Node3D, arm_name: String) -> bool:
@@ -1556,6 +1569,8 @@ func _update_autopilot_touchdown() -> void:
 	# Pin-mounted Area3D sensors report overlap with the two named pad bodies.
 	# The corresponding CollisionShape3D pin proxies remain part of the rigid body,
 	# so capture is only latched where the physical pin collision geometry also exists.
+	left_pin_contact_body = _find_pad_body(left_pin_sensor,"ChopstickArmLeft")
+	right_pin_contact_body = _find_pad_body(right_pin_sensor,"ChopstickArmRight")
 	if not is_instance_valid(left_pin_contact_body) or not is_instance_valid(right_pin_contact_body):
 		return
 	var left_pad_body: StaticBody3D = left_pin_contact_body

@@ -106,10 +106,11 @@ func _run_tests() -> void:
 	right_pad.add_child(right_shape)
 	right_arm.add_child(right_pad)
 	await physics_frame
-	_expect(is_instance_valid(vehicle.left_pin_contact_body) and is_instance_valid(vehicle.right_pin_contact_body), "Catch-pin collision proxies must report real rigid-body contact with the closed chopstick pads.")
+	await physics_frame
 	var position_before_latch := vehicle.global_position
 	vehicle.catch_arms_ready = true
 	vehicle._update_autopilot_touchdown()
+	_expect(is_instance_valid(vehicle.left_pin_contact_body) and is_instance_valid(vehicle.right_pin_contact_body), "Both pin sensors must detect their corresponding physical chopstick pads.")
 	_expect(vehicle.global_position.is_equal_approx(position_before_latch), "Physical capture must not teleport the Ship to a nominal catch transform.")
 	_expect(vehicle.catch_latched and vehicle.catch_latch_joints.size() == 2, "Both pin contacts must create two physical tower-supported latch joints.")
 	_expect(not vehicle.freeze, "A captured vehicle must remain a dynamic rigid body constrained by the catch joints.")
