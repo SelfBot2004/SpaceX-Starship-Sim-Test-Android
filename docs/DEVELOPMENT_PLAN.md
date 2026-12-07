@@ -54,6 +54,9 @@ The first playable milestone may use fixed, known-good vehicle presets before th
 - 2D sprite shading, layered exhaust/smoke sprites, animated heating effects, parallax and camera shake used sparingly.
 - Side-on flight camera, chase camera, close-up/cinematic camera and a simple orbital map.
 - Sprite-sheet vehicle rendering with frame-based cylindrical surface highlights to communicate axial roll while retaining a true 2D flight plane.
+- Sprite-only visual asset policy for rockets, modular vehicle hardware, launch infrastructure, ground, ocean, sky, clouds, exhaust, smoke, heating, debris and motion effects. Reuse shared atlases rather than constructing scene objects from procedural geometry.
+- Atlas-based vehicle assembly: nose, tank sections, engine bells, flaps, grid fins, landing hardware and payload details are independent sprite regions that can be layered and reused.
+- Keep atlas dimensions bounded, reuse textures across instances, avoid per-frame texture creation, pool transient effects and use low-cost frame animation. Prefer a small number of shared atlases to many individual texture resources.
 - Starbase launch-site set dressing sufficient to sell scale and the launch/recovery loop.
 - Clear mission-control HUD with optional audio callouts.
 
@@ -429,3 +432,13 @@ This ledger records code that has been added to the rewrite branch; it does not 
 - Added a manual touch slider for axial roll and a HUD readout of pitch and roll.
 - Replaced polygon-only vehicle silhouettes with sprite-sheet rendering, added animated 2D exhaust layers, altitude-aware sprite scaling and a local 2D trajectory-history inset.
 - Added regression checks for commanded roll, unchanged planar position/velocity and roll save/restore. These tests remain pending CI execution.
+
+
+### Additional implementation pass — sprite-only world and vehicle assets
+
+- Added a 1024×512 world/effects atlas for launch pad, tower sections, catch hardware, ground/ocean tiles, clouds, exhaust, smoke, heating flashes, stars, splash and debris silhouettes.
+- Added a 512×256 modular vehicle-parts atlas for reusable rocket components and layered engine/flap/grid-fin details.
+- Added a 512×512 sky background texture and integrated sprite-based sky, parallax clouds, terrain tiles, water, launch infrastructure and motion streaks in the 2D renderer.
+- Replaced polygon exhaust with atlas-based flame sprites and layered modular vehicle hardware over the vehicle roll frames.
+- Added headless sprite-import and atlas-dimension QA, wired into Android CI.
+- Visuals remain 2D textures and sprite regions; no 3D meshes, 3D lighting or 3D scene nodes are required. The HUD remains native UI for legibility and touch input.
