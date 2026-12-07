@@ -74,7 +74,7 @@ func configure_content(rocket_definition: Dictionary, launchpad_definition: Dict
 	if not candidate_stack.from_dict(candidate_data):
 		return false
 	var spawn: Array = launchpad_definition.get("spawn_position_m", [0.0, 0.0])
-	if spawn.size() != 2:
+	if spawn.size() != 2 or not is_finite(float(spawn[0])) or not is_finite(float(spawn[1])):
 		return false
 	stack = candidate_stack
 	vehicle = FlightBody.new()
@@ -85,6 +85,10 @@ func configure_content(rocket_definition: Dictionary, launchpad_definition: Dict
 	ship_caught = false
 	booster_catch_ready = false
 	plan_running = false
+	current_step_index = 0
+	manual_override = false
+	telemetry_history.clear()
+	last_recorded_stack_event_index = 0
 	autopilot.disengage()
 	landing_guidance_active = false
 	orbital_guidance_active = false
