@@ -48,6 +48,7 @@ var engine_gimbal_pitch_actual: Array[float] = []
 var engine_gimbal_yaw_actual: Array[float] = []
 var engine_health_fraction: Array[float] = []
 var engine_ignition_delay_s := 0.35
+var engine_ignition_stagger_s := 0.04
 var engine_spool_up_rate_per_s := 1.8
 var engine_spool_down_rate_per_s := 2.6
 var engine_gimbal_rate_rad_s := deg_to_rad(12.0)
@@ -1326,7 +1327,7 @@ func _step_engine_transients(delta: float) -> void:
 		var target_throttle := 0.0
 		if engine_running[i] and propellant_remaining_kg > 0.0 and throttle_command > 0.001:
 			engine_start_elapsed_s[i] += maxf(delta,0.0)
-			if engine_start_elapsed_s[i] >= engine_ignition_delay_s:
+			if engine_start_elapsed_s[i] >= engine_ignition_delay_s + float(i) * engine_ignition_stagger_s:
 				target_throttle = throttle_command
 		else:
 			if not engine_running[i] or throttle_command <= 0.001:
@@ -1366,7 +1367,9 @@ func _physics_process(delta: float) -> void:
 	max_q_pa = maxf(max_q_pa,dynamic_pressure_pa)
 	var speed_of_sound := float(atmosphere.speed_of_sound_m_s)
 	mach_number = air_speed / maxf(speed_of_sound,1.0)
-	convective_heat_flux_w_m2 = FlightModel.convective_heat_flux(air_speed,density,4.5)
+	var thermal_alignment := absf(global_basis.y.normalized().dot(air_velocity.normalized())) if air_speed > 1.0 else 1.0
+	var windward_exposure := lerpf(0.72,1.0,thermal_alignment)
+	convective_heat_flux_w_m2 = FlightModel.convective_heat_flux(air_speed,density,4.5) * windward_exposure
 	peak_convective_heat_flux_w_m2 = maxf(peak_convective_heat_flux_w_m2,convective_heat_flux_w_m2)
 	# Lumped TPS thermal state: convection in atmosphere, radiation plus solar/Earth IR in near-vacuum.
 	var radiative_sink_k := ambient_temperature_k
@@ -1384,8 +1387,7 @@ func _physics_process(delta: float) -> void:
 	var radiative_loss := 0.82*5.670374419e-8*(pow(tps_surface_temperature_k,4.0)-pow(radiative_sink_k,4.0))
 	var thermal_net_flux := convective_heat_flux_w_m2+space_thermal_flux_w_m2-radiative_loss
 	tps_surface_temperature_k = clampf(tps_surface_temperature_k+thermal_net_flux*delta/350000.0,3.0,2600.0)
-	if tps_surface_temperature_k > 1750.0:
-		tps_damage_fraction = clampf(tps_damage_fraction+delta*(tps_surface_temperature_k-1750.0)/180000.0,0.0,1.0)
+	tps_damage_fraction = FlightModel.heat_damage_step(tps_damage_fraction,tps_surface_temperature_k,1750.0,delta,1.0/180000.0)
 
 	# Guidance runs before aerodynamics so flap and thrust-vector commands affect this physics step.
 	if control_mode == "AUTOPILOT":
@@ -1987,10 +1989,27 @@ func set_engine_running(index: int,running: bool) -> bool:
 		return false
 	if index < 0 or index >= engine_running.size() or (running and propellant_remaining_kg <= 0.0):
 		return false
+	if running and index < engine_health_fraction.size() and engine_health_fraction[index] <= 0.0:
+		return false
 	engine_running[index] = running
 	if running and index < engine_start_elapsed_s.size():
 		engine_start_elapsed_s[index] = 0.0
 	return true
+
+func set_engine_health_fraction(index: int, health_fraction: float, reason: String = "COMPONENT_DAMAGE") -> bool:
+	if index < 0 or index >= engine_health_fraction.size():
+		return false
+	var previous := engine_health_fraction[index]
+	engine_health_fraction[index] = clampf(health_fraction,0.0,1.0)
+	if engine_health_fraction[index] <= 0.0:
+		engine_running[index] = false
+		engine_start_elapsed_s[index] = 0.0
+	if engine_health_fraction[index] < previous:
+		last_flight_event = "ENGINE_HEALTH_DEGRADED" if engine_health_fraction[index] > 0.0 else "ENGINE_FAILED"
+		last_flight_event_detail = "engine_index=%d;health_fraction=%.3f;reason=%s" % [index,engine_health_fraction[index],reason]
+		flight_event_sequence += 1
+	return true
+
 
 func shutdown_all_engines() -> void:
 	for i in range(engine_running.size()):
