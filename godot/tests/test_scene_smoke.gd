@@ -15,10 +15,13 @@ func _run_smoke_test() -> void:
 
 	var scene := packed.instantiate()
 	root.add_child(scene)
-	for frame in range(12):
+	# Allow the stacked rigid bodies to settle against the eight-point launch
+	# mount before measuring their final alignment; the scene nodes are created
+	# before the contact solver has completed its initial support resolution.
+	for frame in range(60):
 		await process_frame
 		await physics_frame
-		if scene.get("stack_controller") != null and scene.get("hud") != null:
+		if frame >= 30 and scene.get("stack_controller") != null and scene.get("hud") != null:
 			break
 
 	var vehicle := scene.get("vehicle") as FlightVehicle
