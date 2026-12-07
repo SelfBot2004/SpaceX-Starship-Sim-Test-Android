@@ -17,6 +17,8 @@ func _run() -> void:
 		_check(instance.get_node_or_null("FlightView") is Control, "Live flight visualisation is present")
 		_check(instance.get_node_or_null("TelemetryPanel") is PanelContainer, "Flight telemetry panel is present")
 		_check(instance.get_node_or_null("FlightControls") is PanelContainer, "Interactive flight controls are present")
+		_check(instance.get_node_or_null("FlightControls/ControlsScroll") is ScrollContainer, "Touch controls are vertically scrollable on compact screens")
+		_check(instance.get_node_or_null("TelemetryPanel") != null, "Compact telemetry panel is present")
 		_check(Engine.get_main_loop() == self, "SceneTree is active")
 		instance.queue_free()
 		await process_frame
