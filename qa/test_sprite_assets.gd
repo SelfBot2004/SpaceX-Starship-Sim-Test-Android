@@ -11,6 +11,7 @@ func _run() -> void:
 	var parts_atlas: Texture2D = load("res://assets/sprites/vehicle_parts_atlas.svg")
 	var sky: Texture2D = load("res://assets/sprites/sky_background.svg")
 	var surface_detail: Texture2D = load("res://assets/sprites/vehicle_surface_detail.svg")
+	var tower_atlas: Texture2D = load("res://assets/sprites/starbase_dual_tower_atlas.svg")
 	var vehicle_material: CanvasTexture = load("res://assets/materials/starship_roll_canvas_texture.tres")
 	var detail_material: CanvasTexture = load("res://assets/materials/vehicle_surface_detail_canvas_texture.tres")
 	var parts_material: CanvasTexture = load("res://assets/materials/vehicle_parts_canvas_texture.tres")
@@ -20,6 +21,7 @@ func _run() -> void:
 	_check(parts_atlas != null, "Modular vehicle-parts sprite atlas imports")
 	_check(sky != null, "Sky background sprite imports")
 	_check(surface_detail != null, "Roll-aware vehicle surface detail overlay imports")
+	_check(tower_atlas != null, "Dual Pad 1 and Pad 2 catch tower sprite atlas imports")
 	_check(vehicle_material != null, "Vehicle CanvasTexture with normal/specular maps imports")
 	_check(detail_material != null, "TPS detail CanvasTexture with normal/specular maps imports")
 	_check(parts_material != null, "Vehicle parts CanvasTexture with normal/specular maps imports")
@@ -34,6 +36,8 @@ func _run() -> void:
 		_check(sky.get_width() == 512 and sky.get_height() == 512, "Sky background dimensions are valid")
 	if surface_detail != null:
 		_check(surface_detail.get_width() == 1280 and surface_detail.get_height() == 512, "Surface detail overlay matches the vehicle roll atlas")
+	if tower_atlas != null:
+		_check(tower_atlas.get_width() == 512 and tower_atlas.get_height() == 512, "Dual catch tower atlas has expected dimensions")
 	if vehicle_material != null:
 		_check(vehicle_material.diffuse_texture != null and vehicle_material.normal_texture != null and vehicle_material.specular_texture != null, "Vehicle material has aligned diffuse, normal and specular maps")
 		_check(vehicle_material.normal_texture.get_width() == vehicle_material.diffuse_texture.get_width() and vehicle_material.normal_texture.get_height() == vehicle_material.diffuse_texture.get_height(), "Vehicle normal map dimensions match diffuse atlas")
