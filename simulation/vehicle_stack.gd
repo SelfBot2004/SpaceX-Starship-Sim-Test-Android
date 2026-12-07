@@ -1,0 +1,107 @@
+class_name VehicleStack
+extends RefCounted
+## Ordered, data-driven stack with independent stage engines and explicit separation events.
+
+const SCHEMA_VERSION := 1
+var stages: Array[VehicleStage] = []
+var active_stage_index := 0
+var events: Array[Dictionary] = []
+var hot_staging_armed := false
+
+func _init() -> void:
+	if stages.is_empty():
+		var booster := VehicleStage.new()
+		booster.stage_id = "super_heavy"
+		booster.display_name = "Super Heavy"
+		booster.dry_mass_kg = 200000.0
+		booster.propellant_mass_kg = 3000000.0
+		booster.thrust_n = 70000000.0
+		booster.specific_impulse_s = 330.0
+		booster.engine_count = 33
+		var ship := VehicleStage.new()
+		ship.stage_id = "starship"
+		ship.display_name = "Starship"
+		ship.dry_mass_kg = 120000.0
+		ship.propellant_mass_kg = 1200000.0
+		ship.thrust_n = 15000000.0
+		ship.specific_impulse_s = 360.0
+		ship.engine_count = 6
+		stages = [booster, ship]
+
+func total_mass_kg() -> float:
+	var total := 0.0
+	for stage in stages:
+		total += stage.total_mass_kg()
+	return total
+
+func active_stage() -> VehicleStage:
+	if active_stage_index < 0 or active_stage_index >= stages.size():
+		return null
+	return stages[active_stage_index]
+
+func ignite_active_stage(throttle_command: float = 1.0) -> bool:
+	var stage := active_stage()
+	if stage == null or not stage.attached or stage.propellant_mass_kg <= 0.0:
+		return false
+	stage.engines_ignited = true
+	stage.throttle = clampf(throttle_command, 0.0, 1.0)
+	events.append({"event": "ENGINE_IGNITION", "stage_id": stage.stage_id, "throttle": stage.throttle})
+	return true
+
+func arm_hot_staging() -> bool:
+	if active_stage_index + 1 >= stages.size():
+		return false
+	var upper := stages[active_stage_index + 1]
+	if not upper.attached or upper.propellant_mass_kg <= 0.0:
+		return false
+	upper.engines_ignited = true
+	upper.throttle = 0.0
+	hot_staging_armed = true
+	events.append({"event": "UPPER_STAGE_PREIGNITION", "stage_id": upper.stage_id})
+	return true
+
+func separate_active_stage(separation_impulse_m_s: float = 2.0) -> bool:
+	var lower := active_stage()
+	if lower == null or active_stage_index + 1 >= stages.size():
+		return false
+	if hot_staging_armed and not stages[active_stage_index + 1].engines_ignited:
+		return false
+	lower.attached = false
+	lower.engines_ignited = false
+	lower.throttle = 0.0
+	active_stage_index += 1
+	var upper := active_stage()
+	events.append({
+		"event": "HOT_STAGE_SEPARATION" if hot_staging_armed else "STAGE_SEPARATION",
+		"separated_stage": lower.stage_id,
+		"active_stage": upper.stage_id,
+		"separation_impulse_m_s": maxf(0.0, separation_impulse_m_s)
+	})
+	hot_staging_armed = false
+	return true
+
+func to_dict() -> Dictionary:
+	var stage_data: Array[Dictionary] = []
+	for stage in stages:
+		stage_data.append(stage.to_dict())
+	return {"schema_version": SCHEMA_VERSION, "active_stage_index": active_stage_index, "stages": stage_data}
+
+func from_dict(data: Dictionary) -> bool:
+	if int(data.get("schema_version", 0)) != SCHEMA_VERSION:
+		return false
+	var source: Array = data.get("stages", [])
+	if source.is_empty():
+		return false
+	var rebuilt: Array[VehicleStage] = []
+	for item in source:
+		if not item is Dictionary:
+			return false
+		rebuilt.append(VehicleStage.from_dict(item))
+	var index := int(data.get("active_stage_index", 0))
+	if index < 0 or index >= rebuilt.size():
+		return false
+	stages = rebuilt
+	active_stage_index = index
+	events.clear()
+	hot_staging_armed = false
+	return true
