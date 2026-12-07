@@ -49,6 +49,9 @@ var forward_dome_pressure_margin := 1.0
 
 
 func configure(configuration: Dictionary) -> bool:
+	if is_instance_valid(jettisoned_debris):
+		jettisoned_debris.queue_free()
+	jettisoned_debris = null
 	var requested_design := str(configuration.get("design_id","")).strip_edges()
 	var requested_height := float(configuration.get("ring_height_m",0.0))
 	var requested_diameter := float(configuration.get("vehicle_diameter_m",9.0))
