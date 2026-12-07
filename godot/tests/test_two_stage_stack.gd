@@ -34,6 +34,7 @@ func _run() -> void:
 	var config := {
 		"id": "two_stage_qa",
 		"vehicle_id": "booster_stage_qa",
+		"hot_staging_required":true,
 		"dry_mass_kg": 100000.0,
 		"propellant_capacity_kg": 100000.0,
 		"engines": [{"id":"qa_engine","max_thrust_n":1000000.0,"specific_impulse_s":300.0,"position_m":Vector3.ZERO}],
@@ -54,6 +55,13 @@ func _run() -> void:
 
 	_expect(booster.set_flight_phase("ASCENT"), "Booster should enter ascent.")
 	_expect(booster.set_flight_phase("STAGING"), "Booster should enter staging.")
+	var ignition_missing := controller.separate_stages(1000000.0)
+	_expect(not bool(ignition_missing.get("ok",false)) and str(ignition_missing.get("reason","")) == "hot_staging_ignition_or_ring_interlock_not_satisfied","Required hot-stage separation must be blocked until Ship ignition is registered.")
+	_expect(controller.begin_hot_staging(),"Stack controller should arm the hot-stage ring.")
+	_expect(not controller.register_ship_ignition(0,0.5),"Zero-engine Ship ignition must be rejected.")
+	_expect(controller.register_ship_ignition(6,0.65),"Six-engine Ship ignition should arm the separation event.")
+	var hot_stage_exposure := controller.update_hot_staging_exposure(150000.0,42000.0,3500000.0,0.5)
+	_expect(bool(hot_stage_exposure.get("valid",false)),"Stack controller should route plume exposure and structural loads into the ring.")
 	ship.linear_velocity = Vector3(0.0, 120.0, 0.0)
 	booster.linear_velocity = Vector3(0.0, 120.0, 0.0)
 	var before_momentum: Vector3 = ship.linear_velocity * ship.mass + booster.linear_velocity * booster.mass
@@ -62,6 +70,8 @@ func _run() -> void:
 	_expect(controller.interstage_joint == null, "Interstage joint should be removed after separation.")
 	_expect(controller.separation_complete, "Separation should become a one-shot event.")
 	_expect(booster.flight_phase == "BOOSTBACK", "Booster should transition to boostback after separation.")
+	_expect(booster.hot_staging_ring.ring_state == "SEPARATED","Successful staging must update the hot-stage ring lifecycle.")
+	_expect(str(separated.get("hot_staging_ring_state","")) == "SEPARATED","Stage separation telemetry must identify the ring state.")
 	_expect(ship.linear_velocity.y > 120.0 and booster.linear_velocity.y < 120.0, "Equal and opposite impulses should move the stages apart.")
 	var after_momentum: Vector3 = ship.linear_velocity * ship.mass + booster.linear_velocity * booster.mass
 	_expect((after_momentum - before_momentum).length() < 0.1, "Stage separation should conserve total linear momentum.")
