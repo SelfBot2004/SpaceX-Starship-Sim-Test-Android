@@ -42,14 +42,15 @@ func _run() -> void:
 	_expect(booster.set_flight_phase("STAGING"), "Booster should enter staging.")
 	ship.linear_velocity = Vector3(0.0, 120.0, 0.0)
 	booster.linear_velocity = Vector3(0.0, 120.0, 0.0)
-	var before_momentum := ship.linear_velocity * ship.mass + booster.linear_velocity * booster.mass
+	var before_momentum: Vector3 = ship.linear_velocity * ship.mass + booster.linear_velocity * booster.mass
 	var separated := controller.separate_stages(1000000.0)
 	_expect(bool(separated.get("ok", false)), "Staging should release the joint and apply the separation impulse.")
 	_expect(controller.interstage_joint == null, "Interstage joint should be removed after separation.")
 	_expect(controller.separation_complete, "Separation should become a one-shot event.")
 	_expect(booster.flight_phase == "BOOSTBACK", "Booster should transition to boostback after separation.")
 	_expect(ship.linear_velocity.y > 120.0 and booster.linear_velocity.y < 120.0, "Equal and opposite impulses should move the stages apart.")
-	var after_momentum := ship.linear_velocity * ship.mass + booster.linear_velocity * booster.mass
+	await physics_frame
+	var after_momentum: Vector3 = ship.linear_velocity * ship.mass + booster.linear_velocity * booster.mass
 	_expect((after_momentum - before_momentum).length() < 0.1, "Stage separation should conserve total linear momentum.")
 	var repeat := controller.separate_stages(1000000.0)
 	_expect(not bool(repeat.get("ok", false)), "Repeated stage separation must be rejected.")
