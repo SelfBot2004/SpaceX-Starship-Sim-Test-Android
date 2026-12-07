@@ -32,7 +32,7 @@ func compute(altitude_m: float, velocity_m_s: Vector2, current_attitude_rad: flo
 		phase = Phase.LANDING_BURN
 		target_attitude = 0.0
 		rate_limit = flip_rate_limit_rad_s
-	if altitude <= 0.5 and absf(velocity_m_s.y) <= 2.0:
+	if altitude <= 0.5 and absf(velocity_m_s.y) <= 2.0 and absf(velocity_m_s.x) <= 2.0:
 		phase = Phase.TOUCHDOWN
 		target_attitude = 0.0
 	return {
