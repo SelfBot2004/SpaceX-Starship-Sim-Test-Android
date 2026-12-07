@@ -25,6 +25,7 @@ var hud: FlightHud
 var world_store: WorldStore
 var runtime_content_package: Dictionary = {}
 var payload_catalog_entries: Array = []
+var runtime_content_load_errors: Array = []
 var payload_deployment_controller: PayloadDeploymentController
 var diagnostics: FlightDiagnostics
 var active_world_index := -1
@@ -86,8 +87,8 @@ func _ready() -> void:
 		runtime_content_package = content_result
 		payload_catalog_entries = runtime_content_package.get("catalogs",{}).get("payloads",{}).get("entries",[])
 	else:
-		push_warning("Runtime content package unavailable; payload catalogue disabled: %s" % str(content_result.get("errors",[])))
-		_report_diagnostic("CONTENT_PACKAGE_INVALID","CONTENT","ERROR","Bundled runtime content could not be loaded.",{"errors":content_result.get("errors",[])}, "Check the runtime manifest and catalogue JSON files; then rerun data validation.")
+		runtime_content_load_errors = content_result.get("errors",[])
+		push_warning("Runtime content package unavailable; payload catalogue disabled: %s" % str(runtime_content_load_errors))
 	_open_flight_debug_log()
 	world_store = WorldStoreScript.new() as WorldStore
 	_build_environment()
@@ -484,7 +485,7 @@ func _report_diagnostic(code: String, subsystem: String, severity: String, summa
 func _monitor_flight_diagnostics(_delta: float) -> void:
 	if diagnostics == null or vehicle == null:
 		return
-	if vehicle.structural_failure:
+	if vehicle.structural_failure_triggered:
 		_report_diagnostic("VEHICLE_STRUCTURAL_FAILURE","STRUCTURES","CRITICAL","The Ship structural model has entered a failed state.",{"damage_fraction":vehicle.structural_damage_fraction,"load_fraction":vehicle.structural_load_fraction,"peak_load_fraction":vehicle.peak_structural_load_fraction,"max_axial_g":vehicle.structural_max_axial_g,"dynamic_pressure_pa":vehicle.dynamic_pressure_pa,"velocity_m_s":vehicle.linear_velocity}, "Reduce thrust if controllable, prioritise a safe abort or landing, and inspect the structural-load telemetry.")
 	else:
 		diagnostics.resolve_code("VEHICLE_STRUCTURAL_FAILURE","STRUCTURES")
@@ -1663,6 +1664,8 @@ func _on_world_selected(slot_index: int) -> void:
 		if not diagnostics.bind_world(diagnostic_world_id,saved_diagnostics if saved_diagnostics is Dictionary else {}):
 			diagnostics.bind_world(diagnostic_world_id)
 			_report_diagnostic("DIAGNOSTICS_SAVE_INVALID","PERSISTENCE","WARNING","Saved diagnostic history failed validation and was reset.",{"world_id":diagnostic_world_id}, "The flight simulation can continue; review this World save if the issue repeats.")
+		if not runtime_content_load_errors.is_empty():
+			_report_diagnostic("CONTENT_PACKAGE_INVALID","CONTENT","ERROR","Bundled runtime content could not be loaded.",{"errors":runtime_content_load_errors}, "Check the runtime manifest and catalogue JSON files; then rerun data validation.")
 	payload_deployment_controller = PayloadDeploymentScript.new() as PayloadDeploymentController
 	var saved_payload_deployment: Variant = active_world.get("payload_deployment_state",{})
 	if saved_payload_deployment is Dictionary and not saved_payload_deployment.is_empty():
