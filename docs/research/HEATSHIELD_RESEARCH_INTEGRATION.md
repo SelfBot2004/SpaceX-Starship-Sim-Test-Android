@@ -32,3 +32,22 @@ Research branch: research/starship-heatshield-tps
 7. Benchmark 720p on the Galaxy A15 before increasing visible tile geometry or thermal detail.
 
 No simulator code was changed by this research-only branch update.
+
+
+## Full simulator feature research expansion
+
+The remaining approved feature set is now documented in the following research pack:
+
+- [Remaining feature research master](STARSHIP_SIMULATOR_REMAINING_FEATURE_RESEARCH.md)
+- [Orbital, payload and space operations](STARSHIP_ORBITAL_PAYLOAD_OPERATIONS_RESEARCH.md)
+- [Earth facilities and ground operations](STARSHIP_EARTH_FACILITIES_GROUND_OPERATIONS_RESEARCH.md)
+- [Environment, terrain and mobile rendering](STARSHIP_ENVIRONMENT_TERRAIN_MOBILE_RESEARCH.md)
+- [Damage, maintenance and engineering workflows](STARSHIP_DAMAGE_MAINTENANCE_ENGINEERING_RESEARCH.md)
+- [Mission control, controls, cameras and audio](STARSHIP_MISSION_CONTROL_AND_PRESENTATION_RESEARCH.md)
+- [QA, flight recorder and Flight Test Farm](STARSHIP_QA_FLIGHT_TEST_FARM_RESEARCH.md)
+- [Research source catalogue](STARSHIP_SIMULATOR_RESEARCH_SOURCES.md)
+- [Feature research coverage matrix](../../data/research/simulator_feature_research_matrix.json)
+
+The canonical approved scope and execution order are carried into this branch as `docs/MASTER_FEATURE_REGISTER.md`, `docs/IMPLEMENTATION_WORK_ORDER.md`, `docs/IMPLEMENTATION_HANDBOOK.md`, `docs/DEVELOPMENT_ROADMAP.md` and `AGENTS.md`.
+
+Research coverage does not change implementation lifecycle status. Existing PRs remain open/unmerged; no gameplay code was changed in this research pass.
