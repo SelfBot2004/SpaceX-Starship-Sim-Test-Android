@@ -135,6 +135,9 @@ func _test_raptor_variants(failures: Array[String]) -> void:
 		await process_frame
 		if not _has_named_node(instance, "Regenerative_nozzle_bell"):
 			failures.append("Raptor variant %d: regenerative nozzle geometry missing" % variant)
+		for component_name in ["Turbomachinery_layout_study", "Turbopump_oxidizer_housing_proxy", "Turbopump_fuel_housing_proxy", "Preburner_oxidizer_proxy", "Preburner_fuel_proxy", "Main_injector_dome_proxy"]:
+			if not _has_named_node(instance, component_name):
+				failures.append("Raptor variant %d: missing %s" % [variant, component_name])
 		else:
 			var nozzle := _find_mesh_node(instance, "Regenerative_nozzle_bell")
 			if nozzle == null or nozzle.mesh == null or nozzle.mesh.get_surface_count() == 0:
