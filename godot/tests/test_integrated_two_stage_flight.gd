@@ -19,8 +19,8 @@ func _run() -> void:
 	booster.name = "IntegratedSuperHeavyStage"
 	ship.position = Vector3(0.0, 80.0, 0.0)
 	booster.position = Vector3.ZERO
-	ship.gravity_scale = 0.0
-	booster.gravity_scale = 0.0
+	ship.gravity_scale = 1.0
+	booster.gravity_scale = 1.0
 	root.add_child(ship)
 	root.add_child(booster)
 	root.add_child(stack)
@@ -46,24 +46,18 @@ func _run() -> void:
 
 	var initial_booster_fuel := booster.propellant_remaining_kg
 	var initial_ship_fuel := ship.propellant_remaining_kg
-	var shared_vertical_speed := 0.0
-	var shared_altitude := 0.0
+	var initial_stack_position := (ship.global_position * ship.mass + booster.global_position * booster.mass) / maxf(ship.mass + booster.mass, 1.0)
 	var booster_ascent_thrust_seen := false
 	for frame in range(30):
-		var result := booster.simulate_propulsion_step(DT, false)
-		_expect(bool(result.get("valid", false)), "Booster propulsion must produce valid ascent steps.")
-		var thrust := float(result.get("thrust_n", 0.0))
+		await physics_frame
+		var thrust := float(stack.last_shared_ascent_result.get("thrust_n", 0.0))
 		booster_ascent_thrust_seen = booster_ascent_thrust_seen or thrust > 0.0
-		var combined_mass := maxf(booster.mass + ship.mass, 1.0)
-		var acceleration := thrust / combined_mass - 9.81
-		shared_vertical_speed += acceleration * DT
-		shared_altitude += shared_vertical_speed * DT
-		ship.global_position = Vector3(0.0, 80.0 + shared_altitude, 0.0)
-		booster.global_position = Vector3(0.0, shared_altitude, 0.0)
-		ship.linear_velocity = Vector3.UP * shared_vertical_speed
-		booster.linear_velocity = Vector3.UP * shared_vertical_speed
-	_expect(booster_ascent_thrust_seen, "Super Heavy must generate thrust during the shared-stack ascent.")
-	_expect(shared_vertical_speed > 0.0 and shared_altitude > 0.0, "Booster thrust must accelerate the complete two-stage stack upwards.")
+	_expect(booster_ascent_thrust_seen, "Super Heavy must generate thrust through the shared-stack physics controller.")
+	var shared_vertical_speed := (ship.linear_velocity.y + booster.linear_velocity.y) * 0.5
+	var stack_displacement := (ship.global_position * ship.mass + booster.global_position * booster.mass) / maxf(ship.mass + booster.mass, 1.0) - initial_stack_position
+	_expect(shared_vertical_speed > 0.0 and stack_displacement.y > 0.0, "Booster thrust must accelerate the physically constrained two-stage stack upwards against gravity.")
+	_expect(absf(ship.linear_velocity.y-booster.linear_velocity.y) < 0.15, "The locked interstage joint must keep both stage velocities coupled during ascent.")
+	_expect(str(stack.last_shared_ascent_result.get("integration", "")) == "godot_rigidbody_joint_shared_stack;gravity_once_per_body;booster_thrust_once", "Ascent telemetry must identify one thrust integration and native per-body gravity.")
 	_expect(booster.propellant_remaining_kg < initial_booster_fuel, "Booster propellant must be consumed during powered ascent.")
 	_expect(is_equal_approx(ship.propellant_remaining_kg, initial_ship_fuel), "Ship propellant must remain isolated before Ship ignition.")
 	_expect(is_equal_approx(ship.linear_velocity.y, booster.linear_velocity.y), "Both stages must share stack velocity before separation.")
