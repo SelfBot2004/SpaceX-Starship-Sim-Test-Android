@@ -272,7 +272,11 @@ func _ensure_super_heavy_stack(enabled: bool, force_rebuild: bool = false, saved
 		booster.global_position = vehicle.global_position - Vector3(0.0,100.0,0.0)
 
 	if reset_to_pad:
-		vehicle.global_position = vehicle.launch_site_origin + Vector3(-120.0,100.65,0.0)
+		# Place the Ship aft-skirt datum directly on the booster top. The
+		# previous 100.65 m root height left a 5.2 m unsupported gap below the
+		# Ship collider while the interstage joint anchored at the booster top,
+		# producing an extreme constraint impulse during coupled ascent.
+		vehicle.global_position = booster.global_position + Vector3(0.0,booster.visual_overall_height+22.5,0.0)
 
 	# For a fresh stack, bind the joint in the same frame as the final pad
 	# transforms; an unconnected physics tick lets the two free bodies drift.
