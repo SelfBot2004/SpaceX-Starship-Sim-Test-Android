@@ -84,6 +84,7 @@ func stop_plan() -> void:
 	landing_guidance_active = false
 	orbital_guidance_active = false
 	booster_recovery_active = false
+	booster_catch_ready = false
 
 func engage_landing_guidance() -> void:
 	landing_guidance.reset()
