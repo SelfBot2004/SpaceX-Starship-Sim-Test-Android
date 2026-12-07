@@ -54,8 +54,9 @@ This remains a game simulation, not an engineering-grade digital twin or validat
 
 Latest branch verification (Godot 4.4.1 CI):
 - Godot Prototype Validation: PASS, including project import, flight-model regression, integrated Starship systems, main-scene powered-vehicle smoke test, autopilot/landing/atmosphere and four-World persistence tests.
-- Godot Prototype Validation: latest verified run passed on the earlier tank/engine-flow head; rerun after the current multi-zone TPS and structural-component changes is required.
-- Gameplay QA: Starship integrated systems, 6 km autopilot, research-profile and scene smoke tests passed on the earlier tank/engine-flow head. The wider workflow then failed in the separate Super Heavy persistence test (`Restored booster must retain remaining propellant`). Rerun after current changes is required.
+- Godot Prototype Validation: PASS on commit `368e9bd01fa70ceb06828564b20b30f7c267d4a0`, including project import/parse, flight-model regression, integrated Starship systems, main-scene powered-vehicle smoke test, autopilot/landing/atmosphere and four-World persistence.
+- Gameplay QA: all Starship-specific tests passed on the same commit, including the new integrated 6 km ascent using actual engine spool, per-engine thrust/Isp, separate tank flow and live mass-property updates. The wider workflow then failed in the separate Super Heavy persistence test (`Restored booster must retain remaining propellant`), outside this Starship-only milestone.
+- Android APK build workflows are running for the same tested commit; no APK or handset test is claimed until their final result is checked.
 
 The CI gameplay QA workflow now runs:
 - Existing flight-model regression tests, extended for rate limiting, engine spool response, combined mass properties and bounded TPS damage.
@@ -73,6 +74,6 @@ Passing automated tests does not establish a complete end-to-end flight or Andro
 - More complete flap hinge/actuator dynamics, actuator torque limits and aeroelastic limits.
 - Multi-zone TPS thermal state and component-level heat damage.
 - Deterministic failure propagation from component health into flight-control authority.
-- Closed-loop full 6 km flight validation, including wind/density/engine-out perturbations.
+- Full 6 km ascent/belly-flop/flip/landing/catch dynamic validation under wind, density and engine-out perturbations; the current 6 km closed-loop ascent and the recovery-phase/catch tests pass separately.
 - Orbital ascent and re-entry end-to-end validation.
 - Android performance and control verification on the target handset.
