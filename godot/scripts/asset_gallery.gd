@@ -33,6 +33,11 @@ const ASSETS := {
 var preview_root: Node3D
 var camera: Camera3D
 var status_label: Label
+var camera_target := Vector3.ZERO
+var camera_distance := 100.0
+var camera_yaw := 0.7
+var camera_pitch := 0.32
+var pointer_dragging := false
 
 func _ready() -> void:
 	_build_stage()
@@ -95,7 +100,7 @@ func _build_ui() -> void:
 	title.add_theme_font_size_override("font_size", 16)
 	column.add_child(title)
 	var note := Label.new()
-	note.text = "Procedural blockouts • not final meshes"
+	note.text = "Procedural studies • drag to orbit"
 	note.add_theme_font_size_override("font_size", 10)
 	column.add_child(note)
 	var scroll := ScrollContainer.new()
@@ -115,6 +120,20 @@ func _build_ui() -> void:
 	status_label.position = Vector2(260, 18)
 	status_label.add_theme_font_size_override("font_size", 12)
 	layer.add_child(status_label)
+	var zoom_controls := HBoxContainer.new()
+	zoom_controls.position = Vector2(260, 48)
+	zoom_controls.add_theme_constant_override("separation", 6)
+	layer.add_child(zoom_controls)
+	var zoom_out := Button.new()
+	zoom_out.text = "−"
+	zoom_out.custom_minimum_size = Vector2(48, 42)
+	zoom_out.pressed.connect(_zoom_camera.bind(1.2))
+	zoom_controls.add_child(zoom_out)
+	var zoom_in := Button.new()
+	zoom_in.text = "+"
+	zoom_in.custom_minimum_size = Vector2(48, 42)
+	zoom_in.pressed.connect(_zoom_camera.bind(0.83))
+	zoom_controls.add_child(zoom_in)
 
 func _select_asset(asset_name: String) -> void:
 	for child in preview_root.get_children():
@@ -178,7 +197,43 @@ func _select_asset(asset_name: String) -> void:
 		"Mission control console":
 			target_height = 1.8
 			distance = 22.0
-	var target := Vector3(0, target_height, 0)
-	camera.position = target + Vector3(distance * 0.82, distance * 0.52, distance)
-	camera.look_at(target, Vector3.UP)
-	status_label.text = "Showing: %s  |  Select another asset above" % asset_name
+	camera_target = Vector3(0, target_height, 0)
+	camera_distance = distance
+	camera_yaw = 0.7
+	camera_pitch = 0.32
+	_update_camera()
+	status_label.text = "Showing: %s  |  Drag to orbit, use + / − to zoom" % asset_name
+
+func _update_camera() -> void:
+	camera_pitch = clampf(camera_pitch, -1.15, 1.15)
+	camera_distance = clampf(camera_distance, 3.5, 420.0)
+	var horizontal := cos(camera_pitch) * camera_distance
+	var offset := Vector3(sin(camera_yaw) * horizontal, sin(camera_pitch) * camera_distance, cos(camera_yaw) * horizontal)
+	camera.position = camera_target + offset
+	camera.look_at(camera_target, Vector3.UP)
+
+func _zoom_camera(factor: float) -> void:
+	camera_distance *= factor
+	_update_camera()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			pointer_dragging = event.pressed
+		elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_zoom_camera(0.88)
+		elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_zoom_camera(1.14)
+	elif event is InputEventMouseMotion and pointer_dragging:
+		camera_yaw -= event.relative.x * 0.006
+		camera_pitch += event.relative.y * 0.006
+		_update_camera()
+	elif event is InputEventScreenTouch:
+		pointer_dragging = event.pressed
+	elif event is InputEventScreenDrag:
+		camera_yaw -= event.relative.x * 0.006
+		camera_pitch += event.relative.y * 0.006
+		_update_camera()
+	elif event is InputEventMagnifyGesture:
+		camera_distance /= maxf(event.factor, 0.1)
+		_update_camera()
