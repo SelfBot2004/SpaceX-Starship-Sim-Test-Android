@@ -60,6 +60,7 @@ func _run() -> void:
 	staging_sim.arm_hot_staging()
 	staging_sim.step(1.0 / 60.0, 1.0, 0.0)
 	var pre_separation_mass := staging_sim.vehicle.total_mass_kg()
+	var pre_separation_velocity := staging_sim.vehicle.velocity_m_s
 	_check(staging_sim.stack.stages[1].propellant_mass_kg == 1200000.0, "Booster burn does not consume upper-stage propellant")
 	_check(staging_sim.separate_stage(2.0), "Simulator separates live booster stage")
 	_check(staging_sim.booster_body != null, "Detached booster receives its own flight body")
