@@ -27,7 +27,7 @@ var max_q_pa := 0.0
 func total_mass_kg() -> float:
 	return maxf(1.0, dry_mass_kg + propellant_kg)
 
-func step(delta_time_s: float, throttle: float, pitch_command_rad: float, wind_m_s: Vector2 = Vector2.ZERO, feed_limit_kg: float = -1.0) -> Dictionary:
+func step(delta_time_s: float, throttle: float, pitch_command_rad: float, wind_m_s: Vector2 = Vector2.ZERO, feed_limit_kg: float = -1.0, thrust_gimbal_rad: float = 0.0) -> Dictionary:
 	var dt := clampf(delta_time_s, 0.0, 0.1)
 	if dt <= 0.0:
 		return telemetry()
@@ -53,7 +53,8 @@ func step(delta_time_s: float, throttle: float, pitch_command_rad: float, wind_m
 		angle_of_attack_rad = 0.0
 		lift_coefficient = 0.0
 	var available_thrust := thrust_vacuum_n * command
-	var thrust_force := Vector2(sinf(attitude_rad), cosf(attitude_rad)) * available_thrust
+	var thrust_angle := attitude_rad + clampf(thrust_gimbal_rad, -deg_to_rad(15.0), deg_to_rad(15.0))
+	var thrust_force := Vector2(sinf(thrust_angle), cosf(thrust_angle)) * available_thrust
 	var mass_flow := available_thrust / maxf(1.0, specific_impulse_s * FlightModelRef.STANDARD_GRAVITY)
 	var available_feed := propellant_kg if feed_limit_kg < 0.0 else minf(propellant_kg, maxf(0.0, feed_limit_kg))
 	var actual_flow := minf(mass_flow, available_feed / dt)
@@ -92,6 +93,7 @@ func telemetry() -> Dictionary:
 		"vertical_speed_m_s": velocity_m_s.y,
 		"horizontal_speed_m_s": velocity_m_s.x,
 		"attitude_rad": attitude_rad,
+		"thrust_direction_rad": attitude_rad,
 		"propellant_kg": propellant_kg,
 		"mass_kg": total_mass_kg(),
 		"dynamic_pressure_pa": 0.5 * FlightModelRef.atmospheric_density_kg_m3(maxf(0.0, position_m.y)) * velocity_m_s.length_squared(),
