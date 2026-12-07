@@ -51,7 +51,6 @@ func _run() -> void:
 	_expect(controller.separation_complete, "Separation should become a one-shot event.")
 	_expect(booster.flight_phase == "BOOSTBACK", "Booster should transition to boostback after separation.")
 	_expect(ship.linear_velocity.y > 120.0 and booster.linear_velocity.y < 120.0, "Equal and opposite impulses should move the stages apart.")
-	await physics_frame
 	var after_momentum: Vector3 = ship.linear_velocity * ship.mass + booster.linear_velocity * booster.mass
 	_expect((after_momentum - before_momentum).length() < 0.1, "Stage separation should conserve total linear momentum.")
 	var repeat := controller.separate_stages(1000000.0)
