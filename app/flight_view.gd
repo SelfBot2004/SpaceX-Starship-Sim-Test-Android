@@ -99,13 +99,17 @@ func _draw_trajectory_map(origin: Vector2, history: Array[Dictionary]) -> void:
 		if position.size() == 2:
 			max_downrange = maxf(max_downrange, absf(float(position[0])))
 			max_altitude = maxf(max_altitude, float(position[1]))
+	# Keep one pixel scale for both SI axes so the inset never distorts trajectory angles.
+	var world_to_pixel := minf(plot.size.x / max_downrange, plot.size.y / max_altitude)
 	var path := PackedVector2Array()
 	for sample in history:
 		var position: Array = sample.get("position_m", [0.0, 0.0])
 		if position.size() != 2:
 			continue
-		var px := clampf(float(position[0]) / max_downrange, 0.0, 1.0) * plot.size.x
-		var py := plot.size.y - clampf(float(position[1]) / max_altitude, 0.0, 1.0) * plot.size.y
+		var px := float(position[0]) * world_to_pixel
+		var py := plot.size.y - float(position[1]) * world_to_pixel
+		px = clampf(px, 0.0, plot.size.x)
+		py = clampf(py, 0.0, plot.size.y)
 		path.append(plot.position + Vector2(px, py))
 	if path.size() >= 2:
 		draw_polyline(path, Color(0.37, 0.88, 0.77, 0.95), 2.0, true)
