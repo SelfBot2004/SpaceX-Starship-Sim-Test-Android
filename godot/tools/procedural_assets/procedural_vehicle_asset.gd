@@ -194,11 +194,47 @@ func _build_starship(root: Node3D, seg: int, lod: int, generation: int) -> void:
 			_rod(root, "V3_docking_drogue_%d" % i, start_point, end_point, 0.16, metal, 10)
 			_box(root, "V3_propellant_transfer_cover_%d" % i, Vector3(0.36, 0.48, 0.5), direction * 4.48 + Vector3.UP * (26.5 * height_scale), dark)
 		_box(root, "V3_enhanced_PEZ_actuator_proxy", Vector3(2.2, 0.5, 0.8), Vector3(0, 39.0 * height_scale, -4.1), metal)
-	# TPS patch geometry is deliberately sparse until the real tile field is built.
+	# A curved, gapped windward tile field replaces the former single flat-side strips.
 	if lod <= 1:
-		for row in range(8):
-			var y := (5.0 + row * 4.0) * height_scale
-			_box(root, "TPS_patch_%02d" % row, Vector3(0.045, 3.65 * height_scale, 7.8), Vector3(-4.49, y, 0), tile)
+		_build_curved_tps_field(root, height_scale, 24 if lod == 0 else 12, 12 if lod == 0 else 6, tile)
+
+func _build_curved_tps_field(root: Node3D, height_scale: float, columns: int, rows: int, material: Material) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var angle_start := PI * 0.5
+	var angle_span := PI
+	var y_start := 4.0 * height_scale
+	var y_end := 43.0 * height_scale
+	var radial_offset := 4.525
+	var angular_gap := 0.009
+	var vertical_gap := 0.12 * height_scale
+	for row in range(rows):
+		var y0 := lerpf(y_start, y_end, float(row) / rows) + vertical_gap * 0.5
+		var y1 := lerpf(y_start, y_end, float(row + 1) / rows) - vertical_gap * 0.5
+		for column in range(columns):
+			var a0 := angle_start + angle_span * float(column) / columns + angular_gap * 0.5
+			var a1 := angle_start + angle_span * float(column + 1) / columns - angular_gap * 0.5
+			var p00 := Vector3(cos(a0) * radial_offset, y0, sin(a0) * radial_offset)
+			var p01 := Vector3(cos(a1) * radial_offset, y0, sin(a1) * radial_offset)
+			var p10 := Vector3(cos(a0) * radial_offset, y1, sin(a0) * radial_offset)
+			var p11 := Vector3(cos(a1) * radial_offset, y1, sin(a1) * radial_offset)
+			var u0 := float(column) / columns
+			var u1 := float(column + 1) / columns
+			var v0 := float(row) / rows
+			var v1 := float(row + 1) / rows
+			st.set_uv(Vector2(u0, v0)); st.add_vertex(p00)
+			st.set_uv(Vector2(u0, v1)); st.add_vertex(p10)
+			st.set_uv(Vector2(u1, v1)); st.add_vertex(p11)
+			st.set_uv(Vector2(u0, v0)); st.add_vertex(p00)
+			st.set_uv(Vector2(u1, v1)); st.add_vertex(p11)
+			st.set_uv(Vector2(u1, v0)); st.add_vertex(p01)
+	st.generate_normals()
+	var tile_mesh := st.commit()
+	var tile_field := MeshInstance3D.new()
+	tile_field.name = "Starship_TPS_curved_tile_field_%d_by_%d" % [columns, rows]
+	tile_field.mesh = tile_mesh
+	tile_field.material_override = material
+	root.add_child(tile_field)
 
 func _build_booster(root: Node3D, seg: int, lod: int, generation: int) -> void:
 	var steel := _material(STEEL)
