@@ -120,7 +120,7 @@ func _update_telemetry(sample: Dictionary) -> void:
 	if telemetry_label == null:
 		return
 	var fuel_percent := 100.0 * float(sample.get("propellant_kg", 0.0)) / 100000.0
-	telemetry_label.text = "T+ %05.1fs  |  ALT %.0f m  |  SPEED %,.0f m/s  |  FUEL %.1f%%  |  Q %.0f kPa" % [
+	telemetry_label.text = "T+ %05.1fs  |  ALT %.0f m  |  SPEED %.0f m/s  |  FUEL %.1f%%  |  Q %.0f kPa" % [
 		float(sample.get("time_s", 0.0)),
 		float(sample.get("altitude_m", 0.0)),
 		float(sample.get("speed_m_s", 0.0)),
