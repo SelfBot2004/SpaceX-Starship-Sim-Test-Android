@@ -44,6 +44,7 @@ func _run_tests() -> void:
 	await process_frame
 	await physics_frame
 	_expect(vehicle.selected_vehicle_profile_id == "v3_ship","The default active vehicle should be the V3 reference profile.")
+	_expect(vehicle.selected_failure_scenario_id == "none","Optional historical failures must be OFF by default.")
 	_expect(vehicle.selected_engine_count == 6 and vehicle.get_running_engine_count() == 6,"V3 profile should retain six engines while in standby.")
 	_expect(is_equal_approx(vehicle.get_nominal_engine_thrust_n(0),2451662.5),"V3 sea-level Raptor 3 should use its published headline thrust.")
 	_expect(is_equal_approx(vehicle.get_nominal_engine_thrust_n(3),2696828.75),"V3 vacuum Raptor 3 should use its published headline thrust.")
