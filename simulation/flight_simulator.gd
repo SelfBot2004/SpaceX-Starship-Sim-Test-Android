@@ -103,6 +103,7 @@ func start_plan(plan: FlightPlan = null) -> bool:
 		return false
 	current_step_index = 0
 	plan_running = true
+	manual_override = false
 	landing_guidance_active = false
 	orbital_guidance_active = false
 	booster_recovery_active = false
