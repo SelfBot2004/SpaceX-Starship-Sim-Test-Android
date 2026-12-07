@@ -1,7 +1,9 @@
-# Physical Android QA — 10-test acceptance suite
+# Physical Android QA — flight-system acceptance suite
 
-**Target device class:** Samsung Galaxy A15 5G (SM-A156U1), Android  
-**Baseline:** 720p rendering target; stable 30 FPS floor; 60 FPS optimisation goal.  
+**Expanded general device QA:** See [Galaxy A15 5G usability, Android integration and performance acceptance](GALAXY_A15_UX_PERFORMANCE_ACCEPTANCE.md). That suite covers unintuitive UI, every visible control, touch reliability, top camera cutout, status/navigation safe areas, gesture and 3-button navigation, Home/Back/Recents behaviour, loading, lag spikes, frame pacing, memory, heat, lifecycle and recovery.
+
+**Target device class:** Samsung Galaxy A15 5G (SM-A156U1/DS), Android.  
+**Baseline:** 720p logical rendering target; stable 30 FPS floor; 60 FPS optimisation goal.  
 **Status:** NOT RUN — an interactive 2D flight console and full-mission prototype are implemented, but no validated APK or device-tested gameplay build is available yet.
 
 A test is only PASS when its evidence is attached to the exact APK SHA. Emulator, CI, static checks and APK export do not count as physical-device validation.
@@ -22,4 +24,4 @@ A test is only PASS when its evidence is attached to the exact APK SHA. Emulator
 For every test record: tester, date, device model, Android build, APK SHA-256, app version, exact steps, PASS/FAIL/BLOCKED, evidence files, logs, frame-time summary, memory and temperature. If a gameplay system is not implemented, mark its test BLOCKED; do not replace it with a mock success.
 
 ## Current status
-All ten tests are pending. The repository now contains an interactive 2D flight view, manual and autopilot controls, staged ascent, orbital insertion, deorbit/entry/landing guidance, flight snapshots and a configured Android export workflow. Physical-device testing must wait for a successfully exported APK and the relevant gameplay systems to reach their acceptance gates.
+All ten flight-system tests are pending. The repository contains an interactive 2D flight view, manual and autopilot controls, staged ascent, orbital insertion, deorbit/entry/landing guidance, flight snapshots and a configured Android export workflow. Physical-device testing must wait for a successfully exported APK and the relevant gameplay systems to reach their acceptance gates.
