@@ -2,6 +2,7 @@ extends SceneTree
 
 const Contracts = preload("res://simulation/simulation_contracts.gd")
 const FlightBody = preload("res://simulation/flight_state.gd")
+const VehicleStack = preload("res://simulation/vehicle_stack.gd")
 var failures: Array[String] = []
 
 func _initialize() -> void:
@@ -44,6 +45,10 @@ func _run() -> void:
 		"stages": [booster, ship]
 	}
 	_check(Contracts.validate_vehicle_definition(vehicle).valid, "Valid two-stage vehicle definition accepted")
+	var valid_stack := VehicleStack.new()
+	_check(valid_stack.from_dict({"schema_version": 1, "active_stage_index": 0, "stages": [booster, ship]}), "Vehicle stack restores validated stage definitions")
+	var invalid_stack_data := {"schema_version": 1, "active_stage_index": 0, "stages": [booster, booster.duplicate(true)]}
+	_check(not valid_stack.from_dict(invalid_stack_data), "Vehicle stack rejects duplicate stage identifiers")
 	var duplicate_vehicle := vehicle.duplicate(true)
 	duplicate_vehicle["stages"] = [booster, booster.duplicate(true)]
 	_check(not Contracts.validate_vehicle_definition(duplicate_vehicle).valid, "Duplicate stage identifiers rejected")
