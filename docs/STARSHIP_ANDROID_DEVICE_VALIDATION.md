@@ -6,7 +6,7 @@ Target handset: Samsung Galaxy A15 5G (ARM64). This guide is for the Starship Go
 
 ## Candidate build
 
-- Tested code commit: `368e9bd01fa70ceb06828564b20b30f7c267d4a0`
+- Tested code commit: `0c4d4679e708898bb92b0840977e9af9247dba76`
 - Package: `com.selfbot.starshipflightsimulator.flighttest`
 - Version: `0.3.0-beta` (version code 3)
 - Architecture: Android ARM64 / `arm64-v8a`
