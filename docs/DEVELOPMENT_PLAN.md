@@ -397,3 +397,14 @@ This ledger records code that has been added to the rewrite branch; it does not 
 - Added an event cursor so the simulator emits newly recorded stack events once rather than repeating the entire event journal on every frame.
 - Added regression assertions for the campaign telemetry fields and engine-failure event reporting.
 - The schema is now better aligned with the flight campaign matrix, but a full scenario runner, complete mission event coverage and 40–80 end-to-end flights are still outstanding.
+
+### Playable mission and flight visualisation pass
+
+- Replaced the placeholder startup panel with a live 2D flight view and an interactive flight console.
+- Added manual throttle, pitch and gimbal inputs; ignition, autopilot, hot-staging, separation, engine-out injection, ship entry and booster-return actions; selectable simulation time warp; and live flight telemetry.
+- Restored editable flight-plan controls, plan save/load and full flight snapshot save/restore, including vehicle state, stage stack, detached booster, guidance phases and telemetry history.
+- Added a curved-Earth local tangent/radial flight frame with centripetal acceleration. Circular velocity now balances radial gravity in the simulation model; orbital telemetry is converted into an inertial Earth-centred state and reports specific energy, angular momentum and apsides.
+- Updated orbital insertion, booster recovery and powered descent guidance to account for curvature. Ship return now includes an automated retrograde deorbit burn, entry sequencing, lateral landing correction and a horizontal-speed touchdown gate.
+- Expanded the default mission plan to include ascent, upper-stage pre-ignition, stage separation, orbital insertion, ship return and engine cutoff.
+- Added regression tests for circular-orbit balance, orbital telemetry, deorbit commands, landing lateral braking, touchdown safety and save/restore. Added an end-to-end launch-to-landing acceptance test to CI.
+- All new runtime and end-to-end tests remain unverified until a Godot CI runner executes them. The orbital and atmospheric models are still simplified 2D approximations; no physical Mechazilla contact/catch is implemented.
