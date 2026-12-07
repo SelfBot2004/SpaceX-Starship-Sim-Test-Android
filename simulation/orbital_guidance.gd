@@ -4,6 +4,7 @@ extends RefCounted
 ## This is a local tangent-plane controller, not a full curved-orbit propagator.
 
 const OrbitModelRef = preload("res://simulation/orbit_model.gd")
+const FlightModelRef = preload("res://simulation/flight_model.gd")
 var target_altitude_m := 200000.0
 var velocity_gain := 0.035
 var altitude_gain := 0.000015
