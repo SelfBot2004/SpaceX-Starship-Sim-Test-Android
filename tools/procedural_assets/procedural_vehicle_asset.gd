@@ -51,7 +51,6 @@ func rebuild() -> void:
 				node.visibility_range_begin = LOD_RANGES[lod]
 				node.visibility_range_end = LOD_ENDS[lod]
 				node.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
-		holder.visible = lod == 0
 
 func _material(color: Color, metallic: float = 0.65, roughness: float = 0.42) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
