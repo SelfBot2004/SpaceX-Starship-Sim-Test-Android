@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "status": "expanded_procedural_blockout_library_with_variant_selection",
+  "status": "eighteen_procedural_blockouts_with_generation_variant_gallery",
   "units": "metres",
   "engine": "Godot 4.4.1",
   "selection_model": "Each entry is a selectable asset family; variants are separate configuration records and must not silently share historically different geometry.",
@@ -348,6 +348,113 @@
       "caveats": [
         "Generic maintenance prop, not a specific real stand"
       ]
+    },
+    {
+      "id": "ENV-TERRAIN-PROC",
+      "name": "Coastal terrain blockout",
+      "scene": "godot/scenes/assets/coastal_terrain_procedural_preview.tscn",
+      "generator": "godot/tools/procedural_assets/procedural_environment_asset.gd",
+      "status": "procedural_blockout",
+      "variants": [
+        "generic_study"
+      ],
+      "geometry": [
+        "noise_heightfield",
+        "access_road_proxy",
+        "scrub_vegetation_proxies"
+      ],
+      "caveats": [
+        "Generic terrain study, not surveyed Starbase terrain"
+      ]
+    },
+    {
+      "id": "ENV-OCEAN-PROC",
+      "name": "Ocean surface tile",
+      "scene": "godot/scenes/assets/ocean_tile_procedural_preview.tscn",
+      "generator": "godot/tools/procedural_assets/procedural_environment_asset.gd",
+      "status": "procedural_blockout",
+      "variants": [
+        "generic_study"
+      ],
+      "geometry": [
+        "subdivided_water_plane",
+        "roughness_and_clearcoat_material"
+      ],
+      "caveats": [
+        "No wave spectrum, sea-state physics or shoreline coupling yet"
+      ]
+    },
+    {
+      "id": "VFX-PLUME-PROC",
+      "name": "Engine plume visual proxy",
+      "scene": "godot/scenes/assets/engine_plume_procedural_preview.tscn",
+      "generator": "godot/tools/procedural_assets/procedural_environment_asset.gd",
+      "status": "procedural_blockout",
+      "variants": [
+        "generic_study"
+      ],
+      "geometry": [
+        "emissive_core_cone",
+        "outer_glow_cone"
+      ],
+      "caveats": [
+        "Static visual proxy only; no telemetry, ambient-pressure or plume-flow coupling"
+      ]
+    },
+    {
+      "id": "VFX-REENTRY-PROC",
+      "name": "Re-entry plasma visual proxy",
+      "scene": "godot/scenes/assets/reentry_plasma_procedural_preview.tscn",
+      "generator": "godot/tools/procedural_assets/procedural_environment_asset.gd",
+      "status": "procedural_blockout",
+      "variants": [
+        "generic_study"
+      ],
+      "geometry": [
+        "transparent_emissive_envelope"
+      ],
+      "caveats": [
+        "Static visual proxy only; not a plasma or thermal simulation"
+      ]
+    },
+    {
+      "id": "VFX-TPS-DAMAGE-PROC",
+      "name": "TPS damage inspection panel",
+      "scene": "godot/scenes/assets/damage_panel_procedural_preview.tscn",
+      "generator": "godot/tools/procedural_assets/procedural_environment_asset.gd",
+      "status": "procedural_blockout",
+      "variants": [
+        "generic_study"
+      ],
+      "geometry": [
+        "tile_grid",
+        "missing_tile_slots",
+        "raised_tile_proxy",
+        "material_variation"
+      ],
+      "caveats": [
+        "Demonstration panel only; not a damage propagation model"
+      ]
+    },
+    {
+      "id": "UI-MCC-PROC",
+      "name": "Mission-control console blockout",
+      "scene": "godot/scenes/assets/mission_control_console_procedural_preview.tscn",
+      "generator": "godot/tools/procedural_assets/procedural_environment_asset.gd",
+      "status": "procedural_blockout",
+      "variants": [
+        "generic_study"
+      ],
+      "geometry": [
+        "console_body",
+        "telemetry_screen_proxies",
+        "status_screen_proxy",
+        "control_buttons",
+        "label"
+      ],
+      "caveats": [
+        "Visual blockout; no live telemetry binding or final UI design"
+      ]
     }
   ],
   "queued_selectable_families": [
@@ -513,6 +620,7 @@
   "collision_contract": "docs/assets/ASSET_COLLISION_AND_ARTICULATION_CONTRACT.md",
   "detailed_master_plan": "docs/assets/DETAILED_ASSET_DESIGN_MASTER_PLAN.md",
   "variant_matrix": "docs/assets/ASSET_VARIANT_CONFIGURATION_MATRIX.md",
-  "asset_gallery_option_count": 16,
-  "support_asset_generator": "godot/tools/procedural_assets/procedural_support_asset.gd"
+  "asset_gallery_option_count": 22,
+  "support_asset_generator": "godot/tools/procedural_assets/procedural_support_asset.gd",
+  "environment_asset_generator": "godot/tools/procedural_assets/procedural_environment_asset.gd"
 }
