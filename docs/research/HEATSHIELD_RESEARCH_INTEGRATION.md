@@ -6,6 +6,7 @@ Research branch: research/starship-heatshield-tps
 
 - docs/research/STARSHIP_HEATSHIELD_DESIGN_STUDY.md — expanded evidence-qualified V1/V2/V3 design study, source citations, uncertainty register, damage/maintenance model and acceptance tests.
 - data/thermal_protection/starship_tps_profiles.json — machine-readable versioned profiles, region templates, tile classes, attachment categories, source ledger, generation parameters and persistent state model.
+- data/thermal_protection/starship_tps_profiles.schema.json — JSON Schema for dataset structure validation.
 - docs/research/STARSHIP_TPS_IMAGE_REFERENCE_MANIFEST.md — photo discovery, attribution and rights workflow. Links are not redistribution permission.
 - docs/research/STARSHIP_TPS_PROCEDURAL_IMPLEMENTATION.md — deterministic pattern generator, region parameterization, persistence, LOD and test specification.
 
