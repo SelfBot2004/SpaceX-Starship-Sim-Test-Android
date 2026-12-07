@@ -372,8 +372,9 @@ func _run_smoke_test() -> void:
 	scene.call("_save_active_world","secondary_facility_persistence")
 	scene.call("_exit_to_menu")
 	await scene.call("_on_world_selected",0)
-	if scene.get("launch_site_id") != "STARBASE" or scene.get("kennedy_scenery").visible or vehicle.global_position.distance_to(Vector3(15.0,325.0,-8.0)) > 0.1:
-		push_error("Loading World 1 must restore its own Starbase location and vehicle position.")
+	var world1_restore_error := vehicle.global_position.distance_to(Vector3(15.0,325.0,-8.0))
+	if scene.get("launch_site_id") != "STARBASE" or scene.get("kennedy_scenery").visible or world1_restore_error > 0.1:
+		push_error("Loading World 1 must restore its own Starbase location and vehicle position; site=%s observed=%s expected=(15.000, 325.000, -8.000) error=%.3f Kennedy_visible=%s." % [str(scene.get("launch_site_id")),str(vehicle.global_position),world1_restore_error,str(scene.get("kennedy_scenery").visible)])
 		quit(1)
 		return
 	scene.call("_exit_to_menu")
