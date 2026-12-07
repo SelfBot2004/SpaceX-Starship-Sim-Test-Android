@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "programme": "full_starship_simulator_asset_design",
   "branch": "assets/full-simulator-asset-design-programme",
-  "status": "detailed_design_expanded_with_twelve_procedural_blockouts_and_sixteen_gallery_options",
+  "status": "twelve_procedural_blockouts_sixteen_gallery_options",
   "target_engine": "Godot 4.4.1",
   "target_platform": "Android ARM64 first; Samsung Galaxy A15 5G validation target",
   "lod_levels": [
@@ -335,7 +335,8 @@
       "Super Heavy V1",
       "Super Heavy V2",
       "Super Heavy V3"
-    ]
+    ],
+    "support_asset_generator_created": true
   },
   "godot_project_root": "godot/",
   "asset_gallery_scene": "godot/scenes/asset_gallery.tscn",
@@ -346,6 +347,12 @@
     "godot/scenes/assets/mechazilla_tower_procedural_preview.tscn",
     "godot/scenes/assets/olm_pad2_procedural_preview.tscn",
     "godot/scenes/assets/propellant_farm_procedural_preview.tscn",
+    "godot/scenes/assets/transporter_procedural_preview.tscn",
+    "godot/scenes/assets/barge_procedural_preview.tscn",
+    "godot/scenes/assets/hangar_procedural_preview.tscn",
+    "godot/scenes/assets/satellite_payload_procedural_preview.tscn",
+    "godot/scenes/assets/hls_lander_procedural_preview.tscn",
+    "godot/scenes/assets/inspection_stand_procedural_preview.tscn",
     "godot/scenes/assets/transporter_procedural_preview.tscn",
     "godot/scenes/assets/barge_procedural_preview.tscn",
     "godot/scenes/assets/hangar_procedural_preview.tscn",
