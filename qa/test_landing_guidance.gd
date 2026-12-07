@@ -16,6 +16,9 @@ func _run() -> void:
 	var near_ground := guidance.compute(0.1, -0.5, 100000.0, 2000000.0, 1.0 / 60.0)
 	_check(float(near_ground.throttle) == 0.0, "Touchdown state cuts throttle")
 	var low_thrust := guidance.compute(100.0, -40.0, 100000.0, 100000.0, 1.0 / 60.0)
+	var lateral := guidance.compute(1000.0, -30.0, 100000.0, 2000000.0, 1.0 / 60.0, 120.0)
+	_check(float(lateral.pitch_rad) < 0.0, "Powered descent commands retrograde pitch against horizontal drift")
+	_check(float(lateral.lateral_acceleration_m_s2) < 0.0, "Lateral acceleration opposes downrange velocity")
 	_check(float(low_thrust.throttle) <= 1.0, "Underpowered vehicle command saturates safely")
 	if failures.is_empty():
 		print("LANDING_GUIDANCE_TESTS_PASS")
