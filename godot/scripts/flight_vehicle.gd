@@ -3,6 +3,7 @@ class_name FlightVehicle
 
 const FlightModel = preload("res://scripts/flight_model.gd")
 const ResearchCatalog = preload("res://scripts/research_vehicle_catalog.gd")
+const OceanRecoveryModel = preload("res://scripts/ocean_recovery_model.gd")
 const EARTH_RADIUS_M := 6371000.0
 const EARTH_CENTRE := Vector3(0.0,-6371000.0,0.0)
 const EARTH_MU := 3.986004418e14
@@ -22,6 +23,9 @@ var post_landing_fire_pending := false
 var post_landing_fire_suppressed := false
 var post_landing_fire_visual: Node3D
 var post_landing_fire_delay_remaining_s := 0.0
+var ocean_recovery_outcome := "NOT_ATTEMPTED"
+var ocean_damage_fraction := 0.0
+var ocean_floating_elapsed_s := 0.0
 var landing_gear_visuals: Array[Node3D] = []
 var catch_pin_visuals: Array[Node3D] = []
 var landing_gear_collision_shapes: Array[CollisionShape3D] = []
@@ -1013,6 +1017,9 @@ func set_failure_scenario(scenario_id: String) -> bool:
 	post_landing_fire_pending = false
 	post_landing_fire_suppressed = false
 	post_landing_fire_delay_remaining_s = 0.0
+	ocean_recovery_outcome = "NOT_ATTEMPTED"
+	ocean_damage_fraction = 0.0
+	ocean_floating_elapsed_s = 0.0
 	_sync_post_landing_fire_visual()
 	return true
 
@@ -1083,6 +1090,42 @@ func suppress_post_landing_fire() -> bool:
 	flight_event_sequence += 1
 	_sync_post_landing_fire_visual()
 	return true
+
+
+
+func _complete_ocean_splashdown() -> void:
+	if autopilot_phase != "LANDING" or landing_destination_id != "OCEAN_SPLASHDOWN":
+		return
+	var vertical_speed := absf(linear_velocity.y)
+	var lateral_speed := Vector2(linear_velocity.x,linear_velocity.z).length()
+	var attitude_error := rad_to_deg(global_basis.y.angle_to(Vector3.UP))
+	var result := OceanRecoveryModel.evaluate_impact(vertical_speed,lateral_speed,attitude_error,angular_velocity.length())
+	ocean_recovery_outcome = str(result.get("outcome","LOST_AT_SEA"))
+	ocean_damage_fraction = float(result.get("damage_fraction",1.0))
+	touchdown_detected = true
+	throttle_command = 0.0
+	shutdown_all_engines()
+	if ocean_recovery_outcome == "LOST_AT_SEA":
+		autopilot_phase = "LOST_AT_SEA"
+		freeze = true
+		last_flight_event = "OCEAN_IMPACT_LOSS"
+	else:
+		autopilot_phase = "SPLASHDOWN"
+		freeze = false
+		sleeping = false
+		last_flight_event = ocean_recovery_outcome
+	last_flight_event_detail = "vertical_speed_m_s=%.3f;lateral_speed_m_s=%.3f;attitude_error_deg=%.2f;angular_rate_rad_s=%.3f;damage_fraction=%.3f;thresholds=GAME_DESIGN" % [vertical_speed,lateral_speed,attitude_error,angular_velocity.length(),ocean_damage_fraction]
+	flight_event_sequence += 1
+
+
+func _update_ocean_floating(delta: float,gravity: float) -> void:
+	if autopilot_phase != "SPLASHDOWN":
+		return
+	ocean_floating_elapsed_s += delta
+	# Buoyancy and damping are a low-cost flotation approximation, not CFD or a validated hull model.
+	var buoyancy := OceanRecoveryModel.buoyancy_force_n(mass,gravity,1.0)
+	apply_central_force(Vector3.UP*buoyancy-linear_velocity*mass*0.72)
+	apply_torque(-angular_velocity*mass*0.035)
 
 
 func _complete_ground_landing() -> void:
@@ -1220,6 +1263,7 @@ func _physics_process(delta: float) -> void:
 	_update_visual_effects(air_speed,air_velocity)
 	_update_post_landing_fire_state(delta)
 	_update_autopilot_touchdown()
+	_update_ocean_floating(delta,gravity)
 
 
 func _apply_flap_aerodynamics(air_direction: Vector3,q_pa: float,total_flap_area_m2: float) -> void:
@@ -1575,6 +1619,9 @@ func get_persistent_state() -> Dictionary:
 		"post_landing_fire_suppressed":post_landing_fire_suppressed,
 		"post_landing_fire_pending":post_landing_fire_pending,
 		"post_landing_fire_delay_remaining_s":post_landing_fire_delay_remaining_s,
+		"ocean_recovery_outcome":ocean_recovery_outcome,
+		"ocean_damage_fraction":ocean_damage_fraction,
+		"ocean_floating_elapsed_s":ocean_floating_elapsed_s,
 		"catch_arms_ready":catch_arms_ready,
 		"target_position_m":[target_position.x,target_position.y,target_position.z],
 		"landing_destination_id":landing_destination_id,
@@ -1600,6 +1647,9 @@ func apply_persistent_state(state: Dictionary) -> void:
 	_sync_post_landing_fire_visual()
 	post_landing_fire_pending = bool(state.get("post_landing_fire_pending",false))
 	post_landing_fire_delay_remaining_s = maxf(float(state.get("post_landing_fire_delay_remaining_s",0.0)),0.0)
+	ocean_recovery_outcome = str(state.get("ocean_recovery_outcome","NOT_ATTEMPTED"))
+	ocean_damage_fraction = clampf(float(state.get("ocean_damage_fraction",0.0)),0.0,1.0)
+	ocean_floating_elapsed_s = maxf(float(state.get("ocean_floating_elapsed_s",0.0)),0.0)
 	# Freeze the rigid body while restoring its transform and velocities so the
 	# next physics tick cannot overwrite a partially restored World snapshot.
 	freeze = true
@@ -1881,6 +1931,11 @@ func _on_right_pin_body_exited(body: Node3D) -> void:
 func _update_autopilot_touchdown() -> void:
 	if control_mode != "AUTOPILOT" or autopilot_phase != "LANDING":
 		return
+	if landing_destination_id == "OCEAN_SPLASHDOWN" and str(selected_vehicle_profile.get("recovery_mode","")) in ["ocean_splashdown","tower_catch_or_ocean_splashdown"]:
+		for water_contact in get_colliding_bodies():
+			if water_contact != null and water_contact.name == "GroundContactSurface":
+				_complete_ocean_splashdown()
+				return
 	if landing_gear_enabled:
 		for ground_collider in get_colliding_bodies():
 			if ground_collider != null and ground_collider.name == "GroundContactSurface":
@@ -2015,6 +2070,9 @@ func reset_flight_test() -> void:
 	post_landing_fire_pending = false
 	post_landing_fire_suppressed = false
 	post_landing_fire_delay_remaining_s = 0.0
+	ocean_recovery_outcome = "NOT_ATTEMPTED"
+	ocean_damage_fraction = 0.0
+	ocean_floating_elapsed_s = 0.0
 	_sync_post_landing_fire_visual()
 	catch_arms_ready = false
 	touchdown_detected = false
@@ -2056,7 +2114,8 @@ func telemetry() -> Dictionary:
 		"fuel_reserve_target_met":propellant_remaining_kg >= initial_propellant_kg * landing_fuel_target_fraction,
 		"engine_states":engine_running.duplicate(),"fuel_kg":propellant_remaining_kg,
 		"fuel_fraction":fuel_fraction,"mode":control_mode,
-		"autopilot_phase":autopilot_phase,"touchdown":touchdown_detected,"catch_state":"CAUGHT" if autopilot_phase == "CAUGHT" else "APPROACH",
+		"autopilot_phase":autopilot_phase,"touchdown":touchdown_detected,
+		"ocean_recovery_outcome":ocean_recovery_outcome,"ocean_damage_fraction":ocean_damage_fraction,"catch_state":"CAUGHT" if autopilot_phase == "CAUGHT" else "APPROACH",
 		"gravity_m_s2":float(atmosphere_settings.gravity_m_s2),
 		"air_density_kg_m3":FlightModel.air_density(get_altitude_m(),float(atmosphere_settings.sea_level_density_kg_m3),float(atmosphere_settings.scale_height_m)),
 		"ambient_pressure_pa":ambient_pressure_pa,"ambient_temperature_k":ambient_temperature_k,"speed_of_sound_m_s":sqrt(1.4*287.05*ambient_temperature_k),
