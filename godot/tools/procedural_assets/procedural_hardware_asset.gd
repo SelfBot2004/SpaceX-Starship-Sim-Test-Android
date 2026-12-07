@@ -84,6 +84,13 @@ func rebuild() -> void:
 		else:
 			_build_tower(tier, lod)
 		_apply_lod_ranges(tier, lod)
+		if Engine.is_editor_hint():
+			_assign_owner_recursive(tier, get_tree().edited_scene_root)
+
+func _assign_owner_recursive(node: Node, scene_root: Node) -> void:
+	node.owner = scene_root
+	for child in node.get_children():
+		_assign_owner_recursive(child, scene_root)
 
 func _apply_lod_ranges(node: Node, lod: int) -> void:
 	if node is GeometryInstance3D:
