@@ -535,6 +535,21 @@ func _build_environment() -> void:
 	ground.material_override = gm
 	ground.position.y = -0.1
 	site_root.add_child(ground)
+	# Offshore recovery area: visual water surface over the shared sea-level collision plane.
+	var ocean_surface := MeshInstance3D.new()
+	ocean_surface.name = "OffshoreSplashdownWater"
+	var ocean_mesh := PlaneMesh.new()
+	ocean_mesh.size = Vector2(2400.0,2400.0)
+	ocean_surface.mesh = ocean_mesh
+	var ocean_material := StandardMaterial3D.new()
+	ocean_material.albedo_color = Color(0.018,0.105,0.145,0.94)
+	ocean_material.metallic = 0.18
+	ocean_material.roughness = 0.24
+	ocean_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ocean_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	ocean_surface.material_override = ocean_material
+	ocean_surface.position = Vector3(1800.0,0.015,1800.0)
+	site_root.add_child(ocean_surface)
 	var pad := MeshInstance3D.new()
 	var pad_mesh := CylinderMesh.new()
 	pad_mesh.top_radius = 20.0
@@ -1458,6 +1473,11 @@ func _restore_destination_target() -> void:
 		vehicle.target_position = princess_mechazilla.global_position
 		vehicle.catch_height_m = 47.0
 		vehicle.catch_body_origin_m = 30.0
+	elif vehicle.landing_destination_id == "OCEAN_SPLASHDOWN":
+		princess_scenery.visible = false
+		vehicle.target_position = vehicle.launch_site_origin + Vector3(1800.0,0.0,1800.0)
+		vehicle.catch_height_m = 75.0
+		vehicle.catch_body_origin_m = 58.0
 	else:
 		princess_scenery.visible = false
 		vehicle.landing_destination_id = "LAUNCH_SITE"
@@ -1488,13 +1508,16 @@ func _on_flight_plan_requested(plan: Dictionary) -> void:
 	if requested_profile.is_empty():
 		hud.show_debug_log_error("The selected research vehicle profile could not be loaded.")
 		return
-	if not bool(requested_profile.get("playable_recovery",true)):
-		hud.show_debug_log_error("This version's documented recovery was ocean splashdown. The ocean recovery environment is not implemented yet; choose V3 for a tower catch or an SN prototype for a landing-leg touchdown.")
-		return
 	if str(plan.get("type","SUBORBITAL")) == "ORBITAL" and requested_profile_id not in ["v1_ship","v2_ship","v3_ship"]:
 		hud.show_debug_log_error("Orbital mode is not available for this high-altitude prototype configuration.")
 		return
 	var requested_destination := str(plan.get("destination_id","LAUNCH_SITE"))
+	if requested_profile_id in ["v1_ship","v2_ship"] and requested_destination != "OCEAN_SPLASHDOWN":
+		hud.show_debug_log_error("V1 and V2 historical Ship profiles require the offshore splashdown destination. They do not have V3 catch pins or SN landing legs.")
+		return
+	if requested_destination == "OCEAN_SPLASHDOWN" and str(requested_profile.get("recovery_mode","")) not in ["ocean_splashdown","tower_catch_or_ocean_splashdown"]:
+		hud.show_debug_log_error("This prototype's documented recovery is a landing-leg pad touchdown, not an ocean splashdown.")
+		return
 	if requested_destination == "PRINCESS_HOUSE" and bool(requested_profile.get("landing_gear_enabled",false)):
 		hud.show_debug_log_error("Princess House is a catch-only recovery site. SN prototype landing legs must use a ground landing pad.")
 		return
