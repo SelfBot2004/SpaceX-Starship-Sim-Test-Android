@@ -182,9 +182,9 @@ func _apply_current_step() -> void:
 		"AUTOPILOT_VERTICAL":
 			autopilot.engage(AutopilotModel.Mode.VERTICAL_ASCENT, target)
 		"AUTOPILOT_GRAVITY_TURN":
-			autopilot.engage(FlightAutopilot.Mode.GRAVITY_TURN, target)
+			autopilot.engage(AutopilotModel.Mode.GRAVITY_TURN, target)
 		"AUTOPILOT_TARGET_ALTITUDE":
-			autopilot.engage(FlightAutopilot.Mode.TARGET_ALTITUDE, target)
+			autopilot.engage(AutopilotModel.Mode.TARGET_ALTITUDE, target)
 		"IGNITE_ACTIVE_STAGE":
 			ignite_active_stage(float(item.get("throttle", 1.0)))
 			_advance_event_step()
