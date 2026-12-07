@@ -148,8 +148,10 @@ func _build_textures() -> void:
 	var hull_image := Image.create(256, 512, false, Image.FORMAT_RGBA8)
 	for y in range(512):
 		for x in range(256):
-			var circumferential_weld := (y % 24 < 2) or (y % 24 > 21)
-			var longitudinal_weld := (x % 64 < 1)
+			var ring_phase := fposmod(float(y),24.4)
+			var circumferential_weld := ring_phase < 0.9 or ring_phase > 23.5
+			# Longitudinal seams are modelled per ring in geometry, not repeated as four false texture stripes.
+			var longitudinal_weld := false
 			var brushed_grain := 0.010 * sin(float(x) * 2.7) + 0.004 * sin(float(x) * 9.1 + float(y) * 0.04)
 			var broad_reflection := 0.018 * sin(float(x) * 0.11) + 0.009 * cos(float(y) * 0.17)
 			var weathering := 0.012 * sin(float(x) * 0.37 + float(y) * 0.021)
