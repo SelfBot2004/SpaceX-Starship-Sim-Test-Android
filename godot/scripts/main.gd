@@ -1879,9 +1879,13 @@ func _on_launch_requested() -> void:
 		return
 	_set_time_warp(1.0,"new launch")
 	_write_debug_event("LAUNCH_COMMAND","plan=%s;target_altitude_m=%.0f" % [vehicle.flight_plan_type,vehicle.autopilot_target_altitude_m])
-	vehicle.start_automated_test_flight()
+	var full_stack_attached := booster != null and is_instance_valid(booster) and stack_controller != null and not stack_controller.separation_complete
+	# Starting a normal solo flight resets Ship to its standalone pad transform.
+	# A coupled launch must reset flight systems without moving the Ship away
+	# from the already-built interstage joint.
+	vehicle.start_automated_test_flight(full_stack_attached)
 	_restore_destination_target()
-	if booster != null and is_instance_valid(booster) and stack_controller != null and not stack_controller.separation_complete:
+	if full_stack_attached:
 		vehicle.set_control_mode("MANUAL")
 		vehicle.shutdown_all_engines()
 		booster.set_recovery_target(vehicle.launch_site_origin)
