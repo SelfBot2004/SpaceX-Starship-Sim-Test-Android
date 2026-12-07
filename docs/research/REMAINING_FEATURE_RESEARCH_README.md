@@ -49,12 +49,12 @@ This branch extends the approved Starship Flight Simulator feature backlog with 
 
 The first actual procedural geometry blockouts are now available on `assets/full-simulator-asset-design-programme`:
 
-- `scenes/assets/starship_procedural_preview.tscn`
-- `scenes/assets/super_heavy_procedural_preview.tscn`
-- `scenes/assets/raptor_engine_procedural_preview.tscn`
-- `scenes/assets/mechazilla_tower_procedural_preview.tscn`
-- `tools/procedural_assets/procedural_vehicle_asset.gd`
-- `tools/procedural_assets/procedural_hardware_asset.gd`
+- `godot/scenes/assets/starship_procedural_preview.tscn`
+- `godot/scenes/assets/super_heavy_procedural_preview.tscn`
+- `godot/scenes/assets/raptor_engine_procedural_preview.tscn`
+- `godot/scenes/assets/mechazilla_tower_procedural_preview.tscn`
+- `godot/tools/procedural_assets/procedural_vehicle_asset.gd`
+- `godot/tools/procedural_assets/procedural_hardware_asset.gd`
 - `data/assets/procedural_asset_selection_catalogue.json`
 
 These are selectable Godot procedural blockouts with five distance tiers and separate component nodes. They are not production assets: dimensions and proportions not publicly specified remain estimates; Raptor and tower geometry is generic; textures, collision proxies, calibrated reference overlays, import validation and Galaxy A15 profiling remain outstanding.
@@ -64,7 +64,9 @@ These are selectable Godot procedural blockouts with five distance tiers and sep
 
 - [Detailed asset design master plan](../assets/DETAILED_ASSET_DESIGN_MASTER_PLAN.md) — full component breakdowns, evidence confidence, materials, collision, mechanics, mobile budgets and acceptance gates.
 - [Asset variant configuration matrix](../assets/ASSET_VARIANT_CONFIGURATION_MATRIX.md) — generation-specific geometry and current V3 deltas.
-- New procedural previews: `scenes/assets/olm_pad2_procedural_preview.tscn` and `scenes/assets/propellant_farm_procedural_preview.tscn`.
-- New generator: `tools/procedural_assets/procedural_ground_asset.gd`.
+- New procedural previews: `godot/scenes/assets/olm_pad2_procedural_preview.tscn` and `godot/scenes/assets/propellant_farm_procedural_preview.tscn`.
+- New generator: `godot/tools/procedural_assets/procedural_ground_asset.gd`.
 
 Important: the Git branch currently does not expose a root `project.godot` file, so Godot editor/import/headless validation cannot be run against this branch yet. All new scenes/scripts remain unvalidated by the engine until the actual project root is available. No Android device test is claimed.
+
+The actual Godot project is rooted at `godot/` (not the repository root). All procedural preview scenes and generator scripts are located under that project directory and use `res://` references.
