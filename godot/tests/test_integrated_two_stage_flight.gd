@@ -56,6 +56,7 @@ func _run() -> void:
 	var shared_vertical_speed := (ship.linear_velocity.y + booster.linear_velocity.y) * 0.5
 	var stack_displacement := (ship.global_position * ship.mass + booster.global_position * booster.mass) / maxf(ship.mass + booster.mass, 1.0) - initial_stack_position
 	print("TRACE coupled ascent: ship_pos=%s booster_pos=%s ship_v=%s booster_v=%s ship_mass=%.1f booster_mass=%.1f thrust=%.1f joint_valid=%s" % [ship.global_position,booster.global_position,ship.linear_velocity,booster.linear_velocity,ship.mass,booster.mass,float(stack.last_shared_ascent_result.get("thrust_n",0.0)),is_instance_valid(stack.interstage_joint)])
+	print("TRACE booster basis_y=%s gravity_scale=%.3f force_result=%s" % [booster.global_basis.y,booster.gravity_scale,stack.last_shared_ascent_result])
 	_expect(shared_vertical_speed > 0.0 and stack_displacement.y > 0.0, "Booster thrust must accelerate the physically constrained two-stage stack upwards against gravity.")
 	_expect(absf(ship.linear_velocity.y-booster.linear_velocity.y) < 0.15, "The locked interstage joint must keep both stage velocities coupled during ascent.")
 	_expect(str(stack.last_shared_ascent_result.get("integration", "")) == "godot_rigidbody_joint_shared_stack;gravity_once_per_body;booster_thrust_once", "Ascent telemetry must identify one thrust integration and native per-body gravity.")
