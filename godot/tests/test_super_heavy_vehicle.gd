@@ -75,6 +75,52 @@ func _run() -> void:
 	booster.queue_free()
 	restored.queue_free()
 	await process_frame
+
+	var transient_booster = BoosterScript.new()
+	root.add_child(transient_booster)
+	await physics_frame
+	var transient_config := {
+		"id": "engine_transient_qa",
+		"vehicle_id": "booster_transient_qa",
+		"dry_mass_kg": 100000.0,
+		"propellant_capacity_kg": 10000.0,
+		"engines": [{
+			"id":"transient_engine",
+			"max_thrust_n":100000.0,
+			"specific_impulse_s":300.0,
+			"position_m":Vector3.ZERO,
+			"start_spool_rate_per_s":0.5,
+			"shutdown_spool_rate_per_s":1.0
+		}]
+	}
+	_expect(transient_booster.configure(transient_config), "Transient engine configuration should load.")
+	_expect(transient_booster.set_engine_running("transient_engine", true), "Engine start should request spool-up.")
+	transient_booster.set_throttle(1.0)
+	var spool_step_one: Dictionary = transient_booster.simulate_propulsion_step(1.0, false)
+	_expect(is_equal_approx(float(spool_step_one.get("thrust_n",0.0)),25000.0), "First second of a 0.5 per-second spool ramp should use average 0.25 spool.")
+	_expect(is_equal_approx(float(transient_booster.engine_states[0]["spool_fraction"]),0.5), "Engine should reach half spool after one second.")
+	var transient_saved: Dictionary = transient_booster.get_persistent_state()
+	var transient_restored = BoosterScript.new()
+	root.add_child(transient_restored)
+	await physics_frame
+	_expect(transient_restored.configure(transient_config), "Restored transient engine should accept its matching configuration.")
+	_expect(transient_restored.apply_persistent_state(transient_saved), "Mid-spool engine state should restore.")
+	_expect(is_equal_approx(float(transient_restored.engine_states[0]["spool_fraction"]),0.5), "Saved engine spool fraction should survive restore.")
+	var spool_step_two: Dictionary = transient_restored.simulate_propulsion_step(1.0, false)
+	_expect(is_equal_approx(float(spool_step_two.get("thrust_n",0.0)),75000.0), "Second second should average 0.75 spool while reaching full thrust.")
+	var spool_step_three: Dictionary = transient_restored.simulate_propulsion_step(1.0, false)
+	_expect(is_equal_approx(float(spool_step_three.get("thrust_n",0.0)),100000.0), "Fully spooled engine should reach configured maximum thrust.")
+	_expect(transient_restored.set_engine_running("transient_engine",false), "Shutdown should command spool-down.")
+	var shutdown_step: Dictionary = transient_restored.simulate_propulsion_step(0.5,false)
+	_expect(is_equal_approx(float(shutdown_step.get("thrust_n",0.0)),75000.0), "Shutdown thrust should decay through the configured spool-down ramp.")
+	_expect(transient_restored.set_engine_failed("transient_engine","QA fuel-feed fault"), "Engine failure should latch by stable engine ID.")
+	_expect(not transient_restored.set_engine_running("transient_engine",true), "A failed engine must reject a restart command.")
+	transient_restored.simulate_propulsion_step(1.0,false)
+	_expect(is_equal_approx(float(transient_restored.engine_states[0]["spool_fraction"]),0.0), "Failed engine should finish its shutdown transient.")
+	_expect(bool(transient_restored.engine_states[0]["failed"]), "Failure state should remain latched after shutdown.")
+	transient_booster.queue_free()
+	transient_restored.queue_free()
+
 	if failures.is_empty():
 		print("PASS: Super Heavy independent propulsion, mass-flow, engine state, phase gates and persistence contracts.")
 		quit(0)

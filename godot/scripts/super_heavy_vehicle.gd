@@ -186,6 +186,9 @@ func simulate_propulsion_step(delta_s: float, apply_to_body: bool = true) -> Dic
 			engine_states[index]["running"] = false
 			active_count = 0
 
+	var spool_fractions: Array[float] = []
+	for engine in engine_states:
+		spool_fractions.append(float(engine.get("spool_fraction",0.0)))
 	last_propulsion_result = {
 		"valid": true,
 		"thrust_n": delivered_thrust,
