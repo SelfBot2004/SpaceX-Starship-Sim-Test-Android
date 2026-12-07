@@ -9,13 +9,21 @@
 
 This is the canonical reference for the project's design. Update this file when decisions change. Keep the distinction between confirmed requirements, proposed features, research-backed behaviour and implemented/tested functionality.
 
+## Approved initial-release scope override — 7 December 2026
+
+See [INITIAL_RELEASE_SCOPE_DECISIONS.md](INITIAL_RELEASE_SCOPE_DECISIONS.md). This approved scope baseline supersedes conflicting legacy wishlist items. Deferred features remain future expansion notes, not initial-release requirements.
+
+The first release is a single persistent Starbase sandbox focused on a complete Starship/Super Heavy flight and recovery loop. The initial release does not require four Worlds, a full Kennedy/VAB recreation, advanced weather, high-fidelity ocean simulation, detailed interactive internal cutaways, exhaustive historical/speculative vehicle variants, broad procedural scenery, extensive mission-control voice content or a replay editor. Use the reduced scope document for exact boundaries and priorities.
+
+Preserve independent Ship/booster simulation, propulsion, staging, manual/autopilot handoff, Ship landing, booster recovery, Mechazilla physical catch, essential Starbase launch infrastructure, telemetry, diagnostics, save/load integrity, automated QA and Android optimisation.
+
 ## 1. Project vision
 
 Build a fully 3D, sandbox-first Starship flight simulator centred on flying, landing, catching, reusing and operating Starship and Super Heavy. The experience should combine the freedom of a spaceflight sandbox with the handling and systems depth of a flight simulator, while remaining usable on a mid-range Android phone.
 
-The game is not a career, tycoon or management progression game. Players should be free to spawn vehicles, configure missions, fly, fail, recover, repair, refuel, restack and fly again. The Earth environment and later the wider Solar System should be explorable in 3D.
+The game is not a career, tycoon or management progression game. Players should be free to spawn vehicles, configure missions, fly, fail, recover, repair, refuel, restack and fly again. The initial release focuses on one bounded, playable Starbase environment. Additional Earth locations and wider Solar System environments are deferred expansions.
 
-The defining gameplay loop is:
+The initial release uses one persistent primary World; four-slot persistence is not an initial-release requirement. The defining gameplay loop is:
 
 1. Configure a vehicle and mission.
 2. Prepare and launch, or spawn into an existing flight.
