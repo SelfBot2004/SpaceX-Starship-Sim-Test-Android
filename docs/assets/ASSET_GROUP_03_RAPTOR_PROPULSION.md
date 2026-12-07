@@ -1,6 +1,6 @@
 # Asset Group 03 — Raptor Propulsion Systems
 
-Status: DESIGN SPECIFICATION / PHOTO RESEARCH FIRST PASS. Engine meshes and materials are not yet produced.
+Status: DESIGN SPECIFICATION / PROCEDURAL BLOCKOUT IMPLEMENTED. Four Raptor 2/3 sea-level/vacuum configurations now have a first-pass revolved nozzle mesh; production geometry, calibrated dimensions and final materials are not complete.
 Primary evidence: SpaceX Starship V3 update https://new.spacex.com/updates ; official vehicle overview https://new.spacex.com/vehicles/starship ; NASA technical programme material https://www.nasa.gov/directorates/esdmd/artemis-campaign-development-division/human-landing-system-program/ ; NASA Starship/Raptor imagery in programme documents https://www.nasa.gov/wp-content/uploads/2016/05/05-final-cldp-nac.pdf ; Raptor 3 photo and production context: https://www.space.com/space-exploration/space-exploration/spacexs-new-raptor-3-rocket-engine-is-a-beast-of-a-machine
 Close-up photo indexes: https://starshipdesk.com/media/ and https://commons.wikimedia.org/wiki/Category:SpaceX_Starship_at_SpaceX_Starbase_Build_Site . Check original photographer and licence before use.
 
@@ -26,3 +26,16 @@ Cluster budgets must be capped by camera distance and engine count; avoid keepin
 
 ## Acceptance
 Compare engine silhouette, nozzle exit ratio, gimbal pivot, mount position and plumbing envelope against licensed close-up photographs. Publicly undisclosed internal dimensions remain inferred. Profile clustered engines on Galaxy A15 before enabling high-detail exhaust, heat distortion or per-engine shadow casting.
+
+
+## Current procedural implementation
+
+The asset gallery now exposes four explicit study configurations:
+- Raptor 2 sea-level
+- Raptor 2 vacuum
+- Raptor 3 sea-level
+- Raptor 3 vacuum
+
+The first-pass generator uses a revolved chamber/throat/bell profile with UV coordinates and generation-specific external equipment proxies. Raptor 2 retains the legacy external turbopump/valve placeholders; Raptor 3 uses a simplified integrated service-housing proxy rather than reusing the same external boxes. The nozzle profiles are illustrative and must not be treated as measured Raptor contours.
+
+Implementation and evidence limits: `godot/tools/procedural_assets/procedural_hardware_asset.gd` and `docs/assets/RAPTOR_GENERATION_GEOMETRY_AND_CALIBRATION.md`.
