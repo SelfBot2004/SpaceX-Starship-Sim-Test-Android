@@ -91,6 +91,7 @@ func _run() -> void:
 
 	vehicle.tps_zone_temperatures_k[0] = 1300.0
 	vehicle.tps_zone_damage_fractions[0] = 0.25
+	vehicle.structural_component_damage_fractions[0] = 0.2
 	var saved_state := vehicle.get_persistent_state()
 	var saved_throttle: Array = saved_state.get("engine_actual_throttle",[])
 	var saved_health: Array = saved_state.get("engine_health_fraction",[])
@@ -101,6 +102,7 @@ func _run() -> void:
 	_expect(saved_state.has("oxidizer_remaining_kg") and saved_state.has("fuel_remaining_kg"),"World snapshots must preserve separate propellant tank masses.")
 	_expect(saved_state.has("oxidizer_tank_pressure_pa") and saved_state.has("fuel_tank_pressure_pa"),"World snapshots must preserve independent tank pressures.")
 	_expect(saved_state.has("tps_zone_temperatures_k") and saved_state.has("tps_zone_damage_fractions"),"World snapshots must preserve per-zone TPS thermal state.")
+	_expect(saved_state.has("structural_component_damage_fractions"),"World snapshots must preserve component-level structural damage.")
 	var saved_oxidizer := float(saved_state.get("oxidizer_remaining_kg",0.0))
 	var saved_oxidizer_pressure := float(saved_state.get("oxidizer_tank_pressure_pa",0.0))
 	vehicle.oxidizer_remaining_kg = 1.0
@@ -109,10 +111,12 @@ func _run() -> void:
 	vehicle.oxidizer_tank_pressure_pa = 0.0
 	vehicle.tps_zone_temperatures_k[0] = 800.0
 	vehicle.tps_zone_damage_fractions[0] = 0.0
+	vehicle.structural_component_damage_fractions[0] = 0.0
 	vehicle.apply_persistent_state(saved_state)
 	_expect(is_equal_approx(vehicle.oxidizer_remaining_kg,saved_oxidizer),"Restored World state must recover the oxidizer tank quantity.")
 	_expect(is_equal_approx(vehicle.oxidizer_tank_pressure_pa,saved_oxidizer_pressure),"Restored World state must recover oxidizer tank pressure.")
 	_expect(is_equal_approx(vehicle.tps_zone_temperatures_k[0],1300.0) and is_equal_approx(vehicle.tps_zone_damage_fractions[0],0.25),"Restored World state must recover per-zone TPS temperature and damage.")
+	_expect(is_equal_approx(vehicle.structural_component_damage_fractions[0],0.2),"Restored World state must recover pressure-vessel structural damage.")
 
 	vehicle.dynamic_pressure_pa = vehicle.structural_max_q_pa*2.0
 	vehicle._previous_velocity_for_loads = vehicle.linear_velocity
@@ -120,6 +124,9 @@ func _run() -> void:
 	_expect(vehicle.structural_failure_triggered, "Sustained structural overload must trigger a vehicle failure state.")
 	_expect(vehicle.autopilot_phase == "STRUCTURAL_FAILURE", "Structural failure must terminate automated flight guidance.")
 	_expect(vehicle.last_flight_event == "STRUCTURAL_FAILURE", "Structural failure must emit a flight event.")
+	_expect(vehicle.structural_component_damage_fractions[0] >= 1.0,"Dynamic-pressure overload must propagate into pressure-vessel component damage.")
+	_expect(vehicle.get_propellant_feed_pressure_fraction() < 1.0,"Pressure-vessel damage must derate propellant feed authority.")
+	_expect(vehicle.get_flap_thermal_authority() < 1.0,"Structural damage must reduce flap control authority.")
 	vehicle.set_throttle(1.0)
 	_expect(is_equal_approx(vehicle.throttle_command,0.0), "Throttle commands must remain locked out after structural failure.")
 	_expect(not vehicle.set_engine_running(1,true), "Engine restart must remain locked out after structural failure.")
