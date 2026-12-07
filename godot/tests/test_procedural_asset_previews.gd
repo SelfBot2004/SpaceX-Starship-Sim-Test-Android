@@ -22,22 +22,65 @@ func _run() -> void:
 		var instance := packed.instantiate()
 		root.add_child(instance)
 		await process_frame
-		var mesh_count := _count_meshes(instance)
-		if mesh_count <= 0:
+		if _count_meshes(instance) <= 0:
 			failures.append("%s: generated no MeshInstance3D nodes" % scene_path)
 		if scene_path.contains("starship") or scene_path.contains("super_heavy") or scene_path.contains("raptor") or scene_path.contains("mechazilla"):
 			if instance.get_child_count() < 5:
 				failures.append("%s: expected five generated LOD holders" % scene_path)
 		instance.queue_free()
 		await process_frame
+	_test_ship_variants(failures)
+	_test_booster_variants(failures)
 	if failures.is_empty():
-		print("ASSET_PREVIEW_SMOKE_TEST: PASS (%d scenes)" % PREVIEW_SCENES.size())
+		print("ASSET_PREVIEW_SMOKE_TEST: PASS (%d base scenes plus six vehicle variants)" % PREVIEW_SCENES.size())
 		quit(0)
 	else:
 		for failure in failures:
 			push_error(failure)
 		print("ASSET_PREVIEW_SMOKE_TEST: FAIL (%d issue(s))" % failures.size())
 		quit(1)
+
+func _test_ship_variants(failures: Array[String]) -> void:
+	var packed := load("res://scenes/assets/starship_procedural_preview.tscn") as PackedScene
+	for generation in range(3):
+		var instance := packed.instantiate()
+		instance.set("ship_generation", generation)
+		root.add_child(instance)
+		await process_frame
+		if generation == 2 and not _has_named_node(instance, "V3_docking_drogue_0"):
+			failures.append("Starship V3: docking drogue fittings missing")
+		if generation < 2 and not _has_named_node(instance, "Legacy_aft_flap_actuator_0_0"):
+			failures.append("Starship V%d: legacy aft actuator geometry missing" % (generation + 1))
+		instance.queue_free()
+		await process_frame
+
+func _test_booster_variants(failures: Array[String]) -> void:
+	var packed := load("res://scenes/assets/super_heavy_procedural_preview.tscn") as PackedScene
+	for generation in [2, 3, 4]:
+		var instance := packed.instantiate()
+		instance.set("booster_generation", generation)
+		root.add_child(instance)
+		await process_frame
+		if generation == 4:
+			if not _has_named_node(instance, "V3_grid_fin_pivot_2") or _has_named_node(instance, "V3_grid_fin_pivot_3"):
+				failures.append("Super Heavy V3: expected exactly three grid-fin pivots")
+			if not _has_named_node(instance, "V3_integrated_hot_stage_interface"):
+				failures.append("Super Heavy V3: integrated hot-stage interface missing")
+		else:
+			if not _has_named_node(instance, "Legacy_grid_fin_pivot_3"):
+				failures.append("Super Heavy generation %d: four-fin legacy layout missing" % generation)
+			if not _has_named_node(instance, "Legacy_vented_interstage_proxy"):
+				failures.append("Super Heavy generation %d: legacy interstage missing" % generation)
+		instance.queue_free()
+		await process_frame
+
+func _has_named_node(node: Node, target_name: String) -> bool:
+	if node.name == target_name:
+		return true
+	for child in node.get_children():
+		if _has_named_node(child, target_name):
+			return true
+	return false
 
 func _count_meshes(node: Node) -> int:
 	var total := 1 if node is MeshInstance3D else 0
