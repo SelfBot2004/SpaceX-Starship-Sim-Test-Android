@@ -44,8 +44,10 @@ func _run() -> void:
 	_expect(not vehicle.set_engine_running(0,true), "A failed engine must be prevented from restarting.")
 
 	var saved_state := vehicle.get_persistent_state()
-	_expect((saved_state.get("engine_actual_throttle",[]) as Array).size() == 6, "World snapshots must preserve per-engine throttle transients.")
-	_expect((saved_state.get("engine_health_fraction",[]) as Array).size() == 6, "World snapshots must preserve per-engine health.")
+	var saved_throttle: Array = saved_state.get("engine_actual_throttle",[])
+	var saved_health: Array = saved_state.get("engine_health_fraction",[])
+	_expect(saved_throttle.size() == 6, "World snapshots must preserve per-engine throttle transients.")
+	_expect(saved_health.size() == 6, "World snapshots must preserve per-engine health.")
 
 	vehicle.queue_free()
 	await process_frame
