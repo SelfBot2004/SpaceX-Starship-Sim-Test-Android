@@ -2,7 +2,7 @@ name: Gameplay QA - Ten Flight Tests
 
 on:
   push:
-    branches: [ 'feature/cinematic-camera-gameplay-qa-demo', 'phase/**' ]
+    branches: [ 'feature/**', 'phase/**' ]
     paths:
       - 'godot/**'
       - '.github/workflows/gameplay-qa.yml'
