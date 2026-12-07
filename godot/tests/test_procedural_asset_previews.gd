@@ -108,6 +108,16 @@ func _test_raptor_variants(failures: Array[String]) -> void:
 				var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
 				if vertices.is_empty() or normals.size() != vertices.size() or uvs.size() != vertices.size():
 					failures.append("Raptor variant %d: nozzle vertex, normal or UV arrays are incomplete" % variant)
+				else:
+					var inward_normal_count := 0
+					for vertex_index in range(vertices.size()):
+						var point := vertices[vertex_index]
+						var radial := Vector3(point.x, 0.0, point.z)
+						if point.y < -0.2 and radial.length_squared() > 0.04:
+							if normals[vertex_index].dot(radial.normalized()) < -0.05:
+								inward_normal_count += 1
+					if inward_normal_count > 0:
+						failures.append("Raptor variant %d: nozzle has inward-facing side normals" % variant)
 		if variant < 2 and not _has_named_node(instance, "External_turbopump_module_proxy"):
 			failures.append("Raptor 2 variant %d: external equipment proxy missing" % variant)
 		if variant >= 2 and _has_named_node(instance, "External_turbopump_module_proxy"):
