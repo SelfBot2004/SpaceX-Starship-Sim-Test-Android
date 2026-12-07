@@ -241,6 +241,7 @@ func _run_smoke_test() -> void:
 		return
 	await scene.call("_on_world_selected",0)
 	vehicle.freeze = true
+	booster.freeze = true
 	vehicle.global_position = Vector3(15.0,325.0,-8.0)
 	vehicle.linear_velocity = Vector3.ZERO
 	scene.call("_save_active_world","world_isolation_smoke")
