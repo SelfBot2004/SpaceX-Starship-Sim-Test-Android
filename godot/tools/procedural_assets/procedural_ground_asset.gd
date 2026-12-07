@@ -84,6 +84,13 @@ func rebuild() -> void:
 		_build_tank_farm(steel, dark, ox, methane)
 	else:
 		_build_olm(steel, concrete, dark, yellow, ox, methane)
+	if Engine.is_editor_hint():
+		_assign_owner_recursive(self, get_tree().edited_scene_root)
+
+func _assign_owner_recursive(node: Node, scene_root: Node) -> void:
+	for child in node.get_children():
+		child.owner = scene_root
+		_assign_owner_recursive(child, scene_root)
 
 func _build_olm(steel: Material, concrete: Material, dark: Material, yellow: Material, ox: Material, methane: Material) -> void:
 	var base := Node3D.new()
