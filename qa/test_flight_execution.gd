@@ -1,5 +1,6 @@
 extends SceneTree
 
+const FlightModel = preload("res://simulation/flight_model.gd")
 const Simulator = preload("res://simulation/flight_simulator.gd")
 const FlightPlanModel = preload("res://simulation/flight_plan.gd")
 const Autopilot = preload("res://simulation/autopilot.gd")
