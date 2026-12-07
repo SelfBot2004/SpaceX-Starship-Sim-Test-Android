@@ -3,6 +3,8 @@ extends Control
 ## communicate the cylindrical vehicle's axial roll without introducing 3D physics.
 
 const VEHICLE_SPRITE_SHEET: Texture2D = preload("res://assets/sprites/starship_roll_sheet.svg")
+const WORLD_SPRITE_ATLAS: Texture2D = preload("res://assets/sprites/world_atlas.svg")
+const VEHICLE_PARTS_ATLAS: Texture2D = preload("res://assets/sprites/vehicle_parts_atlas.svg")
 const SPRITE_FRAME_WIDTH := 80.0
 const SPRITE_FRAME_HEIGHT := 256.0
 const SPRITE_FRAME_COUNT := 16
@@ -17,10 +19,7 @@ func _draw() -> void:
 	var h := size.y
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.018, 0.035, 0.065))
 	var sim_time := simulator.vehicle.simulation_time_s if simulator != null else 0.0
-	for i in range(70):
-		var x := fposmod(float(i * 137 + 31), maxf(1.0, w))
-		var y := fposmod(float(i * 71 + 19), maxf(1.0, h * 0.72))
-		draw_circle(Vector2(x, y), 1.0 if i % 4 == 0 else 1.6, Color(0.65, 0.76, 0.9, 0.45))
+	_draw_world_sprites(w, h, sim_time)
 	var altitude := 0.0
 	var attitude := 0.0
 	var axial_roll := 0.0
@@ -35,12 +34,7 @@ func _draw() -> void:
 		downrange = simulator.vehicle.position_m.x
 		camera_scale = lerpf(1.0, 0.62, clampf(altitude / 150000.0, 0.0, 1.0))
 	var horizon_y := h * 0.78 + clampf(altitude / 250000.0, 0.0, 1.0) * h * 0.12
-	draw_rect(Rect2(Vector2(0, horizon_y), Vector2(w, h - horizon_y)), Color(0.025, 0.065, 0.075))
-	draw_line(Vector2(0, horizon_y), Vector2(w, horizon_y), Color(0.25, 0.62, 0.57), 2.0)
-	var ground_offset := fposmod(downrange * 0.018, 84.0)
-	for i in range(-1, 14):
-		var gx := float(i) * 84.0 - ground_offset
-		draw_line(Vector2(gx, horizon_y), Vector2(gx - 18.0, h), Color(0.12, 0.25, 0.27, 0.45), 1.0)
+	_draw_environment_sprites(w, h, horizon_y, downrange, altitude, sim_time)
 	var craft_center := Vector2(w * 0.5, h * 0.53)
 	if simulator != null:
 		var active_stage = simulator.stack.active_stage()
@@ -58,6 +52,31 @@ func _draw() -> void:
 		_draw_trajectory_map(Vector2(w - 252.0, 20.0), simulator.telemetry_history)
 	_draw_hud_text(Vector2(24, h - 22), "2D PHYSICS  /  SPRITE-ANIMATED ROLL  /  NOT TO SCALE", 12, Color(0.5, 0.62, 0.68))
 
+
+func _draw_world_sprites(w: float, h: float, sim_time: float) -> void:
+	# Starfield and cloud layers are atlas sprites; positions scroll at different rates.
+	for i in range(42):
+		var x := fposmod(float(i * 173 + 29) - sim_time * (2.0 + float(i % 3)), maxf(1.0, w))
+		var y := fposmod(float(i * 83 + 17), maxf(1.0, h * 0.72))
+		draw_texture_rect_region(WORLD_SPRITE_ATLAS, Rect2(x, y, 7.0, 7.0), Rect2(640.0, 128.0, 128.0, 128.0))
+	for i in range(4):
+		var x := fposmod(float(i) * (w * 0.38) - sim_time * (3.0 + float(i)), w + 180.0) - 90.0
+		var y := 55.0 + float((i * 67) % maxi(1, int(h * 0.3)))
+		draw_texture_rect_region(WORLD_SPRITE_ATLAS, Rect2(x, y, 128.0, 64.0), Rect2(768.0, 0.0, 128.0, 128.0))
+
+func _draw_environment_sprites(w: float, h: float, horizon_y: float, downrange: float, altitude: float, sim_time: float) -> void:
+	var ground_y := horizon_y
+	for i in range(10):
+		var gx := fposmod(float(i) * 128.0 - downrange * 0.012, w + 128.0) - 64.0
+		draw_texture_rect_region(WORLD_SPRITE_ATLAS, Rect2(gx, ground_y, 128.0, 128.0), Rect2(0.0, 384.0, 128.0, 128.0))
+	draw_texture_rect_region(WORLD_SPRITE_ATLAS, Rect2(w * 0.56, ground_y + 12.0, w * 0.5, h - ground_y), Rect2(128.0, 384.0, 128.0, 128.0))
+	var scale := clampf(1.0 - altitude / 180000.0, 0.45, 1.0)
+	draw_texture_rect_region(WORLD_SPRITE_ATLAS, Rect2(w * 0.36, ground_y - 76.0 * scale, 112.0 * scale, 112.0 * scale), Rect2(0.0, 0.0, 128.0, 128.0))
+	draw_texture_rect_region(WORLD_SPRITE_ATLAS, Rect2(w * 0.44, ground_y - 180.0 * scale, 54.0 * scale, 180.0 * scale), Rect2(128.0, 0.0, 128.0, 128.0))
+	draw_texture_rect_region(WORLD_SPRITE_ATLAS, Rect2(w * 0.47, ground_y - 92.0 * scale, 112.0 * scale, 90.0 * scale), Rect2(384.0, 0.0, 128.0, 128.0))
+	draw_texture_rect_region(WORLD_SPRITE_ATLAS, Rect2(w * 0.08, ground_y - 54.0, 86.0, 70.0), Rect2(384.0, 384.0, 128.0, 128.0))
+	draw_texture_rect_region(WORLD_SPRITE_ATLAS, Rect2(w * 0.77, ground_y - 58.0, 96.0, 72.0), Rect2(512.0, 256.0, 128.0, 128.0))
+
 func _draw_vehicle(center: Vector2, attitude: float, axial_roll: float, booster_frame: bool, powered: bool, propellant: float, active_stage, camera_scale: float) -> void:
 	var frame := _roll_frame(axial_roll)
 	var row_y := SPRITE_FRAME_HEIGHT if booster_frame else 0.0
@@ -68,8 +87,8 @@ func _draw_vehicle(center: Vector2, attitude: float, axial_roll: float, booster_
 		var throttle := clampf(active_stage.throttle if active_stage != null else 0.5, 0.0, 1.0)
 		var pulse := 0.88 + 0.12 * sinf(simulator.vehicle.simulation_time_s * 34.0)
 		var plume_length := (18.0 + 34.0 * throttle) * pulse
-		draw_colored_polygon(PackedVector2Array([Vector2(-5.0, 60.0), Vector2(5.0, 60.0), Vector2(0.0, 60.0 + plume_length)]), Color(1.0, 0.48, 0.12, 0.92))
-		draw_colored_polygon(PackedVector2Array([Vector2(-2.0, 60.0), Vector2(2.0, 60.0), Vector2(0.0, 60.0 + plume_length * 0.72)]), Color(1.0, 0.83, 0.48, 0.9))
+		var plume_source := Rect2(896.0, 0.0, 128.0, 128.0)
+		draw_texture_rect_region(WORLD_SPRITE_ATLAS, Rect2(-15.0, 55.0, 30.0, plume_length + 30.0), plume_source)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 func _draw_booster(center: Vector2, attitude: float, axial_roll: float, powered: bool, camera_scale: float) -> void:
@@ -78,7 +97,7 @@ func _draw_booster(center: Vector2, attitude: float, axial_roll: float, powered:
 	var source := Rect2(float(frame) * SPRITE_FRAME_WIDTH, SPRITE_FRAME_HEIGHT, SPRITE_FRAME_WIDTH, SPRITE_FRAME_HEIGHT)
 	draw_texture_rect_region(VEHICLE_SPRITE_SHEET, Rect2(-21.0, -59.0, 42.0, 118.0), source)
 	if powered:
-		draw_colored_polygon(PackedVector2Array([Vector2(-5.0, 56.0), Vector2(5.0, 56.0), Vector2(0.0, 88.0)]), Color(1.0, 0.48, 0.12, 0.9))
+		draw_texture_rect_region(WORLD_SPRITE_ATLAS, Rect2(-12.0, 53.0, 24.0, 42.0), Rect2(896.0, 0.0, 128.0, 128.0))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 func _draw_trajectory_map(origin: Vector2, history: Array[Dictionary]) -> void:
