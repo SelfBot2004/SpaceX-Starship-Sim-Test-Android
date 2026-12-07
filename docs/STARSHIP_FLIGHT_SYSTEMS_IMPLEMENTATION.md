@@ -38,7 +38,8 @@ This remains a game simulation, not an engineering-grade digital twin or validat
 
 - Ignition delay, stagger, spool rates and gimbal rate are explicit game-tuning values; measured per-engine Raptor transient maps are not public.
 - Engine health is a simulation state/interlock. It is not a thermodynamic engine model.
-- The centre-of-mass model treats dry vehicle and propellant as two equivalent mass centroids. It does not simulate individual tank depletion, pressurisation, feed-system dynamics, slosh, ullage or propellant transfer.
+- Oxidizer and methane are tracked as separate gameplay tank inventories using a configurable mass split. Tank liquid centroids move with fill level; a bounded first-order lateral slosh offset perturbs the combined centre of mass. This is not a free-surface CFD or baffled-tank model.
+- Tank pressure uses a first-order regulator/recovery and drawdown proxy, with feed-pressure derating below a configurable minimum. Tank pressure, individual propellant masses and slosh state persist across World saves. The pressure setpoint, minimum, recovery and drawdown rates are game-tuning values; public evidence does not establish the real operating limits or pressurisation plumbing.
 - Inertia uses solid-cylinder approximations. It is not a validated CAD-derived inertia tensor and does not include flap/engine articulation inertia.
 - The aerodynamic centre-of-pressure offsets and windward thermal factor are first-order gameplay approximations. No CFD or TPS certification is claimed.
 - Existing exponential atmosphere, headline-thrust pressure interpolation, simplified body lift, flap coefficients and guidance remain approximations.
@@ -48,18 +49,18 @@ This remains a game simulation, not an engineering-grade digital twin or validat
 
 Latest branch verification (Godot 4.4.1 CI):
 - Godot Prototype Validation: PASS, including project import, flight-model regression, integrated Starship systems, main-scene powered-vehicle smoke test, autopilot/landing/atmosphere and four-World persistence tests.
-- The 10-scenario gameplay QA stage passes, including the 6 km Starship ascent/belly-flop/flip/catch phase test.
+- The Starship-specific test sequence passed in the latest Gameplay QA run, including the 6 km ascent/belly-flop/flip/catch phase test. The broader workflow later fails in the separate Super Heavy persistence test (`Restored booster must retain remaining propellant`), outside this Starship-only milestone.
 - The wider Gameplay QA workflow continues beyond Starship and currently stops later in the separate Super Heavy propulsion/persistence suite (`Restored booster must retain remaining propellant`). That is outside this Starship-only milestone and has not been changed here.
 
 The CI gameplay QA workflow now runs:
 - Existing flight-model regression tests, extended for rate limiting, engine spool response, combined mass properties and bounded TPS damage.
-- A new integrated Starship flight-systems suite checking six independent engine states, ignition delay, progressive throttle, gimbal rate limits, engine failure interlocks, changing rigid-body mass/centre-of-mass/inertia and persistent-state coverage.
+- A new integrated Starship flight-systems suite checking six independent engine states, ignition delay, progressive throttle, gimbal rate limits, engine failure interlocks, changing rigid-body mass/centre-of-mass/inertia, separate oxidizer/fuel inventories, tank pressure derating, liquid-centroid movement, slosh bounds and persistent-state coverage.
 
 Passing automated tests does not establish a complete end-to-end flight or Android device verification. The Galaxy A15 5G still requires a real device test after the branch builds successfully.
 
 ## Completion gates still outstanding within Starship flight systems
 
-- Tank-specific propellant accounting, feed pressure and pressurisation.
+- Replace the current two-inventory pressure proxy with a research-calibrated pressurant-gas/ullage model when defensible public data is available; current implementation is a deterministic gameplay approximation.
 - Validated 6-DOF inertia and changing tank/vehicle mass distribution.
 - Engine-specific start, shutdown, throttle and restart envelopes.
 - Calibrated Mach/angle-of-attack aerodynamic coefficient tables.
