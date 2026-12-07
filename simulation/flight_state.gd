@@ -25,6 +25,11 @@ var simulation_time_s := 0.0
 var flight_phase := "PAD"
 var max_q_pa := 0.0
 var acceleration_m_s2 := Vector2.ZERO
+var angular_acceleration_rad_s2 := 0.0
+var body_length_m := 50.0
+var maximum_angular_acceleration_rad_s2 := 0.65
+var angular_response_gain := 2.5
+var aerodynamic_moment_coefficient := 0.04
 var last_throttle_command := 0.0
 var last_gimbal_command_rad := 0.0
 
@@ -38,7 +43,9 @@ func step(delta_time_s: float, throttle: float, pitch_command_rad: float, wind_m
 	var command := clampf(throttle, 0.0, 1.0) if powered else 0.0
 	last_throttle_command = command
 	last_gimbal_command_rad = thrust_gimbal_rad
-	attitude_rad = move_toward(attitude_rad, pitch_command_rad, attitude_rate_limit_rad_s * dt)
+	var attitude_error := wrapf(pitch_command_rad - attitude_rad, -PI, PI)
+	var desired_angular_rate := clampf(attitude_error * 1.8, -attitude_rate_limit_rad_s, attitude_rate_limit_rad_s)
+	var control_angular_acceleration := (desired_angular_rate - angular_velocity_rad_s) * angular_response_gain
 	var density := FlightModelRef.atmospheric_density_kg_m3(maxf(0.0, position_m.y))
 	var relative_velocity := velocity_m_s - wind_m_s
 	var speed := relative_velocity.length()
@@ -62,6 +69,7 @@ func step(delta_time_s: float, throttle: float, pitch_command_rad: float, wind_m
 	var thrust_angle := attitude_rad + clampf(thrust_gimbal_rad, -deg_to_rad(15.0), deg_to_rad(15.0))
 	thrust_direction_rad = thrust_angle
 	var thrust_force := Vector2(sinf(thrust_angle), cosf(thrust_angle)) * available_thrust
+	var thrust_torque_nm := body_length_m * 0.5 * available_thrust * sinf(clampf(thrust_gimbal_rad, -deg_to_rad(15.0), deg_to_rad(15.0)))
 	var mass_flow := available_thrust / maxf(1.0, specific_impulse_s * FlightModelRef.STANDARD_GRAVITY)
 	var available_feed := propellant_kg if feed_limit_kg < 0.0 else minf(propellant_kg, maxf(0.0, feed_limit_kg))
 	var actual_flow := minf(mass_flow, available_feed / dt)
@@ -73,6 +81,12 @@ func step(delta_time_s: float, throttle: float, pitch_command_rad: float, wind_m
 	propellant_burn(actual_flow * dt)
 	var gravity := FlightModelRef.EARTH_MU / pow(FlightModelRef.EARTH_RADIUS_M + maxf(0.0, position_m.y), 2.0)
 	acceleration_m_s2 = (thrust_force + drag_force + lift_force) / total_mass_kg() + Vector2(0.0, -gravity)
+	var moment_of_inertia := maxf(1.0, total_mass_kg() * body_length_m * body_length_m / 12.0)
+	var aerodynamic_torque_nm := -dynamic_pressure * reference_area_m2 * body_length_m * aerodynamic_moment_coefficient * angle_of_attack_rad
+	var commanded_torque_acceleration := (thrust_torque_nm + aerodynamic_torque_nm) / moment_of_inertia
+	angular_acceleration_rad_s2 = clampf(control_angular_acceleration + commanded_torque_acceleration, -maximum_angular_acceleration_rad_s2, maximum_angular_acceleration_rad_s2)
+	angular_velocity_rad_s += angular_acceleration_rad_s2 * dt
+	attitude_rad = wrapf(attitude_rad + angular_velocity_rad_s * dt, -PI, PI)
 	velocity_m_s += acceleration_m_s2 * dt
 	position_m += velocity_m_s * dt
 	if position_m.y < 0.0:
@@ -106,6 +120,7 @@ func telemetry() -> Dictionary:
 		"acceleration_mps2": [acceleration_m_s2.x, acceleration_m_s2.y],
 		"attitude_deg": rad_to_deg(attitude_rad),
 		"angular_velocity_dps": rad_to_deg(angular_velocity_rad_s),
+		"angular_acceleration_rad_s2": angular_acceleration_rad_s2,
 		"throttle": last_throttle_command,
 		"thrust_gimbal_deg": rad_to_deg(last_gimbal_command_rad),
 		"propellant_kg": propellant_kg,
