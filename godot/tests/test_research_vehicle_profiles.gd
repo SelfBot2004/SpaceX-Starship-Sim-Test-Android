@@ -44,6 +44,21 @@ func _run_tests() -> void:
 	await process_frame
 	await physics_frame
 	_expect(vehicle.selected_vehicle_profile_id == "v3_ship","The default active vehicle should be the V3 reference profile.")
+	var weld_root := vehicle.get_node_or_null("ProceduralBodyFallback/ShipRingWeldDetails") as Node3D
+	_expect(weld_root != null,"Procedural Ship should expose a dedicated ring-weld detail group.")
+	var ship_ring_seam_count := 0
+	var ship_longitudinal_weld_count := 0
+	for weld_node in weld_root.get_children():
+		if weld_node.name.begins_with("ShipRingSeam_"):
+			ship_ring_seam_count += 1
+		if weld_node.name.begins_with("ShipLongitudinalWeld_"):
+			ship_longitudinal_weld_count += 1
+	_expect(ship_ring_seam_count == 20,"A 21-course Ship barrel must have 20 internal circumferential ring joints at 1.83 m spacing.")
+	_expect(ship_longitudinal_weld_count == 20,"Each rolled Ship ring course should have one longitudinal sheet-closing weld detail.")
+	vehicle.apply_research_profile("sn15",true)
+	var wear_root := vehicle.get_node_or_null("ProceduralBodyFallback/HistoricalSurfaceWear") as Node3D
+	_expect(wear_root != null and wear_root.visible,"Early SN articles should use the separate historical handling/weld-weathering layer.")
+	vehicle.apply_research_profile("v3_ship",true)
 	_expect(vehicle.selected_failure_scenario_id == "none","Optional historical failures must be OFF by default.")
 	_expect(vehicle.selected_engine_count == 6 and vehicle.get_running_engine_count() == 6,"V3 profile should retain six engines while in standby.")
 	_expect(is_equal_approx(vehicle.get_nominal_engine_thrust_n(0),2451662.5),"V3 sea-level Raptor 3 should use its published headline thrust.")
