@@ -4,7 +4,8 @@ Read this file before changing this repository.
 
 ## Mandatory first reads
 1. [Implementation Handbook](docs/IMPLEMENTATION_HANDBOOK.md)
-2. [Current execution plan and gates](docs/IMPLEMENTATION_WORK_ORDER.md)
+2. [Master Feature Register — complete approved product scope](docs/MASTER_FEATURE_REGISTER.md)
+3. [Current execution plan and gates](docs/IMPLEMENTATION_WORK_ORDER.md)
 3. [Master game plan](docs/GAME_PLAN.md)
 4. [Development roadmap](docs/DEVELOPMENT_ROADMAP.md)
 5. The system-specific guide linked by the task.
@@ -41,3 +42,8 @@ A feature may advance only when its gate is met. Record the tested commit SHA, t
 - Update the relevant guide, roadmap, README and status records when reality changes.
 - Never silently overwrite user work or reset a branch.
 - Keep development PRs draft until the user asks otherwise.
+
+
+## Complete approved product scope
+
+`docs/MASTER_FEATURE_REGISTER.md` is the canonical approved backlog for the complete simulator feature set. Read it before adding, removing or narrowing product scope. All entries remain PLANNED until runtime implementation and their required test/device evidence exist. Preserve the four-World, Android-first, Earth-first and physical-integrity constraints. The explicitly excluded career/tycoon/progression and player-facing replay concepts must not be reintroduced.
