@@ -89,7 +89,7 @@ func _build_playable_console() -> void:
 	var slider_row := HBoxContainer.new()
 	controls.add_child(slider_row)
 	throttle_control = _add_slider(slider_row, "THROTTLE", 0.0, 100.0, 0.0, "%")
-	pitch_control = _add_slider(slider_row, "PITCH", -30.0, 90.0, 0.0, "°")
+	pitch_control = _add_slider(slider_row, "PITCH", -90.0, 90.0, 0.0, "°")
 	gimbal_control = _add_slider(slider_row, "GIMBAL", -5.0, 5.0, 0.0, "°")
 	gimbal_control.value_changed.connect(_on_gimbal_changed)
 
