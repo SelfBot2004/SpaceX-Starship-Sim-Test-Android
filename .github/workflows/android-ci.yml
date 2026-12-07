@@ -102,7 +102,9 @@ jobs:
       - name: Export Android debug APK
         run: |
           mkdir -p build/android
-          godot --headless --path . --export-debug "Android" build/android/StarshipFlightSandbox-debug.apk
+          godot --headless --path . --export-debug "Android" build/android/Asterion-Launch-Simulator-debug.apk
+          test -s build/android/Asterion-Launch-Simulator-debug.apk
+          sha256sum build/android/Asterion-Launch-Simulator-debug.apk > build/android/Asterion-Launch-Simulator-debug.apk.sha256
 
       - name: Upload QA and APK artifacts
         if: always()
@@ -111,5 +113,6 @@ jobs:
           name: starship-android-ci-${{ github.sha }}
           path: |
             build/android/*.apk
+            build/android/*.sha256
           if-no-files-found: warn
           retention-days: 14
