@@ -359,7 +359,7 @@ func _on_ship_tower_catch() -> void:
 		status_label.text = "SHIP CAUGHT AT %s" % ("PAD 1 / TOWER 1" if simulator.selected_ship_tower_id == "tower_1_pad_1" else "PAD 2 / TOWER 2")
 	else:
 		var reasons: Array = result.get("reasons", [])
-		status_label.text = "SHIP CATCH REJECTED — %s" % ", ".join(reasons)
+		status_label.text = "SHIP CATCH REJECTED — %s" % str(reasons)
 
 func _on_ship_tower_selected(index: int) -> void:
 	var tower_id := "tower_1_pad_1" if index == 0 else "tower_2_pad_2"
