@@ -37,7 +37,8 @@ The first playable milestone may use fixed, known-good vehicle presets before th
 - Compact modular vehicle configuration: tanks, engine clusters, nose/ship body, flaps/grid fins, interstage/hot-stage interface and payload.
 - Per-stage dry mass, propellant mass, thrust, specific impulse, engine count and basic engine state.
 - Dynamic total mass and centre of mass as fuel burns or hardware separates.
-- Fixed-step 2D flight simulation with gravity, thrust, drag, lift, torque, gimbal and atmospheric density.
+- Fixed-step 2D flight simulation with gravity, thrust, drag, lift, planar pitch torque, gimbal and atmospheric density.
+- Independent axial-roll control represented by sprite-sheet animation; roll must not alter the planar trajectory or aerodynamic force model.
 - Engine start, shutdown, throttle, gimbal and individual engine-out states at a gameplay-appropriate level.
 - Staging, hot-staging event sequence and separation impulse.
 - Manual control, stability assist and a small number of phase-specific autopilot modes.
@@ -52,6 +53,7 @@ The first playable milestone may use fixed, known-good vehicle presets before th
 - Detailed Starship/Super Heavy silhouettes and visible variant differences.
 - 2.5D lighting/material treatment, exhaust, smoke, shock/heating effects and camera shake used sparingly.
 - Side-on flight camera, chase camera, close-up/cinematic camera and a simple orbital map.
+- Sprite-sheet vehicle rendering with frame-based cylindrical surface highlights to communicate axial roll while retaining a true 2D flight plane.
 - Starbase launch-site set dressing sufficient to sell scale and the launch/recovery loop.
 - Clear mission-control HUD with optional audio callouts.
 
@@ -85,7 +87,8 @@ Use a clean implementation boundary: upstream code is a reference or a small lic
 ### Simulation
 - One authoritative simulation state in SI units.
 - Fixed timestep independent of render frame rate.
-- 2D position, velocity, orientation and angular velocity for each active stage.
+- 2D position, velocity, planar attitude and angular velocity for each active stage.
+- A separate axial-roll visual state and rate, animated through discrete sprite-sheet frames; this is a presentation/control channel only and does not imply a third spatial physics axis.
 - Forces applied at defined locations so thrust vectoring and aerodynamic torque can affect attitude.
 - Mass properties recomputed from remaining propellant and attached components.
 - A stage graph defines attachment, staging order, separation impulse and which stage owns each engine/tank.
