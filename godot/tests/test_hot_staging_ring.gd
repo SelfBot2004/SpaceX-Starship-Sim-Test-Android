@@ -39,6 +39,9 @@ func _run() -> void:
 	root.add_child(restored)
 	_expect(restored.configure({"design_id":"V2_VENTED_RING","ring_height_m":1.8,"vehicle_diameter_m":9.0,"vent_count":32}),"Restored V2 ring should configure.")
 	_expect(restored.restore_persistent_state(saved),"V2 ring state should restore against the matching variant.")
+	var invalid_saved := saved.duplicate(true)
+	invalid_saved["forward_dome_damage_fraction"] = 2.0
+	_expect(not restored.restore_persistent_state(invalid_saved),"Ring restore must reject out-of-range forward-dome damage.")
 	_expect(restored.ring_state == "JETTISONED" and not restored.visible,"Jettisoned ring state must survive persistence.")
 	_expect(is_equal_approx(restored.forward_dome_temperature_k,vented.forward_dome_temperature_k),"Ring thermal state must survive persistence.")
 	_expect(restored.jettisoned_debris != null and is_instance_valid(restored.jettisoned_debris),"Restoring a jettisoned ring should reconstruct its debris body.")
