@@ -144,6 +144,13 @@ var solar_direction_world := Vector3(1.0,0.0,0.0)
 var peak_convective_heat_flux_w_m2 := 0.0
 var tps_surface_temperature_k := 290.0
 var tps_damage_fraction := 0.0
+var tps_zone_names: Array[String] = ["NOSE","WINDWARD_HULL","LEEWARD_HULL","FLAPS"]
+var tps_zone_temperatures_k: Array[float] = [290.0,290.0,290.0,290.0]
+var tps_zone_damage_fractions: Array[float] = [0.0,0.0,0.0,0.0]
+var tps_zone_convective_multipliers: Array[float] = [1.0,0.62,0.12,0.48]
+var tps_zone_thermal_mass_j_m2_k: Array[float] = [260000.0,420000.0,360000.0,190000.0]
+var tps_zone_damage_thresholds_k: Array[float] = [1850.0,1750.0,1750.0,1550.0]
+var tps_zone_damage_rates: Array[float] = [1.0/200000.0,1.0/180000.0,1.0/180000.0,1.0/120000.0]
 var aerodynamic_drag_n := 0.0
 var _flow_texture: Texture2D
 var _hull_texture: Texture2D
@@ -1473,8 +1480,35 @@ func _step_engine_transients(delta: float) -> void:
 		)
 		var gimbal_target_pitch := target_pitch if engine_actual_throttle[i] > 0.01 else 0.0
 		var gimbal_target_yaw := target_yaw if engine_actual_throttle[i] > 0.01 else 0.0
-		engine_gimbal_pitch_actual[i] = FlightModel.gimbal_step(engine_gimbal_pitch_actual[i],gimbal_target_pitch,engine_gimbal_rate_rad_s,delta)
-		engine_gimbal_yaw_actual[i] = FlightModel.gimbal_step(engine_gimbal_yaw_actual[i],gimbal_target_yaw,engine_gimbal_rate_rad_s,delta)
+		var gimbal_authority := clampf(1.0-structural_damage_fraction*0.7,0.2,1.0)
+		engine_gimbal_pitch_actual[i] = FlightModel.gimbal_step(engine_gimbal_pitch_actual[i],gimbal_target_pitch,engine_gimbal_rate_rad_s*gimbal_authority,delta)
+		engine_gimbal_yaw_actual[i] = FlightModel.gimbal_step(engine_gimbal_yaw_actual[i],gimbal_target_yaw,engine_gimbal_rate_rad_s*gimbal_authority,delta)
+
+
+func _step_tps_thermal_zones(delta: float, radiative_sink_k: float) -> void:
+	for i in range(tps_zone_temperatures_k.size()):
+		var zone_temperature := tps_zone_temperatures_k[i]
+		var zone_convective := convective_heat_flux_w_m2*tps_zone_convective_multipliers[i]
+		var radiative_loss := 0.82*5.670374419e-8*(pow(zone_temperature,4.0)-pow(radiative_sink_k,4.0))
+		var net_flux := zone_convective+space_thermal_flux_w_m2-radiative_loss
+		var thermal_mass := maxf(tps_zone_thermal_mass_j_m2_k[i],1.0)
+		zone_temperature = clampf(zone_temperature+net_flux*maxf(delta,0.0)/thermal_mass,3.0,2800.0)
+		tps_zone_temperatures_k[i] = zone_temperature
+		tps_zone_damage_fractions[i] = FlightModel.heat_damage_step(
+			tps_zone_damage_fractions[i],zone_temperature,tps_zone_damage_thresholds_k[i],delta,tps_zone_damage_rates[i]
+		)
+	tps_surface_temperature_k = 290.0
+	tps_damage_fraction = 0.0
+	tps_zone_temperatures_k = [290.0,290.0,290.0,290.0]
+	tps_zone_damage_fractions = [0.0,0.0,0.0,0.0]
+	for i in range(tps_zone_temperatures_k.size()):
+		tps_surface_temperature_k = maxf(tps_surface_temperature_k,tps_zone_temperatures_k[i])
+		tps_damage_fraction = maxf(tps_damage_fraction,tps_zone_damage_fractions[i])
+
+
+func get_flap_thermal_authority() -> float:
+	var flap_damage := tps_zone_damage_fractions[3] if tps_zone_damage_fractions.size() > 3 else 0.0
+	return clampf(1.0-flap_damage*0.7-structural_damage_fraction*0.35,0.2,1.0)
 
 
 func _update_structural_loads(delta: float, gravity: float) -> void:
@@ -1548,10 +1582,7 @@ func _physics_process(delta: float) -> void:
 		var solar_absorbed := 885.0 if sunlit else 0.0
 		var earth_infrared := 185.0*pow(EARTH_RADIUS_M/earth_distance,2.0)
 		space_thermal_flux_w_m2 = solar_absorbed+earth_infrared
-	var radiative_loss := 0.82*5.670374419e-8*(pow(tps_surface_temperature_k,4.0)-pow(radiative_sink_k,4.0))
-	var thermal_net_flux := convective_heat_flux_w_m2+space_thermal_flux_w_m2-radiative_loss
-	tps_surface_temperature_k = clampf(tps_surface_temperature_k+thermal_net_flux*delta/350000.0,3.0,2600.0)
-	tps_damage_fraction = FlightModel.heat_damage_step(tps_damage_fraction,tps_surface_temperature_k,1750.0,delta,1.0/180000.0)
+	_step_tps_thermal_zones(delta,radiative_sink_k)
 
 	# Guidance runs before aerodynamics so flap and thrust-vector commands affect this physics step.
 	if control_mode == "AUTOPILOT":
@@ -1633,7 +1664,7 @@ func _step_flap_actuators(delta: float) -> void:
 	var commands := _get_flap_commands()
 	for i in range(mini(flap_pivots.size(),commands.size())):
 		var target_deflection := commands[i] * deg_to_rad(30.0)
-		current_flap_deflections[i] = FlightModel.rate_limit(current_flap_deflections[i],target_deflection,flap_actuator_rate_rad_s,delta)
+		current_flap_deflections[i] = FlightModel.rate_limit(current_flap_deflections[i],target_deflection,flap_actuator_rate_rad_s*get_flap_thermal_authority(),delta)
 		flap_pivots[i].rotation.y = flap_base_angles[i] + current_flap_deflections[i]
 
 
@@ -1650,7 +1681,7 @@ func _apply_flap_aerodynamics(air_direction: Vector3,q_pa: float,total_flap_area
 		var incidence := panel_normal.dot(air_direction)
 		if absf(incidence) < 0.015:
 			continue
-		var force_n := -signf(incidence) * q_pa * area_each * clampf(absf(incidence) * 1.6,0.0,1.15)
+		var force_n := -signf(incidence) * q_pa * area_each * clampf(absf(incidence) * 1.6,0.0,1.15) * get_flap_thermal_authority()
 		var centre_of_pressure := flap_pivots[i].global_position + flap_pivots[i].global_basis * Vector3(0.0,0.0,2.0)
 		apply_force(panel_normal * force_n,centre_of_pressure - global_position)
 
@@ -1961,6 +1992,8 @@ func get_persistent_state() -> Dictionary:
 		"engine_gimbal_yaw_actual":engine_gimbal_yaw_actual.duplicate(),
 		"engine_health_fraction":engine_health_fraction.duplicate(),
 		"flap_deflections_rad":current_flap_deflections.duplicate(),
+		"tps_zone_temperatures_k":tps_zone_temperatures_k.duplicate(),
+		"tps_zone_damage_fractions":tps_zone_damage_fractions.duplicate(),
 		"structural_damage_fraction":structural_damage_fraction,
 		"peak_structural_load_fraction":peak_structural_load_fraction,
 		"structural_failure_triggered":structural_failure_triggered,
@@ -2083,6 +2116,12 @@ func apply_persistent_state(state: Dictionary) -> void:
 	structural_damage_fraction = clampf(float(state.get("structural_damage_fraction",0.0)),0.0,1.0)
 	peak_structural_load_fraction = maxf(float(state.get("peak_structural_load_fraction",0.0)),0.0)
 	structural_failure_triggered = bool(state.get("structural_failure_triggered",false))
+	var saved_tps_temperatures: Array = state.get("tps_zone_temperatures_k",[])
+	var saved_tps_damage: Array = state.get("tps_zone_damage_fractions",[])
+	for i in range(mini(tps_zone_temperatures_k.size(),saved_tps_temperatures.size())):
+		tps_zone_temperatures_k[i] = clampf(float(saved_tps_temperatures[i]),3.0,2800.0)
+	for i in range(mini(tps_zone_damage_fractions.size(),saved_tps_damage.size())):
+		tps_zone_damage_fractions[i] = clampf(float(saved_tps_damage[i]),0.0,1.0)
 	var saved_flap_deflections: Array = state.get("flap_deflections_rad",[])
 	for i in range(mini(current_flap_deflections.size(),saved_flap_deflections.size())):
 		current_flap_deflections[i] = clampf(float(saved_flap_deflections[i]),-deg_to_rad(30.0),deg_to_rad(30.0))
@@ -2586,6 +2625,8 @@ func telemetry() -> Dictionary:
 		"ambient_pressure_pa":ambient_pressure_pa,"ambient_temperature_k":ambient_temperature_k,"speed_of_sound_m_s":sqrt(1.4*287.05*ambient_temperature_k),
 		"convective_heat_flux_w_m2":convective_heat_flux_w_m2,"peak_convective_heat_flux_w_m2":peak_convective_heat_flux_w_m2,"space_thermal_flux_w_m2":space_thermal_flux_w_m2,
 		"tps_surface_temperature_k":tps_surface_temperature_k,"tps_damage_fraction":tps_damage_fraction,
+		"tps_zone_names":tps_zone_names.duplicate(),"tps_zone_temperatures_k":tps_zone_temperatures_k.duplicate(),"tps_zone_damage_fractions":tps_zone_damage_fractions.duplicate(),
+		"flap_thermal_authority":get_flap_thermal_authority(),
 		"structural_load_fraction":structural_load_fraction,"peak_structural_load_fraction":peak_structural_load_fraction,
 		"structural_damage_fraction":structural_damage_fraction,"structural_failure_triggered":structural_failure_triggered,
 		"mass_kg":mass,"dry_mass_kg":dry_mass_kg,"propellant_ratio":ratio,
