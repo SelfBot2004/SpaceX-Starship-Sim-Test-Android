@@ -190,6 +190,10 @@ func _validate_manifest(manifest: Dictionary) -> Dictionary:
 	for collection in ["rockets", "launchpads", "features", "mission_profiles", "dependencies", "conflicts"]:
 		if not manifest.get(collection, []) is Array:
 			return {"valid": false, "reason": "Expected array: " + collection}
+	var limits := {"rockets": 64, "launchpads": 64, "features": 128, "mission_profiles": 64, "dependencies": 32, "conflicts": 32}
+	for collection in limits:
+		if manifest.get(collection, []).size() > int(limits[collection]):
+			return {"valid": false, "reason": "Content limit exceeded: " + collection}
 	var local_ids: Array[String] = []
 	for collection in ["rockets", "launchpads", "features", "mission_profiles"]:
 		for entry in manifest.get(collection, []):
@@ -202,22 +206,37 @@ func _validate_manifest(manifest: Dictionary) -> Dictionary:
 				return {"valid": false, "reason": "Duplicate content ID: " + content_id}
 			local_ids.append(content_id)
 	for rocket in manifest.get("rockets", []):
-		if not rocket.get("stages", []) is Array or rocket.stages.is_empty():
-			return {"valid": false, "reason": "Rocket requires a non-empty stage list"}
+		if not rocket.get("stages", []) is Array or rocket.stages.is_empty() or rocket.stages.size() > 16:
+			return {"valid": false, "reason": "Rocket requires between 1 and 16 stages"}
+		if not rocket.get("compatible_launchpads", []) is Array or not rocket.get("default_features", []) is Array:
+			return {"valid": false, "reason": "Rocket is missing compatible launchpad or feature arrays"}
+		var stage_ids: Array[String] = []
 		for stage in rocket.stages:
 			if not stage is Dictionary or str(stage.get("stage_id", "")).is_empty():
 				return {"valid": false, "reason": "Rocket contains an invalid stage definition"}
+			if stage_ids.has(str(stage.stage_id)):
+				return {"valid": false, "reason": "Rocket contains duplicate stage IDs"}
+			stage_ids.append(str(stage.stage_id))
 			for field in ["dry_mass_kg", "propellant_mass_kg", "thrust_n", "specific_impulse_s", "engine_count"]:
-				if not stage.has(field) or float(stage[field]) < 0.0:
+				if not stage.has(field) or not (stage[field] is int or stage[field] is float) or not is_finite(float(stage[field])) or float(stage[field]) < 0.0:
 					return {"valid": false, "reason": "Rocket stage missing or has invalid " + field}
 			if int(stage.engine_count) <= 0:
 				return {"valid": false, "reason": "Rocket stage engine_count must be positive"}
 	for pad in manifest.get("launchpads", []):
 		if not pad.has("compatible_rocket_ids") or not pad.compatible_rocket_ids is Array or not pad.has("tower_id"):
 			return {"valid": false, "reason": "Launchpad is missing compatibility or tower data"}
+		var spawn: Variant = pad.get("spawn_position_m", [0.0, 0.0])
+		if not spawn is Array or spawn.size() != 2:
+			return {"valid": false, "reason": "Launchpad spawn_position_m must contain two coordinates"}
+		for coordinate in spawn:
+			if not (coordinate is int or coordinate is float) or not is_finite(float(coordinate)):
+				return {"valid": false, "reason": "Launchpad spawn coordinates must be finite numbers"}
 	for feature in manifest.get("features", []):
 		if not feature.has("requires") or not feature.requires is Array or not feature.has("conflicts") or not feature.conflicts is Array:
 			return {"valid": false, "reason": "Feature is missing dependency/conflict arrays"}
+	for profile in manifest.get("mission_profiles", []):
+		if not profile.get("features", []) is Array:
+			return {"valid": false, "reason": "Mission profile features must be an array"}
 	return {"valid": true, "reason": ""}
 
 func _disable_pack(pack_id: String, reason: String) -> void:
