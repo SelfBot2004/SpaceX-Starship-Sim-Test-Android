@@ -30,6 +30,7 @@ This milestone is limited to the standalone Starship flight vehicle. It does not
 - Flap forces continue to apply at their hinge-relative pressure points.
 - Convective heating includes a bounded windward-exposure factor based on vehicle alignment to the air-relative flow.
 - TPS damage accumulation uses a deterministic thresholded helper and remains bounded from 0 to 1.
+- A first-order structural envelope monitors dynamic pressure, axial specific-force g-load and lateral g-load. Overload damage accumulates above configured limits, persists with the vehicle and triggers a structural-failure flight state with engine shutdown and autopilot disengagement.
 
 ## Model assumptions and limitations
 
@@ -62,6 +63,7 @@ Passing automated tests does not establish a complete end-to-end flight or Andro
 - Validated 6-DOF inertia and changing tank/vehicle mass distribution.
 - Engine-specific start, shutdown, throttle and restart envelopes.
 - Calibrated Mach/angle-of-attack aerodynamic coefficient tables.
+- Research-validated structural load envelopes, fatigue curves and component-specific failure propagation.
 - More complete flap hinge/actuator dynamics, actuator torque limits and aeroelastic limits.
 - Multi-zone TPS thermal state and component-level heat damage.
 - Deterministic failure propagation from component health into flight-control authority.
