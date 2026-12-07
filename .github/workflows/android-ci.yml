@@ -84,6 +84,9 @@ jobs:
       - name: Run booster recovery guidance tests
         run: godot --headless --path . --script res://qa/test_booster_recovery_guidance.gd
 
+      - name: Run dual catch tower tests
+        run: godot --headless --path . --script res://qa/test_catch_tower_registry.gd
+
       - name: Run aerodynamic model tests
         run: godot --headless --path . --script res://qa/test_aero_model.gd
 
