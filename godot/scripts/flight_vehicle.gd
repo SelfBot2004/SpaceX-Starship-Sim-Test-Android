@@ -2021,6 +2021,7 @@ func _update_visual_effects(air_speed: float, air_velocity: Vector3) -> void:
 func get_persistent_state() -> Dictionary:
 	return {
 		"position_m":[global_position.x,global_position.y,global_position.z],
+		"frozen":freeze,
 		"rotation_rad":[global_rotation.x,global_rotation.y,global_rotation.z],
 		"linear_velocity_m_s":[linear_velocity.x,linear_velocity.y,linear_velocity.z],
 		"angular_velocity_rad_s":[angular_velocity.x,angular_velocity.y,angular_velocity.z],
@@ -2232,7 +2233,7 @@ func apply_persistent_state(state: Dictionary) -> void:
 	var saved_atmosphere: Variant = state.get("atmosphere_settings",{})
 	if saved_atmosphere is Dictionary:
 		set_atmosphere_settings(saved_atmosphere)
-	freeze = autopilot_phase == "LOST_AT_SEA"
+	freeze = bool(state.get("frozen",autopilot_phase == "LOST_AT_SEA"))
 	sleeping = false
 
 
