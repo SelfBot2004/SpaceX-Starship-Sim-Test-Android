@@ -541,7 +541,7 @@ func _build_vehicle_visuals() -> void:
 			for outline_point in definition.outline:
 				root_offsets.append(_nose_radius_at_y(nose_profile,float(definition.y)+outline_point.x)-float(definition.radius))
 		var windward_face_side := -1 if rad_to_deg(angle) < 180.0 else 1
-		flap.mesh = _make_flap_mesh(definition.outline,0.18 if is_forward else 0.70,0.18 if is_forward else 0.35,root_offsets,windward_face_side,is_forward,aft_flap_material,hull_material,seam_material)
+		flap.mesh = _make_flap_mesh(definition.outline,0.18 if is_forward else 0.70,0.18 if is_forward else 0.35,root_offsets,windward_face_side,is_forward,aft_flap_material,_hull_material,seam_material)
 		pivot.add_child(flap)
 		# Forward pair: three hinge stations and one actuator. Aft pair: four hinges,
 		# with the third-from-top hinge carrying the bulkier central drive assembly.
