@@ -270,6 +270,13 @@ func _run_smoke_test() -> void:
 		quit(1)
 		return
 	await scene.call("_on_world_selected",0)
+	# World selection can rebuild the booster node. Never retain a reference
+	# to the previously freed booster across a World transition.
+	booster = scene.get("booster") as SuperHeavyVehicle
+	if booster == null:
+		push_error("World 1 failed to restore its Super Heavy vehicle node.")
+		quit(1)
+		return
 	vehicle.freeze = true
 	booster.freeze = true
 	vehicle.global_position = Vector3(15.0,325.0,-8.0)
