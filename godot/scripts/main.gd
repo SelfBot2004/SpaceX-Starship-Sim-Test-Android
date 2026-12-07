@@ -1491,6 +1491,15 @@ func _on_mechazilla_command(command_name: String) -> void:
 		hud.show_debug_log_error(selected_system.fault_reason if not selected_system.fault_reason.is_empty() else "Mechazilla interlock rejected that command.")
 
 func _restore_destination_target() -> void:
+	# Keep the finite offshore water patch centred on the currently selected launch site's return vector.
+	if site_root != null:
+		var ocean_local_center := site_root.to_local(vehicle.launch_site_origin) + Vector3(1800.0,0.0,1800.0)
+		var ocean_visual := site_root.get_node_or_null("OffshoreSplashdownWater") as Node3D
+		var ocean_contact := site_root.get_node_or_null("OceanContactSurface") as Node3D
+		if ocean_visual != null:
+			ocean_visual.position = ocean_local_center + Vector3(0.0,0.015,0.0)
+		if ocean_contact != null:
+			ocean_contact.position = ocean_local_center + Vector3(0.0,-0.25,0.0)
 	if vehicle.landing_destination_id == "PRINCESS_HOUSE" and princess_mechazilla != null:
 		princess_scenery.visible = true
 		vehicle.target_position = princess_mechazilla.global_position
