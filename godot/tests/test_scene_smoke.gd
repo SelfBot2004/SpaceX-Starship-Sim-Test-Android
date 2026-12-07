@@ -339,7 +339,7 @@ func _run_smoke_test() -> void:
 		return
 	vehicle.landing_destination_id = "LAUNCH_SITE"
 	scene.call("_restore_destination_target")
-	if not await scene.call("_set_launch_site","CATCH_TOWER_WEST",true):
+	if not await scene.call("_set_launch_site","CATCH_TOWER_WEST",false):
 		push_error("Catch-only facility must remain selectable.")
 		quit(1)
 		return
@@ -354,7 +354,7 @@ func _run_smoke_test() -> void:
 		push_error("Recovery-only facilities must reject both flight-plan launch and direct launch requests.")
 		quit(1)
 		return
-	if not await scene.call("_set_launch_site","KENNEDY",true) or not scene.get("kennedy_scenery").visible or absf(scene.get("site_root").position.x-10000.0) > 0.1:
+	if not await scene.call("_set_launch_site","KENNEDY",false) or not scene.get("kennedy_scenery").visible or absf(scene.get("site_root").position.x-10000.0) > 0.1:
 		push_error("Kennedy selection must move the active site and reveal the VAB/SLS scenery.")
 		quit(1)
 		return
