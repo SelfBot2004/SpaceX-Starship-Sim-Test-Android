@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "status": "design_expanded_procedural_blockouts_in_progress",
+  "status": "expanded_procedural_blockout_library_with_variant_selection",
   "units": "metres",
   "engine": "Godot 4.4.1",
   "selection_model": "Each entry is a selectable asset family; variants are separate configuration records and must not silently share historically different geometry.",
@@ -230,6 +230,124 @@
         "Tank dimensions, counts and placement are illustrative, not factual capacities or site survey",
         "Subcoolers, compressors, pressure systems and safety distances are not yet modelled"
       ]
+    },
+    {
+      "id": "GSE-TRANS-PROC",
+      "name": "Transporter blockout",
+      "scene": "godot/scenes/assets/transporter_procedural_preview.tscn",
+      "generator": "godot/tools/procedural_assets/procedural_support_asset.gd",
+      "status": "procedural_blockout",
+      "variants": [
+        "generic_study"
+      ],
+      "geometry": [
+        "modular chassis",
+        "support deck",
+        "24 wheel proxies",
+        "load supports"
+      ],
+      "caveats": [
+        "Wheelbase and proportions are illustrative; no specific transporter model claimed"
+      ]
+    },
+    {
+      "id": "MAR-BARGE-PROC",
+      "name": "Recovery barge blockout",
+      "scene": "godot/scenes/assets/barge_procedural_preview.tscn",
+      "generator": "godot/tools/procedural_assets/procedural_support_asset.gd",
+      "status": "procedural_blockout",
+      "variants": [
+        "generic_study"
+      ],
+      "geometry": [
+        "hull",
+        "deck",
+        "bollards",
+        "railings",
+        "crane proxy"
+      ],
+      "caveats": [
+        "Generic barge study; not a named vessel or surveyed hull"
+      ]
+    },
+    {
+      "id": "SITE-HANGAR-PROC",
+      "name": "Production hangar blockout",
+      "scene": "godot/scenes/assets/hangar_procedural_preview.tscn",
+      "generator": "godot/tools/procedural_assets/procedural_support_asset.gd",
+      "status": "procedural_blockout",
+      "variants": [
+        "generic_study"
+      ],
+      "geometry": [
+        "floor",
+        "structural columns",
+        "roof trusses",
+        "large bay door"
+      ],
+      "caveats": [
+        "Building dimensions are generic and not a Starbase survey"
+      ]
+    },
+    {
+      "id": "ORB-SAT-PROC",
+      "name": "Satellite payload blockout",
+      "scene": "godot/scenes/assets/satellite_payload_procedural_preview.tscn",
+      "generator": "godot/tools/procedural_assets/procedural_support_asset.gd",
+      "status": "procedural_blockout",
+      "variants": [
+        "generic_study"
+      ],
+      "geometry": [
+        "bus",
+        "solar wings",
+        "cell panels",
+        "antenna boom",
+        "dish proxy"
+      ],
+      "caveats": [
+        "Generic game payload, not a reproduction of a specific satellite"
+      ]
+    },
+    {
+      "id": "ORB-HLS-PROC",
+      "name": "Lunar HLS blockout",
+      "scene": "godot/scenes/assets/hls_lander_procedural_preview.tscn",
+      "generator": "godot/tools/procedural_assets/procedural_support_asset.gd",
+      "status": "procedural_blockout",
+      "variants": [
+        "generic_study"
+      ],
+      "geometry": [
+        "lander body",
+        "docking collar",
+        "surface elevator",
+        "four landing legs",
+        "footpads"
+      ],
+      "caveats": [
+        "Architecture study only; detailed HLS engineering layout is not public"
+      ]
+    },
+    {
+      "id": "GSE-STAND-PROC",
+      "name": "Inspection stand blockout",
+      "scene": "godot/scenes/assets/inspection_stand_procedural_preview.tscn",
+      "generator": "godot/tools/procedural_assets/procedural_support_asset.gd",
+      "status": "procedural_blockout",
+      "variants": [
+        "generic_study"
+      ],
+      "geometry": [
+        "mobile base",
+        "work platform",
+        "legs",
+        "safety rails",
+        "ladder"
+      ],
+      "caveats": [
+        "Generic maintenance prop, not a specific real stand"
+      ]
     }
   ],
   "queued_selectable_families": [
@@ -394,5 +512,7 @@
   "material_spec": "docs/assets/ASSET_MATERIAL_AND_TEXTURE_SPECIFICATION.md",
   "collision_contract": "docs/assets/ASSET_COLLISION_AND_ARTICULATION_CONTRACT.md",
   "detailed_master_plan": "docs/assets/DETAILED_ASSET_DESIGN_MASTER_PLAN.md",
-  "variant_matrix": "docs/assets/ASSET_VARIANT_CONFIGURATION_MATRIX.md"
+  "variant_matrix": "docs/assets/ASSET_VARIANT_CONFIGURATION_MATRIX.md",
+  "asset_gallery_option_count": 16,
+  "support_asset_generator": "godot/tools/procedural_assets/procedural_support_asset.gd"
 }
