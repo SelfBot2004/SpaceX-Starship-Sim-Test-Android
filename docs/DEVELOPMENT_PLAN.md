@@ -451,3 +451,36 @@ The visual implementation is governed by [`SPRITE_2_5D_VISUAL_SYSTEM_SPEC.md`](S
 All visual assets must be variant-specific and traceable to the preserved research archive. Record evidence class, source, capture date, dimensions/confidence and licence status. Do not redistribute reference-only photographs or derive shipped textures from them without verified rights. The current repository contains URL registers rather than a checked-in photographic image library; the existing generic SVG atlases are blockout art, not final accurate vehicle artwork.
 
 Production gates: directional silhouette comparison; material-channel inspection under multiple lighting conditions; articulation/pivot validation; generation-leak tests; flight-stage screenshot review; automated asset import and runtime tests; and sustained Android device profiling. Device FPS and final visual accuracy remain unverified until those gates pass.
+
+
+### Additional implementation pass — dual Starbase catch towers
+
+- Added two visually distinct tower/pad sprite kits: historic Pad 1 / Tower 1 and updated Pad 2 / Tower 2. Both have visible paired chopstick catch arms, separate launch-mount sprites and separate tower silhouettes.
+- Added the two-tower catch registry. Either tower can be selected for either Starship Ship or Super Heavy Booster; each has independent availability and its own target downrange coordinate.
+- Added catch-envelope validation for horizontal alignment, vertical catch height, relative speed and vehicle attitude. A valid booster catch now freezes the detached booster and records a tower-specific event; the ship has an equivalent explicit catch-attempt entry point for its return guidance.
+- Added QA covering both tower IDs, both vehicle types, successful and rejected catch envelopes, tower availability and simulator catch outcomes.
+- Wired the dual-tower asset import and catch tests into Android CI.
+- The current tower art is a distinct first-pass sprite kit, not final reference-calibrated geometry. The catch envelope is a simplified 2D model; detailed chopstick carriage motion, contact-pad compliance, load distribution, interlocks and pad-specific collision geometry remain open.
+
+### Task ledger update — 7 December 2026
+
+**Completed in code (CI execution still pending):**
+- [x] Keep the game and physics strictly 2D while using sprite-based 2.5D depth cues.
+- [x] Add a first-pass normal/specular material pipeline for vehicle sprites.
+- [x] Keep axial-roll rendering separate from planar trajectory physics.
+- [x] Add separate Pad 1/Tower 1 and Pad 2/Tower 2 sprite identities.
+- [x] Show paired catch arms on both towers.
+- [x] Define both towers as capable of catching either Starship Ship or Super Heavy Booster.
+- [x] Add tower selection, availability and catch-envelope validation.
+- [x] Add automated coverage for both towers and both vehicle stages.
+- [x] Add the dual-tower import and catch tests to CI.
+
+**Still open (do not mark complete):**
+- [ ] Calibrate both tower silhouettes, chopstick proportions and Pad 1/Pad 2 launch mounts against dated reference images.
+- [ ] Animate tower carriage travel, arm deployment, closure, contact pads and post-catch lowering using a shared tower controller.
+- [ ] Add pad-specific collision proxies and contact/load limits to the catch model.
+- [ ] Add Starship return guidance that targets either tower and automatically attempts a ship catch.
+- [ ] Complete generation-specific Starship/Super Heavy/Raptor sprite views and their material channels.
+- [ ] Finish the Starbase environment kit and validate it at flight camera distances.
+- [ ] Run Godot import, startup, full QA and Android debug export successfully.
+- [ ] Install and profile on the Galaxy A15; verify frame pacing, memory and thermal performance.
