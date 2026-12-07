@@ -51,6 +51,7 @@ func _run() -> void:
 	_expect(controller.contact_state == "CONTACT_PENDING" and booster.flight_phase == "LANDING","One contact alone must not secure the booster.")
 	_expect(controller.register_contact("RIGHT",booster),"Second independent contact should complete capture.")
 	_expect(controller.contact_state == "CAPTURED" and booster.flight_phase == "SECURED","Two valid contacts should secure the booster.")
+	_expect(booster.recovery_outcome == "CAUGHT" and booster.recovery_event.get("event","") == "SUPER_HEAVY_CAUGHT","Successful catch outcome must be written into booster persistence state.")
 	_expect(booster.global_position.is_equal_approx(position_before) and booster.linear_velocity.is_equal_approx(velocity_before),"Catch must not teleport the booster or zero its velocity.")
 	_expect(is_equal_approx(booster.throttle_command,0.0) and not booster.engine_states[0]["running"],"Successful catch must command engine shutdown and zero throttle.")
 	_expect(bool(controller.capture_event.get("teleport_or_velocity_zeroing",true)) == false,"Catch telemetry must explicitly record no teleport or velocity zeroing.")
@@ -76,6 +77,7 @@ func _run() -> void:
 	_expect(restored_controller.register_contact("LEFT",timeout_booster),"Single contact should begin the catch timeout window.")
 	restored_controller._process(1.0)
 	_expect(restored_controller.contact_state == "MISSED" and restored_controller.last_failure_reason == "second_contact_timeout","A missing second contact should produce a missed-catch outcome.")
+	_expect(timeout_booster.recovery_outcome == "MISSED_CATCH","Missed catch should persist on the booster for divert/recovery handling.")
 
 	controller.queue_free()
 	restored_controller.queue_free()
