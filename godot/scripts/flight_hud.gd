@@ -962,6 +962,7 @@ func _build_plan_flight_window() -> void:
 	destination_selector = OptionButton.new()
 	destination_selector.add_item("RETURN TO SELECTED LAUNCH SITE")
 	destination_selector.add_item("PRINCESS HOUSE / SCUNTHORPE — LANDING ONLY")
+	destination_selector.add_item("OFFSHORE / OCEAN SPLASHDOWN")
 	stack.add_child(destination_selector)
 	plan_altitude_label = Label.new()
 	plan_altitude_label.text = "TARGET ALTITUDE: 6 km"
@@ -991,7 +992,7 @@ func _build_plan_flight_window() -> void:
 	start.text = "APPLY PLAN + LAUNCH"
 	start.custom_minimum_size.y = 48
 	start.pressed.connect(func():
-		flight_plan_requested.emit({"type":"ORBITAL" if plan_type_selector.selected == 2 else "SUBORBITAL","target_altitude_m":plan_altitude_slider.value,"inclination_degrees":plan_inclination_slider.value,"launch_site_id":str(launch_site_selector.get_item_metadata(launch_site_selector.selected)),"destination_id":"PRINCESS_HOUSE" if destination_selector.selected == 1 else "LAUNCH_SITE","vehicle_profile_id":str(vehicle_profile_selector.get_item_metadata(vehicle_profile_selector.selected)),"failure_scenario_id":str(failure_scenario_selector.get_item_metadata(failure_scenario_selector.selected))})
+		flight_plan_requested.emit({"type":"ORBITAL" if plan_type_selector.selected == 2 else "SUBORBITAL","target_altitude_m":plan_altitude_slider.value,"inclination_degrees":plan_inclination_slider.value,"launch_site_id":str(launch_site_selector.get_item_metadata(launch_site_selector.selected)),"destination_id":"PRINCESS_HOUSE" if destination_selector.selected == 1 else ("OCEAN_SPLASHDOWN" if destination_selector.selected == 2 else "LAUNCH_SITE"),"vehicle_profile_id":str(vehicle_profile_selector.get_item_metadata(vehicle_profile_selector.selected)),"failure_scenario_id":str(failure_scenario_selector.get_item_metadata(failure_scenario_selector.selected))})
 		plan_flight_window.hide())
 	stack.add_child(start)
 	var close := Button.new()
@@ -1093,6 +1094,9 @@ func update_telemetry(data:Dictionary) -> void:
 		phase_text += "  /  POST-LANDING FIRE"
 	if bool(data.get("post_landing_fire_suppressed",false)):
 		phase_text += "  /  FIRE SUPPRESSED"
+	var ocean_outcome := str(data.get("ocean_recovery_outcome","NOT_ATTEMPTED"))
+	if ocean_outcome != "NOT_ATTEMPTED":
+		phase_text += "  /  OCEAN %s · DAMAGE %.0f%%" % [ocean_outcome.replace("_"," "),float(data.get("ocean_damage_fraction",0.0))*100.0]
 	if fire_suppression_button != null:
 		fire_suppression_button.visible = bool(data.get("post_landing_fire_active",false))
 	if str(data.get("flight_plan_type","SUBORBITAL")) == "ORBITAL":
