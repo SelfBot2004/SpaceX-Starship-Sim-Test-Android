@@ -6,6 +6,7 @@ const FlightPlanModel = preload("res://simulation/flight_plan.gd")
 const Autopilot = preload("res://simulation/autopilot.gd")
 const StackModel = preload("res://simulation/vehicle_stack.gd")
 const StageModel = preload("res://simulation/vehicle_stage.gd")
+const FlightBodyModel = preload("res://simulation/flight_state.gd")
 
 var failures: Array[String] = []
 
@@ -33,7 +34,6 @@ func _run() -> void:
 	_check(sim.vehicle.propellant_kg < 100000.0, "Propellant mass decreases")
 	_check(sim.vehicle.total_mass_kg() >= sim.vehicle.dry_mass_kg, "Vehicle mass never falls below dry mass")
 	var body_snapshot: Dictionary = sim.vehicle.to_dict()
-	var FlightBodyModel = preload("res://simulation/flight_state.gd")
 	var restored_body = FlightBodyModel.new()
 	_check(restored_body.from_dict(body_snapshot), "Flight body state restores from serialised snapshot")
 	_check(is_equal_approx(restored_body.position_m.y, sim.vehicle.position_m.y), "Restored body position matches saved flight")
