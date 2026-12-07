@@ -28,7 +28,7 @@ The initial base catalogue includes the Starship + Super Heavy two-stage stack a
 
 Mission profiles currently provide:
 - Full mission — ascent, flight plan, hot staging, entry, landing, booster recovery, tower catch, engine failures and axial roll.
-- Core ascent — ascent/autopilot/flight-plan/hot-staging essentials.
+- Core ascent — manual/autopilot ascent, hot staging and axial-roll presentation; recovery and full-mission automation are omitted.
 - Recovery test — entry, landing and booster recovery/catch systems.
 
 Profiles are data-driven feature selections. The base simulator currently recognises the built-in feature IDs; a future extension API is required before third-party packs can add genuinely new executable behaviours.
