@@ -69,6 +69,12 @@ func _run_tests() -> void:
 	var v2_forward_flap_gap := absf(wrapf(vehicle.flap_base_angles[1]-vehicle.flap_base_angles[0],-PI,PI))
 	_expect(v2_forward_flap_gap < v1_forward_flap_gap,"V2 forward flap pair should be reconstructed closer together than the V1 baseline.")
 	_expect(is_equal_approx(vehicle.get_nominal_engine_thrust_n(0),2255529.5),"V2 should retain the pre-V3 Raptor thrust class.")
+	vehicle.start_planned_flight({"type":"ORBITAL","target_altitude_m":150000.0})
+	_expect(is_equal_approx(vehicle.initial_propellant_kg,1200000.0),"V2 orbital return should use the documented pre-V3 Ship propellant reference.")
+	_expect(vehicle.flight_plan_type == "ORBITAL" and vehicle.autopilot_phase == "ASCENT","V2 orbital-return preset should start the orbital ascent state machine.")
+	vehicle.apply_research_profile("v3_ship",true)
+	vehicle.start_planned_flight({"type":"ORBITAL","target_altitude_m":150000.0})
+	_expect(is_equal_approx(vehicle.initial_propellant_kg,1600000.0),"V3 orbital planning should use the published 1,600 t propellant-capacity reference.")
 
 	_expect(vehicle.apply_research_profile("sn15",true),"SN15 profile should apply.")
 	_expect(vehicle.selected_engine_count == 3 and vehicle.get_running_engine_count() == 3,"SN15 should run three sea-level engines only.")
