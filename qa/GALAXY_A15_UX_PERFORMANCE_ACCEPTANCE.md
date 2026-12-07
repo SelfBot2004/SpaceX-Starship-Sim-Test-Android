@@ -288,3 +288,51 @@ The campaign is complete only when:
 - Raw evidence, test seeds, APK SHA and source commit are retained.
 
 If time or access prevents completing a repeat count, mark that test BLOCKED with the completed/required count (for example, 18/30); do not lower the threshold after seeing a failure.
+
+
+## 12. Hard time limit — accelerated QA policy
+
+**This section overrides any longer duration, repeat count or soak requirement elsewhere in this document. No individual QA run, automated job, test batch or requested wait may exceed 10 minutes of wall-clock time.** Do not schedule 20-minute sessions, 60-minute sessions, 1,000-action sequences or other long-running work as a single test. The ten-minute ceiling is a hard limit, not an average.
+
+### 12.1 Per-build time budget
+
+Target a total of 8 minutes, with 2 minutes reserved for reporting and unexpected delays. Stop the run at 10 minutes even if a batch is incomplete; record its progress and continue in a later run.
+
+| Time budget | Work |
+|---|---|
+| 0:00–1:00 | Launch, startup sanity, crash/error check |
+| 1:00–3:00 | Core smoke tests: menu, flight console, ignition path, pause, reset |
+| 3:00–5:00 | Rotating control/navigation batch: buttons, selectors, sliders, gesture or 3-button mode |
+| 5:00–7:00 | Short randomized interaction batch and state/invariant checks |
+| 7:00–8:00 | Short performance sample: frame-time spikes, input response, memory snapshot |
+| 8:00–10:00 | Save logs, screenshots, report and any incomplete test counts |
+
+Where possible, independent CI jobs should run in parallel, each with its own 10-minute timeout. Parallelism must not overload the target phone or distort device performance measurements. Only one performance-intensive physical-device test should run on the phone at a time.
+
+### 12.2 Distribute repeat counts across runs
+
+The earlier repeat counts are cumulative coverage targets, not a demand to complete every repetition in one sitting or on every build. Split them into short batches over successive builds and maintain a persistent count per test ID, device and APK SHA.
+
+- Every build: run the core smoke suite and tests affected by the code change.
+- Rotate test families between builds so all controls, navigation modes, selectors, sliders, lifecycle paths and save/load cases receive repeated coverage over time.
+- Run randomized interaction sequences in short bounded batches (for example, 50–150 actions, subject to the 10-minute ceiling). Save the seed and resume with a new bounded batch later.
+- Replace each 60-minute soak with multiple independent sessions of no more than 10 minutes. Accumulate evidence across separate sessions/builds; never keep the app running past the limit to satisfy an old soak target.
+- Track cumulative launch, button, selector, slider, navigation, save/load and interruption attempts. Do not silently reset counts between builds.
+
+### 12.3 Fast failure-triggered retesting
+
+When a failure occurs, stop the current batch, capture the evidence and prioritise the affected test. Do not waste the remaining time blindly repeating the entire suite.
+
+1. Preserve the first failure, APK SHA, source commit, test seed, state and logs.
+2. Reproduce only the smallest relevant scenario within the current time budget.
+3. After a fix, run the exact reproduction case in a short batch, then the affected test family.
+4. Run the core smoke suite and a rotating regression batch.
+5. Accumulate the longer repeat count over later runs. Keep the defect open until the evidence is sufficient; a time limit is not permission to mark it passed.
+
+### 12.4 Coverage and reporting rules
+
+Maintain a cumulative QA ledger with test ID, required cumulative attempts, completed attempts, pass/fail count, latest result, APK SHA, device/navigation mode and evidence link. Report coverage as completed/target (for example, 18/30), and mark incomplete work BLOCKED or IN PROGRESS rather than PASS.
+
+Use risk-based prioritisation: crashes, data loss, primary controls, flight-state transitions, Android system navigation and severe frame-time spikes take priority. Rotate lower-risk cosmetic and edge-case checks through later runs. Do not reduce the total planned coverage merely to make a report look complete.
+
+**Acceptance rule:** every QA run ends within 10 minutes. Broader confidence comes from cumulative short runs, deterministic reproduction and targeted regression—not from long unattended tests.
