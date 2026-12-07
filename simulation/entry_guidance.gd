@@ -2,6 +2,9 @@ class_name EntryGuidance
 extends RefCounted
 ## Prototype 2D entry attitude sequencer. Aerodynamic loads remain a simplified coefficient model.
 
+const FlightModelRef = preload("res://simulation/flight_model.gd")
+const OrbitModelRef = preload("res://simulation/orbit_model.gd")
+
 enum Phase { DEORBIT, ENTRY, BELLY_FLOP, FLIP, LANDING_BURN, TOUCHDOWN }
 
 var entry_interface_altitude_m := 100000.0
