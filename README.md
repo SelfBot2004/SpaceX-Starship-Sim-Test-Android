@@ -42,7 +42,7 @@ A credit or link is not a substitute for permission. A repository being public o
 
 ## Technical direction
 
-- Engine direction: Godot 4; renderer selection is pending Galaxy A15 5G benchmarking (Mobile/Vulkan vs Compatibility/OpenGL ES).
+- Engine: Godot 4.4.1. The current flight-test project selects the Mobile renderer in `godot/project.godot`; final renderer/quality validation remains pending a physical Galaxy A15 5G benchmark (including Mobile/Vulkan versus Compatibility/OpenGL ES).
 - Platform: Android first; target device and performance budgets are documented in the master plan.
 - Core focus: manual and assisted flight, ascent, staging, orbital operations, re-entry, landing, booster/ship recovery, Mechazilla catches, servicing and reuse.
 - Sandbox model: exactly four independent persistent Worlds.
