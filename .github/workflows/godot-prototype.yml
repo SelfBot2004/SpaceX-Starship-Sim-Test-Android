@@ -43,6 +43,8 @@ jobs:
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_flight_model.gd
       - name: Run integrated Starship flight systems regression tests
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_starship_flight_systems.gd
+      - name: Run extended runtime contracts (payload deployment, orbital persistence and telemetry)
+        run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_extended_runtime_contracts.gd
       - name: Run main-scene and powered-vehicle smoke test
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_scene_smoke.gd
       - name: Run automated ascent, landing and atmosphere tests
