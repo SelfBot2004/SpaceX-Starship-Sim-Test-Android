@@ -33,7 +33,9 @@ func _run() -> void:
 	var rocket: Dictionary = registry.rockets["base.starship_super_heavy"]
 	var pad: Dictionary = registry.launchpads["base.starbase_pad_1"]
 	var profile: Dictionary = registry.mission_profiles["base.profile.full_mission"]
-	_check(simulator.configure_content(rocket, pad, str(profile.id), profile.features, {"base": "1.0.0"}), "Flight simulator accepts a validated rocket/pad/feature loadout")
+	var pack_versions: Dictionary = registry.pack_versions_for_definitions([rocket, pad, profile])
+	_check(pack_versions.get("base", "") == "1.0.0", "Selected content definitions resolve their pack versions")
+	_check(simulator.configure_content(rocket, pad, str(profile.id), profile.features, pack_versions), "Flight simulator accepts a validated rocket/pad/feature loadout")
 	_check(simulator.stack.stages.size() == 2, "Selected rocket stage stack is instantiated from pack data")
 	_check(simulator.selected_launchpad_id == "base.starbase_pad_1", "Selected launchpad is stored in the simulator")
 	_check(simulator.selected_ship_tower_id == "tower_1_pad_1" and simulator.selected_booster_tower_id == "tower_1_pad_1", "Selected launchpad sets the initial catch tower target")
@@ -47,7 +49,7 @@ func _run() -> void:
 	var ascent_profile: Dictionary = registry.mission_profiles["base.profile.core_ascent"]
 	var ascent_features: Array = ascent_profile.features.duplicate()
 	ascent_features.append("base.feature.flight_plan")
-	_check(ascent_simulator.configure_content(rocket, pad, str(ascent_profile.id), ascent_features, {"base": "1.0.0"}), "Core ascent feature profile can be selected with the flight-plan interface enabled")
+	_check(ascent_simulator.configure_content(rocket, pad, str(ascent_profile.id), ascent_features, pack_versions), "Core ascent feature profile can be selected with the flight-plan interface enabled")
 	_check(not ascent_simulator.start_plan(), "Flight plan requiring disabled orbital/recovery modules is rejected")
 	_check(ascent_simulator.plan_error.contains("requires"), "Rejected plan explains the missing module")
 	_check(not ascent_simulator.fail_active_engine(0), "Disabled engine-failure module cannot inject a failure")
