@@ -205,11 +205,12 @@ func update_system(delta: float, active_vehicle: FlightVehicle) -> void:
 	if active_vehicle == null:
 		return
 	vehicle = active_vehicle
-	if fuel_service_active and not residential_mode and vehicle.autopilot_phase in ["IDLE","LANDED"]:
+	var propulsion_active := vehicle.throttle_command > 0.001 or vehicle.current_thrust_n > 1.0
+	if fuel_service_active and not residential_mode and not propulsion_active and vehicle.autopilot_phase in ["IDLE","LANDED"]:
 		var available_capacity := maxf(vehicle.initial_propellant_kg-vehicle.propellant_remaining_kg,0.0)
 		var transferred := minf(available_capacity,fuel_transfer_rate_kg_s*delta)
 		vehicle.propellant_remaining_kg += transferred
-		vehicle.mass = vehicle.dry_mass_kg+vehicle.propellant_remaining_kg
+		vehicle._sync_mass_properties()
 		fuel_transferred_this_session_kg += transferred
 	if operations_state == "COUNTDOWN":
 		countdown_seconds = maxf(countdown_seconds-delta,0.0)

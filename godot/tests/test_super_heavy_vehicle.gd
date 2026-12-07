@@ -74,7 +74,7 @@ func _run() -> void:
 	await process_frame
 	_expect(restored.configure(config), "A second booster instance should accept the same configuration.")
 	_expect(restored.apply_persistent_state(saved), "Booster state should restore against the matching configuration.")
-	_expect(is_equal_approx(restored.propellant_remaining_kg, booster.propellant_remaining_kg), "Restored booster must retain remaining propellant.")
+	_expect(is_equal_approx(restored.propellant_remaining_kg, float(saved.get("propellant_remaining_kg", -1.0))), "Restored booster must retain the propellant value captured in the saved snapshot.")
 	_expect(restored.engine_states[0]["running"], "Restored booster must retain individual engine states.")
 	_expect(not restored.engine_states[1]["running"], "Restored booster must not start an engine that was shut down.")
 	_expect(is_equal_approx(float(restored.aerodynamic_surfaces[0]["command_rad"]), 0.25), "Grid-fin command should survive persistent-state restoration.")

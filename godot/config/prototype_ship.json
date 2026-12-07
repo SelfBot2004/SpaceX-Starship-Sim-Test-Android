@@ -24,9 +24,15 @@
     "flap_area_m2": 34,
     "flap_moment_coefficient": 2.4,
     "flap_configuration": "forward hinge azimuths approximately 98 and 262 degrees; swept 3.7 m outboard panels with 2 m tip edges; aft hinges at 90 and 270 degrees with approximately 4 m outboard reach and tapered thickness",
-    "forward_flap_hinge_height_above_skirt_m": [43.3, 48.6],
-    "aft_flap_hinge_height_above_skirt_m": [8.6, 15.0],
-    "aft_flap_tip_to_tip_span_m": 17.0,
+    "forward_flap_hinge_height_above_skirt_m": [
+      43.3,
+      48.6
+    ],
+    "aft_flap_hinge_height_above_skirt_m": [
+      8.6,
+      15
+    ],
+    "aft_flap_tip_to_tip_span_m": 17,
     "aft_flap_hinge_station_count": 4,
     "forward_flap_hinge_station_count": 3,
     "heatshield_windward_wrap_degrees": 210
@@ -67,7 +73,11 @@
         "z": -1.275,
         "type": "VACUUM"
       }
-    ]
+    ],
+    "vacuum_specific_impulse_s": 380,
+    "specific_impulse_evidence": "GAMEPLAY_TUNING_ONLY",
+    "restart_cooldown_s": 0.35,
+    "restart_cooldown_evidence": "GAMEPLAY_TUNING_ONLY"
   },
   "rcs": {
     "installed": true,
@@ -90,5 +100,20 @@
     "Catch-pin location and protrusion are photo-derived reference estimates; the spherical collision proxy and pad tolerances are gameplay geometry.",
     "Mass, propellant, thrust, Isp, aerodynamic coefficients and flight-control values remain gameplay tuning values, not official Starship specifications.",
     "No Starship landing legs are modeled. An eight-point fixed launch mount supports the aft skirt at the pad while preserving vacuum-bell ground clearance."
-  ]
+  ],
+  "propellant_system": {
+    "model": "TWO_TANK_FIRST_ORDER_GAMEPLAY_APPROXIMATION",
+    "oxidizer_mass_fraction": 0.783,
+    "nominal_tank_pressure_pa": 1800000,
+    "minimum_feed_pressure_pa": 1200000,
+    "pressure_recovery_pa_s": 200000,
+    "pressure_drawdown_pa_s": 800000,
+    "oxidizer_tank_bottom_y_m": -2,
+    "oxidizer_tank_height_m": 17,
+    "fuel_tank_bottom_y_m": -19,
+    "fuel_tank_height_m": 17,
+    "slosh_response_rate_per_s": 0.8,
+    "maximum_lateral_slosh_m": 0.65,
+    "notes": "All tank geometry, pressure setpoints and response rates are gameplay tuning; not published Starship tank operating limits, plumbing or pressurant data."
+  }
 }

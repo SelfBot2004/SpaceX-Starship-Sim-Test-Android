@@ -26,7 +26,7 @@ func _run() -> void:
 	for frame in range(240):
 		await physics_frame
 	var clearance := vehicle.global_position.y-start_height
-	_case("05_physical_pad_clearance", clearance > 2.0 and vehicle.linear_velocity.y > 0.0, "RigidBody clears launch position in four seconds; clearance %.2f m, vertical speed %.2f m/s." % [clearance,vehicle.linear_velocity.y])
+	_case("05_physical_pad_clearance", clearance > 2.0 and vehicle.linear_velocity.y > 0.0, "RigidBody clears launch position in four seconds; clearance %.2f m, vertical speed %.2f m/s, throttle %.3f, actual=%s, thrust %.0f N, engines=%s." % [clearance,vehicle.linear_velocity.y,vehicle.throttle_command,str(vehicle.engine_actual_throttle),vehicle.current_thrust_n,str(vehicle.engine_running)])
 
 	var drag := FlightModel.aerodynamic_drag_force(Vector3(0.0,-100.0,0.0),6000.0,1.05,420.0)
 	_case("06_atmosphere_and_drag", FlightModel.air_density(6000.0) < FlightModel.air_density(0.0) and drag.y > 0.0 and FlightModel.dynamic_pressure(100.0,6000.0) > 1000.0, "Density, descent drag and dynamic pressure behave consistently.")
