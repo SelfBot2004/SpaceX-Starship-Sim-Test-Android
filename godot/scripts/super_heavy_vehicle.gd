@@ -479,9 +479,7 @@ func register_ship_hot_stage_ignition(engine_count: int, thrust_fraction: float)
 func step_hot_staging_ring(heat_flux_w_m2: float, dynamic_pressure_pa: float, axial_load_n: float, delta_s: float) -> Dictionary:
 	if not is_instance_valid(hot_staging_ring):
 		return {"valid":false,"reason":"hot_staging_ring_missing"}
-	var result := hot_staging_ring.step_thermal_exposure(heat_flux_w_m2,dynamic_pressure_pa,axial_load_n,delta_s)
-	hot_staging_ring.tick(delta_s)
-	return result
+	return hot_staging_ring.step_thermal_exposure(heat_flux_w_m2,dynamic_pressure_pa,axial_load_n,delta_s)
 
 
 func set_control_mode(mode: String) -> bool:
@@ -787,8 +785,7 @@ func apply_persistent_state(state: Dictionary) -> bool:
 	var saved_slosh: Variant = state.get("propellant_slosh_offset_m",[0.0,0.0])
 	if saved_slosh is Array and saved_slosh.size() >= 2:
 		propellant_slosh_offset_m = Vector2(float(saved_slosh[0]),float(saved_slosh[1]))
-	prop
-ellant_remaining_kg = remaining
+	propellant_remaining_kg = remaining
 	_sync_mass_properties()
 	throttle_command = clampf(float(state.get("throttle_command", 0.0)), 0.0, 1.0)
 	control_mode = str(state.get("control_mode", "AUTOPILOT"))
@@ -833,5 +830,7 @@ func _vector_from_value(value: Variant) -> Vector3:
 
 
 func _physics_process(delta: float) -> void:
+	if is_instance_valid(hot_staging_ring):
+		hot_staging_ring.tick(delta)
 	if configured and flight_phase not in ["SECURED", "FAILED"]:
 		simulate_propulsion_step(delta, true)
