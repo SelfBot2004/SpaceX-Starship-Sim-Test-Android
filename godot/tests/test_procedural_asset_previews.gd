@@ -43,8 +43,9 @@ func _run() -> void:
 		await process_frame
 	_test_ship_variants(failures)
 	_test_booster_variants(failures)
+	_test_raptor_variants(failures)
 	if failures.is_empty():
-		print("ASSET_PREVIEW_SMOKE_TEST: PASS (%d base scenes plus six vehicle variants)" % PREVIEW_SCENES.size())
+		print("ASSET_PREVIEW_SMOKE_TEST: PASS (%d base scenes plus ten vehicle and engine variants)" % PREVIEW_SCENES.size())
 		quit(0)
 	else:
 		for failure in failures:
@@ -83,6 +84,23 @@ func _test_booster_variants(failures: Array[String]) -> void:
 				failures.append("Super Heavy generation %d: four-fin legacy layout missing" % generation)
 			if not _has_named_node(instance, "Legacy_vented_interstage_proxy"):
 				failures.append("Super Heavy generation %d: legacy interstage missing" % generation)
+		instance.queue_free()
+		await process_frame
+
+
+func _test_raptor_variants(failures: Array[String]) -> void:
+	var packed := load("res://scenes/assets/raptor_engine_procedural_preview.tscn") as PackedScene
+	for variant in range(4):
+		var instance := packed.instantiate()
+		instance.set("engine_variant", variant)
+		root.add_child(instance)
+		await process_frame
+		if not _has_named_node(instance, "Regenerative_nozzle_bell"):
+			failures.append("Raptor variant %d: regenerative nozzle geometry missing" % variant)
+		if variant < 2 and not _has_named_node(instance, "External_turbopump_module_proxy"):
+			failures.append("Raptor 2 variant %d: external equipment proxy missing" % variant)
+		if variant >= 2 and _has_named_node(instance, "External_turbopump_module_proxy"):
+			failures.append("Raptor 3 variant %d: legacy external equipment proxy should be absent" % variant)
 		instance.queue_free()
 		await process_frame
 
