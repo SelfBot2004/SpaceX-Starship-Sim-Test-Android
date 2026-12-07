@@ -25,6 +25,8 @@ This branch extends the approved Starship Flight Simulator feature backlog with 
 | 07–12 | [Quick-path asset families](../assets/ASSET_QUICK_PATHS_07_TO_12.md) | Ground support, marine assets, interiors, terrain/weather, VFX/damage, inspection props |
 | — | [Asset programme manifest](../../data/assets/full_asset_design_programme_manifest.json) | Machine-readable groups, LOD tiers, references and completion state |
 
+- [Full photographic reference register](../assets/FULL_ASSET_PHOTOGRAPHIC_REFERENCE_REGISTER.md) — high-resolution reference indexes, source provenance and licence checks for Groups 02–12.
+
 ## Heat-shield research carried forward
 - [Heat-shield design study](STARSHIP_HEATSHIELD_DESIGN_STUDY.md)
 - [Photographic texture reference atlas](STARSHIP_TPS_PHOTOGRAPHIC_REFERENCE_ATLAS.md)
