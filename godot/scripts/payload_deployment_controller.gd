@@ -3,6 +3,8 @@ class_name PayloadDeploymentController
 
 const PayloadManifestScript = preload("res://scripts/payload_manifest.gd")
 
+const EARTH_MEAN_RADIUS_M := 6371000.0
+
 const STATE_STORED := "STORED"
 const STATE_ARMED := "ARMED"
 const STATE_DEPLOYED := "DEPLOYED"
@@ -61,7 +63,7 @@ func deploy_payload(payload_id: String, host_position_m: Vector3, host_velocity_
 		"position_m": host_position_m,
 		"velocity_m_s": host_velocity_m_s + separation_velocity_world_m_s,
 		"separation_velocity_world_m_s": separation_velocity_world_m_s,
-		"deployment_altitude_m": host_position_m.length(),
+		"deployment_altitude_m": maxf(host_position_m.length() - EARTH_MEAN_RADIUS_M, 0.0),
 		"state": STATE_DEPLOYED
 	}
 	payload["state"] = STATE_DEPLOYED
