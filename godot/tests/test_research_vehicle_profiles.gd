@@ -1,0 +1,112 @@
+extends SceneTree
+
+const VehicleScene = preload("res://scenes/flight_vehicle.tscn")
+const ResearchCatalog = preload("res://scripts/research_vehicle_catalog.gd")
+
+
+func _initialize() -> void:
+	call_deferred("_run_tests")
+
+
+func _run_tests() -> void:
+	var profiles := ResearchCatalog.get_profiles()
+	_expect(profiles.size() >= 8,"Runtime research catalogue should expose V1, V2, V3 and five high-altitude Ship prototypes.")
+	var v1 := ResearchCatalog.get_profile("v1_ship")
+	var v2 := ResearchCatalog.get_profile("v2_ship")
+	var v3 := ResearchCatalog.get_profile("v3_ship")
+	var sn8 := ResearchCatalog.get_profile("sn8")
+	var sn15 := ResearchCatalog.get_profile("sn15")
+	_expect(is_equal_approx(float(v1.get("height_m",0.0)),50.3),"V1 reconstructed overall height should be 50.3 m.")
+	_expect(is_equal_approx(float(v2.get("height_m",0.0)),52.1),"V2 overall height should be 52.1 m.")
+	_expect(is_equal_approx(float(v3.get("height_m",0.0)),52.1),"V3 overall height should be 52.1 m.")
+	_expect(str(sn8.get("dimension_evidence","")) == "ESTIMATED","SN prototype family height must remain explicitly estimated.")
+	_expect(sn8.get("sea_level_thrust_n") == null and str(sn8.get("thrust_evidence","")) == "GAME_DESIGN","Early Raptor performance must remain unknown; the playable fallback is labelled game-designed.")
+	_expect(str(sn15.get("recovery_mode","")) == "propulsive_pad_landing","SN15 should be represented as a landing-leg pad-landing article.")
+	_expect(ResearchCatalog.get_failure_scenario("none").size() > 0,"No-failure baseline must be available.")
+	_expect(ResearchCatalog.get_failure_scenario("generic_ascent_engine_out_training").size() > 0,"Generic engine-out training must be an explicit optional scenario.")
+
+	var vehicle := VehicleScene.instantiate() as FlightVehicle
+	root.add_child(vehicle)
+	await process_frame
+	await physics_frame
+	_expect(vehicle.selected_vehicle_profile_id == "v3_ship","The default active vehicle should be the V3 reference profile.")
+	_expect(vehicle.selected_engine_count == 6 and vehicle.get_running_engine_count() == 6,"V3 profile should retain six engines while in standby.")
+	_expect(is_equal_approx(vehicle.get_nominal_engine_thrust_n(0),2451662.5),"V3 sea-level Raptor 3 should use its published headline thrust.")
+	_expect(is_equal_approx(vehicle.get_nominal_engine_thrust_n(3),2696828.75),"V3 vacuum Raptor 3 should use its published headline thrust.")
+	_expect(not vehicle.landing_gear_enabled and vehicle.catch_capable,"V3 should use the Ship catch configuration, not prototype landing legs.")
+
+	vehicle.set_failure_scenario("none")
+	vehicle.start_automated_test_flight()
+	vehicle.global_position.y = 4825.0
+	vehicle.linear_velocity = Vector3.ZERO
+	vehicle._update_automated_flight(0.02,9.81,2451662.5)
+	_expect(not vehicle.engine_out_triggered and vehicle.get_running_engine_count() == 3,"A clean nominal ascent must not receive an automatic engine-out.")
+
+	_expect(vehicle.apply_research_profile("v1_ship",true),"V1 profile should apply.")
+	_expect(is_equal_approx(float(vehicle.selected_vehicle_profile.get("height_m",0.0)),50.3),"V1 profile metadata should remain selected.")
+	_expect(is_equal_approx(vehicle.get_nominal_engine_thrust_n(0),2255529.5),"V1/V2 pre-V3 sea-level engine thrust should use the research catalogue.")
+	_expect(not vehicle.catch_capable and not vehicle.landing_gear_enabled,"V1 should not inherit the V3 Ship catch or SN prototype landing gear.")
+
+	_expect(vehicle.apply_research_profile("sn15",true),"SN15 profile should apply.")
+	_expect(vehicle.selected_engine_count == 3 and vehicle.get_running_engine_count() == 3,"SN15 should run three sea-level engines only.")
+	_expect(vehicle.landing_gear_enabled and not vehicle.catch_capable,"SN15 should expose landing gear and disable Ship tower catch.")
+	_expect(vehicle.nozzle_nodes[3].visible == false and vehicle.nozzle_nodes[4].visible == false and vehicle.nozzle_nodes[5].visible == false,"SN15 visual engine cluster should not show three vacuum engines.")
+	_expect(not is_equal_approx((vehicle.get_node("CollisionShape3D").shape as CapsuleShape3D).height,52.1),"SN prototype collision envelope should be shorter than the V3 reference body.")
+	_expect(vehicle.landing_gear_collision_shapes.size() == 6,"The prototype landing gear reconstruction should provide six independently collidable support legs.")
+
+	vehicle.set_failure_scenario("sn8_header_tank_pressure_shortfall")
+	vehicle.autopilot_phase = "LANDING"
+	var nominal_sn_thrust := vehicle.get_nominal_engine_thrust_n(0)
+	var reduced_sn_thrust := vehicle.get_engine_available_thrust_n(0)
+	_expect(is_equal_approx(reduced_sn_thrust/nominal_sn_thrust,0.58),"SN8 pressure-shortfall challenge should reduce only the landing-phase engine thrust proxy.")
+	_expect(is_equal_approx(vehicle.landing_feed_pressure_fraction,0.58),"The simplified landing-feed pressure state should be visible in telemetry.")
+
+	vehicle.apply_research_profile("sn9",true)
+	vehicle.set_failure_scenario("sn9_landing_engine_no_relight")
+	vehicle._apply_landing_start_failure()
+	_expect(not vehicle.engine_running[1] and vehicle.get_running_engine_count() == 2,"SN9 relight failure should leave one sea-level engine unavailable at landing start.")
+
+	vehicle.apply_research_profile("sn10",true)
+	vehicle.set_failure_scenario("sn10_hard_touchdown_fire")
+	vehicle.autopilot_phase = "LANDING"
+	vehicle.linear_velocity = Vector3(0.0,-4.0,0.0)
+	vehicle.global_basis = Basis.IDENTITY
+	vehicle._complete_ground_landing()
+	_expect(vehicle.autopilot_phase == "LANDED" and vehicle.landing_gear_damage_fraction > 0.0,"Hard touchdown should record landing-gear damage.")
+	_expect(vehicle.post_landing_fire_pending,"SN10 optional scenario should queue a delayed post-landing fire only after a hard touchdown.")
+
+	vehicle.apply_research_profile("sn15",true)
+	vehicle.set_failure_scenario("none")
+	vehicle.autopilot_phase = "LANDING"
+	vehicle.linear_velocity = Vector3(0.0,-0.5,0.0)
+	vehicle.global_basis = Basis.IDENTITY
+	vehicle._complete_ground_landing()
+	_expect(vehicle.autopilot_phase == "LANDED" and vehicle.last_flight_event == "SOFT_TOUCHDOWN","A clean SN15 landing should be recorded as a soft touchdown.")
+	_expect(not vehicle.post_landing_fire_pending and vehicle.landing_gear_damage_fraction == 0.0,"A clean SN15 landing should not inherit SN10 damage or fire.")
+
+	var saved_state := vehicle.get_persistent_state()
+	var restored := VehicleScene.instantiate() as FlightVehicle
+	root.add_child(restored)
+	await process_frame
+	restored.apply_persistent_state(saved_state)
+	_expect(restored.selected_vehicle_profile_id == "sn15","World persistence should restore the selected historical vehicle profile.")
+	_expect(restored.landing_gear_enabled,"World persistence should restore the correct landing gear configuration.")
+	_expect(restored.selected_failure_scenario_id == "none","World persistence should restore the no-failure setting.")
+	restored.queue_free()
+	vehicle.queue_free()
+
+	if failures.is_empty():
+		print("PASS: research-derived vehicle dimensions, engine classes, optional failure challenges, prototype landing gear, soft/hard touchdown and World persistence.")
+		quit(0)
+	else:
+		for failure in failures:
+			push_error(failure)
+		quit(1)
+
+
+var failures: Array[String] = []
+
+
+func _expect(condition: bool,message: String) -> void:
+	if not condition:
+		failures.append(message)

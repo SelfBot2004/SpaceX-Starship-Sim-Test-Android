@@ -2,11 +2,29 @@ extends RigidBody3D
 class_name FlightVehicle
 
 const FlightModel = preload("res://scripts/flight_model.gd")
+const ResearchCatalog = preload("res://scripts/research_vehicle_catalog.gd")
 const EARTH_RADIUS_M := 6371000.0
 const EARTH_CENTRE := Vector3(0.0,-6371000.0,0.0)
 const EARTH_MU := 3.986004418e14
 
 var config: Dictionary = {}
+var selected_vehicle_profile_id := "v3_ship"
+var selected_vehicle_profile: Dictionary = {}
+var selected_failure_scenario_id := "none"
+var selected_failure_scenario: Dictionary = {}
+var selected_engine_count := 6
+var landing_gear_enabled := false
+var catch_capable := true
+var landing_feed_pressure_fraction := 1.0
+var landing_gear_damage_fraction := 0.0
+var post_landing_fire_active := false
+var post_landing_fire_pending := false
+var post_landing_fire_delay_remaining_s := 0.0
+var landing_gear_visuals: Array[Node3D] = []
+var catch_pin_visuals: Array[Node3D] = []
+var landing_gear_collision_shapes: Array[CollisionShape3D] = []
+var external_model_root: Node3D
+var current_profile_scale_y := 1.0
 var throttle_command := 0.0
 var pilot_throttle_override := false
 var pilot_throttle_command := 0.0
@@ -105,6 +123,7 @@ func _ready() -> void:
 	_build_textures()
 	_build_vehicle_visuals()
 	_load_external_visual_asset()
+	apply_research_profile("v3_ship",false)
 
 func _load_configuration() -> void:
 	var file := FileAccess.open("res://config/prototype_ship.json", FileAccess.READ)
@@ -201,6 +220,7 @@ func _load_external_visual_asset() -> void:
 	imported_stack.position.y = -22.5-14.5*model_scale
 	_hide_external_subassembly(imported_stack)
 	imported_stack.name = "LicensedStarshipV3Exterior"
+	external_model_root = imported_stack
 	add_child(imported_stack)
 	body_visual_root.visible = false
 	external_model_loaded = true
@@ -300,6 +320,7 @@ func _build_vehicle_visuals() -> void:
 		pin_fairing.position = Vector3(side*4.72,17.08,0.0)
 		pin_fairing.material_override = catch_pin_fairing_material
 		body_visual_root.add_child(pin_fairing)
+		catch_pin_visuals.append(pin_fairing)
 		var pin_bar := MeshInstance3D.new()
 		var pin_mesh := CylinderMesh.new()
 		pin_mesh.top_radius = 0.075
@@ -310,6 +331,7 @@ func _build_vehicle_visuals() -> void:
 		pin_bar.position = Vector3(side*4.75,16.92,0.0)
 		pin_bar.material_override = catch_pin_material
 		body_visual_root.add_child(pin_bar)
+		catch_pin_visuals.append(pin_bar)
 		var pin_pad := MeshInstance3D.new()
 		var pad_mesh := BoxMesh.new()
 		pad_mesh.size = Vector3(0.26,0.10,0.34)
@@ -317,6 +339,7 @@ func _build_vehicle_visuals() -> void:
 		pin_pad.position = Vector3(side*4.92,16.89,0.0)
 		pin_pad.material_override = catch_pin_material
 		body_visual_root.add_child(pin_pad)
+		catch_pin_visuals.append(pin_pad)
 
 	# Windward thermal-protection coverage: a curved ~210-degree barrel sector plus the nose.
 	var tile_material := StandardMaterial3D.new()
@@ -420,6 +443,7 @@ func _build_vehicle_visuals() -> void:
 		var pivot := Node3D.new()
 		var hinge_angle := angle + deg_to_rad(float(definition.get("leeward_offset",0.0)))
 		pivot.position = radial * float(definition.radius) + Vector3(0.0,float(definition.y),0.0)
+		pivot.set_meta("base_y",pivot.position.y)
 		pivot.rotation.y = hinge_angle
 		add_child(pivot)
 		var flap := MeshInstance3D.new()
@@ -657,6 +681,46 @@ func _build_vehicle_visuals() -> void:
 		nozzle.add_child(engine_light)
 		nozzle.set_meta("engine_light", engine_light)
 
+	# Six small landing-leg assemblies are enabled only for early high-altitude
+	# prototype profiles. Count and detailed geometry are simulator reconstructions.
+	var landing_leg_material := StandardMaterial3D.new()
+	landing_leg_material.albedo_color = Color(0.32,0.35,0.38)
+	landing_leg_material.metallic = 0.72
+	landing_leg_material.roughness = 0.42
+	for leg_index in range(6):
+		var angle := TAU*float(leg_index)/6.0
+		var radial := Vector3(cos(angle),0.0,sin(angle))
+		var leg_root := Node3D.new()
+		leg_root.name = "LandingLegVisual_%02d" % leg_index
+		leg_root.position = radial*4.05 + Vector3(0.0,-22.0,0.0)
+		var strut := MeshInstance3D.new()
+		var strut_mesh := CylinderMesh.new()
+		strut_mesh.top_radius = 0.12
+		strut_mesh.bottom_radius = 0.17
+		strut_mesh.height = 2.35
+		strut.mesh = strut_mesh
+		strut.position.y = 0.55
+		strut.material_override = landing_leg_material
+		leg_root.add_child(strut)
+		var foot := MeshInstance3D.new()
+		var foot_mesh := BoxMesh.new()
+		foot_mesh.size = Vector3(0.9,0.18,0.55)
+		foot.mesh = foot_mesh
+		foot.position = Vector3(0.0,-1.18,0.0)
+		foot.material_override = dark
+		leg_root.add_child(foot)
+		add_child(leg_root)
+		landing_gear_visuals.append(leg_root)
+		var leg_collision := CollisionShape3D.new()
+		leg_collision.name = "LandingLegCollision_%02d" % leg_index
+		var leg_shape := BoxShape3D.new()
+		leg_shape.size = Vector3(0.42,2.45,0.42)
+		leg_collision.shape = leg_shape
+		leg_collision.position = radial*4.05 + Vector3(0.0,-22.0,0.0)
+		leg_collision.disabled = true
+		add_child(leg_collision)
+		landing_gear_collision_shapes.append(leg_collision)
+
 	_q_ring = _make_effect_ring(Color(1.0, 0.34, 0.08, 0.9), 5.1, 0.08)
 	_q_ring.position.y = 29.8
 	_mach_ring = _make_effect_ring(Color(0.2, 0.72, 1.0, 0.8), 5.4, 0.06)
@@ -830,6 +894,158 @@ func _make_effect_ring(color: Color, radius: float, thickness: float) -> MeshIns
 	add_child(ring)
 	return ring
 
+func get_research_profile() -> Dictionary:
+	return selected_vehicle_profile.duplicate(true)
+
+
+func apply_research_profile(profile_id: String, reset_state: bool = true) -> bool:
+	var profile := ResearchCatalog.get_profile(profile_id)
+	if profile.is_empty():
+		push_warning("Unknown research vehicle profile: " + profile_id)
+		return false
+	selected_vehicle_profile_id = profile_id
+	selected_vehicle_profile = profile
+	selected_engine_count = int(profile.get("engine_count",6))
+	landing_gear_enabled = bool(profile.get("landing_gear_enabled",false))
+	catch_capable = bool(profile.get("catch_capable",false))
+	var height_value: Variant = profile.get("height_m",52.1)
+	var vehicle_height := 52.1 if height_value == null else float(height_value)
+	current_profile_scale_y = vehicle_height/52.1
+	var engines: Dictionary = config.get("engines",{}).duplicate(true)
+	var sea_level_value: Variant = profile.get("sea_level_thrust_n")
+	var vacuum_value: Variant = profile.get("vacuum_thrust_n")
+	var sea_level_thrust := float(profile.get("game_tuned_sea_level_thrust_n",engines.get("thrust_per_engine_n",2250000.0))) if sea_level_value == null else float(sea_level_value)
+	var vacuum_thrust := sea_level_thrust if vacuum_value == null else float(vacuum_value)
+	engines["sea_level_thrust_n"] = sea_level_thrust
+	engines["vacuum_thrust_n"] = vacuum_thrust
+	engines["thrust_per_engine_n"] = sea_level_thrust
+	engines["engine_family"] = str(profile.get("engine_family","unknown"))
+	config["engines"] = engines
+	if body_visual_root != null:
+		body_visual_root.scale = Vector3(1.0,current_profile_scale_y,1.0)
+		body_visual_root.visible = profile_id != "v3_ship" or not external_model_loaded
+	if external_model_root != null:
+		external_model_root.visible = profile_id == "v3_ship"
+	for i in range(nozzle_nodes.size()):
+		var enabled := i < selected_engine_count
+		nozzle_nodes[i].visible = enabled
+		nozzle_nodes[i].position.y = -22.35*current_profile_scale_y
+		if i < plume_nodes.size():
+			plume_nodes[i].visible = false
+		if i < engine_positions.size():
+			var scaled_engine_position := engine_positions[i]
+			scaled_engine_position.y = -22.35*current_profile_scale_y
+			engine_positions[i] = scaled_engine_position
+	for pivot in flap_pivots:
+		pivot.position.y = float(pivot.get_meta("base_y",pivot.position.y))*current_profile_scale_y
+	if _q_ring != null:
+		_q_ring.position.y = 29.8*current_profile_scale_y
+	if _mach_ring != null:
+		_mach_ring.position.y = 30.2*current_profile_scale_y
+	if left_pin_sensor != null:
+		left_pin_sensor.monitoring = catch_capable
+		left_pin_sensor.position.y = 17.0*current_profile_scale_y
+	if right_pin_sensor != null:
+		right_pin_sensor.monitoring = catch_capable
+		right_pin_sensor.position.y = 17.0*current_profile_scale_y
+	var left_pin_collision := get_node_or_null("CatchPinCollisionLeft") as CollisionShape3D
+	var right_pin_collision := get_node_or_null("CatchPinCollisionRight") as CollisionShape3D
+	if left_pin_collision != null:
+		left_pin_collision.disabled = not catch_capable
+	if right_pin_collision != null:
+		right_pin_collision.disabled = not catch_capable
+	for visual in landing_gear_visuals:
+		visual.visible = landing_gear_enabled
+	for visual in catch_pin_visuals:
+		visual.visible = catch_capable
+	for collision in landing_gear_collision_shapes:
+		collision.disabled = not landing_gear_enabled
+	var hull_collision := get_node_or_null("CollisionShape3D") as CollisionShape3D
+	if hull_collision != null and hull_collision.shape is CapsuleShape3D:
+		var capsule := (hull_collision.shape as CapsuleShape3D).duplicate() as CapsuleShape3D
+		capsule.height = 49.0 if landing_gear_enabled else 52.1
+		hull_collision.shape = capsule
+	if reset_state:
+		dry_mass_kg = float(profile.get("dry_mass_kg",config.get("dry_mass_kg",120000.0)))
+		initial_propellant_kg = float(profile.get("propellant_mass_kg",450000.0))
+		propellant_remaining_kg = initial_propellant_kg
+		mass = dry_mass_kg+propellant_remaining_kg
+		reset_flight_test()
+	return true
+
+
+func set_failure_scenario(scenario_id: String) -> bool:
+	var scenario := ResearchCatalog.get_failure_scenario(scenario_id)
+	if scenario.is_empty():
+		return false
+	selected_failure_scenario_id = scenario_id
+	selected_failure_scenario = scenario
+	landing_feed_pressure_fraction = 1.0
+	landing_gear_damage_fraction = 0.0
+	post_landing_fire_active = false
+	post_landing_fire_pending = false
+	post_landing_fire_delay_remaining_s = 0.0
+	return true
+
+
+func get_nominal_engine_thrust_n(index: int) -> float:
+	var engines: Dictionary = config.get("engines",{})
+	return float(engines.get("vacuum_thrust_n",0.0)) if index >= 0 and index < engine_is_vacuum.size() and engine_is_vacuum[index] else float(engines.get("sea_level_thrust_n",engines.get("thrust_per_engine_n",0.0)))
+
+
+func get_engine_available_thrust_n(index: int) -> float:
+	var thrust := get_nominal_engine_thrust_n(index)
+	if selected_failure_scenario_id == "sn8_header_tank_pressure_shortfall" and autopilot_phase in ["FLIP","LANDING"]:
+		landing_feed_pressure_fraction = float(selected_failure_scenario.get("landing_thrust_multiplier",1.0))
+		thrust *= landing_feed_pressure_fraction
+	return thrust
+
+
+func get_available_thrust_n() -> float:
+	var total := 0.0
+	for i in range(engine_running.size()):
+		if engine_running[i]:
+			total += get_engine_available_thrust_n(i)
+	return total
+
+
+func _apply_landing_start_failure() -> void:
+	if selected_failure_scenario_id not in ["sn9_landing_engine_no_relight","sn11_fire_controller_hard_start"]:
+		return
+	var failed_index := int(selected_failure_scenario.get("engine_index",1))
+	if failed_index >= 0 and failed_index < engine_running.size():
+		engine_running[failed_index] = false
+	last_flight_event = "LANDING_ENGINE_START_FAILURE"
+	last_flight_event_detail = "scenario=%s;engine_index=%d;stable_relight=false;historical_component_identity_not_claimed" % [selected_failure_scenario_id,failed_index]
+	flight_event_sequence += 1
+
+
+func _complete_ground_landing() -> void:
+	if autopilot_phase != "LANDING" or not landing_gear_enabled:
+		return
+	var vertical_speed := absf(linear_velocity.y)
+	var lateral_speed := Vector2(linear_velocity.x,linear_velocity.z).length()
+	var attitude_error := global_basis.y.angle_to(Vector3.UP)
+	# Game-tuned acceptance thresholds; not claimed as historical SpaceX limits.
+	var hard_touchdown := vertical_speed > 2.5 or lateral_speed > 1.5 or attitude_error > deg_to_rad(8.0)
+	autopilot_phase = "LANDED"
+	touchdown_detected = true
+	throttle_command = 0.0
+	shutdown_all_engines()
+	if hard_touchdown:
+		landing_gear_damage_fraction = clampf((vertical_speed-1.0)/8.0 + lateral_speed/20.0 + attitude_error/PI,0.0,1.0)
+		last_flight_event = "HARD_TOUCHDOWN"
+		last_flight_event_detail = "vertical_speed_m_s=%.3f;lateral_speed_m_s=%.3f;attitude_error_deg=%.2f;damage_fraction=%.3f;thresholds=GAME_DESIGN" % [vertical_speed,lateral_speed,rad_to_deg(attitude_error),landing_gear_damage_fraction]
+	else:
+		last_flight_event = "SOFT_TOUCHDOWN"
+		last_flight_event_detail = "vertical_speed_m_s=%.3f;lateral_speed_m_s=%.3f;attitude_error_deg=%.2f;landing_gear_contact=true" % [vertical_speed,lateral_speed,rad_to_deg(attitude_error)]
+	flight_event_sequence += 1
+	if selected_failure_scenario_id == "sn10_hard_touchdown_fire" and hard_touchdown:
+		post_landing_fire_pending = true
+		post_landing_fire_delay_remaining_s = float(selected_failure_scenario.get("fire_delay_s",120.0))
+
+
+
 func _physics_process(delta: float) -> void:
 	var aero: Dictionary = config.get("aerodynamics", {})
 	var engines: Dictionary = config.get("engines", {})
@@ -879,7 +1095,7 @@ func _physics_process(delta: float) -> void:
 
 	# Guidance runs before aerodynamics so flap and thrust-vector commands affect this physics step.
 	if control_mode == "AUTOPILOT":
-		_update_automated_flight(delta,gravity,float(engines.get("thrust_per_engine_n",0.0)))
+		_update_automated_flight(delta,gravity,float(engines.get("sea_level_thrust_n",engines.get("thrust_per_engine_n",0.0))))
 
 	aerodynamic_drag_n = 0.0
 	if air_speed > 0.05:
@@ -904,10 +1120,9 @@ func _physics_process(delta: float) -> void:
 
 		_apply_flap_aerodynamics(air_direction,dynamic_pressure_pa,float(aero.get("flap_area_m2",34.0)))
 
-	# Engine thrust and propellant flow use the live engine roster.
-	var running := get_running_engine_count()
-	var per_engine := float(engines.get("thrust_per_engine_n",0.0)) * throttle_command
-	var requested_thrust := float(running) * per_engine
+	# Each running engine uses its own published headline thrust class. Unknown early
+	# Raptor performance uses the explicitly game-tuned proxy in the research profile.
+	var requested_thrust := get_available_thrust_n() * throttle_command
 	var isp := float(config.get("specific_impulse_s",350.0))
 	var flow := FlightModel.mass_flow_rate(requested_thrust,isp)
 	var burn := minf(flow * delta,propellant_remaining_kg)
@@ -917,7 +1132,10 @@ func _physics_process(delta: float) -> void:
 	var gimbal_pitch := clampf(pitch_command * gimbal_limit,-gimbal_limit,gimbal_limit)
 	var gimbal_yaw := clampf(yaw_command * gimbal_limit,-gimbal_limit,gimbal_limit)
 	for i in range(engine_running.size()):
-		if not engine_running[i] or per_engine <= 0.0:
+		if not engine_running[i] or throttle_command <= 0.0:
+			continue
+		var per_engine := get_engine_available_thrust_n(i) * throttle_command
+		if per_engine <= 0.0:
 			continue
 		var direction := (global_basis.y + global_basis.x * tan(gimbal_yaw) + global_basis.z * tan(gimbal_pitch)).normalized()
 		var engine_force := direction * per_engine * fraction
@@ -932,6 +1150,14 @@ func _physics_process(delta: float) -> void:
 		shutdown_all_engines()
 	_apply_attitude_stability(delta,control)
 	_update_visual_effects(air_speed,air_velocity)
+	if post_landing_fire_pending and autopilot_phase == "LANDED":
+		post_landing_fire_delay_remaining_s = maxf(post_landing_fire_delay_remaining_s-delta,0.0)
+		if post_landing_fire_delay_remaining_s <= 0.0:
+			post_landing_fire_pending = false
+			post_landing_fire_active = true
+			last_flight_event = "POST_LANDING_FIRE"
+			last_flight_event_detail = "scenario=sn10_hard_touchdown_fire;delay_s=GAME_DESIGN;fire_after_hard_touchdown=true"
+			flight_event_sequence += 1
 	_update_autopilot_touchdown()
 
 
@@ -1011,7 +1237,7 @@ func _update_automated_flight(delta: float, gravity: float, thrust_per_engine: f
 	var altitude := get_altitude_m()
 	var vertical_speed := linear_velocity.y
 	var reserve_kg := initial_propellant_kg * landing_fuel_target_fraction
-	var landing_flow := FlightModel.mass_flow_rate(thrust_per_engine * 2.0 * 0.72,float(config.get("specific_impulse_s",350.0)))
+	var landing_flow := FlightModel.mass_flow_rate(get_nominal_engine_thrust_n(0) * 2.0 * 0.72,float(config.get("specific_impulse_s",350.0)))
 	var landing_budget_kg := landing_flow * landing_burn_budget_seconds
 	var ascent_propellant_limit := reserve_kg + landing_budget_kg
 	match autopilot_phase:
@@ -1019,15 +1245,15 @@ func _update_automated_flight(delta: float, gravity: float, thrust_per_engine: f
 			var remaining_altitude := maxf(autopilot_target_altitude_m - altitude,0.0)
 			var target_speed := minf(sqrt(2.7 * remaining_altitude),60.0)
 			var desired_accel := clampf((target_speed - vertical_speed) * (0.12 if autopilot_phase == "ASCENT_ENGINE_OUT" else 0.32),-0.35 if autopilot_phase == "ASCENT_ENGINE_OUT" else -0.8,0.8 if autopilot_phase == "ASCENT_ENGINE_OUT" else 1.35)
-			var active_engines := float(get_running_engine_count())
-			throttle_command = FlightModel.vertical_controller_throttle(mass,gravity,desired_accel,active_engines * thrust_per_engine)
-			# A controlled engine-out is introduced only once two Raptors can sustain a positive climb.
-			var two_engine_twr := (2.0 * thrust_per_engine) / maxf(mass * gravity,0.001)
-			if not engine_out_triggered and altitude >= 4800.0 and two_engine_twr >= 1.12 and propellant_remaining_kg > ascent_propellant_limit:
+			var active_thrust := get_available_thrust_n()
+			throttle_command = FlightModel.vertical_controller_throttle(mass,gravity,desired_accel,active_thrust)
+			# Nominal profiles do not inject an engine-out; the training fault is opt-in.
+			var two_engine_twr := (2.0*get_nominal_engine_thrust_n(0))/maxf(mass*gravity,0.001)
+			if selected_failure_scenario_id == "generic_ascent_engine_out_training" and not engine_out_triggered and altitude >= 4800.0 and two_engine_twr >= 1.12 and propellant_remaining_kg > ascent_propellant_limit:
 				engine_out_index = -1
-				for i in range(engine_running.size()):
-					if engine_running[i] and not engine_is_vacuum[i]:
-						engine_out_index = i
+				for engine_index in range(engine_running.size()):
+					if engine_running[engine_index] and not engine_is_vacuum[engine_index]:
+						engine_out_index = engine_index
 						break
 				if engine_out_index >= 0:
 					engine_running[engine_out_index] = false
@@ -1060,7 +1286,8 @@ func _update_automated_flight(delta: float, gravity: float, thrust_per_engine: f
 			if altitude <= required_flip_altitude and vertical_speed < -8.0:
 				autopilot_phase = "FLIP"
 				for i in range(engine_running.size()):
-					engine_running[i] = not engine_is_vacuum[i] and i != engine_out_index
+					engine_running[i] = i < selected_engine_count and not engine_is_vacuum[i] and i != engine_out_index
+				_apply_landing_start_failure()
 		"FLIP":
 			pitch_command = clampf(-global_basis.z.dot(Vector3.UP) * 2.5,-1.0,1.0)
 			yaw_command = clampf(-global_basis.x.dot(Vector3.UP) * 2.5,-1.0,1.0)
@@ -1068,7 +1295,7 @@ func _update_automated_flight(delta: float, gravity: float, thrust_per_engine: f
 			var tilt := global_basis.y.angle_to(Vector3.UP)
 			var target_v := -minf(42.0,maxf(5.0,(altitude - 55.0) * 0.055))
 			var accel := clampf((target_v - vertical_speed) * 0.65,-2.0,8.0)
-			throttle_command = FlightModel.vertical_controller_throttle(mass,gravity,accel,float(get_running_engine_count()) * thrust_per_engine)
+			throttle_command = FlightModel.vertical_controller_throttle(mass,gravity,accel,get_available_thrust_n())
 			if tilt < deg_to_rad(8.0):
 				autopilot_phase = "LANDING"
 		"LANDING":
@@ -1084,7 +1311,7 @@ func _update_automated_flight(delta: float, gravity: float, thrust_per_engine: f
 			roll_command = 0.0
 			var target_v := FlightModel.landing_descent_speed(maxf(altitude - 50.0,0.0),5.0,0.7,70.0)
 			var accel := clampf((target_v - vertical_speed) * 0.8,-3.0,7.0)
-			throttle_command = FlightModel.vertical_controller_throttle(mass,gravity,accel,float(get_running_engine_count()) * thrust_per_engine)
+			throttle_command = FlightModel.vertical_controller_throttle(mass,gravity,accel,get_available_thrust_n())
 			# The 15% value is a reserve target, not an unsafe engine cutoff; landing guidance retains thrust authority.
 		"CAUGHT","LANDED":
 			throttle_command = 0.0
@@ -1125,7 +1352,7 @@ func _update_orbital_flight(delta: float,gravity: float,thrust_per_engine: float
 	var tangent := _orbital_tangent(radial_up)
 	var radial_speed := linear_velocity.dot(radial_up)
 	var tangential_speed := linear_velocity.dot(tangent)
-	var total_thrust := float(get_running_engine_count())*thrust_per_engine
+	var total_thrust := get_available_thrust_n()
 	match autopilot_phase:
 		"ASCENT":
 			var desired_radial_speed := minf(250.0,sqrt(maxf(2.0*gravity*altitude,0.0)))
@@ -1200,13 +1427,13 @@ func _update_suborbital_terminal_guidance(delta: float,gravity: float,thrust_per
 		var tilt := global_basis.y.angle_to(Vector3.UP)
 		var target_v := -minf(42.0,maxf(5.0,(get_altitude_m()-55.0)*0.055))
 		var accel := clampf((target_v-linear_velocity.y)*0.65,-2.0,8.0)
-		throttle_command = FlightModel.vertical_controller_throttle(mass,gravity,accel,float(get_running_engine_count())*thrust_per_engine)
+		throttle_command = FlightModel.vertical_controller_throttle(mass,gravity,accel,get_available_thrust_n())
 		if tilt < deg_to_rad(8.0):
 			autopilot_phase = "LANDING"
 	elif phase_before == "LANDING":
 		var target_v := FlightModel.landing_descent_speed(maxf(get_altitude_m()-50.0,0.0),5.0,0.7,70.0)
 		var accel := clampf((target_v-linear_velocity.dot(_orbital_radial_up()))*0.8,-3.0,7.0)
-		throttle_command = FlightModel.vertical_controller_throttle(mass,gravity,accel,float(get_running_engine_count())*thrust_per_engine)
+		throttle_command = FlightModel.vertical_controller_throttle(mass,gravity,accel,get_available_thrust_n())
 
 
 func _write_engine_out_event() -> void:
@@ -1273,9 +1500,27 @@ func get_persistent_state() -> Dictionary:
 		"pilot_roll_input":pilot_roll_input,
 		"engine_out_triggered":engine_out_triggered,
 		"engine_out_index":engine_out_index,
+		"vehicle_profile_id":selected_vehicle_profile_id,
+		"vehicle_profile_name":str(selected_vehicle_profile.get("name","Starship V3")),
+		"vehicle_height_m":float(selected_vehicle_profile.get("height_m",52.1)),
+		"vehicle_diameter_m":float(selected_vehicle_profile.get("diameter_m",9.0)),
+		"vehicle_dimension_evidence":str(selected_vehicle_profile.get("dimension_evidence","UNKNOWN")),
+		"engine_family":str(selected_vehicle_profile.get("engine_family","unknown")),
+		"failure_scenario_id":selected_failure_scenario_id,
+		"landing_gear_enabled":landing_gear_enabled,
+		"landing_gear_damage_fraction":landing_gear_damage_fraction,
+		"landing_feed_pressure_fraction":landing_feed_pressure_fraction,
+		"post_landing_fire_active":post_landing_fire_active,
+		"post_landing_fire_pending":post_landing_fire_pending,
+		"post_landing_fire_delay_remaining_s":post_landing_fire_delay_remaining_s,
 		"catch_arms_ready":catch_arms_ready,
 		"target_position_m":[target_position.x,target_position.y,target_position.z],
 		"landing_destination_id":landing_destination_id,
+		"vehicle_profile_id":selected_vehicle_profile_id,
+		"failure_scenario_id":selected_failure_scenario_id,
+		"landing_gear_damage_fraction":landing_gear_damage_fraction,
+		"landing_feed_pressure_fraction":landing_feed_pressure_fraction,
+		"post_landing_fire_active":post_landing_fire_active,
 		"catch_height_m":catch_height_m,
 		"catch_body_origin_m":catch_body_origin_m,
 		"flight_event_sequence":flight_event_sequence,
@@ -1289,6 +1534,13 @@ func get_persistent_state() -> Dictionary:
 func apply_persistent_state(state: Dictionary) -> void:
 	if state.is_empty():
 		return
+	apply_research_profile(str(state.get("vehicle_profile_id","v3_ship")),false)
+	set_failure_scenario(str(state.get("failure_scenario_id","none")))
+	landing_gear_damage_fraction = clampf(float(state.get("landing_gear_damage_fraction",0.0)),0.0,1.0)
+	landing_feed_pressure_fraction = clampf(float(state.get("landing_feed_pressure_fraction",1.0)),0.0,1.0)
+	post_landing_fire_active = bool(state.get("post_landing_fire_active",false))
+	post_landing_fire_pending = bool(state.get("post_landing_fire_pending",false))
+	post_landing_fire_delay_remaining_s = maxf(float(state.get("post_landing_fire_delay_remaining_s",0.0)),0.0)
 	# Freeze the rigid body while restoring its transform and velocities so the
 	# next physics tick cannot overwrite a partially restored World snapshot.
 	freeze = true
@@ -1430,7 +1682,11 @@ func start_planned_flight(plan: Dictionary) -> void:
 	autopilot_target_altitude_m = clampf(float(plan.get("target_altitude_m",6000.0)),80000.0 if flight_plan_type == "ORBITAL" else 6000.0,maximum_target_altitude)
 	# Publicly reported Starship propellant capacity is around 1,200 t; the older
 	# suborbital test intentionally keeps its smaller 450 t gameplay load.
-	config["propellant_mass_kg"] = 1200000.0 if flight_plan_type == "ORBITAL" else 450000.0
+	var orbital_propellant_value: Variant = selected_vehicle_profile.get("orbital_propellant_mass_kg")
+	var orbital_propellant_kg := 1600000.0 if selected_vehicle_profile_id == "v3_ship" else 1200000.0
+	if orbital_propellant_value != null:
+		orbital_propellant_kg = float(orbital_propellant_value)
+	config["propellant_mass_kg"] = orbital_propellant_kg if flight_plan_type == "ORBITAL" else 450000.0
 	initial_propellant_kg = float(config["propellant_mass_kg"])
 	propellant_remaining_kg = initial_propellant_kg
 	start_automated_test_flight()
@@ -1564,7 +1820,15 @@ func _on_right_pin_body_exited(body: Node3D) -> void:
 
 
 func _update_autopilot_touchdown() -> void:
-	if control_mode != "AUTOPILOT" or autopilot_phase != "LANDING" or not catch_arms_ready or catch_latched:
+	if control_mode != "AUTOPILOT" or autopilot_phase != "LANDING":
+		return
+	if landing_gear_enabled:
+		for contact_index in range(get_contact_count()):
+			var ground_collider := get_contact_collider_object(contact_index)
+			if ground_collider != null and ground_collider.name == "GroundContactSurface":
+				_complete_ground_landing()
+				return
+	if not catch_capable or not catch_arms_ready or catch_latched:
 		return
 	# Pin-mounted Area3D sensors report overlap with the two named pad bodies.
 	# The corresponding CollisionShape3D pin proxies remain part of the rigid body,
@@ -1669,7 +1933,7 @@ func reset_flight_test() -> void:
 	target_error_m = 0.0
 	target_position = launch_site_origin
 	for i in range(engine_running.size()):
-		engine_running[i] = true
+		engine_running[i] = i < selected_engine_count
 	throttle_command = 0.0
 	pilot_throttle_override = false
 	pilot_throttle_command = 0.0
@@ -1687,6 +1951,11 @@ func reset_flight_test() -> void:
 	for i in range(mini(flap_pivots.size(),flap_base_angles.size())):
 		flap_pivots[i].rotation.y = flap_base_angles[i]
 	_release_physical_catch_latch()
+	landing_feed_pressure_fraction = 1.0
+	landing_gear_damage_fraction = 0.0
+	post_landing_fire_active = false
+	post_landing_fire_pending = false
+	post_landing_fire_delay_remaining_s = 0.0
 	catch_arms_ready = false
 	touchdown_detected = false
 	max_q_pa = 0.0

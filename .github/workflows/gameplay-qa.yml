@@ -43,6 +43,8 @@ jobs:
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_flight_model.gd
       - name: Run autopilot regression suite
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_autopilot.gd
+      - name: Run research-derived vehicle profiles and landing suite
+        run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_research_vehicle_profiles.gd
       - name: Run scene smoke test
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_scene_smoke.gd
       - name: Run World schema and persistence migration suite

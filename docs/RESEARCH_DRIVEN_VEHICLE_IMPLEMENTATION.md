@@ -1,0 +1,86 @@
+# Research-driven Starship vehicle profiles and landing scenarios
+
+Status: IN DEVELOPMENT  
+Runtime bundle: `godot/config/research_vehicle_catalog.json`  
+Runtime loader: `godot/scripts/research_vehicle_catalog.gd`
+
+This implementation turns the repository's research into selectable, visible in-game vehicle profiles and optional historical failure challenges. The research documents remain the source of truth; the Godot JSON file is the small runtime bundle used by the Android build.
+
+## Research inputs
+
+- `docs/RESEARCH_SOURCES.md`
+- `docs/STARSHIP_VEHICLE_DEVELOPMENT_AND_VARIANT_ANALYSIS.md`
+- `docs/STARSHIP_FLIGHT_HISTORY_AND_FAILURE_ANALYSIS.md`
+- `docs/STARSHIP_FLIGHT_TELEMETRY_DATABASE.md`
+- `docs/FLIGHT_PROFILES_AND_SITE_RESEARCH.md`
+- `data/vehicles/vehicle_catalog.json`
+- `data/engines/engine_catalog.json`
+- `data/flight_profiles/flight_manifest.json`
+- `data/failures/failure_scenarios.json`
+
+## Evidence policy
+
+The game distinguishes:
+- **DOCUMENTED / PRIMARY_PUBLISHED** — a public source states the value or event.
+- **RECONSTRUCTED** — dimensions or geometry are reconstructed from public material.
+- **ESTIMATED / INFERRED** — useful approximations where the source material is incomplete.
+- **GAME_DESIGN** — a tunable value introduced solely to make a playable scenario.
+
+Unknown values remain unknown in the catalogue. In particular, early Raptor thrust and detailed thrust/restart curves are not silently copied from Raptor 2 or Raptor 3. The in-game profile panel shows the evidence class and the handling/recovery notes.
+
+## Selectable vehicle profiles
+
+| Profile | Envelope shown in game | Propulsion representation | Historical recovery / current game status |
+|---|---|---|---|
+| Starship V1 | 50.3 m × 9 m; documented/reconstructed envelope | 3 sea-level + 3 vacuum pre-V3 Raptors; 230 tf / 258 tf headline values | Ocean splashdown; reference-only until ocean recovery is implemented |
+| Starship V2 | 52.1 m × 9 m; documented/reconstructed envelope | 3 sea-level + 3 vacuum pre-V3 Raptors; 230 tf / 258 tf headline values | Ocean splashdown; reference-only until ocean recovery is implemented |
+| Starship V3 | 52.1 m × 9 m; documented/reconstructed envelope | 3 sea-level + 3 vacuum Raptor 3; 250 tf / 275 tf headline values | Ship catch or ocean return; physical Mechazilla catch prototype is playable |
+| SN8, SN9, SN10, SN11, SN15 | 50 m × 9 m family-level visual estimate; not a serial-specific survey | Three early Raptor sea-level engines. Historical thrust is unknown; 2.25 MN/engine is a labelled game-tuned proxy | Prototype landing-leg pad touchdown; reconstructed gear and collision supports |
+
+V1 and V2 remain visible in the catalogue for comparison but are not launchable until their historically appropriate ocean splashdown/recovery environment exists. The game must not silently substitute V3 catch hardware or SN prototype landing legs.
+
+V2 Ship flights 7–11 are not represented as a V2 booster stack: the documented pairing was a V2 Ship with a first-generation Super Heavy booster. The selectable Ship profile does not imply that a corresponding V2 booster exists.
+
+V3's orbital propellant capacity is set to the public 1,600 t reference. The underlying tank/feed dynamics, propellant distribution and engine transient behaviour remain simplified. V1/V2 orbital loading is not presented as a verified capacity.
+
+## Flight handling and historical context
+
+- **SN8:** three-engine high-altitude ascent, transition to header tanks, belly-flop, flip and landing burn. The documented failure chain includes low methane header-tank pressure and insufficient landing performance.
+- **SN9:** high-altitude ascent and belly-flop; a landing engine failed to relight, leaving inadequate landing thrust. The game does not claim the identity of the failed engine.
+- **SN10:** hard touchdown followed by a post-landing fire. The game separates the touchdown result from the later fire event.
+- **SN11:** poor-visibility flight; the documented retrospective describes an in-flight fire damaging engine-controller avionics and an abnormal landing engine start.
+- **SN15:** three-engine high-altitude ascent, header-tank transition, belly-flop, flip and successful soft landing.
+
+The mission manifest contains event ordering but not verified numeric timestamps for every event. Scenario altitudes (SN8 12.5 km; SN9/SN10/SN11/SN15 10 km) are mission-plan presets, not claims of digitised telemetry samples. No exact per-second flight timeline or undocumented thrust curve is invented.
+
+## Optional failure challenges
+
+The flight planner defaults to **No injected failure**. Historical faults are opt-in and should be selected only with the matching prototype:
+
+- SN8 header-tank pressure shortfall — a 0.58 landing-thrust multiplier is a game-design proxy, not a measured pressure or thrust value.
+- SN9 landing-engine relight failure — one engine is unavailable at the landing start; the failed engine's identity is not claimed.
+- SN10 hard touchdown / delayed fire — touchdown damage uses game-tuned acceptance thresholds; the post-landing fire delay is a gameplay sequence, not an exact historical clock.
+- SN11 controller damage / abnormal engine start — one engine does not achieve stable relight, simplifying the reported controller/ignition chain.
+- Generic single-engine ascent-out training — a separate non-historical optional training fault.
+
+Normal V1/V2/V3/SN flights do not receive an automatic engine-out. This corrects the former behaviour where every qualifying 6 km ascent could be forced into an engine-out test.
+
+## Landing implementation
+
+- SN high-altitude profiles use six reconstructed landing-leg supports with individual rigid-body collision shapes. They can make a physical ground contact; no success animation teleports the vehicle to the pad.
+- Touchdown records vertical/lateral speed, attitude error, landing-gear damage and a soft/hard result. The 2.5 m/s vertical, 1.5 m/s lateral and 8-degree attitude thresholds are **GAME_DESIGN** tuning values, not published SpaceX acceptance criteria.
+- SN10's delayed fire is queued only after a hard touchdown in the optional SN10 scenario.
+- V3 uses its catch pins, real pad overlap detection and two physical latch constraints. It does not use prototype landing legs.
+- Princess House remains a catch-only recovery destination; SN prototype legs cannot be used there.
+
+## Remaining simulation limitations
+
+This is a research-informed playable approximation, not an engineering-grade digital twin. The active model still lacks validated 6-DOF inertia tensors, changing centre of mass, propellant slosh, measured tank pressure/feed dynamics, full engine start/transient/restart maps, calibrated aerodynamic coefficients, and serial-specific landing-leg structural properties. The 0.58 SN8 feed multiplier, early Raptor thrust proxy, landing gear geometry, touchdown thresholds and fire delay are explicitly game-designed or reconstructed.
+
+The flight-history event list should continue to be expanded from public sources. Do not add precise numeric time-series values unless they are sourced, digitised with a documented method, or clearly labelled as estimates.
+
+## Verification
+
+A dedicated headless suite checks the profile evidence classes, dimensions, engine thrust classes, optional failure selection, SN prototype landing gear, soft/hard touchdown state, and World save/restore. The gameplay workflow runs this alongside the existing flight-model, autopilot, facility, World, two-stage and runtime contract suites.
+
+This milestone is CI-verifiable but is not yet Android-device-tested on the Galaxy A15.

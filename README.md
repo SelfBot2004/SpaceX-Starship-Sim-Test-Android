@@ -10,7 +10,7 @@ The project uses the plain title **Starship Flight Simulator** and an original h
 
 ## Android V1
 
-The repository includes a native Android beta title-screen shell and a separate Godot 4 flight-test prototype. The Godot project now has a 3D test vehicle, automated vertical flight/landing demonstrator and live atmosphere controls. A standalone ARM64 Android beta APK has been exported and signature-verified; the original Kotlin APK remains the menu/diagnostics shell. See [Android V1 details](docs/ANDROID_V1.md), and the [APK handler and verifier](tools/README_APK.md). A GitHub Actions workflow builds and verifies a development APK. The app includes user-controlled, AI-readable diagnostics exports; see [the diagnostics format](docs/AI_READABLE_DIAGNOSTICS.md).
+The repository includes a native Android beta title-screen shell and a separate Godot 4 flight-test prototype. The Godot project now has a selectable research-informed Ship profile system, optional historical failure challenges, prototype landing-leg touchdown and physical V3 catch demonstrator, alongside live atmosphere controls. A standalone ARM64 Android beta APK has been exported and signature-verified; the original Kotlin APK remains the menu/diagnostics shell. See [Android V1 details](docs/ANDROID_V1.md), and the [APK handler and verifier](tools/README_APK.md). A GitHub Actions workflow builds and verifies a development APK. The app includes user-controlled, AI-readable diagnostics exports; see [the diagnostics format](docs/AI_READABLE_DIAGNOSTICS.md).
 
 ## AI transparency
 
@@ -25,6 +25,7 @@ This repository currently contains the living design and technical plan. Feature
 - [Godot flight test quick start](docs/GODOT_TEST_FLIGHT_GUIDE.md)
 - [Cinematography and camera direction study](docs/CINEMATOGRAPHY_AND_CAMERA_DIRECTION_STUDY.md)
 - [Research sources, licences and attribution register](docs/RESEARCH_SOURCES.md)
+- [Research-driven vehicle profiles, historical handling, optional failures and landings](docs/RESEARCH_DRIVEN_VEHICLE_IMPLEMENTATION.md)
 - [Project credits and third-party notices](CREDITS.md)
 - [In-game credits screen specification](docs/CREDITS_SCREEN_SPEC.md)
 
