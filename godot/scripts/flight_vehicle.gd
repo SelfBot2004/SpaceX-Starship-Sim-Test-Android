@@ -1741,6 +1741,8 @@ func get_altitude_m() -> float:
 	return maxf(global_position.y - 25.0,0.0)
 
 func set_throttle(value: float) -> void:
+	if autopilot_phase in ["SPLASHDOWN","LOST_AT_SEA"]:
+		return
 	pilot_throttle_command = clampf(value,0.0,1.0)
 	if control_mode == "AUTOPILOT":
 		pilot_throttle_override = true
@@ -1789,6 +1791,8 @@ func is_engine_running(index: int) -> bool:
 	return index >= 0 and index < engine_running.size() and engine_running[index]
 
 func set_engine_running(index: int,running: bool) -> bool:
+	if autopilot_phase in ["SPLASHDOWN","LOST_AT_SEA"]:
+		return false
 	if control_mode == "AUTOPILOT":
 		return false
 	if index < 0 or index >= engine_running.size() or (running and propellant_remaining_kg <= 0.0):
@@ -1862,7 +1866,7 @@ func request_reentry() -> void:
 
 
 func request_automated_landing() -> void:
-	if autopilot_phase == "CAUGHT":
+	if autopilot_phase in ["CAUGHT","LANDED","SPLASHDOWN","LOST_AT_SEA"]:
 		return
 	if get_altitude_m() < 0.25 and absf(linear_velocity.y) < 0.5:
 		autopilot_phase = "LANDED"
