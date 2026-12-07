@@ -33,26 +33,75 @@ func _physics_process(delta: float) -> void:
 	# both stages receive the same Δv without relying on a huge joint reaction.
 	last_shared_ascent_result = booster_body.simulate_propulsion_step(delta, true)
 	if bool(last_shared_ascent_result.get("valid", false)):
-		var total_stack_mass := ship_body.mass + booster_body.mass
-		var thrust_force: Vector3 = last_shared_ascent_result.get("thrust_force_world_n", Vector3.ZERO)
-		if total_stack_mass > 0.0 and thrust_force.length_squared() > 0.0:
-			var total_impulse := thrust_force * delta
-			var ship_impulse := total_impulse * (ship_body.mass / total_stack_mass)
-			var booster_impulse := total_impulse * (booster_body.mass / total_stack_mass)
+		var wrench := calculate_shared_stack_wrench(
+			last_shared_ascent_result.get("thrust_force_world_n", Vector3.ZERO),
+			last_shared_ascent_result.get("thrust_torque_world_nm", Vector3.ZERO),
+			delta,
+			ship_body.mass,
+			booster_body.mass
+		)
+		if bool(wrench.get("valid", false)):
+			var ship_impulse: Vector3 = wrench["ship_linear_impulse_ns"]
+			var booster_impulse: Vector3 = wrench["booster_linear_impulse_ns"]
+			var ship_torque_impulse: Vector3 = wrench["ship_angular_impulse_nms"]
+			var booster_torque_impulse: Vector3 = wrench["booster_angular_impulse_nms"]
 			last_shared_ascent_result["stack_attached"] = booster_body.stack_attached
-			last_shared_ascent_result["total_impulse_ns"] = total_impulse.length()
+			last_shared_ascent_result["total_impulse_ns"] = Vector3(wrench["total_linear_impulse_ns"]).length()
 			last_shared_ascent_result["ship_impulse_ns"] = ship_impulse.length()
 			last_shared_ascent_result["booster_impulse_ns"] = booster_impulse.length()
+			last_shared_ascent_result["total_torque_impulse_nms"] = Vector3(wrench["total_angular_impulse_nms"]).length()
+			last_shared_ascent_result["ship_torque_impulse_nms"] = ship_torque_impulse.length()
+			last_shared_ascent_result["booster_torque_impulse_nms"] = booster_torque_impulse.length()
 			last_shared_ascent_result["ship_body_mass_kg"] = ship_body.mass
 			last_shared_ascent_result["booster_body_mass_kg"] = booster_body.mass
 			ship_body.apply_central_impulse(ship_impulse)
 			booster_body.apply_central_impulse(booster_impulse)
+			# The engine solver reports the resultant torque about the booster
+			# reference point. Apply the same external angular impulse to the
+			# coupled stack, split by mass so the two rigid bodies receive one
+			# conserved stack-level torque while the locked joint enforces alignment.
+			if ship_torque_impulse.length_squared() > 0.0:
+				ship_body.apply_torque_impulse(ship_torque_impulse)
+			if booster_torque_impulse.length_squared() > 0.0:
+				booster_body.apply_torque_impulse(booster_torque_impulse)
 		shared_ascent_elapsed_s += delta
 		last_shared_ascent_result["elapsed_s"] = shared_ascent_elapsed_s
 		last_shared_ascent_result["ship_mass_kg"] = ship_body.mass
 		last_shared_ascent_result["booster_mass_kg"] = booster_body.mass
 		last_shared_ascent_result["combined_mass_kg"] = ship_body.mass + booster_body.mass
-		last_shared_ascent_result["integration"] = "godot_rigidbody_joint_shared_stack;gravity_once_per_body;booster_thrust_once"
+		last_shared_ascent_result["integration"] = "godot_rigidbody_joint_shared_stack;gravity_once_per_body;booster_wrench_once"
+
+
+# Convert the booster engine resultant into one conserved stack-level wrench.
+# Linear and angular impulses are each applied exactly once in aggregate;
+# mass-fraction partitioning avoids an unbalanced impulse at the interstage.
+func calculate_shared_stack_wrench(force_world_n: Vector3, torque_world_nm: Vector3, delta_s: float, ship_mass_kg: float, booster_mass_kg: float) -> Dictionary:
+	if not force_world_n.is_finite() or not torque_world_nm.is_finite():
+		return {"valid":false,"reason":"non_finite_wrench"}
+	if not is_finite(delta_s) or delta_s <= 0.0:
+		return {"valid":false,"reason":"invalid_delta"}
+	if not is_finite(ship_mass_kg) or not is_finite(booster_mass_kg) or ship_mass_kg <= 0.0 or booster_mass_kg <= 0.0:
+		return {"valid":false,"reason":"invalid_stage_mass"}
+	var total_mass := ship_mass_kg + booster_mass_kg
+	var ship_fraction := ship_mass_kg / total_mass
+	var booster_fraction := booster_mass_kg / total_mass
+	var total_linear_impulse := force_world_n * delta_s
+	var total_angular_impulse := torque_world_nm * delta_s
+	var ship_linear_impulse := total_linear_impulse * ship_fraction
+	var booster_linear_impulse := total_linear_impulse * booster_fraction
+	var ship_angular_impulse := total_angular_impulse * ship_fraction
+	var booster_angular_impulse := total_angular_impulse * booster_fraction
+	return {
+		"valid":true,
+		"total_linear_impulse_ns":total_linear_impulse,
+		"ship_linear_impulse_ns":ship_linear_impulse,
+		"booster_linear_impulse_ns":booster_linear_impulse,
+		"total_angular_impulse_nms":total_angular_impulse,
+		"ship_angular_impulse_nms":ship_angular_impulse,
+		"booster_angular_impulse_nms":booster_angular_impulse,
+		"ship_mass_fraction":ship_fraction,
+		"booster_mass_fraction":booster_fraction
+	}
 
 
 func connect_stages(ship: RigidBody3D, booster: SuperHeavyVehicle, stable_ship_id: String = "ship_001", stable_stack_id: String = "stack_001") -> bool:
