@@ -109,7 +109,7 @@ var structural_max_q_pa := 55000.0
 var structural_max_axial_g := 5.0
 # Initial pad contact and the locked interstage joint can generate a brief
 # constraint-settling impulse. Do not interpret spawn resolution as flight damage.
-var structural_loads_grace_remaining_s := 2.0
+var structural_loads_grace_remaining_s := 0.0
 var structural_max_lateral_g := 3.0
 var initial_propellant_kg := 450000.0
 var atmosphere_settings := {"sea_level_density_kg_m3":1.225,"scale_height_m":8500.0,"gravity_m_s2":9.81,"wind_speed_m_s":0.0,"wind_direction_degrees":0.0}
@@ -1531,6 +1531,11 @@ func get_flap_thermal_authority() -> float:
 	return clampf(1.0-flap_damage*0.7-hinge_damage*0.7-structural_damage_fraction*0.2,0.2,1.0)
 
 
+func begin_spawn_settling_grace(duration_s: float = 2.0) -> void:
+	structural_loads_grace_remaining_s = maxf(duration_s,0.0)
+	_previous_velocity_for_loads = linear_velocity
+
+
 func _update_structural_loads(delta: float, gravity: float) -> void:
 	if structural_failure_triggered:
 		return
@@ -2589,7 +2594,7 @@ func reset_flight_test() -> void:
 	structural_damage_fraction = 0.0
 	structural_component_damage_fractions = [0.0,0.0,0.0,0.0]
 	structural_failure_triggered = false
-	structural_loads_grace_remaining_s = 2.0
+	structural_loads_grace_remaining_s = 0.0
 	_previous_velocity_for_loads = Vector3.ZERO
 	ambient_pressure_pa = 101325.0
 	ambient_temperature_k = 288.15
