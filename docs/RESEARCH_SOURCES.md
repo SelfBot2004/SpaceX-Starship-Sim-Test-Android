@@ -300,3 +300,28 @@ These references inform original camera behaviour, shot composition, lighting, b
 - Subject: Analytical Raptor 3 performance estimates under stated assumptions, including mixture ratio, mass flow, thrust and specific impulse.
 - Use: The current V3 booster configuration's 329.6 s sea-level Isp is analysis-derived from this source, not an official SpaceX guaranteed rating. The simulator retains an evidence label and does not treat the value as a measured flight curve.
 - Current status: **Research reference only.** No paper figures or text reproduced in game assets.
+
+
+### SpaceX — Starship vehicle specifications
+- Source: https://new.spacex.com/vehicles/starship
+- Subject: Public Super Heavy specifications including 72 m height, 9 m diameter, 3,650 t propellant capacity, 33 Raptor engines, and the 13 maneuverable centre / 20 perimeter engine grouping.
+- Use: Primary source for V3 booster envelope, propellant capacity and engine grouping. The project's 72.3 m envelope is a more detailed visual target and remains a rounded/variant-specific representation.
+- Current status: **Research reference only.** No SpaceX CAD or artwork copied.
+
+### SpaceX — Starship's Thirteenth Flight Test
+- Source: https://www.spacex.com/launches/starship-flight-13
+- Subject: V3 booster completed the high-thrust portion of boostback with all 33 engines; the flight recap describes a modified engine startup sequence to accommodate timing variability.
+- Use: Evidence for a V3 high-thrust boostback scenario and the need to model independent ignition/transient state. It does not establish a universal all-33 boostback profile.
+- Current status: **Research reference only.** Flight-specific procedures are not assumed to be universal.
+
+### SpaceX — Starship Flight 14
+- Source: https://www.spacex.com/launches/starship-flight-14
+- Subject: 31 of 33 engines relit for boostback; the landing burn used a high-thrust stage, then five engines for trajectory fine-tuning, then three before splashdown.
+- Use: Reference for engine-out relight tolerance and the 13/5/3-style landing down-selection; this project's V3 13→5→3 controller is a simplified training abstraction.
+- Current status: **Research reference only.** Do not treat this simplified controller as SpaceX's proprietary flight-control logic.
+
+### SpaceX — Starship Flight 15
+- Source: https://www.spacex.com/launches/starship-flight-15
+- Subject: Public flight timeline for MECO, hot staging, boostback, landing burn and booster catch.
+- Use: Broad event ordering for integrated two-stage and booster-recovery scenarios. Exact timings are flight-specific.
+- Current status: **Research reference only.** Flight 15's timings are not universal mission constants.
