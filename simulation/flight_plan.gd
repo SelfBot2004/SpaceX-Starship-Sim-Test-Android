@@ -12,7 +12,8 @@ func _init() -> void:
 		steps = [
 			{"id": "liftoff", "phase": "ASCENT", "action": "AUTOPILOT_VERTICAL", "target_altitude_m": 1500.0, "enabled": true},
 			{"id": "gravity_turn", "phase": "ASCENT", "action": "AUTOPILOT_GRAVITY_TURN", "target_altitude_m": 80000.0, "enabled": true},
-			{"id": "coast", "phase": "FLIGHT", "action": "CUTOFF", "target_altitude_m": 100000.0, "enabled": true}
+			{"id": "orbit_insert", "phase": "ORBITAL", "action": "ORBITAL_INSERTION", "target_altitude_m": 200000.0, "enabled": true},
+			{"id": "engine_cutoff", "phase": "ORBITAL", "action": "CUTOFF", "enabled": true}
 		]
 
 func add_step(step: Dictionary) -> bool:
