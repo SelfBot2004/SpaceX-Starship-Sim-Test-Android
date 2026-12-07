@@ -2122,6 +2122,12 @@ func apply_persistent_state(state: Dictionary) -> void:
 		tps_zone_temperatures_k[i] = clampf(float(saved_tps_temperatures[i]),3.0,2800.0)
 	for i in range(mini(tps_zone_damage_fractions.size(),saved_tps_damage.size())):
 		tps_zone_damage_fractions[i] = clampf(float(saved_tps_damage[i]),0.0,1.0)
+	tps_surface_temperature_k = 290.0
+	tps_damage_fraction = 0.0
+	for zone_temperature in tps_zone_temperatures_k:
+		tps_surface_temperature_k = maxf(tps_surface_temperature_k,zone_temperature)
+	for zone_damage in tps_zone_damage_fractions:
+		tps_damage_fraction = maxf(tps_damage_fraction,zone_damage)
 	var saved_flap_deflections: Array = state.get("flap_deflections_rad",[])
 	for i in range(mini(current_flap_deflections.size(),saved_flap_deflections.size())):
 		current_flap_deflections[i] = clampf(float(saved_flap_deflections[i]),-deg_to_rad(30.0),deg_to_rad(30.0))
