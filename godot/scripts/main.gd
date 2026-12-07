@@ -235,7 +235,8 @@ func _ensure_super_heavy_stack(enabled: bool, force_rebuild: bool = false, saved
 		return false
 	booster.name = "MainSuperHeavyBooster"
 	add_child(booster)
-	if not booster.configure((parsed_profile as Dictionary).duplicate(true)):
+	var profile_config: Dictionary = parsed_profile.duplicate(true)
+	if not booster.configure(profile_config):
 		push_error("Super Heavy V3 configuration was rejected by the vehicle model.")
 		booster.free()
 		booster = null
@@ -1829,8 +1830,6 @@ func _on_launch_requested() -> void:
 				ignition_failures += 1
 		booster.set_throttle(0.85)
 		_write_debug_event("SUPER_HEAVY_LAUNCH","engine_count=%d;ignition_failures=%d;throttle=0.85;ship_engines=off" % [booster.engine_states.size(),ignition_failures])
-	else:
-		vehicle.start_automated_test_flight()
 	_save_active_world("launch")
 
 
