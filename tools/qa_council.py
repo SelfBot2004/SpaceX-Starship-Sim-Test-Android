@@ -71,7 +71,7 @@ def main():
                     required=["device_model","build_id","cold_launch_s","fps_samples","memory_peak_mb","thermal_result","touch_result","suspend_resume_result"]
                     missing=[k for k in required if k not in d]
                     st="PASS" if not missing and d.get("device_tested") is True else "INCOMPLETE"
-                    executions=[{"suite":"android_device_report","status":st,"exit_code":0 if st=="PASS" else 2,"seconds":0,"log":json.dumps({"missing_fields":missing,"device_model":d.get("device_model)})}]
+                    executions=[{"suite":"android_device_report","status":st,"exit_code":0 if st=="PASS" else 2,"seconds":0,"log":json.dumps({"missing_fields":missing,"device_model":d.get("device_model")})}]
                 except Exception as e: executions=[{"suite":"android_device_report","status":"INVALID_REPORT","exit_code":2,"seconds":0,"log":str(e)}]
             else: executions=[{"suite":"physical_android_device","status":"BLOCKED_NO_DEVICE_EVIDENCE","exit_code":None,"seconds":0,"log":"No physical handset evidence supplied."}]
         else:
