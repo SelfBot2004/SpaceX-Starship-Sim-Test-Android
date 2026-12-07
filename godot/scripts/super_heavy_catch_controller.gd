@@ -19,6 +19,8 @@ var contact_timeout_s := 0.5
 var pending_contact_elapsed_s := 0.0
 var contact_state := "UNCONFIGURED"
 var contacted_booster_id := 0
+var contacted_vehicle_id := ""
+var pending_booster: SuperHeavyVehicle
 var left_contact := false
 var right_contact := false
 var last_failure_reason := ""
@@ -79,6 +81,8 @@ func arm() -> bool:
 	left_contact = false
 	right_contact = false
 	contacted_booster_id = 0
+	contacted_vehicle_id = ""
+	pending_booster = null
 	pending_contact_elapsed_s = 0.0
 	last_failure_reason = ""
 	capture_event.clear()
@@ -104,6 +108,8 @@ func register_contact(side: String, booster: SuperHeavyVehicle) -> bool:
 		_fail(booster,"contacts_from_different_boosters")
 		return false
 	contacted_booster_id = instance_id
+	contacted_vehicle_id = booster.vehicle_id
+	pending_booster = booster
 	if side == "LEFT":
 		left_contact = true
 	else:
@@ -169,6 +175,7 @@ func _process(delta: float) -> void:
 	if pending_contact_elapsed_s >= contact_timeout_s:
 		contact_state = "MISSED"
 		last_failure_reason = "second_contact_timeout"
+		catch_failed.emit(pending_booster,last_failure_reason)
 
 
 func reset() -> void:
@@ -181,6 +188,34 @@ func reset() -> void:
 	contact_state = "RESET"
 
 
+func restore_persistent_state(state: Dictionary, booster: SuperHeavyVehicle) -> bool:
+	if booster == null or not is_instance_valid(booster):
+		return false
+	var saved_state := str(state.get("contact_state","UNCONFIGURED"))
+	var target: Variant = state.get("target_position_m",[])
+	if saved_state not in ["READY","ARMED","CONTACT_PENDING","CAPTURED","MISSED","RESET"] or not target is Array or target.size() < 3:
+		return false
+	var restored_target := Vector3(float(target[0]),float(target[1]),float(target[2]))
+	if not restored_target.is_finite() or str(state.get("contacted_vehicle_id","")) not in ["",booster.vehicle_id]:
+		return false
+	var saved_event: Variant = state.get("capture_event",{})
+	if saved_state == "CAPTURED":
+		if not saved_event is Dictionary or str(saved_event.get("event","")) != "SUPER_HEAVY_CAUGHT" or booster.flight_phase != "SECURED":
+			return false
+	target_position = restored_target
+	target_yaw_rad = float(state.get("target_yaw_rad",0.0))
+	left_contact = bool(state.get("left_contact",false))
+	right_contact = bool(state.get("right_contact",false))
+	contacted_vehicle_id = str(state.get("contacted_vehicle_id",""))
+	pending_booster = booster
+	contacted_booster_id = booster.get_instance_id() if not contacted_vehicle_id.is_empty() else 0
+	pending_contact_elapsed_s = maxf(float(state.get("pending_contact_elapsed_s",0.0)),0.0)
+	last_failure_reason = str(state.get("last_failure_reason",""))
+	capture_event = saved_event.duplicate(true) if saved_event is Dictionary else {}
+	contact_state = saved_state
+	return true
+
+
 func get_persistent_state() -> Dictionary:
 	return {
 		"contact_state":contact_state,
@@ -188,7 +223,7 @@ func get_persistent_state() -> Dictionary:
 		"target_yaw_rad":target_yaw_rad,
 		"left_contact":left_contact,
 		"right_contact":right_contact,
-		"contacted_booster_id":contacted_booster_id,
+		"contacted_vehicle_id":contacted_vehicle_id,
 		"pending_contact_elapsed_s":pending_contact_elapsed_s,
 		"last_failure_reason":last_failure_reason,
 		"capture_event":capture_event.duplicate(true)
