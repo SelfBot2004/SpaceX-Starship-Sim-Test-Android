@@ -101,6 +101,20 @@
         512
       ],
       "status": "blockout_only"
+    },
+    {
+      "id": "SPR-VEHICLE-SURFACE-DETAIL-OVERLAY",
+      "path": "assets/sprites/vehicle_surface_detail.svg",
+      "dimensions": [
+        1280,
+        512
+      ],
+      "layout": "16 columns x 2 vehicle rows; roll-aware TPS stripe and hull seam overlays",
+      "status": "first_pass_detail_overlay_not_final_reference_art",
+      "reference_observations": [
+        "CC-01 SN20 tile inspection close-up: visible tile faces, gaps, edges and coverage boundary"
+      ],
+      "rights_note": "Original vector artwork; CC-01 is used as observation only and is not embedded or copied."
     }
   ],
   "production_asset_families": [
@@ -326,5 +340,34 @@
     "automated_import_and_scene_start",
     "flight_stage_screenshot_review",
     "Galaxy_A15_sustained_performance"
+  ],
+  "reference_observations": [
+    {
+      "id": "CC-01",
+      "source": "https://commons.wikimedia.org/wiki/File:Starship_SN20_getting_a_tile_inspection_(close-up)_(51432107025).jpg",
+      "creator": "Lars Plougmann",
+      "capture_date": "2021-09-05",
+      "license": "CC BY-SA 2.0",
+      "uses": [
+        "tile face scale",
+        "tile edges",
+        "joint gaps",
+        "coverage boundary"
+      ],
+      "rights": "reference_only_in_current_art_pass"
+    },
+    {
+      "id": "CC-03",
+      "source": "https://commons.wikimedia.org/wiki/File:Starship_SN20,_detail_of_the_non-tiled_side_(51437314772).jpg",
+      "creator": "Lars Plougmann",
+      "capture_date": "2021-09-05",
+      "license": "CC BY-SA 2.0",
+      "uses": [
+        "stainless hull",
+        "weld bands",
+        "rolled sheet"
+      ],
+      "rights": "reference_only_in_current_art_pass"
+    }
   ]
 }
