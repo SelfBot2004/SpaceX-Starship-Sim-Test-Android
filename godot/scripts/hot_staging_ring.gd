@@ -36,6 +36,8 @@ var ship_ignition_engine_count := 0
 var ship_ignition_thrust_fraction := 0.0
 var last_thermal_result: Dictionary = {}
 var geometry_root: Node3D
+var jettisoned_debris: RigidBody3D
+var jettison_separation_speed_m_s := 2.0
 
 
 func configure(configuration: Dictionary) -> bool:
@@ -241,7 +243,40 @@ func tick(delta_s: float) -> void:
 	separation_elapsed_s += delta_s
 	if jettison_after_staging and separation_elapsed_s >= jettison_delay_s:
 		ring_state = "JETTISONED"
+		_spawn_jettisoned_debris()
 		visible = false
+
+
+func _spawn_jettisoned_debris() -> void:
+	if is_instance_valid(jettisoned_debris) or geometry_root == null or not is_instance_valid(geometry_root):
+		return
+	var debris_parent: Node = get_parent()
+	var possible_booster := get_parent().get_parent() if get_parent() != null else null
+	if possible_booster is RigidBody3D and possible_booster.get_parent() != null:
+		debris_parent = possible_booster.get_parent()
+	if debris_parent == null:
+		return
+	var debris := RigidBody3D.new()
+	debris.name = "JettisonedHotStagingRingDebris"
+	debris.mass = component_mass_kg
+	debris.gravity_scale = 1.0
+	debris.continuous_cd = true
+	debris_parent.add_child(debris)
+	debris.global_transform = global_transform
+	var collision := CollisionShape3D.new()
+	var shape := CylinderShape3D.new()
+	shape.radius = vehicle_diameter_m*0.5
+	shape.height = ring_height_m
+	collision.shape = shape
+	debris.add_child(collision)
+	var booster_velocity := Vector3.ZERO
+	if possible_booster is RigidBody3D:
+		booster_velocity = possible_booster.linear_velocity
+	debris.linear_velocity = booster_velocity+Vector3.UP*jettison_separation_speed_m_s
+	debris.angular_velocity = Vector3(0.02,0.01,-0.015)
+	if geometry_root.get_parent() != null:
+		geometry_root.reparent(debris,true)
+	jettisoned_debris = debris
 
 
 func get_persistent_state() -> Dictionary:
@@ -299,4 +334,6 @@ func restore_persistent_state(state: Dictionary) -> bool:
 	ship_ignition_thrust_fraction = clampf(float(state.get("ship_ignition_thrust_fraction",0.0)),0.0,1.0)
 	separation_elapsed_s = maxf(float(state.get("separation_elapsed_s",0.0)),0.0)
 	visible = ring_state != "JETTISONED"
+	if ring_state == "JETTISONED":
+		_spawn_jettisoned_debris()
 	return true
