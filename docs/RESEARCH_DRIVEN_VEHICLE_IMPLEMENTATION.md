@@ -61,7 +61,7 @@ The flight planner defaults to **No injected failure**. Historical faults are op
 - SN9 landing-engine relight failure — one engine is unavailable at the landing start; the failed engine's identity is not claimed.
 - SN10 hard touchdown / delayed fire — touchdown damage uses game-tuned acceptance thresholds; the post-landing fire delay is a gameplay sequence, not an exact historical clock.
 - SN15 small post-touchdown fire / suppression — an optional small procedural fire appears after a successful soft landing and can be explicitly suppressed by the player. Its trigger delay is game-designed; the historical fire was observed and extinguished.
-- SN11 controller damage / abnormal engine start — one engine does not achieve stable relight, simplifying the reported controller/ignition chain.
+- SN11 controller damage / abnormal engine start — one engine does not achieve stable relight, simplifying the reported controller/ignition chain. Selecting this optional challenge also applies the qualitative FOG weather preset to represent the documented poor-visibility conditions; it does not claim a measured visibility value.
 - Generic single-engine ascent-out training — a separate non-historical optional training fault.
 
 Normal V1/V2/V3/SN flights do not receive an automatic engine-out. This corrects the former behaviour where every qualifying 6 km ascent could be forced into an engine-out test.
@@ -105,3 +105,6 @@ This milestone is CI-verifiable but is not yet Android-device-tested on the Gala
 ## V2 forward-flap variant handling
 
 The V2 Ship profile applies a separate forward-flap angular arrangement, moving the two forward surfaces closer together than the V1 baseline. The runtime stores the original hinge geometry and restores it when switching profiles. The V2 angular offsets are a `RECONSTRUCTED` visual/control-surface approximation based on public imagery, not surveyed hinge coordinates or published aerodynamic coefficients. A regression test verifies the V2 pair is geometrically closer than V1.
+
+
+SN11's optional failure challenge applies the FOG weather preset as a qualitative representation of its documented poor-visibility conditions. This is a scenario/environment cue, not a reconstructed visibility measurement or meteorological record.
