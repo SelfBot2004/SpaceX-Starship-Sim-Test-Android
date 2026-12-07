@@ -128,10 +128,6 @@ func _draw_trajectory_map(origin: Vector2, history: Array[Dictionary]) -> void:
 	if not path.is_empty():
 		draw_circle(path[path.size() - 1], 3.0, Color(0.95, 0.75, 0.35))
 
-func _roll_frame(roll_rad: float) -> int:
-	var degrees := fposmod(rad_to_deg(roll_rad), 360.0)
-	return clampi(floori(degrees / (360.0 / float(SPRITE_FRAME_COUNT))), 0, SPRITE_FRAME_COUNT - 1)
-
 func _draw_motion_streaks(center: Vector2, speed: float, sim_time: float) -> void:
 	var intensity := clampf((speed - 80.0) / 1200.0, 0.0, 1.0)
 	for i in range(8):
