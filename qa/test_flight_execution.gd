@@ -83,7 +83,12 @@ func _run() -> void:
 	var manual: Dictionary = controller.compute_commands({"attitude_rad": 0.2}, 1.0, true)
 	_check(not bool(manual.get("active", true)), "Manual override immediately suspends autopilot")
 	var plan = FlightPlanModel.new()
-	_check(plan.steps.size() >= 3, "Default multi-step flight plan exists")
+	_check(plan.steps.size() >= 5, "Default multi-step flight plan exists")
+	var plan_actions: Array[String] = []
+	for plan_step in plan.steps:
+		plan_actions.append(str(plan_step.get("action", "")))
+	_check(plan_actions.has("ARM_HOT_STAGING") and plan_actions.has("STAGE_SEPARATION"), "Default mission includes upper-stage pre-ignition and stage separation")
+	_check(plan_actions.has("ORBITAL_INSERTION") and plan_actions.has("CUTOFF"), "Default mission includes orbital-guidance phase and engine cutoff")
 	_check(plan.update_step(0, {"target_altitude_m": 2000.0}), "Flight plan step can be edited")
 	var encoded := plan.to_json()
 	var parsed = JSON.parse_string(encoded)
