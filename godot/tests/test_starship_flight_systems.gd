@@ -20,7 +20,7 @@ func _run() -> void:
 	_expect(vehicle.engine_start_elapsed_s.size() == 6, "All six engines must have independent ignition timers.")
 	_expect(vehicle.engine_health_fraction.size() == 6, "All six engines must have independent health state.")
 	_expect(vehicle.get_engine_specific_impulse_s(3) > vehicle.get_engine_specific_impulse_s(0),"Vacuum and sea-level engine classes must use separate configured Isp values.")
-	_expect(vehicle.get_current_propellant_flow_kg_s() > 0.0,"Actual per-engine thrust and engine-class Isp must produce positive propellant flow.")
+
 	var slosh := PropellantSystem.slosh_offset_step(Vector2.ZERO,Vector2(9.80665,-9.80665),10.0,0.5,1.0)
 	_expect(slosh.length() <= 0.5 and slosh.length() > 0.0,"Lateral tank slosh offset must respond to acceleration and remain bounded.")
 
@@ -57,6 +57,7 @@ func _run() -> void:
 	_expect(is_equal_approx(vehicle.engine_actual_throttle[0],0.0), "Engine must observe the ignition delay before producing thrust.")
 	vehicle._step_engine_transients(0.05)
 	_expect(vehicle.engine_actual_throttle[0] > 0.0 and vehicle.engine_actual_throttle[0] < 0.5, "Engine must spool up progressively after ignition.")
+	_expect(vehicle.get_current_propellant_flow_kg_s() > 0.0,"Actual per-engine thrust and engine-class Isp must produce positive propellant flow.")
 	vehicle.pitch_command = 1.0
 	vehicle._step_engine_transients(0.1)
 	_expect(vehicle.engine_gimbal_pitch_actual[0] > 0.0, "Engine gimbal must respond to the pitch command.")
