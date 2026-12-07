@@ -111,6 +111,7 @@ var _q_ring: MeshInstance3D
 var _mach_ring: MeshInstance3D
 var _belly_flow: MeshInstance3D
 var body_visual_root: Node3D
+var nose_visual_root: Node3D
 var surface_wear_root: Node3D
 var _hull_material: StandardMaterial3D
 var external_model_loaded := false
@@ -275,10 +276,13 @@ func _build_vehicle_visuals() -> void:
 		Vector2(3.55,21.0),Vector2(3.1,22.0),Vector2(2.7,23.0),
 		Vector2(2.2,26.1),Vector2(1.2,28.0),Vector2(0.0,29.6)
 	]
+	nose_visual_root = Node3D.new()
+	nose_visual_root.name = "ProfileScaledNoseAndForwardHardware"
+	body_visual_root.add_child(nose_visual_root)
 	var nose := MeshInstance3D.new()
 	nose.mesh = _make_revolved_profile(nose_profile, 64)
 	nose.material_override = _hull_material
-	body_visual_root.add_child(nose)
+	nose_visual_root.add_child(nose)
 
 	# The V3 research reference describes 21 barrel rings at 1.83 m each.
 	# 20 internal circumferential joints are placed from the actual barrel datum.
@@ -400,7 +404,7 @@ func _build_vehicle_visuals() -> void:
 		pin_fairing.mesh = fairing_mesh
 		pin_fairing.position = Vector3(side*4.72,17.08,0.0)
 		pin_fairing.material_override = catch_pin_fairing_material
-		body_visual_root.add_child(pin_fairing)
+		nose_visual_root.add_child(pin_fairing)
 		catch_pin_visuals.append(pin_fairing)
 		var pin_bar := MeshInstance3D.new()
 		var pin_mesh := CylinderMesh.new()
@@ -411,7 +415,7 @@ func _build_vehicle_visuals() -> void:
 		pin_bar.rotation.z = PI/2.0
 		pin_bar.position = Vector3(side*4.75,16.92,0.0)
 		pin_bar.material_override = catch_pin_material
-		body_visual_root.add_child(pin_bar)
+		nose_visual_root.add_child(pin_bar)
 		catch_pin_visuals.append(pin_bar)
 		var pin_pad := MeshInstance3D.new()
 		var pad_mesh := BoxMesh.new()
@@ -419,7 +423,7 @@ func _build_vehicle_visuals() -> void:
 		pin_pad.mesh = pad_mesh
 		pin_pad.position = Vector3(side*4.92,16.89,0.0)
 		pin_pad.material_override = catch_pin_material
-		body_visual_root.add_child(pin_pad)
+		nose_visual_root.add_child(pin_pad)
 		catch_pin_visuals.append(pin_pad)
 
 	# Windward thermal-protection coverage: a curved ~210-degree barrel sector plus the nose.
@@ -438,7 +442,7 @@ func _build_vehicle_visuals() -> void:
 	var nose_tiles := MeshInstance3D.new()
 	nose_tiles.mesh = _make_profile_sector_mesh(tiled_nose_profile, -128.0, 128.0, 48)
 	nose_tiles.material_override = tile_material
-	body_visual_root.add_child(nose_tiles)
+	nose_visual_root.add_child(nose_tiles)
 
 	# Cryogenic frost patches around tank shoulders and service lines.
 	var frost_material := StandardMaterial3D.new()
@@ -1018,7 +1022,8 @@ func apply_research_profile(profile_id: String, reset_state: bool = true) -> boo
 	catch_capable = bool(profile.get("catch_capable",false))
 	var height_value: Variant = profile.get("height_m",52.1)
 	var vehicle_height := 52.1 if height_value == null else float(height_value)
-	current_profile_scale_y = vehicle_height/52.1
+	# Keep the 38.4 m barrel and its 1.83 m ring courses full-size; only the nose/upper hardware changes height.
+	current_profile_scale_y = clampf((vehicle_height-38.4)/13.7,0.1,1.0)
 	var engines: Dictionary = config.get("engines",{}).duplicate(true)
 	var sea_level_value: Variant = profile.get("sea_level_thrust_n")
 	var vacuum_value: Variant = profile.get("vacuum_thrust_n")
@@ -1030,8 +1035,11 @@ func apply_research_profile(profile_id: String, reset_state: bool = true) -> boo
 	engines["engine_family"] = str(profile.get("engine_family","unknown"))
 	config["engines"] = engines
 	if body_visual_root != null:
-		body_visual_root.scale = Vector3(1.0,current_profile_scale_y,1.0)
+		body_visual_root.scale = Vector3.ONE
 		body_visual_root.visible = profile_id != "v3_ship" or not external_model_loaded
+	if nose_visual_root != null:
+		nose_visual_root.scale = Vector3(1.0,current_profile_scale_y,1.0)
+		nose_visual_root.position.y = 15.9*(1.0-current_profile_scale_y)
 	if surface_wear_root != null:
 		surface_wear_root.visible = profile_id.begins_with("sn")
 		if _hull_material != null:
@@ -1042,12 +1050,12 @@ func apply_research_profile(profile_id: String, reset_state: bool = true) -> boo
 	for i in range(nozzle_nodes.size()):
 		var enabled := i < selected_engine_count
 		nozzle_nodes[i].visible = enabled
-		nozzle_nodes[i].position.y = -22.35*current_profile_scale_y
+		nozzle_nodes[i].position.y = -22.35
 		if i < plume_nodes.size():
 			plume_nodes[i].visible = false
 		if i < engine_positions.size():
 			var scaled_engine_position := engine_positions[i]
-			scaled_engine_position.y = -22.35*current_profile_scale_y
+			scaled_engine_position.y = -22.35
 			engine_positions[i] = scaled_engine_position
 	for flap_index in range(flap_pivots.size()):
 		var pivot := flap_pivots[flap_index]
@@ -1058,20 +1066,22 @@ func apply_research_profile(profile_id: String, reset_state: bool = true) -> boo
 			base_angle_deg = 108.0 if flap_index == 0 else 252.0
 		var radial := Vector3(sin(deg_to_rad(base_angle_deg)),0.0,cos(deg_to_rad(base_angle_deg)))
 		var radius := float(pivot.get_meta("base_radius",3.1))
-		pivot.position = radial*radius + Vector3(0.0,float(pivot.get_meta("base_y",pivot.position.y))*current_profile_scale_y,0.0)
+		var base_y := float(pivot.get_meta("base_y",pivot.position.y))
+		var profile_y := 15.9+(base_y-15.9)*current_profile_scale_y if base_y > 15.9 else base_y
+		pivot.position = radial*radius + Vector3(0.0,profile_y,0.0)
 		var hinge_angle := deg_to_rad(base_angle_deg+float(pivot.get_meta("leeward_offset_deg",0.0)))
 		pivot.rotation.y = hinge_angle
 		flap_base_angles[flap_index] = hinge_angle
 	if _q_ring != null:
-		_q_ring.position.y = 29.8*current_profile_scale_y
+		_q_ring.position.y = 15.9+(29.8-15.9)*current_profile_scale_y
 	if _mach_ring != null:
-		_mach_ring.position.y = 30.2*current_profile_scale_y
+		_mach_ring.position.y = 15.9+(30.2-15.9)*current_profile_scale_y
 	if left_pin_sensor != null:
 		left_pin_sensor.monitoring = catch_capable
-		left_pin_sensor.position.y = 17.0*current_profile_scale_y
+		left_pin_sensor.position.y = 15.9+1.1*current_profile_scale_y
 	if right_pin_sensor != null:
 		right_pin_sensor.monitoring = catch_capable
-		right_pin_sensor.position.y = 17.0*current_profile_scale_y
+		right_pin_sensor.position.y = 15.9+1.1*current_profile_scale_y
 	var left_pin_collision := get_node_or_null("CatchPinCollisionLeft") as CollisionShape3D
 	var right_pin_collision := get_node_or_null("CatchPinCollisionRight") as CollisionShape3D
 	if left_pin_collision != null:
@@ -1088,8 +1098,9 @@ func apply_research_profile(profile_id: String, reset_state: bool = true) -> boo
 	var hull_collision := get_node_or_null("CollisionShape3D") as CollisionShape3D
 	if hull_collision != null and hull_collision.shape is CapsuleShape3D:
 		var capsule := (hull_collision.shape as CapsuleShape3D).duplicate() as CapsuleShape3D
-		capsule.height = 49.0 if landing_gear_enabled else 52.1
+		capsule.height = vehicle_height-(3.1 if landing_gear_enabled else 0.0)
 		hull_collision.shape = capsule
+		hull_collision.position.y = -22.5+capsule.height*0.5
 	if reset_state:
 		dry_mass_kg = float(profile.get("dry_mass_kg",config.get("dry_mass_kg",120000.0)))
 		initial_propellant_kg = float(profile.get("propellant_mass_kg",450000.0))
