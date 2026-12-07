@@ -83,6 +83,10 @@ The complete catalogue inventory, cross-catalogue findings, runtime gaps and int
 The initial data-driven content package is in [`data/`](data/README.md). It includes vehicle and engine catalogs, launch complexes, recovery profiles, historical flight records, failure scenarios, orbital operations, simulation-system definitions and the four-World persistence contract. See [`docs/GAME_PLAN.md`](docs/GAME_PLAN.md) and [`docs/STARSHIP_FLIGHT_TELEMETRY_DATABASE.md`](docs/STARSHIP_FLIGHT_TELEMETRY_DATABASE.md) for implementation and evidence rules. The data is not yet loaded by the Android app; it is a structured development asset awaiting runtime integration. See the [repository logic audit and bug-fix record](docs/REPOSITORY_AUDIT_AND_BUGFIXES_2026-12-05.md) for confirmed defects, corrections and remaining engineering gates.
 
 
+## Complete product scope
+
+The full approved feature wishlist is now maintained in the [Master Feature Register](docs/MASTER_FEATURE_REGISTER.md). It covers the application, four Worlds, vehicles, two-stage flight, physics, guidance, mission control, controls, cameras, Earth facilities, ground operations, recovery, environment, payloads, orbital operations, long-term lunar/Mars expansion, damage/maintenance, mission planning, research, analytics, audio, visual effects, accessibility, Android performance, architecture, QA, modding and advanced engineering tools. Inclusion means PLANNED, not implemented. The delivery sequence prioritises a complete and physically coherent Earth simulator before beyond-Earth expansion.
+
 ## Implementation handbook
 
 Before changing code, read [AGENTS.md](AGENTS.md) (repository root) and the [Implementation Handbook](docs/IMPLEMENTATION_HANDBOOK.md). The handbook links the ordered work plan and system-by-system implementation guides for Ship physics/recovery, Super Heavy, the four-World sandbox and payloads, facilities/research/assets, Android QA/release and the Flight Test Farm. These guides distinguish the audited prototype from planned work and define testable completion gates. They are implementation instructions, not claims that every described feature is already built.
