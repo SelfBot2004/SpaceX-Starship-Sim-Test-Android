@@ -1040,7 +1040,11 @@ func set_failure_scenario(scenario_id: String) -> bool:
 
 func get_nominal_engine_thrust_n(index: int) -> float:
 	var engines: Dictionary = config.get("engines",{})
-	return float(engines.get("vacuum_thrust_n",0.0)) if index >= 0 and index < engine_is_vacuum.size() and engine_is_vacuum[index] else float(engines.get("sea_level_thrust_n",engines.get("thrust_per_engine_n",0.0)))
+	var sea_level_thrust := float(engines.get("sea_level_thrust_n",engines.get("thrust_per_engine_n",0.0)))
+	var vacuum_thrust := float(engines.get("vacuum_thrust_n",sea_level_thrust))
+	if index >= 0 and index < engine_is_vacuum.size() and engine_is_vacuum[index]:
+		return vacuum_thrust
+	return FlightModel.pressure_interpolated_engine_thrust(sea_level_thrust,vacuum_thrust,ambient_pressure_pa)
 
 
 func get_engine_available_thrust_n(index: int) -> float:
