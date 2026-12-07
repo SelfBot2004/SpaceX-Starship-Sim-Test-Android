@@ -64,7 +64,7 @@ Asterion uses a restrained monochrome aerospace identity.
 | Titanium | `#E7EBEF` |
 | Industrial grey | `#65717D` |
 
-The emblem is an original, unbranded geometric rocket outline, maintained as editable vector artwork in `assets/branding/`. The logo and interface use no orange or other coloured accent.
+The emblem is an original, unbranded geometric rocket outline, maintained as editable vector artwork in `assets/branding/`. The logo and interface use only the approved monochrome palette.
 
 ## Credits and acknowledgements
 
