@@ -2,16 +2,24 @@ extends Control
 ## Orthographic 2D flight renderer. Planar physics stay authoritative; sprite frames
 ## communicate the cylindrical vehicle's axial roll without introducing 3D physics.
 
-const VEHICLE_SPRITE_SHEET: Texture2D = preload("res://assets/sprites/starship_roll_sheet.svg")
 const WORLD_SPRITE_ATLAS: Texture2D = preload("res://assets/sprites/world_atlas.svg")
 const SKY_BACKGROUND: Texture2D = preload("res://assets/sprites/sky_background.svg")
-const VEHICLE_PARTS_ATLAS: Texture2D = preload("res://assets/sprites/vehicle_parts_atlas.svg")
-const VEHICLE_SURFACE_DETAIL: Texture2D = preload("res://assets/sprites/vehicle_surface_detail.svg")
-const SPRITE_FRAME_WIDTH := 80.0
-const SPRITE_FRAME_HEIGHT := 256.0
-const SPRITE_FRAME_COUNT := 16
+const VehicleSpriteLayer = preload("res://app/vehicle_sprite_layer.gd")
+
+var ship_sprite_layer: Node2D
+var booster_sprite_layer: Node2D
 
 var simulator
+
+func _ready() -> void:
+	ship_sprite_layer = VehicleSpriteLayer.new()
+	ship_sprite_layer.name = "ShipSpriteLayer"
+	ship_sprite_layer.z_index = 10
+	add_child(ship_sprite_layer)
+	booster_sprite_layer = VehicleSpriteLayer.new()
+	booster_sprite_layer.name = "BoosterSpriteLayer"
+	booster_sprite_layer.z_index = 9
+	add_child(booster_sprite_layer)
 
 func _process(_delta: float) -> void:
 	queue_redraw()
@@ -41,12 +49,18 @@ func _draw() -> void:
 	if simulator != null:
 		var active_stage = simulator.stack.active_stage()
 		var is_booster := active_stage != null and active_stage.stage_id == "super_heavy"
-		_draw_vehicle(craft_center, attitude, axial_roll, is_booster, simulator.vehicle.powered, simulator.vehicle.propellant_kg, active_stage, camera_scale)
+		var active_throttle := active_stage.throttle if active_stage != null else 0.5
+		ship_sprite_layer.configure(craft_center, attitude, axial_roll, is_booster, simulator.vehicle.powered, simulator.vehicle.propellant_kg, active_throttle, camera_scale, sim_time)
 		if simulator.booster_body != null:
 			var separation := Vector2(-w * 0.19, clampf((simulator.vehicle.position_m.y - simulator.booster_body.position_m.y) * 0.0008, -h * 0.2, h * 0.2))
-			_draw_booster(craft_center + separation, simulator.booster_body.attitude_rad, simulator.booster_body.axial_roll_rad, simulator.booster_body.powered, camera_scale)
+			booster_sprite_layer.configure(craft_center + separation, simulator.booster_body.attitude_rad, simulator.booster_body.axial_roll_rad, true, simulator.booster_body.powered, simulator.booster_body.propellant_kg, 0.5, camera_scale, sim_time)
+		else:
+			booster_sprite_layer.visible = false
 		if speed > 80.0:
 			_draw_motion_streaks(craft_center, speed, sim_time)
+	else:
+		ship_sprite_layer.visible = false
+		booster_sprite_layer.visible = false
 	_draw_hud_text(Vector2(24, 34), "STARBASE FLIGHT TEST  /  2D FLIGHT PLANE", 17, Color(0.72, 0.85, 0.91))
 	_draw_hud_text(Vector2(24, 60), "ALT  %s   SPEED  %s   Q  %s" % [_format_number(altitude) + " m", _format_number(speed) + " m/s", _format_number(simulator.vehicle.max_q_pa) + " Pa" if simulator != null else "0 Pa"], 14, Color(0.48, 0.75, 0.77))
 	_draw_hud_text(Vector2(24, 84), "PITCH  %+.1f°   AXIAL ROLL  %+.1f°" % [rad_to_deg(attitude), rad_to_deg(axial_roll)], 13, Color(0.72, 0.8, 0.84))
@@ -78,41 +92,6 @@ func _draw_environment_sprites(w: float, h: float, horizon_y: float, downrange: 
 	draw_texture_rect_region(WORLD_SPRITE_ATLAS, Rect2(w * 0.47, ground_y - 92.0 * scale, 112.0 * scale, 90.0 * scale), Rect2(384.0, 0.0, 128.0, 128.0))
 	draw_texture_rect_region(WORLD_SPRITE_ATLAS, Rect2(w * 0.08, ground_y - 54.0, 86.0, 70.0), Rect2(384.0, 384.0, 128.0, 128.0))
 	draw_texture_rect_region(WORLD_SPRITE_ATLAS, Rect2(w * 0.77, ground_y - 58.0, 96.0, 72.0), Rect2(512.0, 256.0, 128.0, 128.0))
-
-func _draw_vehicle(center: Vector2, attitude: float, axial_roll: float, booster_frame: bool, powered: bool, propellant: float, active_stage, camera_scale: float) -> void:
-	var frame := _roll_frame(axial_roll)
-	var row_y := SPRITE_FRAME_HEIGHT if booster_frame else 0.0
-	draw_set_transform(center, -attitude, Vector2.ONE * camera_scale)
-	var source := Rect2(float(frame) * SPRITE_FRAME_WIDTH, row_y, SPRITE_FRAME_WIDTH, SPRITE_FRAME_HEIGHT)
-	draw_texture_rect_region(VEHICLE_SPRITE_SHEET, Rect2(-23.0, -65.0, 46.0, 130.0), source)
-	draw_texture_rect_region(VEHICLE_SURFACE_DETAIL, Rect2(-23.0, -65.0, 46.0, 130.0), source)
-	# Modular surface hardware is layered from the shared parts atlas.
-	if booster_frame:
-		draw_texture_rect_region(VEHICLE_PARTS_ATLAS, Rect2(-30.0, -24.0, 13.0, 27.0), Rect2(128.0, 64.0, 64.0, 64.0))
-		draw_texture_rect_region(VEHICLE_PARTS_ATLAS, Rect2(17.0, -24.0, 13.0, 27.0), Rect2(192.0, 64.0, 64.0, 64.0))
-	else:
-		draw_texture_rect_region(VEHICLE_PARTS_ATLAS, Rect2(-27.0, 26.0, 12.0, 20.0), Rect2(192.0, 64.0, 64.0, 64.0))
-		draw_texture_rect_region(VEHICLE_PARTS_ATLAS, Rect2(15.0, 26.0, 12.0, 20.0), Rect2(256.0, 64.0, 64.0, 64.0))
-	for engine_index in range(3):
-		var engine_x := -12.0 + float(engine_index) * 12.0
-		draw_texture_rect_region(VEHICLE_PARTS_ATLAS, Rect2(engine_x - 4.0, 45.0, 8.0, 12.0), Rect2(320.0 + float(engine_index) * 64.0, 0.0, 64.0, 64.0))
-	if powered and propellant > 0.0:
-		var throttle := clampf(active_stage.throttle if active_stage != null else 0.5, 0.0, 1.0)
-		var pulse := 0.88 + 0.12 * sinf(simulator.vehicle.simulation_time_s * 34.0)
-		var plume_length := (18.0 + 34.0 * throttle) * pulse
-		var plume_source := Rect2(896.0, 0.0, 128.0, 128.0)
-		draw_texture_rect_region(WORLD_SPRITE_ATLAS, Rect2(-15.0, 55.0, 30.0, plume_length + 30.0), plume_source)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-
-func _draw_booster(center: Vector2, attitude: float, axial_roll: float, powered: bool, camera_scale: float) -> void:
-	var frame := _roll_frame(axial_roll)
-	draw_set_transform(center, -attitude, Vector2.ONE * camera_scale)
-	var source := Rect2(float(frame) * SPRITE_FRAME_WIDTH, SPRITE_FRAME_HEIGHT, SPRITE_FRAME_WIDTH, SPRITE_FRAME_HEIGHT)
-	draw_texture_rect_region(VEHICLE_SPRITE_SHEET, Rect2(-21.0, -59.0, 42.0, 118.0), source)
-	draw_texture_rect_region(VEHICLE_SURFACE_DETAIL, Rect2(-21.0, -59.0, 42.0, 118.0), source)
-	if powered:
-		draw_texture_rect_region(WORLD_SPRITE_ATLAS, Rect2(-12.0, 53.0, 24.0, 42.0), Rect2(896.0, 0.0, 128.0, 128.0))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 func _draw_trajectory_map(origin: Vector2, history: Array[Dictionary]) -> void:
 	var panel := Rect2(origin, Vector2(228.0, 128.0))
