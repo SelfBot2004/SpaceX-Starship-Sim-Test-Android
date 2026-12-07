@@ -2,7 +2,7 @@
 
 **Target device class:** Samsung Galaxy A15 5G (SM-A156U1), Android  
 **Baseline:** 720p rendering target; stable 30 FPS floor; 60 FPS optimisation goal.  
-**Status:** NOT RUN — no playable simulation or APK exists yet on this branch.
+**Status:** NOT RUN — a 2D simulation prototype and Android export configuration exist, but no validated APK or device-tested gameplay build is available yet.
 
 A test is only PASS when its evidence is attached to the exact APK SHA. Emulator, CI, static checks and APK export do not count as physical-device validation.
 
@@ -22,4 +22,4 @@ A test is only PASS when its evidence is attached to the exact APK SHA. Emulator
 For every test record: tester, date, device model, Android build, APK SHA-256, app version, exact steps, PASS/FAIL/BLOCKED, evidence files, logs, frame-time summary, memory and temperature. If a gameplay system is not implemented, mark its test BLOCKED; do not replace it with a mock success.
 
 ## Current status
-All ten tests are pending. The current repository contains only the Android/application foundation and smoke-test harness. Physical-device testing must wait for a build and the relevant playable systems.
+All ten tests are pending. The repository now contains a 2D flight prototype, staging and guidance systems, and a configured Android export workflow. Physical-device testing must wait for a successfully exported APK and the relevant gameplay systems to reach their acceptance gates.
