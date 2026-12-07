@@ -57,7 +57,7 @@ func separate_stage(separation_impulse_m_s: float = 2.0) -> bool:
 	var detached := FlightBody.new()
 	detached.dry_mass_kg = lower.dry_mass_kg
 	detached.propellant_kg = lower.propellant_mass_kg
-	detached.thrust_vacuum_n = lower.thrust_n
+	detached.thrust_vacuum_n = lower.available_thrust_n()
 	detached.specific_impulse_s = lower.specific_impulse_s
 	detached.position_m = vehicle.position_m
 	detached.velocity_m_s = vehicle.velocity_m_s
@@ -167,7 +167,8 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 	var before_propellant := vehicle.propellant_kg
 	var active_feed = stack.active_stage()
 	var feed_limit := active_feed.propellant_mass_kg if active_feed != null else 0.0
-	var sample := vehicle.step(dt, throttle, pitch, Vector2.ZERO, feed_limit)
+	var gimbal_command := active_feed.gimbal_angle_rad() if active_feed != null else 0.0
+	var sample := vehicle.step(dt, throttle, pitch, Vector2.ZERO, feed_limit, gimbal_command)
 	var burned := maxf(0.0, before_propellant - vehicle.propellant_kg)
 	var active = stack.active_stage()
 	if active != null and active.attached:
@@ -194,6 +195,9 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 	sample["flight_plan_id"] = flight_plan.plan_id if plan_running else ""
 	sample["flight_plan_step"] = current_step_index
 	sample["active_stage"] = active.stage_id if active != null else "NONE"
+	sample["active_engine_count"] = active.active_engine_count() if active != null else 0
+	sample["active_engine_failures"] = active.failed_engine_indices.size() if active != null else 0
+	sample["active_stage_gimbal_rad"] = active.gimbal_angle_rad() if active != null else 0.0
 	sample["stack_mass_kg"] = stack.total_mass_kg()
 	sample["booster_separated"] = booster_separated
 	sample["booster_recovery_active"] = booster_recovery_active
@@ -216,7 +220,7 @@ func _sync_vehicle_from_stack() -> void:
 	vehicle.propellant_kg = propellant_total
 	var active = stack.active_stage()
 	if active != null:
-		vehicle.thrust_vacuum_n = active.thrust_n
+		vehicle.thrust_vacuum_n = active.available_thrust_n()
 		vehicle.specific_impulse_s = maxf(1.0, active.specific_impulse_s)
 		vehicle.powered = active.engines_ignited
 
@@ -226,7 +230,7 @@ func _sync_active_stage_controls(throttle: float) -> void:
 		vehicle.powered = false
 		return
 	active.throttle = clampf(throttle, 0.0, 1.0)
-	vehicle.thrust_vacuum_n = active.thrust_n
+	vehicle.thrust_vacuum_n = active.available_thrust_n()
 	vehicle.specific_impulse_s = maxf(1.0, active.specific_impulse_s)
 	vehicle.powered = active.engines_ignited or throttle > 0.0
 	if vehicle.powered and not active.engines_ignited:
