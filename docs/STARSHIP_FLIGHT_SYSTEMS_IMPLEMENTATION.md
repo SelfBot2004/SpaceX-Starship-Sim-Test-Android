@@ -1,0 +1,62 @@
+# Starship flight systems implementation
+
+Status: IN DEVELOPMENT — branch `feature/starship-flight-systems-completion`
+
+This milestone is limited to the standalone Starship flight vehicle. It does not implement Super Heavy, two-stage integration, launch facilities, Mechazilla, or world expansion.
+
+## Implemented in this milestone
+
+### Propulsion response
+- Each of the six Ship engines now has independent commanded state, ignition elapsed time, actual throttle, gimbal response and health fraction.
+- Engine ignition includes a configurable delay and small per-engine stagger. These timings are game-design tuning, not a claim about SpaceX's proprietary ignition sequence.
+- Throttle ramps up and down at bounded rates instead of following the pilot/autopilot command instantaneously.
+- Gimbal actuators follow commanded pitch/yaw at a bounded angular rate.
+- Actual engine output, rather than commanded throttle, drives thrust and propellant mass flow.
+- Failed/degraded engine health scales available thrust; a fully failed engine is interlocked against restart.
+- Engine transients, gimbal state and health are included in persistent vehicle state and telemetry.
+
+### Variable mass and mass properties
+- Vehicle mass is recalculated from dry mass plus remaining propellant every physics step.
+- A deterministic two-centroid dry-vehicle/propellant approximation updates local centre of mass as propellant is depleted.
+- A solid-cylinder approximation plus the parallel-axis theorem updates principal inertia.
+- Engine thrust moment arms are measured from the current centre of mass rather than the vehicle origin.
+- The Godot rigid body receives the updated mass, custom centre of mass and inertia.
+
+### Aerodynamics and thermal response
+- Body drag and lift now apply at offset centres of pressure, producing aerodynamic moments rather than acting as torque-free central forces.
+- Flap forces continue to apply at their hinge-relative pressure points.
+- Convective heating includes a bounded windward-exposure factor based on vehicle alignment to the air-relative flow.
+- TPS damage accumulation uses a deterministic thresholded helper and remains bounded from 0 to 1.
+
+## Model assumptions and limitations
+
+This remains a game simulation, not an engineering-grade digital twin or validated flight-control model.
+
+- Ignition delay, stagger, spool rates and gimbal rate are explicit game-tuning values; measured per-engine Raptor transient maps are not public.
+- Engine health is a simulation state/interlock. It is not a thermodynamic engine model.
+- The centre-of-mass model treats dry vehicle and propellant as two equivalent mass centroids. It does not simulate individual tank depletion, pressurisation, feed-system dynamics, slosh, ullage or propellant transfer.
+- Inertia uses solid-cylinder approximations. It is not a validated CAD-derived inertia tensor and does not include flap/engine articulation inertia.
+- The aerodynamic centre-of-pressure offsets and windward thermal factor are first-order gameplay approximations. No CFD or TPS certification is claimed.
+- Existing exponential atmosphere, headline-thrust pressure interpolation, simplified body lift, flap coefficients and guidance remain approximations.
+- No measured Raptor thrust curves, chamber pressure, mixture-ratio control, restart envelope or engine-specific thermal limits are claimed.
+
+## Verification
+
+The CI gameplay QA workflow now runs:
+- Existing flight-model regression tests, extended for rate limiting, engine spool response, combined mass properties and bounded TPS damage.
+- A new integrated Starship flight-systems suite checking six independent engine states, ignition delay, progressive throttle, gimbal rate limits, engine failure interlocks, changing rigid-body mass/centre-of-mass/inertia and persistent-state coverage.
+
+Passing automated tests does not establish a complete end-to-end flight or Android device verification. The Galaxy A15 5G still requires a real device test after the branch builds successfully.
+
+## Completion gates still outstanding within Starship flight systems
+
+- Tank-specific propellant accounting, feed pressure and pressurisation.
+- Validated 6-DOF inertia and changing tank/vehicle mass distribution.
+- Engine-specific start, shutdown, throttle and restart envelopes.
+- Calibrated Mach/angle-of-attack aerodynamic coefficient tables.
+- More complete flap hinge/actuator dynamics and aeroelastic limits.
+- Multi-zone TPS thermal state and component-level heat damage.
+- Deterministic failure propagation from component health into flight-control authority.
+- Closed-loop full 6 km flight validation, including wind/density/engine-out perturbations.
+- Orbital ascent and re-entry end-to-end validation.
+- Android performance and control verification on the target handset.
