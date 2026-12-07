@@ -225,8 +225,6 @@ func _update_mock_catch(delta: float) -> void:
 	var caught := phase == "CAUGHT"
 	mock_catch_amount = move_toward(mock_catch_amount,1.0 if (approach_ready or caught) else 0.0,delta * (0.50 if approach_ready or caught else 0.45))
 	vehicle.catch_arms_ready = mock_catch_amount >= 0.98
-	if caught:
-		vehicle.global_basis = vehicle.global_basis.slerp(Basis.IDENTITY,clampf(delta*0.55,0.0,1.0))
 	for i in range(mock_catch_arms.size()):
 		var side := -1.0 if i == 0 else 1.0
 		mock_catch_arms[i].position.x = side * lerpf(11.5,5.25,mock_catch_amount)
