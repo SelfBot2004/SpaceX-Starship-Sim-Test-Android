@@ -59,6 +59,7 @@ func _run() -> void:
 	_expect(is_equal_approx(float(first.get("thrust_n", 0.0)), expected_thrust), "One active engine at half throttle should produce half configured thrust.")
 	_expect(is_equal_approx(float(first.get("propellant_consumed_kg", 0.0)), expected_flow * 2.0), "Propellant consumption must follow thrust / (Isp * g0).")
 	_expect(is_equal_approx(float(first.get("engine_throttle_actual",[])[0]),0.5),"Booster engine must spool to commanded throttle rather than changing instantaneously.")
+	_expect(booster.set_engine_running("engine_a",false),"A running booster engine should accept a shutdown command.")
 	_expect(not booster.set_engine_running("engine_a",true),"A shutdown booster engine must observe its restart cooldown.")
 	booster.simulate_propulsion_step(0.5,false)
 	_expect(booster.set_engine_running("engine_a",true),"A healthy booster engine may restart after cooldown.")
@@ -99,6 +100,7 @@ func _run() -> void:
 	_expect(restored.hot_staging_ring.peak_temperature_k >= booster.hot_staging_ring.peak_temperature_k,"Restored hot-stage ring must retain thermal history.")
 	_expect(not restored.engine_states[1]["running"], "Restored booster must not start an engine that was shut down.")
 	_expect(is_equal_approx(float(restored.aerodynamic_surfaces[0]["command_rad"]), 0.25), "Grid-fin command should survive persistent-state restoration.")
+	_expect(booster.configure(config),"Booster should reset to its pad configuration after the hot-stage persistence test.")
 
 	_expect(booster.set_flight_phase("ASCENT"), "Booster should transition from pad to ascent.")
 	_expect(booster.set_flight_phase("LANDING") == false, "Booster must reject impossible phase skips.")
