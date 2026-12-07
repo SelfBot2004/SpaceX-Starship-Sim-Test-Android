@@ -1,0 +1,263 @@
+{
+  "schema_version": "1.0.0",
+  "status": "first_procedural_blockout_implemented",
+  "units": "metres",
+  "engine": "Godot 4.4.1",
+  "selection_model": "Each entry is a selectable asset family; variants are separate configuration records and must not silently share historically different geometry.",
+  "lod_tiers": [
+    "LOD0",
+    "LOD1",
+    "LOD2",
+    "LOD3",
+    "LOD4"
+  ],
+  "first_implemented_assets": [
+    {
+      "id": "SHIP-PROC-001",
+      "name": "Starship upper-stage procedural preview",
+      "scene": "scenes/assets/starship_procedural_preview.tscn",
+      "generator": "tools/procedural_assets/procedural_vehicle_asset.gd",
+      "status": "procedural_blockout",
+      "variants": [
+        "V1",
+        "V2",
+        "V3"
+      ],
+      "public_envelope_m": {
+        "height": 52,
+        "diameter": 9
+      },
+      "geometry": [
+        "pressure_hull",
+        "aft_skirt",
+        "aft_TPS_band",
+        "four_flap_pivots",
+        "engine_mount_proxies",
+        "tile_patch_proxies"
+      ],
+      "lod_triangle_budgets": [
+        [
+          350000,
+          650000
+        ],
+        [
+          120000,
+          220000
+        ],
+        [
+          35000,
+          70000
+        ],
+        [
+          8000,
+          18000
+        ],
+        [
+          1500,
+          4000
+        ]
+      ],
+      "caveats": [
+        "Ogive and flap proportions are reconstructed estimates",
+        "Raptor meshes are placeholders",
+        "No production UV or texture set"
+      ]
+    },
+    {
+      "id": "BSTR-PROC-001",
+      "name": "Super Heavy procedural preview",
+      "scene": "scenes/assets/super_heavy_procedural_preview.tscn",
+      "generator": "tools/procedural_assets/procedural_vehicle_asset.gd",
+      "status": "procedural_blockout",
+      "variants": [
+        "early_BN",
+        "flight_test",
+        "V1",
+        "V2",
+        "V3"
+      ],
+      "estimated_envelope_m": {
+        "height": 71.5,
+        "diameter": 9
+      },
+      "geometry": [
+        "primary_tank_shell",
+        "aft_thrust_skirt",
+        "weld_bands",
+        "three_V3_grid_fin_pivots",
+        "grid_lattice_proxy",
+        "engine_mount_proxies",
+        "integrated_hot_stage_interface"
+      ],
+      "lod_triangle_budgets": [
+        [
+          450000,
+          800000
+        ],
+        [
+          150000,
+          280000
+        ],
+        [
+          45000,
+          90000
+        ],
+        [
+          10000,
+          22000
+        ],
+        [
+          2000,
+          5000
+        ]
+      ],
+      "caveats": [
+        "Height and internal transitions are provisional photo estimates",
+        "V3 three-fin arrangement must not be applied to earlier booster variants",
+        "Raptor cluster is a silhouette proxy"
+      ]
+    }
+  ],
+  "queued_selectable_families": [
+    {
+      "id": "RAPTOR",
+      "name": "Raptor engine assemblies",
+      "variants": [
+        "Raptor 1 sea-level",
+        "Raptor 1 vacuum",
+        "Raptor 2 sea-level",
+        "Raptor 2 vacuum",
+        "Raptor 3 sea-level",
+        "Raptor 3 vacuum"
+      ]
+    },
+    {
+      "id": "HOTSTAGE",
+      "name": "Hot-staging hardware",
+      "variants": [
+        "V1/V2 vented interstage",
+        "V3 integrated hot-stage"
+      ]
+    },
+    {
+      "id": "MECHAZILLA",
+      "name": "Mechazilla mechanisms",
+      "variants": [
+        "Tower 1",
+        "Tower 2",
+        "later tower generation",
+        "carriage",
+        "chopsticks",
+        "catch contact assemblies",
+        "QD arms"
+      ]
+    },
+    {
+      "id": "OLM",
+      "name": "Orbital launch mount and pad",
+      "variants": [
+        "mount deck",
+        "engine restraints",
+        "deluge system",
+        "flame trench",
+        "flame diverter"
+      ]
+    },
+    {
+      "id": "SITE",
+      "name": "Starbase and Kennedy facilities",
+      "variants": [
+        "tank farm",
+        "subcooler",
+        "pumps",
+        "pipe corridors",
+        "High Bay",
+        "Mega Bay",
+        "VAB",
+        "LC-39A Starship complex"
+      ]
+    },
+    {
+      "id": "ORBITAL",
+      "name": "Payload and orbital systems",
+      "variants": [
+        "PEZ",
+        "satellite payload",
+        "docking interface",
+        "propellant transfer",
+        "tanker",
+        "depot",
+        "lunar HLS"
+      ]
+    },
+    {
+      "id": "MARINE",
+      "name": "Marine and recovery",
+      "variants": [
+        "drone ship",
+        "support vessel",
+        "recovery barge",
+        "offshore landing zone"
+      ]
+    },
+    {
+      "id": "GROUND",
+      "name": "Ground support and transport",
+      "variants": [
+        "transporters",
+        "cranes",
+        "forklifts",
+        "tankers",
+        "personnel vehicles",
+        "service platforms"
+      ]
+    },
+    {
+      "id": "ENVIRONMENT",
+      "name": "Terrain and weather",
+      "variants": [
+        "coastal scrub",
+        "wetland",
+        "launch-site roads",
+        "ocean",
+        "cloud decks",
+        "rain",
+        "wind and dust"
+      ]
+    },
+    {
+      "id": "VFX",
+      "name": "Flight effects and damage",
+      "variants": [
+        "Raptor plume",
+        "venting",
+        "condensation",
+        "tile damage",
+        "fire",
+        "smoke",
+        "debris",
+        "heat glow"
+      ]
+    },
+    {
+      "id": "UI",
+      "name": "Inspection and mission-control props",
+      "variants": [
+        "instrument panels",
+        "camera rigs",
+        "maintenance stands",
+        "inspection tools",
+        "telemetry screens"
+      ]
+    }
+  ],
+  "design_rules": [
+    "Keep vehicle origins and attachment sockets in a documented local coordinate frame",
+    "Use independent collision proxies; never use render LOD0 as physics collision",
+    "Keep movable parts as separate pivoted nodes",
+    "Store evidence confidence per component",
+    "Only package source photos or derived textures after licence verification",
+    "No SpaceX logo used as game branding",
+    "Mobile LOD and texture budgets remain targets until Galaxy A15 profiling"
+  ]
+}
