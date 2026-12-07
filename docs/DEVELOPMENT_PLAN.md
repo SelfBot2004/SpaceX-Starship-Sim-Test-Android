@@ -341,3 +341,14 @@ This ledger records code that has been added to the rewrite branch; it does not 
 - Added a dedicated orbital regression suite and wired it into GitHub Actions.
 - Corrected the final-propellant-timestep thrust calculation so the simulation does not apply a full timestep of thrust after propellant runs out.
 - These additions advance the analytical part of Phase 3, but do not yet constitute an integrated orbital flight mode or complete orbit insertion guidance.
+
+
+### Additional implementation pass — integrated vehicle and recovery controllers
+
+- Coupled the active flight body to the stage stack so attached dry mass and propellant mass are included in vehicle mass.
+- Limited propellant feed to the active stage tank; upper-stage propellant remains isolated during booster burn.
+- Stage separation now creates an independently simulated ballistic booster body while the ship continues as the active flight body.
+- Added a powered-descent controller and integrated `LANDING_BURN` / `LANDING_GUIDANCE_OFF` flight-plan actions.
+- Added planar circular-orbit insertion guidance and the `ORBITAL_INSERTION` flight-plan action. This remains a local tangent-plane approximation, not full inertial orbital propagation.
+- Added phased booster boostback/entry/landing/terminal guidance, catch-envelope telemetry and a `BOOSTER_RECOVERY` flight-plan action. Tower contact physics, grid-fin aerodynamics and engine relight constraints remain outstanding.
+- Added dedicated landing, orbital guidance and booster recovery regression scripts to CI. All suites remain pending actual runner execution.
