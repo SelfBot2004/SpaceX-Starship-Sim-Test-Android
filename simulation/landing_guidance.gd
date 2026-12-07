@@ -10,11 +10,13 @@ var braking_acceleration_m_s2 := 18.0
 var proportional_gain := 0.12
 var derivative_gain := 0.0
 var last_velocity_error := 0.0
+var horizontal_gain := 0.08
+var maximum_lateral_acceleration_m_s2 := 8.0
 
 func reset() -> void:
 	last_velocity_error = 0.0
 
-func compute(altitude_m: float, vertical_speed_m_s: float, mass_kg: float, available_thrust_n: float, delta_time_s: float) -> Dictionary:
+func compute(altitude_m: float, vertical_speed_m_s: float, mass_kg: float, available_thrust_n: float, delta_time_s: float, horizontal_speed_m_s: float = 0.0) -> Dictionary:
 	var altitude := maxf(0.0, altitude_m)
 	var gravity := FlightModelRef.gravitational_acceleration_m_s2(FlightModelRef.EARTH_MU, FlightModelRef.EARTH_RADIUS_M + altitude)
 	var max_acceleration := maxf(0.0, available_thrust_n) / maxf(1.0, mass_kg)
@@ -26,13 +28,17 @@ func compute(altitude_m: float, vertical_speed_m_s: float, mass_kg: float, avail
 	var derivative := (velocity_error - last_velocity_error) / dt
 	last_velocity_error = velocity_error
 	var required_acceleration := gravity + proportional_gain * velocity_error + derivative_gain * derivative
-	var throttle := clampf(required_acceleration / maxf(0.1, max_acceleration), 0.0, 1.0)
+	var lateral_acceleration := clampf(-horizontal_speed_m_s * horizontal_gain, -maximum_lateral_acceleration_m_s2, maximum_lateral_acceleration_m_s2)
+	var required_vector := Vector2(lateral_acceleration, required_acceleration)
+	var pitch_command := atan2(required_vector.x, maxf(0.1, required_vector.y))
+	var throttle := clampf(required_vector.length() / maxf(0.1, max_acceleration), 0.0, 1.0)
 	if altitude <= 0.5 and absf(vertical_speed_m_s) <= 2.0:
 		throttle = 0.0
 	return {
 		"active": true,
 		"throttle": throttle,
-		"pitch_rad": 0.0,
+		"pitch_rad": pitch_command,
+		"lateral_acceleration_m_s2": lateral_acceleration,
 		"desired_vertical_speed_m_s": desired_sink,
 		"vertical_speed_error_m_s": velocity_error,
 		"max_acceleration_m_s2": max_acceleration
