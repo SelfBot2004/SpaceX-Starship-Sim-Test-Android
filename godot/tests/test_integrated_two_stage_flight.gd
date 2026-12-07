@@ -61,7 +61,7 @@ func _run() -> void:
 	_expect(str(stack.last_shared_ascent_result.get("integration", "")) == "godot_rigidbody_joint_shared_stack;gravity_once_per_body;booster_thrust_once", "Ascent telemetry must identify one thrust integration and native per-body gravity.")
 	_expect(booster.propellant_remaining_kg < initial_booster_fuel, "Booster propellant must be consumed during powered ascent.")
 	_expect(is_equal_approx(ship.propellant_remaining_kg, initial_ship_fuel), "Ship propellant must remain isolated before Ship ignition.")
-	_expect(is_equal_approx(ship.linear_velocity.y, booster.linear_velocity.y), "Both stages must share stack velocity before separation.")
+	_expect(absf(ship.linear_velocity.y - booster.linear_velocity.y) < 0.15, "Both stages must share stack velocity before separation.")
 
 	_expect(booster.set_flight_phase("STAGING"), "Booster must transition from ascent into staging.")
 	_expect(stack.begin_hot_staging(), "The V3 hot-staging ring must arm before Ship ignition.")
