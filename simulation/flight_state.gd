@@ -69,7 +69,7 @@ func step(delta_time_s: float, throttle: float, pitch_command_rad: float, wind_m
 	var thrust_angle := attitude_rad + clampf(thrust_gimbal_rad, -deg_to_rad(15.0), deg_to_rad(15.0))
 	thrust_direction_rad = thrust_angle
 	var thrust_force := Vector2(sinf(thrust_angle), cosf(thrust_angle)) * available_thrust
-	var thrust_torque_nm := body_length_m * 0.5 * available_thrust * sinf(clampf(thrust_gimbal_rad, -deg_to_rad(15.0), deg_to_rad(15.0)))
+	var thrust_torque_nm := 0.0
 	var mass_flow := available_thrust / maxf(1.0, specific_impulse_s * FlightModelRef.STANDARD_GRAVITY)
 	var available_feed := propellant_kg if feed_limit_kg < 0.0 else minf(propellant_kg, maxf(0.0, feed_limit_kg))
 	var actual_flow := minf(mass_flow, available_feed / dt)
@@ -79,6 +79,7 @@ func step(delta_time_s: float, throttle: float, pitch_command_rad: float, wind_m
 		thrust_force = Vector2.ZERO
 		actual_flow = 0.0
 	propellant_burn(actual_flow * dt)
+	thrust_torque_nm = body_length_m * 0.5 * thrust_force.length() * sinf(clampf(thrust_gimbal_rad, -deg_to_rad(15.0), deg_to_rad(15.0)))
 	var gravity := FlightModelRef.EARTH_MU / pow(FlightModelRef.EARTH_RADIUS_M + maxf(0.0, position_m.y), 2.0)
 	acceleration_m_s2 = (thrust_force + drag_force + lift_force) / total_mass_kg() + Vector2(0.0, -gravity)
 	var moment_of_inertia := maxf(1.0, total_mass_kg() * body_length_m * body_length_m / 12.0)
