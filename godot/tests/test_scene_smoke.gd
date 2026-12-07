@@ -255,6 +255,9 @@ func _run_smoke_test() -> void:
 		push_error("Ship engines must remain running after hot-stage separation.")
 		quit(1)
 		return
+	# Separation hands Ship to autopilot. Explicitly return to MANUAL before
+	# testing a pilot-commanded single-engine shutdown.
+	vehicle.set_control_mode("MANUAL")
 	vehicle.set_engine_running(0,false)
 	if vehicle.get_running_engine_count() != 5:
 		push_error("Individual Ship engine shutdown did not update engine state.")
