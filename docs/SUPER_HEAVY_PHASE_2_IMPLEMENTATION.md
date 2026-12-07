@@ -30,7 +30,8 @@ Public sources do not provide production CAD, ring material specifications, tank
 - Separate LOX and methane inventories, mixture-ratio split, tank feed-pressure response, mass migration and simplified tank-derived inertia.
 - Existing grid-fin aerodynamic force/torque model retained and connected to entry guidance.
 - Initial boostback, entry and landing guidance command generation is connected to the booster physics loop when an autopilot recovery target is configured. V2 boostback defaults to a 13-engine roster; V3's high-thrust boostback profile selects all 33. Landing engine roster transitions through 13, 5 and 3 engines for the V3 profile.
-- Per-engine, tank, mass-property, guidance and ring state included in persistence and telemetry.
+- Per-engine, tank, mass-property, guidance, ring state and catch outcome included in persistence and telemetry.
+- Standalone two-contact Super Heavy catch controller with independent left/right Area3D sensors, position/velocity/attitude/load envelope checks, contact timeout, engine shutdown, caught/missed outcomes and no-teleport capture semantics.
 
 ### Hot-staging ring
 - New independent `HotStagingRing` component, rather than a decorative cylinder.
