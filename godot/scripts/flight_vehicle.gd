@@ -76,6 +76,14 @@ var dry_center_of_mass_local := Vector3(0.0,-2.5,0.0)
 var propellant_center_of_mass_local := Vector3(0.0,1.8,0.0)
 var center_of_mass_local := Vector3.ZERO
 var current_inertia_kg_m2 := Vector3.ZERO
+var structural_load_fraction := 0.0
+var peak_structural_load_fraction := 0.0
+var structural_damage_fraction := 0.0
+var structural_failure_triggered := false
+var _previous_velocity_for_loads := Vector3.ZERO
+var structural_max_q_pa := 55000.0
+var structural_max_axial_g := 5.0
+var structural_max_lateral_g := 3.0
 var initial_propellant_kg := 450000.0
 var atmosphere_settings := {"sea_level_density_kg_m3":1.225,"scale_height_m":8500.0,"gravity_m_s2":9.81,"wind_speed_m_s":0.0,"wind_direction_degrees":0.0}
 var autopilot_phase := "IDLE"
@@ -1342,6 +1350,33 @@ func _step_engine_transients(delta: float) -> void:
 		engine_gimbal_yaw_actual[i] = FlightModel.gimbal_step(engine_gimbal_yaw_actual[i],gimbal_target_yaw,engine_gimbal_rate_rad_s,delta)
 
 
+func _update_structural_loads(delta: float, gravity: float) -> void:
+	if structural_failure_triggered:
+		return
+	var safe_delta := maxf(delta,0.0001)
+	var measured_acceleration := (linear_velocity-_previous_velocity_for_loads)/safe_delta
+	var specific_acceleration := measured_acceleration-Vector3.DOWN*gravity
+	var longitudinal_axis := global_basis.y.normalized()
+	var axial_g := absf(specific_acceleration.dot(longitudinal_axis))/9.80665
+	var lateral_acceleration := specific_acceleration-longitudinal_axis*specific_acceleration.dot(longitudinal_axis)
+	var lateral_g := lateral_acceleration.length()/9.80665
+	var q_load_fraction := dynamic_pressure_pa/maxf(structural_max_q_pa,1.0)
+	var axial_load_fraction := axial_g/maxf(structural_max_axial_g,0.1)
+	var lateral_load_fraction := lateral_g/maxf(structural_max_lateral_g,0.1)
+	structural_load_fraction = maxf(q_load_fraction,maxf(axial_load_fraction,lateral_load_fraction))
+	peak_structural_load_fraction = maxf(peak_structural_load_fraction,structural_load_fraction)
+	structural_damage_fraction = FlightModel.overload_damage_step(structural_damage_fraction,structural_load_fraction,delta,0.04)
+	_previous_velocity_for_loads = linear_velocity
+	if structural_damage_fraction >= 1.0:
+		structural_failure_triggered = true
+		shutdown_all_engines()
+		control_mode = "MANUAL"
+		autopilot_phase = "STRUCTURAL_FAILURE"
+		last_flight_event = "STRUCTURAL_FAILURE"
+		last_flight_event_detail = "load_fraction=%.3f;peak_load_fraction=%.3f;damage_fraction=%.3f" % [structural_load_fraction,peak_structural_load_fraction,structural_damage_fraction]
+		flight_event_sequence += 1
+
+
 func _physics_process(delta: float) -> void:
 	var aero: Dictionary = config.get("aerodynamics", {})
 	var engines: Dictionary = config.get("engines", {})
@@ -1366,6 +1401,7 @@ func _physics_process(delta: float) -> void:
 	ambient_temperature_k = float(atmosphere.temperature_k)
 	dynamic_pressure_pa = 0.5 * density * air_speed * air_speed
 	max_q_pa = maxf(max_q_pa,dynamic_pressure_pa)
+	_update_structural_loads(delta,gravity)
 	var speed_of_sound := float(atmosphere.speed_of_sound_m_s)
 	mach_number = air_speed / maxf(speed_of_sound,1.0)
 	var thermal_alignment := absf(global_basis.y.normalized().dot(air_velocity.normalized())) if air_speed > 1.0 else 1.0
@@ -1788,6 +1824,9 @@ func get_persistent_state() -> Dictionary:
 		"engine_gimbal_yaw_actual":engine_gimbal_yaw_actual.duplicate(),
 		"engine_health_fraction":engine_health_fraction.duplicate(),
 		"flap_deflections_rad":current_flap_deflections.duplicate(),
+		"structural_damage_fraction":structural_damage_fraction,
+		"peak_structural_load_fraction":peak_structural_load_fraction,
+		"structural_failure_triggered":structural_failure_triggered,
 		"control_mode":control_mode,
 		"autopilot_phase":autopilot_phase,
 		"flight_plan_type":flight_plan_type,
@@ -1886,6 +1925,9 @@ func apply_persistent_state(state: Dictionary) -> void:
 	var saved_gimbal_pitch: Array = state.get("engine_gimbal_pitch_actual",[])
 	var saved_gimbal_yaw: Array = state.get("engine_gimbal_yaw_actual",[])
 	var saved_health: Array = state.get("engine_health_fraction",[])
+	structural_damage_fraction = clampf(float(state.get("structural_damage_fraction",0.0)),0.0,1.0)
+	peak_structural_load_fraction = maxf(float(state.get("peak_structural_load_fraction",0.0)),0.0)
+	structural_failure_triggered = bool(state.get("structural_failure_triggered",false))
 	var saved_flap_deflections: Array = state.get("flap_deflections_rad",[])
 	for i in range(mini(current_flap_deflections.size(),saved_flap_deflections.size())):
 		current_flap_deflections[i] = clampf(float(saved_flap_deflections[i]),-deg_to_rad(30.0),deg_to_rad(30.0))
@@ -2281,6 +2323,11 @@ func reset_flight_test() -> void:
 	mass = dry_mass_kg + propellant_remaining_kg
 	current_thrust_n = 0.0
 	dynamic_pressure_pa = 0.0
+	structural_load_fraction = 0.0
+	peak_structural_load_fraction = 0.0
+	structural_damage_fraction = 0.0
+	structural_failure_triggered = false
+	_previous_velocity_for_loads = Vector3.ZERO
 	ambient_pressure_pa = 101325.0
 	ambient_temperature_k = 288.15
 	convective_heat_flux_w_m2 = 0.0
@@ -2372,6 +2419,8 @@ func telemetry() -> Dictionary:
 		"ambient_pressure_pa":ambient_pressure_pa,"ambient_temperature_k":ambient_temperature_k,"speed_of_sound_m_s":sqrt(1.4*287.05*ambient_temperature_k),
 		"convective_heat_flux_w_m2":convective_heat_flux_w_m2,"peak_convective_heat_flux_w_m2":peak_convective_heat_flux_w_m2,"space_thermal_flux_w_m2":space_thermal_flux_w_m2,
 		"tps_surface_temperature_k":tps_surface_temperature_k,"tps_damage_fraction":tps_damage_fraction,
+		"structural_load_fraction":structural_load_fraction,"peak_structural_load_fraction":peak_structural_load_fraction,
+		"structural_damage_fraction":structural_damage_fraction,"structural_failure_triggered":structural_failure_triggered,
 		"mass_kg":mass,"dry_mass_kg":dry_mass_kg,"propellant_ratio":ratio,
 		"center_of_mass_local_m":[center_of_mass_local.x,center_of_mass_local.y,center_of_mass_local.z],
 		"inertia_kg_m2":[current_inertia_kg_m2.x,current_inertia_kg_m2.y,current_inertia_kg_m2.z],
