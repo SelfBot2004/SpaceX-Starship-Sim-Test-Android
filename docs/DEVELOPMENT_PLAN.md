@@ -215,3 +215,94 @@ The QA foundation carries forward the prior system:
 - Optional Cloudflare reporting to the existing D1 `debugtest` database and R2 `appdebugtest` bucket. Cloud ingestion is not configured or claimed live in this scaffold; local evidence remains authoritative.
 
 Current QA status: bootstrap smoke test is implemented but not yet executed; complete-flight campaign is BLOCKED until the new simulation runner exists; all physical-device tests are NOT RUN. See `qa/README.md` and `qa/DEVICE_ACCEPTANCE.md`.
+
+
+## 13. Execution game plan — implementation order
+
+This is the active task order. Work top-to-bottom; each milestone must leave the project runnable and add automated evidence.
+
+### Gate A — make the scaffold genuinely buildable
+1. Run GitHub Actions and fix project/config/import/export issues until a debug APK artifact is produced.
+2. Validate the main scene and diagnostics autoload in headless Godot.
+3. Confirm export template, Android SDK/JDK setup and package identity. Keep signing credentials out of Git.
+4. Record actual workflow URL, commit SHA and artifact SHA.
+Exit: CI green, headless smoke green, debug APK exported. This does not mean the APK has been installed on a phone.
+
+### Gate B — define the simulation contract
+1. Define versioned SimulationState, VehicleDefinition, StageDefinition, EngineDefinition, ScenarioDefinition and FlightEvent contracts.
+2. Fix coordinate convention, SI units, gravity direction, attitude sign, timestep, integration order and deterministic seed handling.
+3. Add schema validation and a sample Starship/Super Heavy preset using evidence-tagged preserved data.
+4. Build a pure simulation runner that advances without rendering/UI and emits telemetry/events.
+Exit: schema tests pass; deterministic replay matches within declared tolerances.
+
+### Gate C — first playable Starship flight
+1. Adapt the simplest relevant ascent model from stevederico/starship-sim into GDScript, preserving MIT attribution and documenting changed assumptions.
+2. Implement mass, gravity, thrust, throttle, fuel consumption, atmospheric density, drag and pitch control in SI units.
+3. Add fixed-step runner, scenario seed, telemetry/event recorder and restart.
+4. Add manual touch input and basic stability assist; use a temporary 2D/2.5D placeholder vehicle if necessary.
+5. Add regression scenarios for pad ignition, liftoff, throttle, pitch, fuel depletion, engine-out and deterministic repeat.
+Exit: repeatable player-controlled powered ascent; critical values logged; physics runner independent of UI.
+
+### Gate D — two-stage vehicle and hot staging
+1. Add stage graph and component mass accounting; fuel burn updates total mass and centre of mass.
+2. Add separate engine groups and stage-specific control authority.
+3. Implement hot-staging sequence, ignition/command/thrust states and separation impulse.
+4. Test premature separation, failed ignition, asymmetric thrust and insufficient propellant.
+5. Add preset selector first; only then build a compact editable vehicle configuration screen.
+Exit: repeatable full-stack launch and staging with mass/momentum continuity within declared model tolerances.
+
+### Gate E — orbital gameplay
+1. Add two-body orbital state, apoapsis/periapsis and stable-orbit classification.
+2. Add insertion/deorbit target guidance and a simple orbital map.
+3. Validate against independent reference cases and preserved research; label approximations.
+Exit: repeatable insertion into a target orbit and controlled deorbit setup.
+
+### Gate F — Starship return and landing
+1. Add entry interface, atmospheric drag/lift and dynamic-pressure telemetry.
+2. Add belly-flop attitude, flap authority, stability assist and energy management.
+3. Add flip trigger, landing burn, throttle envelope and touchdown/contact criteria.
+4. Test nominal, crosswind, low-propellant, engine-out and unstable-entry cases.
+Exit: repeatable successful landing and diagnostically useful failure cases.
+
+### Gate G — Super Heavy recovery and tower catch
+1. Add booster return state machine: boostback, entry, landing guidance and terminal approach.
+2. Add tower-relative geometry/velocity, catch go/no-go envelope and contact outcome classification.
+3. Add abort/divert and ocean landing; unsafe catch conditions must not be forced into success.
+4. Use catch-sim as a reference for outcome classification and controller tests, not as a wholesale 6-DOF dependency.
+Exit: reproducible booster recovery with successful catch, safe abort and divert outcomes.
+
+### Gate H — Starbase, content and presentation
+1. Build one optimised Starbase environment and simplified launch/catch tower.
+2. Add vehicle inspection, scenario selection, telemetry panels, event log, warnings and camera options.
+3. Add selected vehicle variants and mission presets after core loops are stable.
+4. Add art, particles, audio and polish only after performance budgets are measured.
+Exit: cohesive sandbox with launch, ship-return and booster-recovery loops accessible.
+
+### Gate I — QA campaign and release candidate
+1. Implement a campaign runner executing real scenarios headlessly, recording seeds/build/model versions, telemetry, events, outcomes and evidence.
+2. Run an initial 10-flight smoke campaign, fix defects, then scale to 40–80 complete flights using regression and randomized seeds.
+3. Have all 15 specialist review personas inspect the same candidate build/evidence; consolidate duplicates and block release on unresolved critical/high issues.
+4. Run the 10 physical-device acceptance tests on the Galaxy A15; capture APK SHA, install result, frame-time, memory, temperature and logs.
+5. Validate offline persistence and diagnostic export. Add optional Cloudflare upload only after local reporting is proven; test auth, D1/R2 reads/writes, retries and conflicts.
+6. Produce release notes, known limitations, attribution inventory and signed release APK through secure signing.
+Exit: documented green regression campaign, required device tests passed or explicitly waived, no critical/high blockers, verified release artifact and licence notices.
+
+### Work discipline
+- One small, reviewable change set per task; stay on rewrite/sfs-inspired-foundation until explicit merge approval.
+- Never delete the preserved research archive or import entire upstream game frameworks.
+- Do not build the full UI before the state contract exists; temporary debug controls are acceptable.
+- Every new physics behaviour gets at least one nominal and one failure regression case.
+- Record upstream repository, commit SHA, file path, licence, copyright notice and modifications for every code port.
+- QA findings create proposals and regression cases; they do not silently auto-edit or merge code.
+- If a gate fails, fix it before expanding scope. Never report a feature/build/flight/upload/device test complete without evidence.
+
+### Current execution position
+- Repository cleanup and research retention: completed.
+- Android application and QA scaffold: committed; CI result still requires verification.
+- Initial code-reuse candidate audit: completed; exact source commits and file-level records must be pinned before copying code.
+- Simulation state contract: not started.
+- Flight physics and playable gameplay: not started.
+- Automated flight campaign: blocked until simulation scenarios exist.
+- Physical-device acceptance: not run until a suitable APK and playable systems exist.
+
+**Immediate next task: Gate A.** Verify the scaffold can export a CI APK. Then proceed to Gate B and Gate C without building the full editor or environment prematurely.
