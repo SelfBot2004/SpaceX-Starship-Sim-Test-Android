@@ -487,3 +487,4 @@ Production gates: directional silhouette comparison; material-channel inspection
 - [ ] Install and profile on the Galaxy A15; verify frame pacing, memory and thermal performance.
 
 - [x] Add separate player-facing selectors for the Ship and Booster return towers to the flight console.
+- [x] Add a manual Ship tower-catch attempt action with visible acceptance/rejection status.
