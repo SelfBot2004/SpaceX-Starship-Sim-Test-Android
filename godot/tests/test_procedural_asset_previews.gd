@@ -97,12 +97,32 @@ func _test_raptor_variants(failures: Array[String]) -> void:
 		await process_frame
 		if not _has_named_node(instance, "Regenerative_nozzle_bell"):
 			failures.append("Raptor variant %d: regenerative nozzle geometry missing" % variant)
+		else:
+			var nozzle := _find_mesh_node(instance, "Regenerative_nozzle_bell")
+			if nozzle == null or nozzle.mesh == null or nozzle.mesh.get_surface_count() == 0:
+				failures.append("Raptor variant %d: nozzle surface missing" % variant)
+			else:
+				var arrays: Array = nozzle.mesh.surface_get_arrays(0)
+				var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+				var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+				var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+				if vertices.is_empty() or normals.size() != vertices.size() or uvs.size() != vertices.size():
+					failures.append("Raptor variant %d: nozzle vertex, normal or UV arrays are incomplete" % variant)
 		if variant < 2 and not _has_named_node(instance, "External_turbopump_module_proxy"):
 			failures.append("Raptor 2 variant %d: external equipment proxy missing" % variant)
 		if variant >= 2 and _has_named_node(instance, "External_turbopump_module_proxy"):
 			failures.append("Raptor 3 variant %d: legacy external equipment proxy should be absent" % variant)
 		instance.queue_free()
 		await process_frame
+
+func _find_mesh_node(node: Node, target_name: String) -> MeshInstance3D:
+	if node.name == target_name and node is MeshInstance3D:
+		return node as MeshInstance3D
+	for child in node.get_children():
+		var found := _find_mesh_node(child, target_name)
+		if found != null:
+			return found
+	return null
 
 func _has_named_node(node: Node, target_name: String) -> bool:
 	if node.name == target_name:
