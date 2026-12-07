@@ -51,7 +51,7 @@ func _run() -> void:
 	var aero_force: Vector3 = aero.get("total_force_n", Vector3.ZERO)
 	_expect(aero_force.z < 0.0, "Grid-fin drag must oppose relative airflow.")
 	_expect(aero_force.x > 0.0, "Positive fin deflection must generate force along the configured lift direction.")
-	_expect(is_equal_approx(aero_force.x,900.0,0.02), "Grid-fin lift must use average actuator deflection over the simulation step.")
+	_expect(absf(aero_force.x - 900.0) < 0.02, "Grid-fin lift must use average actuator deflection over the simulation step.")
 	_expect(not booster.simulate_aerodynamic_step(Vector3.ZERO, -1.0, false).get("valid", true), "Negative atmospheric density must be rejected.")
 
 	var saved: Dictionary = booster.get_persistent_state()
