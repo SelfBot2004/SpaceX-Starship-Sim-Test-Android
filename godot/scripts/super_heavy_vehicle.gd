@@ -40,9 +40,13 @@ func configure(configuration: Dictionary) -> bool:
 		var thrust := float(item.get("max_thrust_n", 0.0))
 		var isp := float(item.get("specific_impulse_s", 0.0))
 		var position := _vector_from_value(item.get("position_m", Vector3.ZERO))
+		var start_rate := float(item.get("start_spool_rate_per_s",0.0))
+		var shutdown_rate := float(item.get("shutdown_spool_rate_per_s",start_rate))
 		if engine_id.is_empty() or seen_ids.has(engine_id) or not is_finite(thrust) or thrust <= 0.0:
 			return false
 		if not is_finite(isp) or isp <= 0.0 or not position.is_finite():
+			return false
+		if not is_finite(start_rate) or start_rate < 0.0 or not is_finite(shutdown_rate) or shutdown_rate < 0.0:
 			return false
 		seen_ids[engine_id] = true
 		validated_engines.append({
@@ -50,7 +54,13 @@ func configure(configuration: Dictionary) -> bool:
 			"max_thrust_n": thrust,
 			"specific_impulse_s": isp,
 			"position_m": position,
-			"running": false
+			"running": false,
+			"target_running": false,
+			"spool_fraction": 0.0,
+			"start_spool_rate_per_s": start_rate,
+			"shutdown_spool_rate_per_s": shutdown_rate,
+			"failed": false,
+			"failure_reason": ""
 		})
 
 	var validated_surfaces: Array[Dictionary] = []
@@ -120,7 +130,21 @@ func set_engine_running(engine_id: String, running: bool) -> bool:
 		return false
 	for index in range(engine_states.size()):
 		if str(engine_states[index]["id"]) == engine_id:
-			engine_states[index]["running"] = running
+			if running and bool(engine_states[index].get("failed",false)):
+				return false
+			engine_states[index]["target_running"] = running
+			return true
+	return false
+
+
+func set_engine_failed(engine_id: String, reason: String) -> bool:
+	if not configured or reason.strip_edges().is_empty():
+		return false
+	for index in range(engine_states.size()):
+		if str(engine_states[index]["id"]) == engine_id:
+			engine_states[index]["failed"] = true
+			engine_states[index]["failure_reason"] = reason.strip_edges()
+			engine_states[index]["target_running"] = false
 			return true
 	return false
 
@@ -153,10 +177,17 @@ func simulate_propulsion_step(delta_s: float, apply_to_body: bool = true) -> Dic
 	var requested_thrust := 0.0
 	var active_count := 0
 	var active_engines: Array[Dictionary] = []
-	for engine in engine_states:
-		if not bool(engine.get("running", false)):
-			continue
-		var thrust := float(engine["max_thrust_n"]) * throttle_command
+	for index in range(engine_states.size()):
+		var engine: Dictionary = engine_states[index]
+		var current_spool := clampf(float(engine.get("spool_fraction",0.0)),0.0,1.0)
+		var target_spool := 1.0 if bool(engine.get("target_running",false)) and not bool(engine.get("failed",false)) else 0.0
+		var spool_rate := float(engine.get("start_spool_rate_per_s",0.0)) if target_spool > current_spool else float(engine.get("shutdown_spool_rate_per_s",0.0))
+		var next_spool := target_spool if spool_rate <= 0.0 else move_toward(current_spool,target_spool,spool_rate*delta_s)
+		var average_spool := (current_spool + next_spool) * 0.5
+		engine["spool_fraction"] = next_spool
+		engine["running"] = next_spool > 0.0001
+		engine_states[index] = engine
+		var thrust := float(engine["max_thrust_n"]) * throttle_command * average_spool
 		if thrust <= 0.0:
 			continue
 		var flow := thrust / (float(engine["specific_impulse_s"]) * STANDARD_GRAVITY_M_S2)
@@ -184,8 +215,13 @@ func simulate_propulsion_step(delta_s: float, apply_to_body: bool = true) -> Dic
 	if propellant_remaining_kg <= 0.0:
 		for index in range(engine_states.size()):
 			engine_states[index]["running"] = false
+			engine_states[index]["target_running"] = false
+			engine_states[index]["spool_fraction"] = 0.0
 			active_count = 0
 
+	var spool_fractions: Array[float] = []
+	for engine in engine_states:
+		spool_fractions.append(float(engine.get("spool_fraction",0.0)))
 	var spool_fractions: Array[float] = []
 	for engine in engine_states:
 		spool_fractions.append(float(engine.get("spool_fraction",0.0)))
@@ -197,6 +233,7 @@ func simulate_propulsion_step(delta_s: float, apply_to_body: bool = true) -> Dic
 		"propellant_remaining_kg": propellant_remaining_kg,
 		"mass_kg": mass,
 		"active_engine_count": active_count,
+		"engine_spool_fractions": spool_fractions,
 		"fuel_limited": delivery_fraction < 1.0,
 		"delivery_fraction": delivery_fraction
 	}
@@ -313,12 +350,22 @@ func apply_persistent_state(state: Dictionary) -> bool:
 	for item in saved_engines:
 		if not item is Dictionary:
 			return false
-		saved_by_id[str(item.get("id", ""))] = bool(item.get("running", false))
+		saved_by_id[str(item.get("id", ""))] = item
 	for index in range(engine_states.size()):
 		var engine_id := str(engine_states[index]["id"])
 		if not saved_by_id.has(engine_id):
 			return false
-		engine_states[index]["running"] = bool(saved_by_id[engine_id])
+		var saved_engine: Dictionary = saved_by_id[engine_id]
+		var spool := float(saved_engine.get("spool_fraction",1.0 if bool(saved_engine.get("running",false)) else 0.0))
+		if not is_finite(spool) or spool < 0.0 or spool > 1.0:
+			return false
+		engine_states[index]["spool_fraction"] = spool
+		engine_states[index]["running"] = spool > 0.0001
+		engine_states[index]["target_running"] = bool(saved_engine.get("target_running",saved_engine.get("running",false)))
+		engine_states[index]["failed"] = bool(saved_engine.get("failed",false))
+		engine_states[index]["failure_reason"] = str(saved_engine.get("failure_reason",""))
+		if bool(engine_states[index]["failed"]):
+			engine_states[index]["target_running"] = false
 	var saved_surfaces: Variant = state.get("aerodynamic_surfaces", [])
 	if not saved_surfaces is Array or saved_surfaces.size() != aerodynamic_surfaces.size():
 		return false
