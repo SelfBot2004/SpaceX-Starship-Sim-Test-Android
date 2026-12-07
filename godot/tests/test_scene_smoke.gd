@@ -15,20 +15,34 @@ func _run_smoke_test() -> void:
 
 	var scene := packed.instantiate()
 	root.add_child(scene)
-	await process_frame
-	await physics_frame
+	for frame in range(12):
+		await process_frame
+		await physics_frame
+		if scene.get("stack_controller") != null and scene.get("hud") != null:
+			break
 
 	var vehicle := scene.get("vehicle") as FlightVehicle
+	var booster := scene.get("booster") as SuperHeavyVehicle
+	var stack_controller := scene.get("stack_controller") as TwoStageStackController
 	var hud := scene.get("hud") as FlightHud
-	if vehicle == null:
-		push_error("Main scene did not create a FlightVehicle.")
+	if vehicle == null or booster == null or stack_controller == null:
+		push_error("Main scene must create Ship, Super Heavy and the two-stage stack controller.")
 		quit(1)
 		return
-	if not is_equal_approx(vehicle.global_position.x,-120.0) or vehicle.get_altitude_m() > 1.0:
-		push_error("Vehicle should spawn on the offset ground launch pad.")
+	if not is_equal_approx(vehicle.global_position.x,-120.0) or not is_equal_approx(booster.global_position.x,-120.0) or booster.global_position.y > 2.0:
+		push_error("Two-stage stack should spawn over the offset ground launch mount.")
+		quit(1)
+		return
+	if vehicle.global_position.y < 90.0 or not is_instance_valid(stack_controller.interstage_joint):
+		push_error("Ship should be positioned above Super Heavy with a live interstage constraint.")
 		quit(1)
 		return
 	var skirt_bottom_y := vehicle.global_position.y - 22.5
+	var booster_top_y := booster.global_position.y + booster.visual_overall_height
+	if skirt_bottom_y <= booster_top_y:
+		push_error("Ship aft skirt must clear the booster nose without collider interpenetration.")
+		quit(1)
+		return
 	var launch_mount := scene.get_node_or_null("ActiveLaunchSite/LaunchMount")
 	if launch_mount == null or launch_mount.get_child_count() < 9:
 		push_error("Eight-point fixed launch mount must support the Starship skirt.")
@@ -167,47 +181,56 @@ func _run_smoke_test() -> void:
 		quit(1)
 		return
 
-	# Ground servicing remains armed, but its transfer interlock must inhibit flow once engines are commanded.
+	# Main-app launch now drives the real two-stage stack. Ground servicing must
+	# stop while the booster is producing thrust, even though Ship engines are inhibited.
 	var active_mechazilla := scene.get("mechazilla") as MechazillaOperations
 	var fuel_transfer_before := 0.0
 	if active_mechazilla != null:
 		active_mechazilla.fuel_service_active = true
 		fuel_transfer_before = active_mechazilla.fuel_transferred_this_session_kg
-	var initial_mass := vehicle.mass
-	var initial_propellant := vehicle.propellant_remaining_kg
-	vehicle.set_throttle(1.0)
-	# Engine ignition and throttle response are intentionally finite; allow the
-	# configured ignition delay, stagger and spool-up before checking powered thrust.
-	for frame in range(72):
+	var initial_booster_mass := booster.mass
+	var initial_booster_propellant := booster.propellant_remaining_kg
+	var launch_start_y := booster.global_position.y
+	scene.call("_on_launch_requested")
+	for frame in range(180):
 		await physics_frame
-	if vehicle.current_thrust_n <= 0.0:
-		push_error("Throttle command did not produce thrust.")
+	if float(stack_controller.last_shared_ascent_result.get("thrust_n",0.0)) <= 0.0:
+		push_error("Main-app launch did not deliver Super Heavy thrust to the coupled stack.")
 		quit(1)
 		return
-	if vehicle.propellant_remaining_kg >= initial_propellant:
-		push_error("Propellant did not decrease during powered operation; before=%.3f kg after=%.3f kg." % [initial_propellant,vehicle.propellant_remaining_kg])
+	if booster.propellant_remaining_kg >= initial_booster_propellant or booster.mass >= initial_booster_mass:
+		push_error("Super Heavy propellant consumption must reduce booster mass during ascent.")
 		quit(1)
 		return
-	if vehicle.mass >= initial_mass:
-		push_error("Vehicle mass did not decrease as propellant was consumed.")
+	if booster.global_position.y <= launch_start_y + 0.1:
+		push_error("Two-stage powered physics did not lift the stack clear of the launch mount.")
 		quit(1)
 		return
 	if active_mechazilla != null and active_mechazilla.fuel_transferred_this_session_kg > fuel_transfer_before:
-		push_error("Ground propellant servicing must interlock while engines are commanded or producing thrust.")
+		push_error("Ground propellant servicing must interlock while booster engines are commanded or producing thrust.")
 		quit(1)
 		return
-
-	var launch_start_y := vehicle.global_position.y
-	for frame in range(180):
+	scene.call("_on_stage_action_requested")
+	for frame in range(120):
 		await physics_frame
-	if vehicle.global_position.y <= launch_start_y + 0.1:
-		push_error("Powered 3D physics test did not lift the vehicle clear of the pad.")
+		if booster.hot_staging_ring.is_separation_ready():
+			break
+	if not booster.hot_staging_ring.is_separation_ready():
+		push_error("Main-app Ship ignition must expose and clear the hot-staging ring before separation.")
 		quit(1)
 		return
-
-	vehicle.set_engine_running(0, false)
+	scene.call("_on_stage_action_requested")
+	if not stack_controller.separation_complete or booster.flight_phase != "BOOSTBACK":
+		push_error("Main-app stage separation must release the Ship and hand the booster to boostback.")
+		quit(1)
+		return
+	if vehicle.get_running_engine_count() != 6:
+		push_error("Ship engines must remain running after hot-stage separation.")
+		quit(1)
+		return
+	vehicle.set_engine_running(0,false)
 	if vehicle.get_running_engine_count() != 5:
-		push_error("Individual engine shutdown did not update engine state.")
+		push_error("Individual Ship engine shutdown did not update engine state.")
 		quit(1)
 		return
 
@@ -216,14 +239,14 @@ func _run_smoke_test() -> void:
 		push_error("The runtime main menu must expose exactly four independent World slots.")
 		quit(1)
 		return
-	scene.call("_on_world_selected",0)
+	await scene.call("_on_world_selected",0)
 	vehicle.freeze = true
 	vehicle.global_position = Vector3(15.0,325.0,-8.0)
 	vehicle.linear_velocity = Vector3.ZERO
 	scene.call("_save_active_world","world_isolation_smoke")
 	scene.call("_exit_to_menu")
-	scene.call("_on_world_selected",1)
-	if absf(vehicle.global_position.x+120.0) > 0.1 or vehicle.get_altitude_m() > 1.0:
+	await scene.call("_on_world_selected",1)
+	if absf(vehicle.global_position.x+120.0) > 0.1 or vehicle.global_position.y < 90.0 or scene.get("booster") == null:
 		push_error("A new World must start at its own default launch pad, not inherit the previous World vehicle.")
 		quit(1)
 		return
@@ -233,7 +256,7 @@ func _run_smoke_test() -> void:
 		return
 	for facility in FacilityRegistry.all_facilities():
 		var facility_id := str(facility.get("id",""))
-		if not scene.call("_set_launch_site",facility_id,true):
+		if not await scene.call("_set_launch_site",facility_id,true):
 			push_error("Facility selection failed for %s." % facility_id)
 			quit(1)
 			return
@@ -283,7 +306,7 @@ func _run_smoke_test() -> void:
 		return
 	vehicle.landing_destination_id = "LAUNCH_SITE"
 	scene.call("_restore_destination_target")
-	if not scene.call("_set_launch_site","CATCH_TOWER_WEST",true):
+	if not await scene.call("_set_launch_site","CATCH_TOWER_WEST",true):
 		push_error("Catch-only facility must remain selectable.")
 		quit(1)
 		return
@@ -292,17 +315,17 @@ func _run_smoke_test() -> void:
 		push_error("Catch-only facility must support recovery while rejecting launch servicing and countdown.")
 		quit(1)
 		return
-	scene.call("_on_flight_plan_requested",{"type":"SUBORBITAL","launch_site_id":"CATCH_TOWER_WEST","destination_id":"LAUNCH_SITE"})
+	await scene.call("_on_flight_plan_requested",{"type":"SUBORBITAL","launch_site_id":"CATCH_TOWER_WEST","destination_id":"LAUNCH_SITE"})
 	scene.call("_on_launch_requested")
 	if vehicle.autopilot_phase != "IDLE" or scene.get("mechazilla").site_id != "CATCH_TOWER_WEST":
 		push_error("Recovery-only facilities must reject both flight-plan launch and direct launch requests.")
 		quit(1)
 		return
-	if not scene.call("_set_launch_site","KENNEDY",true) or not scene.get("kennedy_scenery").visible or absf(scene.get("site_root").position.x-10000.0) > 0.1:
+	if not await scene.call("_set_launch_site","KENNEDY",true) or not scene.get("kennedy_scenery").visible or absf(scene.get("site_root").position.x-10000.0) > 0.1:
 		push_error("Kennedy selection must move the active site and reveal the VAB/SLS scenery.")
 		quit(1)
 		return
-	if not scene.call("_set_launch_site","OLM_COMPLEX_NORTH",true):
+	if not await scene.call("_set_launch_site","OLM_COMPLEX_NORTH",true):
 		push_error("Secondary OLM must remain selectable after Kennedy operations.")
 		quit(1)
 		return
@@ -315,7 +338,7 @@ func _run_smoke_test() -> void:
 		return
 	scene.call("_exit_to_menu")
 	scene.call("_on_world_selected",1)
-	if scene.get("launch_site_id") != "OLM_COMPLEX_NORTH" or scene.get("kennedy_scenery").visible or vehicle.global_position.distance_to(Vector3(-1100.0,25.125,180.0)) > 0.1:
+	if scene.get("launch_site_id") != "OLM_COMPLEX_NORTH" or scene.get("kennedy_scenery").visible or vehicle.global_position.distance_to(Vector3(-1100.0,100.65,180.0)) > 0.1:
 		push_error("World 2 must independently restore its secondary OLM facility selection and launch-pad position.")
 		quit(1)
 		return
