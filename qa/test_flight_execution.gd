@@ -24,6 +24,27 @@ func _run() -> void:
 	orbital_body.thrust_vacuum_n = 0.0
 	orbital_body.step(1.0, 0.0, 0.0)
 	_check(absf(orbital_body.velocity_m_s.y) < 0.01, "Circular velocity balances radial gravity in curved-Earth model")
+	var roll_body := FlightBodyModel.new()
+	var no_roll_body := FlightBodyModel.new()
+	roll_body.powered = false
+	no_roll_body.powered = false
+	roll_body.thrust_vacuum_n = 0.0
+	no_roll_body.thrust_vacuum_n = 0.0
+	roll_body.position_m = Vector2(0.0, 1000.0)
+	no_roll_body.position_m = Vector2(0.0, 1000.0)
+	roll_body.velocity_m_s = Vector2(100.0, 250.0)
+	no_roll_body.velocity_m_s = Vector2(100.0, 250.0)
+	for roll_step in range(60):
+		roll_body.step(1.0 / 60.0, 0.0, 0.0, Vector2.ZERO, -1.0, 0.0, 1.0)
+		no_roll_body.step(1.0 / 60.0, 0.0, 0.0)
+	_check(roll_body.axial_roll_rad > 0.1, "Axial roll command rotates the visual roll state")
+	_check(roll_body.position_m.distance_to(no_roll_body.position_m) < 0.000001, "Axial roll does not alter 2D flight trajectory")
+	_check(roll_body.velocity_m_s.distance_to(no_roll_body.velocity_m_s) < 0.000001, "Axial roll does not alter planar flight velocity")
+	_check(roll_body.telemetry().has("axial_roll_deg"), "Telemetry reports axial roll angle")
+	var roll_snapshot: Dictionary = roll_body.to_dict()
+	var restored_roll_body := FlightBodyModel.new()
+	_check(restored_roll_body.from_dict(roll_snapshot), "Axial roll state restores from flight snapshot")
+	_check(is_equal_approx(restored_roll_body.axial_roll_rad, roll_body.axial_roll_rad), "Axial roll angle survives save/load")
 	var orbital_sample: Dictionary = orbital_body.telemetry()
 	var apsides: Dictionary = orbital_sample.get("orbital_apsides", {})
 	_check(bool(apsides.get("valid", false)), "Flight telemetry derives a valid inertial orbital state")
