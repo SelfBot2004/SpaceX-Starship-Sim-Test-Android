@@ -350,7 +350,8 @@
     "mechazilla_visual_articulation_pivots_created": true,
     "mechazilla_physical_actuation_simulation_created": false,
     "olm_modular_deluge_pipework_created": true,
-    "olm_fluid_simulation_created": false
+    "olm_fluid_simulation_created": false,
+    "raptor_turbomachinery_subassembly_proxies_created": true
   },
   "godot_project_root": "godot/",
   "asset_gallery_scene": "godot/scenes/asset_gallery.tscn",
