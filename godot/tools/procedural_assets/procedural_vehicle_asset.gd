@@ -388,7 +388,7 @@ func _build_booster_internal_systems(root: Node3D, seg: int, lod: int, generatio
 			var angle := TAU * float(slot) / float(ring_count)
 			var radius := 1.55 if centre_group else 3.0
 			var engine_mount := Node3D.new()
-			engine_mount.name = ("Centre" if centre_group else "Outer") + "_engine_mount_proxy_%02d" % engine_index
+			engine_mount.name = "%s_engine_mount_proxy_%02d" % ["Centre" if centre_group else "Outer", engine_index]
 			engine_mount.position = Vector3(cos(angle) * radius, 1.2, sin(angle) * radius)
 			root.add_child(engine_mount)
 			_lathe(engine_mount, [Vector2(0.46, -0.2), Vector2(0.5, 0.0), Vector2(0.46, 0.2)], 12, structure_material, "Engine_interface_ring")
