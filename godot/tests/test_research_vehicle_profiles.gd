@@ -26,6 +26,7 @@ func _run_tests() -> void:
 	_expect(ResearchCatalog.get_failure_scenario("none").size() > 0,"No-failure baseline must be available.")
 	_expect(ResearchCatalog.get_failure_scenario("generic_ascent_engine_out_training").size() > 0,"Generic engine-out training must be an explicit optional scenario.")
 	_expect(ResearchCatalog.get_failure_scenario("sn15_post_landing_fire_suppression").size() > 0,"SN15 post-landing fire response should be an optional scenario.")
+	_expect(str(ResearchCatalog.get_failure_scenario("sn11_fire_controller_hard_start").get("weather_preset","")) == "FOG","SN11 optional challenge should include a qualitative low-visibility weather preset.")
 	var flight_records := HistoricalFlightCatalog.get_records()
 	_expect(flight_records.size() == 20,"The in-game flight-history browser should contain SN8–SN15 and IFT-01–IFT-15 records.")
 	var ift15 := HistoricalFlightCatalog.get_record("IFT-15")
