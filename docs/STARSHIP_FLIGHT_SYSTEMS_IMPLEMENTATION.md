@@ -45,6 +45,11 @@ This remains a game simulation, not an engineering-grade digital twin or validat
 
 ## Verification
 
+Latest branch verification (Godot 4.4.1 CI):
+- Godot Prototype Validation: PASS, including project import, flight-model regression, integrated Starship systems, main-scene powered-vehicle smoke test, autopilot/landing/atmosphere and four-World persistence tests.
+- The 10-scenario gameplay QA stage passes, including the 6 km Starship ascent/belly-flop/flip/catch phase test.
+- The wider Gameplay QA workflow continues beyond Starship and currently stops later in the separate Super Heavy propulsion/persistence suite (`Restored booster must retain remaining propellant`). That is outside this Starship-only milestone and has not been changed here.
+
 The CI gameplay QA workflow now runs:
 - Existing flight-model regression tests, extended for rate limiting, engine spool response, combined mass properties and bounded TPS damage.
 - A new integrated Starship flight-systems suite checking six independent engine states, ignition delay, progressive throttle, gimbal rate limits, engine failure interlocks, changing rigid-body mass/centre-of-mass/inertia and persistent-state coverage.
