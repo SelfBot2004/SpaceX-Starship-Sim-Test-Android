@@ -293,6 +293,19 @@ func _update_stage_operations(delta: float) -> void:
 		hud.set_stage_control_state("HIDDEN")
 		return
 
+	# A staging command can arrive while an engine restart cooldown from
+	# booster ascent is still active. Keep the ignition request latched and retry
+	# each eligible engine as soon as its cooldown clears instead of silently
+	# leaving the Ship at zero thrust after a one-shot rejected start.
+	for engine_index in range(vehicle.engine_running.size()):
+		if vehicle.engine_running[engine_index]:
+			continue
+		if engine_index >= vehicle.engine_restart_cooldown_remaining_s.size() or vehicle.engine_restart_cooldown_remaining_s[engine_index] > 0.0:
+			continue
+		if engine_index < vehicle.engine_health_fraction.size() and vehicle.engine_health_fraction[engine_index] <= 0.0:
+			continue
+		vehicle.set_engine_running(engine_index,true)
+
 	var ship_thrust_n := 0.0
 	var throttle_sum := 0.0
 	var active_engine_count := 0
