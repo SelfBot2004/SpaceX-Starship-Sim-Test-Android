@@ -36,6 +36,7 @@ func _run() -> void:
 	var captured_ship_position := simulator.vehicle.position_m
 	simulator.step(1.0 / 60.0)
 	_check(simulator.vehicle.position_m.is_equal_approx(captured_ship_position), "Captured ship remains held at the tower")
+	_check(not simulator.vehicle.powered, "Captured ship remains safed after capture")
 	simulator.booster_body = FlightBody.new()
 	simulator.booster_body.position_m = Vector2(0.0, 50.0)
 	simulator.booster_body.velocity_m_s = Vector2.ZERO
