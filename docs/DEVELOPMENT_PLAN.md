@@ -408,3 +408,11 @@ This ledger records code that has been added to the rewrite branch; it does not 
 - Expanded the default mission plan to include ascent, upper-stage pre-ignition, stage separation, orbital insertion, ship return and engine cutoff.
 - Added regression tests for circular-orbit balance, orbital telemetry, deorbit commands, landing lateral braking, touchdown safety and save/restore. Added an end-to-end launch-to-landing acceptance test to CI.
 - All new runtime and end-to-end tests remain unverified until a Godot CI runner executes them. The orbital and atmospheric models are still simplified 2D approximations; no physical Mechazilla contact/catch is implemented.
+
+### Full-mission integration follow-up
+
+- Added a non-blocking booster-return start step immediately after stage separation, allowing Super Heavy recovery guidance to run concurrently while Starship continues orbital insertion and return.
+- Added mission event records for orbital guidance engagement/completion, booster recovery engagement/catch-envelope arrival, ship entry engagement, touchdown and engine cutoff.
+- Improved booster terminal braking so its vertical-speed target approaches the catch envelope at low sink rate.
+- Added selectable pause/resume and clarified the full mission controls in the playtest guide.
+- The end-to-end acceptance test now tracks orbital insertion, entry guidance, booster recovery engagement and safe ship touchdown. CI is still queued, so these are implementation targets rather than passed results.
