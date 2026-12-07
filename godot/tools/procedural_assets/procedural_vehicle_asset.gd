@@ -391,7 +391,7 @@ func _build_booster_internal_systems(root: Node3D, seg: int, lod: int, generatio
 			engine_mount.name = ("Centre" if centre_group else "Outer") + "_engine_mount_proxy_%02d" % engine_index
 			engine_mount.position = Vector3(cos(angle) * radius, 1.2, sin(angle) * radius)
 			root.add_child(engine_mount)
-			_cylinder(engine_mount, "Engine_interface_ring", 0.48, 0.42, Vector3.ZERO, structure_material, 12)
+			_lathe(engine_mount, [Vector2(0.46, -0.2), Vector2(0.5, 0.0), Vector2(0.46, 0.2)], 12, structure_material, "Engine_interface_ring")
 			_lathe(engine_mount, [Vector2(0.22, 0.0), Vector2(0.34, -0.35), Vector2(0.48, -1.0), Vector2(0.6, -1.6)], 12, engine_material, "Raptor_engine_envelope_proxy")
 		if generation == 4:
 			_lathe(root, [Vector2(4.42, 65.0), Vector2(4.42, 66.4)], seg, structure_material, "Integrated_hot_stage_interface_internal_proxy")
