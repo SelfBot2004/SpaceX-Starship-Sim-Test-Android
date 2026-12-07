@@ -29,6 +29,10 @@ signal flight_plan_requested(plan: Dictionary)
 signal world_selected(slot_index: int)
 signal world_reset_requested(slot_index: int)
 signal mechazilla_command_requested(command_name: String)
+signal stage_action_requested
+signal diagnostics_refresh_requested
+signal diagnostics_action_requested(issue_id: String, action: String)
+signal diagnostics_filter_changed(severity: String, status: String)
 
 var telemetry_label: Label
 var vehicle_status_label: Label
@@ -38,6 +42,7 @@ var vehicle_profile_info_label: Label
 var failure_scenario_info_label: Label
 var plan_altitude_label: Label
 var fire_suppression_button: Button
+var stage_action_button: Button
 var flight_history_window: Window
 var historical_flight_selector: OptionButton
 var historical_flight_info_label: Label
@@ -79,6 +84,105 @@ var pending_world_reset_slot := -1
 var attitude_pad: PanelContainer
 var held_attitude: Dictionary = {}
 var pilot_ui_visible := false
+var diagnostics_window: Window
+var diagnostics_text: TextEdit
+var diagnostics_status_label: Label
+var diagnostics_report := "No diagnostic report is available yet."
+var diagnostics_issue_id_input: LineEdit
+var diagnostics_severity_filter: OptionButton
+var diagnostics_status_filter: OptionButton
+
+
+func set_diagnostics_report(report: String, summary: Dictionary) -> void:
+	diagnostics_report = report
+	var counts: Dictionary = summary.get("counts",{})
+	var open_count := int(summary.get("open_issues",0))
+	var highest := str(summary.get("highest_open_severity","NONE"))
+	if diagnostics_status_label != null:
+		diagnostics_status_label.text = "WORLD %s  |  %d ACTIVE  |  %s" % [str(summary.get("world_id","—")),open_count,highest]
+		if highest == "CRITICAL":
+			diagnostics_status_label.add_theme_color_override("font_color",Color(1.0,0.28,0.22))
+		elif highest == "ERROR":
+			diagnostics_status_label.add_theme_color_override("font_color",Color(1.0,0.58,0.24))
+		else:
+			diagnostics_status_label.add_theme_color_override("font_color",Color(0.62,0.82,0.92))
+	if diagnostics_text != null and is_instance_valid(diagnostics_text):
+		diagnostics_text.text = diagnostics_report
+
+
+func _open_diagnostics_window() -> void:
+	diagnostics_refresh_requested.emit()
+	if diagnostics_window == null or not is_instance_valid(diagnostics_window):
+		diagnostics_window = Window.new()
+		diagnostics_window.title = "FLIGHT DIAGNOSTICS"
+		var available_size := get_viewport().get_visible_rect().size
+		diagnostics_window.size = Vector2i(maxi(320,mini(760,int(available_size.x)-24)),maxi(300,mini(620,int(available_size.y)-48)))
+		diagnostics_window.min_size = Vector2i(mini(480,diagnostics_window.size.x),mini(360,diagnostics_window.size.y))
+		diagnostics_window.transient = true
+		add_child(diagnostics_window)
+		var layout := VBoxContainer.new()
+		layout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		layout.add_theme_constant_override("separation",8)
+		diagnostics_window.add_child(layout)
+		diagnostics_status_label = Label.new()
+		diagnostics_status_label.text = "Loading diagnostic status..."
+		diagnostics_status_label.add_theme_font_size_override("font_size",14)
+		layout.add_child(diagnostics_status_label)
+		diagnostics_text = TextEdit.new()
+		diagnostics_text.editable = false
+		diagnostics_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		diagnostics_text.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+		diagnostics_text.add_theme_font_size_override("font_size",13)
+		layout.add_child(diagnostics_text)
+		var filters := HBoxContainer.new()
+		layout.add_child(filters)
+		diagnostics_severity_filter = OptionButton.new()
+		for filter_name in ["ALL", "INFO", "WARNING", "ERROR", "CRITICAL"]:
+			diagnostics_severity_filter.add_item(filter_name)
+		diagnostics_severity_filter.item_selected.connect(func(_index: int): _emit_diagnostics_filter())
+		filters.add_child(diagnostics_severity_filter)
+		diagnostics_status_filter = OptionButton.new()
+		for filter_name in ["ALL", "OPEN", "ACKNOWLEDGED", "RESOLVED"]:
+			diagnostics_status_filter.add_item(filter_name)
+		diagnostics_status_filter.item_selected.connect(func(_index: int): _emit_diagnostics_filter())
+		filters.add_child(diagnostics_status_filter)
+		var issue_actions := HBoxContainer.new()
+		layout.add_child(issue_actions)
+		diagnostics_issue_id_input = LineEdit.new()
+		diagnostics_issue_id_input.placeholder_text = "Issue ID (e.g. FD-000001)"
+		diagnostics_issue_id_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		issue_actions.add_child(diagnostics_issue_id_input)
+		var acknowledge_button := Button.new()
+		acknowledge_button.text = "ACKNOWLEDGE"
+		acknowledge_button.pressed.connect(func(): diagnostics_action_requested.emit(diagnostics_issue_id_input.text.strip_edges(), "ACKNOWLEDGE"))
+		issue_actions.add_child(acknowledge_button)
+		var resolve_button := Button.new()
+		resolve_button.text = "RESOLVE"
+		resolve_button.pressed.connect(func(): diagnostics_action_requested.emit(diagnostics_issue_id_input.text.strip_edges(), "RESOLVE"))
+		issue_actions.add_child(resolve_button)
+		var actions := HBoxContainer.new()
+		layout.add_child(actions)
+		var copy_button := Button.new()
+		copy_button.text = "COPY REPORT"
+		copy_button.pressed.connect(func(): DisplayServer.clipboard_set(diagnostics_report))
+		actions.add_child(copy_button)
+		var refresh_button := Button.new()
+		refresh_button.text = "REFRESH"
+		refresh_button.pressed.connect(func(): diagnostics_refresh_requested.emit())
+		actions.add_child(refresh_button)
+		var close_button := Button.new()
+		close_button.text = "CLOSE"
+		close_button.pressed.connect(func(): diagnostics_window.hide())
+		actions.add_child(close_button)
+	set_diagnostics_report(diagnostics_report,{"world_id":"—","open_issues":0,"highest_open_severity":"NONE","counts":{}})
+	diagnostics_window.popup_centered()
+
+
+func _emit_diagnostics_filter() -> void:
+	if diagnostics_severity_filter == null or diagnostics_status_filter == null:
+		return
+	diagnostics_filter_changed.emit(diagnostics_severity_filter.get_item_text(diagnostics_severity_filter.selected), diagnostics_status_filter.get_item_text(diagnostics_status_filter.selected))
+
 
 func _ready() -> void:
 	var root := Control.new()
@@ -109,6 +213,12 @@ func _ready() -> void:
 	title.add_theme_color_override("font_color",Color(1.0,0.59,0.25))
 	title.add_theme_font_size_override("font_size",15)
 	title_row.add_child(title)
+	var diagnostics_button := Button.new()
+	diagnostics_button.text = "DIAGNOSTICS"
+	diagnostics_button.custom_minimum_size = Vector2(112,38)
+	diagnostics_button.tooltip_text = "Open structured fault history and recommended corrective actions"
+	diagnostics_button.pressed.connect(_open_diagnostics_window)
+	title_row.add_child(diagnostics_button)
 	var pilot_ui_button := Button.new()
 	pilot_ui_button.text = "PILOT UI"
 	pilot_ui_button.custom_minimum_size = Vector2(82,38)
@@ -154,6 +264,12 @@ func _ready() -> void:
 	pause_button.custom_minimum_size = Vector2(92,38)
 	pause_button.pressed.connect(func(): ui_action.emit("PAUSE_MENU","opened"); pause_requested.emit())
 	title_row.add_child(pause_button)
+	stage_action_button = Button.new()
+	stage_action_button.text = "ARM HOT STAGE"
+	stage_action_button.custom_minimum_size = Vector2(132,38)
+	stage_action_button.visible = false
+	stage_action_button.pressed.connect(func(): stage_action_requested.emit())
+	title_row.add_child(stage_action_button)
 	telemetry_label = Label.new()
 	telemetry_label.add_theme_font_size_override("font_size",13)
 	telemetry_label.text = "ALT 0 m  |  VERT 0 m/s\nFUEL 100%  |  MASS 570 t"
@@ -1085,6 +1201,31 @@ func _open_plan_flight() -> void:
 	plan_flight_window.popup_centered()
 
 
+func set_stage_control_state(state: String) -> void:
+	if stage_action_button == null:
+		return
+	match state:
+		"ARM":
+			stage_action_button.visible = true
+			stage_action_button.disabled = false
+			stage_action_button.text = "ARM HOT STAGE"
+		"WAIT":
+			stage_action_button.visible = true
+			stage_action_button.disabled = true
+			stage_action_button.text = "VERIFYING HOT STAGE"
+		"SEPARATE":
+			stage_action_button.visible = true
+			stage_action_button.disabled = false
+			stage_action_button.text = "SEPARATE STAGES"
+		"FAILED":
+			stage_action_button.visible = true
+			stage_action_button.disabled = true
+			stage_action_button.text = "HOT STAGE FAULT"
+		_:
+			stage_action_button.visible = false
+			stage_action_button.disabled = true
+
+
 func update_telemetry(data:Dictionary) -> void:
 	if telemetry_label == null: return
 	var fuel_time_s := float(data.get("fuel_time_to_empty_s",-1.0))
@@ -1100,6 +1241,9 @@ func update_telemetry(data:Dictionary) -> void:
 		float(data.get("fuel_reserve_margin_kg",0.0)),str(data.get("fuel_reserve_status","UNKNOWN")),fuel_time_text,
 		float(data.get("air_density_kg_m3",0.0)),float(data.get("drag_deceleration_m_s2",0.0))
 	]
+	if data.has("booster_phase"):
+		telemetry_label.text += "\nSUPER HEAVY %s  |  ALT %.0f m  |  SPEED %.1f m/s  |  FUEL %.0f t  |  THRUST %.1f MN" % [str(data.get("booster_phase","PAD")),float(data.get("booster_altitude_m",0.0)),float(data.get("booster_speed_m_s",0.0)),float(data.get("booster_fuel_kg",0.0))/1000.0,float(data.get("booster_thrust_n",0.0))/1000000.0]
+		telemetry_label.text += "\nHOT STAGE RING  /  %s  |  %.0f K  (PEAK %.0f K)  |  DAMAGE %.1f%%" % [str(data.get("booster_ring_state","UNAVAILABLE")),float(data.get("booster_ring_temperature_k",0.0)),float(data.get("booster_ring_peak_temperature_k",0.0)),float(data.get("booster_ring_damage_fraction",0.0))*100.0]
 	var phase_text := str(data.get("autopilot_phase","IDLE"))
 	if str(data.get("fuel_reserve_status","")) == "LOW":
 		phase_text += "  /  LOW FUEL RESERVE"

@@ -1,0 +1,598 @@
+{
+  "schema_version": 1,
+  "id": "super_heavy_v3_raptor3",
+  "vehicle_id": "super_heavy_v3_001",
+  "variant": "V3",
+  "generation": "Super Heavy V3 / Block 3",
+  "overall_height_m": 72.3,
+  "diameter_m": 9,
+  "dimension_evidence": "PRIMARY_PUBLISHED",
+  "dry_mass_kg": 200000,
+  "dry_mass_evidence": "GAME_DESIGN",
+  "propellant_capacity_kg": 3650000,
+  "propellant_capacity_evidence": "PRIMARY_PUBLISHED",
+  "oxidizer_mass_fraction": 0.783,
+  "mixture_ratio_mass": 3.6,
+  "engines": [
+    {
+      "id": "raptor3_center_01",
+      "role": "CENTER_GIMBALLED",
+      "gimballed": true,
+      "max_thrust_n": 2451662.5,
+      "specific_impulse_s": 329.6,
+      "position_m": [
+        0.52,
+        0,
+        0
+      ],
+      "ignition_delay_s": 0,
+      "spool_rate_per_s": 2.5,
+      "shutdown_rate_per_s": 4
+    },
+    {
+      "id": "raptor3_center_02",
+      "role": "CENTER_GIMBALLED",
+      "gimballed": true,
+      "max_thrust_n": 2451662.5,
+      "specific_impulse_s": 329.6,
+      "position_m": [
+        -0.2599999999999999,
+        0,
+        0.45033320996790815
+      ],
+      "ignition_delay_s": 0,
+      "spool_rate_per_s": 2.5,
+      "shutdown_rate_per_s": 4
+    },
+    {
+      "id": "raptor3_center_03",
+      "role": "CENTER_GIMBALLED",
+      "gimballed": true,
+      "max_thrust_n": 2451662.5,
+      "specific_impulse_s": 329.6,
+      "position_m": [
+        -0.26000000000000023,
+        0,
+        -0.450333209967908
+      ],
+      "ignition_delay_s": 0,
+      "spool_rate_per_s": 2.5,
+      "shutdown_rate_per_s": 4
+    },
+    {
+      "id": "raptor3_inner_01",
+      "role": "INNER_GIMBALLED",
+      "gimballed": true,
+      "max_thrust_n": 2451662.5,
+      "specific_impulse_s": 329.6,
+      "position_m": [
+        1.68,
+        0,
+        0
+      ],
+      "ignition_delay_s": 0,
+      "spool_rate_per_s": 2.5,
+      "shutdown_rate_per_s": 4
+    },
+    {
+      "id": "raptor3_inner_02",
+      "role": "INNER_GIMBALLED",
+      "gimballed": true,
+      "max_thrust_n": 2451662.5,
+      "specific_impulse_s": 329.6,
+      "position_m": [
+        1.3591485505499117,
+        0,
+        0.9874792238513548
+      ],
+      "ignition_delay_s": 0,
+      "spool_rate_per_s": 2.5,
+      "shutdown_rate_per_s": 4
+    },
+    {
+      "id": "raptor3_inner_03",
+      "role": "INNER_GIMBALLED",
+      "gimballed": true,
+      "max_thrust_n": 2451662.5,
+      "specific_impulse_s": 329.6,
+      "position_m": [
+        0.5191485505499117,
+        0,
+        1.5977749473758578
+      ],
+      "ignition_delay_s": 0,
+      "spool_rate_per_s": 2.5,
+      "shutdown_rate_per_s": 4
+    },
+    {
+      "id": "raptor3_inner_04",
+      "role": "INNER_GIMBALLED",
+      "gimballed": true,
+      "max_thrust_n": 2451662.5,
+      "specific_impulse_s": 329.6,
+      "position_m": [
+        -0.5191485505499115,
+        0,
+        1.597774947375858
+      ],
+      "ignition_delay_s": 0,
+      "spool_rate_per_s": 2.5,
+      "shutdown_rate_per_s": 4
+    },
+    {
+      "id": "raptor3_inner_05",
+      "role": "INNER_GIMBALLED",
+      "gimballed": true,
+      "max_thrust_n": 2451662.5,
+      "specific_impulse_s": 329.6,
+      "position_m": [
+        -1.3591485505499115,
+        0,
+        0.987479223851355
+      ],
+      "ignition_delay_s": 0,
+      "spool_rate_per_s": 2.5,
+      "shutdown_rate_per_s": 4
+    },
+    {
+      "id": "raptor3_inner_06",
+      "role": "INNER_GIMBALLED",
+      "gimballed": true,
+      "max_thrust_n": 2451662.5,
+      "specific_impulse_s": 329.6,
+      "position_m": [
+        -1.68,
+        0,
+        2.0574066225675533e-16
+      ],
+      "ignition_delay_s": 0,
+      "spool_rate_per_s": 2.5,
+      "shutdown_rate_per_s": 4
+    },
+    {
+      "id": "raptor3_inner_07",
+      "role": "INNER_GIMBALLED",
+      "gimballed": true,
+      "max_thrust_n": 2451662.5,
+      "specific_impulse_s": 329.6,
+      "position_m": [
+        -1.359148550549912,
+        0,
+        -0.9874792238513547
+      ],
+      "ignition_delay_s": 0,
+      "spool_rate_per_s": 2.5,
+      "shutdown_rate_per_s": 4
+    },
+    {
+      "id": "raptor3_inner_08",
+      "role": "INNER_GIMBALLED",
+      "gimballed": true,
+      "max_thrust_n": 2451662.5,
+      "specific_impulse_s": 329.6,
+      "position_m": [
+        -0.5191485505499119,
+        0,
+        -1.5977749473758578
+      ],
+      "ignition_delay_s": 0,
+      "spool_rate_per_s": 2.5,
+      "shutdown_rate_per_s": 4
+    },
+    {
+      "id": "raptor3_inner_09",
+      "role": "INNER_GIMBALLED",
+      "gimballed": true,
+      "max_thrust_n": 2451662.5,
+      "specific_impulse_s": 329.6,
+      "position_m": [
+        0.5191485505499114,
+        0,
+        -1.597774947375858
+      ],
+      "ignition_delay_s": 0,
+      "spool_rate_per_s": 2.5,
+      "shutdown_rate_per_s": 4
+    },
+    {
+      "id": "raptor3_inner_10",
+      "role": "INNER_GIMBALLED",
+      "gimballed": true,
+      "max_thrust_n": 2451662.5,
+      "specific_impulse_s": 329.6,
+      "position_m": [
+        1.3591485505499115,
+        0,
+        -0.9874792238513552
+      ],
+      "ignition_delay_s": 0,
+      "spool_rate_per_s": 2.5,
+      "shutdown_rate_per_s": 4
+    },
+    {
+      "id": "raptor3_outer_01",
+      "role": "OUTER_FIXED",
+      "gimballed": false,
+      "max_thrust_n": 2451662.5,
+      "specific_impulse_s": 329.6,
+      "position_m": [
+        3.3087559409937115,
+        0,
+        0.5240554578847735
+      ],
+      "ignition_delay_s": 0,
+      "spool_rate_per_s": 2.5,
+      "shutdown_rate_per_s": 4
+    },
+    {
+      "id": "raptor3_outer_02",
+      "role": "OUTER_FIXED",
+      "gimballed": false,
+      "max_thrust_n": 2451662.5,
+      "specific_impulse_s": 329.6,
+      "position_m": [
+        2.9848718560310323,
+        0,
+        1.5208681741274817
+      ],
+      "ignition_delay_s": 0,
+      "spool_rate_per_s": 2.5,
+      "shutdown_rate_per_s": 4
+    },
+    {
+      "id": "raptor3_outer_03",
+      "role": "OUTER_FIXED",
+      "gimballed": false,
+      "max_thrust_n": 2451662.5,
+      "specific_impulse_s": 329.6,
+      "position_m": [
+        2.3688077169749344,
+        0,
+        2.368807716974934
+      ],
+      "ignition_delay_s": 0,
+      "spool_rate_per_s": 2.5,
+      "shutdown_rate_per_s": 4
+    },
+    {
+      "id": "raptor3_outer_04",
+      "role": "OUTER_FIXED",
+      "gimballed": false,
+      "max_thrust_n": 2451662.5,
+      "specific_impulse_s": 329.6,
+      "position_m": [
+        1.5208681741274819,
+        0,
+        2.9848718560310323
+      ],
+      "ignition_delay_s": 0,
+      "spool_rate_per_s": 2.5,
+      "shutdown_rate_per_s": 4
+    },
+    {
+      "id": "raptor3_outer_05",
+      "role": "OUTER_FIXED",
+      "gimballed": false,
+      "max_thrust_n": 2451662.5,
+      "specific_impulse_s": 329.6,
+      "position_m": [
+        0.5240554578847736,
+        0,
+        3.3087559409937115
+      ],
+      "ignition_delay_s": 0,
+      "spool_rate_per_s": 2.5,
+      "shutdown_rate_per_s": 4
+    },
+    {
+      "id": "raptor3_outer_06",
+      "role": "OUTER_FIXED",
+      "gimballed": false,
+      "max_thrust_n": 2451662.5,
+      "specific_impulse_s": 329.6,
+      "position_m": [
+        -0.5240554578847725,
+        0,
+        3.3087559409937115
+      ],
+      "ignition_delay_s": 0,
+      "spool_rate_per_s": 2.5,
+      "shutdown_rate_per_s": 4
+    },
+    {
+      "id": "raptor3_outer_07",
+      "role": "OUTER_FIXED",
+      "gimballed": false,
+      "max_thrust_n": 2451662.5,
+      "specific_impulse_s": 329.6,
+      "position_m": [
+        -1.5208681741274814,
+        0,
+        2.9848718560310323
+      ],
+      "ignition_delay_s": 0,
+      "spool_rate_per_s": 2.5,
+      "shutdown_rate_per_s": 4
+    },
+    {
+      "id": "raptor3_outer_08",
+      "role": "OUTER_FIXED",
+      "gimballed": false,
+      "max_thrust_n": 2451662.5,
+      "specific_impulse_s": 329.6,
+      "position_m": [
+        -2.368807716974934,
+        0,
+        2.3688077169749344
+      ],
+      "ignition_delay_s": 0,
+      "spool_rate_per_s": 2.5,
+      "shutdown_rate_per_s": 4
+    },
+    {
+      "id": "raptor3_outer_09",
+      "role": "OUTER_FIXED",
+      "gimballed": false,
+      "max_thrust_n": 2451662.5,
+      "specific_impulse_s": 329.6,
+      "position_m": [
+        -2.9848718560310323,
+        0,
+        1.520868174127482
+      ],
+      "ignition_delay_s": 0,
+      "spool_rate_per_s": 2.5,
+      "shutdown_rate_per_s": 4
+    },
+    {
+      "id": "raptor3_outer_10",
+      "role": "OUTER_FIXED",
+      "gimballed": false,
+      "max_thrust_n": 2451662.5,
+      "specific_impulse_s": 329.6,
+      "position_m": [
+        -3.308755940993711,
+        0,
+        0.5240554578847738
+      ],
+      "ignition_delay_s": 0,
+      "spool_rate_per_s": 2.5,
+      "shutdown_rate_per_s": 4
+    },
+    {
+      "id": "raptor3_outer_11",
+      "role": "OUTER_FIXED",
+      "gimballed": false,
+      "max_thrust_n": 2451662.5,
+      "specific_impulse_s": 329.6,
+      "position_m": [
+        -3.3087559409937115,
+        0,
+        -0.5240554578847729
+      ],
+      "ignition_delay_s": 0,
+      "spool_rate_per_s": 2.5,
+      "shutdown_rate_per_s": 4
+    },
+    {
+      "id": "raptor3_outer_12",
+      "role": "OUTER_FIXED",
+      "gimballed": false,
+      "max_thrust_n": 2451662.5,
+      "specific_impulse_s": 329.6,
+      "position_m": [
+        -2.9848718560310323,
+        0,
+        -1.5208681741274814
+      ],
+      "ignition_delay_s": 0,
+      "spool_rate_per_s": 2.5,
+      "shutdown_rate_per_s": 4
+    },
+    {
+      "id": "raptor3_outer_13",
+      "role": "OUTER_FIXED",
+      "gimballed": false,
+      "max_thrust_n": 2451662.5,
+      "specific_impulse_s": 329.6,
+      "position_m": [
+        -2.368807716974935,
+        0,
+        -2.368807716974934
+      ],
+      "ignition_delay_s": 0,
+      "spool_rate_per_s": 2.5,
+      "shutdown_rate_per_s": 4
+    },
+    {
+      "id": "raptor3_outer_14",
+      "role": "OUTER_FIXED",
+      "gimballed": false,
+      "max_thrust_n": 2451662.5,
+      "specific_impulse_s": 329.6,
+      "position_m": [
+        -1.520868174127482,
+        0,
+        -2.9848718560310323
+      ],
+      "ignition_delay_s": 0,
+      "spool_rate_per_s": 2.5,
+      "shutdown_rate_per_s": 4
+    },
+    {
+      "id": "raptor3_outer_15",
+      "role": "OUTER_FIXED",
+      "gimballed": false,
+      "max_thrust_n": 2451662.5,
+      "specific_impulse_s": 329.6,
+      "position_m": [
+        -0.524055457884774,
+        0,
+        -3.308755940993711
+      ],
+      "ignition_delay_s": 0,
+      "spool_rate_per_s": 2.5,
+      "shutdown_rate_per_s": 4
+    },
+    {
+      "id": "raptor3_outer_16",
+      "role": "OUTER_FIXED",
+      "gimballed": false,
+      "max_thrust_n": 2451662.5,
+      "specific_impulse_s": 329.6,
+      "position_m": [
+        0.5240554578847728,
+        0,
+        -3.3087559409937115
+      ],
+      "ignition_delay_s": 0,
+      "spool_rate_per_s": 2.5,
+      "shutdown_rate_per_s": 4
+    },
+    {
+      "id": "raptor3_outer_17",
+      "role": "OUTER_FIXED",
+      "gimballed": false,
+      "max_thrust_n": 2451662.5,
+      "specific_impulse_s": 329.6,
+      "position_m": [
+        1.5208681741274812,
+        0,
+        -2.9848718560310323
+      ],
+      "ignition_delay_s": 0,
+      "spool_rate_per_s": 2.5,
+      "shutdown_rate_per_s": 4
+    },
+    {
+      "id": "raptor3_outer_18",
+      "role": "OUTER_FIXED",
+      "gimballed": false,
+      "max_thrust_n": 2451662.5,
+      "specific_impulse_s": 329.6,
+      "position_m": [
+        2.3688077169749335,
+        0,
+        -2.368807716974935
+      ],
+      "ignition_delay_s": 0,
+      "spool_rate_per_s": 2.5,
+      "shutdown_rate_per_s": 4
+    },
+    {
+      "id": "raptor3_outer_19",
+      "role": "OUTER_FIXED",
+      "gimballed": false,
+      "max_thrust_n": 2451662.5,
+      "specific_impulse_s": 329.6,
+      "position_m": [
+        2.9848718560310323,
+        0,
+        -1.5208681741274823
+      ],
+      "ignition_delay_s": 0,
+      "spool_rate_per_s": 2.5,
+      "shutdown_rate_per_s": 4
+    },
+    {
+      "id": "raptor3_outer_20",
+      "role": "OUTER_FIXED",
+      "gimballed": false,
+      "max_thrust_n": 2451662.5,
+      "specific_impulse_s": 329.6,
+      "position_m": [
+        3.308755940993711,
+        0,
+        -0.5240554578847741
+      ],
+      "ignition_delay_s": 0,
+      "spool_rate_per_s": 2.5,
+      "shutdown_rate_per_s": 4
+    }
+  ],
+  "engine_count": 33,
+  "engine_thrust_evidence": "PRIMARY_PUBLISHED",
+  "engine_isp_evidence": "PUBLISHED_ENGINE_ANALYSIS",
+  "nominal_liftoff_thrust_n": 80904862.5,
+  "grid_fin_count": 3,
+  "grid_fin_evidence": "PRIMARY_PUBLISHED_COUNT_AND_QUALITATIVE_GEOMETRY",
+  "aerodynamic_surfaces": [
+    {
+      "id": "grid_fin_1",
+      "area_m2": 8,
+      "drag_coefficient": 0.85,
+      "lift_coefficient_per_rad": 2.2,
+      "control_limit_rad": 0.35,
+      "position_m": [
+        4.58,
+        51,
+        0
+      ],
+      "normal_local": [
+        1,
+        0,
+        0
+      ],
+      "evidence": "GAME_DESIGN"
+    },
+    {
+      "id": "grid_fin_2",
+      "area_m2": 8,
+      "drag_coefficient": 0.85,
+      "lift_coefficient_per_rad": 2.2,
+      "control_limit_rad": 0.35,
+      "position_m": [
+        2.804441170047439e-16,
+        51,
+        4.58
+      ],
+      "normal_local": [
+        6.123233995736766e-17,
+        0,
+        1
+      ],
+      "evidence": "GAME_DESIGN"
+    },
+    {
+      "id": "grid_fin_3",
+      "area_m2": 8,
+      "drag_coefficient": 0.85,
+      "lift_coefficient_per_rad": 2.2,
+      "control_limit_rad": 0.35,
+      "position_m": [
+        -4.58,
+        51,
+        5.608882340094878e-16
+      ],
+      "normal_local": [
+        -1,
+        0,
+        1.2246467991473532e-16
+      ],
+      "evidence": "GAME_DESIGN"
+    }
+  ],
+  "hot_staging_required": true,
+  "hot_staging": {
+    "design_id": "V3_INTEGRATED_HOT_STAGE",
+    "ring_height_m": 5,
+    "vent_count": 0,
+    "component_mass_kg": 2400,
+    "vent_open_area_fraction": 0.82,
+    "jettison_after_staging": false,
+    "thermal_and_structural_limits_evidence": "GAME_DESIGN",
+    "truss_station_count": 20
+  },
+  "tank_layout": {
+    "methane_tank_bottom_y_m": 17,
+    "methane_tank_height_m": 22,
+    "oxidizer_tank_bottom_y_m": 43,
+    "oxidizer_tank_height_m": 22,
+    "dry_center_of_mass_y_m": 30,
+    "geometry_evidence": "SIMPLIFIED_GAME_MODEL"
+  },
+  "notes": "Publicly documented 72.3 m height, 9 m diameter, 33 Raptor 3 engines, three grid fins and 3,650 t propellant capacity. SpaceX publishes 250 tf sea-level Raptor 3 thrust. The 329.6 s specific impulse input is drawn from DLR technical analysis, not a SpaceX performance guarantee. Dry mass, grid-fin coefficients, tank geometry, ring mass/thermal properties, pressure response and spool rates are gameplay assumptions. The integrated hot-stage uses an open truss reconstruction with 20 lower stations and 40 diagonal struts; these counts are visual/gameplay approximations, not published SpaceX structural drawings.",
+  "boostback_engine_count": 33,
+  "tank_pressure_recovery_pa_s": 50000,
+  "tank_pressure_depletion_pa_s": 250000
+}

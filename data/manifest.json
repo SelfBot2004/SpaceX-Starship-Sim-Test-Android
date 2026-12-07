@@ -16,7 +16,8 @@
     "historical_ships": "vehicles/historical_ship_catalog.json",
     "vehicle_profiles": "vehicles/vehicle_profiles.json",
     "locations": "facilities/starship_location_catalog.json",
-    "capture_systems": "facilities/dual_capture_systems.json"
+    "capture_systems": "facilities/dual_capture_systems.json",
+    "payloads": "payloads/payload_catalog.json"
   },
   "counts": {
     "vehicle_configurations": 22,
@@ -31,7 +32,8 @@
     "historical_test_flight_presets": 9,
     "vehicle_profiles": 11,
     "locations": 17,
-    "capture_systems": 2
+    "capture_systems": 2,
+    "payload_catalog_entries": 3
   },
   "notes": [
     "Counts are initial catalog entries, not claims of exhaustive historical coverage.",

@@ -59,6 +59,7 @@ def main() -> int:
         vehicle_profiles = load(files["vehicle_profiles"])
         locations = load(files["locations"])
         capture_systems = load(files["capture_systems"])
+        payloads = load(files["payloads"])
     except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as exc:
         print(f"ERROR: package could not be loaded: {exc}")
         return 1
@@ -80,6 +81,7 @@ def main() -> int:
     profile_ids = unique_ids(vehicle_profiles.get("profiles", []), "vehicle profiles", errors)
     location_ids = unique_ids(locations.get("locations", []), "location catalog", errors)
     capture_ids = unique_ids(capture_systems.get("systems", []), "capture systems", errors)
+    payload_ids = unique_ids(payloads.get("entries", []), "payload catalog", errors)
 
     facility_entries = [
         facility
@@ -103,6 +105,7 @@ def main() -> int:
         "vehicle_profiles": vehicle_profiles,
         "locations": locations,
         "capture_systems": capture_systems,
+        "payloads": payloads,
     }
 
     def walk(value: Any, location: str = "$") -> None:
@@ -148,6 +151,28 @@ def main() -> int:
             reference = vehicle.get(key)
             if reference and reference not in vehicle_ids:
                 fail(errors, f"vehicle {vehicle.get('id')}: unknown {key} {reference}")
+
+    if int(payloads.get("schema_version", 0)) != 1:
+        fail(errors, "payload catalog schema_version must be 1")
+    for payload in payloads.get("entries", []):
+        payload_id = payload.get("id")
+        mass = payload.get("mass_kg")
+        dimensions = payload.get("dimensions_m")
+        if not isinstance(mass, (int, float)) or mass <= 0:
+            fail(errors, f"payload {payload_id}: mass_kg must be positive")
+        if not isinstance(dimensions, list) or len(dimensions) != 3 or any(
+            not isinstance(value, (int, float)) or value <= 0 for value in dimensions
+        ):
+            fail(errors, f"payload {payload_id}: dimensions_m must contain three positive SI values")
+        if payload.get("evidence_class") not in evidence_classes:
+            fail(errors, f"payload {payload_id}: missing or unknown evidence_class")
+        deployment = payload.get("deployment")
+        if not isinstance(deployment, dict):
+            fail(errors, f"payload {payload_id}: deployment contract is required")
+        elif any(float(deployment.get(key, 0.0)) < 0.0 for key in (
+            "minimum_altitude_m", "minimum_host_speed_m_s", "nominal_separation_speed_m_s"
+        )):
+            fail(errors, f"payload {payload_id}: deployment envelope values cannot be negative")
 
     capture_by_id = {
         item.get("id"): item for item in capture_systems.get("systems", [])
@@ -220,6 +245,7 @@ def main() -> int:
         "vehicle_profiles": len(vehicle_profiles.get("profiles", [])),
         "locations": len(locations.get("locations", [])),
         "capture_systems": len(capture_ids),
+        "payload_catalog_entries": len(payload_ids),
     }
     for key, actual in expected_counts.items():
         declared = manifest.get("counts", {}).get(key)
@@ -240,6 +266,7 @@ def main() -> int:
     print(f"Vehicle profiles: {len(profile_ids)}")
     print(f"Locations: {len(location_ids)}")
     print(f"Capture systems: {len(capture_ids)}")
+    print(f"Payload catalog entries: {len(payload_ids)}")
     return 0
 
 

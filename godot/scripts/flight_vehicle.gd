@@ -107,6 +107,12 @@ var structural_component_damage_fractions: Array[float] = [0.0,0.0,0.0,0.0]
 var _previous_velocity_for_loads := Vector3.ZERO
 var structural_max_q_pa := 55000.0
 var structural_max_axial_g := 5.0
+# Initial pad contact and the locked interstage joint can generate a brief
+# constraint-settling impulse. Do not interpret spawn resolution as flight damage.
+var structural_loads_grace_remaining_s := 0.0
+var structural_last_measured_acceleration_m_s2 := Vector3.ZERO
+var structural_last_delta_s := 0.0
+var structural_last_gravity_m_s2 := 0.0
 var structural_max_lateral_g := 3.0
 var initial_propellant_kg := 450000.0
 var atmosphere_settings := {"sea_level_density_kg_m3":1.225,"scale_height_m":8500.0,"gravity_m_s2":9.81,"wind_speed_m_s":0.0,"wind_direction_degrees":0.0}
@@ -1528,11 +1534,23 @@ func get_flap_thermal_authority() -> float:
 	return clampf(1.0-flap_damage*0.7-hinge_damage*0.7-structural_damage_fraction*0.2,0.2,1.0)
 
 
+func begin_spawn_settling_grace(duration_s: float = 2.0) -> void:
+	structural_loads_grace_remaining_s = maxf(duration_s,0.0)
+	_previous_velocity_for_loads = linear_velocity
+
+
 func _update_structural_loads(delta: float, gravity: float) -> void:
 	if structural_failure_triggered:
 		return
+	if structural_loads_grace_remaining_s > 0.0:
+		structural_loads_grace_remaining_s = maxf(structural_loads_grace_remaining_s-maxf(delta,0.0),0.0)
+		_previous_velocity_for_loads = linear_velocity
+		return
 	var safe_delta := maxf(delta,0.0001)
 	var measured_acceleration := (linear_velocity-_previous_velocity_for_loads)/safe_delta
+	structural_last_measured_acceleration_m_s2 = measured_acceleration
+	structural_last_delta_s = safe_delta
+	structural_last_gravity_m_s2 = gravity
 	var specific_acceleration := measured_acceleration-Vector3.DOWN*gravity
 	var longitudinal_axis := global_basis.y.normalized()
 	var axial_g := absf(specific_acceleration.dot(longitudinal_axis))/9.80665
@@ -2003,6 +2021,7 @@ func _update_visual_effects(air_speed: float, air_velocity: Vector3) -> void:
 func get_persistent_state() -> Dictionary:
 	return {
 		"position_m":[global_position.x,global_position.y,global_position.z],
+		"frozen":freeze,
 		"rotation_rad":[global_rotation.x,global_rotation.y,global_rotation.z],
 		"linear_velocity_m_s":[linear_velocity.x,linear_velocity.y,linear_velocity.z],
 		"angular_velocity_rad_s":[angular_velocity.x,angular_velocity.y,angular_velocity.z],
@@ -2214,7 +2233,7 @@ func apply_persistent_state(state: Dictionary) -> void:
 	var saved_atmosphere: Variant = state.get("atmosphere_settings",{})
 	if saved_atmosphere is Dictionary:
 		set_atmosphere_settings(saved_atmosphere)
-	freeze = autopilot_phase == "LOST_AT_SEA"
+	freeze = bool(state.get("frozen",autopilot_phase == "LOST_AT_SEA"))
 	sleeping = false
 
 
@@ -2343,8 +2362,8 @@ func start_planned_flight(plan: Dictionary) -> void:
 	start_automated_test_flight()
 
 
-func start_automated_test_flight() -> void:
-	reset_flight_test()
+func start_automated_test_flight(preserve_position: bool = false) -> void:
+	reset_flight_test(preserve_position)
 	if propellant_remaining_kg <= 0.0:
 		autopilot_phase = "NO FUEL"
 		return
@@ -2564,9 +2583,10 @@ func set_launch_site_origin(origin: Vector3) -> void:
 	target_position = origin
 
 
-func reset_flight_test() -> void:
+func reset_flight_test(preserve_position: bool = false) -> void:
 	freeze = true
-	global_transform = Transform3D(Basis.IDENTITY,launch_site_origin+Vector3(-120.0,25.125,0.0))
+	if not preserve_position:
+		global_transform = Transform3D(Basis.IDENTITY,launch_site_origin+Vector3(-120.0,25.125,0.0))
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	sleeping = false
@@ -2582,6 +2602,7 @@ func reset_flight_test() -> void:
 	structural_damage_fraction = 0.0
 	structural_component_damage_fractions = [0.0,0.0,0.0,0.0]
 	structural_failure_triggered = false
+	structural_loads_grace_remaining_s = 0.0
 	_previous_velocity_for_loads = Vector3.ZERO
 	ambient_pressure_pa = 101325.0
 	ambient_temperature_k = 288.15

@@ -11,6 +11,48 @@ var separation_complete: bool = false
 var separation_event: Dictionary = {}
 var ship_vehicle_id: String = ""
 var stack_id: String = ""
+var hot_staging_armed := false
+var ship_ignition_registered := false
+var shared_ascent_elapsed_s := 0.0
+var last_shared_ascent_result: Dictionary = {}
+
+
+# The engine solver advances the booster once; Godot integrates both rigid bodies
+# and the locked interstage joint transfers thrust into the complete stack.
+# Gravity remains native per-body physics and is never added by this controller.
+func _physics_process(delta: float) -> void:
+	if separation_complete or not is_instance_valid(ship_body) or not is_instance_valid(booster_body):
+		return
+	if not booster_body.stack_attached or booster_body.flight_phase != "ASCENT":
+		return
+	ship_body.sleeping = false
+	booster_body.sleeping = false
+	# The propulsion solver advances the booster engines/fuel once. For a
+	# perfectly constrained stack, the resultant external thrust accelerates the
+	# combined mass. Distribute that one impulse by rigid-body mass fraction so
+	# both stages receive the same Δv without relying on a huge joint reaction.
+	last_shared_ascent_result = booster_body.simulate_propulsion_step(delta, true)
+	if bool(last_shared_ascent_result.get("valid", false)):
+		var total_stack_mass := ship_body.mass + booster_body.mass
+		var thrust_force: Vector3 = last_shared_ascent_result.get("thrust_force_world_n", Vector3.ZERO)
+		if total_stack_mass > 0.0 and thrust_force.length_squared() > 0.0:
+			var total_impulse := thrust_force * delta
+			var ship_impulse := total_impulse * (ship_body.mass / total_stack_mass)
+			var booster_impulse := total_impulse * (booster_body.mass / total_stack_mass)
+			last_shared_ascent_result["stack_attached"] = booster_body.stack_attached
+			last_shared_ascent_result["total_impulse_ns"] = total_impulse.length()
+			last_shared_ascent_result["ship_impulse_ns"] = ship_impulse.length()
+			last_shared_ascent_result["booster_impulse_ns"] = booster_impulse.length()
+			last_shared_ascent_result["ship_body_mass_kg"] = ship_body.mass
+			last_shared_ascent_result["booster_body_mass_kg"] = booster_body.mass
+			ship_body.apply_central_impulse(ship_impulse)
+			booster_body.apply_central_impulse(booster_impulse)
+		shared_ascent_elapsed_s += delta
+		last_shared_ascent_result["elapsed_s"] = shared_ascent_elapsed_s
+		last_shared_ascent_result["ship_mass_kg"] = ship_body.mass
+		last_shared_ascent_result["booster_mass_kg"] = booster_body.mass
+		last_shared_ascent_result["combined_mass_kg"] = ship_body.mass + booster_body.mass
+		last_shared_ascent_result["integration"] = "godot_rigidbody_joint_shared_stack;gravity_once_per_body;booster_thrust_once"
 
 
 func connect_stages(ship: RigidBody3D, booster: SuperHeavyVehicle, stable_ship_id: String = "ship_001", stable_stack_id: String = "stack_001") -> bool:
@@ -33,25 +75,58 @@ func connect_stages(ship: RigidBody3D, booster: SuperHeavyVehicle, stable_ship_i
 
 	ship_body = ship
 	booster_body = booster
+	ship_body.sleeping = false
+	booster_body.sleeping = false
+	ship_body.can_sleep = false
+	booster_body.can_sleep = false
+	shared_ascent_elapsed_s = 0.0
+	last_shared_ascent_result = {}
+	booster_body.set_stack_attached(true)
 	ship_vehicle_id = stable_ship_id
 	stack_id = stable_stack_id
 	var joint := Generic6DOFJoint3D.new()
 	joint.name = "ShipBoosterInterstageJoint"
 	joint.exclude_nodes_from_collision = true
-	ship.get_parent().add_child(joint)
-	joint.global_transform = Transform3D(ship.global_basis, (ship.global_position + booster.global_position) * 0.5)
-	joint.node_a = joint.get_path_to(ship)
-	joint.node_b = joint.get_path_to(booster)
+	# Configure the joint's body paths and pivot before it enters the scene tree.
+	# Adding it first creates a live, unbound PhysicsServer joint; binding bodies
+	# afterwards can leave stale local frames and produce a huge first-step impulse.
+	joint.node_a = NodePath("../" + ship.name)
+	joint.node_b = NodePath("../" + booster.name)
+	var interface_position := booster.global_position + booster.global_basis * Vector3(0.0,booster.visual_overall_height,0.0)
+	joint.global_transform = Transform3D(ship.global_basis,interface_position)
 	for axis in ["x", "y", "z"]:
 		joint.set("linear_limit_%s/enabled" % axis, true)
-		joint.set("linear_limit_%s/lower_distance" % axis, 0.0)
-		joint.set("linear_limit_%s/upper_distance" % axis, 0.0)
+		joint.set("linear_limit_%s/lower_distance" % axis, -0.001)
+		joint.set("linear_limit_%s/upper_distance" % axis, 0.001)
 		joint.set("angular_limit_%s/enabled" % axis, true)
-		joint.set("angular_limit_%s/lower_angle" % axis, 0.0)
-		joint.set("angular_limit_%s/upper_angle" % axis, 0.0)
+		joint.set("angular_limit_%s/lower_angle" % axis, -0.001)
+		joint.set("angular_limit_%s/upper_angle" % axis, 0.001)
+	ship.get_parent().add_child(joint)
 	interstage_joint = joint
 	stages_connected.emit(ship_body, booster_body)
+	hot_staging_armed = false
+	ship_ignition_registered = false
 	return true
+
+
+func begin_hot_staging() -> bool:
+	if not is_instance_valid(booster_body) or separation_complete or not booster_body.hot_staging_required:
+		return false
+	hot_staging_armed = booster_body.arm_hot_staging()
+	return hot_staging_armed
+
+
+func register_ship_ignition(engine_count: int, thrust_fraction: float) -> bool:
+	if not hot_staging_armed or ship_ignition_registered or not is_instance_valid(booster_body):
+		return false
+	ship_ignition_registered = booster_body.register_ship_hot_stage_ignition(engine_count,thrust_fraction)
+	return ship_ignition_registered
+
+
+func update_hot_staging_exposure(heat_flux_w_m2: float, dynamic_pressure_pa: float, axial_load_n: float, delta_s: float) -> Dictionary:
+	if not is_instance_valid(booster_body) or not hot_staging_armed:
+		return {"valid":false,"reason":"hot_staging_not_armed"}
+	return booster_body.step_hot_staging_ring(heat_flux_w_m2,dynamic_pressure_pa,axial_load_n,delta_s)
 
 
 func separate_stages(separation_impulse_ns: float, ship_axis_local: Vector3 = Vector3.UP) -> Dictionary:
@@ -63,6 +138,8 @@ func separate_stages(separation_impulse_ns: float, ship_axis_local: Vector3 = Ve
 		return {"ok": false, "reason": "interstage_joint_missing"}
 	if not booster_body.configured or booster_body.flight_phase != "STAGING":
 		return {"ok": false, "reason": "booster_not_in_staging_phase"}
+	if booster_body.hot_staging_required and (not hot_staging_armed or not ship_ignition_registered or not booster_body.hot_staging_ring.is_separation_ready()):
+		return {"ok":false,"reason":"hot_staging_ignition_or_ring_interlock_not_satisfied"}
 	if ship_body.mass <= 0.0 or booster_body.mass <= 0.0:
 		return {"ok": false, "reason": "invalid_stage_mass"}
 	if ship_axis_local.length_squared() < 0.000001 or not ship_axis_local.is_finite():
@@ -86,6 +163,11 @@ func separate_stages(separation_impulse_ns: float, ship_axis_local: Vector3 = Ve
 	booster_body.linear_velocity = expected_booster_velocity
 	if not booster_body.set_flight_phase("BOOSTBACK"):
 		return {"ok": false, "reason": "booster_phase_transition_rejected"}
+	if booster_body.hot_staging_required and not booster_body.hot_staging_ring.complete_stage_separation():
+		return {"ok":false,"reason":"hot_staging_ring_separation_transition_rejected"}
+	booster_body.set_stack_attached(false)
+	ship_body.can_sleep = true
+	booster_body.can_sleep = true
 
 	separation_complete = true
 	var expected_momentum_after: Vector3 = ship_body.linear_velocity * ship_mass + booster_body.linear_velocity * booster_mass
@@ -101,6 +183,8 @@ func separate_stages(separation_impulse_ns: float, ship_axis_local: Vector3 = Ve
 		"momentum_after_expected_kg_m_s": _vector_to_array(expected_momentum_after),
 		"momentum_error_kg_m_s": (expected_momentum_after - momentum_before).length(),
 		"momentum_validation": "equal_and_opposite_central_impulses_analytical",
+		"hot_staging_ring_state":booster_body.hot_staging_ring.ring_state if is_instance_valid(booster_body.hot_staging_ring) else "UNAVAILABLE",
+		"hot_staging_ring_design":booster_body.hot_staging_ring.design_id if is_instance_valid(booster_body.hot_staging_ring) else "UNAVAILABLE",
 		"event": "STAGE_SEPARATION"
 	}
 	stages_separated.emit(ship_body, booster_body, separation_impulse_ns)
@@ -113,7 +197,9 @@ func get_persistent_state() -> Dictionary:
 		"separation_complete": separation_complete,
 		"separation_event": separation_event.duplicate(true),
 		"ship_vehicle_id": ship_vehicle_id,
-		"booster_vehicle_id": booster_body.vehicle_id if is_instance_valid(booster_body) else ""
+		"booster_vehicle_id": booster_body.vehicle_id if is_instance_valid(booster_body) else "",
+		"hot_staging_armed":hot_staging_armed,
+		"ship_ignition_registered":ship_ignition_registered
 	}
 
 
@@ -139,6 +225,9 @@ func restore_persistent_state(state: Dictionary, ship: RigidBody3D, booster: Sup
 	ship_vehicle_id = saved_ship_id
 	stack_id = saved_stack_id
 	separation_complete = was_separated
+	booster_body.set_stack_attached(not was_separated)
+	hot_staging_armed = bool(state.get("hot_staging_armed",false))
+	ship_ignition_registered = bool(state.get("ship_ignition_registered",false))
 	separation_event = saved_event.duplicate(true) if saved_event is Dictionary else {}
 	if not was_separated:
 		return connect_stages(ship, booster, saved_ship_id, saved_stack_id)

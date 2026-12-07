@@ -1,13 +1,21 @@
 extends Node3D
 
 const VehicleScene = preload("res://scenes/flight_vehicle.tscn")
+const BoosterScene = preload("res://scenes/super_heavy_vehicle.tscn")
+const StackControllerScript = preload("res://scripts/two_stage_stack_controller.gd")
 const HudScene = preload("res://scripts/flight_hud.gd")
 const WorldStoreScript = preload("res://scripts/world_store.gd")
 const CoastalSiteScenery = preload("res://scripts/coastal_site_scenery.gd")
 const MechazillaScript = preload("res://scripts/mechazilla_operations.gd")
 const LaunchFacilityRegistry = preload("res://scripts/launch_facility_registry.gd")
 const ResearchCatalog = preload("res://scripts/research_vehicle_catalog.gd")
+const RuntimeContentLoaderScript = preload("res://scripts/runtime_content_package_loader.gd")
+const PayloadDeploymentScript = preload("res://scripts/payload_deployment_controller.gd")
+const FlightDiagnosticsScript = preload("res://scripts/flight_diagnostics.gd")
 var vehicle: FlightVehicle
+var booster: SuperHeavyVehicle
+var stack_controller: TwoStageStackController
+var stage_fault_logged := false
 var mechazilla: MechazillaOperations
 var princess_mechazilla: MechazillaOperations
 var princess_scenery: Node3D
@@ -15,6 +23,11 @@ var camera: Camera3D
 var scene_environment: Environment
 var hud: FlightHud
 var world_store: WorldStore
+var runtime_content_package: Dictionary = {}
+var payload_catalog_entries: Array = []
+var runtime_content_load_errors: Array = []
+var payload_deployment_controller: PayloadDeploymentController
+var diagnostics: FlightDiagnostics
 var active_world_index := -1
 var active_world: Dictionary = {}
 var world_autosave_accumulator := 0.0
@@ -37,6 +50,7 @@ var kennedy_scenery: Node3D
 var starbase_scenery: Node3D
 var launch_site_id := "STARBASE"
 var telemetry_accumulator := 0.0
+var diagnostics_accumulator := 0.0
 var debug_log: FileAccess
 var debug_sample_accumulator := 0.0
 var last_debug_phase := ""
@@ -65,16 +79,30 @@ var time_warp_event_timeout_s := 0.0
 var debug_session_started := false
 
 func _ready() -> void:
+	set_process(false)
+	diagnostics = FlightDiagnosticsScript.new() as FlightDiagnostics
+	diagnostics.bind_world("BOOT")
+	var content_loader = RuntimeContentLoaderScript.new()
+	var content_result: Dictionary = content_loader.load_package()
+	if bool(content_result.get("ok",false)):
+		runtime_content_package = content_result
+		payload_catalog_entries = runtime_content_package.get("catalogs",{}).get("payloads",{}).get("entries",[])
+	else:
+		runtime_content_load_errors = content_result.get("errors",[])
+		push_warning("Runtime content package unavailable; payload catalogue disabled: %s" % str(runtime_content_load_errors))
 	_open_flight_debug_log()
 	world_store = WorldStoreScript.new() as WorldStore
 	_build_environment()
 	vehicle = VehicleScene.instantiate() as FlightVehicle
+	vehicle.name = "MainShip"
 	vehicle.position = Vector3(-120.0,25.125,0.0)
 	add_child(vehicle)
+	await _ensure_super_heavy_stack(vehicle.selected_vehicle_profile_id == "v3_ship",true)
 	_build_camera()
 	_build_weather_particles()
 	_build_mock_mechazilla()
 	_build_hud()
+	set_process(true)
 	_write_debug_event("APP_OPENED","scene=StarshipFlightTest;device=%s" % OS.get_model_name())
 
 func _process(delta: float) -> void:
@@ -145,6 +173,11 @@ func _process(delta: float) -> void:
 		princess_mechazilla.update_system(delta,vehicle)
 	elif mechazilla != null:
 		mechazilla.update_system(delta,vehicle)
+	_update_stage_operations(delta)
+	diagnostics_accumulator += delta
+	if diagnostics_accumulator >= 1.0:
+		diagnostics_accumulator = 0.0
+		_monitor_flight_diagnostics(delta)
 	telemetry_accumulator += delta
 	if telemetry_accumulator >= 0.12:
 		telemetry_accumulator = 0.0
@@ -155,11 +188,24 @@ func _process(delta: float) -> void:
 		flight_data["facility_label"] = str(LaunchFacilityRegistry.get_facility(launch_site_id).get("label",launch_site_id))
 		flight_data["weather_preset"] = weather_preset
 		flight_data["day_time_hours"] = day_time_hours
+		if booster != null and is_instance_valid(booster):
+			flight_data["booster_phase"] = booster.flight_phase
+			flight_data["booster_altitude_m"] = maxf(booster.global_position.y-vehicle.launch_site_origin.y,0.0)
+			flight_data["booster_speed_m_s"] = booster.linear_velocity.length()
+			flight_data["booster_fuel_kg"] = booster.propellant_remaining_kg
+			flight_data["booster_thrust_n"] = float(stack_controller.last_shared_ascent_result.get("thrust_n",0.0)) if stack_controller != null else float(booster.last_propulsion_result.get("thrust_n",0.0))
+			flight_data["booster_ring_state"] = booster.hot_staging_ring.ring_state if is_instance_valid(booster.hot_staging_ring) else "UNAVAILABLE"
+			flight_data["booster_ring_temperature_k"] = booster.hot_staging_ring.surface_temperature_k if is_instance_valid(booster.hot_staging_ring) else 0.0
+			flight_data["booster_ring_peak_temperature_k"] = booster.hot_staging_ring.peak_temperature_k if is_instance_valid(booster.hot_staging_ring) else 0.0
+			flight_data["booster_ring_damage_fraction"] = maxf(maxf(booster.hot_staging_ring.thermal_damage_fraction,booster.hot_staging_ring.structural_damage_fraction),booster.hot_staging_ring.forward_dome_damage_fraction) if is_instance_valid(booster.hot_staging_ring) else 0.0
 		if vehicle.landing_destination_id == "PRINCESS_HOUSE" and princess_mechazilla != null:
 			flight_data["mechazilla_status"] = princess_mechazilla.get_status()
 		elif mechazilla != null:
 			flight_data["mechazilla_status"] = mechazilla.get_status()
 		hud.update_telemetry(flight_data)
+		if diagnostics != null:
+			diagnostics.set_flight_context(str(vehicle.autopilot_phase),float(flight_data.get("simulation_time_s",0.0)))
+			hud.set_diagnostics_report(diagnostics.build_report(),diagnostics.get_summary())
 		_record_flight_state(flight_data)
 	debug_sample_accumulator += delta
 	if debug_sample_accumulator >= 1.0:
@@ -178,6 +224,197 @@ func _add_tower_beam(parent: Node3D, start: Vector3, finish: Vector3, thickness:
 	var direction := (finish - start).normalized()
 	var look_up := Vector3.FORWARD if absf(direction.dot(Vector3.UP)) > 0.98 else Vector3.UP
 	beam.basis = Basis.looking_at(direction,look_up)
+
+
+func _ensure_super_heavy_stack(enabled: bool, force_rebuild: bool = false, saved_booster_state: Dictionary = {}, saved_stack_state: Dictionary = {}, reset_to_pad: bool = true) -> bool:
+	if not enabled:
+		if stack_controller != null and is_instance_valid(stack_controller):
+			if is_instance_valid(stack_controller.interstage_joint):
+				stack_controller.interstage_joint.free()
+			stack_controller.free()
+		stack_controller = null
+		if booster != null and is_instance_valid(booster):
+			booster.set_stack_attached(false)
+			booster.free()
+		booster = null
+		if vehicle != null and reset_to_pad:
+			vehicle.global_position = vehicle.launch_site_origin + Vector3(-120.0,25.125,0.0)
+		if hud != null:
+			hud.set_stage_control_state("HIDDEN")
+		return true
+	if not force_rebuild and booster != null and is_instance_valid(booster) and stack_controller != null and is_instance_valid(stack_controller) and not stack_controller.separation_complete:
+		return true
+
+	if stack_controller != null and is_instance_valid(stack_controller):
+		if is_instance_valid(stack_controller.interstage_joint):
+			stack_controller.interstage_joint.free()
+		stack_controller.free()
+	stack_controller = null
+	if booster != null and is_instance_valid(booster):
+		booster.set_stack_attached(false)
+		booster.free()
+	booster = null
+	await get_tree().process_frame
+
+	var profile_text := FileAccess.get_file_as_string("res://config/super_heavy_v3.json")
+	var parsed_profile: Variant = JSON.parse_string(profile_text)
+	if not parsed_profile is Dictionary:
+		push_error("Super Heavy V3 configuration is missing or invalid.")
+		return false
+	booster = BoosterScene.instantiate() as SuperHeavyVehicle
+	if booster == null:
+		return false
+	booster.name = "MainSuperHeavyBooster"
+	add_child(booster)
+	await get_tree().process_frame
+	var profile_config: Dictionary = parsed_profile.duplicate(true)
+	if not booster.configure(profile_config):
+		push_error("Super Heavy V3 configuration was rejected by the vehicle model.")
+		booster.free()
+		booster = null
+		return false
+	await get_tree().physics_frame
+
+	if not saved_booster_state.is_empty():
+		if not booster.apply_persistent_state(saved_booster_state):
+			push_error("Saved Super Heavy state could not be restored.")
+			return false
+		await get_tree().physics_frame
+	elif reset_to_pad:
+		booster.global_position = vehicle.launch_site_origin + Vector3(-120.0,0.65,0.0)
+	else:
+		booster.global_position = vehicle.global_position - Vector3(0.0,100.0,0.0)
+
+	if reset_to_pad:
+		# Place the Ship aft-skirt datum directly on the booster top. The
+		# previous 100.65 m root height left a 5.2 m unsupported gap below the
+		# Ship collider while the interstage joint anchored at the booster top,
+		# producing an extreme constraint impulse during coupled ascent.
+		vehicle.global_position = booster.global_position + Vector3(0.0,booster.visual_overall_height+22.5,0.0)
+
+	# For a fresh stack, bind the joint in the same frame as the final pad
+	# transforms; an unconnected physics tick lets the two free bodies drift.
+	stack_controller = StackControllerScript.new() as TwoStageStackController
+	stack_controller.name = "MainTwoStageStackController"
+	add_child(stack_controller)
+	if not saved_stack_state.is_empty():
+		if not stack_controller.restore_persistent_state(saved_stack_state,vehicle,booster):
+			push_error("Saved two-stage stack state failed validation.")
+			return false
+	else:
+		if not stack_controller.connect_stages(vehicle,booster,"ship_001",booster.vehicle_id):
+			push_error("Super Heavy and Ship could not be connected into a two-stage stack.")
+			return false
+	# Ignore only the short constraint/contact resolution transient created by
+	# spawning a fresh full stack. Ordinary reset/model tests retain immediate
+	# structural failure sensitivity.
+	vehicle.begin_spawn_settling_grace(2.0)
+	await get_tree().physics_frame
+	if saved_booster_state.is_empty():
+		booster.set_recovery_target(vehicle.launch_site_origin)
+		booster.set_control_mode("AUTOPILOT")
+	_write_debug_event("TWO_STAGE_STACK_READY","booster=%s;phase=%s;stack=%s" % [booster.vehicle_id,booster.flight_phase,stack_controller.stack_id])
+	return true
+
+
+func _update_stage_operations(delta: float) -> void:
+	if hud == null:
+		return
+	if booster == null or not is_instance_valid(booster) or stack_controller == null or not is_instance_valid(stack_controller) or stack_controller.separation_complete:
+		hud.set_stage_control_state("HIDDEN")
+		return
+	if booster.flight_phase == "ASCENT":
+		hud.set_stage_control_state("ARM")
+		return
+	if booster.flight_phase != "STAGING":
+		hud.set_stage_control_state("HIDDEN")
+		return
+
+	# A staging command can arrive while an engine restart cooldown from
+	# booster ascent is still active. Keep the ignition request latched and retry
+	# each eligible engine as soon as its cooldown clears instead of silently
+	# leaving the Ship at zero thrust after a one-shot rejected start.
+	for engine_index in range(vehicle.engine_running.size()):
+		if vehicle.engine_running[engine_index]:
+			continue
+		if engine_index >= vehicle.engine_restart_cooldown_remaining_s.size() or vehicle.engine_restart_cooldown_remaining_s[engine_index] > 0.0:
+			continue
+		if engine_index < vehicle.engine_health_fraction.size() and vehicle.engine_health_fraction[engine_index] <= 0.0:
+			continue
+		vehicle.set_engine_running(engine_index,true)
+
+	var ship_thrust_n := 0.0
+	var throttle_sum := 0.0
+	var active_engine_count := 0
+	for engine_index in range(mini(vehicle.engine_running.size(),vehicle.engine_actual_throttle.size())):
+		if not bool(vehicle.engine_running[engine_index]):
+			continue
+		active_engine_count += 1
+		var actual_throttle := float(vehicle.engine_actual_throttle[engine_index])
+		throttle_sum += actual_throttle
+		ship_thrust_n += vehicle.get_engine_available_thrust_n(engine_index)*actual_throttle
+	if not stack_controller.ship_ignition_registered and active_engine_count > 0 and ship_thrust_n > 50000.0:
+		var average_throttle := throttle_sum/maxf(float(active_engine_count),1.0)
+		if stack_controller.register_ship_ignition(active_engine_count,average_throttle):
+			_write_debug_event("HOT_STAGE_SHIP_IGNITION","engines=%d;thrust_n=%.1f;throttle=%.3f" % [active_engine_count,ship_thrust_n,average_throttle])
+		else:
+			hud.set_stage_control_state("FAILED")
+			return
+	if not stack_controller.ship_ignition_registered:
+		hud.set_stage_control_state("WAIT")
+		return
+
+	# V3 exposure is a deliberately conservative proxy, not plume CFD. Heat flux
+	# scales with measured Ship thrust; the 25% axial transfer fraction is an
+	# explicit engineering assumption pending calibrated structural data.
+	var heat_flux_w_m2 := maxf(150000.0,ship_thrust_n*0.01)
+	var axial_load_n := maxf(3500000.0,ship_thrust_n*0.25)
+	var exposure := stack_controller.update_hot_staging_exposure(heat_flux_w_m2,maxf(vehicle.dynamic_pressure_pa,0.0),axial_load_n,maxf(delta,0.0001))
+	if not bool(exposure.get("valid",false)):
+		if not stage_fault_logged:
+			stage_fault_logged = true
+			_write_debug_event("HOT_STAGE_EXPOSURE_REJECTED","reason=%s;heat_flux_w_m2=%.1f;q_pa=%.1f;axial_load_n=%.1f" % [str(exposure.get("reason","unknown")),heat_flux_w_m2,vehicle.dynamic_pressure_pa,axial_load_n])
+		hud.set_stage_control_state("FAILED")
+		return
+	if booster.hot_staging_ring.is_separation_ready():
+		hud.set_stage_control_state("SEPARATE")
+	else:
+		hud.set_stage_control_state("WAIT")
+
+
+func _on_stage_action_requested() -> void:
+	if booster == null or stack_controller == null or stack_controller.separation_complete:
+		return
+	if booster.flight_phase == "ASCENT":
+		if not booster.set_flight_phase("STAGING") or not stack_controller.begin_hot_staging():
+			hud.show_debug_log_error("Hot-stage arming was rejected by the booster interlock.")
+			_report_diagnostic("HOT_STAGE_ARM_REJECTED","STAGING","ERROR","The hot-stage arm command was rejected by a vehicle interlock.",{"booster_phase":booster.flight_phase,"ring_state":booster.hot_staging_ring.ring_state if is_instance_valid(booster.hot_staging_ring) else "UNAVAILABLE"}, "Check booster phase, ring health and Ship ignition readiness before retrying.")
+			return
+		stage_fault_logged = false
+		vehicle.set_control_mode("MANUAL")
+		vehicle.set_throttle(0.65)
+		var ignition_failures := 0
+		for engine_index in range(vehicle.engine_running.size()):
+			if not vehicle.set_engine_running(engine_index,true):
+				ignition_failures += 1
+		_write_debug_event("HOT_STAGE_ARMED","ship_engine_count=%d;ignition_failures=%d;ship_throttle=0.65" % [vehicle.engine_running.size(),ignition_failures])
+		if ignition_failures > 0:
+			_report_diagnostic("SHIP_ENGINE_START_PARTIAL","PROPULSION","WARNING","One or more Ship engines did not accept the hot-stage ignition command.",{"failed_engine_count":ignition_failures,"engine_count":vehicle.engine_running.size()}, "Allow restart cooldowns to clear and inspect engine health before separation.")
+		hud.set_stage_control_state("WAIT")
+		return
+	if booster.flight_phase == "STAGING" and booster.hot_staging_ring.is_separation_ready():
+		var result := stack_controller.separate_stages(150000.0)
+		if not bool(result.get("ok",false)):
+			hud.show_debug_log_error("Stage separation interlock rejected the command: "+str(result.get("reason","unknown")))
+			_report_diagnostic("STAGE_SEPARATION_REJECTED","STAGING","ERROR","Stage separation was blocked by an interlock.",result, "Review the reported separation interlock reason; do not force separation while the ring is attached or damaged.")
+			_write_debug_event("STAGE_SEPARATION_REJECTED","reason=%s" % str(result.get("reason","unknown")))
+			return
+		booster.set_control_mode("AUTOPILOT")
+		booster.set_recovery_target(vehicle.launch_site_origin)
+		vehicle.set_control_mode("AUTOPILOT")
+		_write_debug_event("STAGE_SEPARATION_COMMAND","impulse_ns=150000;booster_phase=%s;ship_phase=%s" % [booster.flight_phase,vehicle.autopilot_phase])
+		hud.set_stage_control_state("HIDDEN")
+		_save_active_world("stage_separation")
 
 
 func _build_mock_mechazilla() -> void:
@@ -237,12 +474,93 @@ func _update_mock_catch(delta: float) -> void:
 		_write_debug_event("MECHAZILLA_CATCH","left_and_right_pin_contact=true;chopsticks_closed=true;vertical_arm_motion=false")
 	last_catch_phase = "ARM_CLOSING" if approach_ready else phase
 
+
+func _report_diagnostic(code: String, subsystem: String, severity: String, summary: String, details: Dictionary = {}, suggested_action: String = "") -> void:
+	if diagnostics == null:
+		return
+	var issue := diagnostics.report_issue(code,subsystem,severity,summary,details,suggested_action)
+	if issue.is_empty():
+		return
+	var occurrence_count := int(issue.get("occurrence_count",1))
+	if occurrence_count == 1 or occurrence_count % 10 == 0:
+		_write_debug_event("DIAGNOSTIC_"+str(issue.get("severity","WARNING")),"id=%s;code=%s;subsystem=%s;status=%s;occurrences=%d;summary=%s" % [str(issue.get("id","")),str(issue.get("code","")),str(issue.get("subsystem","")),str(issue.get("status","")),occurrence_count,str(issue.get("summary","")).replace("; ",", ")])
+	if hud != null:
+		hud.set_diagnostics_report(diagnostics.build_report(),diagnostics.get_summary())
+
+
+func _monitor_flight_diagnostics(_delta: float) -> void:
+	if diagnostics == null or vehicle == null:
+		return
+	if vehicle.structural_failure_triggered:
+		_report_diagnostic("VEHICLE_STRUCTURAL_FAILURE","STRUCTURES","CRITICAL","The Ship structural model has entered a failed state.",{"damage_fraction":vehicle.structural_damage_fraction,"load_fraction":vehicle.structural_load_fraction,"peak_load_fraction":vehicle.peak_structural_load_fraction,"max_axial_g":vehicle.structural_max_axial_g,"dynamic_pressure_pa":vehicle.dynamic_pressure_pa,"velocity_m_s":vehicle.linear_velocity}, "Reduce thrust if controllable, prioritise a safe abort or landing, and inspect the structural-load telemetry.")
+	else:
+		diagnostics.resolve_code("VEHICLE_STRUCTURAL_FAILURE","STRUCTURES")
+	if booster != null and is_instance_valid(booster) and is_instance_valid(booster.hot_staging_ring):
+		var ring_damage := maxf(maxf(booster.hot_staging_ring.thermal_damage_fraction,booster.hot_staging_ring.structural_damage_fraction),booster.hot_staging_ring.forward_dome_damage_fraction)
+		if ring_damage >= 1.0:
+			_report_diagnostic("HOT_STAGE_RING_FAILED","STAGING","CRITICAL","The hot-staging ring has reached its failure damage threshold.",{"ring_state":booster.hot_staging_ring.ring_state,"damage_fraction":ring_damage,"temperature_k":booster.hot_staging_ring.surface_temperature_k}, "Do not command separation. Abort the hot-stage sequence and inspect the ring thermal and structural model.")
+		else:
+			diagnostics.resolve_code("HOT_STAGE_RING_FAILED","STAGING")
+	var tps_damage := vehicle.tps_damage_fraction
+	if tps_damage >= 1.0:
+		_report_diagnostic("TPS_DAMAGE_LIMIT","THERMAL_PROTECTION","CRITICAL","Thermal protection damage has reached the modelled failure limit.",{"damage_fraction":tps_damage,"surface_temperature_k":vehicle.tps_surface_temperature_k,"zone_temperatures_k":vehicle.tps_zone_temperatures_k}, "Prioritise a controlled abort or landing; inspect heat-shield zones before another high-energy entry.")
+	else:
+		diagnostics.resolve_code("TPS_DAMAGE_LIMIT","THERMAL_PROTECTION")
+	if tps_damage >= 0.5:
+		_report_diagnostic("TPS_DAMAGE_HIGH","THERMAL_PROTECTION","WARNING","Thermal protection damage is above the 50% inspection threshold.",{"damage_fraction":tps_damage,"surface_temperature_k":vehicle.tps_surface_temperature_k}, "Review heating history and avoid another high-energy entry until the heat shield is inspected.")
+	else:
+		diagnostics.resolve_code("TPS_DAMAGE_HIGH","THERMAL_PROTECTION")
+	if vehicle.landing_gear_enabled and vehicle.landing_gear_damage_fraction >= 0.75:
+		_report_diagnostic("LANDING_GEAR_DAMAGE_HIGH","LANDING_GEAR","ERROR","Landing gear damage exceeds the 75% inspection threshold.",{"damage_fraction":vehicle.landing_gear_damage_fraction,"vertical_speed_m_s":vehicle.linear_velocity.y,"phase":vehicle.autopilot_phase}, "Do not assume the landing gear can support another touchdown; inspect the leg assemblies and contact loads.")
+	else:
+		diagnostics.resolve_code("LANDING_GEAR_DAMAGE_HIGH","LANDING_GEAR")
+	if vehicle.rcs_demand > 0.2 and not vehicle.rcs_available and vehicle.autopilot_phase not in ["IDLE","PAD","CAUGHT","LANDED"]:
+		_report_diagnostic("RCS_AUTHORITY_UNAVAILABLE","ATTITUDE_CONTROL","ERROR","Attitude control is demanding RCS authority but the RCS system is unavailable.",{"rcs_demand":vehicle.rcs_demand,"rcs_active":vehicle.rcs_active,"dynamic_pressure_pa":vehicle.dynamic_pressure_pa,"phase":vehicle.autopilot_phase}, "Check RCS propellant, availability and dynamic-pressure limits; avoid relying on unavailable attitude authority.")
+	else:
+		diagnostics.resolve_code("RCS_AUTHORITY_UNAVAILABLE","ATTITUDE_CONTROL")
+	if vehicle.orbital_insertion_complete and (not is_finite(vehicle.orbital_period_s) or vehicle.orbital_period_s <= 0.0):
+		_report_diagnostic("ORBITAL_PERIOD_INVALID","ORBITAL_MECHANICS","ERROR","Orbital insertion is marked complete but the computed orbital period is invalid.",{"orbital_period_s":vehicle.orbital_period_s,"altitude_m":vehicle.global_position.y,"speed_m_s":vehicle.linear_velocity.length()}, "Do not treat this orbit as validated; inspect the orbital radius, velocity and gravitational model.")
+	else:
+		diagnostics.resolve_code("ORBITAL_PERIOD_INVALID","ORBITAL_MECHANICS")
+	var active_facility: MechazillaOperations = princess_mechazilla if vehicle.landing_destination_id == "PRINCESS_HOUSE" else mechazilla
+	if active_facility != null:
+		var facility_status: Dictionary = active_facility.get_status()
+		var facility_fault := str(facility_status.get("fault_reason",""))
+		if not facility_fault.is_empty():
+			_report_diagnostic("MECHAZILLA_OPERATION_FAULT","GROUND_RECOVERY","ERROR","The active Mechazilla operations controller reports a fault.",{"site_id":facility_status.get("site_id","UNKNOWN"),"operations_state":facility_status.get("state","UNKNOWN"),"fault_reason":facility_fault,"catch_alignment":facility_status.get("catch_alignment",0.0),"catch_load_estimate_n":facility_status.get("catch_load_estimate_n",0.0)}, "Review the facility fault reason and mechanical alignment; do not force a catch or carriage movement.")
+		else:
+			diagnostics.resolve_code("MECHAZILLA_OPERATION_FAULT","GROUND_RECOVERY")
+
+
+func _refresh_diagnostics_window(severity_filter: String = "ALL", status_filter: String = "ALL") -> void:
+	if hud != null and diagnostics != null:
+		hud.set_diagnostics_report(diagnostics.build_report(severity_filter,status_filter),diagnostics.get_summary())
+
+
+func _on_diagnostics_action_requested(issue_id: String, action: String) -> void:
+	if diagnostics == null or issue_id.is_empty():
+		return
+	var changed := false
+	if action == "ACKNOWLEDGE":
+		changed = diagnostics.acknowledge_issue(issue_id)
+	elif action == "RESOLVE":
+		changed = diagnostics.resolve_issue(issue_id,"Marked resolved from the in-game diagnostics console.")
+	if changed:
+		_write_debug_event("DIAGNOSTIC_LIFECYCLE_CHANGE","issue_id=%s;action=%s" % [issue_id,action])
+	_refresh_diagnostics_window()
+
+
+func _on_diagnostics_filter_changed(severity_filter: String, status_filter: String) -> void:
+	_refresh_diagnostics_window(severity_filter,status_filter)
+
 func _open_flight_debug_log() -> void:
 	debug_log = FileAccess.open("user://flight_debug.log",FileAccess.READ_WRITE)
 	if debug_log == null:
 		debug_log = FileAccess.open("user://flight_debug.log",FileAccess.WRITE)
 	if debug_log == null:
-		push_warning("Could not open flight debug log: %s" % error_string(FileAccess.get_open_error()))
+		var log_error := error_string(FileAccess.get_open_error())
+		push_warning("Could not open flight debug log: %s" % log_error)
+		_report_diagnostic("DEBUG_LOG_UNAVAILABLE","DIAGNOSTICS","WARNING","The flight debug log could not be opened.",{"error":log_error}, "Check app storage permissions and available device storage. Diagnostics remain available in memory.")
 		return
 	debug_log.seek_end()
 	debug_session_started = true
@@ -337,6 +655,8 @@ func _save_flight_debug_log() -> void:
 		debug_log.flush()
 	var previous_report := FileAccess.get_file_as_string("user://flight_debug_previous.log")
 	var report := FileAccess.get_file_as_string("user://flight_debug.log")
+	if diagnostics != null:
+		report += "\n\n" + diagnostics.build_report() + "\n"
 	if not previous_report.is_empty():
 		report = previous_report + "\n\n--- CURRENT SESSION LOG ---\n" + report
 	if report.is_empty():
@@ -615,23 +935,29 @@ void fragment() {
 		var support_angle := TAU * float(support_index) / 8.0
 		var support := StaticBody3D.new()
 		support.name = "SkirtSupport_%02d" % support_index
-		support.position = Vector3(cos(support_angle)*5.0,1.3,sin(support_angle)*5.0)
+		# Narrow the pedestal in the radial direction and rotate it around
+		# the skirt. The previous square footprint intruded into the 4.5 m
+		# booster collider, physically pushing the entire stack off-centre.
+		support.position = Vector3(cos(support_angle)*4.95,0.325,sin(support_angle)*4.95)
+		# Godot's positive Y rotation maps local X toward negative Z;
+		# negate the azimuth so the thin axis follows the radial support line.
+		support.rotation.y = -support_angle
 		var support_mesh := MeshInstance3D.new()
 		var support_box := BoxMesh.new()
-		support_box.size = Vector3(1.6,2.6,1.6)
+		support_box.size = Vector3(1.2,0.65,1.6)
 		support_mesh.mesh = support_box
 		support_mesh.material_override = mount_steel
 		support.add_child(support_mesh)
 		var clamp_mesh := MeshInstance3D.new()
 		var clamp_box := BoxMesh.new()
-		clamp_box.size = Vector3(1.8,0.28,1.8)
+		clamp_box.size = Vector3(1.2,0.18,1.6)
 		clamp_mesh.mesh = clamp_box
-		clamp_mesh.position.y = 1.16
+		clamp_mesh.position.y = 0.56
 		clamp_mesh.material_override = mount_hazard
 		support.add_child(clamp_mesh)
 		var support_collision := CollisionShape3D.new()
 		var support_shape := BoxShape3D.new()
-		support_shape.size = Vector3(1.6,2.6,1.6)
+		support_shape.size = Vector3(1.2,0.65,1.6)
 		support_collision.shape = support_shape
 		support.add_child(support_collision)
 		launch_mount.add_child(support)
@@ -917,6 +1243,9 @@ func _set_launch_site(site_id: String, reset_vehicle: bool = true, force: bool =
 		vehicle.catch_body_origin_m = maxf(vehicle.catch_height_m-17.0,0.0)
 		if reset_vehicle:
 			vehicle.reset_flight_test()
+			if not await _ensure_super_heavy_stack(vehicle.selected_vehicle_profile_id == "v3_ship",true):
+				hud.show_debug_log_error("The two-stage stack could not be rebuilt for this launch facility.")
+				return false
 		_restore_destination_target()
 	if hud != null:
 		hud.set_launch_site_id(launch_site_id)
@@ -1330,6 +1659,9 @@ func _build_hud() -> void:
 	hud.atmosphere_settings_changed.connect(_apply_atmosphere_settings)
 	hud.reset_flight_requested.connect(_on_reset_requested)
 	hud.save_debug_log_requested.connect(_save_flight_debug_log)
+	hud.diagnostics_refresh_requested.connect(_refresh_diagnostics_window)
+	hud.diagnostics_action_requested.connect(_on_diagnostics_action_requested)
+	hud.diagnostics_filter_changed.connect(_on_diagnostics_filter_changed)
 	hud.engine_toggle_requested.connect(_toggle_engine)
 	hud.pause_requested.connect(_pause_simulation)
 	hud.resume_requested.connect(_resume_simulation)
@@ -1344,6 +1676,7 @@ func _build_hud() -> void:
 	hud.enter_flight_deck_requested.connect(_enter_flight_deck)
 	hud.world_selected.connect(_on_world_selected)
 	hud.world_reset_requested.connect(_on_world_reset_requested)
+	hud.stage_action_requested.connect(_on_stage_action_requested)
 	hud.ui_action.connect(_on_ui_action)
 	hud.render_quality_changed.connect(_on_render_quality_changed)
 	hud.set_atmosphere_settings(vehicle.atmosphere_settings)
@@ -1379,14 +1712,43 @@ func _on_world_selected(slot_index: int) -> void:
 	active_world_index = slot_index
 	active_world = loaded
 	world_autosave_accumulator = 0.0
+	var saved_diagnostics: Variant = active_world.get("diagnostics_state",{})
+	if diagnostics != null:
+		var diagnostic_world_id := str(active_world.get("world_id",""))
+		if not diagnostics.bind_world(diagnostic_world_id,saved_diagnostics if saved_diagnostics is Dictionary else {}):
+			diagnostics.bind_world(diagnostic_world_id)
+			_report_diagnostic("DIAGNOSTICS_SAVE_INVALID","PERSISTENCE","WARNING","Saved diagnostic history failed validation and was reset.",{"world_id":diagnostic_world_id}, "The flight simulation can continue; review this World save if the issue repeats.")
+		if not runtime_content_load_errors.is_empty():
+			_report_diagnostic("CONTENT_PACKAGE_INVALID","CONTENT","ERROR","Bundled runtime content could not be loaded.",{"errors":runtime_content_load_errors}, "Check the runtime manifest and catalogue JSON files; then rerun data validation.")
+	payload_deployment_controller = PayloadDeploymentScript.new() as PayloadDeploymentController
+	var saved_payload_deployment: Variant = active_world.get("payload_deployment_state",{})
+	if saved_payload_deployment is Dictionary and not saved_payload_deployment.is_empty():
+		if not payload_deployment_controller.restore(saved_payload_deployment):
+			push_warning("Saved payload deployment state failed validation; loading catalogue defaults.")
+			payload_deployment_controller.bind_world(str(active_world.get("world_id","")))
+			payload_deployment_controller.load_manifest(payload_catalog_entries)
+	else:
+		payload_deployment_controller.bind_world(str(active_world.get("world_id","")))
+		var payload_errors := payload_deployment_controller.load_manifest(payload_catalog_entries)
+		if not payload_errors.is_empty():
+			push_warning("Payload catalogue could not be attached to this World: %s" % str(payload_errors))
 	var sandbox_state: Variant = active_world.get("sandbox_settings",{})
 	var saved_site := str(sandbox_state.get("launch_site_id","STARBASE")) if sandbox_state is Dictionary else "STARBASE"
-	_set_launch_site(saved_site,false,true)
+	if not await _set_launch_site(saved_site,false,true):
+		return
 	var vehicle_state: Variant = active_world.get("vehicle_state",{})
 	if vehicle_state is Dictionary and not vehicle_state.is_empty():
 		vehicle.apply_persistent_state(vehicle_state)
 	else:
 		vehicle.reset_flight_test()
+	var saved_booster_state: Variant = active_world.get("booster_state",{})
+	var saved_stack_state: Variant = active_world.get("stack_state",{})
+	var reset_stack_to_pad: bool = true
+	if saved_booster_state is Dictionary:
+		reset_stack_to_pad = saved_booster_state.is_empty()
+	if not await _ensure_super_heavy_stack(vehicle.selected_vehicle_profile_id == "v3_ship",true,saved_booster_state if saved_booster_state is Dictionary else {},saved_stack_state if saved_stack_state is Dictionary else {},reset_stack_to_pad):
+		hud.show_debug_log_error("The saved two-stage vehicle state could not be restored.")
+		return
 	hud.set_vehicle_profile_info(vehicle.get_research_profile())
 	var environment_state: Variant = active_world.get("environment_settings",{})
 	if environment_state is Dictionary and not environment_state.is_empty():
@@ -1440,12 +1802,23 @@ func _save_active_world(reason: String) -> void:
 		return
 	var vehicle_state := vehicle.get_persistent_state()
 	active_world["vehicle_state"] = vehicle_state
-	active_world["vehicles"] = [{
+	var saved_vehicles: Array[Dictionary] = [{
 		"vehicle_id":"ship_001",
 		"vehicle_type":"STARSHIP",
-		"variant":"V3",
+		"variant":vehicle.selected_vehicle_profile_id,
 		"state":vehicle_state.duplicate(true)
 	}]
+	if booster != null and is_instance_valid(booster):
+		var booster_state := booster.get_persistent_state()
+		active_world["booster_state"] = booster_state
+		saved_vehicles.append({"vehicle_id":booster.vehicle_id,"vehicle_type":"SUPER_HEAVY","variant":booster.visual_variant,"state":booster_state.duplicate(true)})
+	else:
+		active_world.erase("booster_state")
+	if stack_controller != null and is_instance_valid(stack_controller):
+		active_world["stack_state"] = stack_controller.get_persistent_state()
+	else:
+		active_world.erase("stack_state")
+	active_world["vehicles"] = saved_vehicles
 	active_world["environment_settings"] = vehicle.atmosphere_settings.duplicate(true)
 	active_world["sandbox_settings"] = {
 		"camera_mode":camera_mode,
@@ -1456,6 +1829,10 @@ func _save_active_world(reason: String) -> void:
 		"render_quality":render_quality
 	}
 	active_world["time_acceleration"] = time_warp_level
+	if payload_deployment_controller != null:
+		active_world["payload_deployment_state"] = payload_deployment_controller.snapshot()
+	if diagnostics != null:
+		active_world["diagnostics_state"] = diagnostics.snapshot()
 	active_world["last_saved_utc"] = Time.get_datetime_string_from_system(true)
 	if world_store.save_world(active_world_index,active_world):
 		_write_debug_event("WORLD_SAVED","slot=%d;reason=%s;simulation_time_s=%.1f" % [active_world_index,reason,float(active_world.get("simulation_time_s",0.0))])
@@ -1472,8 +1849,12 @@ func _on_render_quality_changed(quality: String) -> void:
 
 
 func _on_throttle_changed(value: float) -> void:
-	_write_debug_event("THROTTLE_INPUT","value=%.3f;mode=%s" % [value,vehicle.control_mode])
-	vehicle.set_throttle(value)
+	if booster != null and is_instance_valid(booster) and stack_controller != null and not stack_controller.separation_complete and booster.flight_phase == "ASCENT":
+		_write_debug_event("BOOSTER_THROTTLE_INPUT","value=%.3f;mode=%s" % [value,booster.control_mode])
+		booster.set_throttle(value)
+	else:
+		_write_debug_event("THROTTLE_INPUT","value=%.3f;mode=%s" % [value,vehicle.control_mode])
+		vehicle.set_throttle(value)
 
 
 func _on_throttle_override_reset() -> void:
@@ -1583,9 +1964,12 @@ func _on_flight_plan_requested(plan: Dictionary) -> void:
 		_write_debug_event("HISTORICAL_SCENARIO_ENVIRONMENT","scenario=%s;weather=%s;qualitative_setting=true" % [requested_failure_id,scenario_weather])
 	hud.set_vehicle_profile_info(vehicle.get_research_profile())
 	_set_time_warp(1.0,"new flight plan")
-	if not _set_launch_site(requested_site_id,true):
+	if not await _set_launch_site(requested_site_id,true):
 		return
 	vehicle.start_planned_flight(plan)
+	if booster != null and is_instance_valid(booster) and stack_controller != null and not stack_controller.separation_complete:
+		vehicle.set_control_mode("MANUAL")
+		vehicle.shutdown_all_engines()
 	vehicle.landing_destination_id = str(plan.get("destination_id","LAUNCH_SITE"))
 	_restore_destination_target()
 	_write_debug_event("FLIGHT_PLAN_APPLIED","destination=%s;vehicle=%s;failure=%s;plan=%s" % [vehicle.landing_destination_id,vehicle.selected_vehicle_profile_id,vehicle.selected_failure_scenario_id,JSON.stringify(plan)])
@@ -1600,6 +1984,8 @@ func _on_attitude_changed(pitch: float,yaw: float,roll: float) -> void:
 func _on_master_cutoff() -> void:
 	_write_debug_event("MASTER_ENGINE_CUTOFF","manual_cutoff=true")
 	vehicle.shutdown_all_engines()
+	if booster != null and is_instance_valid(booster):
+		booster.shutdown_all_engines()
 
 
 func _on_launch_requested() -> void:
@@ -1609,8 +1995,26 @@ func _on_launch_requested() -> void:
 		return
 	_set_time_warp(1.0,"new launch")
 	_write_debug_event("LAUNCH_COMMAND","plan=%s;target_altitude_m=%.0f" % [vehicle.flight_plan_type,vehicle.autopilot_target_altitude_m])
-	vehicle.start_automated_test_flight()
+	var full_stack_attached := booster != null and is_instance_valid(booster) and stack_controller != null and not stack_controller.separation_complete
+	# Starting a normal solo flight resets Ship to its standalone pad transform.
+	# A coupled launch must reset flight systems without moving the Ship away
+	# from the already-built interstage joint.
+	vehicle.start_automated_test_flight(full_stack_attached)
 	_restore_destination_target()
+	if full_stack_attached:
+		vehicle.set_control_mode("MANUAL")
+		vehicle.shutdown_all_engines()
+		booster.set_recovery_target(vehicle.launch_site_origin)
+		booster.set_control_mode("AUTOPILOT")
+		if booster.flight_phase != "PAD" or not booster.set_flight_phase("ASCENT"):
+			hud.show_debug_log_error("Super Heavy is not in a launch-ready pad state. Reset the flight first.")
+			return
+		var ignition_failures := 0
+		for engine in booster.engine_states:
+			if not booster.set_engine_running(str(engine.get("id","")),true):
+				ignition_failures += 1
+		booster.set_throttle(0.85)
+		_write_debug_event("SUPER_HEAVY_LAUNCH","engine_count=%d;ignition_failures=%d;throttle=0.85;ship_engines=off" % [booster.engine_states.size(),ignition_failures])
 	_save_active_world("launch")
 
 
@@ -1618,6 +2022,9 @@ func _on_reset_requested() -> void:
 	_set_time_warp(1.0,"flight reset")
 	_write_debug_event("RESET_COMMAND","flight_test_reset=true")
 	vehicle.reset_flight_test()
+	if not await _ensure_super_heavy_stack(vehicle.selected_vehicle_profile_id == "v3_ship",true):
+		hud.show_debug_log_error("The Super Heavy stack could not be reset.")
+		return
 	_restore_destination_target()
 	_save_active_world("flight_reset")
 
@@ -1660,6 +2067,9 @@ func _enter_flight_deck() -> void:
 
 func _on_control_mode_selected(mode: String) -> void:
 	_write_debug_event("CONTROL_MODE_SELECTED","mode=%s" % mode)
+	if booster != null and is_instance_valid(booster) and stack_controller != null and not stack_controller.separation_complete and booster.flight_phase == "ASCENT":
+		booster.set_control_mode(mode)
+		return
 	if mode == "AUTOPILOT" and vehicle.autopilot_phase == "IDLE":
 		vehicle.start_automated_test_flight()
 	else:

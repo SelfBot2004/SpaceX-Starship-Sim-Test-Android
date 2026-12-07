@@ -17,6 +17,31 @@ Create a typed Booster configuration and runtime scene with:
 
 Do not infer exact internal tank, engine or structural details from exterior imagery. Use an explicit simplified model where public data is unavailable.
 
+## 2A. Hot-staging ring and generation-specific hardware
+
+Do not model every generation with the same detachable cylinder.
+
+- V1/V2-style boosters use a separate vented hot-staging ring/interstage. It has an explicit vented-panel layout, attachment/support structure, thermal exposure state and a delayed post-separation jettison event.
+- V3 uses an integrated hot stage at the top of the booster. The forward LOX dome is exposed to Ship engine exhaust; the model must distinguish the integrated protective structure from the older single-use ring. V3's integrated hot stage remains attached to the booster after separation.
+- Ship ignition begins before mechanical stage separation. When the selected configuration requires hot staging, the stack controller must reject separation until a valid Ship ignition event is registered and the ring is in an acceptable exposed/healthy state.
+- Record ring heat flux, peak temperature, dynamic pressure, axial load, thermal/structural damage, lifecycle state and jettison timing.
+- The vent and shield geometry is a scale-aware visual reconstruction, not production CAD. Ring material properties, heat-transfer coefficients, pressure limits and allowable loads are gameplay assumptions unless independently evidenced.
+- Do not claim that a lumped thermal model reproduces NASA CFD. NASA's published hot-staging work is a qualitative/CFD reference for exhaust flow through the interstage and around the booster.
+
+The active implementation and test boundary is tracked in [SUPER_HEAVY_PHASE_2_IMPLEMENTATION.md](SUPER_HEAVY_PHASE_2_IMPLEMENTATION.md).
+
+## 2B. Super Heavy booster catch
+
+The booster uses a separate two-contact catch controller, not the Ship-only landing controller.
+
+- Two independent Area3D sensors represent the tower chopstick contact zones at the booster grid-fin catch points.
+- A catch is accepted only in the booster LANDING phase and inside the position, velocity, tilt, yaw and estimated structural-load envelope.
+- One contact enters CONTACT_PENDING; the second contact must come from the same booster before the timeout.
+- A valid pair secures the booster, commands throttle zero and engine shutdown, and records a recovery event.
+- A missed or out-of-envelope contact records MISSED_CATCH for future divert/splashdown handling.
+- The controller does not teleport the booster, snap its transform or zero its velocity. The current estimated load is a gameplay proxy, not a validated tower structural model.
+- The standalone contact controller and tests are in `super_heavy_catch_controller.gd` and `test_super_heavy_catch.gd`. Physical integration with the actual Mechazilla tower arm rig, collision geometry and full descent trajectory remains a Phase 2 acceptance item.
+
 ## 3. Vehicle independence
 
 Use a common vehicle interface for Ship and Booster, but keep their configurations and state separate. Shared code may implement generic propulsion, telemetry, damage, guidance interfaces and save operations. Do not force both vehicles into a single hard-coded Ship script.

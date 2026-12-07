@@ -5,16 +5,24 @@ on:
     branches: [ 'feature/**', 'phase/**' ]
     paths:
       - 'godot/**'
+      - 'tools/qa_council.py'
+      - 'docs/QA_COUNCIL.md'
       - '.github/workflows/gameplay-qa.yml'
   pull_request:
     branches: [ 'feature/**', 'phase/**', 'main', 'docs/**' ]
     paths:
       - 'godot/**'
+      - 'tools/qa_council.py'
+      - 'docs/QA_COUNCIL.md'
       - '.github/workflows/gameplay-qa.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   gameplay-qa:
@@ -56,19 +64,50 @@ jobs:
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_scene_smoke.gd
       - name: Run World schema and persistence migration suite
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_world_store.gd
-      - name: Run two-stage separation dynamics suite
-        run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_two_stage_stack.gd
+      - name: Hot-staging ring lifecycle regression
+        id: hot_staging
+        run: timeout 120 /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_hot_staging_ring.gd
+      - name: Super Heavy contact-driven catch regression
+        run: timeout 120 /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_super_heavy_catch.gd
       - name: Run Super Heavy propulsion and persistence suite
-        run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_super_heavy_vehicle.gd
+        id: booster_propulsion
+        run: timeout 120 /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_super_heavy_vehicle.gd
+      - name: Run two-stage separation dynamics suite
+        id: stage_separation
+        run: timeout 120 /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_two_stage_stack.gd
+      - name: Run integrated two-stage powered flight suite
+        id: integrated_two_stage
+        run: timeout 120 /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_integrated_two_stage_flight.gd
       - name: Run runtime foundation regression suite
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_runtime_foundation.gd
       - name: Run extended runtime contract suite
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_extended_runtime_contracts.gd
+      - name: Run physics and momentum forensic battery
+        if: always()
+        run: timeout 120 /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_qa_physics_forensics.gd
+      - name: Run structural and engine-out fault injection battery
+        if: always()
+        run: timeout 120 /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_qa_structural_fault_injection.gd
+      - name: Run hot-staging interlock and separation fault matrix
+        if: always()
+        run: timeout 120 /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_qa_staging_fault_matrix.gd
+      - name: Convene 15-member specialist QA council
+        if: always()
+        env:
+          QA_HOT_STAGING_OUTCOME: ${{ steps.hot_staging.outcome }}
+          QA_BOOSTER_OUTCOME: ${{ steps.booster_propulsion.outcome }}
+          QA_SEPARATION_OUTCOME: ${{ steps.stage_separation.outcome }}
+          QA_INTEGRATED_TWO_STAGE_OUTCOME: ${{ steps.integrated_two_stage.outcome }}
+        run: |
+          python3 -m py_compile tools/qa_council.py
+          python3 tools/qa_council.py --godot /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --project godot --runtime-log gameplay-qa.log --out qa-council-report
       - name: Upload QA evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: gameplay-qa-report
-          path: gameplay-qa.log
+          path: |
+            gameplay-qa.log
+            qa-council-report/
           if-no-files-found: ignore
           retention-days: 14

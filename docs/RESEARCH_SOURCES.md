@@ -272,3 +272,56 @@ These references inform original camera behaviour, shot composition, lighting, b
 - Post Magazine, **Director's Chair: Alfonso Cuarón — Gravity**. Long-take camera choreography and virtual lighting/camera systems. https://www.postmagazine.com/publications/2013/november-1-2013/directors-chair-alfonso-cuaron-gravity/
 
 **Research boundary:** The design document translates public production discussions into original game requirements. It does not claim to reproduce confidential SpaceX production methods or any cited film's protected creative expression. All third-party media remains excluded unless separately licensed and recorded at asset level.
+
+
+## Super Heavy V3 and hot staging
+
+### SpaceX — Introducing Starship V3
+- Source: https://new.spacex.com/updates
+- Subject: SpaceX's public V3 description, including 33 Raptor 3 booster engines, three larger/lower grid fins, integrated hot stage, forward LOX dome exposure, tank-pressure and non-structural steel protection, and published Raptor 3 headline thrust.
+- Use: Primary source for V3 architecture and the distinction between the V3 integrated hot stage and the earlier single-use protective interstage.
+- Current status: **Research reference only.** No SpaceX CAD, artwork or source code copied.
+
+### SpaceX — Starship Flight 11
+- Source: https://www.spacex.com/launches/starship-flight-11/
+- Subject: Public mission recap and event timeline, including hot staging, booster boostback, landing-burn engine sequence and hot-stage jettison.
+- Use: Event ordering and broad operational sequence; not a complete control law or internal ring design.
+- Current status: **Research reference only.** Mission timing is flight-specific and should not be treated as a universal profile.
+
+### NASA — Starship Hot Staging: From Concept to Flight
+- Source: https://www.nas.nasa.gov/SC24/research/project24.php
+- Subject: NASA presentation of hot-staging CFD work. Describes Ship engine exhaust flowing through interstage vents and expanding around the booster at separation altitude.
+- Use: Qualitative/CFD reference for why venting and plume exposure matter. The simulator's lumped thermal model is not a reproduction of NASA's CFD.
+- Current status: **Research reference only.** No NASA images, animations or code copied.
+
+### Sippel et al. — Evaluating launcher options for Europe in a world of Starship
+- Source: https://elib.dlr.de/222347/1/Evaluating%20launcher%20options%20for%20Europe%20in%20a%20world%20of%20Starship.pdf
+- Publication: Acta Astronautica 241 (2026), pp. 455–472.
+- Subject: Analytical Raptor 3 performance estimates under stated assumptions, including mixture ratio, mass flow, thrust and specific impulse.
+- Use: The current V3 booster configuration's 329.6 s sea-level Isp is analysis-derived from this source, not an official SpaceX guaranteed rating. The simulator retains an evidence label and does not treat the value as a measured flight curve.
+- Current status: **Research reference only.** No paper figures or text reproduced in game assets.
+
+
+### SpaceX — Starship vehicle specifications
+- Source: https://new.spacex.com/vehicles/starship
+- Subject: Public Super Heavy specifications including 72 m height, 9 m diameter, 3,650 t propellant capacity, 33 Raptor engines, and the 13 maneuverable centre / 20 perimeter engine grouping.
+- Use: Primary source for V3 booster envelope, propellant capacity and engine grouping. The project's 72.3 m envelope is a more detailed visual target and remains a rounded/variant-specific representation.
+- Current status: **Research reference only.** No SpaceX CAD or artwork copied.
+
+### SpaceX — Starship's Thirteenth Flight Test
+- Source: https://www.spacex.com/launches/starship-flight-13
+- Subject: V3 booster completed the high-thrust portion of boostback with all 33 engines; the flight recap describes a modified engine startup sequence to accommodate timing variability.
+- Use: Evidence for a V3 high-thrust boostback scenario and the need to model independent ignition/transient state. It does not establish a universal all-33 boostback profile.
+- Current status: **Research reference only.** Flight-specific procedures are not assumed to be universal.
+
+### SpaceX — Starship Flight 14
+- Source: https://www.spacex.com/launches/starship-flight-14
+- Subject: 31 of 33 engines relit for boostback; the landing burn used a high-thrust stage, then five engines for trajectory fine-tuning, then three before splashdown.
+- Use: Reference for engine-out relight tolerance and the 13/5/3-style landing down-selection; this project's V3 13→5→3 controller is a simplified training abstraction.
+- Current status: **Research reference only.** Do not treat this simplified controller as SpaceX's proprietary flight-control logic.
+
+### SpaceX — Starship Flight 15
+- Source: https://www.spacex.com/launches/starship-flight-15
+- Subject: Public flight timeline for MECO, hot staging, boostback, landing burn and booster catch.
+- Use: Broad event ordering for integrated two-stage and booster-recovery scenarios. Exact timings are flight-specific.
+- Current status: **Research reference only.** Flight 15's timings are not universal mission constants.
