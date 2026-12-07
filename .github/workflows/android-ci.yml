@@ -58,6 +58,9 @@ jobs:
       - name: Run orbital mechanics tests
         run: godot --headless --path . --script res://qa/test_orbit_model.gd
 
+      - name: Run landing guidance tests
+        run: godot --headless --path . --script res://qa/test_landing_guidance.gd
+
       - name: Export Android debug APK
         run: |
           mkdir -p build/android
