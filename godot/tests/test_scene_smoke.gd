@@ -38,6 +38,12 @@ func _run_smoke_test() -> void:
 		push_error("Aft skirt should sit on the elevated launch mount; root_y=%.3f skirt_bottom_y=%.3f." % [vehicle.global_position.y,skirt_bottom_y])
 		quit(1)
 		return
+	var ocean_visual := scene.get_node_or_null("ActiveLaunchSite/OffshoreSplashdownWater") as MeshInstance3D
+	var ocean_contact := scene.get_node_or_null("ActiveLaunchSite/OceanContactSurface") as StaticBody3D
+	if ocean_visual == null or ocean_contact == null or not ocean_visual.material_override is ShaderMaterial:
+		push_error("Offshore splashdown must include an animated water visual and a separate physical water-contact collider.")
+		quit(1)
+		return
 	var tower := scene.get_node_or_null("ActiveLaunchSite/MechazillaLaunchTower")
 	var catch_arms: Array = scene.get("mock_catch_arms")
 	if tower == null or tower.get_child_count() < 35 or catch_arms.size() != 2:
