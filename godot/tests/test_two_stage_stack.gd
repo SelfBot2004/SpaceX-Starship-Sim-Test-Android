@@ -26,8 +26,8 @@ func _run() -> void:
 	root.add_child(ship)
 	root.add_child(booster)
 	root.add_child(controller)
-	await physics_frame
-	print("TRACE two-stage: initial physics frame complete")
+	await process_frame
+	print("TRACE two-stage: initial scene frame complete")
 	world_store.delete_world(3)
 	_expect(world_store.create_world(3, "Two Stage QA"), "A clean QA World slot should be created.")
 	var world: Dictionary = world_store.load_world(3)
