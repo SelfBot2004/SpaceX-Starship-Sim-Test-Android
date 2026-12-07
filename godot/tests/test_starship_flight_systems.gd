@@ -60,6 +60,11 @@ func _run() -> void:
 	_expect(vehicle.structural_failure_triggered, "Sustained structural overload must trigger a vehicle failure state.")
 	_expect(vehicle.autopilot_phase == "STRUCTURAL_FAILURE", "Structural failure must terminate automated flight guidance.")
 	_expect(vehicle.last_flight_event == "STRUCTURAL_FAILURE", "Structural failure must emit a flight event.")
+	vehicle.set_throttle(1.0)
+	_expect(is_equal_approx(vehicle.throttle_command,0.0), "Throttle commands must remain locked out after structural failure.")
+	_expect(not vehicle.set_engine_running(1,true), "Engine restart must remain locked out after structural failure.")
+	vehicle.set_control_mode("AUTOPILOT")
+	_expect(vehicle.control_mode == "MANUAL", "Autopilot must not re-engage a structurally failed vehicle.")
 
 	vehicle.queue_free()
 	await process_frame
