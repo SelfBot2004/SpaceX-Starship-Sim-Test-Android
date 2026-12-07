@@ -364,3 +364,11 @@ This ledger records code that has been added to the rewrite branch; it does not 
 - **Ship landing:** prototype vertical powered-descent controller is implemented; aerodynamic entry, belly-flop, flip and landing site contact are open.
 - **Booster recovery:** simplified boostback/entry/landing guidance and catch-envelope detection are implemented; grid-fin forces, engine relight, tower geometry and physical catch contact are open.
 - **QA:** startup, physics, execution, staging, orbit, landing, orbital guidance and booster guidance suites are configured in CI. None are marked passed until Actions executes them.
+
+
+### Additional implementation pass — atmospheric entry
+
+- Added angle-of-attack calculation, bounded lift coefficient and aerodynamic lift force to the flight body, in addition to drag.
+- Added entry/belly-flop/flip/landing-burn/touchdown sequencing and a configurable faster attitude slew during the flip.
+- Added dedicated aerodynamic and entry-guidance regression scripts to CI.
+- This is still a 2D prototype: no grid-fin/flap force maps, thermal protection model, structural loads, 6-DOF attitude dynamics or validated entry corridor are claimed.
