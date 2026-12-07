@@ -2,6 +2,7 @@ extends RigidBody3D
 class_name SuperHeavyVehicle
 
 const STANDARD_GRAVITY_M_S2: float = 9.80665
+const HotStagingRingScript = preload("res://scripts/hot_staging_ring.gd")
 const VALID_PHASES: Array[String] = ["PAD", "ASCENT", "STAGING", "BOOSTBACK", "ENTRY", "LANDING", "SECURED", "FAILED"]
 
 var vehicle_id: String = "super_heavy_001"
@@ -26,6 +27,8 @@ var visual_engine_count := 33
 var visual_ring_course_count := 37
 var visual_interstage_height := 5.0
 var visual_overall_height := 72.3
+var hot_staging_ring: HotStagingRing
+var hot_staging_required := false
 
 
 func _ready() -> void:
@@ -41,6 +44,7 @@ func _build_booster_visuals(variant_id: String) -> void:
 	visual_grid_fin_count = 4 if is_early else 3
 	visual_engine_count = 33
 	visual_ring_course_count = 37
+	hot_staging_ring = null
 	var overall_height := 71.0 if is_early else 72.3
 	visual_overall_height = overall_height
 	var collider := get_node_or_null("CollisionShape3D") as CollisionShape3D
@@ -131,35 +135,25 @@ func _build_booster_visuals(variant_id: String) -> void:
 	skirt_material.roughness = 0.68
 	skirt.material_override = skirt_material
 	visual_detail_root.add_child(skirt)
-	# Hot-staging interstage: open vented frame, not a solid extra cylinder.
-	var interstage_root := Node3D.new()
-	interstage_root.name = "VentedHotStagingInterstage"
-	visual_detail_root.add_child(interstage_root)
+	# Hot-staging interface is a separately stateful component, not just a decorative band.
 	var interstage_height := 1.8 if is_early else 5.0
 	visual_interstage_height = interstage_height
-	var interstage_bottom := overall_height-interstage_height
-	var interstage_top := overall_height-0.15
-	for band_y in [interstage_bottom,interstage_top]:
-		var band := MeshInstance3D.new()
-		var band_mesh := TorusMesh.new()
-		band_mesh.inner_radius = 4.43
-		band_mesh.outer_radius = 4.50
-		band_mesh.ring_segments = 64
-		band.mesh = band_mesh
-		band.rotation.x = PI/2.0
-		band.position.y = band_y
-		band.material_override = seam_material
-		interstage_root.add_child(band)
-	for strut_index in range(16):
-		var angle := TAU*float(strut_index)/16.0
-		var strut := MeshInstance3D.new()
-		var strut_mesh := BoxMesh.new()
-		strut_mesh.size = Vector3(0.075,interstage_top-interstage_bottom,0.10)
-		strut.mesh = strut_mesh
-		strut.position = Vector3(cos(angle)*4.46,(interstage_bottom+interstage_top)*0.5,sin(angle)*4.46)
-		strut.rotation.y = -angle
-		strut.material_override = bead_material
-		interstage_root.add_child(strut)
+	hot_staging_ring = HotStagingRingScript.new() as HotStagingRing
+	hot_staging_ring.name = "HotStagingRing"
+	visual_detail_root.add_child(hot_staging_ring)
+	hot_staging_ring.position.y = overall_height-interstage_height
+	var ring_design := "V2_VENTED_RING" if is_early else "V3_INTEGRATED_HOT_STAGE"
+	var ring_config := {
+		"design_id":ring_design,
+		"ring_height_m":interstage_height,
+		"vehicle_diameter_m":9.0,
+		"vent_count":32 if is_early else 24,
+		"component_mass_kg":1800.0 if is_early else 2400.0,
+		"vent_open_area_fraction":0.48 if is_early else 0.28,
+		"jettison_after_staging":is_early,
+		"jettison_delay_s":62.0
+	}
+	hot_staging_ring.configure(ring_config)
 	# Three/four large grid-fin frames with visible lattice bars. V3 uses a three-fin T layout.
 	var fin_y := 51.0 if is_v3 else 56.0
 	var fin_width := 3.675 if is_v3 else 2.45
@@ -375,6 +369,7 @@ func configure(configuration: Dictionary) -> bool:
 	configuration_id = requested_id
 	var visual_id := "v1" if requested_id.to_lower().contains("v1") else ("v2" if requested_id.to_lower().contains("v2") else "v3")
 	_build_booster_visuals(visual_id)
+	hot_staging_required = bool(configuration.get("hot_staging_required",false))
 	vehicle_id = str(configuration.get("vehicle_id", "super_heavy_001"))
 	dry_mass_kg = requested_dry_mass
 	propellant_capacity_kg = requested_propellant
@@ -392,6 +387,26 @@ func configure(configuration: Dictionary) -> bool:
 
 func set_throttle(value: float) -> void:
 	throttle_command = clampf(value, 0.0, 1.0)
+
+
+func arm_hot_staging() -> bool:
+	if not configured or flight_phase != "STAGING" or not is_instance_valid(hot_staging_ring):
+		return false
+	return hot_staging_ring.arm_for_hot_staging()
+
+
+func register_ship_hot_stage_ignition(engine_count: int, thrust_fraction: float) -> bool:
+	if not configured or flight_phase != "STAGING" or not is_instance_valid(hot_staging_ring):
+		return false
+	return hot_staging_ring.register_ship_ignition(engine_count,thrust_fraction)
+
+
+func step_hot_staging_ring(heat_flux_w_m2: float, dynamic_pressure_pa: float, axial_load_n: float, delta_s: float) -> Dictionary:
+	if not is_instance_valid(hot_staging_ring):
+		return {"valid":false,"reason":"hot_staging_ring_missing"}
+	var result := hot_staging_ring.step_thermal_exposure(heat_flux_w_m2,dynamic_pressure_pa,axial_load_n,delta_s)
+	hot_staging_ring.tick(delta_s)
+	return result
 
 
 func set_control_mode(mode: String) -> bool:
@@ -575,6 +590,8 @@ func get_persistent_state() -> Dictionary:
 		"dry_mass_kg": dry_mass_kg,
 		"propellant_capacity_kg": propellant_capacity_kg,
 		"propellant_remaining_kg": propellant_remaining_kg,
+		"hot_staging_required":hot_staging_required,
+		"hot_staging_ring":hot_staging_ring.get_persistent_state() if is_instance_valid(hot_staging_ring) else {},
 		"throttle_command": throttle_command,
 		"control_mode": control_mode,
 		"flight_phase": flight_phase,
@@ -615,6 +632,9 @@ func apply_persistent_state(state: Dictionary) -> bool:
 		if not saved_commands.has(surface_id) or not is_finite(float(saved_commands[surface_id])):
 			return false
 		aerodynamic_surfaces[index]["command_rad"] = clampf(float(saved_commands[surface_id]), -float(aerodynamic_surfaces[index]["control_limit_rad"]), float(aerodynamic_surfaces[index]["control_limit_rad"]))
+	var saved_ring: Variant = state.get("hot_staging_ring",{})
+	if not saved_ring is Dictionary or not is_instance_valid(hot_staging_ring) or not hot_staging_ring.restore_persistent_state(saved_ring):
+		return false
 	propellant_remaining_kg = remaining
 	mass = dry_mass_kg + propellant_remaining_kg
 	throttle_command = clampf(float(state.get("throttle_command", 0.0)), 0.0, 1.0)
