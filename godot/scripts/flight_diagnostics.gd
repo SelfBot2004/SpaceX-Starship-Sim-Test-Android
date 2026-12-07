@@ -138,7 +138,7 @@ func get_summary() -> Dictionary:
 			counts[severity] = int(counts[severity]) + 1
 	return {"world_id": world_id, "flight_phase": flight_phase, "simulation_time_s": simulation_time_s, "total": issues.size(), "counts": counts, "open_issues": get_open_issues().size(), "highest_open_severity": _highest_open_severity()}
 
-func build_report() -> String:
+func build_report(severity_filter: String = "ALL", status_filter: String = "ALL") -> String:
 	var lines := PackedStringArray()
 	var summary := get_summary()
 	lines.append("STARSHIP FLIGHT DIAGNOSTICS / FORMAT %d" % FORMAT_VERSION)
@@ -147,6 +147,10 @@ func build_report() -> String:
 	lines.append("Issues: %d total | %d open | Highest open severity: %s" % [int(summary.total), int(summary.open_issues), str(summary.highest_open_severity)])
 	lines.append("")
 	for issue in issues:
+		if severity_filter != "ALL" and str(issue.get("severity", "")) != severity_filter:
+			continue
+		if status_filter != "ALL" and str(issue.get("status", "")) != status_filter:
+			continue
 		lines.append("[%s] %s / %s / %s — %s" % [issue.id, issue.severity, issue.status, issue.subsystem, issue.summary])
 		lines.append("  Code: %s | Phase: %s | Sim time: %.3f s | Occurrences: %d" % [issue.code, issue.flight_phase, float(issue.simulation_time_s), int(issue.occurrence_count)])
 		if not str(issue.suggested_action).is_empty():
