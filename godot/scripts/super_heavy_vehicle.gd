@@ -764,7 +764,8 @@ func update_return_guidance(delta_s: float, target_position: Vector3, relative_a
 		if bool(engine.get("gimballed",false)):
 			set_engine_gimbal(str(engine.get("id","")),pitch_command,yaw_command)
 	if flight_phase == "ENTRY":
-		var fin_command := clampf(horizontal_error.length()/5000.0-horizontal_velocity.length()/1500.0,-0.25,0.25)
+		var lateral_air_speed := Vector2(relative_air_velocity_world.x,relative_air_velocity_world.z).length()
+		var fin_command := clampf(horizontal_error.length()/5000.0-lateral_air_speed/1500.0,-0.25,0.25)
 		for index in range(aerodynamic_surfaces.size()):
 			var sign := -1.0 if index%2==0 else 1.0
 			set_aerodynamic_surface_command(str(aerodynamic_surfaces[index].get("id","")),fin_command*sign)
