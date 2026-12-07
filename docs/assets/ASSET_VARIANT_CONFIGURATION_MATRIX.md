@@ -6,7 +6,7 @@ This matrix prevents visually and mechanically incompatible generations from sha
 |---|---|---|---|
 | Starship | prototype, V1, V2, V3, future_concept | hull length/profile, flap planform, aft actuation, TPS atlas, engine bay, RCS, docking/transfer fittings, PEZ | V1–V3 design; V4 concept only |
 | Booster | BN_prototype, flight_test, V1, V2, V3 | tank dome, interstage/hot-stage, grid-fin count/clocking, catch point, engine cluster, QD | V3 public changes documented |
-| Raptor | R1_SL, R1_VAC, R2_SL, R2_VAC, R3_SL, R3_VAC | chamber envelope, nozzle contour, external plumbing, sensors, thermal covers, gimbal | first proxy only |
+| Raptor | R1_SL, R1_VAC, R2_SL, R2_VAC, R3_SL, R3_VAC | chamber envelope, nozzle contour, external plumbing, sensors, thermal covers, gimbal | R2/R3 SL/Vac procedural study configurations; R1 remains design-only |
 | Tower | tower_1, tower_2_pad2, future_study | height, bracing, carriage, arm length, actuator type, QD arm | first generic proxy only |
 | OLM | pad1, pad2 | mount deck, hold-down, QD side, valve bunker, flame deflector, deluge | design matrix |
 | Orbital | cargo, tanker, depot, HLS, PEZ | payload bay, transfer couplings, docking, legs/elevator, dispenser | design matrix |
@@ -40,3 +40,8 @@ Every variant resource must define:
 - notes for known unknowns and deliberate simplifications
 
 Never infer a specific serial's geometry from a different serial without recording the substitution.
+
+
+## Procedural preview coverage
+
+The selectable gallery currently implements Starship V1/V2/V3, a separate Starship internal tank cutaway, Super Heavy V1/V2/V3 and Raptor 2/3 sea-level/vacuum configurations. The internal cutaway deliberately uses generic tank-volume labels until public evidence supports a specific propellant assignment and exact internal component placement. The Raptor nozzle profiles are UV-mapped procedural studies, not dimensioned engine models.
