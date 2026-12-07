@@ -364,13 +364,13 @@ func _run_smoke_test() -> void:
 		return
 	scene.call("_save_active_world","secondary_facility_persistence")
 	scene.call("_exit_to_menu")
-	scene.call("_on_world_selected",0)
+	await scene.call("_on_world_selected",0)
 	if scene.get("launch_site_id") != "STARBASE" or scene.get("kennedy_scenery").visible or vehicle.global_position.distance_to(Vector3(15.0,325.0,-8.0)) > 0.1:
 		push_error("Loading World 1 must restore its own Starbase location and vehicle position.")
 		quit(1)
 		return
 	scene.call("_exit_to_menu")
-	scene.call("_on_world_selected",1)
+	await scene.call("_on_world_selected",1)
 	if scene.get("launch_site_id") != "OLM_COMPLEX_NORTH" or scene.get("kennedy_scenery").visible or vehicle.global_position.distance_to(Vector3(-1100.0,100.65,180.0)) > 0.1:
 		push_error("World 2 must independently restore its secondary OLM facility selection and launch-pad position.")
 		quit(1)
