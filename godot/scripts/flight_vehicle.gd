@@ -110,6 +110,9 @@ var structural_max_axial_g := 5.0
 # Initial pad contact and the locked interstage joint can generate a brief
 # constraint-settling impulse. Do not interpret spawn resolution as flight damage.
 var structural_loads_grace_remaining_s := 0.0
+var structural_last_measured_acceleration_m_s2 := Vector3.ZERO
+var structural_last_delta_s := 0.0
+var structural_last_gravity_m_s2 := 0.0
 var structural_max_lateral_g := 3.0
 var initial_propellant_kg := 450000.0
 var atmosphere_settings := {"sea_level_density_kg_m3":1.225,"scale_height_m":8500.0,"gravity_m_s2":9.81,"wind_speed_m_s":0.0,"wind_direction_degrees":0.0}
@@ -1545,6 +1548,9 @@ func _update_structural_loads(delta: float, gravity: float) -> void:
 		return
 	var safe_delta := maxf(delta,0.0001)
 	var measured_acceleration := (linear_velocity-_previous_velocity_for_loads)/safe_delta
+	structural_last_measured_acceleration_m_s2 = measured_acceleration
+	structural_last_delta_s = safe_delta
+	structural_last_gravity_m_s2 = gravity
 	var specific_acceleration := measured_acceleration-Vector3.DOWN*gravity
 	var longitudinal_axis := global_basis.y.normalized()
 	var axial_g := absf(specific_acceleration.dot(longitudinal_axis))/9.80665
