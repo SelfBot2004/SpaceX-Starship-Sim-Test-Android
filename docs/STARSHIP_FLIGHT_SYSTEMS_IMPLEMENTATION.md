@@ -9,6 +9,7 @@ This milestone is limited to the standalone Starship flight vehicle. It does not
 ### Propulsion response
 - Each of the six Ship engines now has independent commanded state, ignition elapsed time, actual throttle, gimbal response and health fraction.
 - Engine ignition includes a configurable delay and small per-engine stagger. These timings are game-design tuning, not a claim about SpaceX's proprietary ignition sequence.
+- Engine shutdown arms an individual restart cooldown; a manual restart is rejected until the cooldown expires. Failed engine-out units remain latched off for the flight.
 - Throttle ramps up and down at bounded rates instead of following the pilot/autopilot command instantaneously.
 - Gimbal actuators follow commanded pitch/yaw at a bounded angular rate.
 - All four aerodynamic flap surfaces follow commanded deflection through a bounded actuator rate; the same actual deflection drives both rendered hinge pose and aerodynamic force calculation.
@@ -17,13 +18,13 @@ This milestone is limited to the standalone Starship flight vehicle. It does not
 - Sea-level and vacuum engine classes use separate configured Isp inputs and their individual mass-flow contributions are summed. The vacuum Isp value is explicitly labelled gameplay tuning, not a measured Raptor 3 value.
 - Failed/degraded engine health scales available thrust; a fully failed engine is interlocked against restart.
 - Ground propellant servicing is inhibited whenever the vehicle has a nonzero throttle command or is still producing thrust, preventing simultaneous fueling and engine operation.
-- Engine transients, gimbal state and health are included in persistent vehicle state and telemetry.
+- Engine transients, gimbal state, health and per-engine restart cooldowns are included in persistent vehicle state and telemetry.
 
 ### Variable mass and mass properties
 - Vehicle mass is recalculated from dry mass plus remaining propellant every physics step.
 - Oxidizer and methane inventories are tracked separately with a configurable mixture split; each tank has a fill-dependent liquid centroid, and the combined propellant centre of mass migrates as the tanks deplete.
 - A bounded first-order lateral slosh offset perturbs the propellant centre of mass in vehicle-local axes.
-- A solid-cylinder approximation plus the parallel-axis theorem updates principal inertia.
+- Separate dry-vehicle, oxidizer-tank and methane-tank mass elements use fill-dependent centroids and individual cylinder approximations with the parallel-axis theorem to update the principal inertia tensor. Lateral slosh also shifts the combined centre of mass and inertia.
 - Engine thrust moment arms are measured from the current centre of mass rather than the vehicle origin.
 - The Godot rigid body receives the updated mass, custom centre of mass and inertia.
 
@@ -44,7 +45,7 @@ This remains a game simulation, not an engineering-grade digital twin or validat
 - Engine health is a simulation state/interlock. It is not a thermodynamic engine model.
 - Oxidizer and methane are tracked as separate gameplay tank inventories using a configurable mass split. Tank liquid centroids move with fill level; a bounded first-order lateral slosh offset perturbs the combined centre of mass. This is not a free-surface CFD or baffled-tank model.
 - Tank pressure uses a first-order regulator/recovery and drawdown proxy, with feed-pressure derating below a configurable minimum. Tank pressure, individual propellant masses and slosh state persist across World saves. The pressure setpoint, minimum, recovery and drawdown rates are game-tuning values; public evidence does not establish the real operating limits or pressurisation plumbing.
-- Inertia uses solid-cylinder approximations. It is not a validated CAD-derived inertia tensor and does not include flap/engine articulation inertia.
+- Inertia uses separate solid-cylinder tank approximations and the parallel-axis theorem. It is not a validated CAD-derived inertia tensor and does not include free-surface coupling, baffling, flap/engine articulation inertia or measured vehicle mass distribution.
 - The aerodynamic centre-of-pressure offsets, Mach/AoA coefficient tables and windward thermal factors are first-order gameplay approximations. No CFD or TPS certification is claimed.
 - Existing exponential atmosphere, headline-thrust pressure interpolation, simplified body/flap coefficients and guidance remain approximations.
 - No measured Raptor thrust curves, chamber pressure, mixture-ratio control, restart envelope or engine-specific thermal limits are claimed.
@@ -66,7 +67,7 @@ Passing automated tests does not establish a complete end-to-end flight or Andro
 
 - Replace the current two-inventory pressure proxy with a research-calibrated pressurant-gas/ullage model when defensible public data is available; current implementation is a deterministic gameplay approximation.
 - Validated 6-DOF inertia and changing tank/vehicle mass distribution.
-- Engine-specific start, shutdown, throttle and restart envelopes.
+- Research-calibrated engine-specific start, shutdown, throttle and restart envelopes; current restart cooldowns are explicit gameplay tuning.
 - Research-calibrated Mach/angle-of-attack aerodynamic coefficient tables; the current tables are provisional gameplay curves.
 - Research-validated structural load envelopes, fatigue curves and component-specific failure propagation.
 - More complete flap hinge/actuator dynamics, actuator torque limits and aeroelastic limits.
