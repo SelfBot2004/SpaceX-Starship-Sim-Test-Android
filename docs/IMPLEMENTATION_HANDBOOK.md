@@ -17,16 +17,19 @@ Initial device: Samsung Galaxy A15 5G, 4 GB RAM, Mali-G57 MC2. Aim for stable 72
 
 ## 2. Read these guides in order
 
+The [Master Feature Register](MASTER_FEATURE_REGISTER.md) is the canonical approved product backlog. It is intentionally broader than the immediate implementation queue and includes long-term lunar/Mars expansion. Use it to ensure features are not forgotten, but use the work order below to determine implementation dependencies and priority.
+
 | Order | Guide | Use |
 |---|---|---|
 | 1 | [AGENTS.md](../AGENTS.md) | Non-negotiable repository rules |
-| 2 | [Implementation work order](IMPLEMENTATION_WORK_ORDER.md) | Dependencies, priorities and exit gates |
-| 3 | [Ship flight physics and recovery](SHIP_PHYSICS_AND_RECOVERY_GUIDE.md) | Ship model, flight dynamics, thermal model, contact catch |
-| 4 | [Super Heavy and two-stage stack](SUPER_HEAVY_AND_STACK_GUIDE.md) | Booster, staging, independent flight and recovery |
-| 5 | [Worlds, payloads and sandbox content](WORLDS_PAYLOADS_AND_SANDBOX_GUIDE.md) | Four Worlds, catalogues, mission and orbital objects |
-| 6 | [Facilities, research and assets](FACILITIES_RESEARCH_AND_ASSETS_GUIDE.md) | Starbase, Kennedy, Princess House, evidence and licensing |
-| 7 | [QA, Android and release](QA_ANDROID_AND_RELEASE_GUIDE.md) | Automated tests, Galaxy A15 validation, release gates |
-| 8 | [Flight Test Farm](FLIGHT_TEST_FARM_GUIDE.md) | Deterministic automated flights, telemetry and Cloudflare |
+| 2 | [Master Feature Register](MASTER_FEATURE_REGISTER.md) | Complete approved product scope and long-term ideas |
+| 3 | [Implementation work order](IMPLEMENTATION_WORK_ORDER.md) | Dependencies, priorities and exit gates |
+| 4 | [Ship flight physics and recovery](SHIP_PHYSICS_AND_RECOVERY_GUIDE.md) | Ship model, flight dynamics, thermal model, contact catch |
+| 5 | [Super Heavy and two-stage stack](SUPER_HEAVY_AND_STACK_GUIDE.md) | Booster, staging, independent flight and recovery |
+| 6 | [Worlds, payloads and sandbox content](WORLDS_PAYLOADS_AND_SANDBOX_GUIDE.md) | Four Worlds, catalogues, mission and orbital objects |
+| 7 | [Facilities, research and assets](FACILITIES_RESEARCH_AND_ASSETS_GUIDE.md) | Starbase, Kennedy, Princess House, evidence and licensing |
+| 8 | [QA, Android and release](QA_ANDROID_AND_RELEASE_GUIDE.md) | Automated tests, Galaxy A15 validation, release gates |
+| 9 | [Flight Test Farm](FLIGHT_TEST_FARM_GUIDE.md) | Deterministic automated flights, telemetry and Cloudflare |
 
 Existing detailed design/research documents remain authoritative for their subject matter; these guides explain how to implement and verify the work. If documents conflict, do not guess: record the discrepancy and reconcile the canonical plan before coding.
 
