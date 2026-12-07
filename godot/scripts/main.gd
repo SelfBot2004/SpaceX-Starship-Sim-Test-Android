@@ -916,6 +916,7 @@ func _set_launch_site(site_id: String, reset_vehicle: bool = true, force: bool =
 		vehicle.catch_body_origin_m = maxf(vehicle.catch_height_m-17.0,0.0)
 		if reset_vehicle:
 			vehicle.reset_flight_test()
+		_restore_destination_target()
 	if hud != null:
 		hud.set_launch_site_id(launch_site_id)
 	_write_debug_event("LAUNCH_SITE_SELECTED","facility=%s;label=%s;origin=%s;launch=%s;catch=%s;olm=%s" % [launch_site_id,str(facility.get("label","")),str(world_origin+facility_position),str(facility.get("launch_enabled",false)),str(facility.get("catch_enabled",false)),str(facility.get("has_olm",false))])
