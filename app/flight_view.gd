@@ -152,12 +152,13 @@ func _roll_frame(roll_rad: float) -> int:
 
 func _draw_motion_streaks(center: Vector2, speed: float, sim_time: float) -> void:
 	var intensity := clampf((speed - 80.0) / 1200.0, 0.0, 1.0)
-	for i in range(12):
+	for i in range(8):
 		var phase := fposmod(sim_time * (90.0 + speed * 0.12) + float(i) * 61.0, 150.0)
-		var y := center.y - 95.0 + float(i % 6) * 34.0
+		var y := center.y - 95.0 + float(i % 4) * 42.0
 		var side := -1.0 if i % 2 == 0 else 1.0
 		var x := center.x + side * (55.0 + phase)
-		draw_line(Vector2(x, y), Vector2(x - side * (12.0 + intensity * 35.0), y), Color(0.68, 0.82, 0.9, intensity * 0.3), 1.0)
+		var streak := Rect2(x if side > 0.0 else x - 30.0, y, 30.0 + intensity * 24.0, 3.0)
+		draw_texture_rect_region(WORLD_SPRITE_ATLAS, streak, Rect2(256.0, 384.0, 128.0, 128.0))
 
 func _draw_hud_text(position: Vector2, value: String, font_size: int, color: Color) -> void:
 	var font := ThemeDB.fallback_font
