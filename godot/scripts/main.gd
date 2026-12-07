@@ -250,6 +250,7 @@ func _ensure_super_heavy_stack(enabled: bool, force_rebuild: bool = false, saved
 		if not booster.apply_persistent_state(saved_booster_state):
 			push_error("Saved Super Heavy state could not be restored.")
 			return false
+		await get_tree().physics_frame
 	elif reset_to_pad:
 		booster.global_position = vehicle.launch_site_origin + Vector3(-120.0,0.65,0.0)
 	else:
@@ -257,8 +258,9 @@ func _ensure_super_heavy_stack(enabled: bool, force_rebuild: bool = false, saved
 
 	if reset_to_pad:
 		vehicle.global_position = vehicle.launch_site_origin + Vector3(-120.0,100.65,0.0)
-	await get_tree().physics_frame
 
+	# For a fresh stack, bind the joint in the same frame as the final pad
+	# transforms; an unconnected physics tick lets the two free bodies drift.
 	stack_controller = StackControllerScript.new() as TwoStageStackController
 	stack_controller.name = "MainTwoStageStackController"
 	add_child(stack_controller)
