@@ -11,6 +11,8 @@ This milestone is limited to the standalone Starship flight vehicle. It does not
 - Engine ignition includes a configurable delay and small per-engine stagger. These timings are game-design tuning, not a claim about SpaceX's proprietary ignition sequence.
 - Throttle ramps up and down at bounded rates instead of following the pilot/autopilot command instantaneously.
 - Gimbal actuators follow commanded pitch/yaw at a bounded angular rate.
+- All four aerodynamic flap surfaces follow commanded deflection through a bounded actuator rate; the same actual deflection drives both rendered hinge pose and aerodynamic force calculation.
+- Actual flap deflections are saved and restored with the vehicle state.
 - Actual engine output, rather than commanded throttle, drives thrust and propellant mass flow.
 - Failed/degraded engine health scales available thrust; a fully failed engine is interlocked against restart.
 - Engine transients, gimbal state and health are included in persistent vehicle state and telemetry.
@@ -54,7 +56,7 @@ Passing automated tests does not establish a complete end-to-end flight or Andro
 - Validated 6-DOF inertia and changing tank/vehicle mass distribution.
 - Engine-specific start, shutdown, throttle and restart envelopes.
 - Calibrated Mach/angle-of-attack aerodynamic coefficient tables.
-- More complete flap hinge/actuator dynamics and aeroelastic limits.
+- More complete flap hinge/actuator dynamics, actuator torque limits and aeroelastic limits.
 - Multi-zone TPS thermal state and component-level heat damage.
 - Deterministic failure propagation from component health into flight-control authority.
 - Closed-loop full 6 km flight validation, including wind/density/engine-out perturbations.
