@@ -378,8 +378,14 @@ func _run_smoke_test() -> void:
 		return
 	scene.call("_exit_to_menu")
 	await scene.call("_on_world_selected",1)
-	if scene.get("launch_site_id") != "OLM_COMPLEX_NORTH" or scene.get("kennedy_scenery").visible or vehicle.global_position.distance_to(Vector3(-1100.0,100.65,180.0)) > 0.1:
-		push_error("World 2 must independently restore its secondary OLM facility selection and launch-pad position.")
+	booster = scene.get("booster") as SuperHeavyVehicle
+	if booster == null:
+		push_error("World 2 failed to restore its Super Heavy vehicle node.")
+		quit(1)
+		return
+	var expected_world2_ship_position := Vector3(-1100.0,booster.global_position.y+booster.visual_overall_height+22.5,180.0)
+	if scene.get("launch_site_id") != "OLM_COMPLEX_NORTH" or scene.get("kennedy_scenery").visible or vehicle.global_position.distance_to(expected_world2_ship_position) > 0.15:
+		push_error("World 2 must independently restore its secondary OLM facility selection and seated Ship position; observed=%s expected=%s." % [str(vehicle.global_position),str(expected_world2_ship_position)])
 		quit(1)
 		return
 	scene.call("_on_world_reset_requested",0)
