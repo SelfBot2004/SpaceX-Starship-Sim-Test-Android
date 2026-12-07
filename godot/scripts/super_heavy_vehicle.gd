@@ -167,6 +167,16 @@ func _build_booster_visuals(variant_id: String) -> void:
 			lattice.rotation.z = deg_to_rad(25.0 if lattice_index%2==0 else -25.0)
 			lattice.material_override = bead_material
 			fin_root.add_child(lattice)
+		for lattice_column in range(1,5):
+			var vertical_lattice := MeshInstance3D.new()
+			vertical_lattice.name = "BoosterGridFinLatticeVertical_%02d" % lattice_column
+			var vertical_mesh := BoxMesh.new()
+			vertical_mesh.size = Vector3(0.055,fin_height*0.92,0.11)
+			vertical_lattice.mesh = vertical_mesh
+			vertical_lattice.position.x = -fin_width*0.5+fin_width*float(lattice_column)/5.0
+			vertical_lattice.rotation.z = deg_to_rad(-25.0 if lattice_column%2==0 else 25.0)
+			vertical_lattice.material_override = bead_material
+			fin_root.add_child(vertical_lattice)
 	# 33-engine cluster: 3 centre, 10 inner-ring and 20 outer-ring nozzles.
 	var engine_plate := MeshInstance3D.new()
 	engine_plate.name = "BoosterThrustPuck"
@@ -179,6 +189,17 @@ func _build_booster_visuals(variant_id: String) -> void:
 	engine_plate.position.y = 0.10
 	engine_plate.material_override = skirt_material
 	visual_detail_root.add_child(engine_plate)
+	var engine_support_ring := MeshInstance3D.new()
+	engine_support_ring.name = "BoosterEngineMountSupportRing"
+	var support_ring_mesh := TorusMesh.new()
+	support_ring_mesh.inner_radius = 3.78
+	support_ring_mesh.outer_radius = 3.90
+	support_ring_mesh.ring_segments = 48
+	engine_support_ring.mesh = support_ring_mesh
+	engine_support_ring.rotation.x = PI/2.0
+	engine_support_ring.position.y = 0.38
+	engine_support_ring.material_override = bead_material
+	visual_detail_root.add_child(engine_support_ring)
 	var nozzle_material := StandardMaterial3D.new()
 	nozzle_material.albedo_color = Color(0.12,0.14,0.16)
 	nozzle_material.metallic = 0.78
