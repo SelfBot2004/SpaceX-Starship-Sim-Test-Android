@@ -7,7 +7,7 @@ on:
       - 'godot/**'
       - '.github/workflows/gameplay-qa.yml'
   pull_request:
-    branches: [ 'phase/**', 'main', 'docs/**' ]
+    branches: [ 'feature/**', 'phase/**', 'main', 'docs/**' ]
     paths:
       - 'godot/**'
       - '.github/workflows/gameplay-qa.yml'
