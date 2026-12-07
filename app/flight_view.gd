@@ -13,7 +13,7 @@ func _draw() -> void:
 	for i in range(70):
 		var x := fposmod(float(i * 137 + 31), maxf(1.0, w))
 		var y := fposmod(float(i * 71 + 19), maxf(1.0, h * 0.72))
-		draw_circle(Vector2(x, y), 1.0 if i % 4 else 1.6, Color(0.65, 0.76, 0.9, 0.45))
+		draw_circle(Vector2(x, y), 1.0 if i % 4 == 0 else 1.6, Color(0.65, 0.76, 0.9, 0.45))
 	var altitude := 0.0
 	var attitude := 0.0
 	var speed := 0.0
