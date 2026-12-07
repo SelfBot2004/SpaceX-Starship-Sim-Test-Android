@@ -1118,6 +1118,8 @@ func update_telemetry(data:Dictionary) -> void:
 	var ocean_outcome := str(data.get("ocean_recovery_outcome","NOT_ATTEMPTED"))
 	if ocean_outcome != "NOT_ATTEMPTED":
 		phase_text += "  /  OCEAN %s · DAMAGE %.0f%%" % [ocean_outcome.replace("_"," "),float(data.get("ocean_damage_fraction",0.0))*100.0]
+		if str(data.get("autopilot_phase","")) == "SPLASHDOWN":
+			phase_text += "  /  FLOATING %.0f s" % float(data.get("ocean_floating_elapsed_s",0.0))
 	if fire_suppression_button != null:
 		fire_suppression_button.visible = bool(data.get("post_landing_fire_active",false))
 	if str(data.get("flight_plan_type","SUBORBITAL")) == "ORBITAL":
