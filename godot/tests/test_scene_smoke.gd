@@ -29,6 +29,7 @@ func _run_smoke_test() -> void:
 		push_error("Main scene must create Ship, Super Heavy and the two-stage stack controller.")
 		quit(1)
 		return
+	print("TRACE main_stack_spawn ship=%s booster=%s launch_origin=%s" % [vehicle.global_position,booster.global_position,vehicle.launch_site_origin])
 	if not is_equal_approx(vehicle.global_position.x,-120.0) or not is_equal_approx(booster.global_position.x,-120.0) or booster.global_position.y > 2.0:
 		push_error("Two-stage stack should spawn over the offset ground launch mount.")
 		quit(1)
