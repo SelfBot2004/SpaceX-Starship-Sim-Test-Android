@@ -55,6 +55,9 @@ jobs:
       - name: Run vehicle staging tests
         run: godot --headless --path . --script res://qa/test_vehicle_staging.gd
 
+      - name: Run orbital mechanics tests
+        run: godot --headless --path . --script res://qa/test_orbit_model.gd
+
       - name: Export Android debug APK
         run: |
           mkdir -p build/android
