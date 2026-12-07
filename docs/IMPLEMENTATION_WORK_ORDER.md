@@ -1,5 +1,24 @@
 # Implementation Work Order and Completion Gates
 
+# Approved scope expansion — 7 December 2026
+
+The complete positive-feature wishlist has been approved for development planning and is recorded in [MASTER_FEATURE_REGISTER.md](MASTER_FEATURE_REGISTER.md). That register is the canonical scope inventory; this work order remains the dependency-ordered execution plan.
+
+**Scope decision:** include the full application, sandbox, vehicle, Super Heavy, physics, guidance, mission-control, control, camera, Earth infrastructure, ground operations, Mechazilla, environment, terrain, payload, orbital, damage/maintenance, mission/scenario, research, telemetry, audio, visual, accessibility, Android, architecture, QA, modding and advanced engineering feature set. Include lunar, Mars and deep-space expansion as long-term work after the Earth simulator is complete.
+
+**Do not treat scope approval as implementation approval.** All new items are PLANNED until their runtime behaviour and acceptance evidence exist. The project remains exactly four persistent Worlds, Android-first, sandbox-first and physically honest. No career/tycoon/progression loop, no player-facing replay-system product, no fake physics, no forced online dependency and no subscription/energy gate.
+
+## Updated release-train order
+
+1. **Foundation:** reconcile repository status, install and measure the current APK on the Galaxy A15, stabilise World saves, diagnostics, authoritative state and simulation architecture.
+2. **Earth Ship loop:** validated Ship flight model, complete manual/autopilot suborbital flight, true contact/load-driven Mechazilla catch, failures, aborts and inspection.
+3. **Super Heavy/two-stage loop:** independent booster, stack, staging, boostback, Ship flight and independent recovery.
+4. **Earth sandbox:** complete Starbase and Kennedy facilities, vehicle catalogue/runtime, route planner, ground operations, persistent assets, payloads and satellites.
+5. **Orbital/engineering depth:** validated orbital frames, rendezvous, docking, stations, depots, refuelling, damage, maintenance, digital twin, trajectory planning and engineering investigation.
+6. **Application completion:** integrated Android app, mission-control UI, cameras, audio, accessibility, optimisation, Flight Test Farm and release validation.
+7. **Beyond Earth:** Moon/HLS, Mars and deep-space systems only after the Earth simulator and persistent sandbox meet their acceptance gates.
+
+
 **Baseline:** 7 December 2026 audit, commit `e8dad4792c3bf2909e9adcda832df2cd3b541737`.
 **Rule:** this is the ordered plan. Do not skip dependencies because a later feature is more visually exciting.
 
