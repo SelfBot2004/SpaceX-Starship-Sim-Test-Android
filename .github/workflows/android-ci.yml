@@ -87,6 +87,9 @@ jobs:
       - name: Run dual catch tower tests
         run: godot --headless --path . --script res://qa/test_catch_tower_registry.gd
 
+      - name: Run modular content registry tests
+        run: godot --headless --path . --script res://qa/test_content_registry.gd
+
       - name: Run aerodynamic model tests
         run: godot --headless --path . --script res://qa/test_aero_model.gd
 
