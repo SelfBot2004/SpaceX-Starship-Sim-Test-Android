@@ -248,6 +248,14 @@ func _run_smoke_test() -> void:
 					push_error("Active prototype %s still shows a duplicate static tower leg." % facility_id)
 					quit(1)
 					return
+	vehicle.landing_destination_id = "OCEAN_SPLASHDOWN"
+	scene.call("_restore_destination_target")
+	if vehicle.target_position.distance_to(vehicle.launch_site_origin+Vector3(1800.0,0.0,1800.0)) > 0.1:
+		push_error("Offshore splashdown target must be offset from the active facility's own launch origin.")
+		quit(1)
+		return
+	vehicle.landing_destination_id = "LAUNCH_SITE"
+	scene.call("_restore_destination_target")
 	if not scene.call("_set_launch_site","CATCH_TOWER_WEST",true):
 		push_error("Catch-only facility must remain selectable.")
 		quit(1)
