@@ -140,6 +140,7 @@ func _complete_capture(booster: SuperHeavyVehicle) -> bool:
 		return false
 	var position_before := booster.global_position
 	var velocity_before := booster.linear_velocity
+	booster.set_stack_attached(false)
 	booster.set_throttle(0.0)
 	booster.shutdown_all_engines()
 	if not booster.set_flight_phase("SECURED"):
@@ -158,6 +159,8 @@ func _complete_capture(booster: SuperHeavyVehicle) -> bool:
 		"teleport_or_velocity_zeroing":false
 	}
 	contact_state = "CAPTURED"
+	booster.recovery_outcome = "CAUGHT"
+	booster.recovery_event = capture_event.duplicate(true)
 	booster_captured.emit(booster,capture_event.duplicate(true))
 	return true
 
@@ -165,6 +168,9 @@ func _complete_capture(booster: SuperHeavyVehicle) -> bool:
 func _fail(booster: SuperHeavyVehicle, reason: String) -> void:
 	last_failure_reason = reason
 	contact_state = "MISSED"
+	if is_instance_valid(booster):
+		booster.recovery_outcome = "MISSED_CATCH"
+		booster.recovery_event = {"event":"SUPER_HEAVY_CATCH_MISSED","vehicle_id":booster.vehicle_id,"reason":reason}
 	catch_failed.emit(booster,reason)
 
 
