@@ -70,6 +70,7 @@ var time_warp_event_timeout_s := 0.0
 var debug_session_started := false
 
 func _ready() -> void:
+	set_process(false)
 	_open_flight_debug_log()
 	world_store = WorldStoreScript.new() as WorldStore
 	_build_environment()
@@ -82,6 +83,7 @@ func _ready() -> void:
 	_build_weather_particles()
 	_build_mock_mechazilla()
 	_build_hud()
+	set_process(true)
 	_write_debug_event("APP_OPENED","scene=StarshipFlightTest;device=%s" % OS.get_model_name())
 
 func _process(delta: float) -> void:
