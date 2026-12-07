@@ -11,6 +11,8 @@ var separation_complete: bool = false
 var separation_event: Dictionary = {}
 var ship_vehicle_id: String = ""
 var stack_id: String = ""
+var hot_staging_armed := false
+var ship_ignition_registered := false
 
 
 func connect_stages(ship: RigidBody3D, booster: SuperHeavyVehicle, stable_ship_id: String = "ship_001", stable_stack_id: String = "stack_001") -> bool:
@@ -51,7 +53,29 @@ func connect_stages(ship: RigidBody3D, booster: SuperHeavyVehicle, stable_ship_i
 		joint.set("angular_limit_%s/upper_angle" % axis, 0.0)
 	interstage_joint = joint
 	stages_connected.emit(ship_body, booster_body)
+	hot_staging_armed = false
+	ship_ignition_registered = false
 	return true
+
+
+func begin_hot_staging() -> bool:
+	if not is_instance_valid(booster_body) or separation_complete or not booster_body.hot_staging_required:
+		return false
+	hot_staging_armed = booster_body.arm_hot_staging()
+	return hot_staging_armed
+
+
+func register_ship_ignition(engine_count: int, thrust_fraction: float) -> bool:
+	if not hot_staging_armed or ship_ignition_registered or not is_instance_valid(booster_body):
+		return false
+	ship_ignition_registered = booster_body.register_ship_hot_stage_ignition(engine_count,thrust_fraction)
+	return ship_ignition_registered
+
+
+func update_hot_staging_exposure(heat_flux_w_m2: float, dynamic_pressure_pa: float, axial_load_n: float, delta_s: float) -> Dictionary:
+	if not is_instance_valid(booster_body) or not hot_staging_armed:
+		return {"valid":false,"reason":"hot_staging_not_armed"}
+	return booster_body.step_hot_staging_ring(heat_flux_w_m2,dynamic_pressure_pa,axial_load_n,delta_s)
 
 
 func separate_stages(separation_impulse_ns: float, ship_axis_local: Vector3 = Vector3.UP) -> Dictionary:
@@ -63,6 +87,8 @@ func separate_stages(separation_impulse_ns: float, ship_axis_local: Vector3 = Ve
 		return {"ok": false, "reason": "interstage_joint_missing"}
 	if not booster_body.configured or booster_body.flight_phase != "STAGING":
 		return {"ok": false, "reason": "booster_not_in_staging_phase"}
+	if booster_body.hot_staging_required and (not hot_staging_armed or not ship_ignition_registered or not booster_body.hot_staging_ring.is_separation_ready()):
+		return {"ok":false,"reason":"hot_staging_ignition_or_ring_interlock_not_satisfied"}
 	if ship_body.mass <= 0.0 or booster_body.mass <= 0.0:
 		return {"ok": false, "reason": "invalid_stage_mass"}
 	if ship_axis_local.length_squared() < 0.000001 or not ship_axis_local.is_finite():
@@ -86,6 +112,8 @@ func separate_stages(separation_impulse_ns: float, ship_axis_local: Vector3 = Ve
 	booster_body.linear_velocity = expected_booster_velocity
 	if not booster_body.set_flight_phase("BOOSTBACK"):
 		return {"ok": false, "reason": "booster_phase_transition_rejected"}
+	if booster_body.hot_staging_required and not booster_body.hot_staging_ring.complete_stage_separation():
+		return {"ok":false,"reason":"hot_staging_ring_separation_transition_rejected"}
 
 	separation_complete = true
 	var expected_momentum_after: Vector3 = ship_body.linear_velocity * ship_mass + booster_body.linear_velocity * booster_mass
@@ -101,6 +129,8 @@ func separate_stages(separation_impulse_ns: float, ship_axis_local: Vector3 = Ve
 		"momentum_after_expected_kg_m_s": _vector_to_array(expected_momentum_after),
 		"momentum_error_kg_m_s": (expected_momentum_after - momentum_before).length(),
 		"momentum_validation": "equal_and_opposite_central_impulses_analytical",
+		"hot_staging_ring_state":booster_body.hot_staging_ring.ring_state if is_instance_valid(booster_body.hot_staging_ring) else "UNAVAILABLE",
+		"hot_staging_ring_design":booster_body.hot_staging_ring.design_id if is_instance_valid(booster_body.hot_staging_ring) else "UNAVAILABLE",
 		"event": "STAGE_SEPARATION"
 	}
 	stages_separated.emit(ship_body, booster_body, separation_impulse_ns)
@@ -113,7 +143,9 @@ func get_persistent_state() -> Dictionary:
 		"separation_complete": separation_complete,
 		"separation_event": separation_event.duplicate(true),
 		"ship_vehicle_id": ship_vehicle_id,
-		"booster_vehicle_id": booster_body.vehicle_id if is_instance_valid(booster_body) else ""
+		"booster_vehicle_id": booster_body.vehicle_id if is_instance_valid(booster_body) else "",
+		"hot_staging_armed":hot_staging_armed,
+		"ship_ignition_registered":ship_ignition_registered
 	}
 
 
@@ -139,6 +171,8 @@ func restore_persistent_state(state: Dictionary, ship: RigidBody3D, booster: Sup
 	ship_vehicle_id = saved_ship_id
 	stack_id = saved_stack_id
 	separation_complete = was_separated
+	hot_staging_armed = bool(state.get("hot_staging_armed",false))
+	ship_ignition_registered = bool(state.get("ship_ignition_registered",false))
 	separation_event = saved_event.duplicate(true) if saved_event is Dictionary else {}
 	if not was_separated:
 		return connect_stages(ship, booster, saved_ship_id, saved_stack_id)
