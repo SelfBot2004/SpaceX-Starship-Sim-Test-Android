@@ -211,6 +211,11 @@ func _run_smoke_test() -> void:
 		var site_group := str(facility.get("site_group","STARBASE"))
 		var expected_origin := Vector3(10000.0,0.0,0.0) if site_group == "KENNEDY" else Vector3.ZERO
 		expected_origin += facility_position
+		var expected_ocean_center := facility_position + Vector3(1800.0,0.0,1800.0)
+		if ocean_visual.position.distance_to(expected_ocean_center+Vector3(0.0,0.015,0.0)) > 0.1 or ocean_contact.position.distance_to(expected_ocean_center+Vector3(0.0,-0.25,0.0)) > 0.1:
+			push_error("Offshore splashdown zone must follow the selected facility's local launch origin.")
+			quit(1)
+			return
 		if active == null or active.site_id != facility_id:
 			push_error("Selected facility %s did not receive its own active controller." % facility_id)
 			quit(1)
