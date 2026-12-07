@@ -5,6 +5,12 @@
 **Priority rule:** Build a complete, dependable Earth-based simulator first. Moon/Mars and wider Solar System work remain approved long-term expansion, not a reason to bypass the Earth simulator gates.
 **Product constraints:** Exactly four persistent independent Worlds; Android-first with the Galaxy A15 5G as the initial device; sandbox-first; no career progression; no fake physics; no forced online dependency; no subscription/energy gate; no SpaceX logo or false affiliation. Do not introduce excluded business-management/tycoon gameplay or a replay-system product loop.
 
+## Owner-approved initial-release scope override — 7 December 2026
+
+See [INITIAL_RELEASE_SCOPE_DECISIONS.md](INITIAL_RELEASE_SCOPE_DECISIONS.md). This approved scope baseline supersedes conflicting legacy wishlist items. Deferred features remain future expansion notes, not initial-release requirements.
+
+The register below remains a catalogue of ideas and prior approved wishlist entries. It is not a commitment to implement every item in the initial release. In particular, the four-World section below is superseded: build one persistent primary Starbase World. The initial release defers full Kennedy/VAB, advanced weather, high-fidelity ocean simulation, detailed interactive internal cutaways, exhaustive historical/speculative variants, large-scale procedural scenery, extensive voice content and the replay editor. Preserve the core Starship/Super Heavy flight, staging, landing, recovery, Mechazilla, telemetry, diagnostics, save integrity and essential QA.
+
 ## How to use this register
 
 - Each numbered item is a development requirement or candidate feature, not a promise of immediate delivery.
@@ -32,28 +38,15 @@
 14. A quick-access pause menu with resume, settings, World save status, diagnostics and exit-to-menu.
 15. Clear offline operation; internet-dependent features must be optional and fail-soft.
 
-## B. Four persistent Worlds and sandbox management
+## B. One persistent World and sandbox management — initial release
 
-1. Exactly four independent persistent Worlds, never an expandable or cloud-only save-slot system.
-2. Each World owns its own simulation clock, weather, facilities, vehicles, fuel, component condition, payloads, satellites, missions, orbital objects, settings and history.
-3. World switching must unload or isolate mutable state so no vehicle, fuel, damage, weather or facility state leaks between slots.
-4. World creation from a clean start, curated scenario seed or copied template without changing the source World.
-5. Rename and custom thumbnail support.
-6. World location/time/environment presets and editable starting conditions.
-7. Persistent spawn locations for vehicles, facilities, mobile assets and orbital objects.
-8. World-local inventory of propellant, replacement parts, payloads, adapters and service equipment where those systems are simulated.
-9. Autosave at safe state boundaries plus explicit save, with configurable interval and clear save activity.
-10. Atomic writes, checksums, rotating backup, interrupted-write recovery and corruption handling.
-11. Save schema versions, forward migration and explicit unsupported-version messaging.
-12. Export/import of a World package with integrity verification and no hidden network requirement.
-13. World-level time controls, pause behaviour and deterministic random seeds for reproducible experiments.
-14. World reset must affect only the selected slot and clearly explain what will be lost.
-15. A World history/log of launches, recoveries, failures, maintenance, construction and orbital events; this is a persistent world record, not a replay mode.
-16. Scenario templates for clean Starbase, Kennedy, recovery practice, orbital operations, engineering tests and custom sandbox starts.
-17. Persistent objects remain in the World after leaving the flight scene or restarting the app.
-18. A world-state inspector for debugging object ownership, persistence keys and cross-slot isolation.
-19. Backup/restore tools that let the user preserve a World before major updates.
-20. No career ladder, unlock tree, money grind or artificial progression system.
+1. One primary persistent Starbase World; no four-slot World selector in the initial release.
+2. Persist vehicle state, facility state, fuel, damage, component condition, missions, flight computers, routes, basic environment settings and simulation time.
+3. Atomic saves, checksums, recovery backup, corruption handling and lifecycle-safe autosave.
+4. Create/reset/load the primary World with clear destructive-action confirmation.
+5. Preserve World state across scene changes, app interruption and restart.
+6. Keep data structures reasonably extensible for future multi-World support without implementing or testing four isolated slots now.
+7. Multi-World templates, copy/clone, slot history and four-slot isolation are deferred.
 
 ## C. Vehicle catalogue, configuration and hangar
 
