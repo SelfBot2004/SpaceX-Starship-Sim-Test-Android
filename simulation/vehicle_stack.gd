@@ -2,6 +2,7 @@ class_name VehicleStack
 extends RefCounted
 
 const StageDefinition = preload("res://simulation/vehicle_stage.gd")
+const Contracts = preload("res://simulation/simulation_contracts.gd")
 ## Ordered, data-driven stack with independent stage engines and explicit separation events.
 
 const SCHEMA_VERSION := 1
@@ -101,9 +102,15 @@ func from_dict(data: Dictionary) -> bool:
 	if source.is_empty():
 		return false
 	var rebuilt: Array[StageDefinition] = []
+	var seen_stage_ids: Array[String] = []
 	for item in source:
-		if not item is Dictionary:
+		var validation := Contracts.validate_stage_definition(item)
+		if not bool(validation.valid):
 			return false
+		var stage_id := str(item.stage_id)
+		if seen_stage_ids.has(stage_id):
+			return false
+		seen_stage_ids.append(stage_id)
 		rebuilt.append(VehicleStage.from_dict(item))
 	var index := int(data.get("active_stage_index", 0))
 	if index < 0 or index >= rebuilt.size():
