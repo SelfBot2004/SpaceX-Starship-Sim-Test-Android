@@ -2,6 +2,7 @@ class_name FlightState
 extends RefCounted
 
 const FlightModelRef = preload("res://simulation/flight_model.gd")
+const OrbitModelRef = preload("res://simulation/orbit_model.gd")
 ## Deterministic 2D flight body. World axes: +X downrange, +Y altitude.
 
 var position_m := Vector2.ZERO
@@ -32,6 +33,17 @@ var angular_response_gain := 2.5
 var aerodynamic_moment_coefficient := 0.04
 var last_throttle_command := 0.0
 var last_gimbal_command_rad := 0.0
+
+func orbital_position_m() -> Vector2:
+	var radius := FlightModelRef.EARTH_RADIUS_M + maxf(0.0, position_m.y)
+	var angle := position_m.x / FlightModelRef.EARTH_RADIUS_M
+	return Vector2(sinf(angle), cosf(angle)) * radius
+
+func orbital_velocity_m_s() -> Vector2:
+	var angle := position_m.x / FlightModelRef.EARTH_RADIUS_M
+	var radial := Vector2(sinf(angle), cosf(angle))
+	var tangent := Vector2(cosf(angle), -sinf(angle))
+	return radial * velocity_m_s.y + tangent * velocity_m_s.x
 
 func total_mass_kg() -> float:
 	return maxf(1.0, dry_mass_kg + propellant_kg)
@@ -135,6 +147,11 @@ func telemetry() -> Dictionary:
 		"mass_kg": total_mass_kg(),
 		"dynamic_pressure_pa": 0.5 * FlightModelRef.atmospheric_density_kg_m3(maxf(0.0, position_m.y)) * velocity_m_s.length_squared(),
 		"max_dynamic_pressure_pa": max_q_pa,
+		"orbital_position_m": [orbital_position_m().x, orbital_position_m().y],
+		"orbital_velocity_mps": [orbital_velocity_m_s().x, orbital_velocity_m_s().y],
+		"orbital_specific_energy_j_kg": OrbitModelRef.specific_energy_j_kg(orbital_position_m(), orbital_velocity_m_s()),
+		"orbital_angular_momentum_m2_s": OrbitModelRef.specific_angular_momentum_m2_s(orbital_position_m(), orbital_velocity_m_s()),
+		"orbital_apsides": OrbitModelRef.apsides_altitude_m(orbital_position_m(), orbital_velocity_m_s()),
 		"angle_of_attack_rad": angle_of_attack_rad,
 		"lift_coefficient": lift_coefficient
 	}
