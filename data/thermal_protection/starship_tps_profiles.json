@@ -465,5 +465,152 @@
     "per_tile_collision": false,
     "thermal_simulation": "zone_aggregated_plus_sparse_critical_tiles",
     "persistent_state_key": "world_id:vehicle_id:profile_id:region_id:tile_id"
+  },
+  "region_templates": [
+    {
+      "id": "nosecone",
+      "surface_parameterization": "meridional_distance_plus_circumferential_angle",
+      "pattern": "staggered_hex_by_bands",
+      "row_reset_rules": "explicit_profile_seams_required",
+      "coverage_mask_status": "must_be_digitized_from_licensed_or_permission-cleared_reference",
+      "exclusions": [
+        "nose_tip_custom_cap",
+        "vents",
+        "penetrations",
+        "forward_flap_hinge_clearance"
+      ],
+      "tile_classes": [
+        "regular_hex_acreage",
+        "reduced_hex",
+        "partial_hex",
+        "nose_ring_transition",
+        "clipped_boundary"
+      ],
+      "thermal_zone": "nose_windward"
+    },
+    {
+      "id": "barrel",
+      "surface_parameterization": "axial_distance_plus_circumferential_arc",
+      "pattern": "staggered_hex",
+      "row_reset_rules": "profile_defined_at_section_and_stringer_transitions",
+      "coverage_mask_status": "must_be_digitized_per_vehicle_revision",
+      "exclusions": [
+        "stringers",
+        "structural_access",
+        "penetrations",
+        "coverage_boundary"
+      ],
+      "tile_classes": [
+        "regular_hex_acreage",
+        "stringer_infill",
+        "clipped_boundary"
+      ],
+      "thermal_zone": "barrel_windward"
+    },
+    {
+      "id": "forward_flaps",
+      "surface_parameterization": "independent_flap_surface_uv",
+      "pattern": "region_local_staggered_hex_with_edge_transition",
+      "row_reset_rules": "independent_per_flap",
+      "coverage_mask_status": "must_be_digitized_per_revision",
+      "exclusions": [
+        "hinge_gap",
+        "actuator_clearance",
+        "leading_edge_interfaces"
+      ],
+      "tile_classes": [
+        "regular_hex_acreage",
+        "flap_leading_edge",
+        "hinge_aerocover_ramp",
+        "experimental_patch"
+      ],
+      "thermal_zone": "forward_flaps"
+    },
+    {
+      "id": "aft_flaps",
+      "surface_parameterization": "independent_flap_surface_uv",
+      "pattern": "region_local_staggered_hex_with_edge_transition",
+      "row_reset_rules": "independent_per_flap",
+      "coverage_mask_status": "must_be_digitized_per_revision",
+      "exclusions": [
+        "hinge_gap",
+        "actuator_clearance",
+        "leading_edge_interfaces"
+      ],
+      "tile_classes": [
+        "regular_hex_acreage",
+        "flap_leading_edge",
+        "hinge_aerocover_ramp",
+        "experimental_patch"
+      ],
+      "thermal_zone": "aft_flaps"
+    },
+    {
+      "id": "aft_skirt_and_base",
+      "surface_parameterization": "aft_surface_uv_and_local_panels",
+      "pattern": "profile_specific_mixed_tile_and_hot_structure",
+      "row_reset_rules": "panel_and_interface_specific",
+      "coverage_mask_status": "must_be_digitized_per_revision",
+      "exclusions": [
+        "engine_openings",
+        "plume_clearance",
+        "propulsion_interfaces"
+      ],
+      "tile_classes": [
+        "regular_hex_acreage",
+        "trapezoid_edge",
+        "custom_transition",
+        "experimental_patch"
+      ],
+      "thermal_zone": "aft_base"
+    }
+  ],
+  "generation_parameters": {
+    "lattice_pitch_m": {
+      "value": null,
+      "status": "not_published",
+      "note": "Do not infer pitch from the published short-diagonal estimate until the exact dimension convention and photographed configuration are calibrated."
+    },
+    "lattice_orientation": {
+      "value": "profile_calibrated",
+      "status": "needs_photo_calibration"
+    },
+    "seam_width_m": {
+      "value": null,
+      "status": "game_approximation_to_be_tuned"
+    },
+    "surface_standoff_m": {
+      "value": null,
+      "status": "game_approximation_to_be_tuned"
+    },
+    "minimum_transition_area_m2": {
+      "value": null,
+      "status": "game_approximation_to_be_tuned"
+    },
+    "tile_count": {
+      "value": null,
+      "status": "generated_from_digitized_profile_masks_not_a_fixed_real_world_constant"
+    },
+    "geometry_calibration_required": true
+  },
+  "state_model": {
+    "fields": [
+      "surface_condition",
+      "tile_structural_integrity",
+      "attachment_retention",
+      "joint_seal_condition",
+      "underlayer_condition",
+      "hull_thermal_state",
+      "inspection_status"
+    ],
+    "separation_rule": "Replacing a tile does not automatically repair its joint seal, underlayer or hull damage.",
+    "damage_pathways": [
+      "ascent_dynamic_pressure_and_vibration",
+      "entry_thermal_exposure",
+      "joint_hot_gas_ingress",
+      "landing_or_catch_contact"
+    ],
+    "persistence": "world_id_vehicle_id_profile_id_region_id_tile_id",
+    "migration": "Profile topology changes require explicit migration or immutable historic topology snapshots."
   }
 }
