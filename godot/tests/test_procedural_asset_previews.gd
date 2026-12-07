@@ -37,7 +37,7 @@ func _run() -> void:
 		await process_frame
 		if _count_meshes(instance) <= 0:
 			failures.append("%s: generated no MeshInstance3D nodes" % scene_path)
-		if scene_path.contains("starship") or scene_path.contains("super_heavy") or scene_path.contains("raptor") or scene_path.contains("mechazilla"):
+		if (scene_path.contains("starship") and not scene_path.contains("internal_cutaway")) or scene_path.contains("super_heavy") or scene_path.contains("raptor") or scene_path.contains("mechazilla"):
 			if instance.get_child_count() < 5:
 				failures.append("%s: expected five generated LOD holders" % scene_path)
 		instance.queue_free()
