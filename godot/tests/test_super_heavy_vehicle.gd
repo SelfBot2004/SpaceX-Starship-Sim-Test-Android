@@ -140,7 +140,7 @@ func _run() -> void:
 	_expect(v3_profile_booster.set_flight_phase("STAGING"),"V3 booster should enter staging before boostback.")
 	_expect(v3_profile_booster.set_flight_phase("BOOSTBACK"),"V3 booster should enter boostback after stage separation.")
 	var boostback_guidance := v3_profile_booster.update_return_guidance(0.1,Vector3(100.0,0.0,50.0))
-	_expect(bool(boostback_guidance.get("valid",false)) and int(boostback_guidance.get("selected_engine_count",0)) == 13,"V3 boostback guidance should select the configured 13-engine inner cluster.")
+	_expect(bool(boostback_guidance.get("valid",false)) and int(boostback_guidance.get("selected_engine_count",0)) == 33,"V3 high-thrust boostback guidance should select the full 33-engine roster.")
 	_expect(float(boostback_guidance.get("throttle_command",0.0)) > 0.0,"Boostback guidance should calculate a positive thrust command.")
 	_expect(v3_profile_booster.engine_states[0]["gimbal_command_rad"] is Vector2,"Gimballed engine command must be represented as a two-axis vector.")
 	_expect(v3_profile_booster.set_flight_phase("ENTRY"),"V3 booster should transition from boostback to entry.")
