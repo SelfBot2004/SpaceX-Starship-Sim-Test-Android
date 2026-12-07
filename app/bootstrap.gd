@@ -3,18 +3,19 @@ extends Control
 const APP_VERSION := "0.1.0"
 const FlightSimulator = preload("res://simulation/flight_simulator.gd")
 const FlightAutopilot = preload("res://simulation/autopilot.gd")
+const FlightViewScript = preload("res://app/flight_view.gd")
 
 var simulator
+var flight_view: Control
 var throttle_control: HSlider
 var pitch_control: HSlider
+var gimbal_control: HSlider
 var telemetry_label: Label
-var guidance_button: Button
-var landing_button: Button
-var plan_altitude_input: SpinBox
-var plan_step_input: SpinBox
-var plan_status_label: Label
-var fixed_step_accumulator := 0.0
+var status_label: Label
+var engine_button: Button
 var autopilot_enabled := false
+var fixed_step_accumulator := 0.0
+var last_sample: Dictionary = {}
 
 func _ready() -> void:
 	simulator = FlightSimulator.new()
@@ -22,188 +23,229 @@ func _ready() -> void:
 		"app_version": APP_VERSION,
 		"engine_version": Engine.get_version_info().string
 	})
-	_build_flight_console()
+	_build_playable_console()
+	_update_telemetry(simulator.vehicle.telemetry())
 
 func _process(delta: float) -> void:
+	if simulator == null:
+		return
 	fixed_step_accumulator += minf(delta, 0.1)
 	while fixed_step_accumulator >= 1.0 / 60.0:
-		var manual_override := autopilot_enabled and (absf(throttle_control.value - 1.0) > 0.02 or absf(pitch_control.value) > 0.02)
-		simulator.set_manual_override(manual_override)
 		var sample: Dictionary
-		if autopilot_enabled and not manual_override:
+		if autopilot_enabled:
 			sample = simulator.step(1.0 / 60.0)
 		else:
 			sample = simulator.step(1.0 / 60.0, throttle_control.value, deg_to_rad(pitch_control.value))
 		fixed_step_accumulator -= 1.0 / 60.0
+		last_sample = sample
 		_update_telemetry(sample)
+	if flight_view != null:
+		flight_view.queue_redraw()
 
-func _build_flight_console() -> void:
-	var content := get_node_or_null("Center/Content") as VBoxContainer
-	if content == null:
-		return
-	var controls := VBoxContainer.new()
-	controls.name = "FlightConsole"
-	controls.add_theme_constant_override("separation", 6)
-	content.add_child(controls)
-	var divider := HSeparator.new()
-	controls.add_child(divider)
-	var heading := Label.new()
-	heading.text = "FLIGHT TEST CONSOLE — 2D PROTOTYPE"
-	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	controls.add_child(heading)
+func _build_playable_console() -> void:
+	var old_center := get_node_or_null("Center")
+	if old_center != null:
+		remove_child(old_center)
+		old_center.queue_free()
+	flight_view = Control.new()
+	flight_view.name = "FlightView"
+	flight_view.set_script(FlightViewScript)
+	flight_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	flight_view.simulator = simulator
+	add_child(flight_view)
+	move_child(flight_view, 0)
+
+	var top_panel := PanelContainer.new()
+	top_panel.name = "TelemetryPanel"
+	top_panel.position = Vector2(12, 12)
+	top_panel.size = Vector2(600, 88)
+	add_child(top_panel)
+	var top_box := VBoxContainer.new()
+	top_panel.add_child(top_box)
+	var title := Label.new()
+	title.text = "STARSHIP FLIGHT SANDBOX  /  FLIGHT TEST"
+	title.add_theme_font_size_override("font_size", 18)
+	top_box.add_child(title)
 	telemetry_label = Label.new()
-	telemetry_label.text = "T+ 00:00 | ALT 0 m | SPEED 0 m/s | FUEL 100%"
-	telemetry_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	controls.add_child(telemetry_label)
-	var throttle_row := HBoxContainer.new()
-	controls.add_child(throttle_row)
-	var throttle_label := Label.new()
-	throttle_label.text = "THROTTLE"
-	throttle_row.add_child(throttle_label)
-	throttle_control = HSlider.new()
-	throttle_control.min_value = 0.0
-	throttle_control.max_value = 1.0
-	throttle_control.step = 0.01
-	throttle_control.value = 1.0
-	throttle_control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	throttle_row.add_child(throttle_control)
-	var pitch_row := HBoxContainer.new()
-	controls.add_child(pitch_row)
-	var pitch_label := Label.new()
-	pitch_label.text = "PITCH"
-	pitch_row.add_child(pitch_label)
-	pitch_control = HSlider.new()
-	pitch_control.min_value = -30.0
-	pitch_control.max_value = 90.0
-	pitch_control.step = 1.0
-	pitch_control.value = 0.0
-	pitch_control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	pitch_row.add_child(pitch_control)
-	var actions := HBoxContainer.new()
-	controls.add_child(actions)
-	guidance_button = Button.new()
-	guidance_button.text = "Enable gravity-turn autopilot"
-	guidance_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	guidance_button.pressed.connect(_toggle_autopilot)
-	actions.add_child(guidance_button)
-	var plan_button := Button.new()
-	plan_button.text = "Run flight plan"
-	plan_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	plan_button.pressed.connect(_run_flight_plan)
-	actions.add_child(plan_button)
-	landing_button = Button.new()
-	landing_button.text = "Landing assist"
-	landing_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	landing_button.pressed.connect(_toggle_landing_guidance)
-	actions.add_child(landing_button)
-	var plan_editor := HBoxContainer.new()
-	controls.add_child(plan_editor)
-	var step_label := Label.new()
-	step_label.text = "STEP"
-	plan_editor.add_child(step_label)
-	plan_step_input = SpinBox.new()
-	plan_step_input.min_value = 1.0
-	plan_step_input.max_value = 32.0
-	plan_step_input.step = 1.0
-	plan_step_input.value = 1.0
-	plan_editor.add_child(plan_step_input)
-	var altitude_label := Label.new()
-	altitude_label.text = "TARGET ALTITUDE (m)"
-	plan_editor.add_child(altitude_label)
-	plan_altitude_input = SpinBox.new()
-	plan_altitude_input.min_value = 0.0
-	plan_altitude_input.max_value = 2000000.0
-	plan_altitude_input.step = 1000.0
-	plan_altitude_input.value = 1500.0
-	plan_altitude_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	plan_editor.add_child(plan_altitude_input)
-	var apply_plan_button := Button.new()
-	apply_plan_button.text = "Apply to selected step"
-	apply_plan_button.pressed.connect(_apply_plan_altitude)
-	plan_editor.add_child(apply_plan_button)
-	var plan_storage := HBoxContainer.new()
-	controls.add_child(plan_storage)
-	var save_plan_button := Button.new()
-	save_plan_button.text = "Save flight plan"
-	save_plan_button.pressed.connect(_save_flight_plan)
-	plan_storage.add_child(save_plan_button)
-	var load_plan_button := Button.new()
-	load_plan_button.text = "Load flight plan"
-	load_plan_button.pressed.connect(_load_flight_plan)
-	plan_storage.add_child(load_plan_button)
-	plan_status_label = Label.new()
-	plan_status_label.text = "Default plan ready"
-	controls.add_child(plan_status_label)
-	var reset_button := Button.new()
-	reset_button.text = "Reset flight"
-	reset_button.pressed.connect(_reset_flight)
-	actions.add_child(reset_button)
+	telemetry_label.text = "T+ 0.0s  ALT 0m  SPEED 0m/s"
+	top_box.add_child(telemetry_label)
+	status_label = Label.new()
+	status_label.text = "PAD READY — IGNITE ENGINES TO BEGIN"
+	status_label.add_theme_color_override("font_color", Color(0.45, 0.86, 0.73))
+	top_box.add_child(status_label)
 
-func _toggle_autopilot() -> void:
+	var control_panel := PanelContainer.new()
+	control_panel.name = "FlightControls"
+	control_panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	control_panel.offset_left = 12
+	control_panel.offset_top = -206
+	control_panel.offset_right = -12
+	control_panel.offset_bottom = -10
+	add_child(control_panel)
+	var controls := VBoxContainer.new()
+	controls.add_theme_constant_override("separation", 5)
+	control_panel.add_child(controls)
+
+	var slider_row := HBoxContainer.new()
+	controls.add_child(slider_row)
+	throttle_control = _add_slider(slider_row, "THROTTLE", 0.0, 100.0, 0.0, "%")
+	pitch_control = _add_slider(slider_row, "PITCH", -30.0, 90.0, 0.0, "°")
+	gimbal_control = _add_slider(slider_row, "GIMBAL", -5.0, 5.0, 0.0, "°")
+	gimbal_control.value_changed.connect(_on_gimbal_changed)
+
+	var primary_actions := HBoxContainer.new()
+	controls.add_child(primary_actions)
+	engine_button = _add_button(primary_actions, "IGNITE", _on_ignite)
+	_add_button(primary_actions, "FLIGHT PLAN", _on_start_flight_plan)
+	_add_button(primary_actions, "AUTOPILOT", _on_toggle_autopilot)
+	_add_button(primary_actions, "HOT STAGE", _on_hot_stage)
+	_add_button(primary_actions, "SEPARATE", _on_separate)
+
+	var recovery_actions := HBoxContainer.new()
+	controls.add_child(recovery_actions)
+	_add_button(recovery_actions, "SHIP ENTRY", _on_ship_entry)
+	_add_button(recovery_actions, "BOOSTER RETURN", _on_booster_return)
+	_add_button(recovery_actions, "ENGINE OUT", _on_engine_out)
+	_add_button(recovery_actions, "SAVE FLIGHT", _on_save_flight)
+	_add_button(recovery_actions, "RESET", _on_reset)
+
+	var note := Label.new()
+	note.text = "Manual: throttle / pitch / gimbal. Flight plan: automated ascent, hot staging and orbital-guidance prototype. Recovery remains experimental."
+	note.add_theme_font_size_override("font_size", 11)
+	note.add_theme_color_override("font_color", Color(0.62, 0.7, 0.76))
+	controls.add_child(note)
+
+func _add_slider(parent: HBoxContainer, caption: String, minimum: float, maximum: float, initial: float, suffix: String) -> HSlider:
+	var group := VBoxContainer.new()
+	group.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parent.add_child(group)
+	var label := Label.new()
+	label.text = caption + "  " + str(initial) + suffix
+	group.add_child(label)
+	var slider := HSlider.new()
+	slider.min_value = minimum
+	slider.max_value = maximum
+	slider.step = 0.5
+	slider.value = initial
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	group.add_child(slider)
+	slider.value_changed.connect(func(value: float) -> void:
+		label.text = caption + "  " + ("%.1f" % value) + suffix
+	)
+	return slider
+
+func _add_button(parent: HBoxContainer, caption: String, callback: Callable) -> Button:
+	var button := Button.new()
+	button.text = caption
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.custom_minimum_size = Vector2(0, 42)
+	button.pressed.connect(callback)
+	parent.add_child(button)
+	return button
+
+func _on_ignite() -> void:
+	if simulator.ignite_active_stage(1.0):
+		status_label.text = "ENGINE IGNITION — %s" % simulator.stack.active_stage().display_name
+		engine_button.text = "ENGINES LIVE"
+	else:
+		status_label.text = "IGNITION UNAVAILABLE — CHECK ACTIVE STAGE"
+
+func _on_start_flight_plan() -> void:
+	var plan := simulator.flight_plan
+	if simulator.start_plan(plan):
+		autopilot_enabled = true
+		status_label.text = "FLIGHT PLAN RUNNING — %s" % plan.display_name
+	else:
+		status_label.text = "FLIGHT PLAN COULD NOT START"
+
+func _on_toggle_autopilot() -> void:
 	autopilot_enabled = not autopilot_enabled
 	if autopilot_enabled:
 		simulator.autopilot.engage(FlightAutopilot.Mode.GRAVITY_TURN, 80000.0)
-		guidance_button.text = "Disable autopilot"
+		status_label.text = "GRAVITY TURN AUTOPILOT ENGAGED"
 	else:
 		simulator.autopilot.disengage()
 		simulator.plan_running = false
-		guidance_button.text = "Enable gravity-turn autopilot"
+		status_label.text = "MANUAL FLIGHT CONTROL"
 
-func _run_flight_plan() -> void:
-	autopilot_enabled = true
-	if simulator.start_plan():
-		guidance_button.text = "Autopilot / plan active"
-		plan_status_label.text = "Executing: %s" % simulator.flight_plan.display_name
+func _on_hot_stage() -> void:
+	if simulator.arm_hot_staging():
+		status_label.text = "UPPER STAGE PRE-IGNITION ARMED — SEPARATE WHEN READY"
 	else:
-		guidance_button.text = "Flight plan unavailable"
+		status_label.text = "HOT STAGING UNAVAILABLE"
 
-func _apply_plan_altitude() -> void:
-	var selected_index := int(plan_step_input.value) - 1
-	if simulator.flight_plan.update_step(selected_index, {"target_altitude_m": plan_altitude_input.value}):
-		plan_status_label.text = "Step %d target updated: %.0f m" % [selected_index + 1, plan_altitude_input.value]
+func _on_separate() -> void:
+	if simulator.separate_stage(2.0):
+		autopilot_enabled = false
+		status_label.text = "STAGE SEPARATION — %s ACTIVE" % simulator.stack.active_stage().display_name
+		engine_button.text = "SHIP ENGINE"
 	else:
-		plan_status_label.text = "Could not update plan step"
+		status_label.text = "STAGE SEPARATION UNAVAILABLE"
 
-func _save_flight_plan() -> void:
-	var result: Error = simulator.flight_plan.save_to_file("user://flight_plan.json")
-	plan_status_label.text = "Flight plan saved" if result == OK else "Save failed: %s" % error_string(result)
+func _on_gimbal_changed(value: float) -> void:
+	if simulator != null:
+		simulator.command_active_stage_gimbal(deg_to_rad(value))
 
-func _load_flight_plan() -> void:
-	if simulator.flight_plan.load_from_file("user://flight_plan.json"):
-		var selected_index := int(plan_step_input.value) - 1
-		plan_altitude_input.value = float(simulator.flight_plan.steps[selected_index].get("target_altitude_m", 1500.0)) if selected_index >= 0 and selected_index < simulator.flight_plan.steps.size() else 1500.0
-		plan_status_label.text = "Flight plan loaded"
-	else:
-		plan_status_label.text = "No valid saved flight plan found"
-
-func _toggle_landing_guidance() -> void:
-	if simulator.landing_guidance_active:
-		simulator.disengage_landing_guidance()
-		landing_button.text = "Landing assist"
-	else:
-		simulator.engage_landing_guidance()
-		landing_button.text = "Disable landing assist"
-
-func _reset_flight() -> void:
-	simulator = FlightSimulator.new()
+func _on_ship_entry() -> void:
+	simulator.engage_entry_guidance()
 	autopilot_enabled = false
-	guidance_button.text = "Enable gravity-turn autopilot"
-	throttle_control.value = 1.0
+	status_label.text = "SHIP ENTRY GUIDANCE ACTIVE — EXPERIMENTAL"
+
+func _on_booster_return() -> void:
+	if simulator.engage_booster_recovery(0.0):
+		status_label.text = "BOOSTER RETURN GUIDANCE ACTIVE — EXPERIMENTAL"
+	else:
+		status_label.text = "NO DETACHED BOOSTER AVAILABLE"
+
+func _on_engine_out() -> void:
+	var active = simulator.stack.active_stage()
+	if active == null:
+		return
+	for index in range(active.engine_count):
+		if not active.failed_engine_indices.has(index):
+			if simulator.fail_active_engine(index):
+				status_label.text = "ENGINE %d FAILURE INJECTED" % (index + 1)
+				return
+	status_label.text = "NO HEALTHY ENGINE LEFT TO FAIL"
+
+func _on_save_flight() -> void:
+	var file := FileAccess.open("user://flight_snapshot.json", FileAccess.WRITE)
+	if file == null:
+		status_label.text = "SAVE FAILED: %s" % error_string(FileAccess.get_open_error())
+		return
+	var snapshot := {
+		"schema_version": 1,
+		"flight_plan": simulator.flight_plan.to_dict(),
+		"vehicle": simulator.vehicle.telemetry(),
+		"stack": simulator.stack.to_dict(),
+		"autopilot_enabled": autopilot_enabled
+	}
+	file.store_string(JSON.stringify(snapshot, "\t"))
+	var result := file.get_error()
+	file.close()
+	status_label.text = "FLIGHT SNAPSHOT SAVED" if result == OK else "SAVE FAILED"
+
+func _on_reset() -> void:
+	simulator = FlightSimulator.new()
+	flight_view.simulator = simulator
+	autopilot_enabled = false
+	throttle_control.value = 0.0
 	pitch_control.value = 0.0
+	gimbal_control.value = 0.0
+	engine_button.text = "IGNITE"
+	status_label.text = "PAD READY — IGNITE ENGINES TO BEGIN"
 	_update_telemetry(simulator.vehicle.telemetry())
 
 func _update_telemetry(sample: Dictionary) -> void:
 	if telemetry_label == null:
 		return
+	var stage_name := str(sample.get("active_stage", "SUPER HEAVY"))
 	var fuel_tonnes := float(sample.get("propellant_kg", 0.0)) / 1000.0
-	var aoa_degrees := rad_to_deg(float(sample.get("angle_of_attack_rad", 0.0)))
-	var stage_name := str(sample.get("active_stage", "UNKNOWN"))
-	telemetry_label.text = "T+ %05.1fs  |  ALT %.0f m  |  SPEED %.0f m/s  |  FUEL %.1f t  |  Q %.0f kPa  |  AOA %.0f°  |  %s" % [
+	telemetry_label.text = "T+ %.1fs   ALT %.0f m   SPEED %.0f m/s   FUEL %.0f t   Q %.1f kPa   STAGE %s" % [
 		float(sample.get("time_s", 0.0)),
 		float(sample.get("altitude_m", 0.0)),
 		float(sample.get("speed_m_s", 0.0)),
 		fuel_tonnes,
 		float(sample.get("dynamic_pressure_pa", 0.0)) / 1000.0,
-		aoa_degrees,
-		stage_name
+		stage_name.to_upper()
 	]
