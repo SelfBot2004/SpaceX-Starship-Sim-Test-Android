@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "status": "first_procedural_blockout_implemented",
+  "status": "design_expanded_procedural_blockouts_in_progress",
   "units": "metres",
   "engine": "Godot 4.4.1",
   "selection_model": "Each entry is a selectable asset family; variants are separate configuration records and must not silently share historically different geometry.",
@@ -112,10 +112,16 @@
         ]
       ],
       "caveats": [
-        "Height and internal transitions are provisional photo estimates",
+        "First blockout geometry remains provisional",
         "V3 three-fin arrangement must not be applied to earlier booster variants",
-        "Raptor cluster is a silhouette proxy"
-      ]
+        "Raptor cluster is a silhouette proxy",
+        "72 m is the current rounded public Super Heavy height; the generated profile has not yet been rescaled to match"
+      ],
+      "public_envelope_m": {
+        "height": 72,
+        "diameter": 9,
+        "source": "SpaceX Starship vehicle overview"
+      }
     },
     {
       "id": "RAPT-PROC-001",
@@ -173,6 +179,56 @@
         "145 m height and tower width are blockout assumptions pending photo calibration",
         "Chopsticks and carriage are geometry groups without actuated constraints",
         "Tower generations are not yet differentiated"
+      ]
+    },
+    {
+      "id": "OLM-PROC-001",
+      "name": "Pad 2 orbital launch mount procedural study",
+      "scene": "scenes/assets/olm_pad2_procedural_preview.tscn",
+      "generator": "tools/procedural_assets/procedural_ground_asset.gd",
+      "status": "schematic_blockout",
+      "variants": [
+        "Pad 2 study"
+      ],
+      "geometry": [
+        "mount_foundation",
+        "mount_deck",
+        "support_ring",
+        "hold_down_proxies",
+        "separate_LOX_QD",
+        "separate_methane_QD",
+        "deluge_header",
+        "bidirectional_flame_diverter_proxy",
+        "top_deck_deflector_proxy",
+        "hardened_valve_bunker_proxy",
+        "independent_supply_pipes"
+      ],
+      "caveats": [
+        "Schematic placement only; not a surveyed Pad 2 drawing",
+        "Hold-down count, dimensions and pipe routing are placeholders",
+        "Flame-diverter assembly is a visual blockout; no thermal/flow simulation"
+      ]
+    },
+    {
+      "id": "FARM-PROC-001",
+      "name": "Propellant farm procedural study",
+      "scene": "scenes/assets/propellant_farm_procedural_preview.tscn",
+      "generator": "tools/procedural_assets/procedural_ground_asset.gd",
+      "status": "schematic_blockout",
+      "variants": [
+        "Generic cryogenic farm study"
+      ],
+      "geometry": [
+        "LOX_storage_vessels",
+        "methane_storage_vessels",
+        "pump_skids",
+        "motor_proxies",
+        "separate_commodity_pipe_racks",
+        "electrical_substation_proxy"
+      ],
+      "caveats": [
+        "Tank dimensions, counts and placement are illustrative, not factual capacities or site survey",
+        "Subcoolers, compressors, pressure systems and safety distances are not yet modelled"
       ]
     }
   ],
@@ -317,5 +373,19 @@
     "Only package source photos or derived textures after licence verification",
     "No SpaceX logo used as game branding",
     "Mobile LOD and texture budgets remain targets until Galaxy A15 profiling"
-  ]
+  ],
+  "latest_reference_updates": {
+    "spaceX_updates": "https://new.spacex.com/updates",
+    "spaceX_vehicle": "https://new.spacex.com/vehicles/starship",
+    "nasa_v3_aerodynamics": "https://www.nasa.gov/directorates/esdmd/artemis-campaign-development-division/human-landing-system-program/",
+    "nasa_hls": "https://www.nasa.gov/reference/human-landing-systems/",
+    "confirmed_v3_features": [
+      "Super Heavy three grid fins, each 50% larger, revised clocking and lower placement, new catch point, internalised shaft/actuator/fixed structure",
+      "Integrated hot stage replaces previous single-use protective interstage",
+      "Starship revised aft systems and RCS, single actuator with three motors per aft flap, four docking drogues, propellant transfer connections and upgraded PEZ",
+      "Raptor 3 public thrust figures: 250 tf sea-level and 275 tf vacuum",
+      "Pad 2 redesigned launch mount, bidirectional flame diverter, split methane/LOX QD systems and hardened valve bunker",
+      "Tower 2 shorter chopsticks and electromechanical primary actuators"
+    ]
+  }
 }
