@@ -1,57 +1,59 @@
-# Starship Simulator QA Council
+# Starship Simulator — Executable QA Council
 
-**Purpose:** Replace shallow pass/fail-only review with 15 deliberately opinionated specialist review lenses. The council challenges test quality, physical plausibility, failure coverage and release evidence.
+The council contains 15 deterministic specialist test batteries. Each battery launches one or more real Godot SceneTree regression scripts in a separate headless process, captures its exit code, duration and diagnostic output, and reports unmet specialist scenarios separately.
 
-**Honesty rule:** This implementation is a deterministic, rules-based review panel. It is not 15 human testers and does not pretend to run 15 independent AI models. Each reviewer emits a verdict, severity, confidence, source evidence and a concrete demand. Keyword counts are explicitly treated as coverage signals, not proof that a system is correct.
+**Honesty rule:** These are 15 executable specialist test batteries, not 15 human testers or 15 independent AI models. A battery is not a full PASS merely because its mapped existing suite passes. If important scenarios remain uncovered, its verdict is PARTIAL_PASS.
 
-## The 15 seats
+## The 15 batteries
 
-| # | Reviewer | Remit | What they refuse to accept |
+| # | Reviewer | Executed suites | Main challenge |
 |---|---|---|---|
-| 1 | The Propulsion Traditionalist | Engine start, thrust, Isp, fuel flow, feed pressure | Thrust claims without matching mass-flow and propellant accounting |
-| 2 | The Physics Purist | Rigid-body integration, gravity, momentum, coupled stages | Manually moved objects presented as a physical flight |
-| 3 | The Guidance Absolutist | Flight phases, control authority, trajectory envelopes | A phase label changing without measurable trajectory performance |
-| 4 | The Structural Skeptic | Tank, engine-bay, grid-fin and stack loads | Damage systems that never demonstrate failure injection and propagation |
-| 5 | The Staging Hardliner | Hot-stage exposure, joint release, collision-free separation | Separation that only works at one ideal attitude and zero angular rate |
-| 6 | The Thermal Alarmist | Plume heating, TPS and hot-stage thermal margins | A lumped thermal approximation being described as CFD or validated plume physics |
-| 7 | The Aerodynamics Contrarian | Atmosphere, drag, lift, grid fins, flaps and wind | One convenient test point standing in for an atmospheric envelope |
-| 8 | The Recovery Cynic | Boostback, entry, landing, catch and divert | A recovery command being mistaken for a completed recovery trajectory |
-| 9 | The Save-Game Auditor | World persistence and migration | Saving only at the easy pre-flight state |
-| 10 | The Android Device Snob | Handset FPS, memory, thermal soak, touch and lifecycle | Desktop CI being passed off as Android device validation |
-| 11 | The Reliability Paranoiac | Determinism, timeouts, hangs and repeatability | A single green run being treated as proof against flakiness |
-| 12 | The Test-Quality Prosecutor | White-box versus black-box coverage | Internal helper calls being presented as end-to-end gameplay |
-| 13 | The Telemetry Stickler | Units, traceability, reproducibility and diagnostics | Failures that say only “expected true” without state, units or replay data |
-| 14 | The Adversarial Breaker | Engine-out, feed faults, actuator jams, sensor faults and edge cases | Happy-path-only test suites |
-| 15 | The Release Gatekeeper | CI evidence, defect closure and device sign-off | Release approval without exact-commit CI and physical handset evidence |
+| 1 | Propulsion Traditionalist | Super Heavy vehicle | Engine ignition, thrust and propellant |
+| 2 | Physics Purist | Integrated two-stage flight; stack controller | Coupled rigid-body behaviour and momentum |
+| 3 | Guidance Absolutist | Autopilot; Starship flight systems | Guidance and phase transitions |
+| 4 | Structural Skeptic | Super Heavy vehicle; integrated flight | Structural loads and damage |
+| 5 | Staging Hardliner | Hot-staging ring; two-stage stack | Interlocks, release and separation |
+| 6 | Thermal Alarmist | Hot-staging ring | Heat exposure and thermal state |
+| 7 | Aerodynamics Contrarian | Flight model; research vehicle profiles | Atmosphere and control surfaces |
+| 8 | Recovery Cynic | Booster catch; ocean recovery; recovery planner | Recovery envelopes and contact |
+| 9 | Save-Game Auditor | World store; two-stage stack | Persistence and restoration |
+| 10 | Android Device Snob | Physical-device report parser | Handset performance and lifecycle |
+| 11 | Reliability Paranoiac | Hot-staging ring and catch, each run twice | Repeatability and timeouts |
+| 12 | Test-Quality Prosecutor | Integrated two-stage flight | Black-box versus white-box coverage |
+| 13 | Telemetry Stickler | Integrated flight; gameplay QA | Diagnostics and measurement quality |
+| 14 | Adversarial Breaker | Booster, catch, World store and hot-stage suites | Failure and invalid-state handling |
+| 15 | Release Gatekeeper | Scene smoke test plus council aggregation | Exact evidence and release gate |
 
-## Required finding format
+## Verdicts
 
-Every finding must include:
-- reviewer and speciality;
-- verdict: PASS, CONDITIONAL PASS, OBJECTS, GAP, BLOCK or NOT RELEASE APPROVED;
-- severity: CRITICAL, HIGH, MEDIUM or LOW;
-- confidence: HIGH, MEDIUM or LOW;
-- evidence: exact source file, log line, measurement or explicitly stated evidence gap;
-- demand: a concrete corrective action;
-- reproduction and regression test when promoted to a confirmed defect.
+- **PASS:** all mapped executable suites passed and no known scenario gap is listed.
+- **PARTIAL_PASS:** mapped suites passed, but important specialist scenarios remain uncovered.
+- **FAIL:** a mapped suite failed or timed out. This blocks the council.
+- **BLOCKED:** required evidence cannot be produced in the current environment, notably a physical Android handset run.
 
-## Decision rules
+A green Godot suite does not turn a PARTIAL_PASS into PASS. The council never changes or overrides the underlying Godot exit codes.
 
-- A council report is advisory; it never changes the exit code of the actual Godot test suites.
-- A failed automated test remains failed even if every reviewer is otherwise satisfied.
-- Absence of a handset run must remain visible as missing device evidence.
-- Findings based only on source-pattern inspection must say so; they are not runtime observations.
-- A defect is not closed until a reproducible regression passes on the exact commit containing the fix.
-- The council cannot mark Phase 2 IMPLEMENTED, AUTOMATED_TESTED or DEVICE_TESTED by itself.
+## Reports
 
-## Running locally or in CI
+Each workflow run uploads:
+- `qa-council-report.md` — readable findings, suite outcomes, acceptance criteria and uncovered scenarios.
+- `qa-council-report.json` — machine-readable results for dashboards and regression comparisons.
+- `gameplay-qa.log` — original gameplay regression log.
+
+## Running
 
 ```bash
-python3 tools/qa_council.py --runtime-log gameplay-qa.log --out qa-council-report
+python3 -m py_compile tools/qa_council.py
+python3 tools/qa_council.py --godot /path/to/Godot --project godot --runtime-log gameplay-qa.log --out qa-council-report
 ```
 
-Outputs:
-- `qa-council-report/qa-council-report.md`
-- `qa-council-report/qa-council-report.json`
+An optional `--android-device-report` JSON file can be supplied only when a real device test has been performed. It must contain `device_tested: true`, `device_model`, `build_id`, `cold_launch_s`, `fps_samples`, `memory_peak_mb`, `thermal_result`, `touch_result` and `suspend_resume_result`. Never fabricate this report.
 
-The JSON is intended for later dashboards and trend comparisons. The Markdown is the human-readable review. CI should upload both as an artifact.
+## Defect workflow
+
+1. Treat FAIL and TIMEOUT as defects. Preserve the scenario log.
+2. Treat PARTIAL_PASS as an explicit coverage task, not a successful test.
+3. Reproduce a failure and record expected versus observed values with units.
+4. Find the first divergent physics tick or state transition; fix the cause, not the assertion.
+5. Add a regression scenario to the responsible battery and rerun it plus the full council.
+6. Keep Android DEVICE_TESTED separate from desktop CI.
