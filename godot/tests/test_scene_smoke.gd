@@ -45,8 +45,17 @@ func _run_smoke_test() -> void:
 		quit(1)
 		return
 	var ocean_shape := ocean_contact.get_node_or_null("CollisionShape3D") as CollisionShape3D
-	if ocean_shape == null or not ocean_shape.shape is BoxShape3D or not is_equal_approx((ocean_shape.shape as BoxShape3D).size.x,2400.0) or not is_equal_approx((ocean_shape.shape as BoxShape3D).size.z,2400.0):
-		push_error("Offshore water collider must cover the finite 2,400 m by 2,400 m splashdown zone.")
+	if ocean_shape == null or ocean_shape.shape == null:
+		push_error("Offshore water collider is missing its collision shape.")
+		quit(1)
+		return
+	var ocean_box := ocean_shape.shape as BoxShape3D
+	if ocean_box == null:
+		push_error("Offshore water collider must use a BoxShape3D; actual shape=%s." % ocean_shape.shape.get_class())
+		quit(1)
+		return
+	if not is_equal_approx(ocean_box.size.x,2400.0) or not is_equal_approx(ocean_box.size.z,2400.0):
+		push_error("Offshore water collider must cover 2,400 m by 2,400 m; actual size=%s." % str(ocean_box.size))
 		quit(1)
 		return
 	if not is_equal_approx(ocean_contact.position.y,-0.25) or not is_equal_approx(ocean_visual.position.y,0.015):
