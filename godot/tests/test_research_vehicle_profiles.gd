@@ -20,6 +20,9 @@ func _run_tests() -> void:
 	_expect(is_equal_approx(float(v1.get("height_m",0.0)),50.3),"V1 reconstructed overall height should be 50.3 m.")
 	_expect(is_equal_approx(float(v2.get("height_m",0.0)),52.1),"V2 overall height should be 52.1 m.")
 	_expect(is_equal_approx(float(v3.get("height_m",0.0)),52.1),"V3 overall height should be 52.1 m.")
+	_expect(bool(v1.get("playable_recovery",false)) and str(v1.get("recovery_mode","")) == "ocean_splashdown","V1 should be playable only through its ocean splashdown recovery mode.")
+	_expect(bool(v2.get("playable_recovery",false)) and str(v2.get("recovery_mode","")) == "ocean_splashdown","V2 should be playable only through its ocean splashdown recovery mode.")
+	_expect(str(v3.get("recovery_mode","")) == "tower_catch_or_ocean_splashdown","V3 should retain both tower catch and ocean splashdown recovery modes.")
 	_expect(str(sn8.get("dimension_evidence","")) == "ESTIMATED","SN prototype family height must remain explicitly estimated.")
 	_expect(sn8.get("sea_level_thrust_n") == null and str(sn8.get("thrust_evidence","")) == "GAME_DESIGN","Early Raptor performance must remain unknown; the playable fallback is labelled game-designed.")
 	_expect(str(sn15.get("recovery_mode","")) == "propulsive_pad_landing","SN15 should be represented as a landing-leg pad-landing article.")
@@ -175,6 +178,23 @@ func _run_tests() -> void:
 	ocean_restore.apply_persistent_state(ocean_saved_state)
 	_expect(ocean_restore.autopilot_phase == "SPLASHDOWN" and ocean_restore.ocean_recovery_outcome == "CONTROLLED_SPLASHDOWN","World persistence should restore the offshore recovery outcome.")
 	ocean_restore.queue_free()
+
+	# V3 retains its physical catch hardware while allowing the separate ocean-return mode.
+	vehicle.apply_research_profile("v3_ship",true)
+	vehicle.set_failure_scenario("none")
+	vehicle.landing_destination_id = "OCEAN_SPLASHDOWN"
+	vehicle.global_position = Vector3(0.0,22.30,0.0)
+	vehicle.linear_velocity = Vector3(0.0,-0.2,0.0)
+	vehicle.angular_velocity = Vector3.ZERO
+	vehicle.control_mode = "AUTOPILOT"
+	vehicle.autopilot_phase = "LANDING"
+	await physics_frame
+	await physics_frame
+	await physics_frame
+	await physics_frame
+	_expect(vehicle.get_colliding_bodies().has(ocean_body),"V3 ocean return must use the dedicated physical water surface.")
+	vehicle._update_autopilot_touchdown()
+	_expect(vehicle.autopilot_phase == "SPLASHDOWN" and vehicle.catch_capable and not vehicle.landing_gear_enabled,"V3 ocean return must splash down without enabling prototype landing legs or requiring tower catch.")
 	ocean_body.queue_free()
 	ground.queue_free()
 	vehicle.apply_research_profile("sn15",true)
