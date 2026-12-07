@@ -15,6 +15,7 @@ This milestone is limited to the standalone Starship flight vehicle. It does not
 - Actual flap deflections are saved and restored with the vehicle state.
 - Actual engine output, rather than commanded throttle, drives thrust and propellant mass flow.
 - Failed/degraded engine health scales available thrust; a fully failed engine is interlocked against restart.
+- Ground propellant servicing is inhibited whenever the vehicle has a nonzero throttle command or is still producing thrust, preventing simultaneous fueling and engine operation.
 - Engine transients, gimbal state and health are included in persistent vehicle state and telemetry.
 
 ### Variable mass and mass properties
