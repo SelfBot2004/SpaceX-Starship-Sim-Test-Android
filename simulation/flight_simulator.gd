@@ -435,6 +435,11 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 	var active = stack.active_stage()
 	if active != null and active.attached:
 		active.propellant_mass_kg = maxf(0.0, active.propellant_mass_kg - burned)
+		if active.engines_ignited and active.propellant_mass_kg <= 0.0001:
+			active.engines_ignited = false
+			active.throttle = 0.0
+			vehicle.powered = false
+			stack.events.append({"event": "ENGINE_CUTOFF_PROPELLANT_DEPLETED", "stage_id": active.stage_id})
 	_advance_plan_if_complete()
 	if landing_guidance_active and vehicle.position_m.y <= 0.5 and absf(vehicle.velocity_m_s.y) <= 2.0 and absf(vehicle.velocity_m_s.x) <= 2.0:
 		disengage_landing_guidance()
