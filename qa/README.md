@@ -5,6 +5,7 @@
 - Dual Starbase tower catch test: `test_catch_tower_registry.gd` validates Pad 1 and Pad 2 against Ship and Super Heavy catch envelopes, rejection conditions, manual capture and snapshot persistence.
 - Modular content test: `test_content_registry.gd` validates base pack loading, rocket/pad compatibility, feature dependencies, script rejection, simulator loadout configuration, save/load provenance and feature gating.
 - Family-bound flight profile test: `test_flight_profile_catalog.gd` checks family/variant matching, profile ownership and reference-only gating for vehicle families without implemented dynamics.
+- Autopilot/manual-mixing regression: `test_flight_execution.gd` checks plan-data binding, standalone autopilot, manual throttle authority, additive pitch trim and continued plan execution while guidance remains active.
 - Sprite import test: `test_sprite_assets.gd` checks the dual-tower atlas alongside vehicle materials and sprite sheets.
 - Structured local diagnostics through the `Diagnostics` autoload.
 - 15-specialist evidence-based review council in `review_council.json`.
