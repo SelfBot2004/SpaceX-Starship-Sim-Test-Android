@@ -28,11 +28,15 @@ var autopilot_target_altitude_m: float = 180.0
 var autopilot_hold_timer_s: float = 0.0
 var autopilot_elapsed_s: float = 0.0
 var touchdown_detected: bool = false
+var configured_engine_count: int = 6
+var configured_propellant_fraction: float = 1.0
 
 
 func _ready() -> void:
 	_load_configuration()
 	dry_mass_kg = float(config.get("dry_mass_kg", 700000.0))
+	configured_engine_count = int(config.get("engines", {}).get("count", 6))
+	configured_propellant_fraction = 1.0
 	propellant_remaining_kg = float(config.get("propellant_mass_kg", 500000.0))
 	mass = dry_mass_kg + propellant_remaining_kg
 	linear_damp = 0.0
@@ -270,7 +274,7 @@ func _build_vehicle_visuals() -> void:
 			float(position_data.get("z", 0.0))
 		)
 		engine_positions.append(local_position)
-		engine_running.append(true)
+		engine_running.append(index < configured_engine_count)
 
 		var nozzle := MeshInstance3D.new()
 		var nozzle_mesh := CylinderMesh.new()
@@ -324,7 +328,15 @@ func set_atmosphere_settings(settings: Dictionary) -> void:
 	atmosphere_settings["wind_direction_degrees"] = fposmod(float(settings.get("wind_direction_degrees", atmosphere_settings["wind_direction_degrees"])), 360.0)
 
 
-func start_automated_test_flight() -> void:
+func apply_build_configuration(engine_count: int, propellant_fraction: float) -> void:
+	configured_engine_count = clampi(engine_count, 1, maxi(engine_positions.size(), 1))
+	configured_propellant_fraction = clampf(propellant_fraction, 0.5, 1.0)
+	reset_flight_test()
+
+func set_autopilot_target_altitude(altitude_m: float) -> void:
+	autopilot_target_altitude_m = clampf(altitude_m, 60.0, 300.0)
+func start_automated_test_flight(target_altitude_m: float = 180.0) -> void:
+	set_autopilot_target_altitude(target_altitude_m)
 	if get_running_engine_count() <= 0 or propellant_remaining_kg <= 0.0:
 		autopilot_phase = "NO THRUST"
 		return
@@ -411,10 +423,10 @@ func reset_flight_test() -> void:
 	global_rotation = Vector3.ZERO
 	sleeping = false
 	dry_mass_kg = float(config.get("dry_mass_kg", 700000.0))
-	propellant_remaining_kg = float(config.get("propellant_mass_kg", 500000.0))
+	propellant_remaining_kg = float(config.get("propellant_mass_kg", 500000.0)) * configured_propellant_fraction
 	mass = dry_mass_kg + propellant_remaining_kg
 	for index in range(engine_running.size()):
-		engine_running[index] = true
+		engine_running[index] = index < configured_engine_count
 	throttle_command = 0.0
 	autopilot_phase = "IDLE"
 	autopilot_hold_timer_s = 0.0

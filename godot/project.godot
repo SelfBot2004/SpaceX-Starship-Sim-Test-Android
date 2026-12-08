@@ -12,6 +12,8 @@ window/handheld/orientation=0
 
 [physics]
 3d/default_gravity=9.81
+common/physics_ticks_per_second=60
+common/max_physics_steps_per_frame=8
 
 [rendering]
 renderer/rendering_method="gl_compatibility"

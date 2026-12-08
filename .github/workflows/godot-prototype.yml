@@ -43,3 +43,5 @@ jobs:
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_flight_hud.gd
       - name: Run Asterion navigation and screen regression tests
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_asterion_navigation.gd
+      - name: Run Flight Planner calculation and readiness tests
+        run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_flight_plan_model.gd

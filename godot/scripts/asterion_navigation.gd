@@ -21,6 +21,8 @@ var telemetry: Dictionary = {}
 var mission_result: Dictionary = {}
 var mission_state := "NOT STARTED"
 var selected_vehicle := "Flight Test Vehicle"
+var selected_engine_count := 6
+var selected_propellant_fraction := 1.0
 
 
 func _ready() -> void:
@@ -280,6 +282,22 @@ func _build_build() -> void:
 	else:
 		_add_body("Configuration has missing or invalid required fields: " + ", ".join(_validate_configuration(vehicle_config)), THEME.ERROR)
 	_add_body("Part placement, stage editor, attachment rules, undo/redo and saved craft variants require the full construction system and are not represented as working controls here.")
+	_add_heading("MENU-DRIVEN CONFIGURATION")
+	_add_body("Select a supported engine configuration and propellant load. No drag-and-drop construction is used.")
+	var engine_option := OptionButton.new()
+	engine_option.add_item("3 engines — reduced thrust", 3)
+	engine_option.add_item("6 engines — full cluster", 6)
+	engine_option.select(1 if selected_engine_count >= 6 else 0)
+	content.add_child(engine_option)
+	engine_option.item_selected.connect(func(index: int) -> void: selected_engine_count = int(engine_option.get_item_id(index)))
+	var fuel_option := OptionButton.new()
+	fuel_option.add_item("50% propellant")
+	fuel_option.add_item("75% propellant")
+	fuel_option.add_item("100% propellant")
+	fuel_option.select(2 if selected_propellant_fraction >= 0.99 else (1 if selected_propellant_fraction >= 0.74 else 0))
+	content.add_child(fuel_option)
+	fuel_option.item_selected.connect(func(index: int) -> void: selected_propellant_fraction = [0.5, 0.75, 1.0][index])
+	_add_action("APPLY CONFIGURATION", func() -> void: build_configuration_changed.emit(selected_engine_count, selected_propellant_fraction))
 	_add_action("CONTINUE TO MISSION", func() -> void: show_page("MISSION"), valid)
 
 

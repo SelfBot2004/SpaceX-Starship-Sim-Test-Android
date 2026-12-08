@@ -90,3 +90,18 @@ These are deliberate truthful states rather than decorative controls that imply 
 The navigation test checks initial Hangar state, all five destinations, configuration validation, automated-flight hand-off, flight return, map content and Review state. CI must pass the existing physics, scene, autopilot, World-store and HUD tests alongside this new test.
 
 This code has not yet been visually or tactually validated on the physical Galaxy A15. The prototype viewport is currently landscape (1280×720); the research summary also calls for portrait-oriented Android evaluation. Orientation and responsive layout must be resolved with an on-device usability pass before release rather than assuming that desktop logical units equal Android dp.
+
+
+## Flight Planner and predictable configuration foundation
+
+- Added a Flight Planner route between mission setup and launch.
+- Added menu-based Build settings for three/six engines and 50/75/100% propellant. No drag-and-drop construction UI is used.
+- Added selectable target altitude, local test-pad launch site and local vertical test destination. Only supported options are exposed.
+- Added flight sequence, stage count, launch mass, thrust-to-weight and ideal delta-v estimate, plus launch readiness checks.
+- Planned autopilot launches use the selected altitude; manual launches pass through the same readiness gate.
+- Set the project physics tick to 60 Hz and bounded catch-up steps. This improves repeatability for identical inputs on the same engine/platform; it does not promise bit-identical rigid-body results across devices.
+- Default wind remains zero; environmental variation is explicit, not hidden random noise.
+- Added calculation and readiness regression coverage to CI.
+
+### Current limits
+The trajectory is a commanded vertical test profile, not an orbital or physics-propagated prediction. Delta-v is an idealised estimate using gameplay placeholder data. The current rocket is one integrated stage; orbital destinations, staging, payload delivery, launch complexes and tower assignments remain future systems.
