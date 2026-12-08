@@ -1,20 +1,6 @@
 name: Mobile Two-Thumb UI QA
 on:
-  push:
-    branches:
-      - feature/mobile-two-thumb-flight-ui
-    paths:
-      - "app/**"
-      - "simulation/**"
-      - "data/**"
-      - "scenes/**"
-      - "project.godot"
-      - "export_presets.cfg"
-      - "assets/**"
-      - "android/**"
-      - "qa/**"
-      - "docs/MOBILE_FLIGHT_UI.md"
-      - ".github/workflows/qa-mobile-flight-ui.yml"
+  # Automatic code-push coverage is provided by qa-rapid.yml; keep this suite manual.
   workflow_dispatch:
 permissions:
   contents: read
