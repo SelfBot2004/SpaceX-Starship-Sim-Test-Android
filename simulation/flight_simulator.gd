@@ -48,6 +48,8 @@ var current_step_index := 0
 var plan_running := false
 var plan_error := ""
 var manual_override := false
+## Booster guidance is independent from the ship's manual-control override.
+var booster_manual_override := false
 var booster_separated := false
 var telemetry_history: Array[Dictionary] = []
 var max_history_samples := 1800
@@ -92,6 +94,7 @@ func configure_content(rocket_definition: Dictionary, launchpad_definition: Dict
 	plan_running = false
 	current_step_index = 0
 	manual_override = false
+	booster_manual_override = false
 	telemetry_history.clear()
 	last_recorded_stack_event_index = 0
 	autopilot.disengage()
@@ -125,6 +128,8 @@ func configure_stage_stack(new_stack = null) -> void:
 	booster_caught = false
 	ship_caught = false
 	booster_catch_ready = false
+	manual_override = false
+	booster_manual_override = false
 	last_recorded_stack_event_index = 0
 	_sync_vehicle_from_stack()
 
@@ -215,12 +220,12 @@ func start_plan(plan: FlightPlan = null) -> bool:
 	plan_running = true
 	plan_error = ""
 	manual_override = false
+	booster_manual_override = false
 	landing_guidance_active = false
 	orbital_guidance_active = false
 	booster_recovery_active = false
 	entry_guidance_active = false
 	autopilot.disengage()
-	vehicle.powered = true
 	_apply_current_step()
 	return plan_running
 
@@ -229,8 +234,6 @@ func stop_plan() -> void:
 	autopilot.disengage()
 	landing_guidance_active = false
 	orbital_guidance_active = false
-	booster_recovery_active = false
-	booster_catch_ready = false
 	entry_guidance_active = false
 	vehicle.attitude_rate_limit_rad_s = 0.45
 
@@ -303,6 +306,10 @@ func attempt_ship_tower_catch(tower_id: String = "") -> Dictionary:
 		ship_caught = true
 		vehicle.powered = false
 		vehicle.velocity_m_s = Vector2.ZERO
+		var caught_stage = stack.active_stage()
+		if caught_stage != null:
+			caught_stage.engines_ignited = false
+			caught_stage.throttle = 0.0
 		stack.events.append({"event": "SHIP_TOWER_CAUGHT", "tower_id": target_tower})
 	return result
 
@@ -324,6 +331,9 @@ func attempt_booster_tower_catch(tower_id: String = "") -> Dictionary:
 
 func set_manual_override(enabled: bool) -> void:
 	manual_override = enabled
+
+func set_booster_manual_override(enabled: bool) -> void:
+	booster_manual_override = enabled
 
 func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: float = 0.0, manual_roll_command: float = 0.0) -> Dictionary:
 	var dt := clampf(delta_time_s, 0.0, 0.1)
@@ -386,7 +396,7 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 	if booster_body != null:
 		var booster_throttle := 0.0
 		var booster_pitch := booster_body.attitude_rad
-		if booster_recovery_active and not manual_override:
+		if booster_recovery_active and not booster_manual_override:
 			var booster_command: Dictionary = booster_recovery.compute(booster_body.position_m, booster_body.velocity_m_s, booster_body.total_mass_kg(), booster_body.thrust_vacuum_n)
 			booster_throttle = float(booster_command.throttle)
 			booster_pitch = float(booster_command.pitch_rad)
@@ -426,7 +436,8 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 		"ignited": active.engines_ignited if active != null else false
 	}
 	sample["control_commands"] = {
-		"throttle": throttle,
+		"requested_throttle": throttle,
+		"throttle": active.throttle if active != null else 0.0,
 		"pitch_rad": pitch,
 		"gimbal_rad": gimbal_command,
 		"axial_roll_command": manual_roll_command
@@ -491,12 +502,10 @@ func _sync_active_stage_controls(throttle: float) -> void:
 	if active == null:
 		vehicle.powered = false
 		return
-	active.throttle = clampf(throttle, 0.0, 1.0)
+	active.throttle = clampf(throttle, 0.0, 1.0) if active.engines_ignited else 0.0
 	vehicle.thrust_vacuum_n = active.available_thrust_n()
 	vehicle.specific_impulse_s = maxf(1.0, active.specific_impulse_s)
-	vehicle.powered = active.engines_ignited or throttle > 0.0
-	if vehicle.powered and not active.engines_ignited:
-		active.engines_ignited = true
+	vehicle.powered = active.engines_ignited
 	_sync_attached_mass_only()
 
 func _sync_attached_mass_only() -> void:
@@ -650,6 +659,7 @@ func to_dict() -> Dictionary:
 		"plan_running": plan_running,
 		"plan_error": plan_error,
 		"manual_override": manual_override,
+		"booster_manual_override": booster_manual_override,
 		"autopilot_mode": int(autopilot.mode),
 		"autopilot_target_altitude_m": autopilot.target_altitude_m,
 		"landing_guidance_active": landing_guidance_active,
@@ -737,6 +747,7 @@ func from_dict(data: Dictionary) -> bool:
 	plan_running = bool(data.get("plan_running", false))
 	plan_error = str(data.get("plan_error", ""))
 	manual_override = bool(data.get("manual_override", false))
+	booster_manual_override = bool(data.get("booster_manual_override", false))
 	autopilot.mode = clampi(int(data.get("autopilot_mode", 0)), 0, AutopilotModel.Mode.size() - 1)
 	autopilot.target_altitude_m = maxf(0.0, float(data.get("autopilot_target_altitude_m", 100000.0)))
 	landing_guidance_active = bool(data.get("landing_guidance_active", false))
