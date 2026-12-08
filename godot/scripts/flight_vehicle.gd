@@ -831,6 +831,10 @@ func _apply_variant_configuration(identifier: String, rebuild_visuals: bool = tr
 	var was_starship := selected_variant_id == "starship_v3_solo_bellyflop_test"
 	selected_variant_id = identifier
 	variant_config = next_config
+	var supported_flights: Array = next_config.get("flight_types", [])
+	var supported_modes: Array = next_config.get("autopilot_modes", [])
+	selected_flight_type = str(supported_flights[0]) if not supported_flights.is_empty() else "ORBITAL_INSERTION"
+	selected_autopilot_mode = str(supported_modes[0]) if not supported_modes.is_empty() else "ASCENT_AND_STAGING"
 	var tuning: Dictionary = next_config.get("simulation_tuning", {})
 	var published_mass := float(next_config.get("published_launch_mass_kg", 0.0))
 	var dry := float(tuning.get("dry_mass_kg", 0.0))
