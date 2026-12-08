@@ -1,12 +1,12 @@
 extends SceneTree
-const Environment = preload("res://simulation/flight_environment.gd")
+const FlightEnvironment = preload("res://simulation/flight_environment.gd")
 const Locations = preload("res://simulation/launch_location_registry.gd")
 const Recorder = preload("res://simulation/flight_data_recorder.gd")
 var failures: Array[String] = []
 func _initialize() -> void:
  _run.call_deferred()
 func _run() -> void:
- var environment = Environment.new()
+ var environment = FlightEnvironment.new()
  _check(environment.profile_ids().size() >= 8,"Eight deterministic atmosphere profiles are registered")
  var standard: Dictionary = environment.sample_for_velocity(0.0,Vector2(100.0,0.0))
  _check(is_equal_approx(float(standard.density_kg_m3),1.225),"Standard Earth sea-level density is 1.225 kg/m3")
