@@ -385,62 +385,80 @@
         "height": 110.6,
         "diameter": 10.1
       },
-      "published_launch_mass_kg": 2825000,
+      "published_launch_mass_kg": 2941221,
       "stages": [
         {
           "id": "S-IC",
           "engine": "F-1",
           "engine_count": 5,
-          "thrust_each_n": 6872000,
+          "thrust_each_n": 6809204.2,
           "propellant": "LOX/RP-1",
           "stage_order": 0,
           "role": "first_stage",
           "parallel_first_stage": true,
-          "wet_mass_kg": 2245280,
-          "dry_mass_kg": 130641,
-          "usable_propellant_kg": 2114639,
+          "wet_mass_kg": 2278246.6,
+          "dry_mass_kg": 130974.8,
+          "usable_propellant_kg": 2147271.81,
           "landing_guidance": false,
           "guidance_modes": [
             "ASCENT_GUIDANCE",
             "STAGING"
-          ]
+          ],
+          "thrust_sea_level_n": 6809204.2,
+          "thrust_vacuum_n": 7776381.03,
+          "specific_impulse_sea_level_s": 265.4,
+          "specific_impulse_vacuum_s": 304.1,
+          "nominal_powered_flight_s": 161.63,
+          "source_vehicle": "Apollo 11 SA-506"
         },
         {
           "id": "S-II",
           "engine": "J-2",
           "engine_count": 5,
-          "thrust_each_n": 1030000,
+          "thrust_each_n": 1023090.97,
           "propellant": "LOX/LH2",
           "stage_order": 1,
           "role": "upper_stage",
           "parallel_first_stage": false,
-          "wet_mass_kg": 505750,
-          "dry_mass_kg": 37820,
-          "usable_propellant_kg": 467930,
-          "landing_guidance": false,
-          "guidance_modes": [
-            "UPPER_STAGE_BURN",
-            "ORBITAL_INSERTION"
-          ]
-        },
-        {
-          "id": "S-IVB",
-          "engine": "J-2",
-          "engine_count": 1,
-          "thrust_each_n": 920000,
-          "propellant": "LOX/LH2",
-          "stage_order": 2,
-          "role": "upper_stage",
-          "parallel_first_stage": false,
-          "wet_mass_kg": 118161,
-          "dry_mass_kg": 11340,
-          "usable_propellant_kg": 106821,
+          "wet_mass_kg": 480431.88,
+          "dry_mass_kg": 36250.2,
+          "usable_propellant_kg": 444177.15,
           "landing_guidance": false,
           "guidance_modes": [
             "UPPER_STAGE_BURN",
             "ORBITAL_INSERTION"
           ],
-          "restartable": true
+          "thrust_sea_level_n": 1023090.97,
+          "thrust_vacuum_n": 1023090.97,
+          "specific_impulse_sea_level_s": null,
+          "specific_impulse_vacuum_s": 421,
+          "nominal_powered_flight_s": 389,
+          "source_vehicle": "Apollo 11 SA-506"
+        },
+        {
+          "id": "S-IVB",
+          "engine": "J-2",
+          "engine_count": 1,
+          "thrust_each_n": 792499.61,
+          "propellant": "LOX/LH2",
+          "stage_order": 2,
+          "role": "upper_stage",
+          "parallel_first_stage": false,
+          "wet_mass_kg": 118171.25,
+          "dry_mass_kg": 11339.81,
+          "usable_propellant_kg": 106831.44,
+          "landing_guidance": false,
+          "guidance_modes": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ],
+          "restartable": true,
+          "thrust_sea_level_n": 792499.61,
+          "thrust_vacuum_n": 906454.15,
+          "specific_impulse_sea_level_s": null,
+          "specific_impulse_vacuum_s": 421,
+          "nominal_powered_flight_s": 144,
+          "source_vehicle": "Apollo 11 SA-506"
         }
       ],
       "flight_types": [
@@ -492,12 +510,14 @@
       ],
       "recovery_capable_stages": [],
       "simulation_tuning": {
-        "dry_mass_kg": 508500,
-        "propellant_mass_kg": 2316500,
+        "dry_mass_kg": 242939.54,
+        "propellant_mass_kg": 2698280.4,
         "thrust_per_engine_n": 6872000,
-        "specific_impulse_s": null,
-        "evidence_class": "PUBLISHED_STAGE_MASS_PLUS_GAME_TUNED_GUIDANCE",
-        "note": "Stage wet/dry/propellant masses transcribed from the Saturn V Apollo 16 press-kit specification. Engine curves and closed-loop guidance remain game-tuned or unknown."
+        "specific_impulse_s": 421,
+        "evidence_class": "APOLLO_11_PRESS_KIT_AND_POSTFLIGHT_MASS_TELEMETRY",
+        "note": "Apollo 11 SA-506-specific stage fueled/dry/propellant masses from the Apollo 11 Press Kit; actual launch mass from the AS-506 postflight evaluation. Stage F-1 and J-2 thrust/Isp use NASA engine characteristic data. Full-stack dry/propellant proxies close to the Apollo 11 ignition mass. Aerodynamics and guidance remain calibrated separately.",
+        "actual_ignition_mass_kg": 2938315,
+        "planned_ignition_mass_kg": 2941221
       },
       "research": {
         "repository": "SelfBot2004/Rocket-launch-game-research-data",
@@ -518,7 +538,7 @@
         ]
       },
       "primary_stage_engine_count": 5,
-      "primary_stage_total_thrust_n": 34360000,
+      "primary_stage_total_thrust_n": 34046021.009961575,
       "flight_profiles": [
         {
           "flight_type_id": "ORBITAL_INSERTION",
