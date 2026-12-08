@@ -683,6 +683,10 @@ func to_dict() -> Dictionary:
 		"booster_recovery_phase": int(booster_recovery.phase),
 		"booster_recovery_target_downrange_m": booster_recovery.target_downrange_m,
 		"landing_last_velocity_error": landing_guidance.last_velocity_error,
+		"entry_guidance_config": entry_guidance.configuration_data(),
+		"landing_guidance_config": landing_guidance.configuration_data(),
+		"orbital_guidance_config": orbital_guidance.configuration_data(),
+		"booster_recovery_config": booster_recovery.configuration_data(),
 		"telemetry_history": telemetry_history.duplicate(true)
 	}
 
@@ -753,7 +757,19 @@ func from_dict(data: Dictionary) -> bool:
 	booster_recovery_active = bool(data.get("booster_recovery_active", false))
 	booster_catch_ready = bool(data.get("booster_catch_ready", false))
 	entry_guidance_active = bool(data.get("entry_guidance_active", false))
-	orbital_guidance.target_altitude_m = maxf(0.0, float(data.get("orbital_target_altitude_m", 200000.0)))
+	var entry_config: Variant = data.get("entry_guidance_config", {})
+	if entry_config is Dictionary:
+		entry_guidance.configure_from_step(entry_config)
+	var landing_config: Variant = data.get("landing_guidance_config", {})
+	if landing_config is Dictionary:
+		landing_guidance.configure_from_step(landing_config)
+	var orbital_config: Variant = data.get("orbital_guidance_config", {})
+	if orbital_config is Dictionary:
+		orbital_guidance.configure_from_step(orbital_config)
+	var booster_config: Variant = data.get("booster_recovery_config", {})
+	if booster_config is Dictionary:
+		booster_recovery.configure_from_step(booster_config)
+	orbital_guidance.target_altitude_m = maxf(0.0, float(data.get("orbital_target_altitude_m", orbital_guidance.target_altitude_m)))
 	entry_guidance.phase = clampi(int(data.get("entry_guidance_phase", 0)), 0, EntryGuidanceModel.Phase.size() - 1)
 	booster_recovery.phase = clampi(int(data.get("booster_recovery_phase", 0)), 0, BoosterRecoveryModel.Phase.size() - 1)
 	booster_recovery.target_downrange_m = float(data.get("booster_recovery_target_downrange_m", 0.0))
