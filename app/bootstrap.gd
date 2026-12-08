@@ -492,7 +492,33 @@ func _sync_content_selectors() -> bool:
 			mission_profile_input.select(index)
 			profile_found = true
 			break
-	return profile_found
+	if not profile_found:
+		return false
+	if simulator.selected_vehicle_variant_id.is_empty():
+		for index in range(catalog_family_input.item_count):
+			if str(catalog_family_input.get_item_metadata(index)).is_empty():
+				catalog_family_input.select(index)
+				_populate_catalog_variant_selector()
+				return true
+		return false
+	if not content_registry.vehicle_catalog.variants.has(simulator.selected_vehicle_variant_id):
+		return false
+	var saved_variant: Dictionary = content_registry.vehicle_catalog.variants[simulator.selected_vehicle_variant_id]
+	var saved_family_id := str(saved_variant.get("family_id", ""))
+	var family_found := false
+	for index in range(catalog_family_input.item_count):
+		if str(catalog_family_input.get_item_metadata(index)) == saved_family_id:
+			catalog_family_input.select(index)
+			family_found = true
+			break
+	if not family_found:
+		return false
+	_populate_catalog_variant_selector()
+	for index in range(catalog_variant_input.item_count):
+		if str(catalog_variant_input.get_item_metadata(index)) == simulator.selected_vehicle_variant_id:
+			catalog_variant_input.select(index)
+			return true
+	return false
 
 func _add_slider(parent: Container, caption: String, minimum: float, maximum: float, initial: float, suffix: String) -> HSlider:
 	var group := VBoxContainer.new()
