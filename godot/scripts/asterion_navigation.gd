@@ -5,8 +5,12 @@ signal flight_requested
 signal resume_flight_requested
 signal automated_flight_requested
 signal return_to_hangar_requested
+signal planned_flight_requested(plan: Dictionary, automated: bool)
+signal build_configuration_changed(engine_count: int, propellant_fraction: float)
+const PlanModel = preload("res://scripts/flight_plan_model.gd")
+const TrajectoryView = preload("res://scripts/flight_trajectory_view.gd")
 
-const DESTINATIONS := ["HANGAR", "BUILD", "MISSION", "MAP", "REVIEW"]
+const DESTINATIONS := ["HANGAR", "BUILD", "MISSION", "PLANNER", "MAP", "REVIEW"]
 const THEME := preload("res://scripts/asterion_theme.gd")
 
 var root: Control
@@ -23,6 +27,8 @@ var mission_state := "NOT STARTED"
 var selected_vehicle := "Flight Test Vehicle"
 var selected_engine_count := 6
 var selected_propellant_fraction := 1.0
+var selected_target_altitude := 180.0
+var advanced_planning := false
 
 
 func _ready() -> void:
@@ -161,6 +167,8 @@ func show_page(destination: String) -> void:
 			_build_build()
 		"MISSION":
 			_build_mission()
+		"PLANNER":
+			_build_planner()
 		"MAP":
 			_build_map()
 		"REVIEW":
@@ -257,7 +265,7 @@ func _build_hangar() -> void:
 	_add_action("MISSION SETUP", func() -> void: show_page("MISSION"))
 	_add_heading("FIRST FLIGHT")
 	_add_body("Start with the supplied test vehicle. Use Manual for direct control, Assist for rate damping, or the automated profile to exercise ascent, hold and landing.")
-	_add_action("ENTER FLIGHT", func() -> void: _enter_flight(false))
+	_add_action("OPEN FLIGHT PLANNER", func() -> void: show_page("PLANNER"))
 
 
 func _build_build() -> void:
@@ -283,7 +291,7 @@ func _build_build() -> void:
 		_add_body("Configuration has missing or invalid required fields: " + ", ".join(_validate_configuration(vehicle_config)), THEME.ERROR)
 	_add_body("Part placement, stage editor, attachment rules, undo/redo and saved craft variants require the full construction system and are not represented as working controls here.")
 	_add_heading("MENU-DRIVEN CONFIGURATION")
-	_add_body("Select a supported engine configuration and propellant load. No drag-and-drop construction is used.")
+	_add_body("Select engine configuration and propellant load. No drag-and-drop construction is used.")
 	var engine_option := OptionButton.new()
 	engine_option.add_item("3 engines — reduced thrust", 3)
 	engine_option.add_item("6 engines — full cluster", 6)
@@ -327,9 +335,57 @@ func _build_mission() -> void:
 	_add_metric("Recovery", "Vertical touchdown")
 	_add_metric("Mission state", mission_state)
 	_add_body("The current prototype supports a vertical automated test profile and manual/assisted flight. Orbital insertion, payload deployment and multi-stage mission planning are not yet available.")
-	_add_action("RUN AUTOMATED TEST PROFILE", func() -> void: _enter_flight(true), not vehicle_config.is_empty())
-	_add_action("ENTER MANUAL FLIGHT", func() -> void: _enter_flight(false), not vehicle_config.is_empty())
+	_add_action("OPEN FLIGHT PLANNER", func() -> void: show_page("PLANNER"), not vehicle_config.is_empty())
+	
 
+func _build_planner() -> void:
+	page_title.text = "Flight Planner"
+	page_subtitle.text = "Configure and validate the mission before launch."
+	_add_heading("MISSION CONFIGURATION")
+	_add_metric("Launch site", "Prototype test pad")
+	_add_metric("Destination", "Local vertical test range")
+	_add_metric("Vehicle", str(vehicle_config.get("display_name", selected_vehicle)))
+	var altitude := OptionButton.new()
+	altitude.add_item("120 m")
+	altitude.add_item("180 m")
+	altitude.add_item("240 m")
+	altitude.select(0 if selected_target_altitude < 150.0 else (1 if selected_target_altitude < 210.0 else 2))
+	content.add_child(altitude)
+	altitude.item_selected.connect(func(index: int) -> void:
+		selected_target_altitude = [120.0, 180.0, 240.0][index]
+		show_page("PLANNER")
+	)
+	var plan := PlanModel.build_plan(vehicle_config, [120.0, 180.0, 240.0][altitude.selected], 6, 1.0, "Stable")
+	_add_heading("TRAJECTORY PREVIEW")
+	var trajectory_view := TrajectoryView.new()
+	trajectory_view.custom_minimum_size = Vector2(320.0, 190.0)
+	trajectory_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	trajectory_view.set_plan(plan)
+	content.add_child(trajectory_view)
+	_add_body("Illustrative commanded vertical profile; not an orbital or physics-propagated trajectory.")
+	_add_heading("FLIGHT SEQUENCE")
+	_add_metric("01 · Launch", "Vertical ascent")
+	_add_metric("02 · Hold", "Three-second altitude hold")
+	_add_metric("03 · Recovery", "Powered vertical touchdown")
+	_add_metric("Stages", "1 integrated stage; no separation")
+	_add_heading("PERFORMANCE")
+	_add_metric("Launch mass", "%.1f t" % (float(plan.initial_mass_kg) / 1000.0))
+	_add_metric("Liftoff TWR", "%.2f" % float(plan.twr))
+	if advanced_planning:
+		_add_metric("Ideal delta-v estimate", "%.0f m/s" % float(plan.ideal_delta_v_m_s))
+		_add_metric("Full-thrust burn estimate", "%.1f s" % float(plan.estimated_full_thrust_burn_s))
+		_add_body("Idealised engineering estimates using prototype placeholder data.")
+	_add_metric("Ideal delta-v estimate", "%.0f m/s" % float(plan.ideal_delta_v_m_s))
+	_add_body("Trajectory is a vertical test profile, not an orbital or physics-propagated prediction.")
+	var ready := PlanModel.plan_is_launchable(plan)
+	_add_body("READINESS: " + str(plan.readiness), THEME.SUCCESS if ready else THEME.ERROR)
+	_add_action("LAUNCH WITH AUTOPILOT", func() -> void: _launch_planned_mission(true, plan), ready)
+	_add_action("LAUNCH WITH MANUAL CONTROL", func() -> void: _launch_planned_mission(false, plan), ready)
+
+func _launch_planned_mission(automated: bool, plan: Dictionary) -> void:
+	planned_flight_requested.emit(plan, automated)
+	root.visible = false
+	flight_exit_button.visible = true
 
 func _build_map() -> void:
 	page_title.text = "Map"
