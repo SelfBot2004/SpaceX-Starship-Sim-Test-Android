@@ -143,6 +143,9 @@ func _run() -> void:
 	vehicle.start_planned_flight({"vehicle_variant_id":"new_shepard_crew","flight_type":"BOOSTER_RECOVERY","autopilot_mode":"BOOSTER_RECOVERY","target_altitude_m":100000.0})
 	_expect(vehicle._variant_landing_allowed(), "New Shepard booster recovery must use its powered-landing-capable booster stage.")
 	_expect(vehicle.active_flight_sequence_template.get("maneuvers",[]).has("vertical_powered_landing"), "New Shepard recovery must load its own family-specific sequence.")
+	vehicle.start_planned_flight({"vehicle_variant_id":"n1_3l","flight_type":"HISTORICAL_TEST_FLIGHT","target_altitude_m":6000.0})
+	_expect(vehicle.selected_autopilot_mode == "KORD_ENGINE_MONITORING", "N1 historical test profile must default to KORD engine-cluster monitoring.")
+	_expect(vehicle.engine_running.size() == 30, "N1 Block A test profile must configure its thirty-engine cluster.")
 	vehicle.queue_free()
 	if failures.is_empty():
 		print("PASS: variant research catalogue, stage-specific guidance, mission restrictions and stage sequence.")
