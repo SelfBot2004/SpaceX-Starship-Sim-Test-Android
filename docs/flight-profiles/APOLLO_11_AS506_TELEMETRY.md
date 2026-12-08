@@ -85,6 +85,7 @@ The stage records use the Apollo 11 vehicle's stage masses and propulsion data, 
 ## What the simulator does with this data
 
 - Uses the Apollo 11 telemetry checkpoints for max-Q, stage cutoffs, stage separation and upper-stage restart timing.
+- Records the AS-506 yaw, pitch/roll, tilt-arrest, IGM phase 1/2/3, terminal-guidance, chi-freeze, local-horizontal and S-IVB restart-preparation events in the flight event state.
 - Uses S-IC centre-engine cutoff followed by outboard-engine cutoff, not a generic all-engine cutoff at one instant.
 - Places the S-IC/S-II and S-II/S-IVB transitions at their actual mission times, with separate upper-stage ignition times.
 - Models the Saturn V five-engine cluster with a central engine and four outboard engines.
@@ -94,4 +95,4 @@ The stage records use the Apollo 11 vehicle's stage masses and propulsion data, 
 
 ## Remaining calibration work
 
-The telemetry and mass checkpoints are source data; they are not a claim that the Godot trajectory already reproduces every point. The next validation pass must compare simulated altitude, velocity, dynamic pressure, acceleration and total mass at each checkpoint, then adjust the gravity-turn and propulsion model without changing source measurements.
+The telemetry and mass checkpoints are source data; they are not a claim that the Godot trajectory already reproduces every point. The LVDC/IGM event phases and command milestones are now represented, but the complete historical LVDC closed-loop guidance law is not yet reconstructed. The next validation pass must compare simulated altitude, velocity, dynamic pressure, acceleration and total mass at each checkpoint, then calibrate the gravity-turn and guidance law without changing source measurements.
