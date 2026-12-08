@@ -71,7 +71,7 @@ func configure_saturn_v_apollo16_lunar_mission() -> void:
 		{"id": "s_ivb_first_ignition", "phase": "S_IVB_INSERTION", "action": "IGNITE_ACTIVE_STAGE", "throttle": 1.0, "enabled": true},
 		{"id": "parking_orbit_insertion", "phase": "PARKING_ORBIT", "action": "ORBITAL_INSERTION", "target_altitude_m": 185000.0, "enabled": true},
 		{"id": "s_ivb_first_cutoff", "phase": "PARKING_ORBIT", "action": "SHUTDOWN_ACTIVE_STAGE", "enabled": true},
-		{"id": "parking_orbit_coast", "phase": "PARKING_ORBIT_COAST", "action": "COAST", "duration_s": 5400.0, "time_scale": 1.0, "enabled": true},
+		{"id": "parking_orbit_coast", "phase": "PARKING_ORBIT_COAST", "action": "COAST", "duration_s": 9217.0, "time_scale": 10.0, "enabled": true},
 		{"id": "s_ivb_tli_restart", "phase": "TRANS_LUNAR_INJECTION", "action": "RESTART_ACTIVE_STAGE", "throttle": 1.0, "enabled": true},
 		{"id": "trans_lunar_injection", "phase": "TRANS_LUNAR_INJECTION", "action": "ORBITAL_INSERTION", "target_altitude_m": 185000.0, "target_horizontal_speed_m_s": 10850.0, "velocity_gain": 0.035, "altitude_gain": 0.000015, "vertical_velocity_gain": 0.08, "enabled": true},
 		{"id": "s_ivb_tli_cutoff", "phase": "TRANS_LUNAR_INJECTION", "action": "SHUTDOWN_ACTIVE_STAGE", "enabled": true},
