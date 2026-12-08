@@ -100,6 +100,11 @@ jobs:
       - name: Run end-to-end mission test
         run: godot --headless --path . --script res://qa/test_mission_end_to_end.gd
 
+      - name: Run extreme 15-second QA cycle (32 seeded runs)
+        run: |
+          mkdir -p build/qa
+          godot --headless --path . --script res://qa/run_short_qa.gd -- --tier=15s --report-dir=build/qa
+
       - name: Export Android debug APK
         run: |
           mkdir -p build/android
@@ -115,5 +120,6 @@ jobs:
           path: |
             build/android/*.apk
             build/android/*.sha256
+            build/qa/*.json
           if-no-files-found: warn
           retention-days: 14
