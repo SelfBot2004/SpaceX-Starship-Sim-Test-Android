@@ -2,7 +2,7 @@
 
 ## Runtime architecture
 
-The vehicle catalogue is loaded by `ContentRegistry` at startup. `VehicleCatalog` resolves a selected variant into an immutable copy containing its base assembly ID, component-instance list, configuration patch and assembly status. Stage components reference engine component definitions. Repeated physical components are represented by one component ID with an instance count and optional placement metadata. `runtime_readiness()` now checks that every propulsion stage has evidenced dry mass, propellant mass, thrust, specific impulse and engine count before allowing runtime assembly. `ContentRegistry.resolve_vehicle_variant_runtime()` exposes that report, and `FlightSimulator.configure_catalog_content()` can build a live `VehicleStack` from a complete report; variant identity is persisted in flight snapshots.
+The vehicle catalogue is loaded by `ContentRegistry` at startup. `VehicleCatalog` resolves a selected variant into an immutable copy containing its base assembly ID, component-instance list, configuration patch and assembly status. Stage components reference engine component definitions. Repeated physical components are represented by one component ID with an instance count and optional placement metadata. `runtime_readiness()` now checks that every propulsion stage has supported dry mass, propellant mass, thrust, specific impulse and engine count before allowing runtime assembly. Where a source provides fuelled mass and dry mass but not a separate propellant figure, propellant mass is explicitly derived as fuelled mass minus dry mass and recorded in the runtime report. A stage-total thrust reference is accepted only when its sea-level or vacuum reference condition is explicitly identified. `ContentRegistry.resolve_vehicle_variant_runtime()` exposes that report, and `FlightSimulator.configure_catalog_content()` can build a live `VehicleStack` from a complete report; variant identity is persisted in flight snapshots.
 
 The current catalogue contains 24 families, 81 indexed variants and 93 reusable component definitions. Space Shuttle remains excluded.
 
@@ -21,6 +21,14 @@ The current catalogue contains 24 families, 81 indexed variants and 93 reusable 
 | New Glenn 7x2 / 9x4 | Separate stage engine-count configurations and fairing definitions | 7x2 flown baseline distinguished from announced/unflown 9x4; unpublished stage mass and geometry remain null |
 | Neutron 2021 / 2022 / 2025 | Three dated design revisions; seven-engine 2021 concept, nine-engine 2022/2025 redesigns, revision-specific engine and fairing geometry, 6,600 kN / 900 kN stage thrust, 65% throttle floor, restart capability and retained Hungry Hippo fairing | 2025 PUG dimensions and payload figures are manufacturer design targets; stage masses, propellant loads and detailed engine maps remain null |
 | Starship V1 / V2 / V3 and Super Heavy V1 / V3 | Generation-specific ship/booster components and Raptor generation references | Existing research evidence classes preserved; unknown masses and engine maps remain unknown |
+
+## Saturn V first end-to-end implementation
+
+Saturn V is the first vehicle being completed as the shared-system validation case; Neutron and the other families remain behind it in the implementation queue. Its S-IC, S-II and S-IVB stage masses now enter runtime readiness from the Apollo 16 reference data. Propellant loads are derived from the published fuelled and dry masses: 2,114,639 kg, 467,930 kg and 106,821 kg respectively. The 2,040 kg Instrument Unit is explicitly attached to the S-IVB host stage and included in its dry mass for the current three-stage simulation model.
+
+The F-1 engine definition carries a 263 s sea-level specific-impulse reference; the J-2 definition carries a 421 s vacuum reference. Saturn V stage thrust references are explicitly classified as sea-level for S-IC and vacuum for S-II/S-IVB. These are source-backed reference conditions, not a substitute for altitude-dependent engine performance curves. The runtime bridge now accepts the resulting three-stage report, and automated tests exercise configuration, engine counts, total launch mass, S-IC ignition and initial powered liftoff.
+
+This is an initial physics integration milestone, not a claim of full Saturn V flight fidelity. The next Saturn-specific work is vehicle geometry and component placement, atmosphere-dependent F-1/J-2 thrust and performance, accurate stage event sequencing, Apollo payload mass/configuration, S-IVB restart and parking-orbit/TLI mission profiles, and complete flight validation.
 
 ## Family-bound flight profiles
 
