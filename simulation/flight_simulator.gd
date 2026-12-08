@@ -761,7 +761,10 @@ func _apply_current_step() -> void:
 		"ENTRY_SEQUENCE":
 			engage_entry_guidance(item)
 		"BOOSTER_RECOVERY":
-			engage_booster_recovery(float(item.get("target_downrange_m", 0.0)), item)
+			if booster_caught:
+				_advance_event_step()
+			elif not booster_recovery_active:
+				engage_booster_recovery(float(item.get("target_downrange_m", 0.0)), item)
 		"BOOSTER_RECOVERY_START":
 			if engage_booster_recovery(float(item.get("target_downrange_m", 0.0)), item):
 				_advance_event_step()
@@ -826,7 +829,7 @@ func _advance_plan_if_complete() -> void:
 				_apply_current_step()
 		return
 	if str(item.get("action", "")) == "BOOSTER_RECOVERY":
-		if booster_catch_ready:
+		if booster_caught or booster_catch_ready:
 			booster_recovery_active = false
 			current_step_index += 1
 			if current_step_index >= flight_plan.steps.size():

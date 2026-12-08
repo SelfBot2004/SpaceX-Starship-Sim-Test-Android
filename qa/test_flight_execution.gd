@@ -386,7 +386,7 @@ func _run() -> void:
 		plan_actions.append(str(plan_step.get("action", "")))
 	_check(plan_actions.has("ARM_HOT_STAGING") and plan_actions.has("STAGE_SEPARATION"), "Default mission includes upper-stage pre-ignition and stage separation")
 	_check(plan_actions.has("BOOSTER_RECOVERY_START"), "Default mission starts booster return in parallel with ship ascent")
-	_check(plan_actions.has("ORBITAL_INSERTION") and plan_actions.has("ENTRY_SEQUENCE") and plan_actions.has("CUTOFF"), "Default mission includes orbit, deorbit/entry, landing and engine cutoff")
+	_check(plan_actions.has("ORBITAL_INSERTION") and plan_actions.has("ENTRY_SEQUENCE") and plan_actions.has("BOOSTER_RECOVERY") and plan_actions.has("CUTOFF"), "Default mission includes orbit, deorbit/entry, landing and engine cutoff")
 	_check(plan.update_step(0, {"target_altitude_m": 2000.0}), "Flight plan step can be edited")
 	var action_edit_plan := FlightPlanModel.new()
 	_check(action_edit_plan.update_step(1, {"action": "AUTOPILOT_TARGET_ALTITUDE"}), "Flight plan action can be edited")

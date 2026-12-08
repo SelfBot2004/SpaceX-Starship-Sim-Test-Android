@@ -31,7 +31,7 @@ func _run() -> void:
 		orbital_guidance_seen = orbital_guidance_seen or bool(sample.get("orbital_guidance_active", false))
 		entry_guidance_seen = entry_guidance_seen or bool(sample.get("entry_guidance_active", false))
 		booster_recovery_seen = booster_recovery_seen or bool(sample.get("booster_recovery_active", false))
-		booster_catch_seen = booster_catch_seen or bool(sample.get("booster_catch_ready", false))
+		booster_catch_seen = booster_catch_seen or bool(sample.get("booster_catch_ready", false)) or bool(sample.get("booster_caught", false))
 		maximum_altitude_m = maxf(maximum_altitude_m, float(sample.get("altitude_m", 0.0)))
 		if simulator.current_step_index != last_plan_step:
 			var active_step: Dictionary = flight_plan_step(simulator.flight_plan.steps, simulator.current_step_index)
@@ -53,6 +53,7 @@ func _run() -> void:
 	_check(entry_guidance_seen, "Mission executes deorbit and atmospheric entry guidance")
 	_check(booster_recovery_seen, "Mission starts autonomous booster return guidance")
 	_check(landed, "Default mission completes ship return and safe touchdown")
+	_check(booster_catch_seen and simulator.booster_caught, "Default mission completes Super Heavy tower catch")
 	print("END_TO_END_MISSION_REPORT=" + JSON.stringify({
 		"landed": landed,
 		"simulation_time_s": simulator.vehicle.simulation_time_s,
@@ -78,6 +79,7 @@ func _run() -> void:
 		"booster_position_m": [simulator.booster_body.position_m.x, simulator.booster_body.position_m.y] if simulator.booster_body != null else [],
 		"booster_velocity_m_s": [simulator.booster_body.velocity_m_s.x, simulator.booster_body.velocity_m_s.y] if simulator.booster_body != null else [],
 		"booster_caught": simulator.booster_caught,
+		"booster_catch_tower_id": simulator.selected_booster_tower_id,
 		"booster_catch_ready": simulator.booster_catch_ready,
 		"plan_step_transition_log": step_transition_log,
 		"guidance_trace": guidance_trace,

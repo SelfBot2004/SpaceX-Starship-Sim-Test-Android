@@ -36,6 +36,7 @@ func _init() -> void:
 			{"id": "booster_return_start", "phase": "RECOVERY", "action": "BOOSTER_RECOVERY_START", "target_downrange_m": 0.0, "enabled": true},
 			{"id": "orbit_insert", "phase": "ORBITAL", "action": "ORBITAL_INSERTION", "target_altitude_m": 200000.0, "enabled": true},
 			{"id": "ship_return", "phase": "ENTRY", "action": "ENTRY_SEQUENCE", "enabled": true},
+			{"id": "booster_catch", "phase": "RECOVERY", "action": "BOOSTER_RECOVERY", "target_downrange_m": 0.0, "enabled": true},
 			{"id": "engine_cutoff", "phase": "LANDING", "action": "CUTOFF", "enabled": true}
 		]
 
