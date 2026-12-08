@@ -29,6 +29,34 @@ static func build_plan(config: Dictionary, target_altitude_m: float, engine_coun
 	if target > 240.0 and twr < 1.5:
 		issues.append("The selected altitude exceeds the current prototype profile's conservative envelope.")
 	var profile := "Stable" if control_profile == "Stable" else "Responsive"
+
+	# These are authored profile waypoints, not numerically propagated flight states.
+	# The source flag travels with the points so the UI cannot imply higher fidelity.
+	var trajectory_points: Array[Dictionary] = [
+		{"progress": 0.0, "altitude_m": 0.0, "event": "LIFTOFF"},
+		{"progress": 0.18, "altitude_m": target * 0.18, "event": "ASCENT"},
+		{"progress": 0.46, "altitude_m": target * 0.68, "event": "ASCENT"},
+		{"progress": 0.62, "altitude_m": target, "event": "TARGET ALTITUDE"},
+		{"progress": 0.78, "altitude_m": target * 0.36, "event": "DESCENT"},
+		{"progress": 1.0, "altitude_m": 0.0, "event": "TOUCHDOWN"}
+	]
+	var stages: Array[Dictionary] = [{
+		"id": "integrated_test_vehicle",
+		"name": str(config.get("display_name", "Test vehicle")),
+		"stage_number": 1,
+		"role": "Integrated vehicle",
+		"dry_mass_kg": dry_mass,
+		"propellant_mass_kg": propellant,
+		"engine_count": count,
+		"thrust_n": thrust,
+		"separation_planned": false,
+		"recovery": "Vertical touchdown at the test pad"
+	}]
+	var phases: Array[Dictionary] = [
+		{"id": "liftoff", "label": "Liftoff and vertical ascent", "stage_id": "integrated_test_vehicle", "progress_start": 0.0, "progress_end": 0.46},
+		{"id": "altitude_hold", "label": "Target altitude hold", "stage_id": "integrated_test_vehicle", "progress_start": 0.46, "progress_end": 0.62},
+		{"id": "powered_descent", "label": "Powered descent", "stage_id": "integrated_test_vehicle", "progress_start": 0.62, "progress_end": 1.0}
+	]
 	return {
 		"vehicle_id": str(config.get("config_id", "unknown")),
 		"vehicle_name": str(config.get("display_name", "Unknown vehicle")),
@@ -45,8 +73,13 @@ static func build_plan(config: Dictionary, target_altitude_m: float, engine_coun
 		"twr": twr,
 		"ideal_delta_v_m_s": ideal_delta_v,
 		"estimated_full_thrust_burn_s": burn_duration,
-		"stage_count": 1,
+		"stage_count": stages.size(),
 		"stage_description": "Single integrated test vehicle; staging is not implemented.",
+		"stages": stages,
+		"mission_phases": phases,
+		"trajectory_points": trajectory_points,
+		"trajectory_source": "Authored commanded vertical profile",
+		"trajectory_propagated": false,
 		"trajectory_type": "Commanded vertical profile preview; not an orbital propagation.",
 		"readiness": "READY" if issues.is_empty() else "REVIEW REQUIRED",
 		"issues": issues
