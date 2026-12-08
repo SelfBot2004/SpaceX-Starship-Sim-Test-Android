@@ -939,6 +939,25 @@ func from_dict(data: Dictionary) -> bool:
 		orbital_guidance_active = false
 		entry_guidance_active = false
 		autopilot.disengage()
+	if not has_feature("base.feature.autopilot"):
+		autopilot.disengage()
+	if not has_feature("base.feature.ship_entry"):
+		entry_guidance_active = false
+	if not has_feature("base.feature.ship_landing"):
+		landing_guidance_active = false
+	if not has_feature("base.feature.orbital_guidance"):
+		orbital_guidance_active = false
+	if not has_feature("base.feature.booster_recovery"):
+		booster_recovery_active = false
+	if plan_running:
+		for plan_step in flight_plan.steps:
+			if not bool(plan_step.get("enabled", true)):
+				continue
+			var required_feature := _required_feature_for_action(str(plan_step.get("action", "")))
+			if not required_feature.is_empty() and not has_feature(required_feature):
+				plan_running = false
+				plan_error = "Saved flight plan requires disabled feature %s" % required_feature
+				break
 	if entry_guidance_active:
 		landing_guidance_active = false
 		orbital_guidance_active = false
