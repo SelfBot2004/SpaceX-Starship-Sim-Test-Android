@@ -25,6 +25,29 @@ func _run() -> void:
 	_check(registry.feature_ids_for_configuration("base.starship_super_heavy", "base.starbase_pad_1").size() == registry.features.size(), "Compatible feature catalog is exposed to the flight planner")
 	_check(registry.mission_profile_ids_for_configuration("base.starship_super_heavy", "base.starbase_pad_1").size() == registry.mission_profiles.size(), "Only compatible mission profiles are exposed for the selected rocket and pad")
 
+	var neutron_runtime: Dictionary = registry.resolve_vehicle_variant_runtime("neutron.revision_c_2025")
+	_check(not bool(neutron_runtime.get("valid", true)), "Neutron catalogue selection is blocked from simulation while physical stage data is incomplete")
+	_check(str(neutron_runtime.get("reason", "")).contains("dry_mass_kg"), "Registry explains the exact missing Neutron runtime data")
+	var synthetic_runtime := {
+		"ready": true,
+		"variant_id": "test.complete_vehicle",
+		"stages": [{
+			"stage_id": "test.complete_stage",
+			"display_name": "Complete Test Stage",
+			"dry_mass_kg": 1000.0,
+			"propellant_mass_kg": 5000.0,
+			"thrust_n": 100000.0,
+			"specific_impulse_s": 300.0,
+			"engine_count": 1
+		}]
+	}
+	var catalog_simulator = Simulator.new()
+	_check(catalog_simulator.configure_catalog_content("test.complete_vehicle", synthetic_runtime, pad, str(profile.id), profile.features, pack_versions), "Simulator builds a real stage stack from a complete catalogue runtime report")
+	_check(catalog_simulator.selected_vehicle_variant_id == "test.complete_vehicle" and catalog_simulator.stack.stages.size() == 1, "Catalogue vehicle identity and assembled stage persist in simulator state")
+	var catalog_restored = Simulator.new()
+	_check(catalog_restored.from_dict(catalog_simulator.to_dict()) and catalog_restored.selected_vehicle_variant_id == "test.complete_vehicle", "Catalogue vehicle variant identity survives save/load")
+	_check(not Simulator.new().configure_catalog_content("neutron.revision_c_2025", {"ready": false, "variant_id": "neutron.revision_c_2025", "stages": []}, pad, str(profile.id), profile.features, pack_versions), "Simulator rejects incomplete catalogue runtime reports");
+
 	var bad_manifest: Dictionary = {"schema_version": 1, "api_version": 1, "pack_id": "unsafe", "scripts": ["res://evil.gd"], "rockets": [], "launchpads": [], "features": [], "mission_profiles": []}
 	_check(not registry._validate_manifest(bad_manifest).valid, "Executable scripts are rejected from content packs")
 	var bad_namespace: Dictionary = {"schema_version": 1, "api_version": 1, "pack_id": "thirdparty", "rockets": [{"id": "base.injected"}], "launchpads": [], "features": [], "mission_profiles": []}
