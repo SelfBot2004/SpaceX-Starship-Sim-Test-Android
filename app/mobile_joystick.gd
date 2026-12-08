@@ -43,9 +43,10 @@ func _update_stick(pointer_position: Vector2) -> void:
 	steering_changed.emit(stick_value)
 	queue_redraw()
 
-func _reset_stick() -> void:
+func _reset_stick(silent: bool = false) -> void:
 	stick_value = Vector2.ZERO
-	steering_changed.emit(stick_value)
+	if not silent:
+		steering_changed.emit(stick_value)
 	queue_redraw()
 
 func _draw() -> void:
