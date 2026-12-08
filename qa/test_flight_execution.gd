@@ -203,6 +203,12 @@ func _run() -> void:
 	var rejected_restore := Simulator.new()
 	_check(not rejected_restore.from_dict(inconsistent_snapshot), "Flight restore rejects a booster-separation flag without a detached booster body")
 	_check(rejected_restore.stack.active_stage().stage_id == "super_heavy", "Rejected flight restore leaves the existing simulator unchanged")
+	var manual_override_snapshot: Dictionary = guidance_snapshot_sim.to_dict()
+	manual_override_snapshot["manual_override"] = true
+	manual_override_snapshot["entry_guidance_active"] = true
+	var restored_manual_override := Simulator.new()
+	_check(restored_manual_override.from_dict(manual_override_snapshot), "Manual-override flight snapshot restores")
+	_check(restored_manual_override.manual_override and restored_manual_override.autopilot.mode == Autopilot.Mode.OFF and not restored_manual_override.entry_guidance_active, "Manual override restore clears conflicting ship guidance state")
 	var plan = FlightPlanModel.new()
 	_check(plan.steps.size() >= 5, "Default multi-step flight plan exists")
 	_check(str(plan.steps[0].get("action", "")) == "IGNITE_ACTIVE_STAGE", "Default flight plan begins with explicit engine ignition")
