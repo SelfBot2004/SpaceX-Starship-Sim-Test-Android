@@ -10,7 +10,7 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
-	var catalog := VariantCatalog.load_catalog()
+	var catalog: Dictionary = VariantCatalog.load_catalog()
 	var variants: Array = catalog.get("variants", [])
 	_expect(variants.size() == 41, "Expected all 41 non-Starship variants.")
 	var sequence_count := 0
@@ -24,61 +24,61 @@ func _run() -> void:
 		_expect(item.get("flight_profiles", []).size() == item.get("flight_types", []).size(), "Every supported flight type must have its own autopilot profile: " + identifier)
 		for flight_profile in item.get("flight_profiles", []):
 			var sequence_id := identifier + ":" + str(flight_profile.get("flight_type_id", ""))
-			var sequence := SequenceCatalog.load_variant_profile(identifier,str(flight_profile.get("flight_type_id","")))
+			var sequence: Dictionary = SequenceCatalog.load_variant_profile(identifier,str(flight_profile.get("flight_type_id","")))
 			_expect(not sequence.is_empty(), "Every flight plan must resolve its own sequence profile: " + sequence_id)
 			_expect(not sequence.get("sequence_template",{}).is_empty(), "Every flight plan must resolve a sequence template: " + sequence_id)
 			sequence_count += 1
 	_expect(sequence_count == 70, "Expected 70 non-Starship variant-bound mission profiles.")
 
-	var starship_sequence := SequenceCatalog.load_variant_profile("starship_v3_solo_bellyflop_test","STARSHIP_HOP")
+	var starship_sequence: Dictionary = SequenceCatalog.load_variant_profile("starship_v3_solo_bellyflop_test","STARSHIP_HOP")
 	_expect(starship_sequence.get("sequence_template",{}).get("maneuvers",[]).has("bellyflop_reorientation"), "Starship must have a dedicated bellyflop profile.")
-	var saturn_sequence := SequenceCatalog.load_variant_profile("saturn_v_apollo","ORBITAL_INSERTION")
+	var saturn_sequence: Dictionary = SequenceCatalog.load_variant_profile("saturn_v_apollo","ORBITAL_INSERTION")
 	_expect(not saturn_sequence.get("sequence_template",{}).get("maneuvers",[]).has("bellyflop_reorientation"), "Saturn V must not inherit Starship bellyflop behaviours.")
 	_expect(saturn_sequence.get("sequence_template",{}).get("telemetry_samples",[]).size() == 18, "Saturn V Apollo 11 profile must retain published ascent telemetry samples.")
 	_expect(saturn_sequence.get("sequence_template",{}).get("stage_transitions",[]).size() == 2, "Saturn V Apollo profile must carry both sourced stage transition gates.")
-	var falcon_sequence := SequenceCatalog.load_variant_profile("falcon9_block5","BOOSTER_RECOVERY").get("sequence_template",{})
+	var falcon_sequence: Dictionary = SequenceCatalog.load_variant_profile("falcon9_block5","BOOSTER_RECOVERY").get("sequence_template",{})
 	_expect(falcon_sequence.get("maneuvers",[]).has("cold_gas_flip"), "Falcon 9 recovery profile must include its distinct booster flip.")
 	_expect(falcon_sequence.get("maneuvers",[]).has("entry_burn"), "Falcon 9 recovery profile must include its entry burn.")
-	var electron_sequence := SequenceCatalog.load_variant_profile("electron_recovery","EXPERIMENTAL_BOOSTER_RECOVERY").get("sequence_template",{})
+	var electron_sequence: Dictionary = SequenceCatalog.load_variant_profile("electron_recovery","EXPERIMENTAL_BOOSTER_RECOVERY").get("sequence_template",{})
 	_expect(electron_sequence.get("maneuvers",[]).has("drogue_parachute"), "Electron recovery must use parachutes, not powered landing guidance.")
-	var new_shepard_sequence := SequenceCatalog.load_variant_profile("new_shepard_crew","CREWED_SUBORBITAL")
+	var new_shepard_sequence: Dictionary = SequenceCatalog.load_variant_profile("new_shepard_crew","CREWED_SUBORBITAL")
 	_expect(new_shepard_sequence.get("target_altitude_m") == 100000, "New Shepard crew profile must target the published 100 km Karman-line milestone.")
-	var new_shepard_booster_sequence := SequenceCatalog.load_variant_profile("new_shepard_crew","BOOSTER_RECOVERY").get("sequence_template",{})
+	var new_shepard_booster_sequence: Dictionary = SequenceCatalog.load_variant_profile("new_shepard_crew","BOOSTER_RECOVERY").get("sequence_template",{})
 	_expect(new_shepard_booster_sequence.get("maneuvers",[]).has("vertical_powered_landing"), "New Shepard booster recovery must use vertical powered landing, not Falcon-style boostback.")
-	var saturn := VariantCatalog.load_variant("saturn_v_apollo")
+	var saturn: Dictionary = VariantCatalog.load_variant("saturn_v_apollo")
 	_expect(saturn.get("stages", []).size() == 3, "Saturn V must retain S-IC, S-II and S-IVB.")
 	_expect(not bool(saturn.get("stages", [])[0].get("landing_guidance", false)), "Saturn V S-IC must not receive landing guidance.")
-	var falcon := VariantCatalog.load_variant("falcon9_block5")
+	var falcon: Dictionary = VariantCatalog.load_variant("falcon9_block5")
 	_expect(falcon.get("stages", []).size() == 2, "Falcon 9 Block 5 must retain two stages.")
 	_expect(bool(falcon.get("stages", [])[0].get("landing_guidance", false)), "Falcon 9 Block 5 first stage must support recovery guidance.")
 	_expect(not bool(falcon.get("stages", [])[1].get("landing_guidance", false)), "Falcon 9 second stage must not receive landing guidance.")
-	var heavy := VariantCatalog.load_variant("falcon_heavy_block5")
+	var heavy: Dictionary = VariantCatalog.load_variant("falcon_heavy_block5")
 	_expect(int(heavy.get("primary_stage_engine_count", 0)) == 27, "Falcon Heavy must have 27 first-stage engines.")
 	var heavy_core_count := 0
 	for stage in heavy.get("stages", []):
 		if int(stage.get("stage_order", -1)) == 0: heavy_core_count += 1
 	_expect(heavy_core_count == 3, "Falcon Heavy must retain three independent core modules.")
-	var soyuz := VariantCatalog.load_variant("soyuz_2_1b")
+	var soyuz: Dictionary = VariantCatalog.load_variant("soyuz_2_1b")
 	_expect(int(soyuz.get("primary_stage_engine_count", 0)) == 5, "Soyuz 2.1b must ignite four strap-ons and one central core.")
 	var has_rd0124 := false
 	for stage in soyuz.get("stages", []):
 		if str(stage.get("engine", "")) == "RD-0124": has_rd0124 = true
 	_expect(has_rd0124, "Soyuz 2.1b must use its own RD-0124 third-stage data.")
-	var new_shepard := VariantCatalog.load_variant("new_shepard_crew")
+	var new_shepard: Dictionary = VariantCatalog.load_variant("new_shepard_crew")
 	var has_capsule := false
 	for stage in new_shepard.get("stages", []):
 		if bool(stage.get("separate_body", false)) and str(stage.get("recovery_guidance", "")) == "CAPSULE_PARACHUTE": has_capsule = true
 	_expect(has_capsule, "New Shepard capsule parachute return must be separate from booster landing.")
-	var n1_test := VariantCatalog.load_variant("n1_3l")
+	var n1_test: Dictionary = VariantCatalog.load_variant("n1_3l")
 	_expect(n1_test.get("flight_types",[]).has("HISTORICAL_TEST_FLIGHT"), "N1 flown test articles must use historical test profiles, not nominal orbital insertion.")
 	_expect(not n1_test.get("flight_types",[]).has("ORBITAL_INSERTION"), "N1 test articles must not claim a successful orbital insertion.")
-	var n1_profile := SequenceCatalog.load_variant_profile("n1_3l","HISTORICAL_TEST_FLIGHT")
+	var n1_profile: Dictionary = SequenceCatalog.load_variant_profile("n1_3l","HISTORICAL_TEST_FLIGHT")
 	_expect(n1_profile.get("sequence_template",{}).get("evidence_level","") == "HISTORICAL_FLIGHT_HISTORY_NO_SUCCESSFUL_ORBITAL_TELEMETRY", "N1 historical test profile must explicitly record the lack of successful orbital telemetry.")
-	var falcon_v11_profile := SequenceCatalog.load_variant_profile("falcon9_v1_1","BOOSTER_RECOVERY_TEST").get("sequence_template",{})
+	var falcon_v11_profile: Dictionary = SequenceCatalog.load_variant_profile("falcon9_v1_1","BOOSTER_RECOVERY_TEST").get("sequence_template",{})
 	_expect(falcon_v11_profile.get("evidence_level","") == "HISTORICAL_TEST_SEQUENCE_NO_UNIVERSAL_TIMESTAMPS", "Falcon 9 v1.1 recovery tests must not inherit Block 5 operational timing.")
-	var photon_profile := SequenceCatalog.load_variant_profile("electron_photon","INTERPLANETARY_SPACECRAFT").get("sequence_template",{})
+	var photon_profile: Dictionary = SequenceCatalog.load_variant_profile("electron_photon","INTERPLANETARY_SPACECRAFT").get("sequence_template",{})
 	_expect(photon_profile.get("maneuvers",[]).has("Photon_RCS_and_orbit_control"), "Electron Photon missions must use spacecraft-bus operations after separation.")
-	var titan := VariantCatalog.load_variant("titan_ii_missile")
+	var titan: Dictionary = VariantCatalog.load_variant("titan_ii_missile")
 	_expect(titan.get("flight_types", []).has("BALLISTIC_TEST"), "Titan II missile must expose ballistic test.")
 	_expect(not titan.get("flight_types", []).has("ORBITAL_INSERTION"), "Titan II missile must not expose orbital insertion.")
 	var titan_ballistic: Dictionary = {}
@@ -86,15 +86,15 @@ func _run() -> void:
 		if str(profile.get("flight_type_id", "")) == "BALLISTIC_TEST": titan_ballistic = profile
 	_expect(titan_ballistic.get("autopilot_modes", []).has("BALLISTIC_GUIDANCE"), "Titan II ballistic mission must expose ballistic guidance.")
 	_expect(not titan_ballistic.get("autopilot_modes", []).has("BOOSTER_RECOVERY"), "Titan II ballistic mission must not expose booster landing guidance.")
-	var haste := VariantCatalog.load_variant("haste")
+	var haste: Dictionary = VariantCatalog.load_variant("haste")
 	_expect(not haste.get("flight_types", []).has("ORBITAL_INSERTION"), "HASTE must not expose orbital insertion.")
 	_expect(str(haste.get("flight_profiles", [])[0].get("trajectory_class", "")) == "SUBORBITAL", "HASTE must use a suborbital trajectory profile.")
-	var ng9 := VariantCatalog.load_variant("new_glenn_9x4")
+	var ng9: Dictionary = VariantCatalog.load_variant("new_glenn_9x4")
 	_expect(str(ng9.get("variant_status", "")) == "announced_future_configuration", "New Glenn 9x4 must remain announced, not flown.")
 	_expect(not bool(ng9.get("stages", [])[0].get("landing_guidance", false)), "New Glenn 9x4 must not claim operational landing guidance.")
 	for profile in ng9.get("flight_profiles", []):
 		_expect(not profile.get("autopilot_modes", []).has("BOOSTER_RECOVERY"), "Announced New Glenn 9x4 must not expose operational booster landing autopilot.")
-	var neutron := VariantCatalog.load_variant("neutron_revision_c_2025")
+	var neutron: Dictionary = VariantCatalog.load_variant("neutron_revision_c_2025")
 	_expect(neutron.get("stages", [])[0].get("thrust_each_n") == null, "Unpublished Archimedes thrust must remain unknown.")
 
 	var vehicle := VehicleScene.instantiate() as FlightVehicle
