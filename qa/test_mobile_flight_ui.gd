@@ -35,6 +35,40 @@ func _run() -> void:
 		var pitch_control := root.get("pitch_control") as HSlider
 		if pitch_control == null or pitch_control.value <= 0.0:
 			failures.append("Upward joystick movement did not command positive pitch")
+	root.call("_on_separate")
+	var simulator = root.get("simulator")
+	var upper_stage = simulator.stack.active_stage()
+	if upper_stage == null or upper_stage.stage_id != "starship":
+		failures.append("Context action failed to hand off to the Starship upper stage")
+	elif upper_stage.engines_ignited:
+		failures.append("Normal staging unexpectedly ignited the upper stage")
+	var throttle_control := root.get("throttle_control") as HSlider
+	if throttle_control == null or not is_equal_approx(throttle_control.value, 0.0):
+		failures.append("Throttle command was not reset for an unignited upper stage")
+	if action != null and action.text != "IGNITE ENGINES":
+		failures.append("Context action did not request explicit upper-stage ignition")
+	root.call("_on_ignite")
+	if action != null and action.text != "START BOOSTER RETURN":
+		failures.append("Context action did not expose booster return after upper-stage ignition")
+	root.call("_on_booster_return")
+	if not simulator.booster_recovery_active:
+		failures.append("Booster return did not engage")
+	simulator.vehicle.position_m.y = 120000.0
+	root.call("_refresh_context_action")
+	if action != null and action.text != "ENGAGE SHIP ENTRY":
+		failures.append("Context action did not expose ship entry at entry-interface altitude")
+	root.call("_on_ship_entry")
+	simulator.vehicle.position_m.y = 80.0
+	root.call("_refresh_context_action")
+	if action != null and action.text != "ATTEMPT SHIP CATCH":
+		failures.append("Ship catch action did not appear near the tower catch envelope")
+	simulator.vehicle.position_m.y = 50.0
+	simulator.vehicle.velocity_m_s = Vector2.ZERO
+	root.call("_on_context_action")
+	if not simulator.ship_caught:
+		failures.append("Context action failed to accept a valid ship tower catch")
+	if not simulator.booster_recovery_active:
+		failures.append("Ship catch or guidance handoff incorrectly stopped independent booster recovery")
 	if root.get_node("AdvancedPanel").visible:
 		failures.append("Advanced panel should be hidden during normal flight")
 	var config := ConfigFile.new()
