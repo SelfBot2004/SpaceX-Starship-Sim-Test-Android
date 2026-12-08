@@ -307,17 +307,17 @@ Exit: documented green regression campaign, required device tests passed or expl
 - If a gate fails, fix it before expanding scope. Never report a feature/build/flight/upload/device test complete without evidence.
 
 ### Current execution position — mobile UI feature branch
-- Android portrait application shell, diagnostics, export preset and fixed-step 2D simulation: implemented; export and runtime still require successful CI verification.
-- Playable Starship/Super Heavy prototype: manual throttle, pitch/axial roll, stage ignition/separation, ascent autopilot, flight plans, orbital/entry/landing guidance and independent booster recovery are implemented as prototype systems.
-- Mobile UI: bottom-docked two-thumb controls, phase-aware action button, compact telemetry and hidden-by-default advanced panel are implemented. The entry-burn/staging/catch action paths are under active regression testing.
-- Simulation contracts and repeatable scenario fixtures: implemented; a 40-flight deterministic campaign runner is implemented but not yet executed.
-- Global launch locations: catalogue and registry exist, but the selector and geographic launch initialisation are not connected to runtime.
-- World presentation: Starbase-focused sprite renderer exists; a persistent globe/recognisable continents/variable galaxies and site-specific launch environments remain unfinished.
-- Branded presentation: geometric emblem, main menu and asynchronous loading screen are implemented; cinematic animation and settings screens remain unfinished.
-- CI: latest mobile workflow is queued/pending, with earlier superseded runs cancelled. No test suite is currently claimed green.
-- Physical Galaxy A15 testing, Android navigation-inset validation, APK installation and performance/thermal profiling: NOT RUN.
+- Android portrait application shell, branded main menu, asynchronous loading scene, separate flight scene, diagnostics and arm64 debug export preset: implemented; CI/export verification is pending.
+- Playable Starship/Super Heavy prototype: manual throttle, pitch/axial roll, stage ignition/separation, ascent autopilot, flight plans, orbital/entry/landing guidance and independent booster recovery are implemented as simplified prototype systems, not validated flight physics.
+- Mobile UI: bottom-docked two-thumb controls, phase-aware action button, compact telemetry, hidden advanced panel, confirmed return-to-menu action and AUTO/CLOSE/WIDE framing are implemented; CI and physical usability remain unverified.
+- Save/load: transactional snapshot restoration and controller/loadout invariants have regression coverage; full-mission persistence validation remains pending.
+- Campaign: a 40-flight deterministic multi-environment runner and five-batch manual workflow are implemented but NOT RUN.
+- Global launch locations: catalogue and registry exist but remain research-only; no unsupported site is exposed as playable.
+- World presentation: Starbase-focused sprite renderer exists; full Earth/space environments, geographic site-specific scenes, world-space camera tracking and final vehicle artwork remain unfinished.
+- CI: latest Android and mobile UI workflows are queued; earlier superseded runs were cancelled. No green suite or APK export is claimed.
+- Physical Galaxy A15 testing, dynamic Android safe-area/navigation-inset validation, APK installation and performance/thermal profiling: NOT RUN.
 
-**Immediate next task:** complete the current CI run and resolve any failures, then continue the simulation/save-state audit and connect the remaining player-facing systems. Do not merge this branch without explicit approval.
+**Immediate next task:** complete the current CI run, fix failures, dispatch and inspect the 40-flight campaign, then build/install the APK and perform physical-device acceptance. Do not merge this branch without explicit approval.
 
 
 ## 13. Live implementation ledger — 7 December 2026
