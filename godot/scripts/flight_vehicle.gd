@@ -900,7 +900,7 @@ func _variant_landing_allowed() -> bool:
 func _variant_stage_orders() -> Array[int]:
 	var orders: Array[int] = []
 	for stage in variant_config.get("stages", []):
-		if bool(stage.get("optional", false)) and not selected_flight_type.contains("FREGAT") and not selected_flight_type.contains("KICK_STAGE"):
+		if bool(stage.get("optional", false)) and not selected_flight_type.contains("FREGAT") and not selected_flight_type.contains("KICK_STAGE") and not selected_flight_type.contains("MULTI_PLANE"):
 			continue
 		if bool(stage.get("separate_body", false)):
 			continue
