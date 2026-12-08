@@ -4,7 +4,7 @@
 
 The vehicle catalogue is loaded by `ContentRegistry` at startup. `VehicleCatalog` resolves a selected variant into an immutable copy containing its base assembly ID, component-instance list, configuration patch and assembly status. Stage components reference engine component definitions. Repeated physical components are represented by one component ID with an instance count and optional placement metadata.
 
-The current catalogue contains 20 families, 68 indexed variants and 60 reusable component definitions. Space Shuttle remains excluded.
+The current catalogue contains 24 families, 81 indexed variants and 89 reusable component definitions. Space Shuttle remains excluded.
 
 ## First research-backed assembly batch
 
@@ -19,6 +19,7 @@ The current catalogue contains 20 families, 68 indexed variants and 60 reusable 
 | Soyuz-2.1v | Separate no-strap-on NK-33 first-stage layout | Not treated as a standard four-booster R-7 stack |
 | Titan II / Gemini Titan II GLV | Separate missile and GLV assemblies; LR87 twin-chamber and LR91 single-chamber engine assemblies | Exact stage masses, dimensions and engine curves remain unpopulated |
 | New Glenn 7x2 / 9x4 | Separate stage engine-count configurations and fairing definitions | 7x2 flown baseline distinguished from announced/unflown 9x4; unpublished stage mass and geometry remain null |
+| Neutron 2021 / 2022 / 2025 | Three dated design revisions; early seven-engine concept kept separate from nine-engine redesigns; 2025 baseline has nine Archimedes sea-level engines, one Archimedes Vacuum upper-stage engine and retained Hungry Hippo fairing | 2025 PUG dimensions and payload figures are manufacturer design targets; stage masses, propellant loads and detailed engine maps remain null |
 | Starship V1 / V2 / V3 and Super Heavy V1 / V3 | Generation-specific ship/booster components and Raptor generation references | Existing research evidence classes preserved; unknown masses and engine maps remain unknown |
 
 ## Geometry reuse decisions
@@ -38,6 +39,7 @@ The catalogue is now a research-backed assembly foundation, not a complete high-
 4. Add actual vehicle-specific 2D/2.5D visual assemblies and hook them to the flight planner selection.
 5. Complete all remaining indexed families and upper-stage/spacecraft/facility records.
 6. Add family-by-family automated flight profiles and QA; only mark a vehicle complete after simulation and visual tests pass.
+7. Integrate Neutron's dated fairing mechanism and first-stage recovery state machine; the catalogue entry is a data foundation, not yet a playable vehicle.
 
 ## Provenance
 
