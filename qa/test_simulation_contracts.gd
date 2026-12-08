@@ -45,6 +45,12 @@ func _run() -> void:
 		"stages": [booster, ship]
 	}
 	_check(Contracts.validate_vehicle_definition(vehicle).valid, "Valid two-stage vehicle definition accepted")
+	var starship_cluster := ship.duplicate(true)
+	starship_cluster["sea_level_engine_count"] = 3
+	starship_cluster["vacuum_engine_count"] = 3
+	_check(Contracts.validate_stage_definition(starship_cluster).valid, "Six-engine Starship cluster accepts three sea-level and three vacuum engines")
+	starship_cluster["vacuum_engine_count"] = 4
+	_check(not Contracts.validate_stage_definition(starship_cluster).valid, "Engine cluster split cannot exceed the total configured engine count")
 	var valid_stack := VehicleStack.new()
 	_check(valid_stack.from_dict({"schema_version": 1, "active_stage_index": 0, "stages": [booster, ship]}), "Vehicle stack restores validated stage definitions")
 	var invalid_stack_data := {"schema_version": 1, "active_stage_index": 0, "stages": [booster, booster.duplicate(true)]}
