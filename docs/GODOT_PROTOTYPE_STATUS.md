@@ -42,7 +42,7 @@ The controller's initial event phases are entry attitude, belly-flop, engine sta
 
 **Important implementation boundary:** this first controller is not yet integrated with the live planar flight loop, and its flap commands do not yet generate aerodynamic forces. The current 2D physics still lacks a validated Starship entry aerodynamic model, thermal model, variable mass/inertia, engine ignition/transient model and actual tower collision/capture geometry. Do not describe this milestone as an accurate or playable Starship belly-flop-and-catch autopilot yet.
 
-The flight scene now has four independently addressable flap visuals with rate-smoothed motion and a deterministic, bounded plume-flicker effect. These are presentation-only. The scene regression test covers flap convergence and plume bounds. A new headless test covers the return controller's initial phase/interlock logic; the full CI run is in progress.
+The flight scene now has four independently addressable flap visuals with rate-smoothed motion and a deterministic, bounded plume-flicker effect. These are presentation-only. The scene regression test covers flap convergence and plume bounds. The first headless run [#838](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47992511738) passed all 15 validation suites, including the initial return-phase/interlock test. Additional capture-envelope and excessive-dynamic-pressure assertions were committed after that run and have not yet been re-run in CI.
 
 ## Experimental legacy 3D test scene — not the target architecture
 
