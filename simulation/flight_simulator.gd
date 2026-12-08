@@ -530,7 +530,9 @@ func _apply_current_step() -> void:
 			else:
 				_fail_current_plan_step(action, "Upper stage could not be pre-ignited")
 		"STAGE_SEPARATION":
-			if separate_stage(float(item.get("separation_impulse_m_s", 2.0))):
+			if booster_separated:
+				_advance_event_step()
+			elif separate_stage(float(item.get("separation_impulse_m_s", 2.0))):
 				_advance_event_step()
 			else:
 				_fail_current_plan_step(action, "Stage separation conditions were not met")
