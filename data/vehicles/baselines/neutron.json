@@ -1,0 +1,81 @@
+{
+  "schema_version": "1.0.0",
+  "id": "neutron_2025_design",
+  "name": "Rocket Lab Neutron — 2025 design baseline",
+  "family": "neutron",
+  "vehicle_class": "two_stage_reusable_orbital_development_vehicle",
+  "units": "SI",
+  "evidence_policy": "Published values retain source conditions; unknown values are null; planned and estimated configurations are never promoted to flown status.",
+  "source_research_repository": "SelfBot2004/Rocket-launch-game-research-data",
+  "source_research_path": "requested_vehicles/neutron/",
+  "source_documents": [
+    "technical_dossier.md",
+    "variant_comparison.md",
+    "variant_specifications.md",
+    "deep_technical_research.md"
+  ],
+  "status": "development_design_not_flight_validated",
+  "height_m": 43,
+  "body_diameter_m": 7,
+  "fairing_diameter_m": 5.5,
+  "liftoff_mass_kg": 480000,
+  "payload_capacity_kg": {
+    "leo_reusable": 13000,
+    "leo_expendable": 15000,
+    "tli": 2000
+  },
+  "propellant": "LOX/methane",
+  "stages": [
+    {
+      "id": "first_stage",
+      "engine": "Archimedes",
+      "engine_count": 9,
+      "reusable": true
+    },
+    {
+      "id": "second_stage",
+      "engine": "Archimedes_Vacuum",
+      "engine_count": 1
+    }
+  ],
+  "fairing": {
+    "architecture": "Hungry_Hippo",
+    "retained_with_first_stage_during_reusable_return": true
+  },
+  "recovery": {
+    "first_stage_modes": [
+      "return_to_launch_site_concept",
+      "ocean_platform"
+    ],
+    "reusable": true
+  },
+  "variants": [
+    {
+      "id": "revision_A_2021",
+      "status": "historical_concept"
+    },
+    {
+      "id": "revision_B_2022",
+      "status": "historical_development_concept"
+    },
+    {
+      "id": "revision_C_2025",
+      "status": "current_research_baseline"
+    }
+  ],
+  "variant_rules": [
+    "All payload capacities are design targets, not achieved flight performance.",
+    "Record the 5 m public overview vs 5.5 m 2025 PUG fairing discrepancy as source-versioned data.",
+    "Do not animate a conventional jettisoned fairing as the default reusable architecture."
+  ],
+  "unknowns": [
+    "Stage wet/dry masses and propellant loads",
+    "Engine thrust/Isp/throttle curves",
+    "Final operational recovery profile and restart limits"
+  ],
+  "source_urls": [
+    "https://rocketlabcorp.com/launch/neutron/",
+    "https://www.rocketlabusa.com/assets/Uploads/Rocket-Lab-Neutron-PUG-Reduced.pdf",
+    "https://rocketlabcorp.com/"
+  ]
+}
