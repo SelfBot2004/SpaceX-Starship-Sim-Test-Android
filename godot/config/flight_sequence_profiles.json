@@ -1423,6 +1423,91 @@
           "action": "BOOSTER_TOUCHDOWN"
         }
       ]
+    },
+    "STARSHIP_SHIP_ORBITAL": {
+      "family": "starship",
+      "reference_mission": "Starship Flight 15 — Ship phase only",
+      "evidence_level": "OFFICIAL_MISSION_TIMELINE_WITH_RELATIVE_TIME_ORIGIN",
+      "timing_basis": "Times shifted to Ship ignition at hot-staging; full Super Heavy booster sequence is excluded from the solo-Ship simulation",
+      "time_origin": "Ship ignition at hot-staging; original integrated mission T+141 s",
+      "sources": [
+        "https://www.spacex.com/launches/starship-flight-15/"
+      ],
+      "maneuvers": [
+        "Raptor_ascent",
+        "engine_cutoff",
+        "coast",
+        "orbital_insertion",
+        "deorbit_burn",
+        "bellyflop_reentry",
+        "dynamic_bank",
+        "flap_control",
+        "landing_flip",
+        "landing_burn",
+        "catch"
+      ],
+      "events": [
+        {
+          "t_plus_s": 0,
+          "event": "SHIP_HOT_STAGE_IGNITION",
+          "action": "STAGE_IGNITION"
+        },
+        {
+          "t_plus_s": 348,
+          "event": "SHIP_ENGINE_CUTOFF",
+          "action": "ENGINE_CUTOFF"
+        },
+        {
+          "t_plus_s": 1429,
+          "event": "ORBITAL_INSERTION_BURN_START",
+          "action": "ORBIT_INSERTION"
+        },
+        {
+          "t_plus_s": 1449,
+          "event": "ORBITAL_INSERTION_BURN_CUTOFF",
+          "action": "ENGINE_CUTOFF"
+        },
+        {
+          "t_plus_s": 77415,
+          "event": "DEORBIT_BURN_START",
+          "action": "DEORBIT_BURN"
+        },
+        {
+          "t_plus_s": 77425,
+          "event": "DEORBIT_BURN_CUTOFF",
+          "action": "ENGINE_CUTOFF"
+        },
+        {
+          "t_plus_s": 79705,
+          "event": "STARSHIP_ENTRY",
+          "action": "BELLYFLOP_ENTRY"
+        },
+        {
+          "t_plus_s": 80833,
+          "event": "TRANSONIC",
+          "action": "TRANSONIC_MARKER"
+        },
+        {
+          "t_plus_s": 80872,
+          "event": "SUBSONIC",
+          "action": "SUBSONIC_MARKER"
+        },
+        {
+          "t_plus_s": 80995,
+          "event": "LANDING_BURN_START",
+          "action": "LANDING_BURN"
+        },
+        {
+          "t_plus_s": 80997,
+          "event": "LANDING_FLIP",
+          "action": "LANDING_FLIP"
+        },
+        {
+          "t_plus_s": 81013,
+          "event": "SHIP_SPLASHDOWN_OR_CATCH",
+          "action": "SHIP_CAPTURE"
+        }
+      ]
     }
   },
   "variant_profiles": {
@@ -3283,6 +3368,63 @@
         "https://www.blueorigin.com/new-shepard/experience"
       ],
       "target_altitude_m": 100000
+    },
+    "starship_v3_solo_bellyflop_test:STARSHIP_HOP": {
+      "vehicle_variant_id": "starship_v3_solo_bellyflop_test",
+      "flight_type_id": "STARSHIP_HOP",
+      "sequence_template_id": "STARSHIP_HOP",
+      "evidence_level": "OFFICIAL_PROCEDURE_PLUS_SIM_CALIBRATION",
+      "variant_status": "test_configuration",
+      "stage_sequence": [
+        "Starship Ship"
+      ],
+      "recovery_capable_stages": [
+        "Starship Ship"
+      ],
+      "maneuvers": [
+        "vertical_ascent",
+        "engine_cutoff",
+        "coast",
+        "bellyflop_reorientation",
+        "aerodynamic_flap_control",
+        "terminal_flip",
+        "landing_burn",
+        "catch_or_pad_landing"
+      ],
+      "profile_sources": [
+        "https://www.spacex.com/launches/starship-flight-13/"
+      ],
+      "target_altitude_m": 6000
+    },
+    "starship_v3_solo_bellyflop_test:ORBITAL_INSERTION": {
+      "vehicle_variant_id": "starship_v3_solo_bellyflop_test",
+      "flight_type_id": "ORBITAL_INSERTION",
+      "sequence_template_id": "STARSHIP_SHIP_ORBITAL",
+      "evidence_level": "OFFICIAL_MISSION_TIMELINE_WITH_RELATIVE_TIME_ORIGIN",
+      "variant_status": "test_configuration",
+      "stage_sequence": [
+        "Starship Ship"
+      ],
+      "recovery_capable_stages": [
+        "Starship Ship"
+      ],
+      "maneuvers": [
+        "Raptor_ascent",
+        "engine_cutoff",
+        "coast",
+        "orbital_insertion",
+        "deorbit_burn",
+        "bellyflop_reentry",
+        "dynamic_bank",
+        "flap_control",
+        "landing_flip",
+        "landing_burn",
+        "catch"
+      ],
+      "profile_sources": [
+        "https://www.spacex.com/launches/starship-flight-15/"
+      ],
+      "target_altitude_m": 200000
     }
   }
 }
