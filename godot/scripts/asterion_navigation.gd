@@ -342,8 +342,12 @@ func _build_planner() -> void:
 	page_title.text = "Flight Planner"
 	page_subtitle.text = "Configure and validate the mission before launch."
 	_add_heading("MISSION CONFIGURATION")
-	_add_metric("Launch site", "Prototype test pad")
-	_add_metric("Destination", "Local vertical test range")
+	var launch_site := OptionButton.new()
+	launch_site.add_item("Prototype test pad")
+	content.add_child(launch_site)
+	var destination := OptionButton.new()
+	destination.add_item("Local vertical test range")
+	content.add_child(destination)
 	_add_metric("Vehicle", str(vehicle_config.get("display_name", selected_vehicle)))
 	var altitude := OptionButton.new()
 	altitude.add_item("120 m")
@@ -355,7 +359,11 @@ func _build_planner() -> void:
 		selected_target_altitude = [120.0, 180.0, 240.0][index]
 		show_page("PLANNER")
 	)
-	var plan := PlanModel.build_plan(vehicle_config, [120.0, 180.0, 240.0][altitude.selected], 6, 1.0, "Stable")
+		_add_action("ADVANCED ENGINEERING: " + ("ON" if advanced_planning else "OFF"), func() -> void:
+		advanced_planning = not advanced_planning
+		show_page("PLANNER")
+	)
+	var plan := PlanModel.build_plan(vehicle_config, selected_target_altitude, selected_engine_count, selected_propellant_fraction, "Stable")
 	_add_heading("TRAJECTORY PREVIEW")
 	var trajectory_view := TrajectoryView.new()
 	trajectory_view.custom_minimum_size = Vector2(320.0, 190.0)
@@ -375,10 +383,11 @@ func _build_planner() -> void:
 		_add_metric("Ideal delta-v estimate", "%.0f m/s" % float(plan.ideal_delta_v_m_s))
 		_add_metric("Full-thrust burn estimate", "%.1f s" % float(plan.estimated_full_thrust_burn_s))
 		_add_body("Idealised engineering estimates using prototype placeholder data.")
-	_add_metric("Ideal delta-v estimate", "%.0f m/s" % float(plan.ideal_delta_v_m_s))
 	_add_body("Trajectory is a vertical test profile, not an orbital or physics-propagated prediction.")
 	var ready := PlanModel.plan_is_launchable(plan)
 	_add_body("READINESS: " + str(plan.readiness), THEME.SUCCESS if ready else THEME.ERROR)
+	for issue in plan.issues:
+		_add_body("• " + issue, THEME.ERROR)
 	_add_action("LAUNCH WITH AUTOPILOT", func() -> void: _launch_planned_mission(true, plan), ready)
 	_add_action("LAUNCH WITH MANUAL CONTROL", func() -> void: _launch_planned_mission(false, plan), ready)
 
