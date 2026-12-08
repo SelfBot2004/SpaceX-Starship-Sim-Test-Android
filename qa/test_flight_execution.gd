@@ -194,6 +194,7 @@ func _run() -> void:
 	var restored_guidance_sim := Simulator.new()
 	_check(restored_guidance_sim.from_dict(guidance_snapshot_sim.to_dict()), "Autopilot controller state restores with flight snapshot")
 	_check(is_equal_approx(restored_guidance_sim.autopilot.previous_throttle, 0.75) and is_equal_approx(restored_guidance_sim.autopilot.integral_error, 0.2), "Autopilot throttle slew and integral state survive save/load")
+	_check(restored_guidance_sim.flight_recorder.events.size() == 1 and restored_guidance_sim.flight_recorder.events[0].event == "FLIGHT_SNAPSHOT_LOADED", "Loading a snapshot starts a clean telemetry session with an explicit marker")
 	var inconsistent_snapshot: Dictionary = guidance_snapshot_sim.to_dict()
 	inconsistent_snapshot["booster_separated"] = true
 	var rejected_restore := Simulator.new()
