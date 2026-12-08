@@ -584,6 +584,7 @@ func _on_ship_entry() -> void:
 	if not simulator.has_feature("base.feature.ship_entry"):
 		status_label.text = "SHIP ENTRY GUIDANCE NOT INCLUDED IN THIS LOADOUT"
 		return
+	simulator.stop_plan()
 	simulator.set_manual_override(false)
 	simulator.engage_entry_guidance()
 	autopilot_enabled = false
