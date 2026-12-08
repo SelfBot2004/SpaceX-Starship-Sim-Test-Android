@@ -39,6 +39,8 @@ jobs:
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_planar_flight_model.gd
       - name: Run planar vertical autopilot flight-profile tests
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_planar_vertical_autopilot.gd
+      - name: Run Starship return, landing-flip and tower-interlock tests
+        run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_starship_return_autopilot.gd
       - name: Run side-on planar flight scene tests
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_planar_flight_scene.gd
       - name: Run native 2D Asterion application smoke test
