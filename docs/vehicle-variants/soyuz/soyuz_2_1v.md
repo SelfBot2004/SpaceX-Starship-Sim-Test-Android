@@ -9,7 +9,7 @@ No four strap-on boosters; NK-33 core.
 
 ## Stage and module data
 
-| Stage | Engine | Count | Thrust/engine N | Propellant | Stage order | Landing guidance |
+| Stage/module | Engine | Count | Thrust per engine (N) | Propellant | Stage order | Landing guidance |
 |---|---|---:|---:|---|---:|---|
 | first_stage_core | NK-33 | 1 | 1680000 | LOX/kerosene | 0 | NO |
 | verniers | RD-0110R | 4 | unknown | LOX/kerosene | 0 | NO |
@@ -19,6 +19,7 @@ No four strap-on boosters; NK-33 core.
 
 - Flight types: ORBITAL_INSERTION
 - Autopilot modes: ASCENT_AND_STAGING, ORBITAL_INSERTION
+- Recovery-capable modules: none
 
 ## Source research
 
@@ -27,4 +28,4 @@ No four strap-on boosters; NK-33 core.
 - [Variant specifications](https://github.com/SelfBot2004/Rocket-launch-game-research-data/blob/main/requested_vehicles/soyuz/variant_specifications.md)
 - [Deep technical research](https://github.com/SelfBot2004/Rocket-launch-game-research-data/blob/main/requested_vehicles/soyuz/deep_technical_research.md)
 
-Unknown engine performance and stage mass properties remain null until verified from sources.
+Unknown stage masses and engine curves remain null. Runtime tuning is not a published specification.
