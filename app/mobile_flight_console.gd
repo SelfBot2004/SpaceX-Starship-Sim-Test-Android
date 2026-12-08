@@ -12,6 +12,7 @@ var advanced_panel: PanelContainer
 var throttle_direction := 0.0
 var camera_mode_index := 0
 var camera_mode_label: Label
+var camera_mode_button: Button
 var guidance_button: Button
 
 func _notification(what: int) -> void:
@@ -188,10 +189,10 @@ func _build_flight_dock() -> void:
 	pause_button = _utility_button(utility_row, "PAUSE", _on_toggle_pause)
 	guidance_button = _utility_button(utility_row, "GUIDANCE", _on_toggle_autopilot)
 	time_warp_button = _utility_button(utility_row, "TIME 1X", _on_cycle_time_warp)
+	camera_mode_button = _utility_button(utility_row, "CAM AUTO", _on_cycle_camera_mode)
+	camera_mode_button.custom_minimum_size.x = 76
 	var more_button := _utility_button(utility_row, "MORE", _toggle_advanced_panel)
-	more_button.custom_minimum_size.x = 74
-	camera_mode_label = Label.new()
-	camera_mode_label.visible = false
+	more_button.custom_minimum_size.x = 62
 
 func _utility_button(parent: Container, caption: String, callback: Callable) -> Button:
 	var button := Button.new()
@@ -592,6 +593,13 @@ func _on_toggle_pause() -> void:
 
 func _on_cycle_time_warp() -> void:
 	super._on_cycle_time_warp()
+
+func _on_cycle_camera_mode() -> void:
+	camera_mode_index = posmod(camera_mode_index + 1, 3)
+	if flight_view != null and flight_view.has_method("set_camera_mode"):
+		flight_view.call("set_camera_mode", camera_mode_index)
+	if camera_mode_button != null:
+		camera_mode_button.text = ["CAM AUTO", "CAM CLOSE", "CAM WIDE"][camera_mode_index]
 
 func _on_reset() -> void:
 	throttle_direction = 0.0
