@@ -671,11 +671,6 @@
               "placement": {}
             },
             {
-              "component_id": "stage.soyuz.second",
-              "count": 1,
-              "placement": {}
-            },
-            {
               "component_id": "stage.soyuz.third.rd0124",
               "count": 1,
               "placement": {}
@@ -713,10 +708,6 @@
             },
             {
               "component_id": "stage.soyuz.core",
-              "count": 1
-            },
-            {
-              "component_id": "stage.soyuz.second",
               "count": 1
             },
             {
@@ -1236,6 +1227,10 @@
             {
               "component_id": "stage.newglenn.second.9x4",
               "count": 1
+            },
+            {
+              "component_id": "fairing.newglenn.8_7m",
+              "count": 1
             }
           ],
           "assembly_status": "PARTIALLY_ASSEMBLED_ANNOUNCED_GEOMETRY_UNKNOWN",
@@ -1493,20 +1488,6 @@
       "component_id": "stage.soyuz.core",
       "component_type": "stage",
       "display_name": "Soyuz central first-stage core",
-      "engine_component_id": "engine.rd108a",
-      "engine_count": 1,
-      "propellant": "LOX/kerosene",
-      "dry_mass_kg": null,
-      "propellant_mass_kg": null,
-      "source_ids": [
-        "soyuz_deep_technical_research"
-      ],
-      "evidence": "PARTIALLY_PUBLISHED"
-    },
-    {
-      "component_id": "stage.soyuz.second",
-      "component_type": "stage",
-      "display_name": "Soyuz second-stage core",
       "engine_component_id": "engine.rd108a",
       "engine_count": 1,
       "propellant": "LOX/kerosene",
@@ -2132,6 +2113,16 @@
         "soyuz_deep_technical_research"
       ],
       "evidence": "PARTIALLY_PUBLISHED"
+    },
+    {
+      "component_id": "fairing.newglenn.8_7m",
+      "component_type": "payload_fairing",
+      "display_name": "New Glenn announced 8.7 m fairing",
+      "diameter_m": 8.7,
+      "source_ids": [
+        "new_glenn_variant_specifications"
+      ],
+      "evidence": "ANNOUNCED_UNFLOWN"
     }
   ]
 }
