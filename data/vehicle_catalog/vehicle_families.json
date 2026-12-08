@@ -1752,9 +1752,14 @@
         "saturn_v_apollo16_presskit"
       ],
       "evidence": "PUBLISHED",
-      "specific_impulse_s": 263,
-      "specific_impulse_reference_condition": "sea_level",
-      "specific_impulse_source": "NASA NTRS Saturn V Engine Systems; SA-504 and subsequent F-1 rating"
+      "specific_impulse_s": 304.1,
+      "specific_impulse_reference_condition": "vacuum",
+      "specific_impulse_source": "NASA NTRS Saturn V Engine Systems; SA-504 and subsequent F-1 rating",
+      "specific_impulse_sea_level_s": 265.4,
+      "specific_impulse_vacuum_s": 304.1,
+      "thrust_sea_level_n": 6770193.29842648,
+      "thrust_vacuum_n": 7776381.027798406,
+      "thrust_source": "NASA SP-4545 Appendix C / NASA NTRS F-1 propulsion system"
     },
     {
       "component_id": "engine.j2",
@@ -1768,7 +1773,10 @@
       "evidence": "PUBLISHED",
       "specific_impulse_s": 421,
       "specific_impulse_reference_condition": "vacuum",
-      "specific_impulse_source": "NASA NTRS Saturn V Engine Systems; SA-504 and subsequent J-2 rating"
+      "specific_impulse_source": "NASA NTRS Saturn V Engine Systems; SA-504 and subsequent J-2 rating",
+      "specific_impulse_vacuum_s": 421,
+      "thrust_vacuum_n": 1023090.971509915,
+      "thrust_source": "NASA Saturn V engine systems; J-2 230,000 lbf vacuum nominal reference"
     },
     {
       "component_id": "stage.saturn_v.s_ic",
@@ -1788,7 +1796,9 @@
       "evidence": "PUBLISHED",
       "thrust_reference_condition": "sea_level",
       "propellant_mass_derivation": "fuelled_mass_kg - dry_mass_kg",
-      "runtime_data_note": "Propellant mass is derived from published fuelled and dry stage masses; thrust is a published stage-total reference value."
+      "runtime_data_note": "Stage sea-level total thrust is retained from the Apollo 16 press-kit baseline; vacuum thrust is derived from NASA's F-1 engine vacuum rating multiplied by five. Published references differ slightly by source and rating.",
+      "thrust_sea_level_n": 34360000,
+      "thrust_vacuum_n": 38881905.13899203
     },
     {
       "component_id": "stage.saturn_v.s_ii",
@@ -1808,7 +1818,8 @@
       "evidence": "PUBLISHED",
       "thrust_reference_condition": "vacuum",
       "propellant_mass_derivation": "fuelled_mass_kg - dry_mass_kg",
-      "runtime_data_note": "Propellant mass is derived from published fuelled and dry stage masses; thrust is a published stage-total reference value."
+      "runtime_data_note": "Propellant mass is derived from published fuelled and dry stage masses; thrust is a published stage-total reference value.",
+      "thrust_vacuum_n": 5150000
     },
     {
       "component_id": "stage.saturn_v.s_ivb",
@@ -1828,7 +1839,8 @@
       "evidence": "PUBLISHED",
       "thrust_reference_condition": "vacuum",
       "propellant_mass_derivation": "fuelled_mass_kg - dry_mass_kg",
-      "runtime_data_note": "Propellant mass is derived from published fuelled and dry stage masses; thrust is a published stage-total reference value."
+      "runtime_data_note": "Propellant mass is derived from published fuelled and dry stage masses; thrust is a published stage-total reference value.",
+      "thrust_vacuum_n": 920000
     },
     {
       "component_id": "stage.saturn_v.instrument_unit",
