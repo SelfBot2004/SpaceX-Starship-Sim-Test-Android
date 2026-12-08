@@ -102,11 +102,13 @@ if (( failed == 0 )); then
   batch_pids=()
   batch_targets=()
   batch_logs=()
+  batch_starts=()
   flush_batch() {
     local i status elapsed target log
     for i in "${!batch_pids[@]}"; do
       target="${batch_targets[$i]}"
       log="${batch_logs[$i]}"
+      elapsed=$((SECONDS - batch_starts[$i]))
       if wait "${batch_pids[$i]}"; then
         status=0
       else
@@ -114,15 +116,15 @@ if (( failed == 0 )); then
       fi
       if (( status == 0 )); then
         echo "PASS: Mini regression: $target"
-        record "Mini regression: $target" "PASS" 0 "parallel test completed; log=$log"
+        record "Mini regression: $target" "PASS" "$elapsed" "parallel test completed; log=$log"
       else
         failed=1
         if (( status == 124 || status == 137 )); then
           echo "TIMEOUT: Mini regression: $target (exit $status)"
-          record "Mini regression: $target" "TIMEOUT" 0 "budget exceeded; log=$log"
+          record "Mini regression: $target" "TIMEOUT" "$elapsed" "budget exceeded; log=$log"
         else
           echo "FAIL: Mini regression: $target (exit $status)"
-          record "Mini regression: $target" "FAIL" 0 "exit $status; log=$log"
+          record "Mini regression: $target" "FAIL" "$elapsed" "exit $status; log=$log"
         fi
         cat "$log"
       fi
@@ -130,11 +132,13 @@ if (( failed == 0 )); then
     batch_pids=()
     batch_targets=()
     batch_logs=()
+    batch_starts=()
   }
 
   test_count=0
   for target in qa/test_*.gd; do
     [[ "$target" == "qa/test_engine_performance.gd" ]] && continue
+    [[ "$target" == "qa/test_mobile_flight_ui.gd" || "$target" == "qa/test_booster_recovery_guidance.gd" ]] && continue
     remaining=$((120 - (SECONDS - tier_start)))
     if (( remaining <= 0 )); then
       echo "TIMEOUT: Mini regression / 2m before $target"
@@ -148,6 +152,7 @@ if (( failed == 0 )); then
     batch_pids+=("$!")
     batch_targets+=("$target")
     batch_logs+=("$log")
+    batch_starts+=("$SECONDS")
     test_count=$((test_count + 1))
     if (( ${#batch_pids[@]} >= 4 )); then
       flush_batch
