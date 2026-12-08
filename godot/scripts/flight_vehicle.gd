@@ -892,8 +892,13 @@ func _variant_landing_allowed() -> bool:
 	if selected_autopilot_mode not in ["BOOSTER_RECOVERY","MULTI_CORE_RECOVERY","EXPERIMENTAL_BOOSTER_RECOVERY"]:
 		return false
 	for stage in variant_config.get("stages", []):
-		if int(stage.get("stage_order", 0)) == active_stage_order and bool(stage.get("landing_guidance", false)):
-			return true
+		if int(stage.get("stage_order", 0)) != active_stage_order or not bool(stage.get("landing_guidance", false)):
+			continue
+		if str(variant_config.get("family", "")) == "falcon-heavy":
+			if selected_flight_type == "SIDE_BOOSTER_RECOVERY" and str(stage.get("role", "")) != "side_booster": continue
+			if selected_flight_type == "CENTRE_CORE_RECOVERY" and str(stage.get("role", "")) != "centre_core": continue
+			if selected_flight_type not in ["SIDE_BOOSTER_RECOVERY","CENTRE_CORE_RECOVERY"]: continue
+		return true
 	return false
 
 
