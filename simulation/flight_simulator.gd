@@ -700,8 +700,8 @@ func _apply_current_step() -> void:
 			autopilot.disengage()
 			vehicle.powered = false
 			var active = stack.active_stage()
-			if active != null:
-				active.engines_ignited = false
+			if active != null and active.engines_ignited:
+				shutdown_active_stage()
 			plan_running = false
 			landing_guidance_active = false
 			orbital_guidance_active = false
