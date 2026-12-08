@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "sources": {
+    "saturn_v_apollo16_presskit": {
+      "title": "NASA Apollo 16 Press Kit",
+      "url": "https://science.nasa.gov/wp-content/uploads/2023/09/Apollo_16.pdf",
+      "research_file": "requested_vehicles/saturn-v/variant_specifications.md",
+      "notes": "Source-specific stage dimensions, masses and stage thrust values."
+    },
+    "saturn_v_deep_technical_research": {
+      "title": "Saturn launch vehicles deep technical research",
+      "research_file": "requested_vehicles/saturn-v/deep_technical_research.md",
+      "notes": "Configuration distinctions, propulsion, structures and staging; qualitative where exact data is not published."
+    },
+    "falcon9_variant_specifications": {
+      "title": "Falcon 9 variant specification register",
+      "research_file": "requested_vehicles/falcon-9/variant_specifications.md",
+      "url": "https://www.spacex.com/vehicles/falcon-9/",
+      "notes": "Block-level qualitative differences and current public baseline."
+    },
+    "falcon9_deep_technical_research": {
+      "title": "Falcon 9 deep technical research",
+      "research_file": "requested_vehicles/falcon-9/deep_technical_research.md",
+      "url": "https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf",
+      "notes": "Historical block distinctions, recovery modes, architecture and public data gaps."
+    },
+    "falcon_heavy_deep_research": {
+      "title": "Falcon Heavy deep technical research",
+      "research_file": "requested_vehicles/falcon-heavy/deep_technical_research.md",
+      "url": "https://www.spacex.com/vehicles/falcon-heavy",
+      "notes": "Three-core architecture and mission recovery permutations."
+    },
+    "soyuz_deep_technical_research": {
+      "title": "Soyuz family deep technical research",
+      "research_file": "requested_vehicles/soyuz/deep_technical_research.md",
+      "url": "https://www.esa.int/Enabling_Support/Space_Transportation/Launch_vehicles/Soyuz",
+      "notes": "R-7 architecture, strap-ons, RD-107/RD-108 family and variant distinctions."
+    },
+    "titan_ii_glv_deep_technical_research": {
+      "title": "Titan II / Gemini Launch Vehicle deep technical research",
+      "research_file": "requested_vehicles/titan-ii-glv-gemini/deep_technical_research.md",
+      "notes": "Engine mark and missile/GLV distinctions."
+    },
+    "new_glenn_variant_specifications": {
+      "title": "New Glenn configuration specification register",
+      "research_file": "requested_vehicles/new-glenn/variant_specifications.md",
+      "url": "https://www.blueorigin.com/new-glenn",
+      "notes": "Flown 7x2 and announced 9x4 are separate configurations."
+    },
+    "blue_origin_engines": {
+      "title": "Blue Origin engine data",
+      "url": "https://www.blueorigin.com/engines",
+      "notes": "BE-4 published headline thrust; BE-3U rating context remains source-dependent."
+    },
+    "starship_vehicle_catalog": {
+      "title": "Asterion Starship vehicle research catalogue",
+      "research_file": "asterion_data/vehicles/vehicle_catalog.json",
+      "notes": "Generation-specific dimensions, engine counts, flap/tank generations and evidence labels."
+    },
+    "spacex_updates": {
+      "title": "SpaceX Starship updates and engine references",
+      "url": "https://www.spacex.com/updates/",
+      "notes": "Raptor generation headline ratings; detailed engine maps remain unavailable."
+    },
+    "spacex_archive": {
+      "title": "Starship historical configuration research",
+      "notes": "Historical article configuration records in the research repository."
+    },
+    "apogee": {
+      "title": "Project height estimate source",
+      "notes": "Estimated V1 booster height; not a primary published measurement."
+    }
+  }
+}
