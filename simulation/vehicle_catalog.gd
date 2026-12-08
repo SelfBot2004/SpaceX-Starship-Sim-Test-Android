@@ -5,6 +5,7 @@ extends RefCounted
 var families: Dictionary = {}
 var variants: Dictionary = {}
 var components: Dictionary = {}
+var stack_presets: Dictionary = {}
 var load_error := ""
 
 func load_from_file(path: String = "res://data/vehicle_catalog/vehicle_families.json") -> bool:
@@ -16,6 +17,41 @@ func load_from_file(path: String = "res://data/vehicle_catalog/vehicle_families.
 		load_error = "Vehicle family catalog is not a JSON object"
 		return false
 	return load_data(parsed)
+
+func load_stack_presets(path: String = "res://data/vehicle_catalog/stack_presets.json") -> bool:
+	stack_presets.clear()
+	if not FileAccess.file_exists(path):
+		load_error = "Vehicle stack preset file is missing: " + path
+		return false
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not parsed is Dictionary or not parsed.get("stack_presets", []) is Array:
+		load_error = "Vehicle stack preset file is invalid"
+		return false
+	for preset in parsed.get("stack_presets", []):
+		if not preset is Dictionary:
+			load_error = "Invalid vehicle stack preset"
+			return false
+		var stack_id := str(preset.get("stack_id", ""))
+		var ship_id := str(preset.get("ship_variant_id", ""))
+		var booster_id := str(preset.get("booster_variant_id", ""))
+		if stack_id.is_empty() or stack_presets.has(stack_id) or not variants.has(ship_id) or not variants.has(booster_id):
+			load_error = "Stack preset has duplicate ID or unresolved vehicle variant: " + stack_id
+			return false
+		if str(variants[ship_id].get("content_type", "")) != "spacecraft_stage" or str(variants[booster_id].get("content_type", "")) != "booster":
+			load_error = "Stack preset must reference a ship and a booster: " + stack_id
+			return false
+		stack_presets[stack_id] = preset.duplicate(true)
+	return true
+
+func resolve_stack_preset(stack_id: String) -> Dictionary:
+	if not stack_presets.has(stack_id):
+		return {"valid": false, "reason": "Unknown vehicle stack preset: " + stack_id}
+	var preset: Dictionary = stack_presets[stack_id]
+	var ship := resolve_variant(str(preset.get("ship_variant_id", "")))
+	var booster := resolve_variant(str(preset.get("booster_variant_id", "")))
+	if not bool(ship.get("valid", false)) or not bool(booster.get("valid", false)):
+		return {"valid": false, "reason": "Stack preset references an invalid vehicle variant"}
+	return {"valid": true, "stack_id": stack_id, "display_name": str(preset.get("display_name", stack_id)), "historical_status": str(preset.get("historical_status", "")), "hot_stage_interface": str(preset.get("hot_stage_interface", "")), "ship": ship, "booster": booster}
 
 func load_data(data: Dictionary) -> bool:
 	families.clear()
