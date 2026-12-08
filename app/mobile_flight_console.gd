@@ -555,10 +555,10 @@ func _on_separate() -> void:
 	super._on_separate()
 	if simulator != null and simulator.stack.active_stage_index > previous_stage_index:
 		var new_active = simulator.stack.active_stage()
-		if new_active != null and not new_active.engines_ignited:
+		if new_active != null:
 			throttle_direction = 0.0
-			throttle_control.value = 0.0
-			throttle_readout.text = "0%"
+			throttle_control.value = new_active.throttle
+			throttle_readout.text = "%d%%" % roundi(new_active.throttle * 100.0)
 	_refresh_context_action()
 
 func _on_load_test_scenario() -> void:
