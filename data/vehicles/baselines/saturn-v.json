@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0.0",
+  "id": "saturn_v_apollo_baseline",
+  "name": "Saturn V",
+  "family": "saturn",
+  "vehicle_class": "three_stage_expendable_super_heavy",
+  "units": "SI",
+  "evidence_policy": "Published values retain source conditions; unknown values are null; planned and estimated configurations are never promoted to flown status.",
+  "source_research_repository": "SelfBot2004/Rocket-launch-game-research-data",
+  "source_research_path": "requested_vehicles/saturn-v/",
+  "source_documents": [
+    "technical_dossier.md",
+    "variant_comparison.md",
+    "variant_specifications.md",
+    "deep_technical_research.md"
+  ],
+  "status": "flown_historical",
+  "overall_height_m": 110.6,
+  "core_diameter_m": 10.1,
+  "launch_mass_kg": 2950000,
+  "launch_mass_note": "Approximate; mission and spacecraft-stack dependent.",
+  "payload_capacity_kg": {
+    "leo": 129000,
+    "translunar": 45000
+  },
+  "propellant": "S-IC LOX/RP-1; S-II and S-IVB LOX/LH2",
+  "stages": [
+    {
+      "id": "S-IC",
+      "height_m": 42.1,
+      "diameter_m": 10.1,
+      "wet_mass_kg": 2245280,
+      "dry_mass_kg": 130641,
+      "engine": "F-1",
+      "engine_count": 5,
+      "thrust_n": 34360000,
+      "propellant": "LOX/RP-1"
+    },
+    {
+      "id": "S-II",
+      "height_m": 24.8,
+      "diameter_m": 10.1,
+      "wet_mass_kg": 505750,
+      "dry_mass_kg": 37820,
+      "engine": "J-2",
+      "engine_count": 5,
+      "thrust_n": 5150000,
+      "propellant": "LOX/LH2"
+    },
+    {
+      "id": "S-IVB",
+      "height_m": 18.1,
+      "diameter_m": 6.6,
+      "wet_mass_kg": 118161,
+      "dry_mass_kg": 11340,
+      "engine": "J-2",
+      "engine_count": 1,
+      "thrust_n": 920000,
+      "propellant": "LOX/LH2",
+      "restartable": true
+    }
+  ],
+  "instrument_unit": {
+    "height_m": 0.9,
+    "diameter_m": 6.6,
+    "mass_kg": 2040
+  },
+  "mission_modes": [
+    "LEO_parking_orbit",
+    "Apollo_TLI_restart",
+    "Skylab_delivery"
+  ],
+  "recovery": {
+    "mode": "expendable",
+    "recoverable": false
+  },
+  "variant_rules": [
+    "Do not merge Saturn I or Saturn IB stage hardware into Saturn V.",
+    "Payload spacecraft and Instrument Unit are not propulsion stages."
+  ],
+  "unknowns": [
+    "Mission-specific launch mass and propellant residuals",
+    "Detailed engine throttle schedules and exact dry-mass definitions"
+  ],
+  "source_urls": [
+    "https://science.nasa.gov/wp-content/uploads/2023/09/Apollo_16.pdf",
+    "https://www.ibiblio.org/apollo/Documents/Saturn_V_Flight_Manual_SA_504.pdf",
+    "https://history.nasa.gov/SP-4206/"
+  ]
+}
