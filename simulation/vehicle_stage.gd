@@ -5,6 +5,9 @@ extends RefCounted
 var stage_id := "stage"
 var display_name := "Stage"
 var stage_role := "propulsive"
+var height_m := 0.0
+var diameter_m := 0.0
+var attached_component_dimensions: Array[Dictionary] = []
 var dry_mass_kg := 100000.0
 var propellant_mass_kg := 100000.0
 var thrust_n := 0.0
@@ -77,6 +80,14 @@ static func from_dict(data: Dictionary) -> VehicleStage:
 	stage.stage_id = str(data.get("stage_id", "stage"))
 	stage.display_name = str(data.get("display_name", stage.stage_id))
 	stage.stage_role = str(data.get("stage_role", "propulsive"))
+	stage.height_m = maxf(0.0, float(data.get("height_m", 0.0)))
+	stage.diameter_m = maxf(0.0, float(data.get("diameter_m", 0.0)))
+	var attached_dimensions: Variant = data.get("attached_component_dimensions", [])
+	stage.attached_component_dimensions.clear()
+	if attached_dimensions is Array:
+		for attached_component in attached_dimensions:
+			if attached_component is Dictionary:
+				stage.attached_component_dimensions.append(attached_component.duplicate(true))
 	stage.dry_mass_kg = maxf(0.0, float(data.get("dry_mass_kg", 0.0)))
 	stage.propellant_mass_kg = maxf(0.0, float(data.get("propellant_mass_kg", 0.0)))
 	stage.thrust_n = maxf(0.0, float(data.get("thrust_n", 0.0)))
