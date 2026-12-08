@@ -42,7 +42,7 @@ var last_gimbal_command_rad := 0.0
 func orbital_position_m() -> Vector2:
 	var radius := FlightModelRef.EARTH_RADIUS_M + maxf(0.0, position_m.y)
 	var angle := position_m.x / FlightModelRef.EARTH_RADIUS_M
-	return Vector2(sinf(angle), cosf(angle)) * radius
+	return Vector2(sin(angle), cos(angle)) * radius
 
 func orbital_velocity_m_s() -> Vector2:
 	var angle := position_m.x / FlightModelRef.EARTH_RADIUS_M
