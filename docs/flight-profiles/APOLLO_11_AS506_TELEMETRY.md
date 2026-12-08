@@ -62,7 +62,14 @@ The post-flight report records the full launch stack at actual ignition as 2,938
 | S-IVB second ignition, third-stage component | 134,046 kg |
 | S-IVB second cutoff, third-stage component | 63,189 kg |
 
-Stage separation mass is not identical to stage dry mass. The runtime stores stage dry mass, interstage dry mass, and expected residual propellant separately, then records the simulated residual against the post-flight reference.
+Stage separation mass is not identical to stage dry mass. The post-flight mass tables separate stage dry mass, interstage dry mass, interstage propellant and residual stage propellant. The runtime stores those values separately, jettisons only the sourced dry/interstage mass, removes the simulated remaining stage propellant, and records the simulated residual against the post-flight reference.
+
+| Separation | Total jettison mass | Dry stage + interstage | Expected residual propellant |
+|---|---:|---:|---:|
+| S-IC / S-II | 164,381 kg | 131,036 kg | 33,262 kg |
+| S-II / S-IVB | 43,436 kg | 39,430.2 kg | 3,521.8 kg |
+
+The S-II/S-IVB separation also records 3,180 kg of interstage dry mass and 484 kg of interstage propellant separately.
 
 ## Apollo 11-specific stage data
 
