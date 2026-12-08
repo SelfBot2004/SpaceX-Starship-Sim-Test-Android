@@ -125,6 +125,7 @@ func _run() -> void:
 	_check(saturn_restore.from_dict(saturn_multistage_snapshot), "Saturn V three-stage flight snapshot restores")
 	_check(saturn_restore.stack.active_stage().stage_role == "payload" and saturn_restore.detached_stage_bodies.size() == 3, "Saturn V snapshot preserves the Apollo payload and all three detached stages")
 
+	print("FLIGHT_EXECUTION_PROGRESS: Saturn V stage separation and payload snapshot complete")
 	var sim = Simulator.new()
 	var test_stack = StackModel.new()
 	var test_stage = StageModel.new()
@@ -152,6 +153,7 @@ func _run() -> void:
 	_check(first_sample.has("position_m") and first_sample.has("velocity_mps") and first_sample.has("acceleration_mps2"), "Telemetry exposes campaign position, velocity and acceleration fields")
 	_check(first_sample.has("attitude_deg") and first_sample.has("angular_velocity_dps"), "Telemetry exposes engineering attitude and rate units")
 	_check(first_sample.has("throttle") and first_sample.has("engine_states") and first_sample.has("control_commands") and first_sample.has("event_codes"), "Telemetry exposes propulsion, controls and event codes")
+	print("FLIGHT_EXECUTION_PROGRESS: single-stage flight and telemetry checks complete")
 	var staging_sim = Simulator.new()
 	staging_sim.ignite_active_stage(1.0)
 	staging_sim.arm_hot_staging()
@@ -190,6 +192,7 @@ func _run() -> void:
 	var booster_start_altitude: float = staging_sim.booster_body.position_m.y
 	staging_sim.step(1.0 / 60.0, 0.0, 0.0)
 	_check(staging_sim.booster_body.position_m.y <= booster_start_altitude + 1.0, "Detached booster continues independent ballistic simulation")
+	print("FLIGHT_EXECUTION_PROGRESS: booster separation and save/restore checks complete")
 	var engine_out_sim = Simulator.new()
 	var engine_out_stack = StackModel.new()
 	engine_out_sim.configure_stage_stack(engine_out_stack)
@@ -205,6 +208,7 @@ func _run() -> void:
 	_check(absf(float(engine_out_sample.get("active_stage_gimbal_rad", 0.0))) <= deg_to_rad(5.0), "Stage gimbal command is limited by its configured travel")
 	_check(float(engine_out_sample.get("thrust_direction_rad", 0.0)) > 0.0, "Gimbal deflection changes the thrust direction")
 	_check((engine_out_sample.get("event_codes", []) as Array).has("ENGINE_FAILURE"), "Engine failure is recorded in the telemetry event stream")
+	print("FLIGHT_EXECUTION_PROGRESS: engine-out and gimbal checks complete")
 	var plan_sim = Simulator.new()
 	var executable_plan = FlightPlanModel.new()
 	executable_plan.steps = [
@@ -215,6 +219,7 @@ func _run() -> void:
 	plan_sim.step(1.0 / 60.0)
 	_check(not plan_sim.plan_running, "Plan advances through altitude trigger to terminal cutoff")
 	_check(not plan_sim.stack.active_stage().engines_ignited, "Plan cutoff shuts down active-stage engines")
+	print("FLIGHT_EXECUTION_PROGRESS: basic flight-plan execution checks complete")
 	var mixed_control_sim = Simulator.new()
 	var mixed_stack = StackModel.new()
 	var mixed_stage = StageModel.new()
@@ -254,6 +259,7 @@ func _run() -> void:
 	mixed_control_sim.set_autopilot_enabled(true)
 	var reenabled_sample: Dictionary = mixed_control_sim.step(1.0 / 60.0)
 	_check(bool(reenabled_sample.get("autopilot_active", false)), "Autopilot can be re-enabled during the same flight plan")
+	print("FLIGHT_EXECUTION_PROGRESS: manual/autopilot mixing checks complete")
 	var entry_toggle_sim = Simulator.new()
 	entry_toggle_sim.engage_entry_guidance()
 	entry_toggle_sim.set_autopilot_enabled(false)
@@ -278,6 +284,7 @@ func _run() -> void:
 	var disabled_snapshot: Dictionary = disabled_snapshot_sim.to_dict()
 	var restored_disabled_sim = Simulator.new()
 	_check(restored_disabled_sim.from_dict(disabled_snapshot) and not restored_disabled_sim.autopilot_enabled, "Autopilot on/off state survives flight save and restore")
+	print("FLIGHT_EXECUTION_PROGRESS: autopilot toggling and recovery checks complete")
 	var phase_binding_sim = Simulator.new()
 	var phase_binding_plan = FlightPlanModel.new()
 	phase_binding_plan.steps = [{
@@ -318,6 +325,7 @@ func _run() -> void:
 	_check(recovery_binding_sim.booster_recovery_active, "Flight-plan recovery action engages booster guidance")
 	_check(is_equal_approx(recovery_binding_sim.booster_recovery.target_downrange_m, 25.0), "Booster target downrange reaches the active recovery controller")
 	_check(is_equal_approx(recovery_binding_sim.booster_recovery.catch_radius_m, 9.0), "Booster catch envelope reaches the active recovery controller")
+	print("FLIGHT_EXECUTION_PROGRESS: guidance binding checks complete")
 	var standalone_ap_sim = Simulator.new()
 	standalone_ap_sim.autopilot.engage(Autopilot.Mode.GRAVITY_TURN, 60000.0)
 	var standalone_ap_sample: Dictionary = standalone_ap_sim.step(1.0 / 60.0)
@@ -330,6 +338,7 @@ func _run() -> void:
 	_check(float(command.get("pitch_rad", 0.0)) > 0.0, "Gravity-turn autopilot commands pitch")
 	var manual: Dictionary = controller.compute_commands({"attitude_rad": 0.2}, 1.0, true)
 	_check(not bool(manual.get("active", true)), "Manual override immediately suspends autopilot")
+	print("FLIGHT_EXECUTION_PROGRESS: standalone autopilot checks complete")
 	var plan = FlightPlanModel.new()
 	_check(plan.steps.size() >= 5, "Default multi-step flight plan exists")
 	var plan_actions: Array[String] = []
@@ -363,6 +372,7 @@ func _run() -> void:
 	malformed_plan_data["steps"] = "not_an_array"
 	var malformed_plan_restore := FlightPlanModel.new()
 	_check(not malformed_plan_restore.from_dict(malformed_plan_data), "Flight plan loader rejects malformed step collections")
+	print("FLIGHT_EXECUTION_PROGRESS: flight-plan editing and validation checks complete")
 	var failed_plan_sim := Simulator.new()
 	var single_stage_stack := StackModel.new()
 	single_stage_stack.stages.append(StageModel.new())
@@ -371,6 +381,7 @@ func _run() -> void:
 	impossible_plan.steps = [{"id": "recover_missing_booster", "action": "BOOSTER_RECOVERY_START", "enabled": true}]
 	_check(not failed_plan_sim.start_plan(impossible_plan), "Flight plan stops when a required booster is unavailable")
 	_check(not failed_plan_sim.plan_error.is_empty(), "Flight plan exposes a useful execution failure reason")
+	print("FLIGHT_EXECUTION_PROGRESS: all assertions reached")
 	if failures.is_empty():
 		print("FLIGHT_EXECUTION_TESTS_PASS")
 		quit(0)
