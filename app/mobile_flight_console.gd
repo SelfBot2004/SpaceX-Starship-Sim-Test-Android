@@ -395,21 +395,18 @@ func _refresh_context_action() -> void:
 	elif not active.engines_ignited:
 		main_action_button.text = "IGNITE ENGINES"
 		main_action_button.disabled = false
-	elif simulator.stack.active_stage_index + 1 < simulator.stack.stages.size():
-		main_action_button.text = "SEPARATE STAGE"
-		main_action_button.disabled = false
-	elif simulator.vehicle.position_m.y > 50000.0 and not simulator.entry_guidance_active:
-		main_action_button.text = "ENGAGE SHIP ENTRY"
-		main_action_button.disabled = false
 	elif simulator.entry_guidance_active and simulator.vehicle.position_m.y < 1800.0 and not simulator.ship_caught:
 		main_action_button.text = "ATTEMPT SHIP CATCH"
 		main_action_button.disabled = false
-	elif not autopilot_enabled and not simulator.entry_guidance_active and not simulator.landing_guidance_active and not simulator.orbital_guidance_active:
-		main_action_button.text = "ENGAGE AUTOPILOT"
+	elif simulator.stack.active_stage_index + 1 < simulator.stack.stages.size() and simulator.vehicle.position_m.y > 50000.0:
+		main_action_button.text = "SEPARATE STAGE"
 		main_action_button.disabled = false
-	else:
+	elif autopilot_enabled or simulator.entry_guidance_active or simulator.landing_guidance_active or simulator.orbital_guidance_active:
 		main_action_button.text = "GUIDANCE ACTIVE"
 		main_action_button.disabled = true
+	else:
+		main_action_button.text = "ENGAGE AUTOPILOT"
+		main_action_button.disabled = false
 
 func _on_context_action() -> void:
 	if simulator == null:
@@ -419,13 +416,11 @@ func _on_context_action() -> void:
 		return
 	if not active.engines_ignited:
 		_on_ignite()
-	elif simulator.stack.active_stage_index + 1 < simulator.stack.stages.size():
-		_on_separate()
-	elif simulator.vehicle.position_m.y > 50000.0 and not simulator.entry_guidance_active:
-		_on_ship_entry()
 	elif simulator.entry_guidance_active and simulator.vehicle.position_m.y < 1800.0 and not simulator.ship_caught:
 		_on_ship_tower_catch()
-	else:
+	elif simulator.stack.active_stage_index + 1 < simulator.stack.stages.size() and simulator.vehicle.position_m.y > 50000.0:
+		_on_separate()
+	elif not autopilot_enabled and not simulator.entry_guidance_active and not simulator.landing_guidance_active and not simulator.orbital_guidance_active:
 		_on_toggle_autopilot()
 	_refresh_context_action()
 
