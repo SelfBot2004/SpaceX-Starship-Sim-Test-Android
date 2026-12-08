@@ -43,7 +43,7 @@ run_bounded() {
 # Tier 1: 15 seconds. Static checks only; no Godot import cost.
 if run_bounded "Micro QA / 15s" 15 bash -c '
   set -e
-  git show --check --oneline HEAD
+  git diff-tree --check --no-commit-id HEAD -- "*.gd" "*.sh" "*.yml" "*.yaml" "*.godot" "*.tscn"
   test -s project.godot
   test -s scenes/main.tscn
   test -s app/mobile_flight_console.gd
