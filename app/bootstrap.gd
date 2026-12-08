@@ -179,7 +179,7 @@ func _build_playable_console() -> void:
 	slider_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	controls.add_child(slider_row)
 	throttle_control = _add_slider(slider_row, "THROTTLE", 0.0, 1.0, 0.0, "%")
-	pitch_control = _add_slider(slider_row, "PITCH", -90.0, 90.0, 0.0, "°")
+	pitch_control = _add_slider(slider_row, "PITCH TRIM", -30.0, 30.0, 0.0, "°")
 	gimbal_control = _add_slider(slider_row, "GIMBAL", -5.0, 5.0, 0.0, "°")
 	roll_control = _add_slider(slider_row, "AXIAL ROLL", -1.0, 1.0, 0.0, " rate")
 	roll_control.value_changed.connect(_on_manual_roll_changed)
