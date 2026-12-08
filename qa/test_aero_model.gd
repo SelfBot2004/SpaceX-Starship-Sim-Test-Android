@@ -7,7 +7,7 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
-	var body = FlightBody.new()
+	var body: FlightBody = FlightBody.new()
 	body.position_m = Vector2(0.0, 30000.0)
 	body.velocity_m_s = Vector2(500.0, -100.0)
 	body.attitude_rad = 0.0
