@@ -476,6 +476,10 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 		disengage_landing_guidance()
 		stop_plan()
 	if booster_body != null:
+		if booster_recovery_active and not booster_caught and (not booster_body.powered or booster_body.propellant_kg <= 0.0001):
+			booster_recovery_active = false
+			booster_catch_ready = false
+			stack.events.append({"event": "BOOSTER_RECOVERY_ABORTED_NO_THRUST", "reason": "BOOSTER_PROPULSION_UNAVAILABLE"})
 		var booster_throttle := 0.0
 		var booster_pitch := booster_body.attitude_rad
 		if booster_recovery_active and not booster_manual_override:
