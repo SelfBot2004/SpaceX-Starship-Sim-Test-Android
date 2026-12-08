@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "description": "Vehicle family and variant index. Engineering values and geometry bindings are populated only after source verification; empty patches are intentional, not assumed equality.",
+  "description": "Family index. Variant inheritance is only enabled after geometry/interface equivalence is verified; no variant is assumed to inherit merely because it shares a family name.",
   "rules": {
     "family_base": "Each family owns one canonical assembly definition.",
     "variant_inheritance": "Variants inherit the canonical assembly and apply explicit field patches.",
@@ -26,14 +26,18 @@
           "display_name": "Atlas II",
           "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         },
         {
           "variant_id": "atlas.atlas_v",
           "display_name": "Atlas V",
-          "inherits": "atlas.atlas_ii",
+          "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         }
       ]
     },
@@ -47,21 +51,27 @@
           "display_name": "Saturn I",
           "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         },
         {
           "variant_id": "saturn.saturn_ib",
           "display_name": "Saturn IB",
-          "inherits": "saturn.saturn_i",
+          "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         },
         {
           "variant_id": "saturn.saturn_v",
           "display_name": "Saturn V",
-          "inherits": "saturn.saturn_i",
+          "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         }
       ]
     },
@@ -75,21 +85,28 @@
           "display_name": "Falcon 1",
           "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         },
         {
           "variant_id": "falcon.falcon_9",
           "display_name": "Falcon 9",
-          "inherits": "falcon.falcon_1",
+          "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         },
         {
           "variant_id": "falcon.falcon_heavy",
           "display_name": "Falcon Heavy",
-          "inherits": "falcon.falcon_1",
+          "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle",
+          "component_role": "three_core_stack"
         }
       ]
     },
@@ -103,28 +120,37 @@
           "display_name": "Delta II",
           "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         },
         {
           "variant_id": "delta.delta_iii",
           "display_name": "Delta III",
-          "inherits": "delta.delta_ii",
+          "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         },
         {
           "variant_id": "delta.delta_iv",
           "display_name": "Delta IV",
-          "inherits": "delta.delta_ii",
+          "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         },
         {
           "variant_id": "delta.delta_iv_heavy",
           "display_name": "Delta IV Heavy",
-          "inherits": "delta.delta_ii",
+          "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle",
+          "component_role": "three_core_stack"
         }
       ]
     },
@@ -138,28 +164,36 @@
           "display_name": "Titan II",
           "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         },
         {
           "variant_id": "titan.titan_iii",
           "display_name": "Titan III",
-          "inherits": "titan.titan_ii",
+          "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         },
         {
           "variant_id": "titan.titan_iv",
           "display_name": "Titan IV",
-          "inherits": "titan.titan_ii",
+          "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         },
         {
           "variant_id": "titan.gemini_titan_ii_glv",
           "display_name": "Gemini Titan II GLV",
-          "inherits": "titan.titan_ii",
+          "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         }
       ]
     },
@@ -173,42 +207,55 @@
           "display_name": "Ariane 1",
           "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         },
         {
           "variant_id": "ariane.ariane_2",
           "display_name": "Ariane 2",
-          "inherits": "ariane.ariane_1",
+          "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         },
         {
           "variant_id": "ariane.ariane_3",
           "display_name": "Ariane 3",
-          "inherits": "ariane.ariane_1",
+          "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         },
         {
           "variant_id": "ariane.ariane_4",
           "display_name": "Ariane 4",
-          "inherits": "ariane.ariane_1",
+          "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle",
+          "component_role": "booster_configuration_variant"
         },
         {
           "variant_id": "ariane.ariane_5",
           "display_name": "Ariane 5",
-          "inherits": "ariane.ariane_1",
+          "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         },
         {
           "variant_id": "ariane.ariane_6",
           "display_name": "Ariane 6",
-          "inherits": "ariane.ariane_1",
+          "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         }
       ]
     },
@@ -222,21 +269,27 @@
           "display_name": "Sputnik",
           "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         },
         {
           "variant_id": "r7.vostok_derived",
           "display_name": "Vostok-derived",
-          "inherits": "r7.sputnik",
+          "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         },
         {
           "variant_id": "r7.soyuz",
           "display_name": "Soyuz",
-          "inherits": "r7.sputnik",
+          "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         }
       ]
     },
@@ -250,14 +303,18 @@
           "display_name": "Proton-K",
           "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         },
         {
           "variant_id": "proton.proton_m",
           "display_name": "Proton-M",
-          "inherits": "proton.proton_k",
+          "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         }
       ]
     },
@@ -271,7 +328,9 @@
           "display_name": "Energia",
           "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         }
       ]
     },
@@ -285,42 +344,54 @@
           "display_name": "Long March 2",
           "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         },
         {
           "variant_id": "long_march.long_march_3",
           "display_name": "Long March 3",
-          "inherits": "long_march.long_march_2",
+          "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         },
         {
           "variant_id": "long_march.long_march_5",
           "display_name": "Long March 5",
-          "inherits": "long_march.long_march_2",
+          "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         },
         {
           "variant_id": "long_march.long_march_7",
           "display_name": "Long March 7",
-          "inherits": "long_march.long_march_2",
+          "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         },
         {
           "variant_id": "long_march.long_march_8",
           "display_name": "Long March 8",
-          "inherits": "long_march.long_march_2",
+          "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         },
         {
           "variant_id": "long_march.long_march_9",
           "display_name": "Long March 9",
-          "inherits": "long_march.long_march_2",
+          "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         }
       ]
     },
@@ -334,14 +405,18 @@
           "display_name": "Kosmos 2",
           "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         },
         {
           "variant_id": "kosmos.kosmos_3m",
           "display_name": "Kosmos 3M",
-          "inherits": "kosmos.kosmos_2",
+          "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         }
       ]
     },
@@ -355,7 +430,9 @@
           "display_name": "Vostok",
           "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         }
       ]
     },
@@ -369,7 +446,9 @@
           "display_name": "Vulcan Centaur",
           "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         }
       ]
     },
@@ -383,7 +462,9 @@
           "display_name": "Firefly Alpha",
           "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         }
       ]
     },
@@ -397,14 +478,18 @@
           "display_name": "Terran 1",
           "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         },
         {
           "variant_id": "terran.terran_r",
           "display_name": "Terran R",
-          "inherits": "terran.terran_1",
+          "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         }
       ]
     },
@@ -418,14 +503,18 @@
           "display_name": "Starship",
           "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "ship"
         },
         {
           "variant_id": "starship.super_heavy",
           "display_name": "Super Heavy",
-          "inherits": "starship.starship",
+          "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "booster"
         }
       ]
     },
@@ -439,21 +528,27 @@
           "display_name": "SLS Block 1",
           "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         },
         {
           "variant_id": "sls.sls_block_1b",
           "display_name": "SLS Block 1B",
-          "inherits": "sls.sls_block_1",
+          "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         },
         {
           "variant_id": "sls.sls_block_2",
           "display_name": "SLS Block 2",
-          "inherits": "sls.sls_block_1",
+          "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         }
       ]
     },
@@ -467,14 +562,18 @@
           "display_name": "Thor-Able",
           "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         },
         {
           "variant_id": "thor.thor_delta",
           "display_name": "Thor-Delta",
-          "inherits": "thor.thor_able",
+          "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         }
       ]
     },
@@ -488,21 +587,27 @@
           "display_name": "Redstone",
           "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         },
         {
           "variant_id": "redstone.mercury_redstone",
           "display_name": "Mercury-Redstone",
-          "inherits": "redstone.redstone",
+          "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         },
         {
           "variant_id": "redstone.jupiter_c",
           "display_name": "Jupiter-C",
-          "inherits": "redstone.redstone",
+          "inherits": null,
           "variant_patch": {},
-          "component_instances": []
+          "component_instances": [],
+          "inheritance_status": "UNASSESSED",
+          "content_type": "launch_vehicle"
         }
       ]
     }
