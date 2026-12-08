@@ -58,7 +58,7 @@ jobs:
         run: godot --headless --path . --script res://qa/test_flight_model.gd
 
       - name: Run integrated flight execution tests
-        run: timeout 180s godot --headless --path . --script res://qa/test_flight_execution.gd
+        run: timeout -k 5s 60s godot --headless --path . --script res://qa/test_flight_execution.gd
 
       - name: Run family-bound flight profile tests
         run: godot --headless --path . --script res://qa/test_flight_profile_catalog.gd
@@ -85,7 +85,7 @@ jobs:
         run: godot --headless --path . --script res://qa/test_catch_tower_registry.gd
 
       - name: Run modular content registry tests
-        run: godot --headless --path . --script res://qa/test_content_registry.gd
+        run: timeout -k 5s 60s godot --headless --path . --script res://qa/test_content_registry.gd
 
       - name: Run shared vehicle component and variant tests
         run: godot --headless --path . --script res://qa/test_vehicle_catalog.gd
