@@ -410,8 +410,6 @@ func _build_planner() -> void:
 	for issue in plan.issues:
 		_add_body("• " + issue, THEME.ERROR)
 	_add_action("LAUNCH WITH AUTOPILOT", func() -> void: _launch_planned_mission(true, plan), ready)
-	if planar_runtime_mode:
-		_add_body("AUTOPILOT UNAVAILABLE: this 2D runtime does not yet have validated guidance for the selected profile.", THEME.MUTED)
 	_add_action("LAUNCH WITH MANUAL CONTROL", func() -> void: _launch_planned_mission(false, plan), ready)
 
 func _launch_planned_mission(automated: bool, plan: Dictionary) -> void:
