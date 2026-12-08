@@ -13,6 +13,7 @@ var vertical_gain := 0.12
 var catch_altitude_m := 50.0
 var catch_radius_m := 8.0
 var catch_speed_m_s := 2.0
+var braking_acceleration_m_s2 := 16.0
 
 const FlightModelRef = preload("res://simulation/flight_model.gd")
 
@@ -25,6 +26,7 @@ func configure_from_step(step: Dictionary) -> void:
 	catch_altitude_m = clampf(float(step.get("catch_altitude_m", catch_altitude_m)), 10.0, 100.0)
 	catch_radius_m = clampf(float(step.get("catch_radius_m", catch_radius_m)), 1.0, 50.0)
 	catch_speed_m_s = clampf(float(step.get("catch_speed_m_s", catch_speed_m_s)), 0.2, 5.0)
+	braking_acceleration_m_s2 = clampf(float(step.get("braking_acceleration_m_s2", braking_acceleration_m_s2)), 2.0, 30.0)
 
 
 func configuration_data() -> Dictionary:
@@ -36,7 +38,8 @@ func configuration_data() -> Dictionary:
 		"vertical_gain": vertical_gain,
 		"catch_altitude_m": catch_altitude_m,
 		"catch_radius_m": catch_radius_m,
-		"catch_speed_m_s": catch_speed_m_s
+		"catch_speed_m_s": catch_speed_m_s,
+		"braking_acceleration_m_s2": braking_acceleration_m_s2
 	}
 
 func reset(target_x_m: float = 0.0) -> void:
@@ -49,7 +52,7 @@ func compute(position_m: Vector2, velocity_m_s: Vector2, mass_kg: float, thrust_
 	var desired_horizontal_speed := clampf(horizontal_error * 0.012, -250.0, 250.0)
 	var ax := clampf((desired_horizontal_speed - velocity_m_s.x) * horizontal_gain, -12.0, 12.0)
 	var braking_height := maxf(0.0, altitude - catch_altitude_m)
-	var desired_sink := -minf(maximum_sink_speed_m_s, sqrt(maxf(0.0, 2.0 * 16.0 * braking_height)))
+	var desired_sink := -minf(maximum_sink_speed_m_s, sqrt(maxf(0.0, 2.0 * braking_acceleration_m_s2 * braking_height)))
 	if altitude <= catch_altitude_m:
 		desired_sink = maxf(desired_sink, target_vertical_speed_m_s)
 	var ay := vertical_gain * (desired_sink - velocity_m_s.y)
