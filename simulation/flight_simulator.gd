@@ -378,6 +378,8 @@ func attempt_booster_tower_catch(tower_id: String = "") -> Dictionary:
 		booster_catch_ready = true
 		booster_recovery_active = false
 		booster_body.powered = false
+		booster_body.last_throttle_command = 0.0
+		booster_body.last_gimbal_command_rad = 0.0
 		booster_body.velocity_m_s = Vector2.ZERO
 		stack.events.append({"event": "SUPER_HEAVY_TOWER_CAUGHT", "tower_id": target_tower})
 	return result
