@@ -59,6 +59,7 @@ jobs:
         run: godot --headless --path . --script res://qa/test_flight_model.gd
 
       - name: Run integrated flight execution tests
+        timeout-minutes: 2
         run: godot --headless --path . --script res://qa/test_flight_execution.gd
 
       - name: Run vehicle staging tests
