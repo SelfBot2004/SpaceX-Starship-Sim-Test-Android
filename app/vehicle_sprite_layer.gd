@@ -61,8 +61,8 @@ func _draw() -> void:
 		var engine_x := -12.0 + float(engine_index) * 12.0
 		draw_texture_rect_region(PARTS_TEXTURE, Rect2(engine_x - 4.0, 45.0, 8.0, 12.0), Rect2(320.0 + float(engine_index) * 64.0, 0.0, 64.0, 64.0))
 	if _powered and _propellant_kg > 0.0:
-		var pulse := 0.88 + 0.12 * sinf(_simulation_time_s * 34.0)
-		var plume_length := (18.0 + 34.0 * _throttle) * pulse
+		var pulse: float = 0.88 + 0.12 * sin(_simulation_time_s * 34.0)
+		var plume_length: float = (18.0 + 34.0 * _throttle) * pulse
 		draw_texture_rect_region(WORLD_TEXTURE, Rect2(-15.0, 55.0, 30.0, plume_length + 30.0), Rect2(896.0, 0.0, 128.0, 128.0))
 
 func _roll_frame(roll_rad: float) -> int:
