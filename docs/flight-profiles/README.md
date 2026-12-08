@@ -18,6 +18,7 @@ The flight planner now resolves a **variant-specific mission profile**, not a un
 - [NASA Saturn V Flight Manual SA-504](https://www.ibiblio.org/apollo/Documents/Saturn_V_Flight_Manual_SA_504.pdf) — Saturn V architecture, operating procedures and stage/engine context.
 - [SpaceX Falcon User's Guide](https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf) — Falcon 9 sample LEO profile and Falcon Heavy sequence diagrams.
 - [SpaceX Twilight mission](https://www.spacex.com/launches/twilight) — mission-specific Falcon 9 recovery event timeline.
+- [Spaceflight Now CRS-4 launch timeline](https://www.spaceflightnow.com/falcon9/013/launchtimeline.html) — Falcon 9 v1.1 ascent and stage-separation checkpoints; recovery events remain sequence-only.
 - [Rocket Lab Electron Payload User Guide v8](https://rocketlabcorp.com/assets/Rocket-Lab-Electron-Payload-User-Guide-8.0.pdf) — Electron sample orbital mission profile and Kick Stage operations.
 - [Rocket Lab There And Back Again press kit](https://rocketlabcorp.com/assets/Uploads/There-And-Back-Again-Press-Kit2.pdf) — Electron first-stage parachute recovery and helicopter capture timeline.
 - [Blue Origin New Shepard experience](https://www.blueorigin.com/new-shepard/experience) — suborbital ascent, Kármán-line crossing, booster landing and capsule parachute milestones.
