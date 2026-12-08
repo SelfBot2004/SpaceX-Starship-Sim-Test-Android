@@ -34,7 +34,7 @@ func _run() -> void:
 	_expect(starship_sequence.get("sequence_template",{}).get("maneuvers",[]).has("bellyflop_reorientation"), "Starship must have a dedicated bellyflop profile.")
 	var saturn_sequence := SequenceCatalog.load_variant_profile("saturn_v_apollo","ORBITAL_INSERTION")
 	_expect(not saturn_sequence.get("sequence_template",{}).get("maneuvers",[]).has("bellyflop_reorientation"), "Saturn V must not inherit Starship bellyflop behaviours.")
-	_expect(saturn_sequence.get("sequence_template",{}).get("telemetry_samples",[]).size() == 11, "Saturn V Apollo 11 profile must retain published ascent telemetry samples.")
+	_expect(saturn_sequence.get("sequence_template",{}).get("telemetry_samples",[]).size() == 18, "Saturn V Apollo 11 profile must retain published ascent telemetry samples.")
 	_expect(saturn_sequence.get("sequence_template",{}).get("stage_transitions",[]).size() == 2, "Saturn V Apollo profile must carry both sourced stage transition gates.")
 	var falcon_sequence := SequenceCatalog.load_variant_profile("falcon9_block5","BOOSTER_RECOVERY").get("sequence_template",{})
 	_expect(falcon_sequence.get("maneuvers",[]).has("cold_gas_flip"), "Falcon 9 recovery profile must include its distinct booster flip.")
@@ -95,9 +95,13 @@ func _run() -> void:
 	await physics_frame
 	_expect(vehicle.selected_variant_id == "saturn_v_apollo", "Runtime must load the selected variant before constructing visuals.")
 	_expect(vehicle.engine_running.size() == 5, "Saturn V must construct five S-IC engines.")
+	_expect(vehicle.active_stage_mass_accounting, "Apollo 11 Saturn V must enable sourced stage mass accounting.")
+	_expect(is_equal_approx(vehicle.active_stage_dry_mass_kg,131036.0), "Apollo 11 S-IC separation dry/interstage mass must use postflight data.")
+	_expect(is_equal_approx(vehicle.active_stage_propellant_remaining_kg,2147271.81), "Apollo 11 S-IC must start with its own stage propellant load.")
+	_expect(vehicle._current_thrust_per_engine_n(50000.0) > vehicle._current_thrust_per_engine_n(0.0), "F-1 thrust must transition from sea-level to vacuum rating with altitude.")
 	_expect(not vehicle._variant_landing_allowed(), "Expendable Saturn V must reject landing guidance.")
-	_expect(vehicle.variant_config.get("stages", [])[0].get("dry_mass_kg") == 130641, "Saturn V S-IC must retain published stage dry mass.")
-	_expect(vehicle.variant_config.get("stages", [])[0].get("usable_propellant_kg") == 2114639, "Saturn V S-IC must retain published usable propellant mass.")
+	_expect(vehicle.variant_config.get("stages", [])[0].get("dry_mass_kg") == 130422, "Saturn V S-IC must retain published stage dry mass.")
+	_expect(vehicle.variant_config.get("stages", [])[0].get("usable_propellant_kg") == 2147271.81, "Saturn V S-IC must retain published usable propellant mass.")
 	vehicle.start_planned_flight({"vehicle_variant_id":"saturn_v_apollo","flight_type":"ORBITAL_INSERTION","autopilot_mode":"ASCENT_AND_STAGING","target_altitude_m":150000.0})
 	vehicle.global_position.y = 66765.0
 	vehicle.mission_elapsed_s = 162.3
@@ -106,6 +110,8 @@ func _run() -> void:
 	vehicle.mission_elapsed_s = 163.2
 	vehicle._update_variant_flight(1.1,9.81,float(vehicle.config.engines.thrust_per_engine_n))
 	_expect(vehicle.active_stage_id == "S-II" and vehicle.active_stage_order == 1, "Saturn V must switch guidance from S-IC to S-II.")
+	_expect(is_equal_approx(vehicle.dry_mass_kg,108999.0), "Apollo 11 S-IC and small interstage dry mass must be discarded at separation.")
+	_expect(vehicle.active_stage_mass_accounting and is_equal_approx(vehicle.active_stage_dry_mass_kg,39430.2), "Apollo 11 S-II mass accounting must load its own dry/interstage mass.")
 	_expect(not vehicle._variant_landing_allowed(), "Upper stage must not inherit first-stage landing guidance.")
 	vehicle.start_planned_flight({"vehicle_variant_id":"falcon9_block5","flight_type":"BOOSTER_RECOVERY","autopilot_mode":"BOOSTER_RECOVERY","target_altitude_m":6000.0})
 	_expect(vehicle.selected_variant_id == "falcon9_block5", "Planner must select exact Falcon 9 block.")
