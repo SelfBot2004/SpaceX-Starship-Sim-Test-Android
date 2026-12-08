@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Guidance = preload("res://simulation/booster_recovery_guidance.gd")
+const Simulator = preload("res://simulation/flight_simulator.gd")
 var failures: Array[String] = []
 
 func _initialize() -> void:
@@ -22,6 +23,18 @@ func _run() -> void:
 	_check(bool(catch_command.catch_ready), "Catch envelope recognises aligned low-speed booster at tower height")
 	var below_tower_command: Dictionary = guidance.compute(Vector2(0.0, 30.0), Vector2(0.0, -1.0), 120000.0, 1200000.0)
 	_check(not bool(below_tower_command.catch_ready), "Booster does not claim catch readiness after falling below the tower envelope")
+	var caught_simulator = Simulator.new()
+	_check(caught_simulator.ignite_active_stage(1.0) and caught_simulator.separate_stage(), "Booster recovery test creates a detached powered booster")
+	_check(caught_simulator.engage_booster_recovery(0.0), "Powered detached booster accepts recovery guidance")
+	caught_simulator.booster_body.position_m = Vector2(0.0, 50.0)
+	caught_simulator.booster_body.velocity_m_s = Vector2.ZERO
+	_check(bool(caught_simulator.attempt_booster_tower_catch().get("accepted", false)), "Detached booster accepts a valid tower catch")
+	_check(not caught_simulator.engage_booster_recovery(0.0), "A caught booster cannot be sent back into recovery guidance")
+	var unpowered_simulator = Simulator.new()
+	_check(unpowered_simulator.ignite_active_stage(1.0) and unpowered_simulator.separate_stage(), "Unpowered-booster test creates a detached booster")
+	unpowered_simulator.booster_body.propellant_kg = 0.0
+	unpowered_simulator.booster_body.powered = false
+	_check(not unpowered_simulator.engage_booster_recovery(0.0), "A booster with no propellant cannot engage recovery guidance")
 	if failures.is_empty():
 		print("BOOSTER_RECOVERY_GUIDANCE_TESTS_PASS")
 		quit(0)
