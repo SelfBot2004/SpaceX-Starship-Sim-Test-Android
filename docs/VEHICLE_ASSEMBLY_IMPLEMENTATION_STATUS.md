@@ -4,7 +4,7 @@
 
 The vehicle catalogue is loaded by `ContentRegistry` at startup. `VehicleCatalog` resolves a selected variant into an immutable copy containing its base assembly ID, component-instance list, configuration patch and assembly status. Stage components reference engine component definitions. Repeated physical components are represented by one component ID with an instance count and optional placement metadata. `runtime_readiness()` now checks that every propulsion stage has evidenced dry mass, propellant mass, thrust, specific impulse and engine count before allowing runtime assembly. `ContentRegistry.resolve_vehicle_variant_runtime()` exposes that report, and `FlightSimulator.configure_catalog_content()` can build a live `VehicleStack` from a complete report; variant identity is persisted in flight snapshots.
 
-The current catalogue contains 24 families, 81 indexed variants and 91 reusable component definitions. Space Shuttle remains excluded.
+The current catalogue contains 24 families, 81 indexed variants and 93 reusable component definitions. Space Shuttle remains excluded.
 
 ## First research-backed assembly batch
 
@@ -19,7 +19,7 @@ The current catalogue contains 24 families, 81 indexed variants and 91 reusable 
 | Soyuz-2.1v | Separate no-strap-on NK-33 first-stage layout | Not treated as a standard four-booster R-7 stack |
 | Titan II / Gemini Titan II GLV | Separate missile and GLV assemblies; LR87 twin-chamber and LR91 single-chamber engine assemblies | Exact stage masses, dimensions and engine curves remain unpopulated |
 | New Glenn 7x2 / 9x4 | Separate stage engine-count configurations and fairing definitions | 7x2 flown baseline distinguished from announced/unflown 9x4; unpublished stage mass and geometry remain null |
-| Neutron 2021 / 2022 / 2025 | Three dated design revisions; seven-engine 2021 concept, nine-engine 2022/2025 redesigns, revision-specific fairing geometry, 6,600 kN / 900 kN stage thrust, 65% throttle floor, restart capability and retained Hungry Hippo fairing | 2025 PUG dimensions and payload figures are manufacturer design targets; stage masses, propellant loads and detailed engine maps remain null |
+| Neutron 2021 / 2022 / 2025 | Three dated design revisions; seven-engine 2021 concept, nine-engine 2022/2025 redesigns, revision-specific engine and fairing geometry, 6,600 kN / 900 kN stage thrust, 65% throttle floor, restart capability and retained Hungry Hippo fairing | 2025 PUG dimensions and payload figures are manufacturer design targets; stage masses, propellant loads and detailed engine maps remain null |
 | Starship V1 / V2 / V3 and Super Heavy V1 / V3 | Generation-specific ship/booster components and Raptor generation references | Existing research evidence classes preserved; unknown masses and engine maps remain unknown |
 
 ## Family-bound flight profiles
