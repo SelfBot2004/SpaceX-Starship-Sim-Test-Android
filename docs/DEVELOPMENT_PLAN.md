@@ -571,3 +571,21 @@ A first-pass FlightProfileCatalog now defines mission phase templates by vehicle
 - [ ] Add this test to the GitHub Actions test matrix and record a successful run.
 
 **Important:** this catalogue is a planning/compatibility foundation, not proof that the listed vehicles are selectable or simulated. Only the existing Starship/Super Heavy content definition is registered in the current base pack. The other families remain reference-only until their variant data and dynamics are implemented and tested.
+
+
+## 15. Autopilot / manual-control coordination — 8 December 2026
+
+- [x] Keep the flight plan and active guidance engaged during ordinary manual slider input.
+- [x] Mix manual throttle as a per-axis setpoint without disabling attitude guidance.
+- [x] Apply manual pitch as additive trim on top of guidance output; preserve vehicle attitude-rate limits.
+- [x] Keep axial roll and engine gimbal as independent manual channels.
+- [x] Add an AUTO INPUTS action to release latched manual throttle and pitch trim.
+- [x] Allow standalone autopilot operation without requiring a running flight plan.
+- [x] Bind gravity-turn altitude, target pitch, throttle limit and turn-shape exponent to the active flight-plan step.
+- [x] Persist autopilot target parameters in flight snapshots and validate plan input ranges.
+- [x] Keep mission guidance alive through manual staging and reconcile already-completed staging steps.
+- [x] Add regression coverage for manual/autopilot coexistence, data binding and standalone operation.
+- [ ] Execute the expanded Godot QA suite in CI and confirm a green run.
+- [ ] Perform device validation on the Galaxy A15 for manual input, release-to-guidance, stage separation and the full Starship flight sequence.
+
+See `docs/AUTOPILOT_MANUAL_CONTROL_MIXING.md` for the control contract and channel precedence. CI/device validation remains outstanding; source changes are not evidence of a successful flight.
