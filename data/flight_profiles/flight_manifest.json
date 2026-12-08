@@ -1812,6 +1812,142 @@
       ],
       "numeric_telemetry_status": "published_approximate_timeline_not_digitised",
       "event_data_status": "postflight_outcome_verified_event_sequence_only"
+    },
+    {
+      "id": "Apollo_11",
+      "vehicle_ids": [
+        "saturn_v_apollo_11"
+      ],
+      "stage": "launch_vehicle",
+      "outcome": "successful_translunar_injection",
+      "events": [
+        {
+          "sequence_index": 0,
+          "event_id": "liftoff",
+          "event_name": "liftoff",
+          "stage_scope": "stack",
+          "mission_time_s": null,
+          "time_precision": "not_digitised_in_this_record",
+          "evidence_class": "PRIMARY_PUBLISHED",
+          "source_ids": [
+            "nasa_apollo_11_presskit"
+          ]
+        },
+        {
+          "sequence_index": 1,
+          "event_id": "s_ic_cutoff",
+          "event_name": "S-IC engine cutoff",
+          "stage_scope": "s_ic",
+          "mission_time_s": null,
+          "time_precision": "not_digitised_in_this_record",
+          "evidence_class": "PRIMARY_PUBLISHED",
+          "source_ids": [
+            "nasa_apollo_11_presskit"
+          ]
+        },
+        {
+          "sequence_index": 2,
+          "event_id": "s_ic_separation",
+          "event_name": "S-IC stage separation",
+          "stage_scope": "s_ic",
+          "mission_time_s": null,
+          "time_precision": "not_digitised_in_this_record",
+          "evidence_class": "PRIMARY_PUBLISHED",
+          "source_ids": [
+            "nasa_apollo_11_presskit"
+          ]
+        },
+        {
+          "sequence_index": 3,
+          "event_id": "s_ii_ignition",
+          "event_name": "S-II ignition",
+          "stage_scope": "s_ii",
+          "mission_time_s": null,
+          "time_precision": "not_digitised_in_this_record",
+          "evidence_class": "PRIMARY_PUBLISHED",
+          "source_ids": [
+            "nasa_apollo_11_presskit"
+          ]
+        },
+        {
+          "sequence_index": 4,
+          "event_id": "s_ii_cutoff",
+          "event_name": "S-II engine cutoff",
+          "stage_scope": "s_ii",
+          "mission_time_s": null,
+          "time_precision": "not_digitised_in_this_record",
+          "evidence_class": "PRIMARY_PUBLISHED",
+          "source_ids": [
+            "nasa_apollo_11_presskit"
+          ]
+        },
+        {
+          "sequence_index": 5,
+          "event_id": "s_ii_separation",
+          "event_name": "S-II stage separation",
+          "stage_scope": "s_ii",
+          "mission_time_s": null,
+          "time_precision": "not_digitised_in_this_record",
+          "evidence_class": "PRIMARY_PUBLISHED",
+          "source_ids": [
+            "nasa_apollo_11_presskit"
+          ]
+        },
+        {
+          "sequence_index": 6,
+          "event_id": "s_ivb_ignition",
+          "event_name": "S-IVB first ignition",
+          "stage_scope": "s_ivb",
+          "mission_time_s": null,
+          "time_precision": "not_digitised_in_this_record",
+          "evidence_class": "PRIMARY_PUBLISHED",
+          "source_ids": [
+            "nasa_apollo_11_presskit"
+          ]
+        },
+        {
+          "sequence_index": 7,
+          "event_id": "earth_orbit_insertion",
+          "event_name": "Earth parking orbit insertion",
+          "stage_scope": "stack",
+          "mission_time_s": null,
+          "time_precision": "not_digitised_in_this_record",
+          "evidence_class": "PRIMARY_PUBLISHED",
+          "source_ids": [
+            "nasa_apollo_11_presskit"
+          ]
+        },
+        {
+          "sequence_index": 8,
+          "event_id": "s_ivb_restart",
+          "event_name": "S-IVB restart for translunar injection",
+          "stage_scope": "s_ivb",
+          "mission_time_s": null,
+          "time_precision": "not_digitised_in_this_record",
+          "evidence_class": "PRIMARY_PUBLISHED",
+          "source_ids": [
+            "nasa_apollo_11_presskit"
+          ]
+        },
+        {
+          "sequence_index": 9,
+          "event_id": "translunar_injection",
+          "event_name": "Translunar injection",
+          "stage_scope": "s_ivb",
+          "mission_time_s": null,
+          "time_precision": "not_digitised_in_this_record",
+          "evidence_class": "PRIMARY_PUBLISHED",
+          "source_ids": [
+            "nasa_apollo_11_presskit"
+          ]
+        }
+      ],
+      "key_lesson": "Use a mission-specific Saturn V stage sequence; the S-IVB has a coast and restart role in the Apollo translunar-injection profile.",
+      "source_ids": [
+        "nasa_apollo_11_presskit"
+      ],
+      "numeric_telemetry_status": "not_digitised",
+      "event_data_status": "source_backed_sequence_no_verified_numeric_timestamps"
     }
   ]
 }
