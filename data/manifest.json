@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "package_id": "starship_flight_simulator_content",
-  "research_cutoff": "2026-12-05",
+  "research_cutoff": "2026-12-08",
   "files": {
     "data_contract": "schemas/data_contract.json",
     "vehicles": "vehicles/vehicle_catalog.json",
@@ -15,10 +15,10 @@
     "simulation_systems": "simulation/simulation_systems.json"
   },
   "counts": {
-    "vehicle_configurations": 22,
-    "engine_families": 4,
+    "vehicle_configurations": 23,
+    "engine_families": 6,
     "sites": 3,
-    "flight_and_prototype_records": 20,
+    "flight_and_prototype_records": 21,
     "recovery_profiles": 7,
     "failure_scenarios": 8,
     "world_slots": 4
