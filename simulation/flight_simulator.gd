@@ -207,14 +207,23 @@ func start_plan(plan: FlightPlan = null) -> bool:
 	if not has_feature("base.feature.flight_plan"):
 		plan_error = "Flight plans are not enabled in this mission loadout"
 		return false
+	var first_enabled_action := ""
 	for step in flight_plan.steps:
 		if not bool(step.get("enabled", true)):
 			continue
-		var required_feature := _required_feature_for_action(str(step.get("action", "")))
+		var action := str(step.get("action", ""))
+		if first_enabled_action.is_empty():
+			first_enabled_action = action
+		var required_feature := _required_feature_for_action(action)
 		if not required_feature.is_empty() and not has_feature(required_feature):
-			plan_error = "Plan action %s requires %s" % [str(step.get("action", "")), required_feature]
+			plan_error = "Plan action %s requires %s" % [action, required_feature]
 			return false
-	if flight_plan.steps.is_empty():
+	if flight_plan.steps.is_empty() or first_enabled_action.is_empty():
+		plan_error = "Flight plan contains no enabled steps"
+		return false
+	var active_stage = stack.active_stage()
+	if active_stage != null and not active_stage.engines_ignited and first_enabled_action not in ["IGNITE_ACTIVE_STAGE", "BOOSTER_RECOVERY", "BOOSTER_RECOVERY_START", "CUTOFF", "LANDING_GUIDANCE_OFF"]:
+		plan_error = "Ignite the active stage before starting a powered guidance plan"
 		return false
 	current_step_index = 0
 	plan_running = true
