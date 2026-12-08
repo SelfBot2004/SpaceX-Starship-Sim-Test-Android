@@ -79,6 +79,11 @@
       "title": "SpaceX Falcon User's Guide, 2025",
       "url": "https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf",
       "notes": "Payload, mission and interface reference."
+    },
+    "saturn_v_variant_specifications": {
+      "title": "Saturn I / IB / V variant specification register",
+      "research_file": "requested_vehicles/saturn-v/variant_specifications.md",
+      "notes": "Variant-specific upper-stage, first-stage and mission architecture distinctions."
     }
   }
 }
