@@ -762,6 +762,7 @@ func from_dict(data: Dictionary) -> bool:
 	plan_running = bool(data.get("plan_running", false))
 	plan_error = str(data.get("plan_error", ""))
 	manual_override = bool(data.get("manual_override", false))
+	autopilot_enabled = bool(data.get("autopilot_enabled", true))
 	autopilot.mode = clampi(int(data.get("autopilot_mode", 0)), 0, AutopilotModel.Mode.size() - 1)
 	autopilot.target_altitude_m = maxf(0.0, float(data.get("autopilot_target_altitude_m", 100000.0)))
 	autopilot.target_pitch_rad = clampf(float(data.get("autopilot_target_pitch_rad", deg_to_rad(85.0))), -PI, PI)
