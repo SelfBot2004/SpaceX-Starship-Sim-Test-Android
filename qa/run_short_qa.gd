@@ -12,6 +12,7 @@ var duration_s := 15.0
 var tier := "15s"
 var run_index := 0
 var stop_on_critical := true
+var report_directory := "user://"
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -31,6 +32,8 @@ func _run() -> void:
 	for arg in args:
 		if str(arg).begins_with("--tier="):
 			tier = str(arg).trim_prefix("--tier=")
+		elif str(arg).begins_with("--report-dir="):
+			report_directory = "res://" + str(arg).trim_prefix("--report-dir=").trim_prefix("/")
 		var tiers: Dictionary = manifest.get("tiers", {})
 		if not tiers.has(tier):
 			push_error("SHORT_QA: unknown tier " + tier)
@@ -81,7 +84,9 @@ func _run() -> void:
 		"device_validation": "NOT_PERFORMED_HEADLESS_ONLY"
 	}
 	var report_text := JSON.stringify(report, "\t")
-	var report_path := "user://short_qa_%s_%d.json" % [tier, int(Time.get_unix_time_from_system())]
+	if report_directory.begins_with("res://"):
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(report_directory))
+	var report_path := report_directory.path_join("short_qa_%s_%d.json" % [tier, int(Time.get_unix_time_from_system())])
 	var output := FileAccess.open(report_path, FileAccess.WRITE)
 	if output != null:
 		output.store_string(report_text)
