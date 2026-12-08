@@ -388,6 +388,10 @@ func _layout_mobile_ui() -> void:
 	var dock := get_node_or_null("FlightControls") as PanelContainer
 	var hud_height := 110.0 if viewport_size.x < 600.0 else 92.0
 	var dock_height := clampf(viewport_size.y * 0.255, 310.0, 326.0)
+	if dock != null:
+		# Container children can impose a minimum height larger than the nominal
+		# responsive target. Measure that minimum before anchoring to the safe area.
+		dock_height = maxf(dock_height, dock.get_combined_minimum_size().y)
 	if hud != null:
 		hud.position = Vector2(side, top)
 		hud.size = Vector2(viewport_size.x - side * 2.0, hud_height)
