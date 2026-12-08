@@ -1,0 +1,35 @@
+name: QA Test Scenario Registry
+
+on:
+  push:
+    branches:
+      - feature/qa-test-scenarios
+    paths:
+      - "simulation/test_scenario_registry.gd"
+      - "qa/test_test_scenario_registry.gd"
+      - "simulation/flight_simulator.gd"
+      - "simulation/flight_state.gd"
+      - "simulation/vehicle_stack.gd"
+      - "simulation/vehicle_stage.gd"
+      - ".github/workflows/qa-scenarios.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scenario-registry:
+    name: Validate deterministic scenario snapshots
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: barichello/godot-ci:4.4.1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Import Godot project
+        run: godot --headless --editor --path . --quit
+
+      - name: Run bounded scenario registry tests
+        run: godot --headless --path . --script res://qa/test_test_scenario_registry.gd
