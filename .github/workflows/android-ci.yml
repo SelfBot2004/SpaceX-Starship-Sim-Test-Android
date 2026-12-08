@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - development
+      - feature/mobile-two-thumb-flight-ui
   pull_request:
     branches:
       - main
