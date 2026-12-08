@@ -1164,8 +1164,10 @@ func _current_thrust_per_engine_n(altitude_m: float) -> float:
 		return float(config.get("engines",{}).get("thrust_per_engine_n",0.0))
 	if active_stage_thrust_sea_level_n <= 0.0:
 		return active_stage_thrust_vacuum_n
-	return lerpf(active_stage_thrust_sea_level_n,active_stage_thrust_vacuum_n,clampf(altitude_m/50000.0,0.0,1.0))
-
+	var sea_level_pressure := float(atmosphere_settings.get("sea_level_pressure_pa",101325.0))
+	var ambient_pressure := FlightModel.atmospheric_pressure(altitude_m,sea_level_pressure,float(atmosphere_settings.get("scale_height_m",8500.0)))
+	var pressure_fraction := clampf(ambient_pressure/maxf(sea_level_pressure,1.0),0.0,1.0)
+	return lerpf(active_stage_thrust_vacuum_n,active_stage_thrust_sea_level_n,pressure_fraction)
 
 func _current_specific_impulse_s(altitude_m: float) -> float:
 	if active_stage_isp_vacuum_s <= 0.0 and active_stage_isp_sea_level_s <= 0.0:
