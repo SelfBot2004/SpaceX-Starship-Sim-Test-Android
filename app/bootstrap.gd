@@ -593,11 +593,28 @@ func _on_ignite() -> void:
 	if catalog_selection_blocked:
 		status_label.text = "LAUNCH BLOCKED — SELECT A FLIGHT-READY VEHICLE VARIANT"
 		return
-	if simulator.ignite_active_stage(1.0):
-		status_label.text = "ENGINE IGNITION — %s" % simulator.stack.active_stage().display_name
-		engine_button.text = "ENGINES LIVE"
+	var stage = simulator.stack.active_stage()
+	if stage == null:
+		status_label.text = "ENGINE COMMAND UNAVAILABLE — NO ACTIVE STAGE"
+		return
+	if stage.engines_ignited:
+		if simulator.shutdown_active_stage():
+			status_label.text = "ENGINE SHUTDOWN — %s" % stage.display_name
+			engine_button.text = "RESTART ENGINE" if stage.engine_restart_capable and stage.engine_restart_count < stage.max_engine_restarts else "ENGINE OFF"
+		else:
+			status_label.text = "ENGINE SHUTDOWN UNAVAILABLE"
+		return
+	var ignition_ok := false
+	if stage.engine_ignition_count == 0:
+		ignition_ok = simulator.ignite_active_stage(1.0)
 	else:
-		status_label.text = "IGNITION UNAVAILABLE — CHECK ACTIVE STAGE"
+		ignition_ok = simulator.restart_active_stage(1.0)
+	if ignition_ok:
+		status_label.text = "ENGINE %s — %s" % ["RESTART" if stage.engine_ignition_count > 1 else "IGNITION", stage.display_name]
+		engine_button.text = "ENGINE CUTOFF"
+	else:
+		status_label.text = "IGNITION / RESTART UNAVAILABLE — CHECK ENGINE LIMITS"
+		engine_button.text = "ENGINE OFF"
 
 func _on_start_flight_plan() -> void:
 	if catalog_selection_blocked:
