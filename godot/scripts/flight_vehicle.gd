@@ -77,6 +77,7 @@ var pending_stage_transition: Dictionary = {}
 var active_stage_mass_accounting := false
 var active_stage_dry_mass_kg := 0.0
 var active_stage_propellant_remaining_kg := 0.0
+var active_stage_expected_residual_propellant_kg := -1.0
 var active_stage_thrust_sea_level_n := 0.0
 var active_stage_thrust_vacuum_n := 0.0
 var active_stage_isp_sea_level_s := -1.0
@@ -1066,6 +1067,8 @@ func _configure_variant_stage(order: int, rebuild_visuals: bool = true) -> void:
 	var isp_vac_weight := 0.0
 	var stage_dry_total := 0.0
 	var stage_propellant_total := 0.0
+	var expected_residual_total := 0.0
+	var has_expected_residual := true
 	var all_stage_mass_data := not modules.is_empty()
 	var names: Array[String] = []
 	for stage in modules:
@@ -1086,13 +1089,18 @@ func _configure_variant_stage(order: int, rebuild_visuals: bool = true) -> void:
 		if stage.get("dry_mass_kg",null) == null or stage.get("usable_propellant_kg",null) == null:
 			all_stage_mass_data = false
 		else:
-			stage_dry_total += _number_or(stage.get("dry_mass_kg",null),0.0)
+			stage_dry_total += _number_or(stage.get("jettison_dry_mass_kg",stage.get("dry_mass_kg",null)),0.0)
 			stage_propellant_total += _number_or(stage.get("usable_propellant_kg",null),0.0)
+			if stage.get("expected_residual_propellant_kg",null) == null:
+				has_expected_residual = false
+			else:
+				expected_residual_total += _number_or(stage.get("expected_residual_propellant_kg",null),0.0)
 		names.append(str(stage.get("id", "stage")))
 	if count <= 0: return
 	active_stage_mass_accounting = all_stage_mass_data and stage_dry_total > 0.0 and stage_propellant_total > 0.0
 	active_stage_dry_mass_kg = stage_dry_total if active_stage_mass_accounting else 0.0
 	active_stage_propellant_remaining_kg = stage_propellant_total if active_stage_mass_accounting else 0.0
+	active_stage_expected_residual_propellant_kg = expected_residual_total if active_stage_mass_accounting and has_expected_residual else -1.0
 	active_stage_thrust_sea_level_n = thrust_sl_total / float(count) if thrust_sl_total > 0.0 else 0.0
 	active_stage_thrust_vacuum_n = thrust_vac_total / float(count) if thrust_vac_total > 0.0 else 0.0
 	active_stage_isp_sea_level_s = isp_sl_weighted / isp_sl_weight if isp_sl_weight > 0.0 else -1.0
@@ -1148,10 +1156,11 @@ func _jettison_active_variant_stage_mass() -> void:
 	dry_mass_kg = maxf(dry_mass_kg-jettison_dry,1.0)
 	propellant_remaining_kg = maxf(propellant_remaining_kg-jettison_propellant,0.0)
 	mass = dry_mass_kg+propellant_remaining_kg
-	last_flight_event_detail += ";jettison_dry_kg=%.2f;jettison_residual_propellant_kg=%.2f" % [jettison_dry,jettison_propellant]
+	last_flight_event_detail += ";jettison_dry_kg=%.2f;jettison_residual_propellant_kg=%.2f;expected_residual_propellant_kg=%.2f" % [jettison_dry,jettison_propellant,active_stage_expected_residual_propellant_kg]
 	active_stage_mass_accounting = false
 	active_stage_dry_mass_kg = 0.0
 	active_stage_propellant_remaining_kg = 0.0
+	active_stage_expected_residual_propellant_kg = -1.0
 
 
 func _next_variant_stage_order() -> int:
