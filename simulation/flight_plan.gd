@@ -9,6 +9,9 @@ const SUPPORTED_ACTIONS := [
 	"AUTOPILOT_GRAVITY_TURN",
 	"AUTOPILOT_TARGET_ALTITUDE",
 	"IGNITE_ACTIVE_STAGE",
+	"SHUTDOWN_ACTIVE_STAGE",
+	"RESTART_ACTIVE_STAGE",
+	"COAST",
 	"ARM_HOT_STAGING",
 	"STAGE_SEPARATION",
 	"ORBITAL_INSERTION",
@@ -52,6 +55,30 @@ func configure_saturn_v_earth_orbit_test() -> void:
 		{"id": "orbital_insertion", "phase": "S_IVB_INSERTION", "action": "ORBITAL_INSERTION", "target_altitude_m": 185000.0, "enabled": true},
 		{"id": "s_ivb_cutoff", "phase": "ORBITAL", "action": "CUTOFF", "enabled": true}
 	]
+
+
+func configure_saturn_v_apollo16_lunar_mission() -> void:
+	plan_id = "saturn.apollo16_lunar_mission"
+	display_name = "Apollo 16 — Saturn V launch, parking orbit and translunar injection"
+	steps = [
+		{"id": "sic_ignition", "phase": "PRELAUNCH", "action": "IGNITE_ACTIVE_STAGE", "throttle": 1.0, "enabled": true},
+		{"id": "vertical_ascent", "phase": "S_IC_ASCENT", "action": "AUTOPILOT_VERTICAL", "target_altitude_m": 1500.0, "enabled": true},
+		{"id": "s_ic_gravity_turn", "phase": "S_IC_ASCENT", "action": "AUTOPILOT_GRAVITY_TURN", "target_altitude_m": 61000.0, "enabled": true},
+		{"id": "s_ic_separation", "phase": "S_IC_SEPARATION", "action": "STAGE_SEPARATION", "separation_impulse_m_s": 2.0, "enabled": true},
+		{"id": "s_ii_ignition", "phase": "S_II_ASCENT", "action": "IGNITE_ACTIVE_STAGE", "throttle": 1.0, "enabled": true},
+		{"id": "s_ii_ascent", "phase": "S_II_ASCENT", "action": "AUTOPILOT_TARGET_ALTITUDE", "target_altitude_m": 185000.0, "enabled": true},
+		{"id": "s_ii_separation", "phase": "S_II_SEPARATION", "action": "STAGE_SEPARATION", "separation_impulse_m_s": 2.0, "enabled": true},
+		{"id": "s_ivb_first_ignition", "phase": "S_IVB_INSERTION", "action": "IGNITE_ACTIVE_STAGE", "throttle": 1.0, "enabled": true},
+		{"id": "parking_orbit_insertion", "phase": "PARKING_ORBIT", "action": "ORBITAL_INSERTION", "target_altitude_m": 185000.0, "enabled": true},
+		{"id": "s_ivb_first_cutoff", "phase": "PARKING_ORBIT", "action": "SHUTDOWN_ACTIVE_STAGE", "enabled": true},
+		{"id": "parking_orbit_coast", "phase": "PARKING_ORBIT_COAST", "action": "COAST", "duration_s": 9217.0, "time_scale": 200.0, "enabled": true},
+		{"id": "s_ivb_tli_restart", "phase": "TRANS_LUNAR_INJECTION", "action": "RESTART_ACTIVE_STAGE", "throttle": 1.0, "enabled": true},
+		{"id": "trans_lunar_injection", "phase": "TRANS_LUNAR_INJECTION", "action": "ORBITAL_INSERTION", "target_altitude_m": 185000.0, "target_horizontal_speed_m_s": 10850.0, "velocity_gain": 0.035, "altitude_gain": 0.000015, "vertical_velocity_gain": 0.08, "enabled": true},
+		{"id": "s_ivb_tli_cutoff", "phase": "TRANS_LUNAR_INJECTION", "action": "SHUTDOWN_ACTIVE_STAGE", "enabled": true},
+		{"id": "spacecraft_separation", "phase": "SPACECRAFT_SEPARATION", "action": "STAGE_SEPARATION", "separation_impulse_m_s": 1.0, "enabled": true},
+		{"id": "mission_complete", "phase": "MISSION_COMPLETE", "action": "CUTOFF", "enabled": true}
+	]
+
 
 func add_step(step: Dictionary) -> bool:
 	if steps.size() >= MAX_STEPS or not _valid_step(step):
@@ -144,6 +171,12 @@ func _valid_step(step: Dictionary) -> bool:
 		if not is_finite(impulse) or impulse < 0.0:
 			return false
 	if step.has("target_downrange_m") and not is_finite(float(step.get("target_downrange_m", 0.0))):
+		return false
+	if step.has("duration_s") and (not is_finite(float(step.get("duration_s", 0.0))) or float(step.get("duration_s", 0.0)) < 0.0 or float(step.get("duration_s", 0.0)) > 20000.0):
+		return false
+	if step.has("time_scale") and (not is_finite(float(step.get("time_scale", 1.0))) or float(step.get("time_scale", 1.0)) < 1.0 or float(step.get("time_scale", 1.0)) > 200.0):
+		return false
+	if step.has("target_horizontal_speed_m_s") and (not is_finite(float(step.get("target_horizontal_speed_m_s", 0.0))) or float(step.get("target_horizontal_speed_m_s", 0.0)) < 7000.0 or float(step.get("target_horizontal_speed_m_s", 0.0)) > 12000.0):
 		return false
 	if step.has("target_pitch_rad"):
 		var pitch_target := float(step.get("target_pitch_rad", 0.0))

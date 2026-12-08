@@ -33,6 +33,10 @@ var booster_caught := false
 var ship_caught := false
 var selected_rocket_id := "base.starship_super_heavy"
 var selected_vehicle_variant_id := ""
+var selected_vehicle_stack_id := ""
+var selected_ship_variant_id := ""
+var selected_booster_variant_id := ""
+var selected_hot_stage_interface := ""
 var selected_launchpad_id := "base.starbase_pad_2"
 var selected_mission_profile_id := "base.profile.full_mission"
 var selected_content_pack_versions: Dictionary = {}
@@ -46,6 +50,7 @@ const DEFAULT_FEATURE_IDS := [
 var entry_guidance = EntryGuidanceModel.new()
 var entry_guidance_active := false
 var current_step_index := 0
+var current_step_started_at_s := 0.0
 var plan_running := false
 var plan_error := ""
 var manual_override := false
@@ -105,6 +110,10 @@ func configure_content(rocket_definition: Dictionary, launchpad_definition: Dict
 	entry_guidance_active = false
 	selected_rocket_id = str(rocket_definition.get("id", ""))
 	selected_vehicle_variant_id = ""
+	selected_vehicle_stack_id = ""
+	selected_ship_variant_id = ""
+	selected_booster_variant_id = ""
+	selected_hot_stage_interface = ""
 	selected_launchpad_id = str(launchpad_definition.get("id", ""))
 	selected_mission_profile_id = profile_id
 	selected_content_pack_versions = pack_versions.duplicate(true)
@@ -150,6 +159,8 @@ func configure_catalog_content(variant_id: String, runtime_report: Dictionary, l
 			"specific_impulse_s": float(stage_data.get("specific_impulse_s", 0.0)),
 			"specific_impulse_sea_level_s": float(stage_data.get("specific_impulse_sea_level_s", 0.0)),
 			"engine_count": int(stage_data.get("engine_count", 0)),
+			"sea_level_engine_count": int(stage_data.get("sea_level_engine_count", 0)),
+			"vacuum_engine_count": int(stage_data.get("vacuum_engine_count", 0)),
 			"engine_restart_capable": bool(stage_data.get("engine_restart_capable", false)),
 			"max_engine_restarts": int(stage_data.get("max_engine_restarts", 0)),
 			"attached": true,
@@ -159,10 +170,71 @@ func configure_catalog_content(variant_id: String, runtime_report: Dictionary, l
 	if not configure_content(rocket_definition, launchpad_definition, profile_id, feature_ids, pack_versions):
 		return false
 	selected_vehicle_variant_id = variant_id
-	if variant_id == "saturn.saturn_v" and profile_id == "saturn.apollo16_lunar_mission":
+	if variant_id == "saturn.saturn_v" and profile_id in ["saturn.apollo16_lunar_mission", "saturn.profile.apollo16_reference"]:
 		flight_plan = FlightPlanModel.new()
-		flight_plan.configure_saturn_v_earth_orbit_test()
+		flight_plan.configure_saturn_v_apollo16_lunar_mission()
 	return true
+
+
+func configure_catalog_stack(stack_id: String, selected_variant_id: String, ship_variant_id: String, ship_runtime_report: Dictionary, booster_variant_id: String, booster_runtime_report: Dictionary, rocket_id: String, rocket_display_name: String, launchpad_definition: Dictionary, profile_id: String, feature_ids: Array, pack_versions: Dictionary = {}, hot_stage_interface: String = "") -> bool:
+	if stack_id.is_empty() or selected_variant_id.is_empty():
+		return false
+	if str(ship_runtime_report.get("variant_id", "")) != ship_variant_id or not bool(ship_runtime_report.get("ready", false)):
+		return false
+	if str(booster_runtime_report.get("variant_id", "")) != booster_variant_id or not bool(booster_runtime_report.get("ready", false)):
+		return false
+	var booster_stages: Array = booster_runtime_report.get("stages", [])
+	var ship_stages: Array = ship_runtime_report.get("stages", [])
+	if booster_stages.is_empty() or ship_stages.is_empty():
+		return false
+	var rocket_definition := {
+		"id": rocket_id,
+		"display_name": rocket_display_name,
+		"stages": [],
+		"compatible_launchpads": [str(launchpad_definition.get("id", ""))]
+	}
+	for stage_data in booster_stages:
+		if not stage_data is Dictionary:
+			return false
+		rocket_definition["stages"].append(_catalog_runtime_stage_to_definition(stage_data))
+	for stage_data in ship_stages:
+		if not stage_data is Dictionary:
+			return false
+		rocket_definition["stages"].append(_catalog_runtime_stage_to_definition(stage_data))
+	if not configure_content(rocket_definition, launchpad_definition, profile_id, feature_ids, pack_versions):
+		return false
+	selected_vehicle_variant_id = selected_variant_id
+	selected_vehicle_stack_id = stack_id
+	selected_ship_variant_id = ship_variant_id
+	selected_booster_variant_id = booster_variant_id
+	selected_hot_stage_interface = hot_stage_interface
+	return true
+
+func _catalog_runtime_stage_to_definition(stage_data: Dictionary) -> Dictionary:
+	return {
+		"stage_id": str(stage_data.get("stage_id", "")),
+		"display_name": str(stage_data.get("display_name", "")),
+		"stage_role": str(stage_data.get("stage_role", "propulsive")),
+		"height_m": float(stage_data.get("height_m", 0.0)),
+		"diameter_m": float(stage_data.get("diameter_m", 0.0)),
+		"attached_component_dimensions": stage_data.get("attached_component_dimensions", []),
+		"dry_mass_kg": float(stage_data.get("dry_mass_kg", 0.0)),
+		"propellant_mass_kg": float(stage_data.get("propellant_mass_kg", 0.0)),
+		"thrust_n": float(stage_data.get("thrust_n", 0.0)),
+		"thrust_sea_level_n": float(stage_data.get("thrust_sea_level_n", 0.0)),
+		"thrust_vacuum_n": float(stage_data.get("thrust_vacuum_n", 0.0)),
+		"specific_impulse_s": float(stage_data.get("specific_impulse_s", 0.0)),
+		"specific_impulse_sea_level_s": float(stage_data.get("specific_impulse_sea_level_s", 0.0)),
+		"engine_count": int(stage_data.get("engine_count", 0)),
+		"sea_level_engine_count": int(stage_data.get("sea_level_engine_count", 0)),
+		"vacuum_engine_count": int(stage_data.get("vacuum_engine_count", 0)),
+		"engine_restart_capable": bool(stage_data.get("engine_restart_capable", false)),
+		"max_engine_restarts": int(stage_data.get("max_engine_restarts", 0)),
+		"attached": true,
+		"engines_ignited": false,
+		"throttle": 0.0
+	}
+
 
 func has_feature(feature_id: String) -> bool:
 	return bool(enabled_features.get(feature_id, false))
@@ -223,7 +295,11 @@ func restore_active_engine(engine_index: int) -> bool:
 	return true
 
 func arm_hot_staging() -> bool:
-	return has_feature("base.feature.hot_staging") and stack.arm_hot_staging()
+	if not has_feature("base.feature.hot_staging") or not stack.arm_hot_staging():
+		return false
+	if not selected_hot_stage_interface.is_empty() and not stack.events.is_empty():
+		stack.events[-1]["hot_stage_interface"] = selected_hot_stage_interface
+	return true
 
 func separate_stage(separation_impulse_m_s: float = 2.0) -> bool:
 	var lower = stack.active_stage()
@@ -255,6 +331,8 @@ func separate_stage(separation_impulse_m_s: float = 2.0) -> bool:
 	detached.reference_area_m2 = PI * detached_diameter_m * detached_diameter_m * 0.25
 	if not stack.separate_active_stage(separation_impulse_m_s):
 		return false
+	if not selected_hot_stage_interface.is_empty() and not stack.events.is_empty():
+		stack.events[-1]["hot_stage_interface"] = selected_hot_stage_interface
 	vehicle.velocity_m_s = pre_separation_velocity - separation_direction * relative_impulse * (booster_mass / combined_mass)
 	booster_body = detached
 	detached_stage_bodies.append({"stage_id": lower.stage_id, "body": detached})
@@ -278,6 +356,7 @@ func start_plan(plan: FlightPlan = null) -> bool:
 	if flight_plan.steps.is_empty():
 		return false
 	current_step_index = 0
+	current_step_started_at_s = vehicle.simulation_time_s
 	plan_running = true
 	plan_error = ""
 	manual_override = false
@@ -411,6 +490,9 @@ func set_autopilot_enabled(enabled: bool) -> void:
 
 func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: float = 0.0, manual_roll_command: float = 0.0, manual_input: Dictionary = {}) -> Dictionary:
 	var dt := clampf(delta_time_s, 0.0, 0.1)
+	var simulation_substeps := 1
+	if plan_running and current_step_index < flight_plan.steps.size() and str(flight_plan.steps[current_step_index].get("action", "")) == "COAST":
+		simulation_substeps = clampi(roundi(float(flight_plan.steps[current_step_index].get("time_scale", 1.0))), 1, 200)
 	var throttle := clampf(manual_throttle, 0.0, 1.0)
 	var pitch := manual_pitch_rad
 	if autopilot_enabled and entry_guidance_active and not manual_override:
@@ -460,11 +542,13 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 	if ship_caught:
 		sample = vehicle.telemetry()
 	else:
-		sample = vehicle.step(dt, throttle, pitch, Vector2.ZERO, feed_limit, gimbal_command, manual_roll_command)
+		for substep in range(simulation_substeps):
+			sample = vehicle.step(dt, throttle, pitch, Vector2.ZERO, feed_limit, gimbal_command, manual_roll_command)
 	var burned := maxf(0.0, before_propellant - vehicle.propellant_kg)
 	var active = stack.active_stage()
 	if active != null and active.attached:
 		active.propellant_mass_kg = maxf(0.0, active.propellant_mass_kg - burned)
+		_sync_attached_mass_only()
 	_advance_plan_if_complete()
 	if landing_guidance_active and vehicle.position_m.y <= 0.5 and absf(vehicle.velocity_m_s.y) <= 2.0 and absf(vehicle.velocity_m_s.x) <= 2.0:
 		disengage_landing_guidance()
@@ -474,7 +558,8 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 		var detached_record: Dictionary = detached_stage_bodies[detached_index]
 		var older_body = detached_record.get("body")
 		if older_body != null:
-			older_body.step(dt, 0.0, older_body.attitude_rad, Vector2.ZERO, -1.0, 0.0, 0.0)
+			for substep in range(simulation_substeps):
+				older_body.step(dt, 0.0, older_body.attitude_rad, Vector2.ZERO, -1.0, 0.0, 0.0)
 	if booster_body != null:
 		var booster_throttle := 0.0
 		var booster_pitch := booster_body.attitude_rad
@@ -491,7 +576,8 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 				sample["booster_catch_tower"] = selected_booster_tower_id
 				sample["booster_catch_reasons"] = catch_result.get("reasons", [])
 		if not booster_caught:
-			booster_body.step(dt, booster_throttle, booster_pitch, Vector2.ZERO, -1.0, 0.0, 0.0)
+			for substep in range(simulation_substeps):
+				booster_body.step(dt, booster_throttle, booster_pitch, Vector2.ZERO, -1.0, 0.0, 0.0)
 	sample["autopilot_active"] = autopilot_enabled and (autopilot.mode != AutopilotModel.Mode.OFF or landing_guidance_active or orbital_guidance_active or entry_guidance_active or booster_recovery_active) and not manual_override
 	sample["autopilot_enabled"] = autopilot_enabled
 	sample["manual_control_active"] = bool(manual_input.get("throttle_active", false)) or bool(manual_input.get("pitch_trim_active", false)) or bool(manual_input.get("gimbal_active", false)) or absf(manual_roll_command) > 0.0001
@@ -583,14 +669,25 @@ func _sync_active_stage_controls(throttle: float) -> void:
 		vehicle.powered = false
 		return
 	var can_thrust: bool = active.engine_count > 0 and active.propellant_mass_kg > 0.0 and active.available_thrust_n() > 0.0
-	active.throttle = clampf(throttle, 0.0, 1.0) if can_thrust else 0.0
+	var requested_throttle := clampf(throttle, 0.0, 1.0) if can_thrust else 0.0
+	if requested_throttle > 0.0 and not active.engines_ignited:
+		if active.engine_ignition_count == 0:
+			active.engine_ignition_count = 1
+			active.engines_ignited = true
+			stack.events.append({"event": "ENGINE_IGNITION", "stage_id": active.stage_id, "source": "manual_throttle"})
+		elif active.engine_restart_capable and active.engine_restart_count < active.max_engine_restarts:
+			active.engine_restart_count += 1
+			active.engine_ignition_count += 1
+			active.engines_ignited = true
+			stack.events.append({"event": "ENGINE_RESTART", "stage_id": active.stage_id, "restart_count": active.engine_restart_count, "source": "manual_throttle"})
+		else:
+			requested_throttle = 0.0
+	active.throttle = requested_throttle if can_thrust and active.engines_ignited else 0.0
 	vehicle.thrust_vacuum_n = active.available_thrust_n()
 	vehicle.thrust_sea_level_n = active.available_thrust_sea_level_n()
 	vehicle.specific_impulse_s = maxf(1.0, active.specific_impulse_s)
 	vehicle.specific_impulse_sea_level_s = maxf(0.0, active.specific_impulse_sea_level_s)
-	vehicle.powered = can_thrust and (active.engines_ignited or throttle > 0.0)
-	if vehicle.powered and not active.engines_ignited:
-		active.engines_ignited = true
+	vehicle.powered = can_thrust and active.engines_ignited
 	_sync_attached_mass_only()
 
 func _sync_attached_mass_only() -> void:
@@ -604,6 +701,7 @@ func _sync_attached_mass_only() -> void:
 	vehicle.propellant_kg = propellant_total
 
 func _apply_current_step() -> void:
+	current_step_started_at_s = vehicle.simulation_time_s
 	if current_step_index >= flight_plan.steps.size():
 		stop_plan()
 		return
@@ -626,6 +724,26 @@ func _apply_current_step() -> void:
 				_advance_event_step()
 			else:
 				_fail_current_plan_step(action, "Active stage ignition was rejected")
+		"SHUTDOWN_ACTIVE_STAGE":
+			if shutdown_active_stage():
+				_advance_event_step()
+			else:
+				_fail_current_plan_step(action, "Active stage shutdown was rejected")
+		"RESTART_ACTIVE_STAGE":
+			if restart_active_stage(float(item.get("throttle", 1.0))):
+				_advance_event_step()
+			else:
+				_fail_current_plan_step(action, "Active stage restart was rejected or its restart limit was reached")
+		"COAST":
+			autopilot.disengage()
+			orbital_guidance_active = false
+			landing_guidance_active = false
+			vehicle.powered = false
+			var coast_stage = stack.active_stage()
+			if coast_stage != null:
+				coast_stage.engines_ignited = false
+				coast_stage.throttle = 0.0
+			stack.events.append({"event": "COAST_STARTED", "duration_s": float(item.get("duration_s", 0.0)), "time_scale": float(item.get("time_scale", 1.0))})
 		"ARM_HOT_STAGING":
 			if booster_separated:
 				_advance_event_step()
@@ -660,8 +778,8 @@ func _apply_current_step() -> void:
 			autopilot.disengage()
 			vehicle.powered = false
 			var active = stack.active_stage()
-			if active != null:
-				active.engines_ignited = false
+			if active != null and active.engines_ignited:
+				shutdown_active_stage()
 			plan_running = false
 			landing_guidance_active = false
 			orbital_guidance_active = false
@@ -687,10 +805,18 @@ func _fail_current_plan_step(action: String, reason: String) -> void:
 	vehicle.attitude_rate_limit_rad_s = 0.45
 
 func _advance_plan_if_complete() -> void:
+	if not plan_running:
+		return
 	if current_step_index >= flight_plan.steps.size():
 		stop_plan()
 		return
 	var item: Dictionary = flight_plan.steps[current_step_index]
+	if str(item.get("action", "")) == "COAST":
+		var coast_duration := maxf(0.0, float(item.get("duration_s", 0.0)))
+		if vehicle.simulation_time_s - current_step_started_at_s + 0.0001 >= coast_duration:
+			stack.events.append({"event": "COAST_COMPLETE", "elapsed_s": vehicle.simulation_time_s - current_step_started_at_s})
+			_advance_event_step()
+		return
 	if str(item.get("action", "")) == "ENTRY_SEQUENCE":
 		if not entry_guidance_active:
 			current_step_index += 1
@@ -744,6 +870,7 @@ func to_dict() -> Dictionary:
 		"booster_separated": booster_separated,
 		"flight_plan": flight_plan.to_dict(),
 		"current_step_index": current_step_index,
+		"current_step_started_at_s": current_step_started_at_s,
 		"plan_running": plan_running,
 		"plan_error": plan_error,
 		"manual_override": manual_override,
@@ -765,6 +892,10 @@ func to_dict() -> Dictionary:
 		"ship_caught": ship_caught,
 		"selected_rocket_id": selected_rocket_id,
 		"selected_vehicle_variant_id": selected_vehicle_variant_id,
+		"selected_vehicle_stack_id": selected_vehicle_stack_id,
+		"selected_ship_variant_id": selected_ship_variant_id,
+		"selected_booster_variant_id": selected_booster_variant_id,
+		"selected_hot_stage_interface": selected_hot_stage_interface,
 		"selected_launchpad_id": selected_launchpad_id,
 		"selected_mission_profile_id": selected_mission_profile_id,
 		"selected_content_pack_versions": selected_content_pack_versions.duplicate(true),
@@ -848,6 +979,10 @@ func from_dict(data: Dictionary) -> bool:
 	ship_caught = bool(data.get("ship_caught", false))
 	selected_rocket_id = str(data.get("selected_rocket_id", "base.starship_super_heavy"))
 	selected_vehicle_variant_id = str(data.get("selected_vehicle_variant_id", ""))
+	selected_vehicle_stack_id = str(data.get("selected_vehicle_stack_id", ""))
+	selected_ship_variant_id = str(data.get("selected_ship_variant_id", ""))
+	selected_booster_variant_id = str(data.get("selected_booster_variant_id", ""))
+	selected_hot_stage_interface = str(data.get("selected_hot_stage_interface", ""))
 	selected_launchpad_id = str(data.get("selected_launchpad_id", "base.starbase_pad_2"))
 	selected_mission_profile_id = str(data.get("selected_mission_profile_id", "base.profile.full_mission"))
 	selected_content_pack_versions = data.get("selected_content_pack_versions", {}).duplicate(true) if data.get("selected_content_pack_versions", {}) is Dictionary else {}
@@ -865,6 +1000,7 @@ func from_dict(data: Dictionary) -> bool:
 	detached_stage_bodies = restored_detached
 	booster_separated = bool(data.get("booster_separated", booster_body != null))
 	current_step_index = clampi(int(data.get("current_step_index", 0)), 0, maxi(0, flight_plan.steps.size()))
+	current_step_started_at_s = maxf(0.0, float(data.get("current_step_started_at_s", vehicle.simulation_time_s)))
 	plan_running = bool(data.get("plan_running", false))
 	plan_error = str(data.get("plan_error", ""))
 	manual_override = bool(data.get("manual_override", false))

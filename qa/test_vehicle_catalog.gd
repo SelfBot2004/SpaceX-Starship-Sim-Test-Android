@@ -2,6 +2,7 @@ extends SceneTree
 
 const VehicleCatalogModel = preload("res://simulation/vehicle_catalog.gd")
 const ContentRegistryModel = preload("res://simulation/content_registry.gd")
+const Simulator = preload("res://simulation/flight_simulator.gd")
 
 var failures: Array[String] = []
 
@@ -11,12 +12,55 @@ func _initialize() -> void:
 func _run() -> void:
 	var catalog = VehicleCatalogModel.new()
 	_check(catalog.load_from_file(), "Vehicle family catalog loads and validates")
+	print("VEHICLE_CATALOG_PROGRESS: family catalogue loaded")
 	_check(catalog.load_stack_presets(), "Starship stack pairing presets load and validate")
+	print("VEHICLE_CATALOG_PROGRESS: stack presets loaded")
 	var registry = ContentRegistryModel.new()
 	var registry_report: Dictionary = registry.load_all(false)
 	_check(registry_report.get("errors", []).is_empty(), "Content registry loads the vehicle catalogue and stack presets without errors")
 	_check(bool(registry.resolve_vehicle_stack("starship.v2_ship.v1_booster").get("valid", false)), "Content registry exposes generation-specific Starship stack resolution")
 	_check(catalog.stack_presets.size() == 3, "Three generation-specific Starship stack pairings are registered")
+	var v1_pair = catalog.resolve_stack_preset("starship.v1.v1")
+	var v2_pair = catalog.resolve_stack_preset("starship.v2_ship.v1_booster")
+	var v3_pair = catalog.resolve_stack_preset("starship.v3.v3")
+	_check(bool(v1_pair.get("valid", false)) and bool(v2_pair.get("valid", false)) and bool(v3_pair.get("valid", false)), "All three Starship generation pairings resolve both independent vehicle variants")
+	for pairing in [v1_pair, v2_pair, v3_pair]:
+		var ship_id := str(pairing.get("ship", {}).get("variant_id", ""))
+		var booster_id := str(pairing.get("booster", {}).get("variant_id", ""))
+		var ship_runtime := catalog.runtime_readiness(ship_id)
+		var booster_runtime := catalog.runtime_readiness(booster_id)
+		_check(bool(ship_runtime.get("ready", false)), "Starship Ship variant has complete simulator mass and propulsion inputs: " + str(ship_runtime.get("missing", [])))
+		_check(bool(booster_runtime.get("ready", false)), "Super Heavy variant has complete simulator mass and propulsion inputs: " + str(booster_runtime.get("missing", [])))
+		var paired_sim = Simulator.new()
+		var pad: Dictionary = registry.launchpads.get("base.starbase_pad_2", {})
+		var profile: Dictionary = registry.mission_profiles.get("base.profile.full_mission", {})
+		var configured := paired_sim.configure_catalog_stack(
+			str(pairing.get("stack_id", "")),
+			ship_id,
+			ship_id,
+			ship_runtime,
+			booster_id,
+			booster_runtime,
+			"base.starship_super_heavy",
+			str(pairing.get("display_name", "Starship stack")),
+			pad,
+			"base.profile.full_mission",
+			profile.get("features", []),
+			{},
+			str(pairing.get("hot_stage_interface", ""))
+		)
+		_check(configured and paired_sim.stack.stages.size() == 2, "Starship pairing assembles one booster and one ship from independently resolved catalogue variants")
+		if configured:
+			_check(paired_sim.stack.stages[0].stage_role == "booster" and paired_sim.stack.stages[1].stage_role == "propulsive", "Paired Starship stack preserves booster-first and ship-second stage roles")
+			_check(paired_sim.stack.stages[0].engine_count == 33 and paired_sim.stack.stages[1].engine_count == 6, "Paired Starship stack retains the 33-engine booster and six-engine Ship clusters")
+			_check(paired_sim.stack.stages[1].sea_level_engine_count == 3 and paired_sim.stack.stages[1].vacuum_engine_count == 3, "Starship Ship runtime distinguishes three sea-level Raptors from three Raptor Vacuum engines")
+			_check(paired_sim.stack.stages[0].height_m > paired_sim.stack.stages[1].height_m and is_equal_approx(paired_sim.stack.stages[0].diameter_m, paired_sim.stack.stages[1].diameter_m), "Generation-matched stack uses the taller Super Heavy stage and common nine-metre vehicle diameter")
+			_check(paired_sim.selected_ship_variant_id == ship_id and paired_sim.selected_booster_variant_id == booster_id, "Paired Starship stack retains exact Ship and Super Heavy generation IDs")
+			_check(paired_sim.selected_hot_stage_interface == str(pairing.get("hot_stage_interface", "")), "Generation pairing retains its specific hot-stage interface")
+			var paired_snapshot: Dictionary = paired_sim.to_dict()
+			var paired_restore = Simulator.new()
+			_check(paired_restore.from_dict(paired_snapshot) and paired_restore.selected_vehicle_stack_id == str(pairing.get("stack_id", "")), "Starship stack pairing identity survives flight save and restore")
+	print("VEHICLE_CATALOG_PROGRESS: all three generation pairings assembled and restored")
 	var mixed_generation_stack: Dictionary = catalog.resolve_stack_preset("starship.v2_ship.v1_booster")
 	_check(bool(mixed_generation_stack.get("valid", false)) and str(mixed_generation_stack.get("historical_status", "")) == "flown_mixed_generation_pairing", "V2 Ship plus V1 Booster is represented as an explicit historical mixed-generation pairing")
 	_check(catalog.family_ids().size() == 24, "Catalog contains 24 indexed vehicle families")
@@ -26,6 +70,7 @@ func _run() -> void:
 	_check(total_variants == 81, "Catalog contains 81 indexed vehicle variants")
 	_check(not catalog.family_ids().has("space_shuttle"), "Space Shuttle remains excluded")
 	_check(catalog.components.size() >= 89, "Research-backed shared component library is loaded")
+	print("VEHICLE_CATALOG_PROGRESS: family counts and shared component library checked")
 	var saturn_v: Dictionary = catalog.resolve_variant("saturn.saturn_v")
 	_check(bool(saturn_v.get("valid", false)) and str(saturn_v.get("assembly_base_id", "")) == "saturn_v.apollo16_reference", "Saturn V resolves its research-backed Apollo 16 assembly")
 	_check(int(saturn_v.get("component_instances", []).size()) == 7, "Saturn V assembly reuses its three stages and instrument unit as component instances")
@@ -36,6 +81,14 @@ func _run() -> void:
 	_check(float(saturn_runtime_stages[0].get("propellant_mass_kg", 0.0)) == 2114639.0 and float(saturn_runtime_stages[1].get("propellant_mass_kg", 0.0)) == 467930.0 and float(saturn_runtime_stages[2].get("propellant_mass_kg", 0.0)) == 106821.0, "Saturn V propellant loads derive exactly from published fuelled mass minus dry mass")
 	_check(float(saturn_runtime_stages[1].get("dry_mass_kg", 0.0)) == 42401.0 and float(saturn_runtime_stages[2].get("dry_mass_kg", 0.0)) == 17054.0 and saturn_runtime_stages[2].get("attached_component_ids", []).has("stage.saturn_v.instrument_unit") and saturn_runtime_stages[1].get("attached_component_ids", []).has("interstage.saturn_v.s_ic_s_ii") and saturn_runtime_stages[2].get("attached_component_ids", []).has("interstage.saturn_v.s_ii_s_ivb"), "Saturn interstages and Instrument Unit are included in their attached upper-stage dry masses")
 	_check(int(saturn_runtime_stages[0].get("engine_count", 0)) == 5 and int(saturn_runtime_stages[1].get("engine_count", 0)) == 5 and int(saturn_runtime_stages[2].get("engine_count", 0)) == 1, "Saturn V runtime preserves the five-five-one F-1/J-2 engine sequence")
+	var starship_v3_ship_runtime: Dictionary = catalog.runtime_readiness("starship.ship_v3")
+	var starship_v3_booster_runtime: Dictionary = catalog.runtime_readiness("starship.booster_v3")
+	var v3_ship_stages: Array = starship_v3_ship_runtime.get("stages", [])
+	var v3_booster_stages: Array = starship_v3_booster_runtime.get("stages", [])
+	_check(not v3_ship_stages.is_empty() and str(v3_ship_stages[0].get("mass_evidence", "")) == "RECONCILED_RESEARCH_ESTIMATE" and not str(v3_ship_stages[0].get("mass_estimate_basis", "")).is_empty(), "Starship V3 dry-mass extrapolation is labelled and its derivation remains visible in the runtime report")
+	_check(not v3_booster_stages.is_empty() and str(v3_booster_stages[0].get("mass_evidence", "")) == "RECONCILED_RESEARCH_ESTIMATE" and not str(v3_booster_stages[0].get("performance_note", "")).is_empty(), "Super Heavy V3 mass estimate and Raptor 3 performance uncertainty remain visible in runtime data")
+	var v3_full_stack_mass_kg := float(v3_ship_stages[0].get("dry_mass_kg", 0.0)) + float(v3_ship_stages[0].get("propellant_mass_kg", 0.0)) + float(v3_booster_stages[0].get("dry_mass_kg", 0.0)) + float(v3_booster_stages[0].get("propellant_mass_kg", 0.0))
+	_check(is_equal_approx(v3_full_stack_mass_kg, 5533000.0), "V3 stack mass reconciles to SpaceX's published 5,533-tonne full vehicle mass")
 	_check(bool(saturn_runtime_stages[2].get("engine_restart_capable", false)) and int(saturn_runtime_stages[2].get("max_engine_restarts", 0)) == 1, "Saturn V S-IVB receives its single documented mission restart capability from the J-2 engine definition")
 	_check(bool(saturn_runtime_stages[1].get("engine_restart_capable", false)) and int(saturn_runtime_stages[1].get("max_engine_restarts", 0)) == 0, "S-II retains J-2 hardware restart capability but has no restart allowance in the Apollo 16 stage profile")
 	_check(str(saturn_runtime_stages[0].get("thrust_reference_condition", "")) == "sea_level" and str(saturn_runtime_stages[1].get("thrust_reference_condition", "")) == "vacuum" and str(saturn_runtime_stages[2].get("thrust_reference_condition", "")) == "vacuum", "Saturn V stage thrust references retain their sea-level and vacuum conditions")
@@ -44,6 +97,7 @@ func _run() -> void:
 	_check(float(saturn_runtime_stages[0].get("height_m", 0.0)) == 42.1 and float(saturn_runtime_stages[0].get("diameter_m", 0.0)) == 10.1 and float(saturn_runtime_stages[3].get("height_m", 0.0)) > 24.9, "Saturn V stage and spacecraft envelope dimensions are retained for the 2D renderer")
 	_check(saturn_runtime_stages[2].get("attached_component_dimensions", []).size() == 1 and str(saturn_runtime_stages[2].get("attached_component_dimensions", [])[0].get("position", "")) == "above", "Instrument Unit placement and dimensions are passed to the procedural Saturn V renderer")
 	_check(float(saturn_runtime_stages[0].get("specific_impulse_sea_level_s", 0.0)) == 265.4 and float(saturn_runtime_stages[0].get("specific_impulse_s", 0.0)) == 304.1, "Saturn V F-1 runtime carries separate sea-level and vacuum specific impulse values")
+	print("VEHICLE_CATALOG_PROGRESS: Saturn V runtime and component records checked")
 	var falcon_heavy: Dictionary = catalog.resolve_variant("falcon.falcon_heavy")
 	_check(bool(falcon_heavy.get("valid", false)), "Falcon Heavy assembly resolves")
 	var fh_instances: Array = falcon_heavy.get("component_instances", [])
@@ -63,6 +117,9 @@ func _run() -> void:
 	_check(bool(titan_missile.get("valid", false)) and str(titan_missile.get("assembly", {}).get("mission", "")) == "ballistic_missile", "Titan II missile remains distinct from Gemini Titan II GLV")
 	var soyuz_21v: Dictionary = catalog.resolve_variant("r7.soyuz_2_1v")
 	_check(str(soyuz_21v.get("component_instances", [])[0].get("component_id", "")) == "stage.soyuz_2_1v.first", "Soyuz-2.1v uses a separate no-strap-on first stage")
+	_check(bool(catalog.components["stage.starship.v1.ship"].get("engine_restart_capable", false)) and int(catalog.components["stage.starship.v1.ship"].get("max_engine_restarts", 0)) == 4 and bool(catalog.components["stage.starship.v3.ship"].get("engine_restart_capable", false)), "Starship Ship Raptor generations support bounded simulator relight cycles")
+	_check(int(catalog.components["stage.starship.v1.booster"].get("max_engine_restarts", 0)) == 3 and str(catalog.components["stage.starship.v1.booster"].get("restart_limit_basis", "")).contains("not a manufacturer"), "Super Heavy restart allowance is identified as a simulator policy, not an undocumented manufacturer limit")
+	print("VEHICLE_CATALOG_PROGRESS: remaining family-specific variant assertions checked")
 	var starship_v3: Dictionary = catalog.resolve_variant("starship.ship_v3")
 	_check(str(starship_v3.get("component_instances", [])[0].get("component_id", "")) == "stage.starship.v3.ship", "Starship V3 uses its distinct Raptor 3 and revised hardware component")
 	var n1_stack: Dictionary = catalog.resolve_variant("n1.n1_l3_lunar_stack")
@@ -82,7 +139,7 @@ func _run() -> void:
 	_check(str(catalog.resolve_variant("neutron.revision_b_2022").get("component_instances", [])[2].get("component_id", "")) == "fairing.neutron.hungry_hippo.2022", "Neutron 2022 uses a distinct two-hinge fairing revision")
 	_check(str(catalog.resolve_variant("neutron.revision_c_2025").get("component_instances", [])[2].get("component_id", "")) == "fairing.neutron.hungry_hippo.2025", "Neutron 2025 uses its own PUG fairing component geometry")
 	_check(float(catalog.components["stage.neutron.first.2025"].get("thrust_sea_level_n", 0.0)) == 6600000.0 and float(catalog.components["stage.neutron.second"].get("thrust_vacuum_n", 0.0)) == 900000.0, "Neutron 2025 stage-total thrust matches the Payload User's Guide")
-	_check(float(catalog.components["engine.neutron.archimedes.2025"].get("minimum_throttle_fraction", 0.0)) == 0.65 and bool(catalog.components["engine.neutron.archimedes"].get("restart_capable", false)), "Neutron Archimedes minimum throttle and restart capability are represented")
+	_check(float(catalog.components["engine.neutron.archimedes.2025"].get("minimum_throttle_fraction", 0.0)) == 0.65 and bool(catalog.components["engine.neutron.archimedes.2025"].get("restart_capable", false)), "Neutron Archimedes minimum throttle and restart capability are represented")
 	_check(str(catalog.resolve_variant("neutron.revision_c_2025").get("assembly", {}).get("development_status", {}).get("first_launch_target", "")) == "2027", "Neutron launch schedule reflects the October 2026 manufacturer update")
 	var neutron_2021: Dictionary = catalog.resolve_variant("neutron.revision_a_2021")
 	_check(bool(neutron_2021.get("valid", false)), "Neutron 2021 concept resolves as a dated design revision")

@@ -16,6 +16,8 @@ var thrust_vacuum_n := 0.0
 var specific_impulse_s := 330.0
 var specific_impulse_sea_level_s := 0.0
 var engine_count := 1
+var sea_level_engine_count := 0
+var vacuum_engine_count := 0
 var attached := true
 var engines_ignited := false
 var engine_restart_capable := false
@@ -69,10 +71,12 @@ func current_thrust_n() -> float:
 func to_dict() -> Dictionary:
 	return {
 		"stage_id": stage_id, "display_name": display_name, "stage_role": stage_role,
+		"height_m": height_m, "diameter_m": diameter_m,
+		"attached_component_dimensions": attached_component_dimensions.duplicate(true),
 		"dry_mass_kg": dry_mass_kg, "propellant_mass_kg": propellant_mass_kg,
 		"thrust_n": thrust_n, "thrust_sea_level_n": thrust_sea_level_n, "thrust_vacuum_n": thrust_vacuum_n,
 		"specific_impulse_s": specific_impulse_s, "specific_impulse_sea_level_s": specific_impulse_sea_level_s,
-		"engine_count": engine_count, "attached": attached,
+		"engine_count": engine_count, "sea_level_engine_count": sea_level_engine_count, "vacuum_engine_count": vacuum_engine_count, "attached": attached,
 		"engines_ignited": engines_ignited, "engine_restart_capable": engine_restart_capable,
 		"engine_ignition_count": engine_ignition_count, "engine_restart_count": engine_restart_count, "max_engine_restarts": max_engine_restarts,
 		"throttle": throttle,
@@ -102,6 +106,8 @@ static func from_dict(data: Dictionary) -> VehicleStage:
 	stage.specific_impulse_s = maxf(0.0, float(data.get("specific_impulse_s", 0.0)))
 	stage.specific_impulse_sea_level_s = maxf(0.0, float(data.get("specific_impulse_sea_level_s", 0.0)))
 	stage.engine_count = maxi(0, int(data.get("engine_count", 0)))
+	stage.sea_level_engine_count = maxi(0, int(data.get("sea_level_engine_count", 0)))
+	stage.vacuum_engine_count = maxi(0, int(data.get("vacuum_engine_count", 0)))
 	stage.attached = bool(data.get("attached", true))
 	stage.engines_ignited = bool(data.get("engines_ignited", false))
 	stage.engine_restart_capable = bool(data.get("engine_restart_capable", false))

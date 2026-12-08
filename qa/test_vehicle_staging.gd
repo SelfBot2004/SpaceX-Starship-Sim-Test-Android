@@ -2,6 +2,7 @@ extends SceneTree
 
 const Stack = preload("res://simulation/vehicle_stack.gd")
 const StageModel = preload("res://simulation/vehicle_stage.gd")
+const Simulator = preload("res://simulation/flight_simulator.gd")
 
 var failures: Array[String] = []
 
@@ -24,15 +25,19 @@ func _run() -> void:
 	_check(stack.events.size() == 3, "Ignition and staging events recorded")
 	_check(stack.events[2].event == "HOT_STAGE_SEPARATION", "Hot staging event is explicitly classified")
 	var restart_stack = Stack.new()
+	restart_stack.stages.clear()
 	var restart_stage = StageModel.new()
 	restart_stage.stage_id = "saturn_s_ivb_restart_test"
 	restart_stage.dry_mass_kg = 10000.0
 	restart_stage.propellant_mass_kg = 5000.0
 	restart_stage.thrust_n = 920000.0
 	restart_stage.engine_count = 1
+	restart_stage.height_m = 20.0
+	restart_stage.diameter_m = 5.0
+	restart_stage.attached_component_dimensions.append({"component_id": "test_instrument_unit", "height_m": 1.0, "diameter_m": 5.0, "position": "above"})
 	restart_stage.engine_restart_capable = true
 	restart_stage.max_engine_restarts = 1
-	restart_stack.stages = [restart_stage]
+	restart_stack.stages.append(restart_stage)
 	_check(restart_stack.ignite_active_stage(1.0), "Restart-capable upper stage accepts its initial ignition")
 	_check(restart_stack.shutdown_active_stage(), "Upper-stage engine shutdown is recorded")
 	_check(not restart_stack.active_stage().engines_ignited and restart_stack.active_stage().throttle == 0.0, "Shutdown removes thrust without discarding remaining propellant")
@@ -44,15 +49,58 @@ func _run() -> void:
 	var restored_restart_stack = Stack.new()
 	_check(restored_restart_stack.from_dict(restart_stack.to_dict()), "Upper-stage restart state survives stack save and restore")
 	_check(restored_restart_stack.active_stage().engine_ignition_count == 2 and restored_restart_stack.active_stage().engine_restart_count == 1, "Restored restart and total ignition counters remain exact")
+	_check(is_equal_approx(restored_restart_stack.active_stage().height_m, 20.0) and is_equal_approx(restored_restart_stack.active_stage().diameter_m, 5.0) and restored_restart_stack.active_stage().attached_component_dimensions.size() == 1, "Stage envelope and attached component geometry survive flight save and restore")
+	var cluster_stage = StageModel.new()
+	cluster_stage.engine_count = 6
+	cluster_stage.sea_level_engine_count = 3
+	cluster_stage.vacuum_engine_count = 3
+	var restored_cluster_stage = StageModel.from_dict(cluster_stage.to_dict())
+	_check(restored_cluster_stage.sea_level_engine_count == 3 and restored_cluster_stage.vacuum_engine_count == 3, "Sea-level and vacuum engine cluster counts survive stage save and restore")
 	var non_restart_stack = Stack.new()
+	non_restart_stack.stages.clear()
 	var non_restart_stage = Stack.StageDefinition.new()
 	non_restart_stage.stage_id = "non_restartable_test"
 	non_restart_stage.engine_count = 1
 	non_restart_stage.propellant_mass_kg = 100.0
-	non_restart_stack.stages = [non_restart_stage]
+	non_restart_stack.stages.append(non_restart_stage)
 	_check(non_restart_stack.ignite_active_stage(), "Non-restartable stage can perform its initial ignition")
 	_check(non_restart_stack.shutdown_active_stage(), "Non-restartable stage can shut down")
 	_check(not non_restart_stack.restart_active_stage(), "Non-restartable engine rejects an attempted restart")
+	var manual_cutoff_sim = Simulator.new()
+	var manual_cutoff_stack = Stack.new()
+	manual_cutoff_stack.stages.clear()
+	var manual_cutoff_stage = StageModel.new()
+	manual_cutoff_stage.stage_id = "manual_cutoff_non_restartable"
+	manual_cutoff_stage.dry_mass_kg = 1000.0
+	manual_cutoff_stage.propellant_mass_kg = 10000.0
+	manual_cutoff_stage.thrust_n = 100000.0
+	manual_cutoff_stage.engine_count = 1
+	manual_cutoff_stack.stages.append(manual_cutoff_stage)
+	manual_cutoff_sim.configure_stage_stack(manual_cutoff_stack)
+	manual_cutoff_sim.step(0.1, 1.0, 0.0)
+	_check(manual_cutoff_sim.stack.active_stage().engine_ignition_count == 1 and manual_cutoff_sim.vehicle.powered, "Manual throttle can perform a stage's first ignition")
+	_check(manual_cutoff_sim.shutdown_active_stage(), "Manual throttle test stage accepts engine cutoff")
+	var propellant_after_cutoff: float = manual_cutoff_sim.stack.active_stage().propellant_mass_kg
+	manual_cutoff_sim.step(0.1, 1.0, 0.0)
+	_check(not manual_cutoff_sim.vehicle.powered and manual_cutoff_sim.stack.active_stage().engine_ignition_count == 1, "Manual throttle cannot bypass a non-restartable engine's ignition limit")
+	_check(is_equal_approx(manual_cutoff_sim.stack.active_stage().propellant_mass_kg, propellant_after_cutoff), "Rejected manual relight does not consume propellant")
+	var manual_restart_sim = Simulator.new()
+	var manual_restart_stack = Stack.new()
+	manual_restart_stack.stages.clear()
+	var manual_restart_stage = StageModel.new()
+	manual_restart_stage.stage_id = "manual_cutoff_restartable"
+	manual_restart_stage.dry_mass_kg = 1000.0
+	manual_restart_stage.propellant_mass_kg = 10000.0
+	manual_restart_stage.thrust_n = 100000.0
+	manual_restart_stage.engine_count = 1
+	manual_restart_stage.engine_restart_capable = true
+	manual_restart_stage.max_engine_restarts = 1
+	manual_restart_stack.stages.append(manual_restart_stage)
+	manual_restart_sim.configure_stage_stack(manual_restart_stack)
+	manual_restart_sim.step(0.1, 1.0, 0.0)
+	manual_restart_sim.shutdown_active_stage()
+	manual_restart_sim.step(0.1, 0.5, 0.0)
+	_check(manual_restart_sim.vehicle.powered and manual_restart_sim.stack.active_stage().engine_restart_count == 1, "Manual throttle can perform a permitted restart and records its restart count")
 	var restored = Stack.new()
 	_check(restored.from_dict(stack.to_dict()), "Stack configuration round-trips")
 	_check(restored.active_stage().stage_id == "starship", "Active stage survives round-trip")
