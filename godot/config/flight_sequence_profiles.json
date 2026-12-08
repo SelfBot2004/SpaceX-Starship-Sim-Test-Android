@@ -500,6 +500,15 @@
           "event": "PAYLOAD_SEPARATION",
           "action": "PAYLOAD_DEPLOY"
         }
+      ],
+      "stage_transitions": [
+        {
+          "from_stage_order": 0,
+          "to_stage_order": 1,
+          "t_plus_s": 148,
+          "ignition_t_plus_s": 156,
+          "event": "STAGE_SEPARATION"
+        }
       ]
     },
     "FALCON9_RECOVERY": {
@@ -582,6 +591,15 @@
           "t_plus_s": 489,
           "event": "SECO_1",
           "action": "ENGINE_CUTOFF"
+        }
+      ],
+      "stage_transitions": [
+        {
+          "from_stage_order": 0,
+          "to_stage_order": 1,
+          "t_plus_s": 138,
+          "ignition_t_plus_s": 156,
+          "event": "STAGE_SEPARATION"
         }
       ]
     },
@@ -862,6 +880,16 @@
           "event": "CAPSULE_PARACHUTE",
           "action": "CAPSULE_PARACHUTE"
         }
+      ],
+      "stage_transitions": [
+        {
+          "from_stage_order": 0,
+          "to_stage_order": 1,
+          "t_plus_s": null,
+          "altitude_m": null,
+          "ignition_delay_s": 1,
+          "event": "STAGE_SEPARATION"
+        }
       ]
     },
     "NEW_GLENN": {
@@ -1086,6 +1114,15 @@
           "event": "PAYLOAD_DEPLOYMENT_WINDOW",
           "action": "PAYLOAD_DEPLOY"
         }
+      ],
+      "stage_transitions": [
+        {
+          "from_stage_order": 0,
+          "to_stage_order": 1,
+          "t_plus_s": 155,
+          "ignition_t_plus_s": 162,
+          "event": "STAGE_1_SEPARATION"
+        }
       ]
     },
     "ELECTRON_KICK": {
@@ -1150,6 +1187,23 @@
         {
           "event": "PAYLOAD_DEPLOYMENTS",
           "action": "PAYLOAD_DEPLOY"
+        }
+      ],
+      "stage_transitions": [
+        {
+          "from_stage_order": 0,
+          "to_stage_order": 1,
+          "t_plus_s": 155,
+          "ignition_t_plus_s": 162,
+          "event": "STAGE_1_SEPARATION"
+        },
+        {
+          "from_stage_order": 1,
+          "to_stage_order": 2,
+          "t_plus_s": 539,
+          "ignition_t_plus_s": null,
+          "ignition_delay_s": 1,
+          "event": "KICK_STAGE_SEPARATION"
         }
       ]
     },
@@ -1245,6 +1299,15 @@
         "main_parachute",
         "helicopter_capture_or_ocean_recovery",
         "upper_stage_orbit_delivery"
+      ],
+      "stage_transitions": [
+        {
+          "from_stage_order": 0,
+          "to_stage_order": 1,
+          "t_plus_s": 152,
+          "ignition_t_plus_s": 156,
+          "event": "STAGE_1_SEPARATION"
+        }
       ]
     },
     "HASTE": {
