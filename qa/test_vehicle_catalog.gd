@@ -51,7 +51,7 @@ func _run() -> void:
 	_check(float(resolved.get("assembly", {}).get("stages", [])[0].get("propellant_kg", 0.0)) == 100.0, "Unchanged base-stage data is inherited")
 	var instances: Array = resolved.get("component_instances", [])
 	_check(int(instances[0].get("count", 0)) == 3, "Repeated engines use one component definition with a higher instance count")
-	_check(instances.size() == 3, "Variant can add repeated shared component instances")
+	_check(instances.size() == 4, "Variant can add repeated shared component instances")
 	_check(int(instances[2].get("count", 0)) == 2, "Heavy vehicle duplicates the same booster component instead of copying its model")
 	var cycle_data := sample_data.duplicate(true)
 	cycle_data["families"][0]["variants"][0]["inherits"] = "test.heavy"
