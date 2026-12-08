@@ -375,11 +375,13 @@ func _apply_selected_configuration() -> bool:
 	return true
 
 func _on_rocket_selected(_index: int) -> void:
+	_clear_manual_inputs()
 	_populate_launchpad_selector()
 	_populate_mission_profile_selector()
 	_apply_selected_configuration()
 
 func _on_launchpad_selected(_index: int) -> void:
+	_clear_manual_inputs()
 	_populate_mission_profile_selector()
 	_apply_selected_configuration()
 
@@ -534,6 +536,7 @@ func _on_clear_manual_inputs() -> void:
 	throttle_control.value = 0.0
 	pitch_control.value = 0.0
 	roll_control.value = 0.0
+	gimbal_control.value = 0.0
 	manual_control_inputs.clear()
 	status_label.text = "MANUAL INPUTS CLEARED — GUIDANCE HAS CONTROL"
 
