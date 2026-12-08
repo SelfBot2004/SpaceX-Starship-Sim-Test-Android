@@ -96,6 +96,8 @@ func _run() -> void:
 	_check(saturn_sim.vehicle.position_m.y > 0.0 and saturn_sim.vehicle.thrust_sea_level_n > 30000000.0 and int(saturn_launch_sample.get("active_engine_count", 0)) == 5, "Saturn V produces powered liftoff using its published first-stage thrust")
 	_check(saturn_sim.separate_stage(2.0), "Saturn V S-IC separates through the shared stage-separation model")
 	_check(saturn_sim.stack.active_stage().stage_id == "stage.saturn_v.s_ii" and saturn_sim.detached_stage_bodies.size() == 1, "Saturn V activates S-II while retaining the discarded S-IC body")
+	var saturn_sic_body = saturn_sim.detached_stage_bodies[0].get("body")
+	_check(is_equal_approx(saturn_sic_body.body_length_m, 42.1) and is_equal_approx(saturn_sic_body.reference_area_m2, PI * 10.1 * 10.1 * 0.25), "Detached Saturn V S-IC ballistic body uses its own stage length and frontal area")
 	_check(saturn_sim.ignite_active_stage(1.0), "Saturn V S-II can ignite after first-stage separation")
 	var saturn_sii_sample: Dictionary = saturn_sim.step(1.0 / 60.0, 1.0, 0.0)
 	_check(int(saturn_sii_sample.get("active_engine_count", 0)) == 5 and is_equal_approx(saturn_sim.vehicle.thrust_vacuum_n, 5150000.0), "Saturn V S-II runs its five-engine J-2 cluster at the researched stage thrust reference")
