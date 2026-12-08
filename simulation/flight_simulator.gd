@@ -318,7 +318,7 @@ func engage_orbital_guidance(target_altitude_m: float) -> void:
 func engage_booster_recovery(target_downrange_m: float = 0.0) -> bool:
 	if not has_feature("base.feature.booster_recovery") or booster_body == null or booster_caught:
 		return false
-	if not booster_body.powered or booster_body.propellant_kg <= 0.0001:
+	if not booster_body.powered or booster_body.thrust_vacuum_n <= 0.0001 or booster_body.propellant_kg <= 0.0001:
 		return false
 	booster_recovery.reset(target_downrange_m)
 	booster_manual_override = false
@@ -491,7 +491,7 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 		disengage_landing_guidance()
 		stop_plan()
 	if booster_body != null:
-		if booster_recovery_active and not booster_caught and (not booster_body.powered or booster_body.propellant_kg <= 0.0001):
+		if booster_recovery_active and not booster_caught and (not booster_body.powered or booster_body.thrust_vacuum_n <= 0.0001 or booster_body.propellant_kg <= 0.0001):
 			booster_recovery_active = false
 			booster_catch_ready = false
 			stack.events.append({"event": "BOOSTER_RECOVERY_ABORTED_NO_THRUST", "reason": "BOOSTER_PROPULSION_UNAVAILABLE"})
