@@ -256,10 +256,8 @@ func start_plan(plan: FlightPlan = null) -> bool:
 	plan_running = true
 	plan_error = ""
 	manual_override = false
-	booster_manual_override = false
 	landing_guidance_active = false
 	orbital_guidance_active = false
-	booster_recovery_active = false
 	entry_guidance_active = false
 	autopilot.disengage()
 	_apply_current_step()
