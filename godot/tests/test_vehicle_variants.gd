@@ -122,6 +122,23 @@ func _run() -> void:
 	_expect(is_equal_approx(vehicle.dry_mass_kg,108999.0), "Apollo 11 S-IC and small interstage dry mass must be discarded at separation.")
 	_expect(vehicle.active_stage_mass_accounting and is_equal_approx(vehicle.active_stage_dry_mass_kg,39430.2), "Apollo 11 S-II mass accounting must load its own dry/interstage mass.")
 	_expect(not vehicle._variant_landing_allowed(), "Upper stage must not inherit first-stage landing guidance.")
+	vehicle.start_planned_flight({"vehicle_variant_id":"saturn_v_apollo","flight_type":"ORBITAL_INSERTION","autopilot_mode":"ASCENT_AND_STAGING","target_altitude_m":191000.0})
+	vehicle.mission_elapsed_s = 135.2
+	vehicle._advance_profile_events()
+	_expect(not vehicle.engine_running[0] and vehicle.engine_running[1] and vehicle.engine_running[4], "Apollo 11 S-IC centre engine must cut off before its four outboard engines.")
+	vehicle.mission_elapsed_s = 161.63
+	vehicle._advance_profile_events()
+	_expect(vehicle.get_running_engine_count() == 0, "Apollo 11 S-IC outboard engines must cut off at their own telemetry event.")
+	vehicle.start_planned_flight({"vehicle_variant_id":"falcon9_block5","flight_type":"BOOSTER_RECOVERY","autopilot_mode":"BOOSTER_RECOVERY","target_altitude_m":80000.0})
+	vehicle.mission_elapsed_s = 142.0
+	vehicle._advance_profile_events()
+	_expect(vehicle.autopilot_phase == "FLIP", "Falcon 9 Block 5 must execute its timed booster flip event.")
+	vehicle.mission_elapsed_s = 152.0
+	vehicle._advance_profile_events()
+	_expect(vehicle.autopilot_phase == "BOOSTBACK" and vehicle.get_running_engine_count() > 0, "Falcon 9 Block 5 must start boostback at the mission event time.")
+	vehicle.mission_elapsed_s = 206.0
+	vehicle._advance_profile_events()
+	_expect(vehicle.autopilot_phase == "ENTRY" and vehicle.get_running_engine_count() == 0, "Falcon 9 Block 5 must cut off boostback before entry guidance.");
 	vehicle.start_planned_flight({"vehicle_variant_id":"falcon9_block5","flight_type":"BOOSTER_RECOVERY","autopilot_mode":"BOOSTER_RECOVERY","target_altitude_m":6000.0})
 	_expect(vehicle.selected_variant_id == "falcon9_block5", "Planner must select exact Falcon 9 block.")
 	_expect(vehicle.engine_running.size() == 9, "Falcon 9 Block 5 must load nine first-stage engines.")
