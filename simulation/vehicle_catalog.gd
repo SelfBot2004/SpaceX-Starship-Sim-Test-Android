@@ -214,6 +214,28 @@ func runtime_readiness(variant_id: String) -> Dictionary:
 		var component_id := str(instance.get("component_id", ""))
 		var component: Dictionary = components.get(component_id, {})
 		var component_type := str(component.get("component_type", "")).to_lower()
+		if ["spacecraft", "spacecraft_payload", "payload"].has(component_type):
+			var payload_mass: Variant = component.get("mass_kg", component.get("dry_mass_kg", null))
+			if count <= 0 or payload_mass == null or not is_finite(float(payload_mass)) or float(payload_mass) <= 0.0:
+				missing.append("%s: payload mass_kg or instance count is invalid" % component_id)
+				continue
+			runtime_stages.append({
+				"stage_id": component_id,
+				"display_name": str(component.get("display_name", component_id)),
+				"instance_count": count,
+				"dry_mass_kg": float(payload_mass) * count,
+				"propellant_mass_kg": 0.0,
+				"thrust_n": 0.0,
+				"thrust_sea_level_n": 0.0,
+				"thrust_vacuum_n": 0.0,
+				"specific_impulse_s": 0.0,
+				"specific_impulse_sea_level_s": 0.0,
+				"engine_count": 0,
+				"stage_role": "payload",
+				"source_component_id": component_id,
+				"mass_reference_condition": str(component.get("mass_reference_condition", "unspecified"))
+			})
+			continue
 		if not ["stage", "spacecraft_stage", "booster", "booster_stage", "reusable_booster", "strap_on_booster", "orbital_transfer_stage"].has(component_type):
 			continue
 		var count := int(instance.get("count", 0))
