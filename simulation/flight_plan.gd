@@ -36,6 +36,23 @@ func _init() -> void:
 			{"id": "engine_cutoff", "phase": "LANDING", "action": "CUTOFF", "enabled": true}
 		]
 
+
+func configure_saturn_v_earth_orbit_test() -> void:
+	plan_id = "saturn.saturn_v_earth_orbit_test"
+	display_name = "Saturn V — staged ascent and Earth orbit insertion"
+	steps = [
+		{"id": "sic_ignition", "phase": "PRELAUNCH", "action": "IGNITE_ACTIVE_STAGE", "throttle": 1.0, "enabled": true},
+		{"id": "vertical_ascent", "phase": "S_IC_ASCENT", "action": "AUTOPILOT_VERTICAL", "target_altitude_m": 1500.0, "enabled": true},
+		{"id": "s_ic_gravity_turn", "phase": "S_IC_ASCENT", "action": "AUTOPILOT_GRAVITY_TURN", "target_altitude_m": 61000.0, "enabled": true},
+		{"id": "s_ic_separation", "phase": "S_IC_SEPARATION", "action": "STAGE_SEPARATION", "separation_impulse_m_s": 2.0, "enabled": true},
+		{"id": "s_ii_ignition", "phase": "S_II_ASCENT", "action": "IGNITE_ACTIVE_STAGE", "throttle": 1.0, "enabled": true},
+		{"id": "s_ii_ascent", "phase": "S_II_ASCENT", "action": "AUTOPILOT_TARGET_ALTITUDE", "target_altitude_m": 185000.0, "enabled": true},
+		{"id": "s_ii_separation", "phase": "S_II_SEPARATION", "action": "STAGE_SEPARATION", "separation_impulse_m_s": 2.0, "enabled": true},
+		{"id": "s_ivb_ignition", "phase": "S_IVB_INSERTION", "action": "IGNITE_ACTIVE_STAGE", "throttle": 1.0, "enabled": true},
+		{"id": "orbital_insertion", "phase": "S_IVB_INSERTION", "action": "ORBITAL_INSERTION", "target_altitude_m": 185000.0, "enabled": true},
+		{"id": "s_ivb_cutoff", "phase": "ORBITAL", "action": "CUTOFF", "enabled": true}
+	]
+
 func add_step(step: Dictionary) -> bool:
 	if steps.size() >= MAX_STEPS or not _valid_step(step):
 		return false
