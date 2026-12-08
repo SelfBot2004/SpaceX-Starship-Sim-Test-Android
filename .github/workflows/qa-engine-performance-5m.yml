@@ -1,4 +1,5 @@
 name: Asterion Engine Performance QA (5 minutes)
+# Run the bounded benchmark against the latest feature-branch revision.
 on:
   push:
     branches:
