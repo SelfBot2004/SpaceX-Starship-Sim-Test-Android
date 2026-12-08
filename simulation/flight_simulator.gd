@@ -320,7 +320,7 @@ func attempt_booster_tower_catch(tower_id: String = "") -> Dictionary:
 func set_manual_override(enabled: bool) -> void:
 	manual_override = enabled
 
-func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: float = 0.0, manual_roll_command: float = 0.0) -> Dictionary:
+func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: float = 0.0, manual_roll_command: float = 0.0, manual_input: Dictionary = {}) -> Dictionary:
 	var dt := clampf(delta_time_s, 0.0, 0.1)
 	var throttle := clampf(manual_throttle, 0.0, 1.0)
 	var pitch := manual_pitch_rad
@@ -351,6 +351,13 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 		if commands.active:
 			throttle = float(commands.throttle)
 			pitch = float(commands.pitch_rad)
+	# Manual pilot inputs are mixed into the active guidance output per axis.
+	# They never cancel the flight plan or disengage the guidance controller.
+	if bool(manual_input.get("throttle_active", false)):
+		throttle = clampf(float(manual_input.get("throttle", throttle)), 0.0, 1.0)
+	if bool(manual_input.get("pitch_trim_active", false)):
+		pitch += float(manual_input.get("pitch_trim_rad", 0.0))
+	pitch = clampf(pitch, -PI, PI)
 	if ship_caught:
 		throttle = 0.0
 		vehicle.powered = false
@@ -391,6 +398,11 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 		if not booster_caught:
 			booster_body.step(dt, booster_throttle, booster_pitch, Vector2.ZERO, -1.0, 0.0, 0.0)
 	sample["autopilot_active"] = (autopilot.mode != AutopilotModel.Mode.OFF or landing_guidance_active or orbital_guidance_active or entry_guidance_active) and not manual_override
+	sample["manual_control_active"] = bool(manual_input.get("throttle_active", false)) or bool(manual_input.get("pitch_trim_active", false)) or absf(manual_roll_command) > 0.0001
+	sample["manual_throttle_active"] = bool(manual_input.get("throttle_active", false))
+	sample["manual_pitch_trim_active"] = bool(manual_input.get("pitch_trim_active", false))
+	sample["manual_pitch_trim_rad"] = float(manual_input.get("pitch_trim_rad", 0.0))
+	sample["guidance_manual_mixing"] = "AXIS_PRIORITY_WITH_PITCH_TRIM"
 	sample["landing_guidance_active"] = landing_guidance_active
 	sample["orbital_guidance_active"] = orbital_guidance_active
 	sample["entry_guidance_active"] = entry_guidance_active
