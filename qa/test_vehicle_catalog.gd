@@ -29,6 +29,8 @@ func _run() -> void:
 		var booster_id := str(pairing.get("booster", {}).get("variant_id", ""))
 		var ship_runtime := catalog.runtime_readiness(ship_id)
 		var booster_runtime := catalog.runtime_readiness(booster_id)
+		_check(bool(ship_runtime.get("ready", false)), "Starship Ship variant has complete simulator mass and propulsion inputs: " + str(ship_runtime.get("missing", [])))
+		_check(bool(booster_runtime.get("ready", false)), "Super Heavy variant has complete simulator mass and propulsion inputs: " + str(booster_runtime.get("missing", [])))
 		var paired_sim = Simulator.new()
 		var pad: Dictionary = registry.launchpads.get("base.starbase_pad_2", {})
 		var profile: Dictionary = registry.mission_profiles.get("base.profile.full_mission", {})
