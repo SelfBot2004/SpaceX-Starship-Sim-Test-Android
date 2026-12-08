@@ -1753,3 +1753,15 @@ The native 2D flight demonstrator now has a separate vertical guidance controlle
 - The automated regression profile checks the 180 m target envelope, touchdown vertical-speed limit, propellant remaining and repeatability.
 - The controller is tuned for the generic test vehicle only. It is not a real launch-vehicle guidance system and is not yet valid for horizontal trajectories, orbital insertion, staging or recovery.
 
+
+
+## 20.31 Numerically propagated pre-launch vertical trajectory (8 December 2026)
+
+The Flight Planner no longer relies on a hand-authored curve for the supported vertical test mission. It now runs a bounded headless prediction using the same `PlanarFlightModel` and `PlanarVerticalAutopilot` used by the live flight demo.
+
+- The prediction produces sampled altitude/downrange waypoints and phase events for ascent, hold and powered descent.
+- Planner performance fields include predicted peak altitude, flight duration, touchdown vertical speed and remaining propellant.
+- The selected engine count and propellant load are included in the propagated vehicle configuration.
+- A plan is blocked if the numerical run cannot reach a controlled touchdown with propellant remaining.
+- The trajectory is still only a single-stage vertical test profile. It is not an orbital, lateral, multi-stage or real-world launch-vehicle prediction.
+
