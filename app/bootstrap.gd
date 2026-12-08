@@ -34,6 +34,7 @@ var time_warp_levels: Array[float] = [1.0, 2.0, 5.0, 10.0]
 var time_warp_index := 0
 var fixed_step_accumulator := 0.0
 var last_sample: Dictionary = {}
+var manual_control_inputs: Dictionary = {}
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED and is_node_ready():
@@ -59,11 +60,13 @@ func _process(delta: float) -> void:
 		return
 	fixed_step_accumulator += minf(delta, 0.1) * time_warp_levels[time_warp_index]
 	while fixed_step_accumulator >= 1.0 / 60.0:
-		var sample: Dictionary
-		if autopilot_enabled:
-			sample = simulator.step(1.0 / 60.0)
-		else:
-			sample = simulator.step(1.0 / 60.0, throttle_control.value, deg_to_rad(pitch_control.value), roll_control.value if simulator.has_feature("base.feature.axial_roll") else 0.0)
+		var sample: Dictionary = simulator.step(
+			1.0 / 60.0,
+			0.0,
+			0.0,
+			roll_control.value if simulator.has_feature("base.feature.axial_roll") else 0.0,
+			manual_control_inputs.duplicate(true)
+		)
 		fixed_step_accumulator -= 1.0 / 60.0
 		last_sample = sample
 		_update_telemetry(sample)
@@ -177,10 +180,10 @@ func _build_playable_console() -> void:
 	pitch_control = _add_slider(slider_row, "PITCH", -90.0, 90.0, 0.0, "°")
 	gimbal_control = _add_slider(slider_row, "GIMBAL", -5.0, 5.0, 0.0, "°")
 	roll_control = _add_slider(slider_row, "AXIAL ROLL", -1.0, 1.0, 0.0, " rate")
-	roll_control.value_changed.connect(_on_manual_control_changed)
+	roll_control.value_changed.connect(_on_manual_roll_changed)
 	gimbal_control.value_changed.connect(_on_gimbal_changed)
-	throttle_control.value_changed.connect(_on_manual_control_changed)
-	pitch_control.value_changed.connect(_on_manual_control_changed)
+	throttle_control.value_changed.connect(_on_manual_throttle_changed)
+	pitch_control.value_changed.connect(_on_manual_pitch_changed)
 
 	var primary_actions := HFlowContainer.new()
 	primary_actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -192,6 +195,7 @@ func _build_playable_console() -> void:
 	_add_button(primary_actions, "SEPARATE", _on_separate)
 	time_warp_button = _add_button(primary_actions, "TIME 1X", _on_cycle_time_warp)
 	pause_button = _add_button(primary_actions, "PAUSE", _on_toggle_pause)
+	_add_button(primary_actions, "AUTO INPUTS", _on_clear_manual_inputs)
 
 	var recovery_actions := HFlowContainer.new()
 	recovery_actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -486,10 +490,11 @@ func _on_hot_stage() -> void:
 
 func _on_separate() -> void:
 	if simulator.separate_stage(2.0):
-		autopilot_enabled = false
-		simulator.stop_plan()
-		simulator.set_manual_override(true)
-		status_label.text = "STAGE SEPARATION — %s ACTIVE" % simulator.stack.active_stage().display_name
+		if simulator.plan_running and simulator.current_step_index < simulator.flight_plan.steps.size():
+			var current_step: Dictionary = simulator.flight_plan.steps[simulator.current_step_index]
+			if str(current_step.get("action", "")) == "STAGE_SEPARATION":
+				simulator._advance_event_step()
+		status_label.text = "MANUAL STAGE SEPARATION — FLIGHT GUIDANCE RETAINED"
 		engine_button.text = "SHIP ENGINE"
 	else:
 		status_label.text = "STAGE SEPARATION UNAVAILABLE"
@@ -503,11 +508,29 @@ func _on_cycle_time_warp() -> void:
 	time_warp_index = (time_warp_index + 1) % time_warp_levels.size()
 	time_warp_button.text = "TIME %sX" % str(time_warp_levels[time_warp_index])
 
-func _on_manual_control_changed(_value: float) -> void:
-	if autopilot_enabled or simulator.plan_running or simulator.entry_guidance_active or simulator.landing_guidance_active or simulator.orbital_guidance_active:
-		autopilot_enabled = false
-		simulator.set_manual_override(true)
-		status_label.text = "MANUAL OVERRIDE — GUIDANCE SUSPENDED"
+func _on_manual_throttle_changed(value: float) -> void:
+	manual_control_inputs["throttle_active"] = true
+	manual_control_inputs["throttle"] = clampf(value, 0.0, 1.0)
+	if simulator != null and (autopilot_enabled or simulator.plan_running or simulator.entry_guidance_active or simulator.landing_guidance_active or simulator.orbital_guidance_active):
+		status_label.text = "MANUAL THROTTLE INPUT — ATTITUDE GUIDANCE REMAINS ACTIVE"
+
+func _on_manual_pitch_changed(value: float) -> void:
+	manual_control_inputs["pitch_trim_active"] = true
+	manual_control_inputs["pitch_trim_rad"] = deg_to_rad(value)
+	if simulator != null and (autopilot_enabled or simulator.plan_running or simulator.entry_guidance_active or simulator.landing_guidance_active or simulator.orbital_guidance_active):
+		status_label.text = "MANUAL PITCH TRIM — AUTOPILOT CONTINUES GUIDANCE"
+
+func _on_manual_roll_changed(_value: float) -> void:
+	if simulator != null and (autopilot_enabled or simulator.plan_running or simulator.booster_recovery_active):
+		status_label.text = "MANUAL ROLL INPUT — OTHER GUIDANCE CHANNELS RETAINED"
+
+func _on_clear_manual_inputs() -> void:
+	manual_control_inputs.clear()
+	throttle_control.value = 0.0
+	pitch_control.value = 0.0
+	roll_control.value = 0.0
+	manual_control_inputs.clear()
+	status_label.text = "MANUAL INPUTS CLEARED — GUIDANCE HAS CONTROL"
 
 func _on_gimbal_changed(value: float) -> void:
 	if simulator != null:
