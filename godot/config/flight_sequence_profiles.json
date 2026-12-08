@@ -199,7 +199,10 @@
           "t_plus_s": 162.3,
           "altitude_m": 66700,
           "ignition_t_plus_s": 163.2,
-          "event": "S_IC_S_II_SEPARATION"
+          "event": "S_IC_S_II_SEPARATION",
+          "jettison_mass_kg": 164381,
+          "jettison_dry_mass_kg": 131036,
+          "expected_residual_propellant_kg": 33262
         },
         {
           "from_stage_order": 1,
@@ -207,7 +210,10 @@
           "t_plus_s": 549,
           "altitude_m": 187400,
           "ignition_t_plus_s": 555.4,
-          "event": "S_II_S_IVB_SEPARATION"
+          "event": "S_II_S_IVB_SEPARATION",
+          "jettison_mass_kg": 43436,
+          "jettison_dry_mass_kg": 39430.2,
+          "expected_residual_propellant_kg": 3521.8
         }
       ],
       "telemetry_samples": [
@@ -426,7 +432,71 @@
         "c3_m2_s2": -1487528,
         "inclination_deg": 31.386,
         "descending_node_deg": 121.85
-      }
+      },
+      "mass_telemetry_source": "AS-506 Apollo 11 Launch Vehicle Flight Evaluation Report, Tables 20-1 and 20-9. Masses are reported as actual postflight reconstructed values; stage/interstage separation mass components remain distinct.",
+      "mass_checkpoints": [
+        {
+          "t_plus_s": -6.4,
+          "event": "S_IC_GROUND_IGNITION",
+          "total_vehicle_mass_kg": 2938315
+        },
+        {
+          "t_plus_s": 0.3,
+          "event": "HOLDDOWN_ARM_RELEASE",
+          "total_vehicle_mass_kg": 2899008
+        },
+        {
+          "t_plus_s": 135.2,
+          "event": "S_IC_CENTER_ENGINE_CUTOFF",
+          "total_vehicle_mass_kg": 1110189
+        },
+        {
+          "t_plus_s": 161.63,
+          "event": "S_IC_OUTBOARD_ENGINE_CUTOFF",
+          "total_vehicle_mass_kg": 827292
+        },
+        {
+          "t_plus_s": 162.3,
+          "event": "S_IC_S_II_SEPARATION_PRE_JETTISON",
+          "total_vehicle_mass_kg": 823625,
+          "stage_jettison_mass_kg": 164381,
+          "post_separation_upper_stack_mass_kg": 659244
+        },
+        {
+          "t_plus_s": 163.54,
+          "event": "S_II_START_COMMAND",
+          "second_flight_stage_mass_kg": 658363
+        },
+        {
+          "t_plus_s": 549,
+          "event": "S_II_S_IVB_SEPARATION",
+          "second_flight_stage_mass_kg": 213757,
+          "stage_jettison_mass_kg": 43436,
+          "interstage_dry_mass_kg": 3180,
+          "interstage_propellant_kg": 484,
+          "post_separation_third_flight_stage_mass_kg": 166609
+        },
+        {
+          "t_plus_s": 555.4,
+          "event": "S_IVB_FIRST_IGNITION",
+          "third_flight_stage_mass_kg": 166571
+        },
+        {
+          "t_plus_s": 699.34,
+          "event": "S_IVB_FIRST_CUTOFF",
+          "third_flight_stage_mass_kg": 135182
+        },
+        {
+          "t_plus_s": 9856.2,
+          "event": "S_IVB_SECOND_IGNITION",
+          "third_flight_stage_mass_kg": 134046
+        },
+        {
+          "t_plus_s": 10203.07,
+          "event": "S_IVB_SECOND_CUTOFF",
+          "third_flight_stage_mass_kg": 63189
+        }
+      ]
     },
     "SATURN_GENERIC": {
       "family": "saturn",
