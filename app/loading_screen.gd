@@ -8,6 +8,8 @@ var progress_bar: ProgressBar
 var status_label: Label
 var request_started := false
 var scene_transition_started := false
+var elapsed_s := 0.0
+const MINIMUM_DISPLAY_TIME_S := 0.35
 
 func _ready() -> void:
 	_build_loading_screen()
@@ -18,13 +20,18 @@ func _ready() -> void:
 	request_started = true
 	Diagnostics.info("app", "Flight scene loading requested", {"scene": FLIGHT_SCENE_PATH})
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	elapsed_s += maxf(0.0, delta)
 	if not request_started or scene_transition_started:
 		return
 	var progress: Array = []
 	var status := ResourceLoader.load_threaded_get_status(FLIGHT_SCENE_PATH, progress)
 	if not progress.is_empty() and progress_bar != null:
 		progress_bar.value = clampf(float(progress[0]) * 100.0, 0.0, 100.0)
+	if status == ResourceLoader.THREAD_LOAD_LOADED and elapsed_s < MINIMUM_DISPLAY_TIME_S:
+		if progress_bar != null:
+			progress_bar.value = maxf(progress_bar.value, 90.0)
+		return
 	match status:
 		ResourceLoader.THREAD_LOAD_LOADED:
 			var packed := ResourceLoader.load_threaded_get(FLIGHT_SCENE_PATH) as PackedScene
