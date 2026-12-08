@@ -1741,3 +1741,15 @@ The project startup scene has now been changed to the native 2D application shel
 
 The new main scene is an architectural milestone, not a completed game. The planar flight demonstrator remains a single generic vehicle with simplified physics. Orbital propagation, validated autopilot guidance, multi-stage missions, stage separation, multiple launch sites, payload deployment, recovery infrastructure, full save integration and the final 2.5D art pipeline remain future implementation work.
 
+
+
+## 20.30 Planar vertical autopilot and controlled manual override (8 December 2026)
+
+The native 2D flight demonstrator now has a separate vertical guidance controller. It executes a bounded test profile: powered ascent toward the selected altitude, a short hold, then controlled powered descent and touchdown. The controller uses the authoritative planar state and returns throttle commands; it does not use sprite or camera transforms.
+
+- The Flight Planner can launch the supported profile with autopilot or enter manual control.
+- The flight panel exposes an AUTO PROFILE control.
+- Touching the throttle or pitch slider immediately cancels autopilot and returns control to the player.
+- The automated regression profile checks the 180 m target envelope, touchdown vertical-speed limit, propellant remaining and repeatability.
+- The controller is tuned for the generic test vehicle only. It is not a real launch-vehicle guidance system and is not yet valid for horizontal trajectories, orbital insertion, staging or recovery.
+
