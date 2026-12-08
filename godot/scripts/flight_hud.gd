@@ -483,3 +483,8 @@ func update_telemetry(data: Dictionary) -> void:
 		var running := bool(states[index])
 		engine_buttons[index].text = "E%d  %s" % [index + 1, "ON" if running else "OFF"]
 		engine_buttons[index].disabled = float(data.get("fuel_kg", 0.0)) <= 0.0 and not running
+
+
+func set_pause_state(paused: bool) -> void:
+	if pause_button != null:
+		pause_button.text = "RESUME" if paused else "PAUSE"
