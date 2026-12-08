@@ -104,3 +104,8 @@ Unless a separate licence is provided, do not assume that this repository's orig
 *Build. Launch. Reach Orbit.*
 
 </div>
+
+
+## Working cadence and shift handover
+
+During active development, AI agents are required to check in with the user at least every 10 minutes, submit coherent code changes in small commits, and update the [live AI handover](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/blob/development/docs/AI_HANDOVER.md) with the exact point reached, tests, blockers, direct file links and next action. This cadence cannot run autonomously after a chat session has ended; the committed handover preserves continuity.

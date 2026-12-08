@@ -71,3 +71,13 @@ This is mandatory even when work is incomplete or a test fails. Never claim the 
 - Research and catalogue the full vehicle family/variant set. Ten families are priority deep-research targets, not a cap on the catalogue. Audit reported totals such as 41 variants and 67 profiles against actual data and runtime registration before reporting them as facts.
 - Technical dossiers must source dimensions, mass, propellant, engines, thrust/ISP, staging, performance, mission and recovery data. Classify evidence and digitise historical telemetry only where traceable source data exists.
 - Preserve 40–80 complete automated flights and ten physical Galaxy A15 acceptance tests as separate gates. Add a three-minute core regression sweep and five-minute performance soak as supplementary tests.
+
+## Ten-minute work-cycle and handover cadence
+
+- During an active development session, check in with the user at least every 10 minutes. Give a factual update: task, completed work, current work, files changed, tests/results, blockers and next action. Do not send empty progress messages.
+- At each checkpoint, finish and commit the coherent code submission completed in that interval where possible. Include relevant tests and project records in the same checkpoint commit where practical. Keep commits small and reviewable.
+- If a change is incomplete or unsafe to submit as complete, label it WIP or leave it uncommitted and state exact files, unfinished behaviour and risks. Never claim a code submission was made when it was not.
+- Immediately after each code commit, refresh docs/AI_HANDOVER.md with exact branch/commit, files changed, tests/results, blocker and next concrete action. Append to DEVELOPMENT_LOG.md and QA_TEST_REGISTER.md as applicable.
+- The handover must include direct GitHub links to the branch, latest commit, active workflow, failing test, relevant source files, plans/research and a compact repository map.
+- Before stopping or losing context, perform a final checkpoint and handover update, even if the larger feature remains unfinished.
+- This cadence applies while an AI session is actively running. ChatGPT cannot guarantee autonomous wake-ups, messages or continued work after the session ends or the app closes. Never claim background check-ins are running; committed handovers bridge sessions.

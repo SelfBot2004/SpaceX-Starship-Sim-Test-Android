@@ -68,3 +68,13 @@ Chronological project record. **Append new entries; do not erase or rewrite hist
 - Run #1060 (ID 48186688078) was QUEUED on commit 649cbc5f422790d9cb7ed16492ccda3bd5dbde5d at the time of observation.
 - Updated AI_HANDOVER.md and QA_TEST_REGISTER.md with the observed run outcomes. No source code or tests changed and no tests were executed in this documentation-only checkpoint.
 - Next action remains root-cause diagnosis of the repeated end-to-end mission failure, then implement approved V1 scope in tested slices.
+
+## 2026-12-08 — Ten-minute work cadence and practical shift handover
+
+- Starting branch/HEAD: development / e3f9288ce08e4e45f0f914a280e98c13e206081a.
+- User explicitly requested check-ins at least every 10 minutes during active development, with each interval ending in a coherent code submission/commit and a refreshed handover explaining the exact point reached and next action.
+- Added the cadence to AGENTS.md and docs/AI_INSTRUCTIONS.md. Expanded docs/AI_HANDOVER.md with a practical job sheet, exact current blocker, source/test/CI links and repository map.
+- Handover points directly to the failing end-to-end test, simulator, flight plan, Ship entry/landing, booster recovery/catch systems, focused regression tests and project docs.
+- Documented that autonomous background wake-ups/check-ins cannot be guaranteed after a chat/session closes. The 10-minute cadence applies during active work; the committed handover bridges sessions.
+- Documentation-only update. No simulation source/tests changed. No tests/builds run. Latest observed CI before this commit: #1061 (48186845597) in progress on starting HEAD e3f9288ce08e4e45f0f914a280e98c13e206081a.
+- Next task remains diagnosis of integrated Starship/Super Heavy mission failure. Do not weaken acceptance assertion.

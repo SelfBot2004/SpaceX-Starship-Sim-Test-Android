@@ -3,15 +3,28 @@
 > **Mandatory entry point for every AI agent, coding assistant or developer taking over this repository.**
 > Read this file, then read `AGENTS.md` and `docs/AI_INSTRUCTIONS.md` before making changes. You must keep these records current throughout your work and leave a usable handover when stopping.
 
+## Mandatory 10-minute check-in and code handover cadence
+
+**User requirement:** while actively working, check in at least every 10 minutes, finish a coherent code submission, commit it, then update this handover so another AI can pick up immediately. Treat this like a practical shift handover: no mystery about the task, tools/files, point reached or next operation.
+
+At each 10-minute checkpoint:
+1. Send a concise progress report: task, concrete progress, files changed, tests/results, blocker and next action.
+2. Finish and commit the coherent code/test chunk reached during that interval. Keep commits small and reviewable.
+3. If a change is incomplete or unsafe to call complete, label it WIP or leave it uncommitted and describe exactly what remains.
+4. Update this file to the exact new HEAD and link the commit, changed files, relevant tests and CI run.
+5. Append to DEVELOPMENT_LOG.md and QA_TEST_REGISTER.md as applicable.
+
+Before stopping, perform a final checkpoint. Never say tests passed unless run. **This cadence applies during an active session only:** ChatGPT cannot guarantee autonomous wake-ups or messages after the chat/session ends or the app closes. Do not claim background monitoring is active; the committed handover bridges sessions.
+
 ## Last verified repository snapshot
 
 - Repository: `SelfBot2004/SpaceX-Starship-Sim-Test-Android`
 - Working branch: `development`
-- Last repository HEAD inspected before this scope-reconciliation update: `188b3ca898c078fb831debf6ddff537d6bfc5a78`. This update will create a new documentation commit; refresh branch HEAD after it is committed.
+- Last repository HEAD inspected before this cadence update: `e3f9288ce08e4e45f0f914a280e98c13e206081a`. This documentation update creates a new commit; refresh HEAD afterwards.
 - Latest source-code commit currently identified: `20c2bdfe9e399505b5d92a74621b9d4e69c6dde8` (8 Dec 2026, 22:37 UTC).
 - Commits after the source-code commit are documentation-only handover/logging updates. No later simulation/vehicle source changes were found in the checked commit history.
-- Latest completed workflow observed: [#1059](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48186346329), run ID `48186346329`, on documentation commit `75baadebbc382d5d3fcd0005dbac315538f2b381`; conclusion **FAILED** on the same end-to-end Ship touchdown assertion. Latest run [#1060](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48186688078), ID `48186688078`, on commit `649cbc5f422790d9cb7ed16492ccda3bd5dbde5d`, was **QUEUED** at the latest observation. This checkpoint update may trigger another run; refresh Actions before relying on the status.
-- Runs #1052–#1057 were cancelled/superseded during successive documentation pushes. Runs #1058 and #1059 both failed on the same end-to-end mission assertion and produced no APK. Run #1060 was queued at the latest observation.
+- Latest workflow observed before this documentation update: [#1061](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48186845597), run ID `48186845597`, on exact HEAD `e3f9288ce08e4e45f0f914a280e98c13e206081a`; status **IN PROGRESS** at observation. Previous #1059 failed on the repeated mission assertion; #1060 was cancelled. Refresh Actions before relying on this state.
+- Runs #1052–#1057 were cancelled/superseded during docs pushes. Runs #1058 and #1059 failed on the same end-to-end mission assertion and produced no APK. Run #1060 was cancelled. Run #1061 was in progress on HEAD `e3f9288`.
 - Previous source validation [#1045](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48178459007) **FAILED** on source commit `20c2bdfe9e399505b5d92a74621b9d4e69c6dde8`.
 - No successful APK artifact or physical Galaxy A15 device validation has been established.
 - This documentation refresh creates another commit and may trigger CI asynchronously. No result for that new commit is recorded in this snapshot. **Refresh branch HEAD and latest workflow runs before continuing**; do not assume any pending/in-progress run above validates the current HEAD.
@@ -108,3 +121,89 @@ Treat these as documented/code/test evidence, not blanket proof of vehicle compl
 ## Handover update rule
 
 At the end of every meaningful development wave, update the handover and relevant registers in the same work session. Before stopping, record exact branch/commit, files changed, what works, what failed, tests actually run, unresolved issues and the next concrete action. Never leave the next AI to infer whether an operation succeeded.
+
+
+## Active job sheet — exact next task and source map
+
+### Current job
+
+- **Active wave:** diagnose and repair the integrated default Starship/Super Heavy end-to-end mission.
+- **Status:** BLOCKED / IN PROGRESS. The end-to-end test repeatedly fails; root cause has not been proven.
+- **Last source-code commit identified:** [20c2bdfe9e399505b5d92a74621b9d4e69c6dde8](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/20c2bdfe9e399505b5d92a74621b9d4e69c6dde8). Later commits were documentation-only at last inspection; verify current history before assuming this remains true.
+- **Failing acceptance test:** [qa/test_mission_end_to_end.gd](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/blob/development/qa/test_mission_end_to_end.gd).
+- **Primary runtime files:** [flight_simulator.gd](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/blob/development/simulation/flight_simulator.gd), [flight_plan.gd](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/blob/development/simulation/flight_plan.gd), [flight_state.gd](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/blob/development/simulation/flight_state.gd), [entry_guidance.gd](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/blob/development/simulation/entry_guidance.gd), [landing_guidance.gd](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/blob/development/simulation/landing_guidance.gd), [booster_recovery_guidance.gd](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/blob/development/simulation/booster_recovery_guidance.gd), [catch_tower_registry.gd](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/blob/development/simulation/catch_tower_registry.gd).
+- **Focused tests:** [flight execution](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/blob/development/qa/test_flight_execution.gd), [entry guidance](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/blob/development/qa/test_entry_guidance.gd), [landing guidance](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/blob/development/qa/test_landing_guidance.gd), [booster recovery](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/blob/development/qa/test_booster_recovery_guidance.gd), [catch tower registry](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/blob/development/qa/test_catch_tower_registry.gd), [vehicle staging](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/blob/development/qa/test_vehicle_staging.gd), [orbital guidance](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/blob/development/qa/test_orbital_guidance.gd).
+- **CI history:** [#1045](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48178459007), [#1058](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48184394359), [#1059](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48186346329) failed at `Default mission completes ship return and safe touchdown`. [#1061](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48186845597) was running on the last observed HEAD; check its final result and the newest run first.
+- **Observed failure telemetry:** active stage `starship`; altitude `156326.953125 m`; speed `7580.74267578125 m/s`; maximum altitude `195000.125 m`; simulation time `6763.20000000707 s`; `landed=false`; `booster_separated=true`; `booster_recovery_seen=true`; `booster_catch_seen=false`; `entry_guidance_seen=true`; `orbital_guidance_seen=true`; `plan_running=true`. This is symptom evidence, not a diagnosis.
+- **Do not:** weaken/remove the assertion, fake landing/catch flags, treat recovery-guidance tests as proof of integrated catch, or count unit tests as full flights.
+
+### Exact next actions
+
+1. Refresh development HEAD, newest Actions runs and active job logs. Confirm #1061 result and whether a newer run exists.
+2. Read the complete failing test and default mission/profile data. Trace Ship state transitions from orbit through deorbit, entry and landing; separately trace booster recovery and catch eligibility/contact.
+3. Reproduce the failure and capture intermediate state transitions. Establish whether Ship and booster symptoms share a cause or are independent.
+4. Add targeted regression test(s), fix the proven cause, run focused tests and then full CI.
+5. Commit each coherent code/test chunk and check in with the user at least every 10 minutes; refresh this job sheet at each checkpoint.
+6. Then continue balanced Starship/Super Heavy and Saturn V tiered development. Saturn V remains the first historic vehicle ahead of Neutron.
+
+### Repository structure — quick navigation
+
+Repository: [GitHub](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android) · [development branch](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/tree/development) · [full tree](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/tree/development).
+
+```text
+AGENTS.md                         Mandatory repository-wide agent rules
+README.md                         Project overview and links
+project.godot                     Godot project configuration
+export_presets.cfg                Android/export presets
+app/                              Bootstrap, diagnostics, flight-view integration
+  bootstrap.gd                    Application startup
+  flight_view.gd                  Flight screen integration
+  vehicle_sprite_layer.gd         Sprite presentation
+scenes/main.tscn                  Main scene
+simulation/                       Physics, guidance, state and vehicle systems
+  flight_simulator.gd             Integrated simulation loop
+  flight_model.gd                 Flight dynamics
+  flight_state.gd                 Runtime state
+  flight_plan.gd                  Flight-plan execution
+  entry_guidance.gd               Atmospheric entry
+  landing_guidance.gd             Ship landing
+  booster_recovery_guidance.gd     Booster recovery
+  catch_tower_registry.gd         Tower catch registry/eligibility
+  orbital_guidance.gd             Orbital guidance
+  vehicle_catalog.gd              Vehicle catalogue/runtime assembly
+  content_registry.gd             Modular content registry
+data/                             JSON catalogues, profiles, schemas and packs
+  vehicles/                       Per-family vehicle directories
+  content_packs/base/             Base vehicle/content pack
+  content_packs/saturn/           Saturn pack
+  flight_profiles/                Flight and mission profiles
+  engines/                         Engine configuration/reference data
+  facilities/                      Launch complex/location data
+  recovery/                        Recovery profiles
+  schemas/                          Data contracts and validation
+assets/                           Sprite, visual and branding assets
+qa/                               Godot QA tests and runners
+  test_mission_end_to_end.gd      Current failing integrated acceptance test
+  test_*_guidance.gd              Focused guidance/recovery tests
+  flight_campaign_matrix.json     Full-flight campaign definitions
+  DEVICE_ACCEPTANCE.md            Physical Android acceptance plan
+android/                          Android build/export notes
+docs/                             Product plan, research and status records
+  DEVELOPMENT_PLAN.md             Approved scope and phases
+  AI_HANDOVER.md                  Live operational job sheet
+  AI_INSTRUCTIONS.md              AI workflow rules
+  DEVELOPMENT_LOG.md              Append-only work history
+  QA_TEST_REGISTER.md             Test/build/CI evidence
+  VEHICLE_COMPLETION_MATRIX.md    Vehicle/subsystem status
+  research/                       Technical studies and sources
+.github/                          GitHub Actions workflows
+```
+
+Useful docs: [development plan](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/blob/development/docs/DEVELOPMENT_PLAN.md) · [AI instructions](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/blob/development/docs/AI_INSTRUCTIONS.md) · [development log](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/blob/development/docs/DEVELOPMENT_LOG.md) · [QA register](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/blob/development/docs/QA_TEST_REGISTER.md) · [vehicle matrix](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/blob/development/docs/VEHICLE_COMPLETION_MATRIX.md) · [research archive index](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/blob/development/docs/RESEARCH_ARCHIVE_INDEX.md).
+
+### State after this documentation task
+
+- The code task was not advanced in this documentation-only update. Start with the integrated mission failure diagnosis above.
+- No gameplay source or tests were changed; no tests were run in this update.
+- Last observed CI was #1061 IN PROGRESS on starting HEAD. Refresh status.
+- First user check-in is due no later than 10 minutes after active work begins, then every 10 minutes.

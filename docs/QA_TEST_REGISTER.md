@@ -108,3 +108,12 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 
 - Starting branch/HEAD: development / 649cbc5f422790d9cb7ed16492ccda3bd5dbde5d.
 - This update records #1059 as a failure and #1060 as queued at observation. No gameplay source or tests changed. No tests/builds were run for this documentation-only checkpoint.
+
+
+## 2026-12-08 — Documentation-only handover cadence update
+
+- Starting branch/commit: development / e3f9288ce08e4e45f0f914a280e98c13e206081a.
+- Change: added 10-minute active-session check-in and coherent code-submission cadence; expanded handover with direct source/test/CI links and repository map.
+- Tests/builds executed: none. No gameplay source or tests changed.
+- Latest observed workflow before this docs commit: #1061, run ID 48186845597, status IN PROGRESS on starting HEAD. This does not validate the new documentation commit; refresh the newest run after commit.
+- No APK artifact or physical-device test was produced by this documentation-only change.

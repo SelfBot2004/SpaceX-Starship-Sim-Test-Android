@@ -144,3 +144,33 @@ The user-facing handover must be concise and factual:
 6. Confirm which GitHub logs/registers were updated.
 
 The repository is the durable source of truth. Chat messages are not a substitute for updating it.
+
+
+## 9. Ten-minute check-in, code submission and handover cadence
+
+The user wants a practical shift handover: a worker should be able to put the tools down, leave the job in a known state, and the next worker should pick up the correct tool and continue without guesswork.
+
+### Every 10 minutes during an active session
+
+1. Send the user a concise progress check-in: exact task, concrete progress, files touched, tests/results, blockers and next action.
+2. Finish and commit the coherent code submission reached in that interval. Include relevant tests and project records where practical. Prefer small, reviewable commits.
+3. If the change is incomplete or unsafe to treat as done, label it WIP or leave it uncommitted; list exact files, incomplete behaviour and risks. Never label WIP as implemented or tested.
+4. Immediately update docs/AI_HANDOVER.md with exact new HEAD, commit URL, branch, files changed, test commands/results, active CI link, exact point reached and next action.
+5. Append to docs/DEVELOPMENT_LOG.md and docs/QA_TEST_REGISTER.md where appropriate. Preserve failures; append new outcomes rather than erasing history.
+
+### Required handover quality
+
+The handover is an operational job sheet, not a vague project summary. It must let a replacement AI resume without asking what the previous AI was doing. Include:
+- Exact repository URL, branch, HEAD SHA and commit link.
+- Exact active task/development wave; what was inspected, changed and deliberately not changed.
+- Current task status using the project status vocabulary.
+- Files changed and purpose of each; direct links to source, tests, plans, research and data.
+- Exact test commands, run IDs, URLs, outcomes and relevant log excerpts. Explicitly state when a test was not run.
+- Current blocker/root-cause status, evidence, unproven hypotheses and things that must not be changed.
+- One ordered concrete next action, followed by dependent steps.
+- Compact repository map showing app code, simulation, tests, data, vehicle definitions, assets, Android config and docs.
+- Newest CI status and its commit SHA. Distinguish old-run results from validation of current HEAD.
+
+### Session boundary limitation
+
+Ten-minute check-ins are required while the agent is actively working in an open session. The agent cannot guarantee autonomous background wake-ups, messages or continued execution after the session/app closes. Never claim background monitoring is active. The committed checkpoint and detailed handover provide continuity between sessions.
