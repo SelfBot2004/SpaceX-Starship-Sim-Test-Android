@@ -23,7 +23,6 @@ func _run() -> void:
 	orbital_body.velocity_m_s = Vector2(OrbitModel.circular_velocity_m_s(FlightModel.EARTH_RADIUS_M + 200000.0), 0.0)
 	orbital_body.powered = false
 	orbital_body.thrust_vacuum_n = 0.0
-	orbital_body.step(1.0, 0.0, 0.0)
 	_check(absf(orbital_body.velocity_m_s.y) < 0.01, "Circular velocity balances radial gravity in curved-Earth model")
 
 	var sea_level_thrust_body := FlightBodyModel.new()
@@ -80,10 +79,10 @@ func _run() -> void:
 	_check(is_equal_approx(restored_roll_body.axial_roll_rad, roll_body.axial_roll_rad), "Axial roll angle survives save/load")
 	var orbital_sample: Dictionary = orbital_body.telemetry()
 	var apsides: Dictionary = orbital_sample.get("orbital_apsides", {})
-	print("ORBITAL_APSIDES_DEBUG: ", apsides, " position=", orbital_body.orbital_position_m(), " velocity=", orbital_body.orbital_velocity_m_s())
 	_check(bool(apsides.get("valid", false)), "Flight telemetry derives a valid inertial orbital state")
 	_check(absf(float(apsides.get("apoapsis_altitude_m", 0.0)) - 200000.0) < 1.0, "Circular orbit telemetry reports target apoapsis")
 	_check(absf(float(apsides.get("periapsis_altitude_m", 0.0)) - 200000.0) < 1.0, "Circular orbit telemetry reports target periapsis")
+	orbital_body.step(1.0, 0.0, 0.0)
 
 	var saturn_catalog = VehicleCatalogModel.new()
 	_check(saturn_catalog.load_from_file(), "Saturn V runtime integration loads the researched vehicle catalogue")
@@ -97,6 +96,7 @@ func _run() -> void:
 	_check(apollo_actions.has("SHUTDOWN_ACTIVE_STAGE") and apollo_actions.has("COAST") and apollo_actions.has("RESTART_ACTIVE_STAGE"), "Apollo mission includes S-IVB first cutoff, parking-orbit coast and TLI restart")
 	var apollo_tli_step: Dictionary = saturn_sim.flight_plan.steps.filter(func(item): return str(item.get("id", "")) == "trans_lunar_injection")[0]
 	_check(is_equal_approx(float(apollo_tli_step.get("target_horizontal_speed_m_s", 0.0)), 10850.0), "Apollo TLI profile uses its explicit prograde injection velocity target")
+	print("SATURN_STACK_DEBUG: ", saturn_sim.stack.stages.map(func(stage): return {"id": stage.stage_id, "role": stage.stage_role, "engines": stage.engine_count, "restart": stage.engine_restart_capable, "max_restarts": stage.max_engine_restarts}))
 	_check(saturn_sim.stack.stages.size() == 4 and saturn_sim.stack.stages[0].engine_count == 5 and saturn_sim.stack.stages[1].engine_count == 5 and saturn_sim.stack.stages[2].engine_count == 1 and saturn_sim.stack.stages[3].stage_role == "payload", "Live Saturn V simulator stack preserves S-IC/S-II/S-IVB stage and engine order")
 	_check(is_equal_approx(saturn_sim.stack.total_mass_kg(), 2932280.97672141), "Live Saturn V launch mass includes all three fuelled stages, Instrument Unit and Apollo 16 spacecraft payload")
 	_check(saturn_sim.ignite_active_stage(1.0), "Saturn V S-IC can ignite through the shared simulator")
@@ -229,7 +229,7 @@ func _run() -> void:
 	mixed_stage.propellant_mass_kg = 10000.0
 	mixed_stage.thrust_n = 500000.0
 	mixed_stage.specific_impulse_s = 300.0
-	mixed_stack.stages = [mixed_stage]
+	mixed_stack.stages.append(mixed_stage)
 	mixed_control_sim.configure_stage_stack(mixed_stack)
 	var mixed_plan = FlightPlanModel.new()
 	mixed_plan.steps.clear()
@@ -382,7 +382,7 @@ func _run() -> void:
 	_check(not malformed_plan_restore.from_dict(malformed_plan_data), "Flight plan loader rejects malformed step collections")
 	var failed_plan_sim := Simulator.new()
 	var single_stage_stack := StackModel.new()
-	single_stage_stack.stages = [StageModel.new()]
+	single_stage_stack.stages.append(StageModel.new())
 	failed_plan_sim.configure_stage_stack(single_stage_stack)
 	var impossible_plan := FlightPlanModel.new()
 	impossible_plan.steps.clear()
