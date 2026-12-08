@@ -43,16 +43,26 @@ func compute(altitude_m: float, horizontal_speed_m_s: float, vertical_speed_m_s:
 	var speed_error := target_speed - horizontal_speed_m_s
 	var altitude_error := target_altitude_m - altitude_m
 	var desired_vertical_speed := clampf(altitude_error * altitude_gain, -150.0, 250.0)
-	var ax := velocity_gain * speed_error
-	var ay := vertical_velocity_gain * (desired_vertical_speed - vertical_speed_m_s)
-	var gravity := FlightModelRef.gravitational_acceleration_m_s2(FlightModelRef.EARTH_MU, radius)
-	var effective_radial_gravity := gravity - horizontal_speed_m_s * horizontal_speed_m_s / radius
-	ay += effective_radial_gravity
-	var required_acceleration := Vector2(ax, ay).length()
 	var maximum_acceleration := maxf(0.1, thrust_n / maxf(1.0, mass_kg))
-	var pitch := atan2(ax, ay)
-	var throttle := clampf(required_acceleration / maximum_acceleration, 0.0, 1.0)
-	var complete := absf(speed_error) <= velocity_tolerance_m_s and absf(vertical_speed_m_s) <= vertical_speed_tolerance_m_s and absf(altitude_error) <= 5000.0
+	var pitch: float
+	var throttle: float
+	var complete: bool
+	if target_horizontal_speed_m_s > 0.0:
+		# Translunar injection is a prograde energy-adding burn, not circular-orbit altitude hold.
+		pitch = PI * 0.5
+		var commanded_acceleration := maxf(0.0, speed_error * velocity_gain)
+		throttle = clampf(commanded_acceleration / maximum_acceleration, 0.0, 1.0)
+		complete = absf(speed_error) <= velocity_tolerance_m_s
+	else:
+		var ax := velocity_gain * speed_error
+		var ay := vertical_velocity_gain * (desired_vertical_speed - vertical_speed_m_s)
+		var gravity := FlightModelRef.gravitational_acceleration_m_s2(FlightModelRef.EARTH_MU, radius)
+		var effective_radial_gravity := gravity - horizontal_speed_m_s * horizontal_speed_m_s / radius
+		ay += effective_radial_gravity
+		var required_acceleration := Vector2(ax, ay).length()
+		pitch = atan2(ax, ay)
+		throttle = clampf(required_acceleration / maximum_acceleration, 0.0, 1.0)
+		complete = absf(speed_error) <= velocity_tolerance_m_s and absf(vertical_speed_m_s) <= vertical_speed_tolerance_m_s and absf(altitude_error) <= 5000.0
 	return {
 		"active": true,
 		"throttle": throttle,
