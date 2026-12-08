@@ -9,14 +9,16 @@ The project now boots into a native 2D Asterion application shell. The legacy 3D
 - `godot/scripts/planar_flight_state.gd`: authoritative planar position, velocity, attitude, mass and propellant state.
 - `godot/scripts/planar_flight_model.gd`: headless fixed-step force and mass-flow integrator, independent of Node2D/Node3D transforms.
 - `godot/scripts/planar_vertical_autopilot.gd`: deterministic vertical ascent, altitude hold and powered-descent controller with bounded throttle commands and manual override.
+- `godot/scripts/starship_return_autopilot.gd`: first-pass Starship-specific return phase controller covering entry attitude, belly-flop, engine-start interlock, landing flip, powered landing, tower alignment and capture gating. This is currently a guidance state-machine prototype, not yet connected to the live flight integrator or a validated Starship aerodynamic model.
 - `godot/scripts/flight_plan_model.gd`: propagates the selected vertical mission through the same planar physics and autopilot code, returns trajectory waypoints and predicted touchdown/performance data, and blocks launch if the profile cannot complete with the selected propellant.
-- `godot/scripts/planar_flight_demo.gd` and `godot/scenes/planar_flight_demo.tscn`: side-on 2D flight view with a basic rocket silhouette, ground/pad, trajectory trace, two-axis presentation-only altitude/downrange tracking, throttle and pitch sliders, ignition/cutoff, reset and telemetry.
+- `godot/scripts/planar_flight_demo.gd` and `godot/scenes/planar_flight_demo.tscn`: side-on 2D flight view with a basic rocket silhouette, ground/pad, trajectory trace, two-axis presentation-only altitude/downrange tracking, throttle and pitch sliders, ignition/cutoff, reset and telemetry. Four independent flap visuals now move smoothly toward commanded deflections; the engine plume has a layered core/outer shape with bounded deterministic flicker. Both effects are visual-only until linked to Starship guidance and engine state.
 - `godot/scripts/asterion_2d_main.gd` and `godot/scenes/asterion_2d_main.tscn`: native Node2D application entry point using the existing Asterion navigation shell, with no 3D world nodes.
 - `godot/project.godot` now launches `asterion_2d_main.tscn` by default. The older `godot/scenes/main.tscn` and `godot/scripts/main.gd` remain as the legacy 3D flight-test scene and are still covered by their own smoke test.
 - The native 2D main scene exposes the tested vertical autopilot and manual flight paths. The Flight Planner numerically propagates the selected vertical profile through the same planar model/controller used by the live demo. Vehicle mass, propellant, engine count, thrust, Isp and basic aerodynamic settings are passed from the selected configuration into the planar simulation.
 - `godot/tests/test_planar_flight_model.gd`: planar force, thrust, drag, fuel cutoff, attitude bound, repeatability and visual axial-roll isolation tests.
 - `godot/tests/test_planar_vertical_autopilot.gd`: closed-loop 180 m ascent/hold/descent test, touchdown-speed envelope, remaining propellant and repeatability checks.
-- `godot/tests/test_planar_flight_scene.gd`: side-on scene, camera/presentation isolation, powered ascent, manual pitch response and reset checks.
+- `godot/tests/test_starship_return_autopilot.gd`: first-pass phase sequencing, engine-relight gating, flap-command output and tower-readiness interlock tests.
+- `godot/tests/test_planar_flight_scene.gd`: side-on scene, camera/presentation isolation, powered ascent, manual pitch response, four-flap animation convergence, bounded plume flicker and reset checks.
 - `godot/tests/test_asterion_2d_main.gd`: verifies the native 2D entry scene, planner navigation, no 3D world nodes and Hangar-to-flight-to-Hangar handoff.
 
 The planar model uses a local tangent-plane convention with +X downrange and +Y altitude. The view maps altitude-up simulation coordinates to screen-down coordinates. Visual camera offset and axial-roll state are not part of the physics inputs.
@@ -29,6 +31,18 @@ The planar model uses a local tangent-plane convention with +X downrange and +Y 
 **Date:** 5 December 2026  
 **Engine:** Godot 4.4.1  
 **Status:** Standalone Godot ARM64 Android beta APK successfully exported, signature-verified and published. Not yet integrated into the original Kotlin title-screen app or device-tested.
+
+
+
+## Starship return / landing presentation milestone — 8 December 2026
+
+Added the first dedicated Starship return guidance state machine and a separate design specification in [STARSHIP_ENTRY_FLIP_AND_TOWER_CATCH.md](STARSHIP_ENTRY_FLIP_AND_TOWER_CATCH.md).
+
+The controller's initial event phases are entry attitude, belly-flop, engine start, landing flip, powered landing, tower alignment, capture pending, captured, aborted and missed. It requires engine-start confirmation before the flip and tower/chopstick readiness before committing to the catch approach. It emits four flap commands and capture-permission state.
+
+**Important implementation boundary:** this first controller is not yet integrated with the live planar flight loop, and its flap commands do not yet generate aerodynamic forces. The current 2D physics still lacks a validated Starship entry aerodynamic model, thermal model, variable mass/inertia, engine ignition/transient model and actual tower collision/capture geometry. Do not describe this milestone as an accurate or playable Starship belly-flop-and-catch autopilot yet.
+
+The flight scene now has four independently addressable flap visuals with rate-smoothed motion and a deterministic, bounded plume-flicker effect. These are presentation-only. The scene regression test covers flap convergence and plume bounds. A new headless test covers the return controller's initial phase/interlock logic; the full CI run is in progress.
 
 ## Experimental legacy 3D test scene — not the target architecture
 
