@@ -449,6 +449,11 @@ func _apply_selected_configuration() -> bool:
 			catalog_selection_blocked = true
 			status_label.text = "VEHICLE NOT FLIGHT-READY — %s" % str(catalog_result.get("reason", "Missing verified physical data"))
 			return false
+		var required_content_rocket_id := str(catalog_result.get("assembly", {}).get("content_rocket_id", ""))
+		if not required_content_rocket_id.is_empty() and required_content_rocket_id != rocket_id:
+			catalog_selection_blocked = true
+			status_label.text = "VEHICLE REQUIRES ITS MATCHING LAUNCH CONFIGURATION — %s" % required_content_rocket_id
+			return false
 		var catalog_features: Array = profile.get("features", [])
 		var catalog_validation: Dictionary = content_registry.validate_configuration(rocket_id, pad_id, catalog_features)
 		if not bool(catalog_validation.get("valid", false)):
