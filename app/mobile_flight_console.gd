@@ -418,6 +418,17 @@ func _refresh_context_action() -> void:
 		if simulator.vehicle.position_m.y <= 80.0 and simulator.has_feature("base.feature.tower_catch"):
 			main_action_button.text = "ATTEMPT SHIP CATCH"
 			main_action_button.disabled = false
+		elif not active.engines_ignited and active.propellant_mass_kg > 0.0001 and active.active_engine_count() > 0:
+			var entry_command: Dictionary = simulator.entry_guidance_command_preview()
+			if bool(entry_command.get("deorbit_burn_required", false)):
+				main_action_button.text = "IGNITE DEORBIT BURN"
+				main_action_button.disabled = false
+			elif bool(entry_command.get("landing_burn_required", false)):
+				main_action_button.text = "IGNITE LANDING BURN"
+				main_action_button.disabled = false
+			else:
+				main_action_button.text = "ENTRY GUIDANCE ACTIVE"
+				main_action_button.disabled = true
 		else:
 			main_action_button.text = "ENTRY GUIDANCE ACTIVE"
 			main_action_button.disabled = true
@@ -458,6 +469,10 @@ func _on_context_action() -> void:
 	if simulator.entry_guidance_active:
 		if simulator.vehicle.position_m.y <= 80.0 and simulator.has_feature("base.feature.tower_catch"):
 			_on_ship_tower_catch()
+		elif not active.engines_ignited and active.propellant_mass_kg > 0.0001 and active.active_engine_count() > 0:
+			var entry_command: Dictionary = simulator.entry_guidance_command_preview()
+			if bool(entry_command.get("deorbit_burn_required", false)) or bool(entry_command.get("landing_burn_required", false)):
+				_on_ignite()
 		_refresh_context_action()
 		return
 	if active.propellant_mass_kg <= 0.0001 and simulator.stack.active_stage_index + 1 >= simulator.stack.stages.size():
@@ -528,8 +543,11 @@ func _on_ignite() -> void:
 	super._on_ignite()
 	var active = simulator.stack.active_stage()
 	if active != null and active.engines_ignited:
-		throttle_control.value = 1.0
-		throttle_readout.text = "100%"
+		if simulator.entry_guidance_active:
+			throttle_readout.text = "AUTO"
+		else:
+			throttle_control.value = 1.0
+			throttle_readout.text = "100%"
 	_refresh_context_action()
 
 func _on_separate() -> void:
