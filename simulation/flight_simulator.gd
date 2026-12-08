@@ -159,6 +159,8 @@ func configure_catalog_content(variant_id: String, runtime_report: Dictionary, l
 			"specific_impulse_s": float(stage_data.get("specific_impulse_s", 0.0)),
 			"specific_impulse_sea_level_s": float(stage_data.get("specific_impulse_sea_level_s", 0.0)),
 			"engine_count": int(stage_data.get("engine_count", 0)),
+			"sea_level_engine_count": int(stage_data.get("sea_level_engine_count", 0)),
+			"vacuum_engine_count": int(stage_data.get("vacuum_engine_count", 0)),
 			"engine_restart_capable": bool(stage_data.get("engine_restart_capable", false)),
 			"max_engine_restarts": int(stage_data.get("max_engine_restarts", 0)),
 			"attached": true,
