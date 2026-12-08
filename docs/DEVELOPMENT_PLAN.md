@@ -178,14 +178,15 @@ Use a clean implementation boundary: upstream code is a reference or a small lic
 
 ## 8. Immediate next tasks
 
-The original scaffold-first tasks below have been superseded by the live implementation ledger. Current priorities on the mobile UI feature branch are:
+The original scaffold-first tasks below are superseded by this live ledger:
 
-1. Get the latest Godot 4.4.1 headless CI run to complete; fix parser, runtime and regression failures rather than treating queued or cancelled jobs as evidence.
-2. Finish the state/action audit for entry burns, engine cut-off, stage handoff, catch attempts and independent booster recovery.
-3. Validate save/load invariants and controller hand-off across all guidance phases.
-4. Connect the global launch-site catalogue to playable launch configuration, or keep it explicitly marked as research-only until then.
-5. Complete the Earth/space renderer, branded loading/main-menu flow and remaining launchpad/vehicle-specific artwork.
-6. Run the full automated flight campaign, then the physical Galaxy A15 acceptance suite. CI is not device validation.
+1. Complete the current Godot 4.4.1 CI runs on the latest feature-branch commit; queued/cancelled runs are not passes.
+2. Resolve any parser, runtime, regression or Android export failures reported by CI.
+3. Dispatch the 40-flight deterministic campaign workflow and inspect every report and telemetry artifact.
+4. Continue full-mission controller validation, including booster return completion, catch abort/divert and save/load across guidance phases.
+5. Keep the global launch-site catalogue research-only until matching runtime rocket/pad definitions and compatibility tests exist.
+6. Finish the Earth/space renderer, full world-space camera tracking and vehicle/launchpad artwork.
+7. Build and install the Android APK, then complete physical Galaxy A15 testing. CI is not device validation.
 
 ## 9. Scope decision log
 
@@ -212,9 +213,9 @@ If an upstream implementation is already close to the required behaviour and has
 
 ## 12. Android application and QA foundation
 
-The repository now has a Godot 4.4.1 application shell and Android arm64 debug export preset. The application ID is `com.selfbot2004.asterionlaunchsimulator`, display name is `Asterion Launch Simulator`, and the current export version is `0.2.0 (2)`. The shell includes a portrait startup scene, mobile flight console and local JSONL diagnostics. The application is connected to an interactive 2D flight console and a modular GDScript simulation layer covering powered flight, staged vehicle state, autopilot, editable flight plans, orbital guidance, entry/landing guidance and booster return guidance. These systems are implementation claims only until the automated suite executes successfully; no Android device validation is claimed.
+The repository now has a Godot 4.4.1 application shell and Android arm64 debug export preset. The application ID is `com.selfbot2004.asterionlaunchsimulator`, display name is `Asterion Launch Simulator`, and the current export version is `0.2.0 (2)`. The shell includes a branded main menu, asynchronous loading scene, separate portrait flight-console scene and local JSONL diagnostics. The application is connected to an interactive 2D flight console and a modular GDScript simulation layer covering powered flight, staged vehicle state, autopilot, editable flight plans, orbital guidance, entry/landing guidance and booster return guidance. These systems are implementation claims only until the automated suite executes successfully; no Android device validation is claimed.
 
-A GitHub Actions workflow validates project/QA files, imports the Godot project, runs a headless startup smoke test and attempts an Android debug APK export. The workflow has not yet been run on GitHub, so export success is not claimed.
+GitHub Actions workflows validate project/QA files, import the Godot project, run headless startup/UI/simulation regressions and attempt an Android debug APK export. The latest runs are queued; export success is not claimed.
 
 The QA foundation carries forward the prior system:
 - 15 specialist AI review personas with evidence-linked findings, confidence, reproduction steps and severity-ranked recommendations. They are not represented as 15 human testers.
@@ -223,7 +224,7 @@ The QA foundation carries forward the prior system:
 - The 10-test physical Galaxy A15 acceptance suite, recorded separately from CI and emulator checks.
 - Optional Cloudflare reporting to the existing D1 `debugtest` database and R2 `appdebugtest` bucket. Cloud ingestion is not configured or claimed live in this scaffold; local evidence remains authoritative.
 
-Current QA status: multiple headless regression scripts and bounded GitHub Actions workflows are implemented. The latest mobile UI workflow is queued/pending; earlier runs were cancelled by subsequent commits. No green result is claimed. The 40–80 complete-flight campaign runner is not yet implemented, and all physical Galaxy A15 acceptance tests remain NOT RUN. See `qa/README.md` and `qa/DEVICE_ACCEPTANCE.md`.
+Current QA status: the startup, mobile UI, simulation and guidance workflows are configured and the latest runs are queued; earlier runs were cancelled by subsequent commits. No green result is claimed. A 40-flight deterministic campaign runner and manual workflow are implemented but NOT RUN. All physical Galaxy A15 acceptance tests remain NOT RUN. See `qa/README.md` and `qa/DEVICE_ACCEPTANCE.md`.
 
 
 ## 13. Original execution game plan — historical milestone order
@@ -309,10 +310,10 @@ Exit: documented green regression campaign, required device tests passed or expl
 - Android portrait application shell, diagnostics, export preset and fixed-step 2D simulation: implemented; export and runtime still require successful CI verification.
 - Playable Starship/Super Heavy prototype: manual throttle, pitch/axial roll, stage ignition/separation, ascent autopilot, flight plans, orbital/entry/landing guidance and independent booster recovery are implemented as prototype systems.
 - Mobile UI: bottom-docked two-thumb controls, phase-aware action button, compact telemetry and hidden-by-default advanced panel are implemented. The entry-burn/staging/catch action paths are under active regression testing.
-- Simulation contracts and repeatable scenario fixtures: implemented; the 40–80 complete-flight campaign runner remains outstanding.
+- Simulation contracts and repeatable scenario fixtures: implemented; a 40-flight deterministic campaign runner is implemented but not yet executed.
 - Global launch locations: catalogue and registry exist, but the selector and geographic launch initialisation are not connected to runtime.
 - World presentation: Starbase-focused sprite renderer exists; a persistent globe/recognisable continents/variable galaxies and site-specific launch environments remain unfinished.
-- Branded presentation: geometric emblem exists; loading screen and main menu remain unfinished.
+- Branded presentation: geometric emblem, main menu and asynchronous loading screen are implemented; cinematic animation and settings screens remain unfinished.
 - CI: latest mobile workflow is queued/pending, with earlier superseded runs cancelled. No test suite is currently claimed green.
 - Physical Galaxy A15 testing, Android navigation-inset validation, APK installation and performance/thermal profiling: NOT RUN.
 
@@ -367,14 +368,14 @@ This ledger records code that has been added to the rewrite branch; it does not 
 
 ### Current phase status — 8 December 2026
 
-- **Foundation:** Android project scaffold, diagnostics, export configuration and QA workflow are present. Export is still unverified because GitHub Actions jobs remain queued.
+- **Foundation:** Android project scaffold, diagnostics, export configuration and QA workflows are present. Export is still unverified because current GitHub Actions jobs remain queued.
 - **Playable flight slice:** 2D ascent physics, manual throttle/pitch/axial-roll, gravity-turn autopilot, telemetry and a portrait two-thumb mobile console are implemented as a prototype; physical usability is unverified.
 - **Flight plans:** versioned plan data, JSON save/load, first-step altitude editing in the app and sequential execution are implemented.
 - **Vehicle stack:** booster/ship stage graph, active-stage propellant isolation, hot-staging event and detached ballistic booster body are implemented.
 - **Orbital:** analytical two-body utilities and a local-tangent circular insertion controller are implemented; full inertial orbit propagation remains open.
 - **Ship return:** simplified deorbit, entry/belly-flop/flip/landing-burn sequencing and powered-descent guidance are implemented as prototypes; validated entry corridors, thermal protection, 6-DOF dynamics and physical landing/catch contact remain open.
 - **Booster recovery:** simplified boostback/entry/landing guidance and catch-envelope detection are implemented; grid-fin forces, realistic engine relight, calibrated tower geometry and physical catch contact remain open.
-- **QA:** startup, UI, physics, execution, staging, orbit, landing, orbital guidance, entry and booster guidance suites are configured in bounded CI jobs. The latest mobile workflow is pending/queued and earlier runs were cancelled by newer commits; no green suite is claimed.
+- **QA:** startup, UI, physics, execution, staging, orbit, landing, orbital guidance, entry and booster guidance suites are configured in bounded CI jobs. Latest runs are queued and earlier runs were cancelled by newer commits; no green suite is claimed. The 40-flight campaign runner exists but has not been executed.
 
 
 ### Additional implementation pass — atmospheric entry
