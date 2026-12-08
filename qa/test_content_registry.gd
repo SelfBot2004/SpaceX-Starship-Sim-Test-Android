@@ -38,6 +38,9 @@ func _run() -> void:
 	_check(simulator.configure_content(rocket, pad, str(profile.id), profile.features, pack_versions), "Flight simulator accepts a validated rocket/pad/feature loadout")
 	_check(simulator.stack.stages.size() == 2, "Selected rocket stage stack is instantiated from pack data")
 	_check(simulator.selected_launchpad_id == "base.starbase_pad_1", "Selected launchpad is stored in the simulator")
+	var in_flight_simulator = Simulator.new()
+	in_flight_simulator.vehicle.simulation_time_s = 1.0
+	_check(not in_flight_simulator.configure_content(rocket, pad, str(profile.id), profile.features, pack_versions), "Rocket configuration is locked after simulation time advances")
 	_check(simulator.selected_ship_tower_id == "tower_1_pad_1" and simulator.selected_booster_tower_id == "tower_1_pad_1", "Selected launchpad sets the initial catch tower target")
 	var restored = Simulator.new()
 	_check(restored.from_dict(simulator.to_dict()), "Content loadout survives flight snapshot save/load")
