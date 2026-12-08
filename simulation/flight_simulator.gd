@@ -46,6 +46,7 @@ const DEFAULT_FEATURE_IDS := [
 var entry_guidance = EntryGuidanceModel.new()
 var entry_guidance_active := false
 var current_step_index := 0
+var current_step_started_at_s := 0.0
 var plan_running := false
 var plan_error := ""
 var manual_override := false
@@ -278,6 +279,7 @@ func start_plan(plan: FlightPlan = null) -> bool:
 	if flight_plan.steps.is_empty():
 		return false
 	current_step_index = 0
+	current_step_started_at_s = vehicle.simulation_time_s
 	plan_running = true
 	plan_error = ""
 	manual_override = false
@@ -411,6 +413,8 @@ func set_autopilot_enabled(enabled: bool) -> void:
 
 func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: float = 0.0, manual_roll_command: float = 0.0, manual_input: Dictionary = {}) -> Dictionary:
 	var dt := clampf(delta_time_s, 0.0, 0.1)
+	if plan_running and current_step_index < flight_plan.steps.size() and str(flight_plan.steps[current_step_index].get("action", "")) == "COAST":
+		dt *= clampf(float(flight_plan.steps[current_step_index].get("time_scale", 1.0)), 1.0, 10.0)
 	var throttle := clampf(manual_throttle, 0.0, 1.0)
 	var pitch := manual_pitch_rad
 	if autopilot_enabled and entry_guidance_active and not manual_override:
@@ -604,6 +608,7 @@ func _sync_attached_mass_only() -> void:
 	vehicle.propellant_kg = propellant_total
 
 func _apply_current_step() -> void:
+	current_step_started_at_s = vehicle.simulation_time_s
 	if current_step_index >= flight_plan.steps.size():
 		stop_plan()
 		return
@@ -626,6 +631,26 @@ func _apply_current_step() -> void:
 				_advance_event_step()
 			else:
 				_fail_current_plan_step(action, "Active stage ignition was rejected")
+		"SHUTDOWN_ACTIVE_STAGE":
+			if shutdown_active_stage():
+				_advance_event_step()
+			else:
+				_fail_current_plan_step(action, "Active stage shutdown was rejected")
+		"RESTART_ACTIVE_STAGE":
+			if restart_active_stage(float(item.get("throttle", 1.0))):
+				_advance_event_step()
+			else:
+				_fail_current_plan_step(action, "Active stage restart was rejected or its restart limit was reached")
+		"COAST":
+			autopilot.disengage()
+			orbital_guidance_active = false
+			landing_guidance_active = false
+			vehicle.powered = false
+			var coast_stage = stack.active_stage()
+			if coast_stage != null:
+				coast_stage.engines_ignited = false
+				coast_stage.throttle = 0.0
+			stack.events.append({"event": "COAST_STARTED", "duration_s": float(item.get("duration_s", 0.0)), "time_scale": float(item.get("time_scale", 1.0))})
 		"ARM_HOT_STAGING":
 			if booster_separated:
 				_advance_event_step()
@@ -691,6 +716,12 @@ func _advance_plan_if_complete() -> void:
 		stop_plan()
 		return
 	var item: Dictionary = flight_plan.steps[current_step_index]
+	if str(item.get("action", "")) == "COAST":
+		var coast_duration := maxf(0.0, float(item.get("duration_s", 0.0)))
+		if vehicle.simulation_time_s - current_step_started_at_s >= coast_duration:
+			stack.events.append({"event": "COAST_COMPLETE", "elapsed_s": vehicle.simulation_time_s - current_step_started_at_s})
+			_advance_event_step()
+		return
 	if str(item.get("action", "")) == "ENTRY_SEQUENCE":
 		if not entry_guidance_active:
 			current_step_index += 1
@@ -744,6 +775,7 @@ func to_dict() -> Dictionary:
 		"booster_separated": booster_separated,
 		"flight_plan": flight_plan.to_dict(),
 		"current_step_index": current_step_index,
+		"current_step_started_at_s": current_step_started_at_s,
 		"plan_running": plan_running,
 		"plan_error": plan_error,
 		"manual_override": manual_override,
@@ -865,6 +897,7 @@ func from_dict(data: Dictionary) -> bool:
 	detached_stage_bodies = restored_detached
 	booster_separated = bool(data.get("booster_separated", booster_body != null))
 	current_step_index = clampi(int(data.get("current_step_index", 0)), 0, maxi(0, flight_plan.steps.size()))
+	current_step_started_at_s = maxf(0.0, float(data.get("current_step_started_at_s", vehicle.simulation_time_s)))
 	plan_running = bool(data.get("plan_running", false))
 	plan_error = str(data.get("plan_error", ""))
 	manual_override = bool(data.get("manual_override", false))
