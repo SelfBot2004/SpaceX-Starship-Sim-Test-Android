@@ -877,6 +877,16 @@ Core displays:
 
 The UI must be touch-first, legible on a phone and configurable between a clean flight HUD and a denser mission-control view. Optional Flight Director voice callouts should be event-driven and suppressible. Telemetry must be derived from the simulation state; do not hard-code decorative numbers.
 
+### Flight HUD information hierarchy
+
+The default flight view must keep the vehicle and its immediate surroundings visually dominant. Show only the current flight phase/control authority, mission time when available, one or two phase-critical measurements, essential flight controls and critical alerts. Do not force players to read a permanent wall of instruments.
+
+Expose detailed propulsion, aerodynamic, thermal, orbital and vehicle-state information through a clearly labelled advanced telemetry view. Put engine-by-engine controls, environment tuning, test automation and reset actions in a contextual systems panel rather than alongside routine flight controls. Show controls only when they are relevant and available.
+
+Use the Asterion graphite, titanium and industrial-grey visual system. Use a consistent spacing/type scale, responsive containers and touch targets of at least 48 dp. The HUD is a presentation layer: simulation state remains authoritative, missing values remain unavailable rather than being represented as zero, and display refresh may be throttled independently from flight-control and physics updates.
+
+The first research-driven prototype implementation is tracked in [ASTERION_UI_UX_IMPLEMENTATION.md](ASTERION_UI_UX_IMPLEMENTATION.md). It redesigns the existing Godot flight-test HUD only; it does not mean the full Hangar, Build, Mission, Map or Review architecture is complete.
+
 ## 20.10 Four Worlds and persistent sandbox rules
 
 Exactly four save slots, labelled **World 1**, **World 2**, **World 3** and **World 4** (display names may be customisable without creating extra slots).
