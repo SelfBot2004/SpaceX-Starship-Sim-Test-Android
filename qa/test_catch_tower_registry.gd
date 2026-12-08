@@ -30,6 +30,8 @@ func _run() -> void:
 	simulator.vehicle.position_m = Vector2(0.0, 50.0)
 	simulator.vehicle.velocity_m_s = Vector2.ZERO
 	simulator.vehicle.attitude_rad = 0.0
+	simulator.vehicle.acceleration_m_s2 = Vector2(3.0, 4.0)
+	simulator.vehicle.angular_velocity_rad_s = 0.2
 	var ship_catch: Dictionary = simulator.attempt_ship_tower_catch()
 	_check(bool(ship_catch.get("accepted", false)), "Simulator accepts a valid ship catch at selected tower")
 	_check(simulator.ship_caught, "Ship catch outcome is persisted in simulator state")
@@ -40,6 +42,7 @@ func _run() -> void:
 	_check(simulator.vehicle.simulation_time_s > captured_ship_time, "Mission clock continues while the ship is held at the tower")
 	_check(not simulator.vehicle.powered, "Captured ship remains safed after capture")
 	_check(not simulator.stack.active_stage().engines_ignited, "Ship engine ignition is safed after tower capture")
+	_check(simulator.vehicle.acceleration_m_s2 == Vector2.ZERO and is_zero_approx(simulator.vehicle.angular_velocity_rad_s), "Captured ship telemetry is frozen with zero acceleration and angular rate")
 	var dual_catch_simulator = Simulator.new()
 	_check(dual_catch_simulator.ignite_active_stage(1.0), "Dual-catch mission ignites its booster")
 	_check(dual_catch_simulator.separate_stage(), "Dual-catch mission creates a real detached booster body")
@@ -47,18 +50,22 @@ func _run() -> void:
 	dual_catch_simulator.vehicle.position_m = Vector2(0.0, 50.0)
 	dual_catch_simulator.vehicle.velocity_m_s = Vector2.ZERO
 	dual_catch_simulator.vehicle.attitude_rad = 0.0
+	dual_catch_simulator.vehicle.acceleration_m_s2 = Vector2(2.0, 1.0)
 	var dual_ship_catch: Dictionary = dual_catch_simulator.attempt_ship_tower_catch()
 	_check(bool(dual_ship_catch.get("accepted", false)), "Dual-catch mission accepts a valid ship catch")
 	_check(not dual_catch_simulator.entry_guidance_active and not dual_catch_simulator.plan_running, "Ship catch ends ship guidance and the flight plan")
 	dual_catch_simulator.booster_body.position_m = Vector2(0.0, 50.0)
 	dual_catch_simulator.booster_body.velocity_m_s = Vector2.ZERO
 	dual_catch_simulator.booster_body.attitude_rad = 0.0
+	dual_catch_simulator.booster_body.acceleration_m_s2 = Vector2(2.0, 1.0)
+	dual_catch_simulator.booster_body.angular_velocity_rad_s = 0.3
 	dual_catch_simulator.booster_body.last_throttle_command = 0.7
 	_check(dual_catch_simulator.set_booster_catch_tower(Registry.TOWER_2), "Booster can target Tower 2")
 	var booster_catch: Dictionary = dual_catch_simulator.attempt_booster_tower_catch()
 	_check(bool(booster_catch.get("accepted", false)), "Simulator accepts a valid booster catch at selected tower")
 	_check(dual_catch_simulator.booster_caught, "Booster catch outcome is persisted in simulator state")
 	_check(is_equal_approx(dual_catch_simulator.booster_body.last_throttle_command, 0.0), "Booster catch clears achieved-throttle telemetry")
+	_check(dual_catch_simulator.booster_body.acceleration_m_s2 == Vector2.ZERO and is_zero_approx(dual_catch_simulator.booster_body.angular_velocity_rad_s), "Captured booster telemetry is frozen with zero acceleration and angular rate")
 	var restored = Simulator.new()
 	_check(restored.from_dict(dual_catch_simulator.to_dict()), "Dual tower and catch state survives flight snapshot round-trip")
 	_check(restored.ship_caught and restored.booster_caught, "Both caught stages remain recorded after restore")
