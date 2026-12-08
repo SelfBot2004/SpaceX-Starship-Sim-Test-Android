@@ -152,6 +152,16 @@
       "publisher": "Rocket Lab",
       "published": "2026-10-14",
       "notes": "Manufacturer update moves inaugural launch expectation to 2027 following a manufacturing process issue in first-stage composite tank dome; replacement dome and test campaign remain outstanding."
+    },
+    "nasa_f1_engine_characteristics": {
+      "title": "NASA F-1 Engine Characteristics",
+      "url": "https://www.nasa.gov/wp-content/uploads/2023/04/sp-4545.pdf#page=107",
+      "notes": "NASA SP-4545 Appendix C: F-1 sea-level/vacuum thrust and specific impulse reference values."
+    },
+    "nasa_j2_engine_characteristics": {
+      "title": "NASA J-2 Engine Systems and Performance",
+      "url": "https://ntrs.nasa.gov/api/citations/20240002641/downloads/02-Systems_rev3.pdf#page=30",
+      "notes": "NASA technical material: J-2 vacuum thrust and specific impulse references for Saturn upper stages."
     }
   }
 }
