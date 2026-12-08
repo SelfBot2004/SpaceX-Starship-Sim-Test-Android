@@ -675,6 +675,12 @@
           "action": "BOOSTBACK_BURN"
         },
         {
+          "t_plus_s": 156,
+          "event": "SECOND_STAGE_IGNITION",
+          "action": "STAGE_IGNITION",
+          "stage_order": 1
+        },
+        {
           "t_plus_s": 176,
           "event": "FAIRING_SEPARATION",
           "action": "FAIRING_SEPARATION"
@@ -708,6 +714,24 @@
           "t_plus_s": 489,
           "event": "SECO_1",
           "action": "ENGINE_CUTOFF",
+          "stage_order": 1
+        },
+        {
+          "t_plus_s": 3086,
+          "event": "SECOND_STAGE_RESTART",
+          "action": "UPPER_STAGE_RESTART",
+          "stage_order": 1
+        },
+        {
+          "t_plus_s": 3090,
+          "event": "SECO_2",
+          "action": "ENGINE_CUTOFF",
+          "stage_order": 1
+        },
+        {
+          "t_plus_s": 3390,
+          "event": "PAYLOAD_DEPLOYMENT",
+          "action": "PAYLOAD_DEPLOY",
           "stage_order": 1
         }
       ],
