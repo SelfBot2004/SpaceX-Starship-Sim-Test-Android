@@ -959,6 +959,8 @@ func _execute_profile_event(event: Dictionary) -> void:
 		"OUTBOARD_ENGINE_CUTOFF", "ENGINE_CUTOFF", "BOOSTER_CUTOFF":
 			if int(event.get("stage_order", active_stage_order)) == active_stage_order:
 				shutdown_all_engines()
+				if selected_autopilot_mode in ["BOOSTER_RECOVERY","MULTI_CORE_RECOVERY","EXPERIMENTAL_BOOSTER_RECOVERY"]:
+					autopilot_phase = "RECOVERY_COAST" if str(variant_config.get("family","")) == "electron" else "BOOSTER_COAST"
 		"STAGE_IGNITION":
 			if int(event.get("stage_order", active_stage_order)) == active_stage_order:
 				for i in range(engine_running.size()): engine_running[i] = true
@@ -968,6 +970,9 @@ func _execute_profile_event(event: Dictionary) -> void:
 				if selected_flight_type == "LUNAR_INJECTION":
 					autopilot_phase = "LUNAR_INJECTION"
 					throttle_command = 1.0
+		"BOOSTER_FLIP":
+			shutdown_all_engines()
+			autopilot_phase = "FLIP"
 		"BOOSTBACK_BURN":
 			autopilot_phase = "BOOSTBACK"
 			for i in range(engine_running.size()): engine_running[i] = true
@@ -991,6 +996,10 @@ func _execute_profile_event(event: Dictionary) -> void:
 		"BOOSTBACK_CUTOFF":
 			shutdown_all_engines()
 			autopilot_phase = "ENTRY"
+		"DROGUE_DEPLOY", "MAIN_PARACHUTE":
+			shutdown_all_engines()
+			autopilot_phase = "PARACHUTE_DESCENT"
+			linear_damp = 0.45
 		"CAPSULE_DESCENT", "CAPSULE_PARACHUTE":
 			shutdown_all_engines()
 			autopilot_phase = "PARACHUTE_DESCENT"
@@ -1079,6 +1088,9 @@ func _update_variant_flight(delta: float, gravity: float, thrust_per_engine: flo
 		return
 	if selected_variant_id.begins_with("new_shepard_") and selected_flight_type == "BOOSTER_RECOVERY":
 		_update_new_shepard_booster_recovery(delta,gravity,thrust_per_engine)
+		return
+	if str(variant_config.get("family","")) == "electron" and selected_flight_type == "EXPERIMENTAL_BOOSTER_RECOVERY":
+		_update_electron_recovery(delta,gravity)
 		return
 	if autopilot_phase == "STAGE_SEPARATION":
 		throttle_command = 0.0
@@ -1230,6 +1242,28 @@ func _update_new_shepard_booster_recovery(delta: float, gravity: float, thrust_p
 			throttle_command = 0.0
 		_:
 			throttle_command = 0.0
+
+
+
+func _update_electron_recovery(delta: float, gravity: float) -> void:
+	if autopilot_phase == "ASCENT":
+		var remaining := maxf(autopilot_target_altitude_m-get_altitude_m(),0.0)
+		var target_speed := minf(sqrt(2.0*gravity*remaining),75.0)
+		var accel := clampf((target_speed-linear_velocity.y)*0.25,-0.4,1.5)
+		throttle_command = FlightModel.vertical_controller_throttle(mass,gravity,accel,float(get_running_engine_count())*float(config.engines.thrust_per_engine_n))
+	elif autopilot_phase == "RECOVERY_COAST":
+		throttle_command = 0.0
+	elif autopilot_phase == "PARACHUTE_DESCENT":
+		shutdown_all_engines()
+		linear_damp = 0.45
+		var target_descent := -8.0
+		var correction := clampf((target_descent-linear_velocity.y)*0.8,-gravity,gravity*1.5)
+		apply_central_force(Vector3.UP*mass*correction)
+		if get_altitude_m() <= 1.0 and absf(linear_velocity.y) <= 2.0:
+			autopilot_phase = "LANDED"
+			touchdown_detected = true
+	else:
+		throttle_command = 0.0
 
 
 func _make_revolved_profile(profile: Array[Vector2], segments: int) -> ArrayMesh:
@@ -1527,6 +1561,8 @@ func _apply_attitude_stability(delta: float, control: Dictionary) -> void:
 			target_basis = Basis(x_axis,tangent,z_axis).orthonormalized()
 		elif autopilot_phase in ["ORBITAL_TURN","ORBITAL_INSERTION","ORBITAL_COAST","ORBIT_COMPLETE"]:
 			target_basis = _orbital_target_basis()
+		elif autopilot_phase == "FLIP" and str(variant_config.get("family","")) in ["falcon-9","falcon-heavy","new-glenn"]:
+			target_basis = Basis(Vector3.RIGHT,Vector3.DOWN,Vector3.FORWARD).orthonormalized()
 		var current_q := global_basis.get_rotation_quaternion()
 		var error_q := target_basis.get_rotation_quaternion() * current_q.inverse()
 		var error_axis := Vector3(error_q.x,error_q.y,error_q.z)
