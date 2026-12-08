@@ -8,11 +8,12 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var guidance = Guidance.new()
-	guidance.configure_from_step({"target_downrange_m": 100.0, "catch_altitude_m": 40.0, "catch_radius_m": 10.0, "catch_speed_m_s": 1.5})
+	guidance.configure_from_step({"target_downrange_m": 100.0, "catch_altitude_m": 40.0, "catch_radius_m": 10.0, "catch_speed_m_s": 1.5, "braking_acceleration_m_s2": 18.0})
 	_check(is_equal_approx(guidance.target_downrange_m, 100.0), "Booster recovery target downrange is loaded from flight-plan data")
 	_check(is_equal_approx(guidance.catch_altitude_m, 40.0), "Booster catch altitude is loaded from flight-plan data")
 	_check(is_equal_approx(guidance.catch_radius_m, 10.0), "Booster catch radius is loaded from flight-plan data")
 	_check(is_equal_approx(guidance.catch_speed_m_s, 1.5), "Booster catch speed is loaded from flight-plan data")
+	_check(is_equal_approx(guidance.braking_acceleration_m_s2, 18.0), "Booster braking acceleration is loaded from flight-plan data")
 	guidance.reset(0.0)
 	var return_command: Dictionary = guidance.compute(Vector2(20000.0, 60000.0), Vector2(500.0, -100.0), 200000.0, 2000000.0)
 	_check(str(return_command.phase) == "BOOSTBACK", "High-altitude booster enters boostback phase")
