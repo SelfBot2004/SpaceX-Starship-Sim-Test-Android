@@ -1579,7 +1579,7 @@
               }
             },
             {
-              "component_id": "fairing.neutron.hungry_hippo",
+              "component_id": "fairing.neutron.hungry_hippo.2021",
               "count": 1,
               "placement": {
                 "attachment": "integrated_with_first_stage",
@@ -1642,7 +1642,7 @@
               }
             },
             {
-              "component_id": "fairing.neutron.hungry_hippo",
+              "component_id": "fairing.neutron.hungry_hippo.2022",
               "count": 1,
               "placement": {
                 "attachment": "integrated_with_first_stage",
@@ -1722,7 +1722,7 @@
               }
             },
             {
-              "component_id": "fairing.neutron.hungry_hippo",
+              "component_id": "fairing.neutron.hungry_hippo.2025",
               "count": 1,
               "placement": {
                 "attachment": "integrated_with_first_stage",
@@ -3030,16 +3030,47 @@
       "performance_status": "MANUFACTURER_PUBLISHED_STAGE_TOTAL"
     },
     {
-      "component_id": "fairing.neutron.hungry_hippo",
+      "component_id": "fairing.neutron.hungry_hippo.2021",
       "component_type": "reusable_integrated_payload_fairing",
-      "display_name": "Neutron Hungry Hippo reusable fairing",
-      "diameter_m": 5.5,
+      "display_name": "Neutron 2021 early multi-panel Hungry Hippo concept",
+      "diameter_m": null,
+      "nominal_diameter_class_m": 5,
+      "architecture": "early multi-panel fairing concept; revision-specific geometry",
+      "retained_with_first_stage": true,
+      "jettisoned": false,
       "source_ids": [
-        "neutron_technical_dossier",
         "neutron_variant_comparison"
       ],
-      "evidence": "MANUFACTURER_PUBLISHED_DESIGN_BASELINE",
-      "architecture": "two hinged fairing halves; retained with first stage for recovery; not jettisoned"
+      "evidence": "DATED_EARLY_PUBLIC_CONCEPT"
+    },
+    {
+      "component_id": "fairing.neutron.hungry_hippo.2022",
+      "component_type": "reusable_integrated_payload_fairing",
+      "display_name": "Neutron 2022 two-half Hungry Hippo redesign",
+      "diameter_m": null,
+      "hinge_hub_count": 2,
+      "architecture": "two hinged fairing halves; revision-specific 2022 geometry",
+      "retained_with_first_stage": true,
+      "jettisoned": false,
+      "source_ids": [
+        "neutron_variant_comparison"
+      ],
+      "evidence": "DATED_PUBLIC_DESIGN_REVISION"
+    },
+    {
+      "component_id": "fairing.neutron.hungry_hippo.2025",
+      "component_type": "reusable_integrated_payload_fairing",
+      "display_name": "Neutron 2025 Hungry Hippo captive fairing",
+      "diameter_m": 5.5,
+      "hinge_hub_count": 2,
+      "architecture": "two hinged fairing halves; retained with first stage through ascent, payload release and recovery; not jettisoned",
+      "retained_with_first_stage": true,
+      "jettisoned": false,
+      "source_ids": [
+        "neutron_technical_dossier",
+        "neutron_variant_specifications"
+      ],
+      "evidence": "MANUFACTURER_PUBLISHED_DESIGN_BASELINE"
     }
   ]
 }
