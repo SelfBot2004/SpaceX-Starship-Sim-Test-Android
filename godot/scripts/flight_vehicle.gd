@@ -975,6 +975,7 @@ func _execute_profile_event(event: Dictionary) -> void:
 			autopilot_phase = "FLIP"
 		"BOOSTBACK_BURN":
 			autopilot_phase = "BOOSTBACK"
+			autopilot_hold_timer_s = 0.0
 			for i in range(engine_running.size()): engine_running[i] = true
 		"BOOSTER_COAST", "RECOVERY_COAST", "GRID_FIN_GUIDANCE":
 			shutdown_all_engines()
@@ -1092,10 +1093,10 @@ func _update_variant_flight(delta: float, gravity: float, thrust_per_engine: flo
 	if autopilot_phase == "LUNAR_TRANSFER":
 		throttle_command = 0.0
 		return
-	if selected_variant_id.begins_with("new_shepard_") and selected_flight_type == "BOOSTER_RECOVERY":
+	if selected_variant_id.begins_with("new_shepard_") and selected_flight_type == "BOOSTER_RECOVERY" and selected_autopilot_mode == "BOOSTER_RECOVERY":
 		_update_new_shepard_booster_recovery(delta,gravity,thrust_per_engine)
 		return
-	if str(variant_config.get("family","")) == "electron" and selected_flight_type == "EXPERIMENTAL_BOOSTER_RECOVERY":
+	if str(variant_config.get("family","")) == "electron" and selected_flight_type == "EXPERIMENTAL_BOOSTER_RECOVERY" and selected_autopilot_mode == "EXPERIMENTAL_BOOSTER_RECOVERY":
 		_update_electron_recovery(delta,gravity)
 		return
 	if autopilot_phase == "STAGE_SEPARATION":
