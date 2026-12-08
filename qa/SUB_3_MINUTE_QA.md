@@ -15,7 +15,7 @@
 | 90s | 6 | 90 seconds |
 | 120s | 4 | 120 seconds |
 
-The tier duration is simulated flight time per case, not a promise that the complete cycle finishes within that wall-clock duration. The 15-second cycle represents 480 simulated seconds across 32 cases before any failure replays.
+Each case runs for its named wall-clock duration while advancing the simulation at a fixed 60 Hz. Therefore the 15-second cycle has a minimum of **8 minutes wall-clock time** for 32 runs, plus scene setup, reporting and any failure replays. It is intentionally a repeat-heavy regression cycle, not a 15-second total batch.
 
 ## 15-second tier allocation
 
