@@ -49,7 +49,7 @@ func compute_commands(telemetry: Dictionary, delta_time_s: float, manual_overrid
    desired_pitch = 0.0
   Mode.GRAVITY_TURN:
    var altitude_progress := clampf(altitude / maxf(1000.0,target_altitude_m),0.0,1.0)
-   var schedule_pitch := deg_to_rad(90.0 - 85.0 * smoothstep(0.0,1.0,altitude_progress))
+   var schedule_pitch := deg_to_rad(90.0 - 85.0 * (altitude_progress * altitude_progress * (3.0 - 2.0 * altitude_progress)))
    var flight_path_pitch := atan2(horizontal_speed,maxf(1.0,vertical_speed))
    var velocity_weight := clampf(horizontal_speed / 500.0,0.0,0.85)
    desired_pitch = lerpf(schedule_pitch,flight_path_pitch,velocity_weight)
