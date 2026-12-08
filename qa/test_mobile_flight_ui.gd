@@ -82,6 +82,12 @@ func _run() -> void:
 	entry_stage.engines_ignited = false
 	entry_stage.throttle = 0.0
 	simulator.vehicle.powered = false
+	var entry_propellant_before := entry_stage.propellant_mass_kg
+	entry_stage.propellant_mass_kg = 0.0
+	root.call("_refresh_context_action")
+	if action != null and action.text != "NO PROPELLANT — ENTRY BURN UNAVAILABLE":
+		failures.append("Entry guidance did not clearly report an unavailable burn when the ship has no propellant")
+	entry_stage.propellant_mass_kg = entry_propellant_before
 	simulator.vehicle.velocity_m_s = Vector2(7800.0, 0.0)
 	root.call("_refresh_context_action")
 	if action != null and action.text != "IGNITE DEORBIT BURN":
