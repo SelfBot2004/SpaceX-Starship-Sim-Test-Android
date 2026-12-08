@@ -15,8 +15,7 @@ record() {
   local commit recorded
   commit="$(git rev-parse HEAD 2>/dev/null || echo unknown)"
   recorded="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  printf '{"tier":"%s","status":"%s","duration_seconds":%s,"commit":"%s","detail":"%s","recorded_utc":"%s"}\\n' \
-    "$tier" "$status" "$elapsed" "$commit" "$detail" "$recorded" | tee -a "$ledger"
+  printf '{"tier":"%s","status":"%s","duration_seconds":%s,"commit":"%s","detail":"%s","recorded_utc":"%s"}\n' "$tier" "$status" "$elapsed" "$commit" "$detail" "$recorded" | tee -a "$ledger"
 }
 
 run_bounded() {
