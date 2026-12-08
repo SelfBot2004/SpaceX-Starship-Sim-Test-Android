@@ -316,7 +316,9 @@ func engage_orbital_guidance(target_altitude_m: float) -> void:
 	autopilot.disengage()
 
 func engage_booster_recovery(target_downrange_m: float = 0.0) -> bool:
-	if not has_feature("base.feature.booster_recovery") or booster_body == null:
+	if not has_feature("base.feature.booster_recovery") or booster_body == null or booster_caught:
+		return false
+	if not booster_body.powered or booster_body.propellant_kg <= 0.0001:
 		return false
 	booster_recovery.reset(target_downrange_m)
 	booster_manual_override = false
