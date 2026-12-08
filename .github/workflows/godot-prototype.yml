@@ -43,6 +43,8 @@ jobs:
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_flight_model.gd
       - name: Run main-scene and powered-vehicle smoke test
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_scene_smoke.gd
+      - name: Run variant-specific vehicle and stage-guidance tests
+        run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_vehicle_variants.gd
       - name: Run automated ascent, landing and atmosphere tests
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_autopilot.gd
       - name: Run four-World persistence and isolation tests
