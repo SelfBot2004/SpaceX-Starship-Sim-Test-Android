@@ -66,3 +66,18 @@ Runtime fallback values are gameplay parameters only. They must not be cited as 
 - Keep proposed and announced configurations clearly labelled; do not present them as flown hardware.
 - No orbital insertion or landing success is claimed where the historical record does not support it.
 - Stage separation mass is separate from dry mass and residual propellant; only fully sourced stage mass data is eligible for jettison accounting.
+
+## AS-506 stage separation mass accounting
+
+- S-IC stage + S-IC/S-II small interstage dry jettison: 131,036 kg.
+- S-IC residual propellant reference at separation: 33,262 kg.
+- S-II aft interstage is jettisoned separately at T+192.3 s: 3,180 kg dry mass plus 484 kg propellant.
+- S-II stage dry mass at S-II/S-IVB separation: 36,250.2 kg.
+- S-II residual propellant reference at separation: 7,185.8 kg.
+- S-IVB stage dry mass: 11,250 kg.
+
+The runtime does not merge the S-II aft interstage into the later S-II stage jettison. Actual AS-506 mass checkpoints and event timing are in [the Apollo 11 telemetry dossier](../../flight-profiles/APOLLO_11_AS506_TELEMETRY.md).
+
+## Expanded Saturn V control sequence
+
+The runtime profile includes prelaunch engine-start milestones, tower-clearance yaw, pitch/roll manoeuvres, tilt arrest, S-IC centre/outboard cutoffs, S-II engine start/solenoid/mainstage, second-plane separation, S-II IGM phases 1–3, EMR shift, S-IVB ullage and mainstage, terminal guidance, parking-orbit insertion, local-horizontal manoeuvre, restart preparation, TLI restart/cutoff and S-IVB/CSM separation. The exact event times are stored in `godot/config/flight_sequence_profiles.json`.
