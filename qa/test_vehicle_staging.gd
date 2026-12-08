@@ -24,6 +24,17 @@ func _run() -> void:
 	var restored = Stack.new()
 	_check(restored.from_dict(stack.to_dict()), "Stack configuration round-trips")
 	_check(restored.active_stage().stage_id == "starship", "Active stage survives round-trip")
+	var armed_stack := Stack.new()
+	_check(armed_stack.ignite_active_stage(1.0) and armed_stack.arm_hot_staging(), "Valid pre-separation hot-stage state can be prepared")
+	var armed_snapshot: Dictionary = armed_stack.to_dict()
+	var unarmed_upper_snapshot: Dictionary = armed_snapshot.duplicate(true)
+	unarmed_upper_snapshot["hot_staging_armed"] = false
+	var unarmed_upper_restore := Stack.new()
+	_check(not unarmed_upper_restore.from_dict(unarmed_upper_snapshot), "Stack restore rejects an ignited upper stage without hot-staging armed")
+	var thrusting_upper_snapshot: Dictionary = armed_snapshot.duplicate(true)
+	thrusting_upper_snapshot["stages"][1]["throttle"] = 0.1
+	var thrusting_upper_restore := Stack.new()
+	_check(not thrusting_upper_restore.from_dict(thrusting_upper_snapshot), "Stack restore rejects non-zero upper-stage throttle before separation")
 	var malformed_stack_data: Dictionary = stack.to_dict()
 	var malformed_stages: Array = malformed_stack_data.get("stages", []).duplicate(true)
 	malformed_stages[0]["attached"] = true
