@@ -176,9 +176,9 @@ func _run_one_flight(run_index: int, max_ticks: int, output_dir: String) -> Dict
 			if not telemetry_valid:
 				break
 			for key in ["time_s", "altitude_m", "dynamic_pressure_pa", "propellant_kg", "mass_kg", "throttle", "attitude_deg", "angular_velocity_dps"]:
-				if not is_finite(float(sample[key])):
+				if typeof(sample[key]) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(float(sample[key])):
 					telemetry_valid = false
-					failure_reason = "NON_FINITE_TELEMETRY_" + str(key).to_upper()
+					failure_reason = "INVALID_NUMERIC_TELEMETRY_" + str(key).to_upper()
 					break
 			if not telemetry_valid:
 				break
@@ -188,6 +188,14 @@ func _run_one_flight(run_index: int, max_ticks: int, output_dir: String) -> Dict
 				failure_reason = "NON_MONOTONIC_TELEMETRY_TIME"
 				break
 			previous_time_s = sample_time_s
+			if float(sample["propellant_kg"]) < 0.0 or float(sample["mass_kg"]) <= 0.0 or float(sample["dynamic_pressure_pa"]) < 0.0 or float(sample["throttle"]) < 0.0 or float(sample["throttle"]) > 1.0:
+				telemetry_valid = false
+				failure_reason = "OUT_OF_RANGE_TELEMETRY_VALUE"
+				break
+			if not sample["engine_states"] is Dictionary or not sample["control_commands"] is Dictionary or not sample["event_codes"] is Array:
+				telemetry_valid = false
+				failure_reason = "INVALID_TELEMETRY_STRUCTURED_FIELD"
+				break
 			for key in ["position_m", "velocity_mps", "acceleration_mps2"]:
 				var vector_value = sample[key]
 				if not vector_value is Array or vector_value.size() < 2:
@@ -195,9 +203,9 @@ func _run_one_flight(run_index: int, max_ticks: int, output_dir: String) -> Dict
 					failure_reason = "INVALID_TELEMETRY_VECTOR_" + str(key).to_upper()
 					break
 				for component in vector_value:
-					if not is_finite(float(component)):
+					if typeof(component) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(float(component)):
 						telemetry_valid = false
-						failure_reason = "NON_FINITE_TELEMETRY_VECTOR_" + str(key).to_upper()
+						failure_reason = "INVALID_TELEMETRY_VECTOR_" + str(key).to_upper()
 						break
 				if not telemetry_valid:
 					break
