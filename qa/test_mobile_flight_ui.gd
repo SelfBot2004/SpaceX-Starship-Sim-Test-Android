@@ -16,7 +16,7 @@ func _run() -> void:
 	for node_path in ["FlightView", "TelemetryPanel", "FlightControls", "AdvancedPanel"]:
 		if root.get_node_or_null(node_path) == null:
 			failures.append("Missing expected UI node: %s" % node_path)
-	var action := root.get_node_or_null("FlightControls/ContextAction") as Button
+	var action := root.get_node_or_null("FlightControls/FlightControlLayout/ContextAction") as Button
 	if action == null or action.text != "IGNITE ENGINES":
 		failures.append("Contextual action button did not initialise to IGNITE ENGINES")
 	root.call("_on_ignite")
@@ -34,7 +34,7 @@ func _run() -> void:
 	root.call("_refresh_context_action")
 	if action != null and action.text != "SEPARATE STAGE":
 		failures.append("Contextual action did not expose stage separation at ascent altitude")
-	var joystick := root.get_node_or_null("FlightControls/SteeringJoystick")
+	var joystick := root.get_node_or_null("FlightControls/FlightControlLayout/ThumbControls/SteeringColumn/SteeringJoystick")
 	if joystick == null or not joystick.has_signal("steering_changed"):
 		failures.append("Two-axis steering joystick or signal is missing")
 	else:
