@@ -140,6 +140,7 @@ func _run() -> void:
 	var test_stack = StackModel.new()
 	test_stack.stages.clear()
 	var test_stage = StageModel.new()
+	test_stack.stages.clear()
 	test_stage.stage_id = "test_stage"
 	test_stage.dry_mass_kg = 100000.0
 	test_stage.propellant_mass_kg = 100000.0
@@ -230,6 +231,7 @@ func _run() -> void:
 	var mixed_stack = StackModel.new()
 	mixed_stack.stages.clear()
 	var mixed_stage = StageModel.new()
+	mixed_stack.stages.clear()
 	mixed_stage.stage_id = "mixed_control_stage"
 	mixed_stage.dry_mass_kg = 10000.0
 	mixed_stage.propellant_mass_kg = 10000.0
