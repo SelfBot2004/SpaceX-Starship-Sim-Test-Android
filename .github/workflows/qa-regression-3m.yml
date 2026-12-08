@@ -1,0 +1,31 @@
+name: Asterion Regression QA (3 minutes)
+on:
+  push:
+    branches:
+      - feature/mobile-two-thumb-flight-ui
+    paths:
+      - "app/**"
+      - "simulation/**"
+      - "data/**"
+      - "scenes/**"
+      - "qa/**"
+      - "project.godot"
+      - "assets/**"
+      - ".github/workflows/qa-regression-3m.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: asterion-regression-3m-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    container:
+      image: barichello/godot-ci:4.4.1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Run bounded regression suite
+        run: bash qa/run_regression_3m.sh
