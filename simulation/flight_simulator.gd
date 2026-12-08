@@ -138,6 +138,7 @@ func configure_catalog_content(variant_id: String, runtime_report: Dictionary, l
 		rocket_definition["stages"].append({
 			"stage_id": str(stage_data.get("stage_id", "")),
 			"display_name": str(stage_data.get("display_name", "")),
+			"stage_role": str(stage_data.get("stage_role", "propulsive")),
 			"dry_mass_kg": float(stage_data.get("dry_mass_kg", 0.0)),
 			"propellant_mass_kg": float(stage_data.get("propellant_mass_kg", 0.0)),
 			"thrust_n": float(stage_data.get("thrust_n", 0.0)),
