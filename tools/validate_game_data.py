@@ -58,7 +58,7 @@ def main() -> int:
         historical_ships = load(files["historical_ships"])
         vehicle_profiles = load(files["vehicle_profiles"])
         locations = load(files["locations"])
-        capture_systems = load(files["capture_systems"])
+        capture_systems = load(files["capture_systems"])\n        vehicle_baselines = load(files["vehicle_baselines"])
     except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as exc:
         print(f"ERROR: package could not be loaded: {exc}")
         return 1
@@ -80,6 +80,36 @@ def main() -> int:
     profile_ids = unique_ids(vehicle_profiles.get("profiles", []), "vehicle profiles", errors)
     location_ids = unique_ids(locations.get("locations", []), "location catalog", errors)
     capture_ids = unique_ids(capture_systems.get("systems", []), "capture systems", errors)
+    baseline_entries = vehicle_baselines.get("vehicles", [])
+    baseline_ids = unique_ids(baseline_entries, "vehicle baselines index", errors)
+    baseline_records: list[dict[str, Any]] = []
+    for entry in baseline_entries:
+        relative_path = entry.get("path")
+        if not isinstance(relative_path, str) or not relative_path:
+            fail(errors, f"vehicle baseline {entry.get('id')}: missing path")
+            continue
+        try:
+            baseline = load(relative_path)
+            baseline_records.append(baseline)
+            if baseline.get("id") != entry.get("id"):
+                fail(errors, f"vehicle baseline {relative_path}: index ID does not match record ID")
+            if baseline.get("units") != "SI":
+                fail(errors, f"vehicle baseline {relative_path}: units must be SI")
+            if not baseline.get("family") or not baseline.get("status"):
+                fail(errors, f"vehicle baseline {relative_path}: family and status are required")
+            if not baseline.get("source_research_path") or not baseline.get("source_documents"):
+                fail(errors, f"vehicle baseline {relative_path}: research provenance is required")
+            stages = baseline.get("stages", [])
+            if not isinstance(stages, list):
+                fail(errors, f"vehicle baseline {relative_path}: stages must be an array")
+            else:
+                for stage in stages:
+                    if not isinstance(stage, dict) or not stage.get("id"):
+                        fail(errors, f"vehicle baseline {relative_path}: each stage needs an ID")
+                    if isinstance(stage, dict) and stage.get("engine_count") is not None and stage["engine_count"] < 1:
+                        fail(errors, f"vehicle baseline {relative_path}: engine_count must be positive or null")
+        except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as exc:
+            fail(errors, f"vehicle baseline {relative_path}: could not load: {exc}")
 
     facility_entries = [
         facility
@@ -102,7 +132,7 @@ def main() -> int:
         "historical_ships": historical_ships,
         "vehicle_profiles": vehicle_profiles,
         "locations": locations,
-        "capture_systems": capture_systems,
+        "capture_systems": capture_systems,\n        "vehicle_baselines": vehicle_baselines,\n        "vehicle_baseline_records": baseline_records,
     }
 
     def walk(value: Any, location: str = "$") -> None:
@@ -219,7 +249,7 @@ def main() -> int:
         "historical_test_flight_presets": len(historical_ships.get("test_flight_presets", [])),
         "vehicle_profiles": len(vehicle_profiles.get("profiles", [])),
         "locations": len(locations.get("locations", [])),
-        "capture_systems": len(capture_ids),
+        "capture_systems": len(capture_ids),\n        "vehicle_baseline_configurations": len(baseline_ids),
     }
     for key, actual in expected_counts.items():
         declared = manifest.get("counts", {}).get(key)
@@ -239,7 +269,7 @@ def main() -> int:
     print(f"Historical test-flight presets: {len(historical_preset_ids)}")
     print(f"Vehicle profiles: {len(profile_ids)}")
     print(f"Locations: {len(location_ids)}")
-    print(f"Capture systems: {len(capture_ids)}")
+    print(f"Capture systems: {len(capture_ids)}")\n    print(f"Vehicle baseline configurations: {len(baseline_ids)}")
     return 0
 
 
