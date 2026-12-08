@@ -2,6 +2,7 @@ extends SceneTree
 
 const VehicleScene = preload("res://scenes/flight_vehicle.tscn")
 const VariantCatalog = preload("res://scripts/vehicle_variant_catalog.gd")
+const SequenceCatalog = preload("res://scripts/flight_sequence_catalog.gd")
 
 var failures: Array[String] = []
 
@@ -12,6 +13,7 @@ func _run() -> void:
 	var catalog := VariantCatalog.load_catalog()
 	var variants: Array = catalog.get("variants", [])
 	_expect(variants.size() == 41, "Expected all 41 non-Starship variants.")
+	var sequence_count := 0
 	var seen := {}
 	for item in variants:
 		var identifier := str(item.get("id", ""))
@@ -20,7 +22,29 @@ func _run() -> void:
 		_expect(not item.get("research", {}).is_empty(), "Each variant must carry its own research provenance: " + identifier)
 		_expect(not item.get("stages", []).is_empty(), "Each variant must have its own stage/module roster: " + identifier)
 		_expect(item.get("flight_profiles", []).size() == item.get("flight_types", []).size(), "Every supported flight type must have its own autopilot profile: " + identifier)
+		for flight_profile in item.get("flight_profiles", []):
+			var sequence_id := identifier + ":" + str(flight_profile.get("flight_type_id", ""))
+			var sequence := SequenceCatalog.load_variant_profile(identifier,str(flight_profile.get("flight_type_id","")))
+			_expect(not sequence.is_empty(), "Every flight plan must resolve its own sequence profile: " + sequence_id)
+			_expect(not sequence.get("sequence_template",{}).is_empty(), "Every flight plan must resolve a sequence template: " + sequence_id)
+			sequence_count += 1
+	_expect(sequence_count == 70, "Expected 70 non-Starship variant-bound mission profiles.")
 
+	var starship_sequence := SequenceCatalog.load_variant_profile("starship_v3_solo_bellyflop_test","STARSHIP_HOP")
+	_expect(starship_sequence.get("sequence_template",{}).get("maneuvers",[]).has("bellyflop_reorientation"), "Starship must have a dedicated bellyflop profile.")
+	var saturn_sequence := SequenceCatalog.load_variant_profile("saturn_v_apollo","ORBITAL_INSERTION")
+	_expect(not saturn_sequence.get("sequence_template",{}).get("maneuvers",[]).has("bellyflop_reorientation"), "Saturn V must not inherit Starship bellyflop behaviours.")
+	_expect(saturn_sequence.get("sequence_template",{}).get("telemetry_samples",[]).size() == 11, "Saturn V Apollo 11 profile must retain published ascent telemetry samples.")
+	_expect(saturn_sequence.get("sequence_template",{}).get("stage_transitions",[]).size() == 2, "Saturn V Apollo profile must carry both sourced stage transition gates.")
+	var falcon_sequence := SequenceCatalog.load_variant_profile("falcon9_block5","BOOSTER_RECOVERY").get("sequence_template",{})
+	_expect(falcon_sequence.get("maneuvers",[]).has("cold_gas_flip"), "Falcon 9 recovery profile must include its distinct booster flip.")
+	_expect(falcon_sequence.get("maneuvers",[]).has("entry_burn"), "Falcon 9 recovery profile must include its entry burn.")
+	var electron_sequence := SequenceCatalog.load_variant_profile("electron_recovery","EXPERIMENTAL_BOOSTER_RECOVERY").get("sequence_template",{})
+	_expect(electron_sequence.get("maneuvers",[]).has("drogue_parachute"), "Electron recovery must use parachutes, not powered landing guidance.")
+	var new_shepard_sequence := SequenceCatalog.load_variant_profile("new_shepard_crew","CREWED_SUBORBITAL")
+	_expect(new_shepard_sequence.get("target_altitude_m") == 100000, "New Shepard crew profile must target the published 100 km Karman-line milestone.")
+	var new_shepard_booster_sequence := SequenceCatalog.load_variant_profile("new_shepard_crew","BOOSTER_RECOVERY").get("sequence_template",{})
+	_expect(new_shepard_booster_sequence.get("maneuvers",[]).has("vertical_powered_landing"), "New Shepard booster recovery must use vertical powered landing, not Falcon-style boostback.")
 	var saturn := VariantCatalog.load_variant("saturn_v_apollo")
 	_expect(saturn.get("stages", []).size() == 3, "Saturn V must retain S-IC, S-II and S-IVB.")
 	_expect(not bool(saturn.get("stages", [])[0].get("landing_guidance", false)), "Saturn V S-IC must not receive landing guidance.")
@@ -75,9 +99,11 @@ func _run() -> void:
 	_expect(vehicle.variant_config.get("stages", [])[0].get("dry_mass_kg") == 130641, "Saturn V S-IC must retain published stage dry mass.")
 	_expect(vehicle.variant_config.get("stages", [])[0].get("usable_propellant_kg") == 2114639, "Saturn V S-IC must retain published usable propellant mass.")
 	vehicle.start_planned_flight({"vehicle_variant_id":"saturn_v_apollo","flight_type":"ORBITAL_INSERTION","autopilot_mode":"ASCENT_AND_STAGING","target_altitude_m":150000.0})
-	vehicle.global_position.y = 6025.0
+	vehicle.global_position.y = 66765.0
+	vehicle.mission_elapsed_s = 162.3
 	vehicle._update_variant_flight(0.02,9.81,float(vehicle.config.engines.thrust_per_engine_n))
 	_expect(vehicle.autopilot_phase == "STAGE_SEPARATION", "Ascent must enter stage separation at the transition.")
+	vehicle.mission_elapsed_s = 163.2
 	vehicle._update_variant_flight(1.1,9.81,float(vehicle.config.engines.thrust_per_engine_n))
 	_expect(vehicle.active_stage_id == "S-II" and vehicle.active_stage_order == 1, "Saturn V must switch guidance from S-IC to S-II.")
 	_expect(not vehicle._variant_landing_allowed(), "Upper stage must not inherit first-stage landing guidance.")
@@ -96,6 +122,12 @@ func _run() -> void:
 	vehicle.start_planned_flight({"vehicle_variant_id":"falcon_heavy_block5","flight_type":"CENTRE_CORE_RECOVERY","autopilot_mode":"MULTI_CORE_RECOVERY","target_altitude_m":6000.0})
 	_expect(vehicle.engine_running.size() == 9, "Falcon Heavy centre-core recovery profile must use only the centre core.")
 	_expect(vehicle._variant_landing_allowed(), "Centre-core recovery must enable guidance for the centre core only.")
+	vehicle.start_planned_flight({"vehicle_variant_id":"new_shepard_crew","flight_type":"CREWED_SUBORBITAL","autopilot_mode":"ASCENT_AND_STAGING","target_altitude_m":100000.0})
+	_expect(vehicle.selected_autopilot_mode == "ASCENT_AND_STAGING", "New Shepard full crew mission must begin with ascent guidance, not parachute descent.")
+	_expect(vehicle.autopilot_phase == "ASCENT", "New Shepard crew mission must start from liftoff ascent.")
+	vehicle.start_planned_flight({"vehicle_variant_id":"new_shepard_crew","flight_type":"BOOSTER_RECOVERY","autopilot_mode":"BOOSTER_RECOVERY","target_altitude_m":100000.0})
+	_expect(vehicle._variant_landing_allowed(), "New Shepard booster recovery must use its powered-landing-capable booster stage.")
+	_expect(vehicle.active_flight_sequence_template.get("maneuvers",[]).has("vertical_powered_landing"), "New Shepard recovery must load its own family-specific sequence.")
 	vehicle.queue_free()
 	if failures.is_empty():
 		print("PASS: variant research catalogue, stage-specific guidance, mission restrictions and stage sequence.")
