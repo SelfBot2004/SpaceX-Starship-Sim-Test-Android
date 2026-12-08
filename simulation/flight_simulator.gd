@@ -199,7 +199,7 @@ func arm_hot_staging() -> bool:
 	return has_feature("base.feature.hot_staging") and stack.arm_hot_staging()
 
 func separate_stage(separation_impulse_m_s: float = 2.0) -> bool:
-	var lower = stack.active_stage()
+	var lower: StageDefinition = stack.active_stage()
 	if lower == null or stack.active_stage_index + 1 >= stack.stages.size():
 		return false
 	var booster_mass := lower.total_mass_kg()
@@ -231,7 +231,7 @@ func separate_stage(separation_impulse_m_s: float = 2.0) -> bool:
 	_sync_vehicle_from_stack()
 	return true
 
-func start_plan(plan: FlightPlan = null) -> bool:
+func start_plan(plan: FlightPlanModel = null) -> bool:
 	if plan != null:
 		flight_plan = plan
 	if not has_feature("base.feature.flight_plan"):
@@ -451,7 +451,7 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 	else:
 		_sync_active_stage_controls(throttle)
 	var before_propellant := vehicle.propellant_kg
-	var active_feed = stack.active_stage()
+	var active_feed: StageDefinition = stack.active_stage()
 	var feed_limit := active_feed.propellant_mass_kg if active_feed != null else 0.0
 	var gimbal_command := active_feed.gimbal_angle_rad() if active_feed != null else 0.0
 	var sample: Dictionary
