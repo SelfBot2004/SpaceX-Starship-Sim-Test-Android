@@ -12,19 +12,11 @@ failed=0
 
 record() {
   local tier="$1" status="$2" elapsed="$3" detail="$4"
-  python3 - "$ledger" "$tier" "$status" "$elapsed" "$detail" <<'PY'
-import json, os, subprocess, sys, time
-path, tier, status, elapsed, detail = sys.argv[1:]
-try:
-    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
-except Exception:
-    commit = "unknown"
-entry = {"tier": tier, "status": status, "duration_seconds": int(elapsed),
-         "commit": commit, "detail": detail, "recorded_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
-with open(path, "a", encoding="utf-8") as f:
-    f.write(json.dumps(entry, separators=(",", ":")) + "\n")
-print(json.dumps(entry))
-PY
+  local commit recorded
+  commit="$(git rev-parse HEAD 2>/dev/null || echo unknown)"
+  recorded="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  printf '{"tier":"%s","status":"%s","duration_seconds":%s,"commit":"%s","detail":"%s","recorded_utc":"%s"}\\n' \
+    "$tier" "$status" "$elapsed" "$commit" "$detail" "$recorded" | tee -a "$ledger"
 }
 
 run_bounded() {
@@ -52,7 +44,7 @@ run_bounded() {
 # Tier 1: 15 seconds. Static checks only; no Godot import cost.
 if run_bounded "Micro QA / 15s" 15 bash -c '
   set -e
-  git diff --check HEAD^ HEAD
+  git show --check --oneline HEAD
   test -s project.godot
   test -s scenes/main.tscn
   test -s app/mobile_flight_console.gd
