@@ -14,6 +14,8 @@ const CatchTowerRegistryModel = preload("res://simulation/catch_tower_registry.g
 
 var vehicle := FlightBody.new()
 var booster_body: FlightBody
+## All detached stage bodies remain in flight; booster_body aliases the newest one for recovery guidance.
+var detached_stage_bodies: Array[Dictionary] = []
 var stack = StackModel.new()
 var autopilot = AutopilotModel.new()
 var flight_plan = FlightPlanModel.new()
@@ -82,6 +84,7 @@ func configure_content(rocket_definition: Dictionary, launchpad_definition: Dict
 	vehicle = FlightBody.new()
 	vehicle.position_m = Vector2(float(spawn[0]), float(spawn[1]))
 	booster_body = null
+	detached_stage_bodies.clear()
 	booster_separated = false
 	booster_caught = false
 	ship_caught = false
@@ -159,6 +162,7 @@ func configure_stage_stack(new_stack = null) -> void:
 	stack = new_stack if new_stack != null else StackModel.new()
 	booster_separated = false
 	booster_body = null
+	detached_stage_bodies.clear()
 	booster_caught = false
 	ship_caught = false
 	booster_catch_ready = false
@@ -229,6 +233,7 @@ func separate_stage(separation_impulse_m_s: float = 2.0) -> bool:
 		return false
 	vehicle.velocity_m_s = pre_separation_velocity - separation_direction * relative_impulse * (booster_mass / combined_mass)
 	booster_body = detached
+	detached_stage_bodies.append({"stage_id": lower.stage_id, "body": detached})
 	booster_separated = true
 	_sync_vehicle_from_stack()
 	return true
@@ -440,6 +445,12 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 	if landing_guidance_active and vehicle.position_m.y <= 0.5 and absf(vehicle.velocity_m_s.y) <= 2.0 and absf(vehicle.velocity_m_s.x) <= 2.0:
 		disengage_landing_guidance()
 		stop_plan()
+	# Older discarded stages continue on independent ballistic trajectories.
+	for detached_index in range(maxi(0, detached_stage_bodies.size() - 1)):
+		var detached_record: Dictionary = detached_stage_bodies[detached_index]
+		var older_body: FlightBody = detached_record.get("body")
+		if older_body != null:
+			older_body.step(dt, 0.0, older_body.attitude_rad, Vector2.ZERO, -1.0, 0.0, 0.0)
 	if booster_body != null:
 		var booster_throttle := 0.0
 		var booster_pitch := booster_body.attitude_rad
@@ -706,6 +717,7 @@ func to_dict() -> Dictionary:
 		"vehicle": vehicle.to_dict(),
 		"stack": stack.to_dict(),
 		"booster_body": booster_body.to_dict() if booster_body != null else {},
+		"detached_stage_bodies": detached_stage_bodies.map(func(record: Dictionary) -> Dictionary: return {"stage_id": str(record.get("stage_id", "detached_stage")), "body": (record.get("body") as FlightBody).to_dict() if record.get("body") is FlightBody else {}}),
 		"booster_separated": booster_separated,
 		"flight_plan": flight_plan.to_dict(),
 		"current_step_index": current_step_index,
@@ -774,6 +786,23 @@ func from_dict(data: Dictionary) -> bool:
 		restored_booster = FlightBody.new()
 		if not restored_booster.from_dict(booster_data):
 			return false
+	var restored_detached: Array[Dictionary] = []
+	var detached_data: Variant = data.get("detached_stage_bodies", [])
+	if detached_data is Array:
+		for detached_item in detached_data:
+			if not detached_item is Dictionary or not detached_item.get("body", {}) is Dictionary:
+				return false
+			var detached_state: Dictionary = detached_item.get("body", {})
+			if detached_state.is_empty():
+				return false
+			var detached_body := FlightBody.new()
+			if not detached_body.from_dict(detached_state):
+				return false
+			restored_detached.append({"stage_id": str(detached_item.get("stage_id", "detached_stage")), "body": detached_body})
+	if not restored_detached.is_empty():
+		restored_booster = restored_detached.back().get("body")
+	elif restored_booster != null:
+		restored_detached.append({"stage_id": "detached_stage", "body": restored_booster})
 	stack = restored_stack
 	catch_towers = restored_towers
 	selected_booster_tower_id = str(data.get("selected_booster_tower_id", CatchTowerRegistryModel.TOWER_2))
@@ -800,6 +829,7 @@ func from_dict(data: Dictionary) -> bool:
 	vehicle = restored_vehicle
 	flight_plan = restored_plan
 	booster_body = restored_booster
+	detached_stage_bodies = restored_detached
 	booster_separated = bool(data.get("booster_separated", booster_body != null))
 	current_step_index = clampi(int(data.get("current_step_index", 0)), 0, maxi(0, flight_plan.steps.size()))
 	plan_running = bool(data.get("plan_running", false))
