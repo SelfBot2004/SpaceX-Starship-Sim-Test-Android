@@ -857,6 +857,13 @@ func _apply_variant_configuration(identifier: String, rebuild_visuals: bool = tr
 		return false
 	var was_starship := selected_variant_id == "starship_v3_solo_bellyflop_test"
 	selected_variant_id = identifier
+	active_stage_mass_accounting = false
+	active_stage_dry_mass_kg = 0.0
+	active_stage_propellant_remaining_kg = 0.0
+	active_stage_thrust_sea_level_n = 0.0
+	active_stage_thrust_vacuum_n = 0.0
+	active_stage_isp_sea_level_s = -1.0
+	active_stage_isp_vacuum_s = -1.0
 	variant_config = next_config
 	var supported_flights: Array = next_config.get("flight_types", [])
 	var supported_modes: Array = next_config.get("autopilot_modes", [])
@@ -896,6 +903,7 @@ func _apply_variant_configuration(identifier: String, rebuild_visuals: bool = tr
 	propellant_remaining_kg = propellant
 	mass = dry + propellant
 	rcs_available = false
+	_configure_variant_stage(0,false)
 	if rebuild_visuals:
 		if was_starship:
 			if body_visual_root != null: body_visual_root.visible = false
