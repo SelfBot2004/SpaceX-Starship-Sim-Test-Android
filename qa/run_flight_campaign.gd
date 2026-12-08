@@ -33,6 +33,7 @@ func _run_campaign() -> void:
 		push_error("Invalid campaign arguments")
 		quit(2)
 		return
+	max_ticks = mini(max_ticks, MAX_TICKS_PER_FLIGHT)
 	var output_dir := OS.get_environment("ASTERION_QA_OUTPUT")
 	if output_dir.is_empty():
 		output_dir = ProjectSettings.globalize_path("user://qa_campaign")
@@ -138,12 +139,11 @@ func _run_one_flight(run_index: int, max_ticks: int, output_dir: String) -> Dict
 			if simulator.vehicle.propellant_kg <= 0.0 and simulator.vehicle.position_m.y > 0.5:
 				failure_reason = "SHIP_PROPELLANT_DEPLETED_BEFORE_TOUCHDOWN"
 				break
-			if simulator.ship_caught:
-				ship_landed = true
-				break
 		if ship_landed and phase_changes.has("ASCENT") and simulator.booster_separated and orbital_guidance_seen and entry_guidance_seen and booster_recovery_seen:
 			status = "PASS"
 			failure_reason = ""
+		elif not simulator.plan_error.is_empty():
+			failure_reason = simulator.plan_error
 		elif ticks >= max_ticks:
 			failure_reason = "MAXIMUM_TICK_BUDGET_REACHED"
 		elif simulator.plan_error.is_empty() and failure_reason == "MISSION_OBJECTIVE_NOT_COMPLETED":
