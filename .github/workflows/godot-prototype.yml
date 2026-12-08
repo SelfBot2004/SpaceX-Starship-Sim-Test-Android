@@ -1,4 +1,4 @@
-name: Godot Prototype Validation
+name: Godot Prototype and Asterion HUD Validation
 
 on:
   push:
@@ -19,6 +19,7 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Check out source
         uses: actions/checkout@v4
