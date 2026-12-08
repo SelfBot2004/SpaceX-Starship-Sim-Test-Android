@@ -1148,6 +1148,11 @@
           "action": "SUBORBITAL_APOGEE"
         },
         {
+          "t_plus_s": 210,
+          "event": "CAPSULE_SEPARATION",
+          "action": "CAPSULE_SEPARATION"
+        },
+        {
           "t_plus_s": 360,
           "event": "RETURN_TO_EARTH_PHASE",
           "action": "CAPSULE_DESCENT"
