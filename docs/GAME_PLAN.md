@@ -1711,7 +1711,7 @@ The separate Godot Android export pipeline has succeeded. The ARM64 debug APK wa
 The Android APK is a standalone Godot test app, not a merge into the original Kotlin title-screen/diagnostics app. The build was CI-exported and signature-verified; it has not yet been installed or manually tested on the Galaxy A15 5G. Device performance, touch layout, graphics correctness and real-time autopilot flight/landing remain user/device verification gates.
 
 
-## 20.28 Asterion application shell and screen architecture (8 December 2026)
+## 20.28 Legacy 3D application shell and screen architecture (historical implementation, 8 December 2026)
 
 A first connected application shell now surrounds the Godot 3D flight-test prototype.
 
@@ -1725,3 +1725,19 @@ A first connected application shell now surrounds the Godot 3D flight-test proto
 - Main-scene wiring connects navigation to the existing vehicle and HUD without changing flight physics.
 
 The implementation intentionally does not claim that full modular construction, multiple saved craft, orbital planning, payload operations, trajectory maps, mission replay or detailed event review are complete. Those require their corresponding simulation systems. See [Asterion UI/UX Implementation](ASTERION_UI_UX_IMPLEMENTATION.md) for the implementation boundary and validation plan.
+
+
+## 20.29 Native 2D Asterion application entry point (8 December 2026)
+
+The project startup scene has now been changed to the native 2D application shell. This is the first structural step that makes the confirmed 2D / 2.5D direction the actual default runtime rather than only a design document.
+
+- `godot/scenes/asterion_2d_main.tscn` is now the project main scene.
+- `godot/scripts/asterion_2d_main.gd` creates the Asterion navigation shell under a Node2D root. The default scene contains no Node3D world.
+- The existing navigation pages are reused, but unsupported autopilot launch is disabled in planar runtime mode.
+- The side-on planar flight demo is launched from Hangar or from the supported manual Flight Planner action.
+- The demo receives the selected vehicle's dry mass, propellant load, engine count, thrust, specific impulse and basic aerodynamic settings.
+- The legacy 3D scene remains at `godot/scenes/main.tscn` and is covered by a separate legacy smoke test. It is not the default application startup.
+- Headless CI now checks the 2D main scene, planner navigation, planar flight handoff and return to Hangar, while continuing to test the isolated 3D prototype separately.
+
+The new main scene is an architectural milestone, not a completed game. The planar flight demonstrator remains a single generic vehicle with simplified physics. Orbital propagation, validated autopilot guidance, multi-stage missions, stage separation, multiple launch sites, payload deployment, recovery infrastructure, full save integration and the final 2.5D art pipeline remain future implementation work.
+
