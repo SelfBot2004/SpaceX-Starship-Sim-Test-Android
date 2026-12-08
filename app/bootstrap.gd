@@ -485,7 +485,7 @@ func _on_start_flight_plan() -> void:
 	if not simulator.has_feature("base.feature.flight_plan"):
 		status_label.text = "FLIGHT PLANS NOT INCLUDED IN THIS LOADOUT"
 		return
-	var plan := simulator.flight_plan
+	var plan: FlightPlan = simulator.flight_plan
 	if simulator.start_plan(plan):
 		autopilot_enabled = true
 		status_label.text = "FLIGHT PLAN RUNNING — %s" % plan.display_name
@@ -501,7 +501,7 @@ func _on_toggle_autopilot() -> void:
 	if autopilot_enabled:
 		simulator.set_manual_override(false)
 		var active = simulator.stack.active_stage()
-		var initial_throttle := active.throttle if active != null and active.engines_ignited else 0.0
+		var initial_throttle: float = active.throttle if active != null and active.engines_ignited else 0.0
 		simulator.autopilot.engage(FlightAutopilot.Mode.GRAVITY_TURN, 80000.0, initial_throttle)
 		status_label.text = "GRAVITY TURN AUTOPILOT ENGAGED"
 	else:
