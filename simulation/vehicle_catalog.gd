@@ -55,7 +55,8 @@ func load_data(data: Dictionary) -> bool:
 			variant_data["family_id"] = family_id
 			variants[variant_id] = variant_data
 	for variant_id in variants:
-		var parent_id := str(variants[variant_id].get("inherits", ""))
+		var parent_value: Variant = variants[variant_id].get("inherits", null)
+		var parent_id := "" if parent_value == null else str(parent_value)
 		if not parent_id.is_empty() and not variants.has(parent_id):
 			load_error = "Variant inherits missing parent: " + parent_id
 			return false
@@ -80,7 +81,8 @@ func _resolve_variant(variant_id: String, resolving: Array[String]) -> Dictionar
 	if not variants.has(variant_id):
 		return {"valid": false, "reason": "Unknown vehicle variant: " + variant_id}
 	var variant: Dictionary = variants[variant_id]
-	var parent_id := str(variant.get("inherits", ""))
+	var parent_value: Variant = variant.get("inherits", null)
+	var parent_id := "" if parent_value == null else str(parent_value)
 	var resolved: Dictionary = {
 		"valid": true,
 		"family_id": str(variant.get("family_id", "")),
