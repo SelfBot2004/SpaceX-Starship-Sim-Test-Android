@@ -61,3 +61,10 @@ Chronological project record. **Append new entries; do not erase or rewrite hist
 - Also reconciled the older V1 scope bullets in DEVELOPMENT_PLAN.md: four persistent Earth-based Worlds and V1 dynamic weather are no longer listed as excluded; Starbase is the first playable location and the full location catalogue releases in phases.
 - CI #1059 (ID 48186346329) on the preceding documentation commit 75baadebbc382d5d3fcd0005dbac315538f2b381 was IN PROGRESS at the time of this correction. Run #1058 remains a confirmed failure. No tests were executed by this documentation correction.
 - This is a documentation clarification only; no gameplay implementation or QA status is promoted.
+## 2026-12-08 — CI checkpoint refresh after scope reconciliation
+
+- Starting branch/HEAD: development / 649cbc5f422790d9cb7ed16492ccda3bd5dbde5d.
+- Run #1059 (ID 48186346329) completed FAILED on the same end-to-end Ship safe-touchdown assertion as #1045 and #1058. Telemetry was identical: Ship not landed, booster catch not seen, mission plan still running at 156326.953125 m and 7580.74267578125 m/s. No APK/checksum artifact was produced.
+- Run #1060 (ID 48186688078) was QUEUED on commit 649cbc5f422790d9cb7ed16492ccda3bd5dbde5d at the time of observation.
+- Updated AI_HANDOVER.md and QA_TEST_REGISTER.md with the observed run outcomes. No source code or tests changed and no tests were executed in this documentation-only checkpoint.
+- Next action remains root-cause diagnosis of the repeated end-to-end mission failure, then implement approved V1 scope in tested slices.

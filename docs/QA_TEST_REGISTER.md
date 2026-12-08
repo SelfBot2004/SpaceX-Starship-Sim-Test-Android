@@ -2,22 +2,22 @@
 
 This is the durable register of executed test/build/CI/device results. **Append results; never delete a failure after a later fix.** Link to raw GitHub Actions runs and commits wherever possible.
 
-## Latest observed checkpoint before 2D/2.5D clarification — 2026-12-08 23:24 UTC
+## Latest observed checkpoint before final handover checkpoint — 2026-12-08 23:26 UTC
 
 | Field | Value |
 |---|---|
 | Branch | `development` |
 | Last source-code commit in current history | `20c2bdfe9e399505b5d92a74621b9d4e69c6dde8` |
-| Current documentation HEAD before this refresh | `75baadebbc382d5d3fcd0005dbac315538f2b381` |
-| Latest observed workflow | Android and QA Foundation #1059 |
-| Run ID | `48186346329` |
-| Result at observation | **IN PROGRESS** |
-| Run URL | https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48186346329 |
+| Current documentation HEAD before this refresh | `649cbc5f422790d9cb7ed16492ccda3bd5dbde5d` |
+| Latest observed workflow | Android and QA Foundation #1060 |
+| Run ID | `48186688078` |
+| Result at observation | **QUEUED** |
+| Run URL | https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48186688078 |
 | Previous source validation | #1045, ID `48178459007`, **FAILED** |
 | Physical Galaxy A15 test | Not established |
 | Successful APK artifact | Not established |
 
-Runs #1046–#1057 were cancelled/superseded during successive documentation commits. Run #1058 failed on the end-to-end mission assertion (details below). Run #1059 was IN PROGRESS on the documentation HEAD at the time of this checkpoint. This correction may trigger another workflow run; always query GitHub for the actual latest state.
+Runs #1046–#1057 were cancelled/superseded during successive documentation commits. Run #1058 failed on the end-to-end mission assertion (details below). Run #1059 subsequently completed with failure on the same end-to-end Ship touchdown assertion. Run #1060 was QUEUED on the latest documentation HEAD at the time of this checkpoint. This correction may trigger another workflow run; always query GitHub for the actual latest state.
 
 ## 2026-12-08 — Android and QA Foundation #1058 — FAIL
 
@@ -34,6 +34,19 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 - Android APK artifact upload found no build/android/*.apk or checksum files. No APK artifact was produced.
 - This is a failure on the documentation-only starting HEAD, not evidence that the newly reconciled scope has been implemented or tested.
 - Follow-up: inspect the end-to-end mission test, default plan, simulator, Ship entry/landing and booster recovery/catch integration; reproduce and fix the root cause without weakening acceptance criteria.
+
+## 2026-12-08 — Android and QA Foundation #1059 — FAIL
+
+- Branch: development
+- Commit SHA: 75baadebbc382d5d3fcd0005dbac315538f2b381
+- Run ID: 48186346329
+- Run URL: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48186346329
+- Job: validate-and-export, job ID 147902280863
+- Result: FAILED at Run end-to-end mission test.
+- Exact failing assertion: Default mission completes ship return and safe touchdown.
+- Diagnostic report: active stage starship; altitude 156326.953125 m; speed 7580.74267578125 m/s; maximum altitude 195000.125 m; simulation time 6763.20000000707 s; landed=false; booster_separated=true; booster_recovery_seen=true; booster_catch_seen=false; entry_guidance_seen=true; orbital_guidance_seen=true; plan_running=true.
+- This reproduces the #1045 and #1058 failure telemetry. Root cause remains unknown; do not weaken the assertion.
+- No Android APK/checksum artifact was produced. Export did not complete after the mission failure.
 
 ## Documentation-only scope reconciliation — 2026-12-08
 
@@ -90,3 +103,8 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 - Clarified the approved camera decision: strict 2D simulation, 2D camera and 2D orbital map remain; existing sprite-based 2.5D visual depth cues are retained. No 3D scenes/meshes/cameras/physics or 360-degree free camera.
 - Reconciled old plan bullets so four persistent Worlds and advanced dynamic weather are V1 requirements, while Starbase remains the first playable location and other catalogue locations are phased.
 - Tests/builds executed for this documentation clarification: none. Run #1059 was still in progress on the parent documentation commit when observed; it does not validate this correction commit.
+
+## 2026-12-08 — Final documentation checkpoint
+
+- Starting branch/HEAD: development / 649cbc5f422790d9cb7ed16492ccda3bd5dbde5d.
+- This update records #1059 as a failure and #1060 as queued at observation. No gameplay source or tests changed. No tests/builds were run for this documentation-only checkpoint.
