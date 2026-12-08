@@ -291,7 +291,11 @@ func restore_active_engine(engine_index: int) -> bool:
 	return true
 
 func arm_hot_staging() -> bool:
-	return has_feature("base.feature.hot_staging") and stack.arm_hot_staging()
+	if not has_feature("base.feature.hot_staging") or not stack.arm_hot_staging():
+		return false
+	if not selected_hot_stage_interface.is_empty() and not stack.events.is_empty():
+		stack.events[-1]["hot_stage_interface"] = selected_hot_stage_interface
+	return true
 
 func separate_stage(separation_impulse_m_s: float = 2.0) -> bool:
 	var lower = stack.active_stage()
@@ -323,6 +327,8 @@ func separate_stage(separation_impulse_m_s: float = 2.0) -> bool:
 	detached.reference_area_m2 = PI * detached_diameter_m * detached_diameter_m * 0.25
 	if not stack.separate_active_stage(separation_impulse_m_s):
 		return false
+	if not selected_hot_stage_interface.is_empty() and not stack.events.is_empty():
+		stack.events[-1]["hot_stage_interface"] = selected_hot_stage_interface
 	vehicle.velocity_m_s = pre_separation_velocity - separation_direction * relative_impulse * (booster_mass / combined_mass)
 	booster_body = detached
 	detached_stage_bodies.append({"stage_id": lower.stage_id, "body": detached})
