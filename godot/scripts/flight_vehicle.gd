@@ -684,6 +684,12 @@ func _build_vehicle_visuals() -> void:
 	add_child(body_visual_root)
 
 
+func _number_or(value: Variant, fallback: float) -> float:
+	if typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT:
+		return float(value)
+	return fallback
+
+
 func _build_generic_vehicle_visuals() -> void:
 	engine_running.clear()
 	engine_is_vacuum.clear()
@@ -694,8 +700,8 @@ func _build_generic_vehicle_visuals() -> void:
 	flap_base_angles.clear()
 	rcs_plume_nodes.clear()
 	var dimensions: Dictionary = variant_config.get("dimensions_m", {})
-	var height := maxf(float(dimensions.get("height", 30.0)), 4.0)
-	var diameter := maxf(float(dimensions.get("diameter", 3.0)), 0.8)
+	var height := maxf(_number_or(dimensions.get("height", null), 30.0), 4.0)
+	var diameter := maxf(_number_or(dimensions.get("diameter", null), 3.0), 0.8)
 	var count := maxi(int(config.get("engines", {}).get("count", variant_config.get("primary_stage_engine_count", 1))), 1)
 	var stages: Array = variant_config.get("stages", [])
 	generic_visual_root = Node3D.new()
@@ -836,9 +842,9 @@ func _apply_variant_configuration(identifier: String, rebuild_visuals: bool = tr
 	selected_flight_type = str(supported_flights[0]) if not supported_flights.is_empty() else "ORBITAL_INSERTION"
 	selected_autopilot_mode = str(supported_modes[0]) if not supported_modes.is_empty() else "ASCENT_AND_STAGING"
 	var tuning: Dictionary = next_config.get("simulation_tuning", {})
-	var published_mass := float(next_config.get("published_launch_mass_kg", 0.0))
-	var dry := float(tuning.get("dry_mass_kg", 0.0))
-	var propellant := float(tuning.get("propellant_mass_kg", 0.0))
+	var published_mass := _number_or(next_config.get("published_launch_mass_kg", null), 0.0)
+	var dry := _number_or(tuning.get("dry_mass_kg", null), 0.0)
+	var propellant := _number_or(tuning.get("propellant_mass_kg", null), 0.0)
 	if dry <= 0.0 or propellant <= 0.0:
 		var fallback_mass := published_mass if published_mass > 0.0 else 100000.0
 		dry = fallback_mass * 0.18
@@ -846,8 +852,8 @@ func _apply_variant_configuration(identifier: String, rebuild_visuals: bool = tr
 	var stages: Array = next_config.get("stages", [])
 	var first_stage: Dictionary = stages[0] if not stages.is_empty() else {}
 	var engine_count := maxi(int(next_config.get("primary_stage_engine_count", first_stage.get("engine_count", 1))), 1)
-	var total_thrust := float(next_config.get("primary_stage_total_thrust_n", 0.0))
-	var thrust_each := total_thrust / float(engine_count) if total_thrust > 0.0 else float(tuning.get("thrust_per_engine_n", first_stage.get("thrust_each_n", 0.0)))
+	var total_thrust := _number_or(next_config.get("primary_stage_total_thrust_n", null), 0.0)
+	var thrust_each := total_thrust / float(engine_count) if total_thrust > 0.0 else _number_or(tuning.get("thrust_per_engine_n", first_stage.get("thrust_each_n", null)), 0.0)
 	var dimensions: Dictionary = next_config.get("dimensions_m", {})
 	var diameter := maxf(float(dimensions.get("diameter", 3.0)), 0.8)
 	var height := maxf(float(dimensions.get("height", 30.0)), 4.0)
@@ -856,7 +862,7 @@ func _apply_variant_configuration(identifier: String, rebuild_visuals: bool = tr
 		"display_name": str(next_config.get("name", identifier)),
 		"dry_mass_kg": dry,
 		"propellant_mass_kg": propellant,
-		"specific_impulse_s": float(tuning.get("specific_impulse_s", 300.0)),
+		"specific_impulse_s": _number_or(tuning.get("specific_impulse_s", null), 300.0),
 		"engines": {"count":engine_count,"thrust_per_engine_n":thrust_each,"gimbal_limit_degrees":6.0,"positions_m":[]},
 		"aerodynamics": {"drag_coefficient":0.42,"reference_area_m2":PI*diameter*diameter*0.25,"broadside_drag_coefficient":1.05,"broadside_area_m2":height*diameter,"flap_area_m2":0.0},
 		"attitude_control": {"maximum_torque_nm":maxf(dry*diameter*120.0,100000.0),"manual_rate_damping":maxf(dry*diameter*20.0,10000.0)}
@@ -1591,14 +1597,17 @@ func _update_visual_effects(air_speed: float, air_velocity: Vector3) -> void:
 		if active:
 			var pulse := 0.92 + 0.08 * sin(Time.get_ticks_msec() * 0.018 + float(i) * 1.7)
 			plume_nodes[i].scale = Vector3(pulse, maxf(throttle_command,0.05) * pulse, pulse)
-		var engine_light := nozzle_nodes[i].get_meta("engine_light") as OmniLight3D
+		var engine_light := nozzle_nodes[i].get_meta("engine_light", null) as OmniLight3D
 		if engine_light != null:
 			engine_light.light_energy = throttle_command * 2.2 if active else 0.0
-	_q_ring.visible = dynamic_pressure_pa > 18000.0
-	_q_ring.scale = Vector3.ONE * (1.0 + clampf((dynamic_pressure_pa - 18000.0) / 120000.0,0.0,0.8))
-	_mach_ring.visible = mach_number >= 1.0 and get_altitude_m() < 30000.0
-	_mach_ring.scale = Vector3.ONE * (1.0 + clampf((mach_number - 1.0) * 0.08,0.0,1.0))
-	_belly_flow.visible = dynamic_pressure_pa > 2500.0 and absf(global_basis.y.dot(air_velocity.normalized())) < 0.7 if air_speed > 1.0 else false
+	if _q_ring != null:
+		_q_ring.visible = dynamic_pressure_pa > 18000.0
+		_q_ring.scale = Vector3.ONE * (1.0 + clampf((dynamic_pressure_pa - 18000.0) / 120000.0,0.0,0.8))
+	if _mach_ring != null:
+		_mach_ring.visible = mach_number >= 1.0 and get_altitude_m() < 30000.0
+		_mach_ring.scale = Vector3.ONE * (1.0 + clampf((mach_number - 1.0) * 0.08,0.0,1.0))
+	if _belly_flow != null:
+		_belly_flow.visible = dynamic_pressure_pa > 2500.0 and absf(global_basis.y.dot(air_velocity.normalized())) < 0.7 if air_speed > 1.0 else false
 	# Display the same per-surface deflection used by the aerodynamic force model.
 	var flap_commands := _get_flap_commands()
 	for i in range(mini(flap_pivots.size(),flap_commands.size())):
