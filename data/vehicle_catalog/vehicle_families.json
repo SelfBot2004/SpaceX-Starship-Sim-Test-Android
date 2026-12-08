@@ -2915,9 +2915,9 @@
       "evidence": "PUBLISHED_SYSTEM_ARCHITECTURE"
     },
     {
-      "component_id": "engine.neutron.archimedes",
+      "component_id": "engine.neutron.archimedes.2025",
       "component_type": "rocket_engine",
-      "display_name": "Archimedes sea-level",
+      "display_name": "Archimedes sea-level (2025 baseline)",
       "propellant": "LOX/methane",
       "cycle": "oxidizer_rich_staged_combustion",
       "source_ids": [
@@ -2931,9 +2931,9 @@
       "minimum_throttle_fraction": 0.65
     },
     {
-      "component_id": "engine.neutron.archimedes_vac",
+      "component_id": "engine.neutron.archimedes_vac.2025",
       "component_type": "rocket_engine",
-      "display_name": "Archimedes Vacuum",
+      "display_name": "Archimedes Vacuum (2025 baseline)",
       "propellant": "LOX/methane",
       "cycle": "oxidizer_rich_staged_combustion",
       "source_ids": [
@@ -2950,7 +2950,7 @@
       "component_id": "stage.neutron.first.2021",
       "component_type": "stage",
       "display_name": "Neutron 2021 concept first stage",
-      "engine_component_id": "engine.neutron.archimedes",
+      "engine_component_id": "engine.neutron.archimedes.2021",
       "engine_count": 7,
       "propellant": "LOX/methane",
       "dry_mass_kg": null,
@@ -2967,7 +2967,7 @@
       "component_id": "stage.neutron.first.2022",
       "component_type": "stage",
       "display_name": "Neutron 2022 redesign first stage",
-      "engine_component_id": "engine.neutron.archimedes",
+      "engine_component_id": "engine.neutron.archimedes.2022",
       "engine_count": 9,
       "propellant": "LOX/methane",
       "dry_mass_kg": null,
@@ -2984,7 +2984,7 @@
       "component_id": "stage.neutron.first.2025",
       "component_type": "stage",
       "display_name": "Neutron 2025 first stage",
-      "engine_component_id": "engine.neutron.archimedes",
+      "engine_component_id": "engine.neutron.archimedes.2025",
       "engine_count": 9,
       "propellant": "LOX/methane",
       "dry_mass_kg": null,
@@ -3010,7 +3010,7 @@
       "component_id": "stage.neutron.second",
       "component_type": "stage",
       "display_name": "Neutron upper stage",
-      "engine_component_id": "engine.neutron.archimedes_vac",
+      "engine_component_id": "engine.neutron.archimedes_vac.2025",
       "engine_count": 1,
       "propellant": "LOX/methane",
       "dry_mass_kg": null,
@@ -3071,6 +3071,28 @@
         "neutron_variant_specifications"
       ],
       "evidence": "MANUFACTURER_PUBLISHED_DESIGN_BASELINE"
+    },
+    {
+      "component_id": "engine.neutron.archimedes.2021",
+      "component_type": "rocket_engine",
+      "display_name": "Archimedes (2021 early concept)",
+      "propellant": "LOX/methane",
+      "source_ids": [
+        "neutron_variant_comparison"
+      ],
+      "evidence": "DATED_EARLY_PUBLIC_CONCEPT",
+      "performance_status": "THRUST_AND_Isp_NOT_ESTABLISHED"
+    },
+    {
+      "component_id": "engine.neutron.archimedes.2022",
+      "component_type": "rocket_engine",
+      "display_name": "Archimedes (2022 redesign)",
+      "propellant": "LOX/methane",
+      "source_ids": [
+        "neutron_variant_comparison"
+      ],
+      "evidence": "DATED_PUBLIC_DESIGN_REVISION",
+      "performance_status": "REVISION_SPECIFIC_THRUST_AND_Isp_NOT_ESTABLISHED"
     }
   ]
 }
