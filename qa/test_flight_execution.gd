@@ -80,6 +80,7 @@ func _run() -> void:
 	_check(is_equal_approx(restored_roll_body.axial_roll_rad, roll_body.axial_roll_rad), "Axial roll angle survives save/load")
 	var orbital_sample: Dictionary = orbital_body.telemetry()
 	var apsides: Dictionary = orbital_sample.get("orbital_apsides", {})
+	print("ORBITAL_APSIDES_DEBUG: ", apsides, " position=", orbital_body.orbital_position_m(), " velocity=", orbital_body.orbital_velocity_m_s())
 	_check(bool(apsides.get("valid", false)), "Flight telemetry derives a valid inertial orbital state")
 	_check(absf(float(apsides.get("apoapsis_altitude_m", 0.0)) - 200000.0) < 1.0, "Circular orbit telemetry reports target apoapsis")
 	_check(absf(float(apsides.get("periapsis_altitude_m", 0.0)) - 200000.0) < 1.0, "Circular orbit telemetry reports target periapsis")
