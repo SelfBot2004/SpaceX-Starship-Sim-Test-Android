@@ -26,6 +26,7 @@ var steps: Array[Dictionary] = []
 func _init() -> void:
 	if steps.is_empty():
 		steps = [
+			{"id": "engine_ignition", "phase": "PAD", "action": "IGNITE_ACTIVE_STAGE", "throttle": 1.0, "enabled": true},
 			{"id": "liftoff", "phase": "ASCENT", "action": "AUTOPILOT_VERTICAL", "target_altitude_m": 1500.0, "enabled": true},
 			{"id": "gravity_turn", "phase": "ASCENT", "action": "AUTOPILOT_GRAVITY_TURN", "target_altitude_m": 80000.0, "enabled": true},
 			{"id": "upper_stage_preignition", "phase": "STAGING", "action": "ARM_HOT_STAGING", "enabled": true},
