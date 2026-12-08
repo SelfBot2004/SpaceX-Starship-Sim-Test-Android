@@ -36,6 +36,10 @@ func _run() -> void:
 	unpowered_simulator.booster_body.propellant_kg = 0.0
 	unpowered_simulator.booster_body.powered = false
 	_check(not unpowered_simulator.engage_booster_recovery(0.0), "A booster with no propellant cannot engage recovery guidance")
+	var thrustless_simulator = Simulator.new()
+	_check(thrustless_simulator.ignite_active_stage(1.0) and thrustless_simulator.separate_stage(), "Thrustless-booster test creates a detached booster")
+	thrustless_simulator.booster_body.thrust_vacuum_n = 0.0
+	_check(not thrustless_simulator.engage_booster_recovery(0.0), "A booster with no available thrust cannot engage recovery guidance")
 	var depletion_simulator = Simulator.new()
 	_check(depletion_simulator.ignite_active_stage(1.0) and depletion_simulator.separate_stage(), "Propellant-depletion test creates a detached booster")
 	depletion_simulator.booster_body.position_m = Vector2(0.0, 10000.0)
