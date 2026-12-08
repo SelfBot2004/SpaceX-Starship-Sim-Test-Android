@@ -176,7 +176,7 @@ func _run_one_flight(run_index: int, max_ticks: int, output_dir: String) -> Dict
 			if not telemetry_valid:
 				break
 			for key in ["time_s", "altitude_m", "dynamic_pressure_pa", "propellant_kg", "mass_kg", "throttle", "attitude_deg", "angular_velocity_dps"]:
-				if typeof(sample[key]) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(float(sample[key])):
+				if not (typeof(sample[key]) == TYPE_INT or typeof(sample[key]) == TYPE_FLOAT) or not is_finite(float(sample[key])):
 					telemetry_valid = false
 					failure_reason = "INVALID_NUMERIC_TELEMETRY_" + str(key).to_upper()
 					break
@@ -203,7 +203,7 @@ func _run_one_flight(run_index: int, max_ticks: int, output_dir: String) -> Dict
 					failure_reason = "INVALID_TELEMETRY_VECTOR_" + str(key).to_upper()
 					break
 				for component in vector_value:
-					if typeof(component) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(float(component)):
+					if not (typeof(component) == TYPE_INT or typeof(component) == TYPE_FLOAT) or not is_finite(float(component)):
 						telemetry_valid = false
 						failure_reason = "INVALID_TELEMETRY_VECTOR_" + str(key).to_upper()
 						break
