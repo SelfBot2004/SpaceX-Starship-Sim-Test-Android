@@ -6,6 +6,7 @@ var failures: Array[String] = []
 
 func _initialize() -> void:
 	_test_air_density()
+	_test_atmospheric_pressure()
 	_test_drag()
 	_test_bellyflop_atmosphere()
 	_test_thrust()
@@ -33,6 +34,12 @@ func _test_air_density() -> void:
 	_expect(is_equal_approx(FlightModel.air_density(0.0), 1.225), "Sea-level density baseline must be 1.225 kg/m^3.")
 	_expect(FlightModel.air_density(8500.0) < FlightModel.air_density(0.0), "Density must decrease with altitude.")
 	_expect(is_equal_approx(FlightModel.air_density(-100.0), 1.225), "Negative altitude should clamp to sea-level density.")
+
+
+func _test_atmospheric_pressure() -> void:
+	_expect(is_equal_approx(FlightModel.atmospheric_pressure(0.0),101325.0), "Sea-level pressure baseline must be 101.325 kPa.")
+	_expect(FlightModel.atmospheric_pressure(8500.0) < FlightModel.atmospheric_pressure(0.0), "Ambient pressure must decrease with altitude.")
+	_expect(FlightModel.atmospheric_pressure(50000.0) < 500.0, "Upper-atmosphere pressure must approach vacuum for engine thrust interpolation.")
 
 
 func _test_drag() -> void:
