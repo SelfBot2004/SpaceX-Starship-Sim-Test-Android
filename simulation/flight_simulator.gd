@@ -250,8 +250,9 @@ func separate_stage(separation_impulse_m_s: float = 2.0) -> bool:
 	detached.velocity_m_s = pre_separation_velocity + separation_direction * relative_impulse * (ship_mass / combined_mass)
 	detached.attitude_rad = vehicle.attitude_rad
 	detached.angular_velocity_rad_s = vehicle.angular_velocity_rad_s
-	detached.body_length_m = 70.0
-	detached.reference_area_m2 = 100.0
+	detached.body_length_m = lower.height_m if lower.height_m > 0.0 else 70.0
+	var detached_diameter_m: float = lower.diameter_m if lower.diameter_m > 0.0 else 11.28379167
+	detached.reference_area_m2 = PI * detached_diameter_m * detached_diameter_m * 0.25
 	if not stack.separate_active_stage(separation_impulse_m_s):
 		return false
 	vehicle.velocity_m_s = pre_separation_velocity - separation_direction * relative_impulse * (booster_mass / combined_mass)
