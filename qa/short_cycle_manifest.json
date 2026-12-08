@@ -15,9 +15,9 @@
     {"id": "ui_controls_smoke", "runs": 5},
     {"id": "flight_physics_propulsion", "runs": 5},
     {"id": "staging_state_logic", "runs": 5},
-    {"id": "flight_view_camera_presence", "runs": 3},
-    {"id": "engine_failure_recovery", "runs": 3},
-    {"id": "reset_serialization_lifecycle", "runs": 3},
+    {"id": "flight_view_host_smoke", "runs": 3},
+    {"id": "engine_failure_handling", "runs": 3},
+    {"id": "serialization_state_restore", "runs": 3},
     {"id": "seeded_random_regression", "runs": 4}
   ],
   "failure_policy": {
