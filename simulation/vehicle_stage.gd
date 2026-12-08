@@ -4,6 +4,7 @@ extends RefCounted
 
 var stage_id := "stage"
 var display_name := "Stage"
+var stage_role := "propulsive"
 var dry_mass_kg := 100000.0
 var propellant_mass_kg := 100000.0
 var thrust_n := 0.0
@@ -60,7 +61,7 @@ func current_thrust_n() -> float:
 
 func to_dict() -> Dictionary:
 	return {
-		"stage_id": stage_id, "display_name": display_name,
+		"stage_id": stage_id, "display_name": display_name, "stage_role": stage_role,
 		"dry_mass_kg": dry_mass_kg, "propellant_mass_kg": propellant_mass_kg,
 		"thrust_n": thrust_n, "thrust_sea_level_n": thrust_sea_level_n, "thrust_vacuum_n": thrust_vacuum_n,
 		"specific_impulse_s": specific_impulse_s, "specific_impulse_sea_level_s": specific_impulse_sea_level_s,
@@ -75,6 +76,7 @@ static func from_dict(data: Dictionary) -> VehicleStage:
 	var stage := VehicleStage.new()
 	stage.stage_id = str(data.get("stage_id", "stage"))
 	stage.display_name = str(data.get("display_name", stage.stage_id))
+	stage.stage_role = str(data.get("stage_role", "propulsive"))
 	stage.dry_mass_kg = maxf(0.0, float(data.get("dry_mass_kg", 0.0)))
 	stage.propellant_mass_kg = maxf(0.0, float(data.get("propellant_mass_kg", 0.0)))
 	stage.thrust_n = maxf(0.0, float(data.get("thrust_n", 0.0)))
