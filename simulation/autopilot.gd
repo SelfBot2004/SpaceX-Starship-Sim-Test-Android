@@ -16,15 +16,15 @@ var previous_error := 0.0
 var previous_throttle := 0.0
 var last_guidance_mode := "OFF"
 
-func engage(new_mode: Mode, altitude_target_m: float = 100000.0) -> void:
+func engage(new_mode: Mode, altitude_target_m: float = 100000.0, initial_throttle: float = 0.0) -> void:
  mode = new_mode
  target_altitude_m = maxf(0.0,altitude_target_m)
- reset_controller()
+ reset_controller(initial_throttle)
 
-func reset_controller() -> void:
+func reset_controller(initial_throttle: float = 0.0) -> void:
  integral_error = 0.0
  previous_error = 0.0
- previous_throttle = 0.0
+ previous_throttle = clampf(initial_throttle, 0.0, 1.0)
 
 func disengage() -> void:
  mode = Mode.OFF
