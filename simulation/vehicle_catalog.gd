@@ -223,7 +223,6 @@ func runtime_readiness(variant_id: String) -> Dictionary:
 			runtime_stages.append({
 				"stage_id": component_id,
 				"display_name": str(component.get("display_name", component_id)),
-				"stage_role": "booster" if ["booster", "booster_stage", "reusable_booster", "strap_on_booster"].has(component_type) else "propulsive",
 				"instance_count": count,
 				"dry_mass_kg": float(payload_mass) * count,
 				"propellant_mass_kg": 0.0,
@@ -294,6 +293,7 @@ func runtime_readiness(variant_id: String) -> Dictionary:
 			var stage_entry := {
 				"stage_id": component_id,
 				"display_name": str(component.get("display_name", component_id)),
+				"stage_role": "booster" if ["booster", "booster_stage", "reusable_booster", "strap_on_booster"].has(component_type) else "propulsive",
 				"instance_count": count,
 				"height_m": float(component.get("height_m", 0.0)),
 				"diameter_m": float(component.get("diameter_m", 0.0)),
