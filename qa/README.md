@@ -25,6 +25,15 @@ The campaign target is 40–80 complete simulated flights. Unit tests do not cou
 
 The integrated runner executes 40 complete-mission attempts across seven deterministic atmosphere profiles. `.github/workflows/qa-flight-campaign.yml` triggers when the campaign runner/matrix/workflow changes on the authorised feature branch and splits the 40 flights into five parallel batches of eight, each with a ten-minute job limit. A manual dispatch is also defined for when the workflow is available from the repository's default branch. Each run writes a telemetry export and a schema-shaped report; each batch writes a summary. The recorded seed is a reproducibility identifier, not a stochastic physics input. The campaign status is **IMPLEMENTED — NOT RUN** until the workflow is dispatched and artifacts are reviewed. A run is PASS only after ascent, staging, orbital insertion, entry guidance and safe ship touchdown, with independent booster recovery guidance started. The runner does not claim physical booster contact or a complete booster catch.
 
+## Rapid QA tiers
+- 15-second Micro QA: whitespace/diff integrity, required project entrypoints and Bash syntax checks. Static-only by design; it does not claim Godot runtime validation.
+- 30-second Startup QA: bounded Godot editor import/class-cache preparation followed by the headless startup smoke test, sharing the tier's 30-second budget.
+- 45-second Focused QA: mobile two-thumb UI and booster-recovery guidance regressions.
+- 2-minute Mini QA: all discovered `qa/test_*.gd` scripts except the dedicated engine-performance benchmark, under one hard 120-second tier budget.
+- These four tiers run sequentially in one GitHub Actions job to share Godot's import cache and avoid four competing runners per commit. A failed or timed-out tier stops later tiers; skipped tiers are explicitly recorded.
+- Each run writes `artifacts/rapid-qa-ledger.jsonl` with tier, result, duration, commit SHA, detail and UTC timestamp. GitHub Actions uploads this ledger as a 30-day artifact.
+- The tiers are CI/headless checks only. They do not establish Galaxy A15 GPU performance, Android thermal behaviour, touch latency or physical-device acceptance.
+
 ## Tiered CI QA
 - 60-second Quick QA: `qa/run_quick_qa.sh` checks application startup, mobile flight controls, content registration and booster recovery eligibility.
 - 3-minute Regression QA: `qa/run_regression_3m.sh` runs the complete `test_*.gd` regression collection, including the end-to-end mission, within a hard 180-second test budget. The dedicated engine benchmark is excluded from this tier.
