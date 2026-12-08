@@ -1,0 +1,27 @@
+name: Mobile Two-Thumb UI QA
+on:
+  push:
+    branches:
+      - feature/mobile-two-thumb-flight-ui
+    paths:
+      - "app/mobile_flight_console.gd"
+      - "app/mobile_joystick.gd"
+      - "scenes/main.tscn"
+      - "qa/test_mobile_flight_ui.gd"
+      - ".github/workflows/qa-mobile-flight-ui.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mobile-ui-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: barichello/godot-ci:4.4.1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Import and parse Godot project
+        run: godot --headless --editor --path . --quit
+      - name: Run mobile flight UI smoke test
+        run: godot --headless --path . --script res://qa/test_mobile_flight_ui.gd
