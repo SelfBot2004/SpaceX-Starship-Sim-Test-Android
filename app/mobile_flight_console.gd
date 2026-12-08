@@ -14,6 +14,11 @@ var camera_mode_index := 0
 var camera_mode_label: Label
 var guidance_button: Button
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		throttle_direction = 0.0
+	super._notification(what)
+
 func _build_playable_console() -> void:
 	var old_center := get_node_or_null("Center")
 	if old_center != null:
