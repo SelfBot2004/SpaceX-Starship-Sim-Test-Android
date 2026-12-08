@@ -442,6 +442,7 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 	var gimbal_command := active_feed.gimbal_angle_rad() if active_feed != null else 0.0
 	var sample: Dictionary
 	if ship_caught:
+		vehicle.simulation_time_s += dt
 		sample = vehicle.telemetry()
 	else:
 		sample = vehicle.step(dt, throttle, pitch, environment_wind, feed_limit, gimbal_command, manual_roll_command, environment_sample)
