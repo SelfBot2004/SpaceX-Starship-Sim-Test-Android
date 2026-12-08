@@ -138,7 +138,10 @@ func configure_catalog_content(variant_id: String, runtime_report: Dictionary, l
 			"dry_mass_kg": float(stage_data.get("dry_mass_kg", 0.0)),
 			"propellant_mass_kg": float(stage_data.get("propellant_mass_kg", 0.0)),
 			"thrust_n": float(stage_data.get("thrust_n", 0.0)),
+			"thrust_sea_level_n": float(stage_data.get("thrust_sea_level_n", 0.0)),
+			"thrust_vacuum_n": float(stage_data.get("thrust_vacuum_n", 0.0)),
 			"specific_impulse_s": float(stage_data.get("specific_impulse_s", 0.0)),
+			"specific_impulse_sea_level_s": float(stage_data.get("specific_impulse_sea_level_s", 0.0)),
 			"engine_count": int(stage_data.get("engine_count", 0)),
 			"attached": true,
 			"engines_ignited": false,
@@ -534,7 +537,9 @@ func _sync_vehicle_from_stack() -> void:
 	var active = stack.active_stage()
 	if active != null:
 		vehicle.thrust_vacuum_n = active.available_thrust_n()
+		vehicle.thrust_sea_level_n = active.available_thrust_sea_level_n()
 		vehicle.specific_impulse_s = maxf(1.0, active.specific_impulse_s)
+		vehicle.specific_impulse_sea_level_s = maxf(0.0, active.specific_impulse_sea_level_s)
 		vehicle.powered = active.engines_ignited
 
 func _sync_active_stage_controls(throttle: float) -> void:
@@ -544,7 +549,9 @@ func _sync_active_stage_controls(throttle: float) -> void:
 		return
 	active.throttle = clampf(throttle, 0.0, 1.0)
 	vehicle.thrust_vacuum_n = active.available_thrust_n()
+	vehicle.thrust_sea_level_n = active.available_thrust_sea_level_n()
 	vehicle.specific_impulse_s = maxf(1.0, active.specific_impulse_s)
+	vehicle.specific_impulse_sea_level_s = maxf(0.0, active.specific_impulse_sea_level_s)
 	vehicle.powered = active.engines_ignited or throttle > 0.0
 	if vehicle.powered and not active.engines_ignited:
 		active.engines_ignited = true
