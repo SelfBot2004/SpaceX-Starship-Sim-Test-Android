@@ -525,7 +525,9 @@ func _apply_current_step() -> void:
 			else:
 				_fail_current_plan_step(action, "Active stage ignition was rejected")
 		"ARM_HOT_STAGING":
-			if arm_hot_staging():
+			if booster_separated:
+				_advance_event_step()
+			elif arm_hot_staging():
 				_advance_event_step()
 			else:
 				_fail_current_plan_step(action, "Upper stage could not be pre-ignited")
