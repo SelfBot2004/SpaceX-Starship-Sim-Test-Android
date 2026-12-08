@@ -814,7 +814,8 @@ func _on_plan_flight_type_changed() -> void:
 	var flight_id := plan_flight_type_ids[plan_type_selector.selected]
 	var profile := FlightSequenceCatalog.load_variant_profile(vehicle_id,flight_id)
 	var profile_altitude := 0.0
-	var raw_profile_altitude: Variant = profile.get("target_altitude_m",profile.get("simulation_default_target_altitude_m",null))
+	var raw_profile_altitude: Variant = profile.get("target_altitude_m",null)
+	if raw_profile_altitude == null: raw_profile_altitude = profile.get("simulation_default_target_altitude_m",null)
 	if typeof(raw_profile_altitude) == TYPE_FLOAT or typeof(raw_profile_altitude) == TYPE_INT: profile_altitude = float(raw_profile_altitude)
 	plan_altitude_slider.value = clampf(profile_altitude,plan_altitude_slider.min_value,plan_altitude_slider.max_value) if profile_altitude > 0.0 else (150000.0 if orbital else 6000.0)
 
@@ -864,7 +865,8 @@ func _update_plan_profile_summary() -> void:
 		telemetry_lines.append(line)
 	if not telemetry_lines.is_empty(): summary += "\nTELEMETRY: " + "  |  ".join(telemetry_lines)
 	var target_note := str(profile.get("target_altitude_note",template.get("target_altitude_note","")))
-	var target_altitude_value: Variant = profile.get("target_altitude_m",profile.get("simulation_default_target_altitude_m",null))
+	var target_altitude_value: Variant = profile.get("target_altitude_m",null)
+	if target_altitude_value == null: target_altitude_value = profile.get("simulation_default_target_altitude_m",null)
 	if target_altitude_value != null:
 		var target_label := "REFERENCE TARGET" if profile.get("target_altitude_m",null) != null else "SIM DEFAULT"
 		summary += "\n%s: %.1f km" % [target_label,float(target_altitude_value)/1000.0]
