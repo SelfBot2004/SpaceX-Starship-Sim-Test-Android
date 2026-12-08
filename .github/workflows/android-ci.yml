@@ -97,7 +97,7 @@ jobs:
         run: godot --headless --path . --script res://qa/test_entry_guidance.gd
 
       - name: Run end-to-end mission test
-        run: godot --headless --path . --script res://qa/test_mission_end_to_end.gd
+        run: timeout -k 5s 60s godot --headless --path . --script res://qa/test_mission_end_to_end.gd
 
       - name: Export Android debug APK
         run: |
