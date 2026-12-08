@@ -10,7 +10,7 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
-	var registry = Registry.new()
+	var registry: Registry = Registry.new()
 	var ids: Array[String] = registry.tower_ids()
 	_check(ids.size() == 2, "Exactly two independent Starbase catch towers are registered")
 	for tower_id in ids:
@@ -25,7 +25,7 @@ func _run() -> void:
 	_check(not registry.supports("unknown_tower", "ship"), "Unknown tower IDs cannot be selected")
 	_check(registry.set_available(Registry.TOWER_1, false), "Tower 1 availability can be controlled")
 	_check(not registry.supports(Registry.TOWER_1, "ship"), "Unavailable Tower 1 rejects catches")
-	var simulator = Simulator.new()
+	var simulator: Simulator = Simulator.new()
 	_check(simulator.set_ship_catch_tower(Registry.TOWER_1), "Ship can target Tower 1")
 	simulator.vehicle.position_m = Vector2(0.0, 50.0)
 	simulator.vehicle.velocity_m_s = Vector2.ZERO
