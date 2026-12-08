@@ -1,38 +1,34 @@
-# N1F proposed upgraded launcher — variant research record
+# N1F proposed upgraded launcher — N1 variant research baseline
 
-- ID: `n1f_proposed` · Family: n1 · Status: proposed_unflown
-- Height: unknown m · Diameter: 16.8 m · Launch mass: unknown kg
+- Variant ID: `n1f_proposed`
+- Status: `proposed_unflown`
+- Flight profiles are design/history-specific; do not borrow another N1 variant's flight outcome.
 
-## Variant distinction
-Proposed unflown upgrade; design estimates only.
+## Stage/module roster
 
-## Stage and module data
+| Stage | Engine | Count | Thrust/engine (N) | Propellant | Landing guidance |
+|---|---|---:|---:|---|---|
+| Block_A | NK-33 | 30 | 1630000 | LOX/kerosene | NO |
+| Block_B | NK-43 | 8 | 1630000 | LOX/kerosene | NO |
+| Block_V | NK-39 | 4 | 1000000 | LOX/kerosene | NO |
 
-| Stage | Engine | Count | Thrust/engine N | Propellant | Stage order | Landing guidance |
-|---|---|---:|---:|---|---:|---|
-| Block_A | NK-33 | 30 | 1630000 | LOX/kerosene | 0 | NO |
-| Block_B | NK-43 | 8 | 1630000 | LOX/kerosene | 1 | NO |
-| Block_V | NK-39 | 4 | 1000000 | LOX/kerosene | 2 | NO |
+## Mission profiles
 
-## Flight and autopilot eligibility
+| Flight type | Trajectory | Compatible autopilots | Sequence profile |
+|---|---|---|---|
+| ORBITAL_INSERTION | ORBITAL | ASCENT_AND_STAGING, ORBITAL_INSERTION | n1f_proposed:ORBITAL_INSERTION |
+| LUNAR_INJECTION | ORBITAL | ASCENT_AND_STAGING, ORBITAL_INSERTION | n1f_proposed:LUNAR_INJECTION |
 
-- Flight types: ORBITAL_INSERTION, LUNAR_INJECTION
-- Autopilot modes: ASCENT_AND_STAGING, ORBITAL_INSERTION
-- Recovery-capable stages: none
+## Evidence and guidance
 
-## Source research
+This is an unflown design or planned configuration. Its sequence is a design reconstruction, not a flight telemetry record. The simulator must label the profile as proposed/planned and must not claim flown performance.
 
-- [Technical dossier](https://github.com/SelfBot2004/Rocket-launch-game-research-data/blob/main/requested_vehicles/n1/technical_dossier.md)
-- [Variant comparison](https://github.com/SelfBot2004/Rocket-launch-game-research-data/blob/main/requested_vehicles/n1/variant_comparison.md)
-- [Variant specifications](https://github.com/SelfBot2004/Rocket-launch-game-research-data/blob/main/requested_vehicles/n1/variant_specifications.md)
-- [Deep technical research](https://github.com/SelfBot2004/Rocket-launch-game-research-data/blob/main/requested_vehicles/n1/deep_technical_research.md)
+KORD paired-engine monitoring is available only on historical test-flight profiles. No booster landing or Starship-style aerodynamic recovery is assigned.
 
-## Known gaps
+## Research sources
 
-- stage wet/dry mass
-- usable propellant
-- engine Isp and thrust maps
-- mixture ratio and throttle envelope
-- detailed flight guidance and telemetry
+- [N1 research folder](https://github.com/SelfBot2004/Rocket-launch-game-research-data/tree/main/requested_vehicles/n1)
+- [NASA N1 history](https://www.nasa.gov/wp-content/uploads/static/history/SP-4408pt1.pdf)
+- [Soviet Reach for the Moon](https://www.lpi.usra.edu/publications/books/sovietReach/index.pdf)
 
-Unknown values remain null. Runtime mass calibration is game-tuned, not a published mass property. Do not inherit another variant's engine mark, performance, geometry or recovery systems without a source establishing common hardware.
+Unknown values remain null; design assumptions remain labelled as design assumptions.
