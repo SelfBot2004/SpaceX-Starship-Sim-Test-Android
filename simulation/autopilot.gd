@@ -49,7 +49,7 @@ func compute_commands(telemetry: Dictionary, delta_time_s: float, manual_overrid
    desired_pitch = 0.0
   Mode.GRAVITY_TURN:
    var altitude_progress := clampf(altitude / maxf(1000.0,target_altitude_m),0.0,1.0)
-   var schedule_pitch := deg_to_rad(90.0 - 85.0 * (altitude_progress * altitude_progress * (3.0 - 2.0 * altitude_progress)))
+   var schedule_pitch := deg_to_rad(85.0 * (altitude_progress * altitude_progress * (3.0 - 2.0 * altitude_progress)))
    var flight_path_pitch := atan2(horizontal_speed,maxf(1.0,vertical_speed))
    var velocity_weight := clampf(horizontal_speed / 500.0,0.0,0.85)
    desired_pitch = lerpf(schedule_pitch,flight_path_pitch,velocity_weight)
@@ -75,7 +75,8 @@ func compute_commands(telemetry: Dictionary, delta_time_s: float, manual_overrid
  requested_throttle = minf(requested_throttle,q_throttle_limit)
  if thrust <= 0.0 or mass <= 0.0:
   requested_throttle = 0.0
- var max_delta := max_throttle_change_per_s*dt
+ var throttle_rate_limit := max_throttle_change_per_s if requested_throttle >= previous_throttle else maxf(max_throttle_change_per_s,1.2)
+ var max_delta := throttle_rate_limit*dt
  var commanded_throttle := clampf(requested_throttle,previous_throttle-max_delta,previous_throttle+max_delta)
  commanded_throttle = clampf(commanded_throttle,0.0,1.0)
  previous_throttle = commanded_throttle
