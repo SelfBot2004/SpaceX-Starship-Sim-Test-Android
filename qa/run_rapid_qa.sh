@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-# Four escalating rapid tiers in one runner so Godot import is shared and CI
+# Rapid fast lane: 4x15s Micro, 30s import/startup, and 45s focused tests.
+# The 2m regression tier is opt-in so this workflow stays within the requested <=60s modes.
+# Godot import is shared so CI
 # does not create four competing runners for every small commit.
 mkdir -p artifacts
 ledger="artifacts/rapid-qa-ledger.jsonl"
