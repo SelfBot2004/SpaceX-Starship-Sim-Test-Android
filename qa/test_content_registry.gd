@@ -29,6 +29,16 @@ func _run() -> void:
 	_check(saturn_profile.features.has("base.feature.flight_plan") and saturn_profile.features.has("base.feature.orbital_guidance"), "Saturn V Apollo profile enables flight planning and orbital guidance")
 	_check(saturn_simulator.flight_plan.plan_id == "saturn.saturn_v_earth_orbit_test" and saturn_simulator.flight_plan.steps.size() == 10, "Saturn V automatically loads its ten-step staged ascent and Earth-orbit test plan")
 	_check(saturn_simulator.start_plan() and saturn_simulator.current_step_index == 1 and saturn_simulator.stack.active_stage().engines_ignited, "Saturn V test plan starts by igniting the S-IC and engaging the vertical ascent sequence")
+	saturn_simulator.vehicle.position_m.y = 1500.0
+	saturn_simulator._advance_plan_if_complete()
+	_check(saturn_simulator.current_step_index == 2, "Saturn V test plan advances from vertical ascent into the S-IC gravity turn")
+	saturn_simulator.vehicle.position_m.y = 61000.0
+	saturn_simulator._advance_plan_if_complete()
+	_check(saturn_simulator.stack.active_stage_index == 1 and saturn_simulator.stack.active_stage().engines_ignited, "Saturn V test plan separates S-IC and ignites S-II")
+	saturn_simulator.vehicle.position_m.y = 185000.0
+	saturn_simulator._advance_plan_if_complete()
+	_check(saturn_simulator.stack.active_stage_index == 2 and saturn_simulator.stack.active_stage().engines_ignited, "Saturn V test plan performs the second separation and ignites S-IVB");
+
 	_check(is_equal_approx(saturn_simulator.stack.stages[0].height_m, 42.1) and saturn_simulator.stack.stages[2].attached_component_dimensions.size() == 1, "Saturn V visual geometry survives conversion into VehicleStage runtime objects")
 	var saturn_restored = Simulator.new()
 	_check(saturn_restored.from_dict(saturn_simulator.to_dict()) and is_equal_approx(saturn_restored.stack.stages[0].height_m, 42.1), "Saturn V geometry metadata persists across flight snapshots")
