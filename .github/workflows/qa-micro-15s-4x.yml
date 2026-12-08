@@ -1,0 +1,78 @@
+name: Asterion Micro QA (4 x 15 seconds)
+on:
+  push:
+    branches:
+      - feature/mobile-two-thumb-flight-ui
+    paths:
+      - ".github/workflows/qa-micro-15s-4x.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: asterion-micro-qa-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  micro-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Run four independent 15-second checks
+        shell: bash
+        run: |
+          set -uo pipefail
+          mkdir -p artifacts
+          ledger="artifacts/micro-qa-4x.jsonl"
+          : > "$ledger"
+          failed=0
+          for run in 1 2 3 4; do
+            echo "===== MICRO QA RUN $run / 4 (15s hard limit) ====="
+            start=$SECONDS
+            timeout --signal=TERM --kill-after=1s 15s bash -euo pipefail -c '
+              git diff --check HEAD^ HEAD
+              test -s project.godot
+              test -s scenes/main.tscn
+              test -s app/mobile_flight_console.gd
+              test -s qa/run_headless_smoke.gd
+              bash -n qa/run_quick_qa.sh qa/run_regression_3m.sh qa/run_engine_performance_5m.sh qa/run_rapid_qa.sh
+            '
+            status=$?
+            elapsed=$((SECONDS - start))
+            if (( status == 0 )); then
+              result=PASS
+              detail="static integrity and shell syntax checks passed"
+              echo "PASS: run $run completed in ${elapsed}s"
+            elif (( status == 124 || status == 137 )); then
+              result=TIMEOUT
+              detail="15-second hard limit exceeded"
+              echo "TIMEOUT: run $run after ${elapsed}s"
+              failed=1
+            else
+              result=FAIL
+              detail="check command exited with status $status"
+              echo "FAIL: run $run, exit $status, ${elapsed}s"
+              failed=1
+            fi
+            python3 - "$ledger" "$run" "$result" "$elapsed" "$detail" "${GITHUB_SHA}" <<'PY'
+          import json, sys, time
+          path, run, result, elapsed, detail, commit = sys.argv[1:]
+          entry = {"run": int(run), "tier": "15-second Micro QA", "status": result,
+                   "duration_seconds": int(elapsed), "commit": commit, "detail": detail,
+                   "recorded_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+          with open(path, "a", encoding="utf-8") as f:
+              f.write(json.dumps(entry, separators=(",", ":")) + "\n")
+          print(json.dumps(entry))
+          PY
+          done
+          echo "===== FOUR-RUN SUMMARY ====="
+          cat "$ledger"
+          (( failed == 0 ))
+      - name: Upload four-run ledger
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: micro-qa-4x-${{ github.sha }}
+          path: artifacts/micro-qa-4x.jsonl
+          if-no-files-found: warn
+          retention-days: 30
