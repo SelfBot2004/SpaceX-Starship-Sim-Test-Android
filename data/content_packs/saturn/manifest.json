@@ -65,14 +65,19 @@
   "mission_profiles": [
     {
       "id": "saturn.apollo16_lunar_mission",
-      "display_name": "Apollo 16 — Lunar landing mission",
-      "features": [],
+      "display_name": "Saturn V — Apollo 16 reference configuration",
+      "features": [
+        "base.feature.autopilot",
+        "base.feature.flight_plan",
+        "base.feature.orbital_guidance"
+      ],
       "compatible_rocket_ids": [
         "saturn.apollo16_reference"
       ],
       "compatible_launchpads": [
         "saturn.kennedy_lc39a"
-      ]
+      ],
+      "flight_plan_id": "saturn.saturn_v_earth_orbit_test"
     }
   ],
   "api_version": 1
