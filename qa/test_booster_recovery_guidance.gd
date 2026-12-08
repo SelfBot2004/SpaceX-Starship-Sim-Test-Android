@@ -17,9 +17,11 @@ func _run() -> void:
 	_check(str(entry_command.phase) == "ENTRY", "Booster transitions to entry phase")
 	var landing_command: Dictionary = guidance.compute(Vector2(20.0, 1000.0), Vector2(5.0, -20.0), 120000.0, 1200000.0)
 	_check(str(landing_command.phase) == "LANDING", "Booster transitions to landing phase")
-	var catch_command: Dictionary = guidance.compute(Vector2(0.0, 30.0), Vector2(0.0, -1.0), 120000.0, 1200000.0)
+	var catch_command: Dictionary = guidance.compute(Vector2(0.0, 50.0), Vector2(0.0, -1.0), 120000.0, 1200000.0)
 	_check(str(catch_command.phase) == "TERMINAL", "Booster enters terminal catch phase")
-	_check(bool(catch_command.catch_ready), "Catch envelope recognises aligned low-speed booster")
+	_check(bool(catch_command.catch_ready), "Catch envelope recognises aligned low-speed booster at tower height")
+	var below_tower_command: Dictionary = guidance.compute(Vector2(0.0, 30.0), Vector2(0.0, -1.0), 120000.0, 1200000.0)
+	_check(not bool(below_tower_command.catch_ready), "Booster does not claim catch readiness after falling below the tower envelope")
 	if failures.is_empty():
 		print("BOOSTER_RECOVERY_GUIDANCE_TESTS_PASS")
 		quit(0)
