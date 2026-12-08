@@ -450,7 +450,7 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 	# Older discarded stages continue on independent ballistic trajectories.
 	for detached_index in range(maxi(0, detached_stage_bodies.size() - 1)):
 		var detached_record: Dictionary = detached_stage_bodies[detached_index]
-		var older_body: FlightBody = detached_record.get("body")
+		var older_body = detached_record.get("body")
 		if older_body != null:
 			older_body.step(dt, 0.0, older_body.attitude_rad, Vector2.ZERO, -1.0, 0.0, 0.0)
 	if booster_body != null:
@@ -765,7 +765,7 @@ func to_dict() -> Dictionary:
 func _detached_stage_bodies_to_dict() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for record in detached_stage_bodies:
-		var detached: FlightBody = record.get("body")
+		var detached = record.get("body")
 		if detached == null:
 			continue
 		result.append({"stage_id": str(record.get("stage_id", "detached_stage")), "body": detached.to_dict()})
