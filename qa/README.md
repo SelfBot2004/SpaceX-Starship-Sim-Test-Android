@@ -35,6 +35,8 @@ The integrated runner executes 40 complete-mission attempts across seven determi
 - A failure in any tier prevents approval even if later independent tests pass. A timeout is distinct from an assertion failure.
 - These tiers are CI/headless checks only. They do not establish Galaxy A15 GPU performance, Android thermal behaviour, touch latency or physical-device acceptance.
 ## Tiered CI QA
+- The rapid 15s / 30s / 45s / 2m workflow is the single automatic QA push gate. It is designed to give fast feedback without starting several overlapping Godot runners for the same commit.
+- Dedicated 30-second, 60-second, 3-minute, mobile UI and 5-minute performance workflows remain available through manual Actions dispatch. The 40-flight campaign is also manual because it is intentionally a longer, resource-intensive validation.
 - 60-second Quick QA: `qa/run_quick_qa.sh` checks application startup, mobile flight controls, content registration and booster recovery eligibility.
 - 3-minute Regression QA: `qa/run_regression_3m.sh` runs the complete `test_*.gd` regression collection, including the end-to-end mission, within a hard 180-second test budget. The dedicated engine benchmark is excluded from this tier.
 - 5-minute Engine Performance QA: `qa/run_engine_performance_5m.sh` runs repeatable headless CPU/simulation throughput, per-step p95/p99 timing, bounded telemetry-history, memory-growth and repeated flight-scene instantiation checks. It reports raw measurements rather than asserting a hardware-independent FPS threshold.
