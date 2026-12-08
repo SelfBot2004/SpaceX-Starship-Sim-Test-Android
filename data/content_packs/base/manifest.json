@@ -4,7 +4,7 @@
   "pack_id": "base",
   "display_name": "Base Game",
   "version": "1.0.0",
-  "author": "Starship Flight Sandbox",
+  "author": "Asterion Project",
   "description": "Core Starship flight sandbox content. Data-only pack; simulation and rendering remain owned by the base game.",
   "dependencies": [],
   "conflicts": [],
