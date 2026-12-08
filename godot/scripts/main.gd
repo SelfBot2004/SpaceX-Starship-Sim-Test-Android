@@ -1,6 +1,7 @@
 extends Node3D
 
 const VehicleScene = preload("res://scenes/flight_vehicle.tscn")
+const VehicleVariantCatalog = preload("res://scripts/vehicle_variant_catalog.gd")
 const HudScene = preload("res://scripts/flight_hud.gd")
 const WorldStoreScript = preload("res://scripts/world_store.gd")
 var vehicle: FlightVehicle
@@ -1108,6 +1109,7 @@ func _build_hud() -> void:
 	hud.world_reset_requested.connect(_on_world_reset_requested)
 	hud.ui_action.connect(_on_ui_action)
 	hud.render_quality_changed.connect(_on_render_quality_changed)
+	hud.set_vehicle_catalog(VehicleVariantCatalog.load_catalog())
 	hud.set_atmosphere_settings(vehicle.atmosphere_settings)
 	hud.set_render_quality(render_quality)
 	_refresh_world_menu()
