@@ -5,6 +5,12 @@ on:
       - feature/mobile-two-thumb-flight-ui
     paths:
       - ".github/workflows/qa-micro-15s-4x.yml"
+      - ".github/workflows/**"
+      - "qa/**"
+      - "app/**"
+      - "simulation/**"
+      - "scenes/**"
+      - "project.godot"
   workflow_dispatch:
 permissions:
   contents: read
@@ -57,16 +63,9 @@ jobs:
               echo "FAIL: run $run, exit $status, ${elapsed}s"
               failed=1
             fi
-            python3 - "$ledger" "$run" "$result" "$elapsed" "$detail" "${GITHUB_SHA}" <<'PY'
-          import json, sys, time
-          path, run, result, elapsed, detail, commit = sys.argv[1:]
-          entry = {"run": int(run), "tier": "15-second Micro QA", "status": result,
-                   "duration_seconds": int(elapsed), "commit": commit, "detail": detail,
-                   "recorded_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
-          with open(path, "a", encoding="utf-8") as f:
-              f.write(json.dumps(entry, separators=(",", ":")) + "\n")
-          print(json.dumps(entry))
-          PY
+            recorded="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            printf '{"run":%s,"tier":"15-second Micro QA","status":"%s","duration_seconds":%s,"commit":"%s","detail":"%s","recorded_utc":"%s"}\\n' \
+              "$run" "$result" "$elapsed" "$GITHUB_SHA" "$detail" "$recorded" | tee -a "$ledger"
           done
           echo "===== FOUR-RUN SUMMARY ====="
           cat "$ledger"
