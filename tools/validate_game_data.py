@@ -128,6 +128,29 @@ def main() -> int:
         if parent_id and parent_id not in vehicle_ids:
             fail(errors, f"vehicle {vehicle.get('id')}: unknown parent_configuration_id {parent_id}")
 
+        # Multi-stage launch vehicles declare a stable, ordered stage stack.
+        stages = vehicle.get("stage_stack", [])
+        if stages:
+            stage_ids = [stage.get("stage_id") for stage in stages]
+            if any(not isinstance(stage_id, str) or not stage_id for stage_id in stage_ids):
+                fail(errors, f"vehicle {vehicle.get('id')}: every stage must have a non-empty stage_id")
+            elif len(set(stage_ids)) != len(stage_ids):
+                fail(errors, f"vehicle {vehicle.get('id')}: duplicate stage_id found")
+            sequences = [stage.get("sequence") for stage in stages]
+            if sequences != list(range(1, len(stages) + 1)):
+                fail(errors, f"vehicle {vehicle.get('id')}: stage sequence values must be contiguous and ordered")
+            for stage in stages:
+                stage_engine = stage.get("engine_family")
+                if not isinstance(stage_engine, str) or stage_engine not in engine_ids:
+                    fail(errors, f"vehicle {vehicle.get('id')} stage {stage.get('stage_id')}: unknown engine_family {stage_engine}")
+                engine_count = stage.get("engine_count")
+                if not isinstance(engine_count, int) or engine_count <= 0:
+                    fail(errors, f"vehicle {vehicle.get('id')} stage {stage.get('stage_id')}: engine_count must be a positive integer")
+                for dimension in ("height_m", "diameter_m"):
+                    value = stage.get(dimension)
+                    if not isinstance(value, (int, float)) or value <= 0:
+                        fail(errors, f"vehicle {vehicle.get('id')} stage {stage.get('stage_id')}: {dimension} must be positive")
+
     for record in flights.get("records", []):
         events = record.get("events", [])
         indices = [event.get("sequence_index") for event in events]
