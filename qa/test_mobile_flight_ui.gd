@@ -180,6 +180,19 @@ func _run() -> void:
 	root.call("_on_context_action")
 	if not post_catch_simulator.booster_recovery_active:
 		failures.append("Main contextual action could not start booster recovery after ship catch")
+	var thrustless_post_catch = load("res://simulation/flight_simulator.gd").new()
+	if not thrustless_post_catch.ignite_active_stage(1.0) or not thrustless_post_catch.separate_stage():
+		failures.append("Thrustless booster UI test could not create a detached booster")
+	else:
+		thrustless_post_catch.booster_body.thrust_vacuum_n = 0.0
+		thrustless_post_catch.vehicle.position_m = Vector2(0.0, 50.0)
+		thrustless_post_catch.vehicle.velocity_m_s = Vector2.ZERO
+		thrustless_post_catch.attempt_ship_tower_catch()
+		root.set("simulator", thrustless_post_catch)
+		root.get_node("FlightView").set("simulator", thrustless_post_catch)
+		root.call("_refresh_context_action")
+		if action != null and action.text != "SHIP CAUGHT — BOOSTER RETURN FAILED":
+			failures.append("Main action incorrectly offered booster return with zero available thrust")
 	if root.get_node("AdvancedPanel").visible:
 		failures.append("Advanced panel should be hidden during normal flight")
 	if root.get_node_or_null("ReturnToMenuConfirmation") is not ConfirmationDialog:
