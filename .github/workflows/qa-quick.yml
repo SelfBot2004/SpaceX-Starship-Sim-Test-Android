@@ -1,0 +1,31 @@
+name: Asterion Quick QA (60 seconds)
+on:
+  push:
+    branches:
+      - feature/mobile-two-thumb-flight-ui
+    paths:
+      - "app/**"
+      - "simulation/**"
+      - "data/**"
+      - "scenes/**"
+      - "qa/**"
+      - "project.godot"
+      - "assets/**"
+      - ".github/workflows/qa-quick.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: asterion-quick-qa-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  quick-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    container:
+      image: barichello/godot-ci:4.4.1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Run bounded quick QA
+        run: bash qa/run_quick_qa.sh
