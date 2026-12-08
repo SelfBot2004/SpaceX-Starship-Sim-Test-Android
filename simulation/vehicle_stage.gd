@@ -7,7 +7,10 @@ var display_name := "Stage"
 var dry_mass_kg := 100000.0
 var propellant_mass_kg := 100000.0
 var thrust_n := 0.0
+var thrust_sea_level_n := 0.0
+var thrust_vacuum_n := 0.0
 var specific_impulse_s := 330.0
+var specific_impulse_sea_level_s := 0.0
 var engine_count := 1
 var attached := true
 var engines_ignited := false
@@ -22,7 +25,13 @@ func active_engine_count() -> int:
 func available_thrust_n() -> float:
 	if engine_count <= 0:
 		return 0.0
-	return maxf(0.0, thrust_n) * float(active_engine_count()) / float(engine_count)
+	return maxf(0.0, thrust_vacuum_n if thrust_vacuum_n > 0.0 else thrust_n) * float(active_engine_count()) / float(engine_count)
+
+func available_thrust_sea_level_n() -> float:
+	var reference := thrust_sea_level_n if thrust_sea_level_n > 0.0 else (thrust_vacuum_n if thrust_vacuum_n > 0.0 else thrust_n)
+	if engine_count <= 0:
+		return 0.0
+	return maxf(0.0, reference) * float(active_engine_count()) / float(engine_count)
 
 func gimbal_angle_rad() -> float:
 	return clampf(gimbal_command_rad, -absf(maximum_gimbal_angle_rad), absf(maximum_gimbal_angle_rad))
@@ -53,7 +62,8 @@ func to_dict() -> Dictionary:
 	return {
 		"stage_id": stage_id, "display_name": display_name,
 		"dry_mass_kg": dry_mass_kg, "propellant_mass_kg": propellant_mass_kg,
-		"thrust_n": thrust_n, "specific_impulse_s": specific_impulse_s,
+		"thrust_n": thrust_n, "thrust_sea_level_n": thrust_sea_level_n, "thrust_vacuum_n": thrust_vacuum_n,
+		"specific_impulse_s": specific_impulse_s, "specific_impulse_sea_level_s": specific_impulse_sea_level_s,
 		"engine_count": engine_count, "attached": attached,
 		"engines_ignited": engines_ignited, "throttle": throttle,
 		"failed_engine_indices": failed_engine_indices.duplicate(),
@@ -68,7 +78,10 @@ static func from_dict(data: Dictionary) -> VehicleStage:
 	stage.dry_mass_kg = maxf(0.0, float(data.get("dry_mass_kg", 0.0)))
 	stage.propellant_mass_kg = maxf(0.0, float(data.get("propellant_mass_kg", 0.0)))
 	stage.thrust_n = maxf(0.0, float(data.get("thrust_n", 0.0)))
+	stage.thrust_sea_level_n = maxf(0.0, float(data.get("thrust_sea_level_n", 0.0)))
+	stage.thrust_vacuum_n = maxf(0.0, float(data.get("thrust_vacuum_n", 0.0)))
 	stage.specific_impulse_s = maxf(0.0, float(data.get("specific_impulse_s", 0.0)))
+	stage.specific_impulse_sea_level_s = maxf(0.0, float(data.get("specific_impulse_sea_level_s", 0.0)))
 	stage.engine_count = maxi(0, int(data.get("engine_count", 0)))
 	stage.attached = bool(data.get("attached", true))
 	stage.engines_ignited = bool(data.get("engines_ignited", false))
