@@ -809,7 +809,7 @@ func _advance_plan_if_complete() -> void:
 	var item: Dictionary = flight_plan.steps[current_step_index]
 	if str(item.get("action", "")) == "COAST":
 		var coast_duration := maxf(0.0, float(item.get("duration_s", 0.0)))
-		if vehicle.simulation_time_s - current_step_started_at_s >= coast_duration:
+		if vehicle.simulation_time_s - current_step_started_at_s + 0.0001 >= coast_duration:
 			stack.events.append({"event": "COAST_COMPLETE", "elapsed_s": vehicle.simulation_time_s - current_step_started_at_s})
 			_advance_event_step()
 		return
