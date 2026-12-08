@@ -28,6 +28,8 @@ func load_all(include_user_mods: bool = true) -> Dictionary:
 	_load_pack_file(BASE_PACK_PATH, true)
 	if not vehicle_catalog.load_from_file():
 		load_errors.append("Vehicle catalog: " + vehicle_catalog.load_error)
+	elif not vehicle_catalog.load_stack_presets():
+		load_errors.append("Vehicle stack presets: " + vehicle_catalog.load_error)
 	if include_user_mods:
 		_load_user_mods()
 	return {"loaded_packs": packs.keys(), "loaded_vehicle_families": vehicle_catalog.family_ids(), "disabled_packs": disabled_packs.duplicate(true), "errors": load_errors.duplicate()}
@@ -383,3 +385,6 @@ func resolve_vehicle_variant(variant_id: String) -> Dictionary:
 
 func vehicle_family_ids() -> Array[String]:
 	return vehicle_catalog.family_ids()
+
+func resolve_vehicle_stack(stack_id: String) -> Dictionary:
+	return vehicle_catalog.resolve_stack_preset(stack_id)
