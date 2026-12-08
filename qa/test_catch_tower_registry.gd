@@ -38,16 +38,27 @@ func _run() -> void:
 	_check(simulator.vehicle.position_m.is_equal_approx(captured_ship_position), "Captured ship remains held at the tower")
 	_check(not simulator.vehicle.powered, "Captured ship remains safed after capture")
 	_check(not simulator.stack.active_stage().engines_ignited, "Ship engine ignition is safed after tower capture")
-	simulator.booster_body = FlightBody.new()
-	simulator.booster_body.position_m = Vector2(0.0, 50.0)
-	simulator.booster_body.velocity_m_s = Vector2.ZERO
-	simulator.booster_body.attitude_rad = 0.0
-	_check(simulator.set_booster_catch_tower(Registry.TOWER_2), "Booster can target Tower 2")
-	var booster_catch: Dictionary = simulator.attempt_booster_tower_catch()
+	var dual_catch_simulator = Simulator.new()
+	_check(dual_catch_simulator.ignite_active_stage(1.0), "Dual-catch mission ignites its booster")
+	_check(dual_catch_simulator.separate_stage(), "Dual-catch mission creates a real detached booster body")
+	_check(dual_catch_simulator.set_ship_catch_tower(Registry.TOWER_1), "Ship can target Tower 1")
+	dual_catch_simulator.vehicle.position_m = Vector2(0.0, 50.0)
+	dual_catch_simulator.vehicle.velocity_m_s = Vector2.ZERO
+	dual_catch_simulator.vehicle.attitude_rad = 0.0
+	var dual_ship_catch: Dictionary = dual_catch_simulator.attempt_ship_tower_catch()
+	_check(bool(dual_ship_catch.get("accepted", false)), "Dual-catch mission accepts a valid ship catch")
+	_check(not dual_catch_simulator.entry_guidance_active and not dual_catch_simulator.plan_running, "Ship catch ends ship guidance and the flight plan")
+	dual_catch_simulator.booster_body.position_m = Vector2(0.0, 50.0)
+	dual_catch_simulator.booster_body.velocity_m_s = Vector2.ZERO
+	dual_catch_simulator.booster_body.attitude_rad = 0.0
+	dual_catch_simulator.booster_body.last_throttle_command = 0.7
+	_check(dual_catch_simulator.set_booster_catch_tower(Registry.TOWER_2), "Booster can target Tower 2")
+	var booster_catch: Dictionary = dual_catch_simulator.attempt_booster_tower_catch()
 	_check(bool(booster_catch.get("accepted", false)), "Simulator accepts a valid booster catch at selected tower")
-	_check(simulator.booster_caught, "Booster catch outcome is persisted in simulator state")
+	_check(dual_catch_simulator.booster_caught, "Booster catch outcome is persisted in simulator state")
+	_check(is_equal_approx(dual_catch_simulator.booster_body.last_throttle_command, 0.0), "Booster catch clears achieved-throttle telemetry")
 	var restored = Simulator.new()
-	_check(restored.from_dict(simulator.to_dict()), "Dual tower and catch state survives flight snapshot round-trip")
+	_check(restored.from_dict(dual_catch_simulator.to_dict()), "Dual tower and catch state survives flight snapshot round-trip")
 	_check(restored.ship_caught and restored.booster_caught, "Both caught stages remain recorded after restore")
 	_check(restored.selected_ship_tower_id == Registry.TOWER_1, "Ship tower selection survives restore")
 	_check(restored.selected_booster_tower_id == Registry.TOWER_2, "Booster tower selection survives restore")
