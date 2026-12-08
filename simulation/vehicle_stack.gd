@@ -46,7 +46,10 @@ func ignite_active_stage(throttle_command: float = 1.0) -> bool:
 	var stage := active_stage()
 	if stage == null or not stage.attached or stage.propellant_mass_kg <= 0.0:
 		return false
+	if stage.engines_ignited or stage.engine_ignition_count > 0:
+		return false
 	stage.engines_ignited = true
+	stage.engine_ignition_count = 1
 	stage.throttle = clampf(throttle_command, 0.0, 1.0)
 	events.append({"event": "ENGINE_IGNITION", "stage_id": stage.stage_id, "throttle": stage.throttle})
 	return true
@@ -69,6 +72,7 @@ func restart_active_stage(throttle_command: float = 1.0) -> bool:
 	if stage.engine_count <= 0 or stage.propellant_mass_kg <= 0.0:
 		return false
 	stage.engine_restart_count += 1
+	stage.engine_ignition_count += 1
 	stage.engines_ignited = true
 	stage.throttle = clampf(throttle_command, 0.0, 1.0)
 	events.append({
