@@ -526,6 +526,10 @@ func _on_toggle_autopilot() -> void:
 		return
 	var guidance_active := autopilot_enabled or simulator.plan_running or simulator.entry_guidance_active or simulator.landing_guidance_active or simulator.orbital_guidance_active
 	if guidance_active:
+		var active = simulator.stack.active_stage()
+		if active != null:
+			throttle_control.value = active.throttle
+			throttle_readout.text = "%d%%" % roundi(active.throttle * 100.0)
 		simulator.stop_plan()
 		simulator.set_manual_override(false)
 		autopilot_enabled = false
