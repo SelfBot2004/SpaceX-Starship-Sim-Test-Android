@@ -925,8 +925,11 @@ func _configure_variant_stage(order: int, rebuild_visuals: bool = true) -> void:
 	var modules: Array = []
 	for stage in variant_config.get("stages", []):
 		if int(stage.get("stage_order", 0)) == order and not bool(stage.get("separate_body", false)):
-			if bool(stage.get("optional", false)) and not selected_flight_type.contains("FREGAT") and not selected_flight_type.contains("KICK_STAGE"):
+			if bool(stage.get("optional", false)) and not selected_flight_type.contains("FREGAT") and not selected_flight_type.contains("KICK_STAGE") and not selected_flight_type.contains("MULTI_PLANE"):
 				continue
+			if str(variant_config.get("family", "")) == "falcon-heavy" and order == 0:
+				if selected_flight_type == "SIDE_BOOSTER_RECOVERY" and str(stage.get("role", "")) != "side_booster": continue
+				if selected_flight_type == "CENTRE_CORE_RECOVERY" and str(stage.get("role", "")) != "centre_core": continue
 			modules.append(stage)
 	var count := 0
 	var thrust_total := 0.0
@@ -1597,7 +1600,9 @@ func _update_visual_effects(air_speed: float, air_velocity: Vector3) -> void:
 		if active:
 			var pulse := 0.92 + 0.08 * sin(Time.get_ticks_msec() * 0.018 + float(i) * 1.7)
 			plume_nodes[i].scale = Vector3(pulse, maxf(throttle_command,0.05) * pulse, pulse)
-		var engine_light := nozzle_nodes[i].get_meta("engine_light", null) as OmniLight3D
+		var engine_light: OmniLight3D = null
+		if nozzle_nodes[i].has_meta("engine_light"):
+			engine_light = nozzle_nodes[i].get_meta("engine_light") as OmniLight3D
 		if engine_light != null:
 			engine_light.light_energy = throttle_command * 2.2 if active else 0.0
 	if _q_ring != null:
