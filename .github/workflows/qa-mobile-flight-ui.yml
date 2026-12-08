@@ -31,15 +31,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Validate all data and QA JSON
-        run: |
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-          files = list(Path("data").rglob("*.json")) + list(Path("qa").rglob("*.json"))
-          for path in files:
-              json.loads(path.read_text(encoding="utf-8"))
-          print(f"Validated {len(files)} JSON files")
-          PY
+        run: godot --headless --path . --script res://qa/validate_json_files.gd
       - name: Import and parse Godot project
         run: godot --headless --editor --path . --quit
       - name: Run startup smoke test
