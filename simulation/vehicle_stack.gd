@@ -125,7 +125,8 @@ func from_dict(data: Dictionary) -> bool:
 	if restored_hot_staging and (index + 1 >= rebuilt.size() or not rebuilt[index + 1].engines_ignited or absf(rebuilt[index + 1].throttle) > 0.0001):
 		return false
 	for stage_index in range(index + 1, rebuilt.size()):
-		if rebuilt[stage_index].engines_ignited and (not restored_hot_staging or stage_index != index + 1):
+		var has_upper_stage_command := rebuilt[stage_index].engines_ignited or rebuilt[stage_index].throttle > 0.0001
+		if has_upper_stage_command and (not restored_hot_staging or stage_index != index + 1):
 			return false
 	stages = rebuilt
 	active_stage_index = index
