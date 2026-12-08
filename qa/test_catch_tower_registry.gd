@@ -35,6 +35,7 @@ func _run() -> void:
 	var ship_catch: Dictionary = simulator.attempt_ship_tower_catch()
 	_check(bool(ship_catch.get("accepted", false)), "Simulator accepts a valid ship catch at selected tower")
 	_check(simulator.ship_caught, "Ship catch outcome is persisted in simulator state")
+	_check(not bool(simulator.attempt_ship_tower_catch().get("accepted", true)), "Repeated ship catch attempts are rejected explicitly")
 	_check(simulator.vehicle.flight_phase == "CAUGHT", "Captured ship reports an explicit CAUGHT flight phase")
 	var captured_ship_position := simulator.vehicle.position_m
 	var captured_ship_time := simulator.vehicle.simulation_time_s
@@ -65,6 +66,7 @@ func _run() -> void:
 	var booster_catch: Dictionary = dual_catch_simulator.attempt_booster_tower_catch()
 	_check(bool(booster_catch.get("accepted", false)), "Simulator accepts a valid booster catch at selected tower")
 	_check(dual_catch_simulator.booster_caught, "Booster catch outcome is persisted in simulator state")
+	_check(not bool(dual_catch_simulator.attempt_booster_tower_catch().get("accepted", true)), "Repeated booster catch attempts are rejected explicitly")
 	_check(dual_catch_simulator.booster_body.flight_phase == "CAUGHT", "Captured booster reports an explicit CAUGHT flight phase")
 	_check(is_equal_approx(dual_catch_simulator.booster_body.last_throttle_command, 0.0), "Booster catch clears achieved-throttle telemetry")
 	_check(dual_catch_simulator.booster_body.acceleration_m_s2 == Vector2.ZERO and is_zero_approx(dual_catch_simulator.booster_body.angular_velocity_rad_s), "Captured booster telemetry is frozen with zero acceleration and angular rate")
