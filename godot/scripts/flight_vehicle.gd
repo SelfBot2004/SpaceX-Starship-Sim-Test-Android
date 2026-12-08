@@ -1018,12 +1018,6 @@ func _execute_profile_event(event: Dictionary) -> void:
 			mach_1_reached = true
 		"MARK_MAX_Q":
 			max_q_reached = true
-		"ORBIT_INSERTION":
-			if selected_variant_id == "saturn_v_apollo":
-				saturn_guidance_mode = "PARKING_ORBIT_INSERTION"
-		"LUNAR_INJECTION":
-			if selected_variant_id == "saturn_v_apollo":
-				saturn_guidance_mode = "TRANSLUNAR_INJECTION"
 		"STAGE_SEPARATION":
 			if selected_autopilot_mode in ["BOOSTER_RECOVERY","MULTI_CORE_RECOVERY","EXPERIMENTAL_BOOSTER_RECOVERY"] and not _profile_has_timed_event("BOOSTER_FLIP"):
 				autopilot_phase = "FLIP"
@@ -1093,9 +1087,11 @@ func _execute_profile_event(event: Dictionary) -> void:
 
 		"ORBIT_INSERTION":
 			orbital_insertion_complete = true
+			if selected_variant_id == "saturn_v_apollo": saturn_guidance_mode = "PARKING_ORBIT_INSERTION"
 		"LUNAR_INJECTION":
 			shutdown_all_engines()
 			autopilot_phase = "LUNAR_TRANSFER"
+			if selected_variant_id == "saturn_v_apollo": saturn_guidance_mode = "TRANSLUNAR_INJECTION"
 
 
 func _variant_stage_orders() -> Array[int]:
