@@ -91,6 +91,7 @@ func _build_flight_dock() -> void:
 	dock.add_child(layout)
 
 	main_action_button = Button.new()
+	main_action_button.name = "ContextAction"
 	main_action_button.text = "IGNITE ENGINES"
 	main_action_button.custom_minimum_size = Vector2(0, 54)
 	main_action_button.add_theme_font_size_override("font_size", 18)
@@ -114,6 +115,7 @@ func _build_flight_dock() -> void:
 	steering_label.add_theme_font_size_override("font_size", 10)
 	steering_column.add_child(steering_label)
 	joystick = Control.new()
+	joystick.name = "SteeringJoystick"
 	joystick.set_script(MobileJoystickScript)
 	joystick.custom_minimum_size = Vector2(136, 136)
 	joystick.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -349,15 +351,15 @@ func _layout_mobile_ui() -> void:
 	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
 		return
 	var side := 12.0 if viewport_size.x >= 600.0 else 8.0
-	var top := 18.0
-	var bottom := 22.0
+	var top := 28.0
+	var bottom := 30.0
 	var hud := get_node_or_null("TelemetryPanel") as PanelContainer
 	var dock := get_node_or_null("FlightControls") as PanelContainer
 	if hud != null:
 		hud.position = Vector2(side, top)
 		hud.size = Vector2(viewport_size.x - side * 2.0, 92.0)
+	var dock_height := clampf(viewport_size.y * 0.255, 270.0, 306.0)
 	if dock != null:
-		var dock_height := clampf(viewport_size.y * 0.255, 270.0, 306.0)
 		dock.offset_left = side
 		dock.offset_top = -dock_height - bottom
 		dock.offset_right = -side
