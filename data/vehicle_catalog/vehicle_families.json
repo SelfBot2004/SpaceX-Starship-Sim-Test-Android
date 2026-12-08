@@ -1805,7 +1805,8 @@
       "thrust_vacuum_n": 1023090.971509915,
       "thrust_source": "NASA Saturn V engine systems; J-2 230,000 lbf vacuum nominal reference",
       "restart_capable": true,
-      "restart_reference": "S-IVB mission profile supports a later restart after the initial Earth-orbit burn"
+      "restart_reference": "S-IVB mission profile supports a later restart after the initial Earth-orbit burn",
+      "restart_capability_basis": "J-2 hardware supports in-space restart; each stage profile independently limits permitted restart count"
     },
     {
       "component_id": "stage.saturn_v.s_ic",
@@ -1872,7 +1873,10 @@
       "thrust_reference_condition": "vacuum",
       "propellant_mass_derivation": "fuelled_mass_kg - dry_mass_kg",
       "runtime_data_note": "Propellant mass is derived from published fuelled and dry stage masses; thrust is a published stage-total reference value.",
-      "thrust_vacuum_n": 920000
+      "thrust_vacuum_n": 920000,
+      "engine_restart_capable": true,
+      "max_engine_restarts": 1,
+      "restart_limit_basis": "Apollo S-IVB mission profile permits one post-parking-orbit restart; stage-specific simulator allowance"
     },
     {
       "component_id": "stage.saturn_v.instrument_unit",
@@ -2241,7 +2245,10 @@
       ],
       "source_ids": [
         "spacex_updates"
-      ]
+      ],
+      "specific_impulse_s": 350,
+      "specific_impulse_sea_level_s": 327,
+      "performance_note": "Published/compiled Raptor 2 class reference values used as generation-level simulator baselines; transient and throttle-dependent performance maps remain unknown."
     },
     {
       "component_id": "engine.raptor3",
@@ -2260,7 +2267,10 @@
       ],
       "source_ids": [
         "spacex_updates"
-      ]
+      ],
+      "specific_impulse_s": 350,
+      "specific_impulse_sea_level_s": 330,
+      "performance_note": "V3 secondary specification baseline; vacuum Isp 350 s, sea-level value is a provisional simulator reference pending an official engine performance map."
     },
     {
       "component_id": "stage.starship.v1.ship",
@@ -2272,8 +2282,8 @@
       "engine_count": 6,
       "sea_level_engine_count": 3,
       "vacuum_engine_count": 3,
-      "dry_mass_kg": null,
-      "propellant_mass_kg": null,
+      "dry_mass_kg": 118000,
+      "propellant_mass_kg": 1200000,
       "hardware": {
         "flap_generation": "V1",
         "tank_generation": "V1",
@@ -2282,7 +2292,12 @@
       "source_ids": [
         "starship_vehicle_catalog"
       ],
-      "evidence": "DIMENSIONS_DOCUMENTED_MASS_UNKNOWN"
+      "evidence": "DIMENSIONS_DOCUMENTED_MASS_UNKNOWN",
+      "engine_restart_capable": true,
+      "max_engine_restarts": 4,
+      "restart_limit_basis": "Simulator mission-cycle allowance; not a manufacturer-published engine-life limit",
+      "mass_evidence": "RESEARCH_MODEL_ESTIMATE",
+      "mass_estimate_basis": "DLR comparative Starship V1 model; dry mass 118 t, propellant 1,200 t"
     },
     {
       "component_id": "stage.starship.v1.booster",
@@ -2292,8 +2307,8 @@
       "diameter_m": 9,
       "engine_component_id": "engine.raptor.pre_v3",
       "engine_count": 33,
-      "dry_mass_kg": null,
-      "propellant_mass_kg": null,
+      "dry_mass_kg": 311000,
+      "propellant_mass_kg": 3300000,
       "hardware": {
         "grid_fin_count": 4,
         "hot_stage_interface": "separate_ring"
@@ -2302,7 +2317,12 @@
       "source_ids": [
         "starship_vehicle_catalog"
       ],
-      "evidence": "HEIGHT_ESTIMATED_DIAMETER_DOCUMENTED"
+      "evidence": "HEIGHT_ESTIMATED_DIAMETER_DOCUMENTED",
+      "engine_restart_capable": true,
+      "max_engine_restarts": 3,
+      "restart_limit_basis": "Simulator mission-cycle allowance; not a manufacturer-published engine-life limit",
+      "mass_evidence": "RESEARCH_MODEL_ESTIMATE",
+      "mass_estimate_basis": "DLR comparative Starship V1 model; dry mass 311 t, propellant 3,300 t"
     },
     {
       "component_id": "stage.starship.v2.ship",
@@ -2314,8 +2334,8 @@
       "engine_count": 6,
       "sea_level_engine_count": 3,
       "vacuum_engine_count": 3,
-      "dry_mass_kg": null,
-      "propellant_mass_kg": null,
+      "dry_mass_kg": 126000,
+      "propellant_mass_kg": 1500000,
       "hardware": {
         "flap_generation": "V2_forward_flaps_repositioned",
         "tank_generation": "V2",
@@ -2324,7 +2344,12 @@
       "source_ids": [
         "starship_vehicle_catalog"
       ],
-      "evidence": "DIMENSIONS_DOCUMENTED_MASS_UNKNOWN"
+      "evidence": "DIMENSIONS_DOCUMENTED_MASS_UNKNOWN",
+      "engine_restart_capable": true,
+      "max_engine_restarts": 4,
+      "restart_limit_basis": "Simulator mission-cycle allowance; not a manufacturer-published engine-life limit",
+      "mass_evidence": "RESEARCH_MODEL_ESTIMATE",
+      "mass_estimate_basis": "DLR comparative Starship V2 model; dry mass 126 t, propellant 1,500 t"
     },
     {
       "component_id": "stage.starship.v3.ship",
@@ -2336,8 +2361,8 @@
       "engine_count": 6,
       "sea_level_engine_count": 3,
       "vacuum_engine_count": 3,
-      "dry_mass_kg": null,
-      "propellant_mass_kg": null,
+      "dry_mass_kg": 80130,
+      "propellant_mass_kg": 1600000,
       "hardware": {
         "flap_count": 4,
         "aft_flap_actuation": "one_actuator_three_motors_per_flap",
@@ -2349,7 +2374,12 @@
       "source_ids": [
         "starship_vehicle_catalog"
       ],
-      "evidence": "DIMENSIONS_DOCUMENTED_MASS_UNKNOWN"
+      "evidence": "DIMENSIONS_DOCUMENTED_MASS_UNKNOWN",
+      "engine_restart_capable": true,
+      "max_engine_restarts": 4,
+      "restart_limit_basis": "Simulator mission-cycle allowance; not a manufacturer-published engine-life limit",
+      "mass_evidence": "RECONCILED_RESEARCH_ESTIMATE",
+      "mass_estimate_basis": "V3 full-stack mass 5,533 t published by SpaceX in its 5 June 2026 prospectus; 1,600 t Ship propellant from StarshipV3.com; remaining dry mass 283 t split using DLR V2 stage dry-mass ratio 319:126. Not a manufacturer-published stage dry mass."
     },
     {
       "component_id": "stage.starship.v3.booster",
@@ -2359,8 +2389,8 @@
       "diameter_m": 9,
       "engine_component_id": "engine.raptor3",
       "engine_count": 33,
-      "dry_mass_kg": null,
-      "propellant_mass_kg": null,
+      "dry_mass_kg": 202870,
+      "propellant_mass_kg": 3650000,
       "hardware": {
         "grid_fin_count": 3,
         "grid_fin_actuation": "protected_inside_fuel_tank",
@@ -2370,7 +2400,12 @@
       "source_ids": [
         "starship_vehicle_catalog"
       ],
-      "evidence": "DIMENSIONS_DOCUMENTED_MASS_UNKNOWN"
+      "evidence": "DIMENSIONS_DOCUMENTED_MASS_UNKNOWN",
+      "engine_restart_capable": true,
+      "max_engine_restarts": 3,
+      "restart_limit_basis": "Simulator mission-cycle allowance; not a manufacturer-published engine-life limit",
+      "mass_evidence": "RECONCILED_RESEARCH_ESTIMATE",
+      "mass_estimate_basis": "V3 full-stack mass 5,533 t published by SpaceX in its 5 June 2026 prospectus; 3,650 t Booster propellant from StarshipV3.com; remaining dry mass 283 t split using DLR V2 stage dry-mass ratio 319:126. Not a manufacturer-published stage dry mass."
     },
     {
       "component_id": "engine.h1",
