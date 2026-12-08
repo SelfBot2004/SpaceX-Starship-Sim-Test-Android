@@ -22,7 +22,8 @@ func _run() -> void:
 		push_error("Asterion main scene must create the navigation shell in planar runtime mode.")
 		quit(1)
 		return
-	if (scene.get("vehicle_config") as Dictionary).is_empty():
+	var config: Dictionary = scene.get("vehicle_config")
+	if config.is_empty():
 		push_error("Asterion main scene must provide a valid data-driven test vehicle configuration.")
 		quit(1)
 		return
