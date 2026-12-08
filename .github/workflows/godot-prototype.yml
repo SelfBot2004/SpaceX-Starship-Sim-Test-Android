@@ -1,6 +1,6 @@
 name: Godot Prototype and Asterion HUD Validation
 
-# Keep the side-on planar scene covered by the headless validation suite.
+# Keep the side-on planar scene and Starship return/catch controller covered by headless validation.
 
 on:
   push:
