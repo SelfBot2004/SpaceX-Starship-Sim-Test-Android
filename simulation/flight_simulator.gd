@@ -11,6 +11,8 @@ const OrbitalGuidanceModel = preload("res://simulation/orbital_guidance.gd")
 const BoosterRecoveryModel = preload("res://simulation/booster_recovery_guidance.gd")
 const EntryGuidanceModel = preload("res://simulation/entry_guidance.gd")
 const CatchTowerRegistryModel = preload("res://simulation/catch_tower_registry.gd")
+const FlightEnvironmentModel = preload("res://simulation/flight_environment.gd")
+const FlightRecorderModel = preload("res://simulation/flight_data_recorder.gd")
 
 var vehicle := FlightBody.new()
 var booster_body: FlightBody
@@ -50,10 +52,13 @@ var booster_separated := false
 var telemetry_history: Array[Dictionary] = []
 var max_history_samples := 1800
 var last_recorded_stack_event_index := 0
+var flight_environment = FlightEnvironmentModel.new()
+var flight_recorder = FlightRecorderModel.new()
 
 func _init() -> void:
 	_set_default_features()
 	_sync_vehicle_from_stack()
+	flight_recorder.begin_session("flight-%d" % Time.get_ticks_usec())
 
 func _set_default_features() -> void:
 	enabled_features.clear()
@@ -322,6 +327,9 @@ func set_manual_override(enabled: bool) -> void:
 
 func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: float = 0.0, manual_roll_command: float = 0.0) -> Dictionary:
 	var dt := clampf(delta_time_s, 0.0, 0.1)
+	var environment_sample: Dictionary = flight_environment.sample_for_velocity(vehicle.position_m.y, vehicle.velocity_m_s)
+	var environment_wind_data: Array = environment_sample.get("wind_m_s", [0.0, 0.0])
+	var environment_wind := Vector2(float(environment_wind_data[0]), float(environment_wind_data[1]))
 	var throttle := clampf(manual_throttle, 0.0, 1.0)
 	var pitch := manual_pitch_rad
 	if entry_guidance_active and not manual_override:
@@ -346,8 +354,10 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 		var landing_command: Dictionary = landing_guidance.compute(vehicle.position_m.y, vehicle.velocity_m_s.y, vehicle.total_mass_kg(), vehicle.thrust_vacuum_n, dt, vehicle.velocity_m_s.x)
 		throttle = float(landing_command.throttle)
 		pitch = float(landing_command.pitch_rad)
-	elif plan_running and current_step_index < flight_plan.steps.size():
-		var commands: Dictionary = autopilot.compute_commands(vehicle.telemetry(), dt, manual_override)
+	elif (autopilot.mode != AutopilotModel.Mode.OFF or plan_running) and (not plan_running or current_step_index < flight_plan.steps.size()):
+		var guidance_telemetry := vehicle.telemetry()
+		guidance_telemetry.merge(environment_sample, true)
+		var commands: Dictionary = autopilot.compute_commands(guidance_telemetry, dt, manual_override)
 		if commands.active:
 			throttle = float(commands.throttle)
 			pitch = float(commands.pitch_rad)
@@ -364,7 +374,7 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 	if ship_caught:
 		sample = vehicle.telemetry()
 	else:
-		sample = vehicle.step(dt, throttle, pitch, Vector2.ZERO, feed_limit, gimbal_command, manual_roll_command)
+		sample = vehicle.step(dt, throttle, pitch, environment_wind, feed_limit, gimbal_command, manual_roll_command, environment_sample)
 	var burned := maxf(0.0, before_propellant - vehicle.propellant_kg)
 	var active = stack.active_stage()
 	if active != null and active.attached:
@@ -389,7 +399,14 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 				sample["booster_catch_tower"] = selected_booster_tower_id
 				sample["booster_catch_reasons"] = catch_result.get("reasons", [])
 		if not booster_caught:
-			booster_body.step(dt, booster_throttle, booster_pitch, Vector2.ZERO, -1.0, 0.0, 0.0)
+			var booster_environment: Dictionary = flight_environment.sample_for_velocity(booster_body.position_m.y, booster_body.velocity_m_s)
+			var booster_wind_data: Array = booster_environment.get("wind_m_s", [0.0, 0.0])
+			var booster_wind := Vector2(float(booster_wind_data[0]), float(booster_wind_data[1]))
+			booster_body.step(dt, booster_throttle, booster_pitch, booster_wind, -1.0, 0.0, 0.0, booster_environment)
+	sample["environment"] = environment_sample.duplicate(true)
+	sample["environment_profile_id"] = flight_environment.profile_id
+	sample["guidance_mode"] = AutopilotModel.Mode.keys()[autopilot.mode] if autopilot.mode != AutopilotModel.Mode.OFF else ("ENTRY" if entry_guidance_active else ("ORBITAL" if orbital_guidance_active else ("LANDING" if landing_guidance_active else "OFF")))
+	sample["manual_override"] = manual_override
 	sample["autopilot_active"] = (autopilot.mode != AutopilotModel.Mode.OFF or landing_guidance_active or orbital_guidance_active or entry_guidance_active) and not manual_override
 	sample["landing_guidance_active"] = landing_guidance_active
 	sample["orbital_guidance_active"] = orbital_guidance_active
@@ -431,6 +448,7 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 		sample["booster_altitude_m"] = booster_body.position_m.y
 		sample["booster_speed_m_s"] = booster_body.velocity_m_s.length()
 	telemetry_history.append(sample.duplicate(true))
+	flight_recorder.record_step(dt, sample)
 	if telemetry_history.size() > max_history_samples:
 		telemetry_history.pop_front()
 	return sample
@@ -652,7 +670,8 @@ func to_dict() -> Dictionary:
 		"booster_recovery_phase": int(booster_recovery.phase),
 		"booster_recovery_target_downrange_m": booster_recovery.target_downrange_m,
 		"landing_last_velocity_error": landing_guidance.last_velocity_error,
-		"telemetry_history": telemetry_history.duplicate(true)
+		"telemetry_history": telemetry_history.duplicate(true),
+		"flight_environment": flight_environment.to_dict()
 	}
 
 func from_dict(data: Dictionary) -> bool:
@@ -683,6 +702,10 @@ func from_dict(data: Dictionary) -> bool:
 		if not restored_booster.from_dict(booster_data):
 			return false
 	stack = restored_stack
+	var environment_data: Variant = data.get("flight_environment", {})
+	if environment_data is Dictionary and not environment_data.is_empty():
+		if not flight_environment.from_dict(environment_data):
+			return false
 	catch_towers = restored_towers
 	selected_booster_tower_id = str(data.get("selected_booster_tower_id", CatchTowerRegistryModel.TOWER_2))
 	selected_ship_tower_id = str(data.get("selected_ship_tower_id", CatchTowerRegistryModel.TOWER_2))
