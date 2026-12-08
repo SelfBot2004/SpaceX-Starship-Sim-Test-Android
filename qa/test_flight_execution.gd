@@ -83,6 +83,7 @@ func _run() -> void:
 	var depletion_sample: Dictionary = depletion_sim.step(0.1, 1.0, 0.0)
 	_check(not depletion_sim.stack.active_stage().engines_ignited and not depletion_sim.vehicle.powered, "Active stage shuts down when its own propellant feed is empty")
 	_check((depletion_sample.get("event_codes", []) as Array).has("ENGINE_CUTOFF_PROPELLANT_DEPLETED"), "Propellant depletion records an explicit engine cutoff event")
+	_check(not bool(depletion_sample.get("powered", true)) and is_equal_approx(float(depletion_sample.get("throttle", -1.0)), 0.0), "Post-step telemetry reports the actual cutoff state and zero actual throttle")
 	var body_snapshot: Dictionary = sim.vehicle.to_dict()
 	var restored_body = FlightBodyModel.new()
 	_check(restored_body.from_dict(body_snapshot), "Flight body state restores from serialised snapshot")
