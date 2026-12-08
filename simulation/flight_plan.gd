@@ -142,6 +142,7 @@ func _valid_step(step: Dictionary) -> bool:
 			return false
 	var guidance_ranges := {
 		"entry_interface_altitude_m": Vector2(70000.0, 130000.0),
+		"max_pitch_rate_rad_s": Vector2(0.01, 0.5),
 		"flip_start_altitude_m": Vector2(1000.0, 10000.0),
 		"landing_burn_altitude_m": Vector2(500.0, 5000.0),
 		"target_bellyflop_aoa_rad": Vector2(deg_to_rad(20.0), deg_to_rad(80.0)),
