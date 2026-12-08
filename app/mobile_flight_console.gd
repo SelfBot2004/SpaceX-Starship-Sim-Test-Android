@@ -13,6 +13,7 @@ var throttle_direction := 0.0
 var camera_mode_index := 0
 var camera_mode_label: Label
 var camera_mode_button: Button
+var menu_confirm_dialog: ConfirmationDialog
 var guidance_button: Button
 
 func _notification(what: int) -> void:
@@ -342,6 +343,13 @@ func _build_advanced_panel() -> void:
 	gimbal_control.value_changed.connect(_on_gimbal_changed)
 	roll_control.value_changed.connect(_on_manual_control_changed)
 	_add_button(controls, "RESET FLIGHT", _on_reset)
+	_add_button(controls, "RETURN TO MAIN MENU", _on_return_to_main_menu)
+
+	menu_confirm_dialog = ConfirmationDialog.new()
+	menu_confirm_dialog.title = "Return to Main Menu"
+	menu_confirm_dialog.dialog_text = "Return to the main menu? Unsaved flight progress will be lost."
+	menu_confirm_dialog.confirmed.connect(_confirm_return_to_main_menu)
+	add_child(menu_confirm_dialog)
 
 func _panel_style(alpha: float = 0.96) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -602,6 +610,18 @@ func _on_cycle_camera_mode() -> void:
 		flight_view.call("set_camera_mode", camera_mode_index)
 	if camera_mode_button != null:
 		camera_mode_button.text = ["CAM AUTO", "CAM CLOSE", "CAM WIDE"][camera_mode_index]
+
+func _on_return_to_main_menu() -> void:
+	if menu_confirm_dialog != null:
+		menu_confirm_dialog.popup_centered()
+
+func _confirm_return_to_main_menu() -> void:
+	if simulator != null:
+		simulator.stop_plan()
+	var error := get_tree().change_scene_to_file("res://scenes/main.tscn")
+	if error != OK:
+		status_label.text = "MAIN MENU LOAD FAILED — " + error_string(error)
+		push_error("Unable to return to Asterion main menu: " + error_string(error))
 
 func _on_reset() -> void:
 	throttle_direction = 0.0
