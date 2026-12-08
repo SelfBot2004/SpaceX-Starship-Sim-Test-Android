@@ -48,27 +48,140 @@ func _draw() -> void:
 	_draw_environment_sprites(w, h, horizon_y, downrange, altitude)
 	var craft_center := Vector2(w * 0.5, h * 0.53)
 	if simulator != null:
-		var active_stage = simulator.stack.active_stage()
-		var is_booster: bool = active_stage != null and active_stage.stage_id == "super_heavy"
-		var active_throttle: float = float(active_stage.throttle) if active_stage != null else 0.5
-		ship_sprite_layer.configure(craft_center, attitude, axial_roll, is_booster, simulator.vehicle.powered, simulator.vehicle.propellant_kg, active_throttle, camera_scale, sim_time)
-		if simulator.booster_body != null:
-			var separation := Vector2(-w * 0.19, clampf((simulator.vehicle.position_m.y - simulator.booster_body.position_m.y) * 0.0008, -h * 0.2, h * 0.2))
-			booster_sprite_layer.configure(craft_center + separation, simulator.booster_body.attitude_rad, simulator.booster_body.axial_roll_rad, true, simulator.booster_body.powered, simulator.booster_body.propellant_kg, 0.5, camera_scale, sim_time)
-		else:
+		var is_saturn_v := simulator.selected_vehicle_variant_id == "saturn.saturn_v"
+		if is_saturn_v:
+			ship_sprite_layer.visible = false
 			booster_sprite_layer.visible = false
+			_draw_saturn_v_assembly(craft_center, attitude, sim_time, camera_scale)
+			_draw_saturn_v_detached_stages(craft_center, attitude, sim_time, camera_scale)
+		else:
+			ship_sprite_layer.visible = true
+			booster_sprite_layer.visible = true
+			var active_stage = simulator.stack.active_stage()
+			var is_booster: bool = active_stage != null and active_stage.stage_id == "super_heavy"
+			var active_throttle: float = float(active_stage.throttle) if active_stage != null else 0.5
+			ship_sprite_layer.configure(craft_center, attitude, axial_roll, is_booster, simulator.vehicle.powered, simulator.vehicle.propellant_kg, active_throttle, camera_scale, sim_time)
+			if simulator.booster_body != null:
+				var separation := Vector2(-w * 0.19, clampf((simulator.vehicle.position_m.y - simulator.booster_body.position_m.y) * 0.0008, -h * 0.2, h * 0.2))
+				booster_sprite_layer.configure(craft_center + separation, simulator.booster_body.attitude_rad, simulator.booster_body.axial_roll_rad, true, simulator.booster_body.powered, simulator.booster_body.propellant_kg, 0.5, camera_scale, sim_time)
+			else:
+				booster_sprite_layer.visible = false
 		if speed > 80.0:
 			_draw_motion_streaks(craft_center, speed, sim_time)
 	else:
 		ship_sprite_layer.visible = false
 		booster_sprite_layer.visible = false
-	_draw_hud_text(Vector2(24, 34), "STARBASE FLIGHT TEST  /  2D FLIGHT PLANE", 17, Color(0.72, 0.85, 0.91))
+	_draw_hud_text(Vector2(24, 34), "KENNEDY LC-39A / SATURN V" if simulator != null and simulator.selected_vehicle_variant_id == "saturn.saturn_v" else "STARBASE FLIGHT TEST  /  2D FLIGHT PLANE", 17, Color(0.72, 0.85, 0.91))
 	_draw_hud_text(Vector2(24, 60), "ALT  %s   SPEED  %s   Q  %s" % [_format_number(altitude) + " m", _format_number(speed) + " m/s", _format_number(simulator.vehicle.max_q_pa) + " Pa" if simulator != null else "0 Pa"], 14, Color(0.48, 0.75, 0.77))
 	_draw_hud_text(Vector2(24, 84), "PITCH  %+.1f°   AXIAL ROLL  %+.1f°" % [rad_to_deg(attitude), rad_to_deg(axial_roll)], 13, Color(0.72, 0.8, 0.84))
 	if simulator != null:
 		_draw_trajectory_map(Vector2(w - 252.0, 20.0), simulator.telemetry_history)
 	_draw_hud_text(Vector2(24, h - 22), "2D PHYSICS  /  SPRITE-ANIMATED ROLL  /  NOT TO SCALE", 12, Color(0.5, 0.62, 0.68))
 
+
+
+func _draw_kennedy_lc39a(w: float, ground_y: float, visual_scale: float) -> void:
+	# Fixed service structure and mobile launch platform; no Starbase chopsticks.
+	var platform_width := 172.0 * visual_scale
+	var platform_height := 22.0 * visual_scale
+	var tower_x := w * 0.76
+	var tower_width := 38.0 * visual_scale
+	var tower_height := 268.0 * visual_scale
+	draw_rect(Rect2(w * 0.5 - platform_width * 0.5, ground_y - platform_height, platform_width, platform_height), Color(0.20, 0.24, 0.27))
+	draw_rect(Rect2(w * 0.5 - platform_width * 0.42, ground_y - platform_height * 1.8, platform_width * 0.84, platform_height * 0.8), Color(0.32, 0.35, 0.36))
+	draw_rect(Rect2(tower_x - tower_width * 0.5, ground_y - tower_height, tower_width, tower_height), Color(0.30, 0.34, 0.37))
+	for level in range(9):
+		var y := ground_y - tower_height + float(level) * tower_height / 8.0
+		draw_line(Vector2(tower_x - tower_width * 0.65, y), Vector2(tower_x + tower_width * 0.65, y), Color(0.52, 0.57, 0.59), 2.0 * visual_scale)
+		draw_line(Vector2(tower_x - tower_width * 0.5, y), Vector2(tower_x + tower_width * 0.5, y - tower_height / 8.0), Color(0.43, 0.48, 0.50), 1.2 * visual_scale)
+	for arm_y in [0.28, 0.47, 0.66, 0.84]:
+		var y := ground_y - tower_height * arm_y
+		draw_rect(Rect2(tower_x - tower_width * 0.9, y - 3.0 * visual_scale, -w * 0.18, 6.0 * visual_scale), Color(0.48, 0.53, 0.55))
+	draw_rect(Rect2(w * 0.5 - 95.0 * visual_scale, ground_y - 4.0 * visual_scale, 190.0 * visual_scale, 4.0 * visual_scale), Color(0.12, 0.15, 0.17))
+	_draw_hud_text(Vector2(w * 0.69, ground_y + 14.0), "LC-39A", 10, Color(0.76, 0.83, 0.86))
+
+
+func _draw_saturn_v_assembly(center: Vector2, attitude: float, sim_time: float, camera_scale: float) -> void:
+	var attached_stages: Array = []
+	var total_height := 0.0
+	var max_diameter := 10.1
+	for stage in simulator.stack.stages:
+		if not stage.attached:
+			continue
+		attached_stages.append(stage)
+		total_height += maxf(0.0, stage.height_m)
+		max_diameter = maxf(max_diameter, stage.diameter_m)
+		for component in stage.attached_component_dimensions:
+			if str(component.get("position", "")) == "above":
+				total_height += maxf(0.0, float(component.get("height_m", 0.0)))
+	if total_height <= 0.0:
+		total_height = 110.9
+	var px_per_m := minf(size.y * 0.56 / total_height, size.x * 0.14 / max_diameter) * camera_scale
+	var cursor_y := -total_height * 0.5
+	var active_stage = simulator.stack.active_stage()
+	draw_set_transform(center, attitude, Vector2(px_per_m, px_per_m))
+	for stage_index in range(attached_stages.size() - 1, -1, -1):
+		var stage = attached_stages[stage_index]
+		for component in stage.attached_component_dimensions:
+			if str(component.get("position", "")) != "above":
+				continue
+			var component_height := float(component.get("height_m", 0.0))
+			var component_width := float(component.get("diameter_m", 0.0))
+			draw_rect(Rect2(-component_width * 0.5, cursor_y, component_width, component_height), Color(0.30, 0.33, 0.35))
+			draw_rect(Rect2(-component_width * 0.5, cursor_y, component_width, 0.12), Color(0.08, 0.10, 0.12))
+			cursor_y += component_height
+		var stage_height := maxf(1.0, stage.height_m)
+		var stage_width := maxf(1.0, stage.diameter_m)
+		if stage.stage_role == "payload":
+			var payload_top := cursor_y
+			var tower_height := stage_height * 0.40
+			draw_colored_polygon(PackedVector2Array([Vector2(-0.18, payload_top + tower_height), Vector2(0.0, payload_top), Vector2(0.18, payload_top + tower_height)]), Color(0.80, 0.81, 0.78))
+			draw_rect(Rect2(-stage_width * 0.27, payload_top + tower_height, stage_width * 0.54, stage_height * 0.18), Color(0.86, 0.86, 0.82))
+			draw_colored_polygon(PackedVector2Array([Vector2(-stage_width * 0.34, payload_top + stage_height * 0.58), Vector2(stage_width * 0.34, payload_top + stage_height * 0.58), Vector2(stage_width * 0.5, payload_top + stage_height), Vector2(-stage_width * 0.5, payload_top + stage_height)]), Color(0.72, 0.73, 0.70))
+			draw_rect(Rect2(-stage_width * 0.5, payload_top + stage_height * 0.82, stage_width, stage_height * 0.18), Color(0.26, 0.29, 0.31))
+		else:
+			var body_color := Color(0.82, 0.83, 0.80)
+			if stage.stage_id == "stage.saturn_v.s_ic":
+				body_color = Color(0.78, 0.79, 0.76)
+			draw_rect(Rect2(-stage_width * 0.5, cursor_y, stage_width, stage_height), body_color)
+			draw_rect(Rect2(-stage_width * 0.5, cursor_y + stage_height * 0.12, stage_width, stage_height * 0.035), Color(0.12, 0.14, 0.16))
+			draw_rect(Rect2(-stage_width * 0.5, cursor_y + stage_height * 0.88, stage_width, stage_height * 0.12), Color(0.22, 0.24, 0.26))
+			if stage.stage_id == "stage.saturn_v.s_ivb":
+				draw_rect(Rect2(-stage_width * 0.5, cursor_y + stage_height * 0.72, stage_width, stage_height * 0.035), Color(0.12, 0.14, 0.16))
+			if stage == active_stage and stage.engines_ignited and stage.throttle > 0.0:
+				var engine_count := maxi(1, stage.engine_count)
+				for engine_index in range(engine_count):
+					var engine_x := 0.0
+					if engine_count == 5:
+						var engine_positions := [Vector2(-0.23, 0.0), Vector2(0.23, 0.0), Vector2(0.0, -0.22), Vector2(0.0, 0.22), Vector2.ZERO]
+						engine_x = engine_positions[engine_index].x * stage_width
+					var flame_length := (3.0 + 2.0 * absf(sin(sim_time * 26.0 + float(engine_index) * 1.7))) * stage.throttle
+					var flame_width := stage_width * 0.055
+					draw_colored_polygon(PackedVector2Array([Vector2(engine_x - flame_width, cursor_y + stage_height), Vector2(engine_x + flame_width, cursor_y + stage_height), Vector2(engine_x, cursor_y + stage_height + flame_length)]), Color(1.0, 0.53 + 0.18 * sin(sim_time * 22.0 + engine_index), 0.12, 0.92))
+					draw_circle(Vector2(engine_x, cursor_y + stage_height), stage_width * 0.025, Color(0.10, 0.11, 0.12))
+		cursor_y += stage_height
+		draw_rect(Rect2(-stage_width * 0.5, cursor_y - 0.12, stage_width, 0.12), Color(0.12, 0.14, 0.16))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _draw_saturn_v_detached_stages(center: Vector2, _attitude: float, _sim_time: float, camera_scale: float) -> void:
+	var px_per_m := minf(size.y * 0.56 / 110.9, size.x * 0.14 / 10.1) * camera_scale
+	for record in simulator.detached_stage_bodies:
+		var stage_id := str(record.get("stage_id", ""))
+		var body = record.get("body")
+		var stage = null
+		for candidate in simulator.stack.stages:
+			if candidate.stage_id == stage_id:
+				stage = candidate
+				break
+		if stage == null or body == null:
+			continue
+		var delta: Vector2 = body.position_m - simulator.vehicle.position_m
+		var draw_position := center + Vector2(delta.x * px_per_m, -delta.y * px_per_m)
+		draw_set_transform(draw_position, body.attitude_rad, Vector2(px_per_m, px_per_m))
+		draw_rect(Rect2(-stage.diameter_m * 0.5, -stage.height_m * 0.5, stage.diameter_m, stage.height_m), Color(0.68, 0.70, 0.68))
+		draw_rect(Rect2(-stage.diameter_m * 0.5, stage.height_m * 0.35, stage.diameter_m, stage.height_m * 0.15), Color(0.18, 0.20, 0.22))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 func _draw_world_sprites(w: float, h: float, sim_time: float) -> void:
 	# Starfield and cloud layers are atlas sprites; positions scroll at different rates.
@@ -90,7 +203,10 @@ func _draw_environment_sprites(w: float, h: float, horizon_y: float, downrange: 
 	var scale := clampf(1.0 - altitude / 180000.0, 0.45, 1.0)
 	draw_texture_rect_region(WORLD_SPRITE_ATLAS, Rect2(w * 0.08, ground_y - 54.0, 86.0, 70.0), Rect2(384.0, 384.0, 128.0, 128.0))
 	draw_texture_rect_region(WORLD_SPRITE_ATLAS, Rect2(w * 0.77, ground_y - 58.0, 96.0, 72.0), Rect2(512.0, 256.0, 128.0, 128.0))
-	_draw_dual_catch_towers(w, ground_y, scale)
+	if simulator != null and simulator.selected_launchpad_id == "saturn.kennedy_lc39a":
+		_draw_kennedy_lc39a(w, ground_y, scale)
+	else:
+		_draw_dual_catch_towers(w, ground_y, scale)
 
 
 func _draw_dual_catch_towers(w: float, ground_y: float, visual_scale: float) -> void:
