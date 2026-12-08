@@ -87,8 +87,8 @@ jobs:
       - name: Run modular content registry tests (120s timeout)
         run: timeout 120s godot --headless --path . --script res://qa/test_content_registry.gd
 
-      - name: Run shared vehicle component and variant tests
-        run: godot --headless --path . --script res://qa/test_vehicle_catalog.gd
+      - name: Run shared vehicle component and variant tests (120s timeout)
+        run: timeout 120s godot --headless --path . --script res://qa/test_vehicle_catalog.gd
 
       - name: Run aerodynamic model tests
         run: godot --headless --path . --script res://qa/test_aero_model.gd
