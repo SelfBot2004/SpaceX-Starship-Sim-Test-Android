@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: asterion-android-build-${{ github.ref }}
+  group: asterion-android-build-${{ github.ref }}-qa-retry
   cancel-in-progress: false
 
 permissions:
@@ -53,7 +53,7 @@ jobs:
         run: godot --headless --path . --script res://qa/test_sprite_visual_manifest.gd
 
       - name: Run simulation contract tests
-        run: godot --headless --path . --script res://qa/test_simulation_contracts.gd
+        run: timeout 90s godot --headless --path . --script res://qa/test_simulation_contracts.gd
 
       - name: Run flight model unit tests
         run: godot --headless --path . --script res://qa/test_flight_model.gd
