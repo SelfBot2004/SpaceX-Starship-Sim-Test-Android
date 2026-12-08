@@ -96,3 +96,18 @@ Unknown stage mass, usable propellant, Isp, mixture ratio and control laws remai
 - [Electron with Photon spacecraft](vehicle-variants/electron/electron_photon.md) — `electron_photon` (flown_operational_reference)
 - [Electron selected recovery mission](vehicle-variants/electron/electron_recovery.md) — `electron_recovery` (flown_historical)
 - [HASTE suborbital derivative](vehicle-variants/electron/haste.md) — `haste` (flown_operational_reference)
+
+
+## Runtime implementation boundary
+
+- The flight planner loads the selected variant record and filters flight types and autopilot modes against that variant's capability list.
+- The active stage engine roster and stage-specific guidance change at the configured stage handoff. A stage marked expendable cannot inherit a recovery controller from another stage.
+- Falcon Heavy exposes separate side-booster and centre-core recovery test selections. Soyuz models simultaneous strap-on/core liftoff followed by a central-core continuation stage.
+- New Shepard booster powered landing and capsule parachute/abort modes are separate guidance profiles.
+- A stage handoff currently changes the active stage configuration and records the separation event. It does **not** yet detach a separate rigidbody or subtract stage dry mass, because verified stage mass properties are not available for every variant.
+- Falcon Heavy's cores are represented as separate modules in the configuration and selected recovery profile, but they are not yet three independently simulated rigidbodies.
+- New Shepard's capsule is a separate module in the research data; the capsule descent controller is currently a profile on the vehicle body, not a fully detached capsule body.
+- Non-Starship vehicle meshes are schematic, generated from overall dimensions and engine counts. Variant-exact stage lengths, tank geometry, interstage profiles, fins and fairings remain a separate visual-asset task.
+- Neutron thrust curves remain unknown in the data. The simulator does not fabricate Archimedes thrust; its development configurations are research/design targets until sourced performance is added.
+
+These boundaries are deliberate: unknown real-world mass and propulsion values are not silently invented to make a vehicle appear more accurate than the public research supports.
