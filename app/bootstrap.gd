@@ -727,7 +727,7 @@ func _on_save_flight() -> void:
 	if file == null:
 		status_label.text = "SAVE FAILED: %s" % error_string(FileAccess.get_open_error())
 		return
-	file.store_string(JSON.stringify(simulator.to_dict(), "\\t"))
+	file.store_string(JSON.stringify(simulator.to_dict(), "\t"))
 	var result := file.get_error()
 	file.close()
 	status_label.text = "FLIGHT SNAPSHOT SAVED" if result == OK else "SAVE FAILED"
