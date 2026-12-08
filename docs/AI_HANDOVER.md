@@ -7,33 +7,43 @@
 
 - Repository: `SelfBot2004/SpaceX-Starship-Sim-Test-Android`
 - Working branch: `development`
-- Last checked branch HEAD: `20c2bdfe9e399505b5d92a74621b9d4e69c6dde8`
-- Snapshot date: 8 December 2026 (UTC)
-- Latest observed Actions run: [#1045](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48178459007)
-- Run #1045: **FAILED** on commit above. Do not treat the branch as green. Inspect the current run and raw job logs before deciding the exact cause or claiming a fix.
-- Previous run #1044 was cancelled. The latest known state is therefore not a clean passing pipeline.
-- No physical Galaxy A15 device validation or release APK is established by this snapshot.
+- Branch HEAD immediately before this handover refresh: `77a27cdd70694380decf3454015b408cb8aa6941`
+- Latest source-code commit currently identified: `20c2bdfe9e399505b5d92a74621b9d4e69c6dde8` (8 Dec 2026, 22:37 UTC).
+- Commits after the source-code commit are documentation-only handover/logging updates. No later simulation/vehicle source changes were found in the checked commit history.
+- Latest workflow observed during this refresh: [#1054](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48184290889), run ID `48184290889`, on documentation commit `5e6c58160ec0a41391f45d0906cb20b935283e72`; status was **pending** at the time checked.
+- Workflow #1052, ID `48184064070`, remained **in progress** on earlier documentation commit `902036af64f9140c3c52d9283be3323b9e2ae726` at last observation. #1053 was cancelled after a newer push.
+- Previous source validation [#1045](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48178459007) **FAILED** on source commit `20c2bdfe9e399505b5d92a74621b9d4e69c6dde8`.
+- No successful APK artifact or physical Galaxy A15 device validation has been established.
+- This handover update itself will trigger another CI run. **Refresh branch HEAD and latest workflow runs before continuing**; do not assume any pending/in-progress run above is still current.
 
-Always refresh the branch HEAD, latest workflow runs, relevant logs and working tree before relying on this snapshot. This document is a checkpoint, not a substitute for checking GitHub.
+## Exact current test state
+
+Workflow #1045, job `validate-and-export`:
+- Steps 1–24 passed. These included project verification/import, startup smoke, sprite asset/manifest checks, simulation contracts, flight model, integrated flight execution, family-bound profiles, staging, engine cluster/gimbal, orbital mechanics and guidance, landing guidance, booster recovery guidance, dual catch towers, modular content registry, shared component/variant checks, aerodynamic model and entry guidance.
+- Step 25, end-to-end mission, failed on: `Default mission completes ship return and safe touchdown`.
+- Telemetry: active stage `starship`; altitude `156326.953125 m`; speed `7580.74267578125 m/s`; max altitude `195000.125 m`; sim time `6763.20000000707 s`; `landed=false`; `booster_separated=true`; `booster_recovery_seen=true`; `booster_catch_seen=false`; `entry_guidance_seen=true`; `orbital_guidance_seen=true`; `plan_running=true`.
+- Therefore the integrated mission did not complete Ship touchdown and did not observe booster catch. The root cause is not yet established.
+- Android debug APK export was skipped after the mission test failed; artifact upload found no APK/checksum. Do not claim a build artifact exists.
+- Full detail and evidence URL are in `docs/QA_TEST_REGISTER.md`.
 
 ## Current project direction and non-negotiable priorities
 
 - Android-first Godot 4.x Asterion launch/flight simulator.
-- Current approved simulation direction in `docs/DEVELOPMENT_PLAN.md` governs scope; read it before implementation.
-- User wants Starship/Super Heavy and Saturn V developed in balanced, tiered waves so both can reach meaningful completion and QA together. Do not silently abandon one while completing the other.
+- `docs/DEVELOPMENT_PLAN.md` governs approved scope; read it before implementation.
+- Develop Starship/Super Heavy and Saturn V in balanced, tiered waves so both reach meaningful completion and QA together. Do not silently abandon one.
 - Saturn V is the first historic test vehicle before Neutron is advanced as a completed vehicle.
-- Reuse components only when geometry, dimensions and engineering role genuinely match. Model variants as shared base assemblies plus explicit, evidence-backed patches; do not force incompatible parts to share.
-- Autopilot must be fully optional/toggleable, with manual flight remaining viable.
-- Recovery must be vehicle-specific and modular. Implement accurate parachute systems for capsules/vehicles that actually use parachutes; support tower catch, powered landing, runway recovery, splashdown and other applicable modes. Do not assign parachutes to vehicles that do not use them. Record canopy count/geometry, staged deployment, reefing, deployment envelope, opening loads, drift and terminal landing mode from traceable sources. Starship/Super Heavy recovery remains distinct from Apollo Command Module parachute recovery.
-- The Apollo Command/Service Module and Lunar Module payload are distinct spacecraft elements; Saturn V itself is an expendable launch vehicle, not a parachute-recovered vehicle.
-- Preserve the legal/free asset policy, attribution and AI-use disclosure requirements. No SpaceX logo or implied endorsement.
+- Reuse components only when geometry, dimensions and engineering role genuinely match. Variants inherit shared base assemblies plus explicit, evidence-backed patches.
+- Autopilot must be fully optional/toggleable; manual flight must remain viable.
+- Recovery must be vehicle-specific and modular. Implement accurate parachute systems only for vehicles that actually use them; also support tower catch, powered landing, runway recovery, splashdown and other applicable methods. Record canopy count/geometry, staged deployment, reefing, deployment envelope, opening loads, drift and terminal landing mode from traceable sources. Starship/Super Heavy recovery is distinct from Apollo Command Module parachute recovery.
+- Saturn V is an expendable launch vehicle, not a parachute-recovered vehicle. Apollo CM parachutes apply to the spacecraft payload/recovery phase, not the Saturn V rocket.
+- Preserve legal/free asset policy, attribution and AI-use disclosure. No SpaceX logo or implied endorsement.
 - Keep changes on `development` or an explicitly approved child branch. Do not merge to `main`, delete branches or rewrite history without explicit approval.
 
 ## Current known development state
 
-These are repository/documentation claims at the snapshot above; verify implementation and test evidence before promoting any item to a verified-complete status.
+Treat these as documented/code/test evidence, not blanket proof of vehicle completion.
 
-### Implemented foundations / documented as present
+### Foundations and focused test coverage
 - Godot Android application shell and arm64 debug export configuration.
 - 2D SI-unit simulation architecture and flight simulation/control subsystems.
 - Modular content registry, base Starship/Super Heavy pack and launch-site selection.
@@ -41,36 +51,39 @@ These are repository/documentation claims at the snapshot above; verify implemen
 - Family-bound flight-profile catalogue with reference-only gating for unimplemented families.
 - Saturn V / Apollo 16 data and runtime assembly work, including three launch stages, payload representation, staging and a TLI-oriented flight plan.
 - Starship/Super Heavy generation-specific catalogue/runtime baselines and paired stack configurations.
-- QA test suite, campaign matrix, review council and Android CI workflow.
+- CI #1045 focused tests for staging, propulsion, orbital/entry/landing guidance, booster recovery guidance, catch towers, modular content and shared component/variant contracts passed.
+- Prior conversation records report a Godot Prototype Validation pass and saved work on variant-specific flight-plan/autopilot compatibility, Starship bellyflop/landing, Saturn V Apollo ascent/staging telemetry, Falcon 9 recovery, New Shepard booster/capsule recovery and Electron parachute/aerial recovery. Treat those as historical reported progress only; refresh current files and verify before promoting to tested/complete.
 
-### Not yet established as complete
-- End-to-end Starship mission and recovery reliability.
+### Not established as complete
+- End-to-end Starship mission and recovery reliability (current CI mission fails).
+- Actual Super Heavy tower catch in integrated mission.
 - Full Saturn V mission validation and later Apollo spacecraft mission phases.
-- Complete vehicle-specific parachute/recovery subsystem.
-- Full 40–80 complete-flight campaign with evidence.
+- Complete vehicle-specific parachute/recovery subsystem and per-vehicle sourced numerical data.
+- Full 40–80 complete-flight campaign with telemetry/evidence.
 - Ten-test physical Galaxy A15 acceptance suite.
 - Successful final Android export, install and device performance validation.
 - Release readiness.
 
-## Immediate next actions
+## Immediate next actions — do these in order
 
-1. Refresh branch HEAD and inspect the latest GitHub Actions run; capture exact failed job, step, assertion and relevant log lines.
-2. Inspect and fix the current end-to-end mission regression. Add a targeted regression test for the root cause; do not weaken assertions to make CI green.
-3. Re-run the affected test and full CI. Record both failed and subsequent passing run IDs.
-4. Continue the next balanced Starship + Saturn V development wave. Saturn V must remain ahead of Neutron in the vehicle completion queue.
-5. Design/implement the shared, data-driven recovery contract with vehicle-specific modes. Research and verify parachute specifications before entering numerical values.
-6. Update the QA register, vehicle matrix, development log and this handover after meaningful work and before handing off.
+1. **Refresh GitHub first:** read actual `development` HEAD, latest Actions runs and any active job results. Documentation commits have triggered/cancelled several workflows; only the newest run for the newest commit is relevant to current CI status.
+2. Inspect `qa/test_mission_end_to_end.gd`, the default mission flight plan, `simulation/flight_simulator.gd`, entry/landing guidance and booster recovery/catch integration. Reproduce the failing assertion from #1045 and identify the real root cause.
+3. Fix the mission integration so Ship return/touchdown and booster catch complete as intended. Add targeted regression coverage; do not weaken the end-to-end assertion or fake success.
+4. Run the focused failing test, related landing/recovery tests, then the full CI workflow. Record all run IDs, outcomes, exact logs and APK export result in `docs/QA_TEST_REGISTER.md`.
+5. Continue the next balanced Starship + Saturn V development wave. Validate Saturn V ascent, staging, orbit/restart and TLI while Starship mission/recovery is being repaired. Keep Neutron behind Saturn V in completion priority.
+6. Design/implement the shared data-driven recovery contract. Research exact parachute specifications from authoritative sources before setting vehicle-specific numerical values. Add dedicated recovery tests and then full mission tests.
+7. Update `docs/DEVELOPMENT_LOG.md`, `docs/QA_TEST_REGISTER.md`, `docs/VEHICLE_COMPLETION_MATRIX.md` and this handover after each meaningful wave and before stopping.
 
 ## Where to record work
 
 - `AGENTS.md`: repository-wide mandatory rules for every agent.
-- `docs/AI_INSTRUCTIONS.md`: detailed start/work/stop procedure and logging requirements.
-- `docs/AI_HANDOVER.md`: concise current checkpoint and next exact actions.
-- `docs/DEVELOPMENT_LOG.md`: append-only chronological record of work and decisions.
-- `docs/QA_TEST_REGISTER.md`: append-only test outcomes and evidence.
-- `docs/VEHICLE_COMPLETION_MATRIX.md`: per-family/per-variant implementation and verification status.
-- `docs/DEVELOPMENT_PLAN.md`: scope, architecture and phase plan; update only when the plan itself changes.
+- `docs/AI_INSTRUCTIONS.md`: detailed start/work/stop procedure and mandatory logging.
+- `docs/AI_HANDOVER.md`: concise current checkpoint and exact next actions.
+- `docs/DEVELOPMENT_LOG.md`: append-only chronological record.
+- `docs/QA_TEST_REGISTER.md`: append-only test/build/CI/device results.
+- `docs/VEHICLE_COMPLETION_MATRIX.md`: per-family/per-variant and subsystem status.
+- `docs/DEVELOPMENT_PLAN.md`: approved scope, architecture and phases.
 
 ## Handover update rule
 
-At the end of every meaningful development wave, update the handover and relevant registers in the same work session. Before stopping for any reason, record: current branch and commit, files changed, what works, what failed, tests actually run, unresolved issues, and the exact next action. Never leave the next AI to infer whether an operation succeeded.
+At the end of every meaningful development wave, update the handover and relevant registers in the same work session. Before stopping, record exact branch/commit, files changed, what works, what failed, tests actually run, unresolved issues and the next concrete action. Never leave the next AI to infer whether an operation succeeded.
