@@ -119,6 +119,19 @@ func _run() -> void:
 		failures.append("Ship catch or guidance handoff incorrectly stopped independent booster recovery")
 	if root.get_node("AdvancedPanel").visible:
 		failures.append("Advanced panel should be hidden during normal flight")
+	var hot_simulator = load("res://simulation/flight_simulator.gd").new()
+	if not hot_simulator.ignite_active_stage(1.0) or not hot_simulator.arm_hot_staging():
+		failures.append("Hot-staging setup could not pre-ignite the upper stage")
+	root.set("simulator", hot_simulator)
+	root.get_node("FlightView").set("simulator", hot_simulator)
+	root.set("autopilot_enabled", false)
+	throttle_control.value = 1.0
+	root.call("_on_separate")
+	var hot_upper = hot_simulator.stack.active_stage()
+	if hot_upper == null or not hot_upper.engines_ignited:
+		failures.append("Hot-stage separation did not preserve upper-stage pre-ignition")
+	if hot_upper != null and (not is_equal_approx(hot_upper.throttle, 0.0) or not is_equal_approx(throttle_control.value, 0.0)):
+		failures.append("Hot-stage handoff inherited the booster throttle instead of the upper-stage zero-throttle state")
 	var config := ConfigFile.new()
 	if config.load("res://project.godot") != OK or int(config.get_value("display", "window/handheld/orientation", -1)) != 1:
 		failures.append("Project is not configured for portrait orientation")
