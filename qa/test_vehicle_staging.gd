@@ -25,6 +25,7 @@ func _run() -> void:
 	_check(stack.events.size() == 3, "Ignition and staging events recorded")
 	_check(stack.events[2].event == "HOT_STAGE_SEPARATION", "Hot staging event is explicitly classified")
 	var restart_stack = Stack.new()
+	restart_stack.stages.clear()
 	var restart_stage = StageModel.new()
 	restart_stage.stage_id = "saturn_s_ivb_restart_test"
 	restart_stage.dry_mass_kg = 10000.0
@@ -50,6 +51,7 @@ func _run() -> void:
 	_check(restored_restart_stack.active_stage().engine_ignition_count == 2 and restored_restart_stack.active_stage().engine_restart_count == 1, "Restored restart and total ignition counters remain exact")
 	_check(is_equal_approx(restored_restart_stack.active_stage().height_m, 20.0) and is_equal_approx(restored_restart_stack.active_stage().diameter_m, 5.0) and restored_restart_stack.active_stage().attached_component_dimensions.size() == 1, "Stage envelope and attached component geometry survive flight save and restore")
 	var non_restart_stack = Stack.new()
+	non_restart_stack.stages.clear()
 	var non_restart_stage = Stack.StageDefinition.new()
 	non_restart_stage.stage_id = "non_restartable_test"
 	non_restart_stage.engine_count = 1
@@ -60,6 +62,7 @@ func _run() -> void:
 	_check(not non_restart_stack.restart_active_stage(), "Non-restartable engine rejects an attempted restart")
 	var manual_cutoff_sim = Simulator.new()
 	var manual_cutoff_stack = Stack.new()
+	manual_cutoff_stack.stages.clear()
 	var manual_cutoff_stage = StageModel.new()
 	manual_cutoff_stage.stage_id = "manual_cutoff_non_restartable"
 	manual_cutoff_stage.dry_mass_kg = 1000.0
@@ -77,6 +80,7 @@ func _run() -> void:
 	_check(is_equal_approx(manual_cutoff_sim.stack.active_stage().propellant_mass_kg, propellant_after_cutoff), "Rejected manual relight does not consume propellant")
 	var manual_restart_sim = Simulator.new()
 	var manual_restart_stack = Stack.new()
+	manual_restart_stack.stages.clear()
 	var manual_restart_stage = StageModel.new()
 	manual_restart_stage.stage_id = "manual_cutoff_restartable"
 	manual_restart_stage.dry_mass_kg = 1000.0
