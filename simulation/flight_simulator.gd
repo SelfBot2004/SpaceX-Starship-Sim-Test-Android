@@ -311,6 +311,7 @@ func engage_booster_recovery(target_downrange_m: float = 0.0) -> bool:
 	if not has_feature("base.feature.booster_recovery") or booster_body == null:
 		return false
 	booster_recovery.reset(target_downrange_m)
+	booster_manual_override = false
 	booster_recovery_active = true
 	booster_catch_ready = false
 	stack.events.append({"event": "BOOSTER_RECOVERY_ENGAGED", "target_downrange_m": target_downrange_m})
