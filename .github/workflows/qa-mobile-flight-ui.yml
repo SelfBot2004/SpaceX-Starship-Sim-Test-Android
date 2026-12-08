@@ -4,10 +4,11 @@ on:
     branches:
       - feature/mobile-two-thumb-flight-ui
     paths:
-      - "app/mobile_flight_console.gd"
-      - "app/mobile_joystick.gd"
+      - "app/**"
+      - "simulation/**"
+      - "data/**"
       - "scenes/main.tscn"
-      - "qa/test_mobile_flight_ui.gd"
+      - "qa/**"
       - "docs/MOBILE_FLIGHT_UI.md"
       - ".github/workflows/qa-mobile-flight-ui.yml"
   workflow_dispatch:
@@ -17,7 +18,7 @@ concurrency:
   group: asterion-mobile-ui-qa-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  mobile-ui-smoke:
+  mobile-ui-and-regression:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     container:
@@ -25,7 +26,39 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Validate all data and QA JSON
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          files = list(Path("data").rglob("*.json")) + list(Path("qa").rglob("*.json"))
+          for path in files:
+              json.loads(path.read_text(encoding="utf-8"))
+          print(f"Validated {len(files)} JSON files")
+          PY
       - name: Import and parse Godot project
         run: godot --headless --editor --path . --quit
-      - name: Run mobile flight UI smoke test
+      - name: Run startup smoke test
+        run: godot --headless --path . --script res://qa/run_headless_smoke.gd
+      - name: Run mobile two-thumb UI smoke test
         run: godot --headless --path . --script res://qa/test_mobile_flight_ui.gd
+      - name: Run simulation contract and flight execution regressions
+        run: |
+          godot --headless --path . --script res://qa/test_simulation_contracts.gd
+          godot --headless --path . --script res://qa/test_flight_execution.gd
+          godot --headless --path . --script res://qa/test_vehicle_staging.gd
+          godot --headless --path . --script res://qa/test_engine_cluster.gd
+      - name: Run guidance, recovery and catch regressions
+        run: |
+          godot --headless --path . --script res://qa/test_orbit_model.gd
+          godot --headless --path . --script res://qa/test_landing_guidance.gd
+          godot --headless --path . --script res://qa/test_orbital_guidance.gd
+          godot --headless --path . --script res://qa/test_booster_recovery_guidance.gd
+          godot --headless --path . --script res://qa/test_entry_guidance.gd
+          godot --headless --path . --script res://qa/test_catch_tower_registry.gd
+      - name: Run environment, scenario and content regressions
+        run: |
+          godot --headless --path . --script res://qa/test_flight_environment_and_locations.gd
+          godot --headless --path . --script res://qa/test_guidance_environment_integration.gd
+          godot --headless --path . --script res://qa/test_test_scenario_registry.gd
+          godot --headless --path . --script res://qa/test_content_registry.gd
