@@ -22,6 +22,18 @@ func configure_from_step(step: Dictionary) -> void:
 	horizontal_gain = clampf(float(step.get("horizontal_gain", horizontal_gain)), 0.0, 0.5)
 	maximum_lateral_acceleration_m_s2 = clampf(float(step.get("maximum_lateral_acceleration_m_s2", maximum_lateral_acceleration_m_s2)), 0.5, 20.0)
 
+
+func configuration_data() -> Dictionary:
+	return {
+		"target_vertical_speed_m_s": target_vertical_speed_m_s,
+		"maximum_sink_speed_m_s": maximum_sink_speed_m_s,
+		"braking_acceleration_m_s2": braking_acceleration_m_s2,
+		"proportional_gain": proportional_gain,
+		"derivative_gain": derivative_gain,
+		"horizontal_gain": horizontal_gain,
+		"maximum_lateral_acceleration_m_s2": maximum_lateral_acceleration_m_s2
+	}
+
 func reset() -> void:
 	last_velocity_error = 0.0
 
