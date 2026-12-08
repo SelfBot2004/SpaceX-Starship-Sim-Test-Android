@@ -815,6 +815,13 @@ func _build_generic_vehicle_visuals() -> void:
 func _apply_variant_configuration(identifier: String, rebuild_visuals: bool = true) -> bool:
 	if identifier == "starship_v3_solo_bellyflop_test":
 		selected_variant_id = identifier
+		active_stage_mass_accounting = false
+		active_stage_dry_mass_kg = 0.0
+		active_stage_propellant_remaining_kg = 0.0
+		active_stage_thrust_sea_level_n = 0.0
+		active_stage_thrust_vacuum_n = 0.0
+		active_stage_isp_sea_level_s = -1.0
+		active_stage_isp_vacuum_s = -1.0
 		var file := FileAccess.open("res://config/prototype_ship.json", FileAccess.READ)
 		if file != null:
 			var parsed: Variant = JSON.parse_string(file.get_as_text())
@@ -1155,6 +1162,7 @@ func _begin_variant_stage_separation(next_order: int, resume_phase: String) -> v
 	autopilot_hold_timer_s = 0.0
 	last_flight_event = "STAGE_SEPARATION"
 	last_flight_event_detail = "from_order=%d;to_order=%d;stage=%s" % [active_stage_order,next_order,active_stage_id]
+	_jettison_active_variant_stage_mass()
 	flight_event_sequence += 1
 	# Dry-mass jettison is withheld until this variant has a sourced stage dry mass.
 
@@ -1179,7 +1187,6 @@ func _update_variant_flight(delta: float, gravity: float, thrust_per_engine: flo
 		if autopilot_hold_timer_s >= 1.0 and ignition_ready:
 			var next_order := _next_variant_stage_order()
 			if next_order >= 0:
-				_jettison_active_variant_stage_mass()
 				_configure_variant_stage(next_order)
 				for i in range(engine_running.size()): engine_running[i] = true
 			autopilot_phase = pending_stage_resume_phase if not pending_stage_resume_phase.is_empty() else "ASCENT"
