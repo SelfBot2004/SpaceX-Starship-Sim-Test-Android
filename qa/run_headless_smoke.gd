@@ -8,19 +8,29 @@ func _initialize() -> void:
 func _run() -> void:
 	print("QA_SMOKE_START")
 	var scene_resource := load("res://scenes/main.tscn")
-	_check(scene_resource is PackedScene, "Main scene loads as PackedScene")
+	_check(scene_resource is PackedScene, "Main menu scene loads as PackedScene")
 	if scene_resource is PackedScene:
 		var instance := scene_resource.instantiate()
 		root.add_child(instance)
 		await process_frame
 		_check(instance is Control, "Application root is a Control")
-		_check(instance.get_node_or_null("FlightView") is Control, "Live flight visualisation is present")
-		_check(instance.get_node_or_null("TelemetryPanel") is PanelContainer, "Flight telemetry panel is present")
-		_check(instance.get_node_or_null("FlightControls") is PanelContainer, "Interactive flight controls are present")
-		_check(instance.get_node_or_null("FlightControls/ControlsScroll") is ScrollContainer, "Touch controls are vertically scrollable on compact screens")
-		_check(instance.get_node_or_null("TelemetryPanel") != null, "Compact telemetry panel is present")
+		_check(instance.get_node_or_null("MenuCenter/AsterionEmblem") is TextureRect, "Branded Asterion emblem is present")
+		_check(instance.get_node_or_null("MenuCenter/ProductTitle") is Label, "Product title is present")
+		var start_button := instance.get_node_or_null("MenuCenter/StartFlight") as Button
+		_check(start_button != null, "Start Flight action is present")
+		if start_button != null:
+			start_button.pressed.emit()
+			await process_frame
+			await process_frame
+			var flight_root := current_scene
+			_check(flight_root != null and flight_root.get_node_or_null("FlightView") is Control, "Start Flight opens the playable flight console")
+			_check(flight_root != null and flight_root.get_node_or_null("TelemetryPanel") is PanelContainer, "Flight telemetry panel is present")
+			_check(flight_root != null and flight_root.get_node_or_null("FlightControls") is PanelContainer, "Two-thumb flight controls are present")
+			_check(flight_root != null and flight_root.get_node_or_null("FlightControls/FlightControlLayout/ThumbControls") is HBoxContainer, "Left/right thumb controls are laid out side by side")
+			_check(flight_root != null and flight_root.get_node_or_null("AdvancedPanel") is PanelContainer, "Advanced flight controls are available")
 		_check(Engine.get_main_loop() == self, "SceneTree is active")
-		instance.queue_free()
+	if current_scene != null:
+		current_scene.queue_free()
 		await process_frame
 	var report := {
 		"schema_version": 1,
