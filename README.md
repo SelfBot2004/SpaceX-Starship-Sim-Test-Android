@@ -7,7 +7,7 @@
 
 An independent rocket-flight sandbox focused on building launch vehicles, planning missions and flying from liftoff to orbit — with recovery and landing challenges along the way.
 
-[Development branch](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/tree/development) · [Development plan](docs/DEVELOPMENT_PLAN.md) · [Brand specification](docs/BRANDING.md)
+[Current working branch](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/tree/feature/mobile-two-thumb-flight-ui) · [Development plan](docs/DEVELOPMENT_PLAN.md) · [Brand specification](docs/BRANDING.md)
 
 </div>
 
