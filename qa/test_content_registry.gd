@@ -32,7 +32,7 @@ func _run() -> void:
 	missing_dependency.erase("base.feature.autopilot")
 	_check(not registry.validate_configuration("base.starship_super_heavy", "base.starbase_pad_1", missing_dependency).valid, "Feature dependency prevents an invalid configuration")
 	_check(registry.feature_ids_for_configuration("base.starship_super_heavy", "base.starbase_pad_1").size() == registry.features.size(), "Compatible feature catalog is exposed to the flight planner")
-	_check(registry.mission_profile_ids_for_configuration("base.starship_super_heavy", "base.starbase_pad_1").size() == registry.mission_profiles.size(), "Only compatible mission profiles are exposed for the selected rocket and pad")
+	_check(registry.mission_profile_ids_for_configuration("base.starship_super_heavy", "base.starbase_pad_1").has("base.profile.full_mission") and not registry.mission_profile_ids_for_configuration("base.starship_super_heavy", "base.starbase_pad_1").has("saturn.apollo16_lunar_mission"), "Only compatible mission profiles are exposed for the selected rocket and pad")
 
 	var neutron_runtime: Dictionary = registry.resolve_vehicle_variant_runtime("neutron.revision_c_2025")
 	_check(not bool(neutron_runtime.get("valid", true)), "Neutron catalogue selection is blocked from simulation while physical stage data is incomplete")
