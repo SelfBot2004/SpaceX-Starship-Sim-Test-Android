@@ -7,14 +7,14 @@
 
 - Repository: `SelfBot2004/SpaceX-Starship-Sim-Test-Android`
 - Working branch: `development`
-- Branch HEAD immediately before this handover refresh: `77a27cdd70694380decf3454015b408cb8aa6941`
+- Current branch HEAD / this handover checkpoint commit: `dc6dc15349027fcd69815b928afbf5edefae5a09` (8 Dec 2026).
 - Latest source-code commit currently identified: `20c2bdfe9e399505b5d92a74621b9d4e69c6dde8` (8 Dec 2026, 22:37 UTC).
 - Commits after the source-code commit are documentation-only handover/logging updates. No later simulation/vehicle source changes were found in the checked commit history.
-- Latest workflow observed during this refresh: [#1054](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48184290889), run ID `48184290889`, on documentation commit `5e6c58160ec0a41391f45d0906cb20b935283e72`; status was **pending** at the time checked.
-- Workflow #1052, ID `48184064070`, remained **in progress** on earlier documentation commit `902036af64f9140c3c52d9283be3323b9e2ae726` at last observation. #1053 was cancelled after a newer push.
+- Latest workflow observed at final refresh: [#1055](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48184296527), run ID `48184296527`, on the immediately preceding documentation commit `77a27cdd70694380decf3454015b408cb8aa6941`; status was **in progress**. It does not validate the current HEAD `dc6dc15349027fcd69815b928afbf5edefae5a09`.
+- Runs #1052–#1054 were cancelled or superseded during successive documentation pushes. No completed CI result for the current handover HEAD was observed at the final refresh.
 - Previous source validation [#1045](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48178459007) **FAILED** on source commit `20c2bdfe9e399505b5d92a74621b9d4e69c6dde8`.
 - No successful APK artifact or physical Galaxy A15 device validation has been established.
-- This handover update itself will trigger another CI run. **Refresh branch HEAD and latest workflow runs before continuing**; do not assume any pending/in-progress run above is still current.
+- The current handover commit may trigger CI asynchronously; no result for this exact HEAD is recorded yet. **Refresh branch HEAD and latest workflow runs before continuing**; do not assume any pending/in-progress run above validates the current HEAD.
 
 ## Exact current test state
 
