@@ -1052,6 +1052,10 @@ func _next_variant_stage_order() -> int:
 
 func _begin_variant_stage_separation(next_order: int, resume_phase: String) -> void:
 	pending_stage_resume_phase = resume_phase
+	pending_stage_transition = _profile_stage_transition(next_order)
+	pending_stage_ignition_t_plus_s = _number_or(pending_stage_transition.get("ignition_t_plus_s",null),-1.0)
+	if pending_stage_ignition_t_plus_s < 0.0 and pending_stage_transition.has("ignition_delay_s"):
+		pending_stage_ignition_t_plus_s = mission_elapsed_s + _number_or(pending_stage_transition.get("ignition_delay_s",null),1.0)
 	autopilot_phase = "STAGE_SEPARATION"
 	autopilot_hold_timer_s = 0.0
 	last_flight_event = "STAGE_SEPARATION"
@@ -1064,13 +1068,16 @@ func _update_variant_flight(delta: float, gravity: float, thrust_per_engine: flo
 	if autopilot_phase == "STAGE_SEPARATION":
 		throttle_command = 0.0
 		autopilot_hold_timer_s += delta
-		if autopilot_hold_timer_s >= 1.0:
+		var ignition_ready := pending_stage_ignition_t_plus_s < 0.0 or mission_elapsed_s >= pending_stage_ignition_t_plus_s
+		if autopilot_hold_timer_s >= 1.0 and ignition_ready:
 			var next_order := _next_variant_stage_order()
 			if next_order >= 0:
 				_configure_variant_stage(next_order)
 				for i in range(engine_running.size()): engine_running[i] = true
 			autopilot_phase = pending_stage_resume_phase if not pending_stage_resume_phase.is_empty() else "ASCENT"
 			pending_stage_resume_phase = ""
+			pending_stage_ignition_t_plus_s = -1.0
+			pending_stage_transition = {}
 		return
 	if selected_autopilot_mode == "CAPSULE_ABORT" and autopilot_phase != "PARACHUTE_DESCENT":
 		shutdown_all_engines()
@@ -1132,7 +1139,7 @@ func _update_variant_flight(delta: float, gravity: float, thrust_per_engine: flo
 		var orders := _variant_stage_orders()
 		if next_order >= 0:
 			var threshold := 5000.0 if active_stage_order == 0 else autopilot_target_altitude_m * (float(active_stage_order + 1) / float(maxi(orders.size(),2)))
-			if get_altitude_m() >= threshold:
+			if _profile_stage_transition_due(next_order,threshold):
 				_begin_variant_stage_separation(next_order, "ASCENT" if get_altitude_m() < 5000.0 else "ORBITAL_TURN")
 				return
 		_update_orbital_flight(delta,gravity,thrust_per_engine)
@@ -1142,7 +1149,7 @@ func _update_variant_flight(delta: float, gravity: float, thrust_per_engine: flo
 			var next_order := _next_variant_stage_order()
 			var orders := _variant_stage_orders()
 			var stage_threshold := autopilot_target_altitude_m * (float(active_stage_order + 1) / float(maxi(orders.size(),1)))
-			if next_order >= 0 and get_altitude_m() >= stage_threshold:
+			if next_order >= 0 and _profile_stage_transition_due(next_order,stage_threshold):
 				_begin_variant_stage_separation(next_order, "ASCENT")
 				return
 			var remaining := maxf(autopilot_target_altitude_m-get_altitude_m(),0.0)
