@@ -28,10 +28,10 @@ S-IC 5 F-1, S-II 5 J-2, S-IVB restartable J-2.
 
 ## Primary research documents
 
-- [Technical dossier](https://github.com/SelfBot2004/Rocket-launch-game-research-data/blob/main/requested_vehicles/saturn/technical_dossier.md)
-- [Variant comparison](https://github.com/SelfBot2004/Rocket-launch-game-research-data/blob/main/requested_vehicles/saturn/variant_comparison.md)
-- [Variant specifications](https://github.com/SelfBot2004/Rocket-launch-game-research-data/blob/main/requested_vehicles/saturn/variant_specifications.md)
-- [Deep technical research](https://github.com/SelfBot2004/Rocket-launch-game-research-data/blob/main/requested_vehicles/saturn/deep_technical_research.md)
+- [Technical dossier](https://github.com/SelfBot2004/Rocket-launch-game-research-data/blob/main/requested_vehicles/saturn-v/technical_dossier.md)
+- [Variant comparison](https://github.com/SelfBot2004/Rocket-launch-game-research-data/blob/main/requested_vehicles/saturn-v/variant_comparison.md)
+- [Variant specifications](https://github.com/SelfBot2004/Rocket-launch-game-research-data/blob/main/requested_vehicles/saturn-v/variant_specifications.md)
+- [Deep technical research](https://github.com/SelfBot2004/Rocket-launch-game-research-data/blob/main/requested_vehicles/saturn-v/deep_technical_research.md)
 
 ## Known research gaps
 
