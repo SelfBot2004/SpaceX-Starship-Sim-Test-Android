@@ -53,6 +53,7 @@ func _run() -> void:
 		if configured:
 			_check(paired_sim.stack.stages[0].stage_role == "booster" and paired_sim.stack.stages[1].stage_role == "propulsive", "Paired Starship stack preserves booster-first and ship-second stage roles")
 			_check(paired_sim.stack.stages[0].engine_count == 33 and paired_sim.stack.stages[1].engine_count == 6, "Paired Starship stack retains the 33-engine booster and six-engine Ship clusters")
+			_check(paired_sim.stack.stages[1].sea_level_engine_count == 3 and paired_sim.stack.stages[1].vacuum_engine_count == 3, "Starship Ship runtime distinguishes three sea-level Raptors from three Raptor Vacuum engines")
 			_check(paired_sim.stack.stages[0].height_m > paired_sim.stack.stages[1].height_m and is_equal_approx(paired_sim.stack.stages[0].diameter_m, paired_sim.stack.stages[1].diameter_m), "Generation-matched stack uses the taller Super Heavy stage and common nine-metre vehicle diameter")
 			_check(paired_sim.selected_ship_variant_id == ship_id and paired_sim.selected_booster_variant_id == booster_id, "Paired Starship stack retains exact Ship and Super Heavy generation IDs")
 			_check(paired_sim.selected_hot_stage_interface == str(pairing.get("hot_stage_interface", "")), "Generation pairing retains its specific hot-stage interface")
