@@ -114,6 +114,8 @@ func _run() -> void:
 	_check(saturn_sim.ignite_active_stage(1.0), "Saturn V S-IVB can ignite after second-stage separation")
 	_check(saturn_sim.shutdown_active_stage(), "Saturn V S-IVB can shut down after its first burn")
 	_check(not saturn_sim.vehicle.powered and saturn_sim.stack.active_stage().propellant_mass_kg > 0.0, "S-IVB shutdown preserves residual propellant for the later mission burn")
+	var sivb_before_restart = saturn_sim.stack.active_stage()
+	print("SATURN_SIVB_RESTART_DEBUG: ", {"id": sivb_before_restart.stage_id, "attached": sivb_before_restart.attached, "ignited": sivb_before_restart.engines_ignited, "restart_capable": sivb_before_restart.engine_restart_capable, "restart_count": sivb_before_restart.engine_restart_count, "max_restarts": sivb_before_restart.max_engine_restarts, "engines": sivb_before_restart.engine_count, "propellant": sivb_before_restart.propellant_mass_kg})
 	_check(saturn_sim.restart_active_stage(0.65), "Saturn V S-IVB accepts its configured in-space restart")
 	_check(saturn_sim.stack.active_stage().engine_restart_count == 1, "S-IVB records one completed restart")
 	_check(not saturn_sim.restart_active_stage(1.0), "Saturn V S-IVB rejects a restart beyond its configured limit")
