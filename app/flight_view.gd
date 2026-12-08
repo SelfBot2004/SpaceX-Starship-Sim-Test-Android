@@ -144,12 +144,64 @@ func _draw_saturn_v_assembly(center: Vector2, attitude: float, sim_time: float, 
 		var stage_height := maxf(1.0, stage.height_m)
 		var stage_width := maxf(1.0, stage.diameter_m)
 		if stage.stage_role == "payload":
-			var payload_top := cursor_y
-			var tower_height := stage_height * 0.40
-			draw_colored_polygon(PackedVector2Array([Vector2(-0.18, payload_top + tower_height), Vector2(0.0, payload_top), Vector2(0.18, payload_top + tower_height)]), Color(0.80, 0.81, 0.78))
-			draw_rect(Rect2(-stage_width * 0.27, payload_top + tower_height, stage_width * 0.54, stage_height * 0.18), Color(0.86, 0.86, 0.82))
-			draw_colored_polygon(PackedVector2Array([Vector2(-stage_width * 0.34, payload_top + stage_height * 0.58), Vector2(stage_width * 0.34, payload_top + stage_height * 0.58), Vector2(stage_width * 0.5, payload_top + stage_height), Vector2(-stage_width * 0.5, payload_top + stage_height)]), Color(0.72, 0.73, 0.70))
-			draw_rect(Rect2(-stage_width * 0.5, payload_top + stage_height * 0.82, stage_width, stage_height * 0.18), Color(0.26, 0.29, 0.31))
+			# Apollo 16 stack: launch escape tower, command module, service module and SLA.
+			# Proportions are a renderer envelope, not a replacement for a detailed 3D spacecraft model.
+			var payload_top: float = cursor_y
+			var les_height: float = stage_height * 0.27
+			var cm_height: float = stage_height * 0.14
+			var sm_height: float = stage_height * 0.25
+			var sla_height: float = stage_height - les_height - cm_height - sm_height
+			var module_width: float = stage_width * 0.58
+			var cm_top: float = payload_top + les_height
+			var sm_top: float = cm_top + cm_height
+			var sla_top: float = sm_top + sm_height
+			# Launch escape tower lattice and the abort motor at its apex.
+			draw_rect(Rect2(-module_width * 0.055, payload_top, module_width * 0.11, les_height * 0.12), Color(0.25, 0.27, 0.29))
+			draw_line(Vector2(-module_width * 0.055, payload_top + les_height * 0.12), Vector2(-module_width * 0.055, cm_top), Color(0.72, 0.73, 0.70), maxf(0.035, stage_width * 0.009))
+			draw_line(Vector2(module_width * 0.055, payload_top + les_height * 0.12), Vector2(module_width * 0.055, cm_top), Color(0.72, 0.73, 0.70), maxf(0.035, stage_width * 0.009))
+			draw_line(Vector2(-module_width * 0.055, payload_top + les_height * 0.12), Vector2(module_width * 0.055, cm_top), Color(0.45, 0.47, 0.46), maxf(0.025, stage_width * 0.006))
+			draw_line(Vector2(module_width * 0.055, payload_top + les_height * 0.12), Vector2(-module_width * 0.055, cm_top), Color(0.45, 0.47, 0.46), maxf(0.025, stage_width * 0.006))
+			# Command module: blunt conical heat shield, dark windows and metallic shell.
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(-module_width * 0.16, cm_top + cm_height),
+				Vector2(-module_width * 0.21, cm_top + cm_height * 0.52),
+				Vector2(0.0, cm_top),
+				Vector2(module_width * 0.21, cm_top + cm_height * 0.52),
+				Vector2(module_width * 0.16, cm_top + cm_height)
+			]), Color(0.82, 0.83, 0.80))
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(-module_width * 0.16, cm_top + cm_height * 0.90),
+				Vector2(module_width * 0.16, cm_top + cm_height * 0.90),
+				Vector2(module_width * 0.19, cm_top + cm_height),
+				Vector2(-module_width * 0.19, cm_top + cm_height)
+			]), Color(0.19, 0.21, 0.23))
+			draw_rect(Rect2(-module_width * 0.095, cm_top + cm_height * 0.47, module_width * 0.07, cm_height * 0.10), Color(0.12, 0.20, 0.24))
+			draw_rect(Rect2(module_width * 0.025, cm_top + cm_height * 0.47, module_width * 0.07, cm_height * 0.10), Color(0.12, 0.20, 0.24))
+			# Service module cylindrical shell with alternating radiator panels.
+			draw_rect(Rect2(-module_width * 0.5, sm_top, module_width, sm_height), Color(0.68, 0.70, 0.68))
+			for panel_index in range(1, 7):
+				var panel_y: float = sm_top + sm_height * float(panel_index) / 7.0
+				draw_line(Vector2(-module_width * 0.5, panel_y), Vector2(module_width * 0.5, panel_y), Color(0.37, 0.40, 0.40), maxf(0.025, stage_width * 0.006))
+			for side_sign in [-1.0, 1.0]:
+				draw_rect(Rect2(side_sign * module_width * 0.34 - module_width * 0.12, sm_top + sm_height * 0.18, module_width * 0.12, sm_height * 0.55), Color(0.34, 0.39, 0.40))
+				draw_line(Vector2(side_sign * module_width * 0.34, sm_top + sm_height * 0.18), Vector2(side_sign * module_width * 0.46, sm_top + sm_height * 0.18), Color(0.81, 0.82, 0.78), maxf(0.025, stage_width * 0.006))
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(-module_width * 0.12, sm_top + sm_height),
+				Vector2(module_width * 0.12, sm_top + sm_height),
+				Vector2(module_width * 0.075, sm_top + sm_height + sla_height * 0.04),
+				Vector2(-module_width * 0.075, sm_top + sm_height + sla_height * 0.04)
+			]), Color(0.22, 0.24, 0.26))
+			# SLA conical adapter. The four panel seams imply the enclosed lunar module.
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(-stage_width * 0.5, sla_top + sla_height),
+				Vector2(-stage_width * 0.34, sla_top),
+				Vector2(stage_width * 0.34, sla_top),
+				Vector2(stage_width * 0.5, sla_top + sla_height)
+			]), Color(0.73, 0.74, 0.70))
+			for panel_index in range(1, 4):
+				var panel_x: float = -stage_width * 0.5 + stage_width * float(panel_index) * 0.25
+				draw_line(Vector2(panel_x * 0.70, sla_top + sla_height * 0.04), Vector2(panel_x, sla_top + sla_height), Color(0.34, 0.37, 0.38), maxf(0.025, stage_width * 0.006))
+			draw_rect(Rect2(-stage_width * 0.5, sla_top + sla_height * 0.91, stage_width, sla_height * 0.09), Color(0.24, 0.27, 0.29))
 		else:
 			var body_color := Color(0.82, 0.83, 0.80)
 			if stage.stage_id == "stage.saturn_v.s_ic":
