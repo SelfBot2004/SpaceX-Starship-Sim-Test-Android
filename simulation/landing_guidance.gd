@@ -13,6 +13,15 @@ var last_velocity_error := 0.0
 var horizontal_gain := 0.08
 var maximum_lateral_acceleration_m_s2 := 8.0
 
+func configure_from_step(step: Dictionary) -> void:
+	target_vertical_speed_m_s = clampf(float(step.get("target_vertical_speed_m_s", target_vertical_speed_m_s)), -5.0, -0.2)
+	maximum_sink_speed_m_s = clampf(float(step.get("maximum_sink_speed_m_s", maximum_sink_speed_m_s)), 5.0, 100.0)
+	braking_acceleration_m_s2 = clampf(float(step.get("braking_acceleration_m_s2", braking_acceleration_m_s2)), 2.0, 30.0)
+	proportional_gain = clampf(float(step.get("proportional_gain", proportional_gain)), 0.05, 2.0)
+	derivative_gain = clampf(float(step.get("derivative_gain", derivative_gain)), 0.0, 1.0)
+	horizontal_gain = clampf(float(step.get("horizontal_gain", horizontal_gain)), 0.0, 0.5)
+	maximum_lateral_acceleration_m_s2 = clampf(float(step.get("maximum_lateral_acceleration_m_s2", maximum_lateral_acceleration_m_s2)), 0.5, 20.0)
+
 func reset() -> void:
 	last_velocity_error = 0.0
 
