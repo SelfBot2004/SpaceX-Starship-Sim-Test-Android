@@ -1749,7 +1749,8 @@
       "propellant": "LOX/RP-1",
       "chamber_count": 1,
       "source_ids": [
-        "saturn_v_apollo16_presskit"
+        "saturn_v_apollo16_presskit",
+        "nasa_f1_engine_characteristics"
       ],
       "evidence": "PUBLISHED",
       "specific_impulse_s": 304.1,
@@ -1768,7 +1769,8 @@
       "propellant": "LOX/LH2",
       "chamber_count": 1,
       "source_ids": [
-        "saturn_v_apollo16_presskit"
+        "saturn_v_apollo16_presskit",
+        "nasa_j2_engine_characteristics"
       ],
       "evidence": "PUBLISHED",
       "specific_impulse_s": 421,
@@ -1791,7 +1793,8 @@
       "thrust_reference_n": 34360000,
       "propellant": "LOX/RP-1",
       "source_ids": [
-        "saturn_v_apollo16_presskit"
+        "saturn_v_apollo16_presskit",
+        "nasa_f1_engine_characteristics"
       ],
       "evidence": "PUBLISHED",
       "thrust_reference_condition": "sea_level",
@@ -1813,7 +1816,8 @@
       "thrust_reference_n": 5150000,
       "propellant": "LOX/LH2",
       "source_ids": [
-        "saturn_v_apollo16_presskit"
+        "saturn_v_apollo16_presskit",
+        "nasa_j2_engine_characteristics"
       ],
       "evidence": "PUBLISHED",
       "thrust_reference_condition": "vacuum",
@@ -1834,7 +1838,8 @@
       "thrust_reference_n": 920000,
       "propellant": "LOX/LH2",
       "source_ids": [
-        "saturn_v_apollo16_presskit"
+        "saturn_v_apollo16_presskit",
+        "nasa_j2_engine_characteristics"
       ],
       "evidence": "PUBLISHED",
       "thrust_reference_condition": "vacuum",
