@@ -20,6 +20,7 @@ func _run() -> void:
 	var maximum_altitude_m := 0.0
 	var last_sample: Dictionary = {}
 	var step_transition_log: Array[Dictionary] = []
+	var last_plan_step := -1
 	for tick in range(90000):
 		var sample: Dictionary = simulator.step(0.1)
 		last_sample = sample
@@ -29,6 +30,10 @@ func _run() -> void:
 		booster_recovery_seen = booster_recovery_seen or bool(sample.get("booster_recovery_active", false))
 		booster_catch_seen = booster_catch_seen or bool(sample.get("booster_catch_ready", false))
 		maximum_altitude_m = maxf(maximum_altitude_m, float(sample.get("altitude_m", 0.0)))
+		if simulator.current_step_index != last_plan_step:
+			var active_step: Dictionary = flight_plan_step(simulator.flight_plan.steps, simulator.current_step_index)
+			step_transition_log.append({"time_s": simulator.vehicle.simulation_time_s, "plan_step": simulator.current_step_index, "action": str(active_step.get("action", "COMPLETE")), "altitude_m": simulator.vehicle.position_m.y, "horizontal_speed_m_s": simulator.vehicle.velocity_m_s.x, "vertical_speed_m_s": simulator.vehicle.velocity_m_s.y, "ship_propellant_kg": simulator.vehicle.propellant_kg, "ship_attitude_rad": simulator.vehicle.attitude_rad, "ship_throttle": float(sample.get("control_commands", {}).get("throttle", -1.0)), "booster_position_m": [simulator.booster_body.position_m.x, simulator.booster_body.position_m.y] if simulator.booster_body != null else [], "booster_propellant_kg": simulator.booster_body.propellant_kg if simulator.booster_body != null else -1.0})
+			last_plan_step = simulator.current_step_index
 		if phase != last_phase:
 			phase_changes.append(phase)
 			last_phase = phase
@@ -71,7 +76,7 @@ func _run() -> void:
 		"booster_velocity_m_s": [simulator.booster_body.velocity_m_s.x, simulator.booster_body.velocity_m_s.y] if simulator.booster_body != null else [],
 		"booster_caught": simulator.booster_caught,
 		"booster_catch_ready": simulator.booster_catch_ready,
-		"step_transition_log": step_transition_log,
+		"plan_step_transition_log": step_transition_log,
 		"phase_changes": phase_changes,
 		"failures": failures
 	}))
@@ -83,6 +88,11 @@ func _run() -> void:
 			push_error(failure)
 		print("END_TO_END_MISSION_FAIL count=%d" % failures.size())
 		quit(1)
+
+func flight_plan_step(steps: Array[Dictionary], index: int) -> Dictionary:
+	if index < 0 or index >= steps.size():
+		return {}
+	return steps[index]
 
 func EntryGuidancePhaseName(phase: int) -> String:
 	return EntryGuidancePhase.keys()[phase]
