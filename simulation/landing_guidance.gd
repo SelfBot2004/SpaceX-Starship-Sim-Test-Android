@@ -16,15 +16,16 @@ var maximum_lateral_acceleration_m_s2 := 8.0
 func reset() -> void:
 	last_velocity_error = 0.0
 
-func compute(altitude_m: float, vertical_speed_m_s: float, mass_kg: float, available_thrust_n: float, delta_time_s: float, horizontal_speed_m_s: float = 0.0) -> Dictionary:
+func compute(altitude_m: float, vertical_speed_m_s: float, mass_kg: float, available_thrust_n: float, delta_time_s: float, horizontal_speed_m_s: float = 0.0, target_altitude_m: float = 0.0) -> Dictionary:
 	var altitude := maxf(0.0, altitude_m)
+	var height_above_target := maxf(0.0, altitude - maxf(0.0, target_altitude_m))
 	var radius := FlightModelRef.EARTH_RADIUS_M + altitude
 	var gravity := FlightModelRef.gravitational_acceleration_m_s2(FlightModelRef.EARTH_MU, radius)
 	var effective_gravity := gravity - horizontal_speed_m_s * horizontal_speed_m_s / radius
 	var max_acceleration := maxf(0.0, available_thrust_n) / maxf(1.0, mass_kg)
 	var braking_limit := maxf(0.1, minf(braking_acceleration_m_s2, max_acceleration * 0.8))
-	var desired_sink := -minf(maximum_sink_speed_m_s, sqrt(maxf(0.0, 2.0 * braking_limit * altitude)))
-	desired_sink = maxf(desired_sink, target_vertical_speed_m_s) if altitude < 5.0 else desired_sink
+	var desired_sink := -minf(maximum_sink_speed_m_s, sqrt(maxf(0.0, 2.0 * braking_limit * height_above_target)))
+	desired_sink = maxf(desired_sink, target_vertical_speed_m_s) if height_above_target < 5.0 else desired_sink
 	var velocity_error := desired_sink - vertical_speed_m_s
 	var dt := maxf(0.001, delta_time_s)
 	var derivative := (velocity_error - last_velocity_error) / dt
@@ -34,7 +35,7 @@ func compute(altitude_m: float, vertical_speed_m_s: float, mass_kg: float, avail
 	var required_vector := Vector2(lateral_acceleration, required_acceleration)
 	var pitch_command := atan2(required_vector.x, maxf(0.1, required_vector.y))
 	var throttle := clampf(required_vector.length() / maxf(0.1, max_acceleration), 0.0, 1.0)
-	if altitude <= 0.5 and absf(vertical_speed_m_s) <= 2.0:
+	if target_altitude_m <= 0.0 and altitude <= 0.5 and absf(vertical_speed_m_s) <= 2.0:
 		throttle = 0.0
 	return {
 		"active": true,
