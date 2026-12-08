@@ -433,7 +433,9 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 	}
 	var new_event_codes: Array[String] = []
 	for event_index in range(last_recorded_stack_event_index, stack.events.size()):
-		new_event_codes.append(str(stack.events[event_index].get("event", "UNKNOWN")))
+		var event_code := str(stack.events[event_index].get("event", "UNKNOWN"))
+		new_event_codes.append(event_code)
+		flight_recorder.mark_event(event_code, vehicle.simulation_time_s, stack.events[event_index])
 	sample["event_codes"] = new_event_codes
 	last_recorded_stack_event_index = stack.events.size()
 	sample["stack_mass_kg"] = stack.total_mass_kg()
