@@ -131,6 +131,31 @@ func _run() -> void:
 	plan_sim.step(1.0 / 60.0)
 	_check(not plan_sim.plan_running, "Plan advances through altitude trigger to terminal cutoff")
 	_check(not plan_sim.stack.active_stage().engines_ignited, "Plan cutoff shuts down active-stage engines")
+	var mixed_control_sim = Simulator.new()
+	var mixed_stack = StackModel.new()
+	var mixed_stage = StageModel.new()
+	mixed_stage.stage_id = "mixed_control_stage"
+	mixed_stage.dry_mass_kg = 10000.0
+	mixed_stage.propellant_mass_kg = 10000.0
+	mixed_stage.thrust_n = 500000.0
+	mixed_stage.specific_impulse_s = 300.0
+	mixed_stack.stages = [mixed_stage]
+	mixed_control_sim.configure_stage_stack(mixed_stack)
+	var mixed_plan = FlightPlanModel.new()
+	mixed_plan.steps = [{"id": "guided_ascent", "action": "AUTOPILOT_GRAVITY_TURN", "target_altitude_m": 80000.0, "enabled": true}]
+	_check(mixed_control_sim.start_plan(mixed_plan), "Guided ascent plan starts before manual inputs")
+	var mixed_sample: Dictionary = mixed_control_sim.step(1.0 / 60.0, 0.0, 0.0, 0.0, {
+		"throttle_active": true,
+		"throttle": 0.35,
+		"pitch_trim_active": true,
+		"pitch_trim_rad": 0.12
+	})
+	_check(bool(mixed_sample.get("autopilot_active", false)), "Autopilot remains engaged while manual inputs are detected")
+	_check(bool(mixed_sample.get("manual_control_active", false)), "Telemetry identifies concurrent manual control")
+	_check(is_equal_approx(float(mixed_sample.get("control_commands", {}).get("throttle", -1.0)), 0.35), "Manual throttle input is applied without disabling attitude guidance")
+	_check(float(mixed_sample.get("control_commands", {}).get("pitch_rad", 0.0)) > 0.1, "Manual pitch trim is added to the autopilot attitude command")
+	_check(mixed_control_sim.plan_running, "Manual inputs do not cancel or pause the active flight plan")
+	_check(mixed_control_sim.current_step_index == 0, "Manual inputs do not advance or skip the current flight-plan objective")
 	var controller = Autopilot.new()
 	controller.engage(Autopilot.Mode.GRAVITY_TURN, 80000.0)
 	var command: Dictionary = controller.compute_commands({"altitude_m": 40000.0, "attitude_rad": 0.0, "vertical_speed_m_s": 100.0}, 1.0)
