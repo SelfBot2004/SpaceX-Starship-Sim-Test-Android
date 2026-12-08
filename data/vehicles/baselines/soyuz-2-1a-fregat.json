@@ -1,0 +1,115 @@
+{
+  "schema_version": "1.0.0",
+  "id": "soyuz_2_1a_fregat_reference",
+  "name": "Soyuz-2.1a with Fregat",
+  "family": "soyuz",
+  "vehicle_class": "multi_module_three_stage_plus_optional_upper_stage",
+  "units": "SI",
+  "evidence_policy": "Published values retain source conditions; unknown values are null; planned and estimated configurations are never promoted to flown status.",
+  "source_research_repository": "SelfBot2004/Rocket-launch-game-research-data",
+  "source_research_path": "requested_vehicles/soyuz/",
+  "source_documents": [
+    "technical_dossier.md",
+    "variant_comparison.md",
+    "variant_specifications.md",
+    "deep_technical_research.md"
+  ],
+  "status": "flown_operational_reference",
+  "height_m": 51.1,
+  "liftoff_mass_kg": 313000,
+  "maximum_booster_span_m": 10.3,
+  "payload_capacity_kg": {
+    "sso": 4800
+  },
+  "propellant": "Core/strap-ons LOX/kerosene; Fregat UDMH/N2O4",
+  "architecture": {
+    "strap_on_boosters": 4,
+    "core_stage_count": 1,
+    "third_stage_count": 1,
+    "simultaneous_booster_and_core_ignition": true,
+    "booster_arrangement": "Korolev_cross"
+  },
+  "stages": [
+    {
+      "id": "strap_on_boosters",
+      "engine": "RD-107A_family",
+      "engine_count": 4,
+      "engine_chambers_per_unit": 4,
+      "quantity_is_booster_units": true
+    },
+    {
+      "id": "central_core",
+      "engine": "RD-108A_family",
+      "engine_count": 1
+    },
+    {
+      "id": "third_stage",
+      "engine": "RD-0110",
+      "engine_count": 1
+    },
+    {
+      "id": "optional_fregat",
+      "engine": "S5.98M_family",
+      "engine_count": 1,
+      "propellant": "UDMH/N2O4",
+      "restartable": true
+    }
+  ],
+  "variants": [
+    {
+      "id": "soyuz_u",
+      "third_stage_engine": "RD-0110"
+    },
+    {
+      "id": "soyuz_fg",
+      "third_stage_engine": "RD-0110",
+      "crew_launch_derivative": true
+    },
+    {
+      "id": "soyuz_2_1a",
+      "third_stage_engine": "RD-0110",
+      "avionics": "digital"
+    },
+    {
+      "id": "soyuz_2_1b",
+      "third_stage_engine": "RD-0124"
+    },
+    {
+      "id": "soyuz_2_1v",
+      "strap_on_boosters": 0,
+      "first_stage_engine": "NK-33"
+    },
+    {
+      "id": "soyuz_st_a",
+      "base": "2.1a",
+      "launch_site_adaptation": "Kourou"
+    },
+    {
+      "id": "soyuz_st_b",
+      "base": "2.1b",
+      "launch_site_adaptation": "Kourou"
+    }
+  ],
+  "upper_stage_options": [
+    "none",
+    "Fregat",
+    "Volga"
+  ],
+  "recovery": {
+    "mode": "expendable"
+  },
+  "variant_rules": [
+    "This is a 2.1a/Fregat reference profile, not a family-wide specification.",
+    "Soyuz spacecraft is a separate vehicle from the launcher.",
+    "2.1b uses RD-0124; do not reuse 2.1a third-stage engine data."
+  ],
+  "unknowns": [
+    "Variant-specific wet/dry mass and propellant loads",
+    "Full engine chamber/vernier performance and flight-control schedules"
+  ],
+  "source_urls": [
+    "https://www.faa.gov/about/office_org/headquarters_offices/ast/media/2018_ast_compendium.pdf",
+    "https://www.esa.int/Enabling_Support/Space_Transportation/Launch_vehicles/Soyuz",
+    "https://www.raaks.ru/docs/doc20180227_020.pdf"
+  ]
+}
