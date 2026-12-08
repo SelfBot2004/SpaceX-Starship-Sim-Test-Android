@@ -2,7 +2,7 @@ name: Godot Android Flight Test APK
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, feature/asterion-ui-ux-overhaul ]
     paths:
       - 'godot/**'
       - '.github/workflows/godot-android-apk.yml'
