@@ -148,7 +148,7 @@ func resolve(family_id: String, variant_id: String, plan_id: String) -> Dictiona
 	if str(plan.get("runtime_status", "reference_only")) != "prototype":
 		return {"valid": false, "reason": "This family-specific plan is reference-only until its vehicle dynamics and guidance are implemented"}
 	return {
-			"valid": true,
+		"valid": true,
 		"family_id": family_id,
 		"variant_id": variant_id,
 		"plan_id": plan_id,
