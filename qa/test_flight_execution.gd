@@ -184,7 +184,7 @@ func _run() -> void:
 	_check(not bool(manual.get("active", true)), "Manual override immediately suspends autopilot")
 	var seeded_controller := Autopilot.new()
 	seeded_controller.engage(Autopilot.Mode.GRAVITY_TURN, 80000.0, 0.75)
-	var seeded_command: Dictionary = seeded_controller.compute_commands({"altitude_m": 40000.0, "attitude_rad": 0.0, "vertical_speed_m_s": 100.0, "thrust_vacuum_n": 2000000.0, "mass_kg": 100000.0}, 0.1)
+	var seeded_command: Dictionary = seeded_controller.compute_commands({"altitude_m": 40000.0, "attitude_rad": 0.0, "vertical_speed_m_s": 100.0, "available_thrust_n": 2000000.0, "mass_kg": 100000.0}, 0.1)
 	_check(float(seeded_command.throttle) >= 0.75, "Autopilot throttle slew starts from the current engine command")
 	var guidance_snapshot_sim := Simulator.new()
 	guidance_snapshot_sim.ignite_active_stage(0.75)
