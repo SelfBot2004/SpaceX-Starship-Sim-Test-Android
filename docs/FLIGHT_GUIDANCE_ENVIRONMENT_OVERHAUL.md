@@ -20,11 +20,20 @@ The current flight model remains a simplified 2D local-plane model. These profil
 
 The recorder is connected to simulator stepping and samples at a configurable interval, stores event markers and enforces a bounded in-memory history. It performs no disk I/O during physics stepping. JSON export is explicit and intended for QA/research sessions, not player save files.
 
-## Persistent launch locations
+## Global launch-location catalogue (data-only)
 
 The global catalogue retains the original 13 sites and adds Vandenberg and Vostochny. Every facility points to one shared temporary SVG launchpad illustration. Vehicle-specific art can replace each image reference later without changing location identity or coordinates.
 
 The current commercial candidate list is Saturn V, Soyuz / R-7, Atlas V, Ariane 6 and Electron; none is declared commercially cleared by this catalogue. Current mappings are Kennedy–Saturn V; Baikonur, Plesetsk and Vostochny–Soyuz / R-7; Cape Canaveral and Vandenberg–Atlas V; Kourou–Ariane 6 plus historical Soyuz; Māhia–Electron. Starbase, Wenchang, Jiuquan, SaxaVord, Tanegashima, Uchinoura and Arnhem remain visible global sites but have no current commercial-candidate assignment. Compatibility IDs are future content placeholders; they do not assert that the rocket family is implemented or commercially cleared.
+
+
+## Runtime integration status
+
+The 15-site catalogue and its registry are data foundations only. The current playable content selector still exposes the Starbase content-pack pads; the global catalogue is not yet connected to the mobile UI or launch-state initialization. Latitude/longitude are stored as catalogue metadata but are not yet applied to launch heading, planetary rotation, local gravity or orbital initial conditions.
+
+The shared SVG is a temporary launchpad placeholder, not a site-specific or vehicle-specific launch complex. Custom pad/tower art, a globe with recognizable continents, a persistent Earth horizon, variable distant galaxies and the complete space-sky presentation remain unfinished renderer work. The current renderer is a Starbase-oriented 2D scene, not a geographically accurate view of every catalogue location.
+
+The recorder can collect bounded telemetry in memory, but a player-facing export workflow is not yet wired into the mobile console. Save/load snapshots and telemetry research exports remain separate concerns.
 
 ## Next engineering stages
 
