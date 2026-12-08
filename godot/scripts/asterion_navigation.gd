@@ -359,7 +359,7 @@ func _build_planner() -> void:
 		selected_target_altitude = [120.0, 180.0, 240.0][index]
 		show_page("PLANNER")
 	)
-		_add_action("ADVANCED ENGINEERING: " + ("ON" if advanced_planning else "OFF"), func() -> void:
+	_add_action("ADVANCED ENGINEERING: " + ("ON" if advanced_planning else "OFF"), func() -> void:
 		advanced_planning = not advanced_planning
 		show_page("PLANNER")
 	)
