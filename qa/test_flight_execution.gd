@@ -68,6 +68,21 @@ func _run() -> void:
 	_check(sim.vehicle.position_m.y > 0.0, "Powered vehicle lifts off")
 	_check(sim.vehicle.propellant_kg < 100000.0, "Propellant mass decreases")
 	_check(sim.vehicle.total_mass_kg() >= sim.vehicle.dry_mass_kg, "Vehicle mass never falls below dry mass")
+	var depletion_sim := Simulator.new()
+	var depletion_stack := StackModel.new()
+	var depletion_stage := StageModel.new()
+	depletion_stage.stage_id = "depletion_test"
+	depletion_stage.dry_mass_kg = 1000.0
+	depletion_stage.propellant_mass_kg = 0.1
+	depletion_stage.thrust_n = 2000000.0
+	depletion_stage.specific_impulse_s = 330.0
+	depletion_stage.engine_count = 1
+	depletion_stack.stages = [depletion_stage]
+	depletion_sim.configure_stage_stack(depletion_stack)
+	_check(depletion_sim.ignite_active_stage(1.0), "Fuel-depletion test stage ignites")
+	var depletion_sample: Dictionary = depletion_sim.step(0.1, 1.0, 0.0)
+	_check(not depletion_sim.stack.active_stage().engines_ignited and not depletion_sim.vehicle.powered, "Active stage shuts down when its own propellant feed is empty")
+	_check((depletion_sample.get("event_codes", []) as Array).has("ENGINE_CUTOFF_PROPELLANT_DEPLETED"), "Propellant depletion records an explicit engine cutoff event")
 	var body_snapshot: Dictionary = sim.vehicle.to_dict()
 	var restored_body = FlightBodyModel.new()
 	_check(restored_body.from_dict(body_snapshot), "Flight body state restores from serialised snapshot")
