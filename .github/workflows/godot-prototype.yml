@@ -1,5 +1,7 @@
 name: Godot Prototype and Asterion HUD Validation
 
+# Keep the side-on planar scene covered by the headless validation suite.
+
 on:
   push:
     branches: [ main, feature/asterion-ui-ux-overhaul ]
