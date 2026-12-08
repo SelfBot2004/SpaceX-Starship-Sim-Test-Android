@@ -2,7 +2,7 @@ name: Godot Prototype Validation
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, feature/asterion-ui-ux-overhaul ]
     paths:
       - 'godot/**'
       - '.github/workflows/godot-prototype.yml'
@@ -38,3 +38,5 @@ jobs:
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_autopilot.gd
       - name: Run four-World persistence and isolation tests
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_world_store.gd
+      - name: Run flight HUD interaction and state regression tests
+        run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_flight_hud.gd
