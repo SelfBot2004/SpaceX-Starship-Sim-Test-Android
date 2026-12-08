@@ -101,6 +101,7 @@ func configure_content(rocket_definition: Dictionary, launchpad_definition: Dict
 	booster_recovery_active = false
 	entry_guidance_active = false
 	selected_rocket_id = str(rocket_definition.get("id", ""))
+	selected_vehicle_variant_id = ""
 	selected_launchpad_id = str(launchpad_definition.get("id", ""))
 	selected_mission_profile_id = profile_id
 	selected_content_pack_versions = pack_versions.duplicate(true)
