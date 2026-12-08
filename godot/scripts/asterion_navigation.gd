@@ -7,6 +7,7 @@ signal automated_flight_requested
 signal return_to_hangar_requested
 signal planned_flight_requested(plan: Dictionary, automated: bool)
 signal build_configuration_changed(engine_count: int, propellant_fraction: float)
+signal planar_demo_requested
 const PlanModel = preload("res://scripts/flight_plan_model.gd")
 const TrajectoryView = preload("res://scripts/flight_trajectory_view.gd")
 
@@ -266,6 +267,7 @@ func _build_hangar() -> void:
 	_add_heading("FIRST FLIGHT")
 	_add_body("Start with the supplied test vehicle. Use Manual for direct control, Assist for rate damping, or the automated profile to exercise ascent, hold and landing.")
 	_add_action("OPEN FLIGHT PLANNER", func() -> void: show_page("PLANNER"))
+	_add_action("OPEN 2D FLIGHT TEST", func() -> void: planar_demo_requested.emit())
 
 
 func _build_build() -> void:
