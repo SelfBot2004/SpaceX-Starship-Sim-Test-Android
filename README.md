@@ -51,6 +51,10 @@ Some systems are prototypes or foundations rather than finished player-facing fe
 
 Follow the [development plan](docs/DEVELOPMENT_PLAN.md) for implementation progress. Builds will be labelled clearly when they are suitable for testing.
 
+## AI development handover
+
+This repository maintains a persistent project checkpoint for AI agents and developers. Start with [AI handover](docs/AI_HANDOVER.md), then follow the mandatory [AI instructions](docs/AI_INSTRUCTIONS.md). Every work session must maintain the [development log](docs/DEVELOPMENT_LOG.md), [QA test register](docs/QA_TEST_REGISTER.md) and [vehicle completion matrix](docs/VEHICLE_COMPLETION_MATRIX.md). Repository-wide rules are in [AGENTS.md](AGENTS.md).
+
 ## Project identity
 
 Asterion uses a restrained monochrome aerospace identity.
