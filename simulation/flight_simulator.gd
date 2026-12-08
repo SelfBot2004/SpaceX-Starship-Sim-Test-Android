@@ -3,6 +3,7 @@ extends RefCounted
 ## Fixed-step coordinator for active ship/stack and detached booster bodies.
 
 const StackModel = preload("res://simulation/vehicle_stack.gd")
+const StageDefinition = preload("res://simulation/vehicle_stage.gd")
 const FlightBody = preload("res://simulation/flight_state.gd")
 const AutopilotModel = preload("res://simulation/autopilot.gd")
 const FlightPlanModel = preload("res://simulation/flight_plan.gd")
@@ -452,8 +453,8 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 		_sync_active_stage_controls(throttle)
 	var before_propellant := vehicle.propellant_kg
 	var active_feed: StageDefinition = stack.active_stage()
-	var feed_limit := active_feed.propellant_mass_kg if active_feed != null else 0.0
-	var gimbal_command := active_feed.gimbal_angle_rad() if active_feed != null else 0.0
+	var feed_limit: float = active_feed.propellant_mass_kg if active_feed != null else 0.0
+	var gimbal_command: float = active_feed.gimbal_angle_rad() if active_feed != null else 0.0
 	var sample: Dictionary
 	if ship_caught:
 		vehicle.simulation_time_s += dt
@@ -623,7 +624,7 @@ func _sync_attached_mass_only() -> void:
 
 func _engage_ascent_autopilot(mode, target_altitude_m: float) -> void:
 	var active = stack.active_stage()
-	var initial_throttle := active.throttle if active != null and active.engines_ignited else 0.0
+	var initial_throttle: float = active.throttle if active != null and active.engines_ignited else 0.0
 	autopilot.engage(mode, target_altitude_m, initial_throttle)
 
 func _apply_current_step() -> void:
