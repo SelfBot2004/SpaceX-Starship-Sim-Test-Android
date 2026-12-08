@@ -810,7 +810,11 @@ func _on_plan_flight_type_changed() -> void:
 	var orbital := _is_orbital_flight_type(plan_flight_type_ids[plan_type_selector.selected])
 	plan_altitude_slider.min_value = 80000.0 if orbital else 6000.0
 	plan_altitude_slider.max_value = 200000.0 if orbital else 120000.0
-	plan_altitude_slider.value = 150000.0 if orbital else 6000.0
+	var vehicle_id := plan_vehicle_ids[plan_vehicle_selector.selected] if plan_vehicle_ids.size() > plan_vehicle_selector.selected else "starship_v3_solo_bellyflop_test"
+	var flight_id := plan_flight_type_ids[plan_type_selector.selected]
+	var profile := FlightSequenceCatalog.load_variant_profile(vehicle_id,flight_id)
+	var profile_altitude := float(profile.get("target_altitude_m",0.0))
+	plan_altitude_slider.value = clampf(profile_altitude,plan_altitude_slider.min_value,plan_altitude_slider.max_value) if profile_altitude > 0.0 else (150000.0 if orbital else 6000.0)
 
 
 func _update_plan_profile_summary() -> void:
@@ -835,10 +839,14 @@ func _update_plan_profile_summary() -> void:
 	var quality := str(profile.get("evidence_level","PROCEDURE_ONLY")).replace("_"," ")
 	var manoeuvres: Array = template.get("maneuvers",[])
 	var summary := "REFERENCE: %s  |  EVIDENCE: %s\n" % [reference,quality]
-	summary += "STAGES: %s\n" % ", ".join(profile.get("stage_sequence",[]))
+	var stage_names := PackedStringArray()
+	for stage_name in profile.get("stage_sequence",[]): stage_names.append(str(stage_name))
+	summary += "STAGES: %s\n" % ", ".join(stage_names)
 	summary += "SEQUENCE: %s" % "  →  ".join(event_lines)
 	if manoeuvres.size() > 0:
-		summary += "\nVEHICLE-SPECIFIC: " + ", ".join(manoeuvres.slice(0,4)).replace("_"," ")
+		var manoeuvre_names := PackedStringArray()
+		for manoeuvre in manoeuvres.slice(0,4): manoeuvre_names.append(str(manoeuvre).replace("_"," "))
+		summary += "\nVEHICLE-SPECIFIC: " + ", ".join(manoeuvre_names)
 	plan_profile_summary.text = summary
 
 
