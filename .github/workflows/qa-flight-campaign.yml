@@ -1,0 +1,57 @@
+name: Asterion 40-Flight Deterministic Campaign
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: asterion-flight-campaign-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  flight-campaign:
+    name: Campaign flights ${{ matrix.start_index }}–${{ matrix.last_index }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        include:
+          - batch: 0
+            start_index: 0
+            last_index: 7
+          - batch: 1
+            start_index: 8
+            last_index: 15
+          - batch: 2
+            start_index: 16
+            last_index: 23
+          - batch: 3
+            start_index: 24
+            last_index: 31
+          - batch: 4
+            start_index: 32
+            last_index: 39
+    container:
+      image: barichello/godot-ci:4.4.1
+    env:
+      ASTERION_QA_OUTPUT: ${{ github.workspace }}/build/qa-campaign/batch-${{ matrix.batch }}
+      GITHUB_SHA: ${{ github.sha }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Import Godot project
+        run: godot --headless --editor --path . --quit
+      - name: Run eight deterministic full-mission flights
+        run: godot --headless --path . --script res://qa/run_flight_campaign.gd -- --runs=8 --start-index=${{ matrix.start_index }} --max-ticks=90000
+      - name: Upload per-flight telemetry and campaign reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: asterion-flight-campaign-batch-${{ matrix.batch }}
+          path: ${{ github.workspace }}/build/qa-campaign/batch-${{ matrix.batch }}/*.json
+          if-no-files-found: warn
+          retention-days: 30
