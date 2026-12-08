@@ -203,6 +203,11 @@ func _run() -> void:
 	var rejected_restore := Simulator.new()
 	_check(not rejected_restore.from_dict(inconsistent_snapshot), "Flight restore rejects a booster-separation flag without a detached booster body")
 	_check(rejected_restore.stack.active_stage().stage_id == "super_heavy", "Rejected flight restore leaves the existing simulator unchanged")
+	var duplicate_booster_snapshot: Dictionary = guidance_snapshot_sim.to_dict()
+	duplicate_booster_snapshot["booster_separated"] = true
+	duplicate_booster_snapshot["booster_body"] = FlightBodyModel.new().to_dict()
+	var duplicate_booster_restore := Simulator.new()
+	_check(not duplicate_booster_restore.from_dict(duplicate_booster_snapshot), "Flight restore rejects a detached booster body while the booster stage remains attached in the stack")
 	var manual_override_snapshot: Dictionary = guidance_snapshot_sim.to_dict()
 	manual_override_snapshot["manual_override"] = true
 	manual_override_snapshot["entry_guidance_active"] = true
