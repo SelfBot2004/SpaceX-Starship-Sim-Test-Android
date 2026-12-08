@@ -719,7 +719,9 @@
           "ignition_t_plus_s": 156,
           "event": "STAGE_SEPARATION"
         }
-      ]
+      ],
+      "simulation_default_target_altitude_m": 80000,
+      "target_altitude_note": "Game simulation default based on a published Falcon 9 family ascent reference; not a Block 5 Twilight telemetry altitude."
     },
     "FALCON_HEAVY": {
       "family": "falcon-heavy",
@@ -766,7 +768,9 @@
           "event": "BOOSTER_ENTRY_AND_LANDING",
           "action": "BOOSTER_ENTRY_AND_LANDING"
         }
-      ]
+      ],
+      "simulation_default_target_altitude_m": 80000,
+      "target_altitude_note": "Game-tuned recovery profile default; the cited SpaceX sample diagram supplies sequence order, not numeric separation altitude."
     },
     "SOYUZ_ORBITAL": {
       "family": "soyuz",
@@ -1059,7 +1063,9 @@
           "event": "PAYLOAD_DEPLOYMENT",
           "action": "PAYLOAD_DEPLOYMENT"
         }
-      ]
+      ],
+      "simulation_default_target_altitude_m": 80000,
+      "target_altitude_note": "Game-tuned recovery profile default; public Blue Origin profile does not provide a numerical separation altitude."
     },
     "NEW_GLENN_ANNOUNCED": {
       "family": "new-glenn",
@@ -1430,7 +1436,9 @@
           "ignition_t_plus_s": 156,
           "event": "STAGE_1_SEPARATION"
         }
-      ]
+      ],
+      "simulation_default_target_altitude_m": 78000,
+      "target_altitude_note": "Game default based on the Electron user-guide example ascent separation altitude; not a measured altitude from the recovery mission."
     },
     "HASTE": {
       "family": "electron",
@@ -1627,10 +1635,11 @@
     },
     "FALCON9_EARLY_RECOVERY_TEST": {
       "family": "falcon-9",
-      "reference_mission": "Falcon 9 v1.1 early controlled-descent/recovery test programme",
-      "evidence_level": "HISTORICAL_TEST_SEQUENCE_NO_UNIVERSAL_TIMESTAMPS",
-      "timing_basis": "Event order only; do not reuse Block 5 operational recovery times",
+      "reference_mission": "Falcon 9 v1.1 CRS-4 ascent and early booster recovery test",
+      "evidence_level": "PUBLISHED_MISSION_TIMELINE_PLUS_FAMILY_RECOVERY_PROCEDURE",
+      "timing_basis": "CRS-4 published ascent timeline through stage separation and upper-stage ignition; booster return phases are sequence-only and have no copied Block 5 timestamps",
       "sources": [
+        "https://www.spaceflightnow.com/falcon9/013/launchtimeline.html",
         "https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf"
       ],
       "maneuvers": [
@@ -1644,32 +1653,115 @@
       ],
       "events": [
         {
+          "t_plus_s": 0,
           "event": "LIFTOFF",
-          "action": "LIFTOFF"
+          "action": "START_ASCENT"
         },
         {
+          "t_plus_s": 70,
+          "event": "MACH_1",
+          "action": "MACH_MARKER"
+        },
+        {
+          "t_plus_s": 83,
+          "event": "MAX_Q",
+          "action": "MARK_MAX_Q"
+        },
+        {
+          "t_plus_s": 161,
           "event": "MECO",
-          "action": "MECO"
+          "action": "ENGINE_CUTOFF",
+          "stage_order": 0
         },
         {
+          "t_plus_s": 164,
           "event": "STAGE_SEPARATION",
-          "action": "STAGE_SEPARATION"
+          "action": "STAGE_SEPARATION",
+          "from_stage_order": 0,
+          "to_stage_order": 1
+        },
+        {
+          "t_plus_s": 172,
+          "event": "SECOND_STAGE_IGNITION",
+          "action": "STAGE_IGNITION",
+          "stage_order": 1
+        },
+        {
+          "t_plus_s": 212,
+          "event": "NOSECONE_JETTISON",
+          "action": "FAIRING_SEPARATION",
+          "stage_order": 1
+        },
+        {
+          "t_plus_s": 580,
+          "event": "SECO",
+          "action": "ENGINE_CUTOFF",
+          "stage_order": 1
+        },
+        {
+          "t_plus_s": 615,
+          "event": "DRAGON_SEPARATION",
+          "action": "PAYLOAD_DEPLOY",
+          "stage_order": 1
         },
         {
           "event": "BOOSTER_FLIP",
           "action": "BOOSTER_FLIP"
         },
         {
-          "event": "BOOSTBACK_OR_CONTROLLED_DESCENT_TEST",
-          "action": "BOOSTBACK_OR_CONTROLLED_DESCENT_TEST"
+          "event": "BOOSTBACK_BURN",
+          "action": "BOOSTBACK_BURN"
         },
         {
-          "event": "ENTRY_CONTROL_TEST",
-          "action": "ENTRY_CONTROL_TEST"
+          "event": "ENTRY_BURN",
+          "action": "ENTRY_BURN"
+        },
+        {
+          "event": "GRID_FIN_GUIDANCE",
+          "action": "GRID_FIN_GUIDANCE"
+        },
+        {
+          "event": "LANDING_BURN",
+          "action": "LANDING_BURN"
         },
         {
           "event": "RECOVERY_TEST_RESULT",
           "action": "RECOVERY_TEST_RESULT"
+        }
+      ],
+      "nominal_target_altitude_m": 80000,
+      "telemetry_samples": [
+        {
+          "t_plus_s": 70,
+          "event": "MACH_1"
+        },
+        {
+          "t_plus_s": 83,
+          "event": "MAX_Q"
+        },
+        {
+          "t_plus_s": 161,
+          "event": "MECO",
+          "altitude_m": 80000
+        },
+        {
+          "t_plus_s": 164,
+          "event": "STAGE_SEPARATION",
+          "altitude_m": 80000
+        },
+        {
+          "t_plus_s": 172,
+          "event": "SECOND_STAGE_IGNITION"
+        }
+      ],
+      "stage_transitions": [
+        {
+          "from_stage_order": 0,
+          "to_stage_order": 1,
+          "t_plus_s": 164,
+          "altitude_m": 80000,
+          "ignition_t_plus_s": 172,
+          "event": "STAGE_SEPARATION"
         }
       ]
     },
@@ -1736,7 +1828,9 @@
           "event": "BOOSTER_LANDING",
           "action": "BOOSTER_LANDING"
         }
-      ]
+      ],
+      "simulation_default_target_altitude_m": 80000,
+      "target_altitude_note": "Game-tuned family default; no exact public altitude supplied for this variant/mission profile."
     },
     "N1F_DESIGN_ORBITAL": {
       "family": "n1",
@@ -2069,7 +2163,7 @@
       "profile_sources": [
         "https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf"
       ],
-      "target_altitude_m": null
+      "target_altitude_m": 80000
     },
     "falcon9_full_thrust:ORBITAL_INSERTION": {
       "vehicle_variant_id": "falcon9_full_thrust",
@@ -2126,7 +2220,9 @@
       "profile_sources": [
         "https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf"
       ],
-      "target_altitude_m": null
+      "target_altitude_m": null,
+      "simulation_default_target_altitude_m": 80000,
+      "target_altitude_note": "Game-tuned family default; no exact public altitude supplied for this variant/mission profile."
     },
     "falcon9_block3:ORBITAL_INSERTION": {
       "vehicle_variant_id": "falcon9_block3",
@@ -2183,7 +2279,9 @@
       "profile_sources": [
         "https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf"
       ],
-      "target_altitude_m": null
+      "target_altitude_m": null,
+      "simulation_default_target_altitude_m": 80000,
+      "target_altitude_note": "Game-tuned family default; no exact public altitude supplied for this variant/mission profile."
     },
     "falcon9_block4:ORBITAL_INSERTION": {
       "vehicle_variant_id": "falcon9_block4",
@@ -2240,7 +2338,9 @@
       "profile_sources": [
         "https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf"
       ],
-      "target_altitude_m": null
+      "target_altitude_m": null,
+      "simulation_default_target_altitude_m": 80000,
+      "target_altitude_note": "Game-tuned family default; no exact public altitude supplied for this variant/mission profile."
     },
     "falcon9_block5:ORBITAL_INSERTION": {
       "vehicle_variant_id": "falcon9_block5",
@@ -2299,7 +2399,9 @@
         "https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf",
         "https://www.spacex.com/launches/twilight"
       ],
-      "target_altitude_m": null
+      "target_altitude_m": null,
+      "simulation_default_target_altitude_m": 80000,
+      "target_altitude_note": "Game simulation default based on a published Falcon 9 family ascent reference; not a Block 5 Twilight telemetry altitude."
     },
     "falcon9_block5:EXPENDABLE_ORBITAL": {
       "vehicle_variant_id": "falcon9_block5",
@@ -2360,7 +2462,9 @@
       "profile_sources": [
         "https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf"
       ],
-      "target_altitude_m": null
+      "target_altitude_m": null,
+      "simulation_default_target_altitude_m": 80000,
+      "target_altitude_note": "Game-tuned recovery profile default; the cited SpaceX sample diagram supplies sequence order, not numeric separation altitude."
     },
     "falcon_heavy_demo_2018:SIDE_BOOSTER_RECOVERY": {
       "vehicle_variant_id": "falcon_heavy_demo_2018",
@@ -2392,7 +2496,9 @@
       "profile_sources": [
         "https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf"
       ],
-      "target_altitude_m": null
+      "target_altitude_m": null,
+      "simulation_default_target_altitude_m": 80000,
+      "target_altitude_note": "Game-tuned recovery profile default; the cited SpaceX sample diagram supplies sequence order, not numeric separation altitude."
     },
     "falcon_heavy_block5:ORBITAL_INSERTION": {
       "vehicle_variant_id": "falcon_heavy_block5",
@@ -2424,7 +2530,9 @@
       "profile_sources": [
         "https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf"
       ],
-      "target_altitude_m": null
+      "target_altitude_m": null,
+      "simulation_default_target_altitude_m": 80000,
+      "target_altitude_note": "Game-tuned recovery profile default; the cited SpaceX sample diagram supplies sequence order, not numeric separation altitude."
     },
     "falcon_heavy_block5:SIDE_BOOSTER_RECOVERY": {
       "vehicle_variant_id": "falcon_heavy_block5",
@@ -2456,7 +2564,9 @@
       "profile_sources": [
         "https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf"
       ],
-      "target_altitude_m": null
+      "target_altitude_m": null,
+      "simulation_default_target_altitude_m": 80000,
+      "target_altitude_note": "Game-tuned recovery profile default; the cited SpaceX sample diagram supplies sequence order, not numeric separation altitude."
     },
     "falcon_heavy_block5:CENTRE_CORE_RECOVERY": {
       "vehicle_variant_id": "falcon_heavy_block5",
@@ -2488,7 +2598,9 @@
       "profile_sources": [
         "https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf"
       ],
-      "target_altitude_m": null
+      "target_altitude_m": null,
+      "simulation_default_target_altitude_m": 80000,
+      "target_altitude_note": "Game-tuned recovery profile default; the cited SpaceX sample diagram supplies sequence order, not numeric separation altitude."
     },
     "falcon_heavy_block5:FULLY_EXPENDABLE": {
       "vehicle_variant_id": "falcon_heavy_block5",
@@ -2520,7 +2632,9 @@
       "profile_sources": [
         "https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf"
       ],
-      "target_altitude_m": null
+      "target_altitude_m": null,
+      "simulation_default_target_altitude_m": 80000,
+      "target_altitude_note": "Game-tuned recovery profile default; the cited SpaceX sample diagram supplies sequence order, not numeric separation altitude."
     },
     "titan_ii_missile:BALLISTIC_TEST": {
       "vehicle_variant_id": "titan_ii_missile",
@@ -3005,7 +3119,9 @@
         "https://www.blueorigin.com/missions/ng-1",
         "https://www.blueorigin.com/missions/ng-3"
       ],
-      "target_altitude_m": null
+      "target_altitude_m": null,
+      "simulation_default_target_altitude_m": 80000,
+      "target_altitude_note": "Game-tuned recovery profile default; public Blue Origin profile does not provide a numerical separation altitude."
     },
     "new_glenn_7x2:BOOSTER_RECOVERY": {
       "vehicle_variant_id": "new_glenn_7x2",
@@ -3032,7 +3148,9 @@
         "https://www.blueorigin.com/missions/ng-1",
         "https://www.blueorigin.com/missions/ng-3"
       ],
-      "target_altitude_m": null
+      "target_altitude_m": null,
+      "simulation_default_target_altitude_m": 80000,
+      "target_altitude_note": "Game-tuned recovery profile default; public Blue Origin profile does not provide a numerical separation altitude."
     },
     "new_glenn_9x4:ORBITAL_INSERTION": {
       "vehicle_variant_id": "new_glenn_9x4",
@@ -3102,7 +3220,7 @@
       "profile_sources": [
         "https://www.blueorigin.com/new-shepard/experience"
       ],
-      "target_altitude_m": null
+      "target_altitude_m": 100000
     },
     "new_shepard_development:CAPSULE_ABORT_TEST": {
       "vehicle_variant_id": "new_shepard_development",
@@ -3152,7 +3270,7 @@
       "profile_sources": [
         "https://www.blueorigin.com/new-shepard/experience"
       ],
-      "target_altitude_m": null
+      "target_altitude_m": 100000
     },
     "new_shepard_crew:CAPSULE_ABORT_TEST": {
       "vehicle_variant_id": "new_shepard_crew",
@@ -3202,7 +3320,7 @@
       "profile_sources": [
         "https://www.blueorigin.com/new-shepard/experience"
       ],
-      "target_altitude_m": null
+      "target_altitude_m": 100000
     },
     "new_shepard_payload:CAPSULE_ABORT_TEST": {
       "vehicle_variant_id": "new_shepard_payload",
@@ -3520,7 +3638,9 @@
       "profile_sources": [
         "https://rocketlabcorp.com/assets/Uploads/There-And-Back-Again-Press-Kit2.pdf"
       ],
-      "target_altitude_m": null
+      "target_altitude_m": null,
+      "simulation_default_target_altitude_m": 78000,
+      "target_altitude_note": "Game default based on the Electron user-guide example ascent separation altitude; not a measured altitude from the recovery mission."
     },
     "haste:HYPERSONIC_SUBORBITAL_TEST": {
       "vehicle_variant_id": "haste",
