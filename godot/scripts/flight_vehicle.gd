@@ -13,6 +13,8 @@ var variant_config: Dictionary = {}
 var selected_flight_type := "STARSHIP_HOP"
 var selected_autopilot_mode := "STARSHIP_FULL"
 var active_stage_id := "primary"
+var active_stage_order := 0
+var pending_stage_resume_phase := ""
 var generic_visual_root: Node3D
 var starship_engine_running: Array[bool] = []
 var starship_engine_is_vacuum: Array[bool] = []
@@ -694,7 +696,7 @@ func _build_generic_vehicle_visuals() -> void:
 	var dimensions: Dictionary = variant_config.get("dimensions_m", {})
 	var height := maxf(float(dimensions.get("height", 30.0)), 4.0)
 	var diameter := maxf(float(dimensions.get("diameter", 3.0)), 0.8)
-	var count := maxi(int(variant_config.get("primary_stage_engine_count", 1)), 1)
+	var count := maxi(int(config.get("engines", {}).get("count", variant_config.get("primary_stage_engine_count", 1))), 1)
 	var stages: Array = variant_config.get("stages", [])
 	generic_visual_root = Node3D.new()
 	generic_visual_root.name = "VariantVehicleVisual"
@@ -839,8 +841,9 @@ func _apply_variant_configuration(identifier: String, rebuild_visuals: bool = tr
 		propellant = fallback_mass * 0.82
 	var stages: Array = next_config.get("stages", [])
 	var first_stage: Dictionary = stages[0] if not stages.is_empty() else {}
-	var engine_count := maxi(int(first_stage.get("engine_count", 1)), 1)
-	var thrust_each := float(tuning.get("thrust_per_engine_n", first_stage.get("thrust_each_n", 0.0)))
+	var engine_count := maxi(int(next_config.get("primary_stage_engine_count", first_stage.get("engine_count", 1))), 1)
+	var total_thrust := float(next_config.get("primary_stage_total_thrust_n", 0.0))
+	var thrust_each := float(tuning.get("thrust_per_engine_n", total_thrust / float(engine_count) if total_thrust > 0.0 else first_stage.get("thrust_each_n", 0.0)))
 	var dimensions: Dictionary = next_config.get("dimensions_m", {})
 	var diameter := maxf(float(dimensions.get("diameter", 3.0)), 0.8)
 	var height := maxf(float(dimensions.get("height", 30.0)), 4.0)
@@ -885,7 +888,80 @@ func _variant_landing_allowed() -> bool:
 	return selected_autopilot_mode in ["BOOSTER_RECOVERY","MULTI_CORE_RECOVERY","EXPERIMENTAL_BOOSTER_RECOVERY"] and _has_stage_landing_guidance()
 
 
+func _variant_stage_orders() -> Array[int]:
+	var orders: Array[int] = []
+	for stage in variant_config.get("stages", []):
+		if bool(stage.get("optional", false)) and not selected_flight_type.contains("FREGAT") and not selected_flight_type.contains("KICK_STAGE"):
+			continue
+		if bool(stage.get("separate_body", false)):
+			continue
+		var order := int(stage.get("stage_order", 0))
+		if not orders.has(order): orders.append(order)
+	orders.sort()
+	return orders
+
+
+func _configure_variant_stage(order: int, rebuild_visuals: bool = true) -> void:
+	var modules: Array = []
+	for stage in variant_config.get("stages", []):
+		if int(stage.get("stage_order", 0)) == order and not bool(stage.get("separate_body", false)):
+			if bool(stage.get("optional", false)) and not selected_flight_type.contains("FREGAT") and not selected_flight_type.contains("KICK_STAGE"):
+				continue
+			modules.append(stage)
+	var count := 0
+	var thrust_total := 0.0
+	var names: Array[String] = []
+	for stage in modules:
+		count += int(stage.get("engine_count", 0))
+		thrust_total += float(stage.get("thrust_each_n", 0.0)) * float(stage.get("engine_count", 0))
+		names.append(str(stage.get("id", "stage")))
+	if count <= 0: return
+	active_stage_order = order
+	active_stage_id = "+".join(names)
+	config.engines.count = count
+	config.engines.thrust_per_engine_n = thrust_total / float(count) if thrust_total > 0.0 else 0.0
+	engine_running.clear()
+	engine_is_vacuum.clear()
+	engine_positions.clear()
+	for i in range(count):
+		engine_running.append(false)
+		engine_is_vacuum.append(false)
+		var angle := TAU * float(i) / float(count)
+		engine_positions.append(Vector3(cos(angle)*float(variant_config.dimensions_m.get("diameter",3.0))*0.3,0.0,sin(angle)*float(variant_config.dimensions_m.get("diameter",3.0))*0.3))
+	if rebuild_visuals and generic_visual_root != null:
+		generic_visual_root.queue_free()
+		generic_visual_root = null
+		_build_generic_vehicle_visuals()
+
+
+func _next_variant_stage_order() -> int:
+	for order in _variant_stage_orders():
+		if order > active_stage_order: return order
+	return -1
+
+
+func _begin_variant_stage_separation(next_order: int, resume_phase: String) -> void:
+	pending_stage_resume_phase = resume_phase
+	autopilot_phase = "STAGE_SEPARATION"
+	autopilot_hold_timer_s = 0.0
+	last_flight_event = "STAGE_SEPARATION"
+	last_flight_event_detail = "from_order=%d;to_order=%d;stage=%s" % [active_stage_order,next_order,active_stage_id]
+	flight_event_sequence += 1
+	# Dry-mass jettison is withheld until this variant has a sourced stage dry mass.
+
+
 func _update_variant_flight(delta: float, gravity: float, thrust_per_engine: float) -> void:
+	if autopilot_phase == "STAGE_SEPARATION":
+		throttle_command = 0.0
+		autopilot_hold_timer_s += delta
+		if autopilot_hold_timer_s >= 1.0:
+			var next_order := _next_variant_stage_order()
+			if next_order >= 0:
+				_configure_variant_stage(next_order)
+				for i in range(engine_running.size()): engine_running[i] = true
+			autopilot_phase = pending_stage_resume_phase if not pending_stage_resume_phase.is_empty() else "ASCENT"
+			pending_stage_resume_phase = ""
+		return
 	if selected_autopilot_mode == "CAPSULE_PARACHUTE" or selected_autopilot_mode == "CAPSULE_ABORT":
 		shutdown_all_engines()
 		autopilot_phase = "PARACHUTE_DESCENT"
@@ -924,10 +1000,23 @@ func _update_variant_flight(delta: float, gravity: float, thrust_per_engine: flo
 				throttle_command = 0.0
 		return
 	if flight_plan_type == "ORBITAL":
+		var next_order := _next_variant_stage_order()
+		var orders := _variant_stage_orders()
+		if next_order >= 0:
+			var threshold := 5000.0 if active_stage_order == 0 else autopilot_target_altitude_m * (float(active_stage_order + 1) / float(maxi(orders.size(),2)))
+			if get_altitude_m() >= threshold:
+				_begin_variant_stage_separation(next_order, "ASCENT" if get_altitude_m() < 5000.0 else "ORBITAL_TURN")
+				return
 		_update_orbital_flight(delta,gravity,thrust_per_engine)
 		return
 	match autopilot_phase:
 		"ASCENT":
+			var next_order := _next_variant_stage_order()
+			var orders := _variant_stage_orders()
+			var stage_threshold := autopilot_target_altitude_m * (float(active_stage_order + 1) / float(maxi(orders.size(),1)))
+			if next_order >= 0 and get_altitude_m() >= stage_threshold:
+				_begin_variant_stage_separation(next_order, "ASCENT")
+				return
 			var remaining := maxf(autopilot_target_altitude_m-get_altitude_m(),0.0)
 			var target_speed := minf(sqrt(2.0*gravity*remaining),80.0)
 			var accel := clampf((target_speed-linear_velocity.y)*0.22,-0.4,1.8)
@@ -1708,6 +1797,10 @@ func start_automated_test_flight() -> void:
 		orbital_insertion_complete = false
 	engine_out_triggered = false
 	engine_out_index = -1
+	if selected_variant_id != "starship_v3_solo_bellyflop_test":
+		active_stage_order = 0
+		_configure_variant_stage(0, true)
+		for i in range(engine_running.size()): engine_running[i] = true
 	last_flight_event = ""
 	last_flight_event_detail = ""
 	target_position = launch_site_origin
@@ -1717,6 +1810,8 @@ func start_automated_test_flight() -> void:
 	if selected_variant_id != "starship_v3_solo_bellyflop_test":
 		if selected_autopilot_mode in ["CAPSULE_PARACHUTE","CAPSULE_ABORT"]:
 			for i in range(engine_running.size()): engine_running[i] = false
+			global_position.y = maxf(global_position.y, 5025.0)
+			linear_velocity = Vector3(0.0,-35.0,0.0)
 		elif selected_autopilot_mode in ["BOOSTER_RECOVERY","MULTI_CORE_RECOVERY","EXPERIMENTAL_BOOSTER_RECOVERY"] and not _variant_landing_allowed():
 			control_mode = "MANUAL"
 			autopilot_phase = "GUIDANCE_UNAVAILABLE"
