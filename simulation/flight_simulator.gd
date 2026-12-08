@@ -949,6 +949,9 @@ func from_dict(data: Dictionary) -> bool:
 		orbital_guidance_active = false
 	if not has_feature("base.feature.booster_recovery"):
 		booster_recovery_active = false
+	if plan_running and (not has_feature("base.feature.flight_plan") or not has_feature("base.feature.autopilot")):
+		plan_running = false
+		plan_error = "Saved flight plan is not supported by the restored mission loadout"
 	if plan_running:
 		for plan_step in flight_plan.steps:
 			if not bool(plan_step.get("enabled", true)):
