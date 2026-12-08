@@ -9,7 +9,10 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var guidance = Guidance.new()
-	guidance.configure(200000.0)
+	guidance.configure_from_step({"target_altitude_m": 250000.0, "velocity_gain": 0.05, "altitude_gain": 0.00002, "velocity_tolerance_m_s": 30.0})
+	_check(is_equal_approx(guidance.target_altitude_m, 250000.0), "Orbital target altitude is loaded from flight-plan data")
+	_check(is_equal_approx(guidance.velocity_gain, 0.05), "Orbital velocity gain is loaded from flight-plan data")
+	_check(is_equal_approx(guidance.altitude_gain, 0.00002), "Orbital altitude gain is loaded from flight-plan data")
 	var initial := guidance.compute(100000.0, 1000.0, 100.0, 100000.0, 2000000.0)
 	_check(float(initial.target_circular_speed_m_s) > 7700.0, "Orbital guidance calculates LEO circular speed")
 	_check(float(initial.pitch_rad) > 0.0, "Horizontal velocity deficit commands downrange pitch")
