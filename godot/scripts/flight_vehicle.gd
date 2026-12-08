@@ -1407,6 +1407,10 @@ func _update_new_shepard_booster_recovery(delta: float, gravity: float, thrust_p
 			var target_v := FlightModel.landing_descent_speed(get_altitude_m(),5.0,0.8,70.0)
 			var accel := clampf((target_v-linear_velocity.y)*0.8,-2.0,7.0)
 			throttle_command = FlightModel.vertical_controller_throttle(mass,gravity,accel,float(get_running_engine_count())*thrust_per_engine)
+			if get_altitude_m() <= 1.0 and absf(linear_velocity.y) <= 1.5:
+				shutdown_all_engines()
+				autopilot_phase = "LANDED"
+				touchdown_detected = true
 		"LANDED":
 			throttle_command = 0.0
 		_:
