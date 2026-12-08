@@ -2,6 +2,7 @@ extends SceneTree
 
 const VehicleCatalogModel = preload("res://simulation/vehicle_catalog.gd")
 const ContentRegistryModel = preload("res://simulation/content_registry.gd")
+const Simulator = preload("res://simulation/flight_simulator.gd")
 
 var failures: Array[String] = []
 
@@ -17,6 +18,41 @@ func _run() -> void:
 	_check(registry_report.get("errors", []).is_empty(), "Content registry loads the vehicle catalogue and stack presets without errors")
 	_check(bool(registry.resolve_vehicle_stack("starship.v2_ship.v1_booster").get("valid", false)), "Content registry exposes generation-specific Starship stack resolution")
 	_check(catalog.stack_presets.size() == 3, "Three generation-specific Starship stack pairings are registered")
+	var v1_pair = catalog.resolve_stack_preset("starship.v1.v1")
+	var v2_pair = catalog.resolve_stack_preset("starship.v2_ship.v1_booster")
+	var v3_pair = catalog.resolve_stack_preset("starship.v3.v3")
+	_check(bool(v1_pair.get("valid", false)) and bool(v2_pair.get("valid", false)) and bool(v3_pair.get("valid", false)), "All three Starship generation pairings resolve both independent vehicle variants")
+	for pairing in [v1_pair, v2_pair, v3_pair]:
+		var ship_id := str(pairing.get("ship", {}).get("variant_id", ""))
+		var booster_id := str(pairing.get("booster", {}).get("variant_id", ""))
+		var ship_runtime := catalog.runtime_readiness(ship_id)
+		var booster_runtime := catalog.runtime_readiness(booster_id)
+		var paired_sim = Simulator.new()
+		var pad: Dictionary = registry.launchpads.get("base.starbase_pad_2", {})
+		var profile: Dictionary = registry.mission_profiles.get("base.profile.full_mission", {})
+		var configured := paired_sim.configure_catalog_stack(
+			str(pairing.get("stack_id", "")),
+			ship_id,
+			ship_id,
+			ship_runtime,
+			booster_id,
+			booster_runtime,
+			"base.starship_super_heavy",
+			str(pairing.get("display_name", "Starship stack")),
+			pad,
+			"base.profile.full_mission",
+			profile.get("features", []),
+			{},
+			str(pairing.get("hot_stage_interface", ""))
+		)
+		_check(configured and paired_sim.stack.stages.size() == 2, "Starship pairing assembles one booster and one ship from independently resolved catalogue variants")
+		if configured:
+			_check(paired_sim.stack.stages[0].stage_role == "booster" and paired_sim.stack.stages[1].stage_role == "propulsive", "Paired Starship stack preserves booster-first and ship-second stage roles")
+			_check(paired_sim.selected_ship_variant_id == ship_id and paired_sim.selected_booster_variant_id == booster_id, "Paired Starship stack retains exact Ship and Super Heavy generation IDs")
+			_check(paired_sim.selected_hot_stage_interface == str(pairing.get("hot_stage_interface", "")), "Generation pairing retains its specific hot-stage interface")
+			var paired_snapshot: Dictionary = paired_sim.to_dict()
+			var paired_restore = Simulator.new()
+			_check(paired_restore.from_dict(paired_snapshot) and paired_restore.selected_vehicle_stack_id == str(pairing.get("stack_id", "")), "Starship stack pairing identity survives flight save and restore")
 	var mixed_generation_stack: Dictionary = catalog.resolve_stack_preset("starship.v2_ship.v1_booster")
 	_check(bool(mixed_generation_stack.get("valid", false)) and str(mixed_generation_stack.get("historical_status", "")) == "flown_mixed_generation_pairing", "V2 Ship plus V1 Booster is represented as an explicit historical mixed-generation pairing")
 	_check(catalog.family_ids().size() == 24, "Catalog contains 24 indexed vehicle families")
