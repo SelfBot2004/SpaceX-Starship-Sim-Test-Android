@@ -717,7 +717,7 @@ func to_dict() -> Dictionary:
 		"vehicle": vehicle.to_dict(),
 		"stack": stack.to_dict(),
 		"booster_body": booster_body.to_dict() if booster_body != null else {},
-		"detached_stage_bodies": detached_stage_bodies.map(func(record: Dictionary) -> Dictionary: return {"stage_id": str(record.get("stage_id", "detached_stage")), "body": (record.get("body") as FlightBody).to_dict() if record.get("body") is FlightBody else {}}),
+		"detached_stage_bodies": _detached_stage_bodies_to_dict(),
 		"booster_separated": booster_separated,
 		"flight_plan": flight_plan.to_dict(),
 		"current_step_index": current_step_index,
@@ -758,6 +758,16 @@ func to_dict() -> Dictionary:
 		"booster_recovery_config": booster_recovery.configuration_data(),
 		"telemetry_history": telemetry_history.duplicate(true)
 	}
+
+
+func _detached_stage_bodies_to_dict() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for record in detached_stage_bodies:
+		var detached: FlightBody = record.get("body")
+		if detached == null:
+			continue
+		result.append({"stage_id": str(record.get("stage_id", "detached_stage")), "body": detached.to_dict()})
+	return result
 
 func from_dict(data: Dictionary) -> bool:
 	if int(data.get("schema_version", 0)) != 1:
