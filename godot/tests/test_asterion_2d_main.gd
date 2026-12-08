@@ -44,5 +44,20 @@ func _run() -> void:
 		push_error("Returning from planar flight must restore the Hangar.")
 		quit(1)
 		return
-	print("PASS: Asterion 2D main scene, planner navigation and planar flight handoff.")
+	var plan := {"target_altitude_m": 180.0, "engine_count": 6, "propellant_mass_kg": 300.0}
+	scene.call("_launch_planned_flight", plan, true)
+	await process_frame
+	var automated_demo = scene.get("planar_demo")
+	if automated_demo == null or not bool(automated_demo.get("autopilot_active")):
+		push_error("An approved Flight Planner autopilot launch must engage planar vertical guidance.")
+		quit(1)
+		return
+	automated_demo.call("_manual_override_autopilot")
+	if bool(automated_demo.get("autopilot_active")):
+		push_error("Manual throttle or pitch input must hand control back to the player.")
+		quit(1)
+		return
+	scene.call("_close_planar_demo")
+	await process_frame
+	print("PASS: native 2D main scene, planner navigation, manual handoff and autopilot launch.")
 	quit(0)
