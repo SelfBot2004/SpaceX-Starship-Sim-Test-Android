@@ -453,7 +453,7 @@ func _on_start_flight_plan() -> void:
 	if not simulator.has_feature("base.feature.flight_plan"):
 		status_label.text = "FLIGHT PLANS NOT INCLUDED IN THIS LOADOUT"
 		return
-	var plan := simulator.flight_plan
+	var plan: Variant = simulator.flight_plan
 	if simulator.start_plan(plan):
 		autopilot_enabled = true
 		status_label.text = "FLIGHT PLAN RUNNING — %s" % plan.display_name
