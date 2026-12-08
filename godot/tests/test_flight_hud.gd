@@ -17,9 +17,9 @@ func _run_tests() -> void:
 	_expect(hud.engine_buttons.size() == 6, "Advanced panel should expose six engine controls.")
 	_expect(not hud.advanced_panel.visible, "Advanced systems should be hidden by default.")
 	_expect(hud.advanced_toggle_button.text == "MORE / SYSTEMS", "Advanced controls should have a clear entry point.")
-	_expect(hud.throttle_slider.custom_minimum_size.y >= 48.0, "Throttle control should meet the 48dp touch-target height baseline.")
-	_expect(hud.pitch_slider.custom_minimum_size.y >= 48.0 and hud.yaw_slider.custom_minimum_size.y >= 48.0 and hud.roll_slider.custom_minimum_size.y >= 48.0, "Attitude controls should meet the 48dp touch-target height baseline.")
-	_expect(hud.mode_selector.custom_minimum_size.y >= 48.0 and hud.advanced_toggle_button.custom_minimum_size.y >= 48.0, "Primary flight buttons should meet the 48dp touch-target height baseline.")
+	_expect(hud.throttle_slider.custom_minimum_size.y >= 48.0, "Throttle control should meet the 48 logical UI-unit touch-target baseline.")
+	_expect(hud.pitch_slider.custom_minimum_size.y >= 48.0 and hud.yaw_slider.custom_minimum_size.y >= 48.0 and hud.roll_slider.custom_minimum_size.y >= 48.0, "Attitude controls should meet the 48 logical UI-unit touch-target baseline.")
+	_expect(hud.mode_selector.custom_minimum_size.y >= 48.0 and hud.advanced_toggle_button.custom_minimum_size.y >= 48.0, "Primary flight buttons should meet the 48 logical UI-unit touch-target baseline.")
 
 	var throttle_events: Array[float] = []
 	hud.throttle_changed.connect(func(value: float) -> void: throttle_events.append(value))
