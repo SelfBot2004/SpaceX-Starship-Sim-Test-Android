@@ -2976,9 +2976,9 @@
         "neutron_variant_comparison"
       ],
       "evidence": "DATED_PUBLIC_DESIGN_REVISION",
-      "thrust_sea_level_n": 6597000,
+      "thrust_sea_level_n": null,
       "specific_impulse_s": null,
-      "performance_status": "PUBLISHED_ENGINE_RATING_DERIVED_STAGE_TOTAL"
+      "performance_status": "NOT_PUBLISHED_FOR_THIS_REVISION"
     },
     {
       "component_id": "stage.neutron.first.2025",
