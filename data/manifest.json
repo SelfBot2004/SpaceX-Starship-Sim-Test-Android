@@ -16,7 +16,8 @@
     "historical_ships": "vehicles/historical_ship_catalog.json",
     "vehicle_profiles": "vehicles/vehicle_profiles.json",
     "locations": "facilities/starship_location_catalog.json",
-    "capture_systems": "facilities/dual_capture_systems.json"
+    "capture_systems": "facilities/dual_capture_systems.json",
+    "vehicle_baselines": "vehicles/baselines/index.json"
   },
   "counts": {
     "vehicle_configurations": 22,
@@ -31,12 +32,14 @@
     "historical_test_flight_presets": 9,
     "vehicle_profiles": 11,
     "locations": 17,
-    "capture_systems": 2
+    "capture_systems": 2,
+    "vehicle_baseline_configurations": 10
   },
   "notes": [
     "Counts are initial catalog entries, not claims of exhaustive historical coverage.",
     "Telemetry time-series samples have not yet been digitised; see docs/STARSHIP_FLIGHT_TELEMETRY_DATABASE.md.",
     "The historical ship catalogue, runtime vehicle profiles, location catalogue and dual-capture systems are separate, registered content catalogues. Their identifiers represent different domains and must not be treated as interchangeable.",
-    "The package is validated but is not yet loaded by the Godot runtime."
+    "The package is validated but is not yet loaded by the Godot runtime.",
+    "Non-Starship launch vehicle baselines are registered separately under data/vehicles/baselines; they are validated as research-backed configuration records and are not yet runtime-loaded."
   ]
 }
