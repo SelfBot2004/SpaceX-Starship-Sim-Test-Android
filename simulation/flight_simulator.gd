@@ -68,7 +68,7 @@ func _set_default_features() -> void:
 		enabled_features[feature_id] = true
 
 func configure_content(rocket_definition: Dictionary, launchpad_definition: Dictionary, profile_id: String, feature_ids: Array, pack_versions: Dictionary = {}) -> bool:
-	if vehicle.time_s > 0.0 or vehicle.powered or booster_separated:
+	if vehicle.simulation_time_s > 0.0 or vehicle.powered or booster_separated:
 		return false
 	var candidate_stack = StackModel.new()
 	var candidate_data := {
@@ -1021,6 +1021,6 @@ func from_dict(data: Dictionary) -> bool:
 		if sample is Dictionary:
 			telemetry_history.append(sample.duplicate(true))
 	flight_recorder.begin_session("flight-load-%d" % Time.get_ticks_usec(), selected_mission_profile_id)
-	flight_recorder.mark_event("FLIGHT_SNAPSHOT_LOADED", vehicle.time_s, {"rocket_id": selected_rocket_id, "launchpad_id": selected_launchpad_id})
+	flight_recorder.mark_event("FLIGHT_SNAPSHOT_LOADED", vehicle.simulation_time_s, {"rocket_id": selected_rocket_id, "launchpad_id": selected_launchpad_id})
 	last_recorded_stack_event_index = stack.events.size()
 	return true
