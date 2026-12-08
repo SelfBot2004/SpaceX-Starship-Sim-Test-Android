@@ -20,10 +20,10 @@ A vehicle may have different statuses for assembly, propulsion, staging, guidanc
 
 | Vehicle / family | Current documented position | Next major acceptance gate | Notes |
 |---|---|---|---|
-| Starship / Super Heavy V1 | Runtime catalogue and simulation foundations documented; end-to-end mission validation remains open | Pass full integrated ascent, staging, orbital/entry/landing and booster recovery regressions | Vehicle-specific powered landing / tower catch / divert; no generic parachutes |
-| Starship / Super Heavy V2 | Generation-specific definitions and mixed V2 Ship + V1 Booster pairing documented | Validate variant-specific performance, interfaces, full mission and recovery | Keep mixed-generation pairing explicit |
+| Starship / Super Heavy V1 | Catalogue, staging, propulsion, entry and recovery-guidance tests passed in CI #1045; integrated default mission **FAILED** at Ship safe-touchdown assertion; booster catch not observed | Diagnose and pass full integrated ascent, staging, orbital/entry/Ship landing and booster catch mission | Powered landing and tower catch; no generic parachutes |
+| Starship / Super Heavy V2 | Generation-specific definitions and mixed V2 Ship + V1 Booster pairing documented; runtime/mission verification remains incomplete | Validate variant-specific performance, interfaces, full mission and recovery | Keep mixed-generation pairing explicit |
 | Starship / Super Heavy V3 | Generation-specific definitions and V3 pairing documented; some masses are model-derived estimates | Validate source evidence, mass assumptions, propulsion and recovery | Preserve estimated vs manufacturer-published data distinction |
-| Saturn V / Apollo 16 | Three-stage assembly, engine references, Apollo payload representation and TLI-oriented plan documented | Full automated ascent, staging, parking orbit, restart and TLI flight validation; then spacecraft mission/recovery phases | Saturn V is expendable; Apollo CM parachute recovery belongs to spacecraft subsystem |
+| Saturn V / Apollo 16 | Three-stage assembly, engine references, Apollo payload representation and TLI-oriented plan documented; family/staging/component tests are present, but full mission validation is not established by current CI evidence | Full automated ascent, staging, parking orbit, restart and TLI flight validation; then Apollo spacecraft mission/recovery phases | Saturn V is expendable; Apollo CM parachute recovery belongs to spacecraft subsystem |
 | Saturn I / Saturn IB | Catalogue/scaffold and assembly research documented | Variant-specific geometry, mass, propulsion, staging and tests | Do not borrow Saturn V geometry indiscriminately |
 | Neutron | Family/variant scaffolds and reference-only flight-profile binding documented | Remains behind Saturn V; research and implementation only after Saturn V validation priority is met | Do not promote to completed runtime vehicle prematurely |
 
@@ -33,17 +33,17 @@ The repository documents catalogue/research scaffolds for Falcon, Soyuz/R-7, Tit
 
 ## Shared subsystem matrix
 
-| Subsystem | Status at documentation baseline | Outstanding verification |
+| Subsystem | Status at latest evidence checkpoint | Outstanding verification |
 |---|---|---|
-| Modular content registry | IMPLEMENTED (documented) | External pack discovery and Android isolation tests |
-| Family-bound flight profiles | IMPLEMENTED (documented foundation) | Exact researched profiles and runtime vehicle coverage |
-| Starship/Super Heavy staging and propulsion | IN PROGRESS | Full end-to-end regression |
-| Saturn V staged propulsion and payload | IN PROGRESS | Full ascent/orbit/TLI validation |
-| Autopilot/manual input mixing | IMPLEMENTED (documented) | Full CI and physical-device validation |
-| Tower catch | IMPLEMENTED (first-pass model documented) | Full carriage/contact/load geometry and successful mission integration |
+| Modular content registry | AUTOMATED TESTED in CI #1045 | External pack discovery and Android isolation tests |
+| Family-bound flight profiles | AUTOMATED TESTED in CI #1045 for suite assertions | Exact researched profiles and runtime vehicle coverage |
+| Starship/Super Heavy staging and propulsion | AUTOMATED TESTED in CI #1045 for focused assertions; integrated mission still failing | End-to-end regression |
+| Saturn V staged propulsion and payload | IN PROGRESS; relevant catalogue/component test coverage exists, full Saturn V mission not proven | Full ascent/orbit/TLI validation |
+| Autopilot/manual input mixing | Foundation documented; current end-to-end mission still fails | Full CI and physical-device validation |
+| Tower catch | Focused dual-catch-tower and booster-recovery guidance tests passed in CI #1045; actual booster catch not observed in mission | Full carriage/contact/load geometry and successful mission integration |
 | Parachute recovery framework | NOT STARTED / REQUIRED | Design shared contract, research each supported vehicle, implement staged deployment and tests |
 | Other recovery modes | IN PROGRESS | Per-vehicle configuration and full mission validation |
-| Android export/device acceptance | BLOCKED / UNVERIFIED | Successful export, install and ten-test Galaxy A15 suite |
+| Android export/device acceptance | BLOCKED / UNVERIFIED; export step skipped in failed CI #1045 | Successful export, install and ten-test Galaxy A15 suite |
 
 ## Vehicle recovery configuration rule
 
