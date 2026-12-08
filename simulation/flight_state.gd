@@ -38,6 +38,10 @@ var angular_response_gain := 2.5
 var aerodynamic_moment_coefficient := 0.04
 var last_throttle_command := 0.0
 var last_gimbal_command_rad := 0.0
+var last_air_density_kg_m3 := FlightModelRef.SEA_LEVEL_DENSITY_KG_M3
+var last_air_pressure_pa := 101325.0
+var last_air_temperature_k := 288.15
+var last_wind_m_s := Vector2.ZERO
 
 func orbital_position_m() -> Vector2:
 	var radius := FlightModelRef.EARTH_RADIUS_M + maxf(0.0, position_m.y)
@@ -53,7 +57,7 @@ func orbital_velocity_m_s() -> Vector2:
 func total_mass_kg() -> float:
 	return maxf(1.0, dry_mass_kg + propellant_kg)
 
-func step(delta_time_s: float, throttle: float, pitch_command_rad: float, wind_m_s: Vector2 = Vector2.ZERO, feed_limit_kg: float = -1.0, thrust_gimbal_rad: float = 0.0, axial_roll_command: float = 0.0) -> Dictionary:
+func step(delta_time_s: float, throttle: float, pitch_command_rad: float, wind_m_s: Vector2 = Vector2.ZERO, feed_limit_kg: float = -1.0, thrust_gimbal_rad: float = 0.0, axial_roll_command: float = 0.0, environment_sample: Dictionary = {}) -> Dictionary:
 	var dt := clampf(delta_time_s, 0.0, 0.1)
 	if dt <= 0.0:
 		return telemetry()
@@ -63,7 +67,11 @@ func step(delta_time_s: float, throttle: float, pitch_command_rad: float, wind_m
 	var attitude_error := wrapf(pitch_command_rad - attitude_rad, -PI, PI)
 	var desired_angular_rate := clampf(attitude_error * 1.8, -attitude_rate_limit_rad_s, attitude_rate_limit_rad_s)
 	var control_angular_acceleration := (desired_angular_rate - angular_velocity_rad_s) * angular_response_gain
-	var density := FlightModelRef.atmospheric_density_kg_m3(maxf(0.0, position_m.y))
+	var density := maxf(0.0, float(environment_sample.get("density_kg_m3", FlightModelRef.atmospheric_density_kg_m3(maxf(0.0, position_m.y)))))
+	last_air_density_kg_m3 = density
+	last_air_pressure_pa = maxf(0.0, float(environment_sample.get("pressure_pa", 101325.0 * density / 1.225)))
+	last_air_temperature_k = maxf(3.0, float(environment_sample.get("temperature_k", 288.15)))
+	last_wind_m_s = wind_m_s
 	var relative_velocity := velocity_m_s - wind_m_s
 	var speed := relative_velocity.length()
 	var dynamic_pressure := 0.5 * density * speed * speed
@@ -159,7 +167,12 @@ func telemetry() -> Dictionary:
 		"thrust_gimbal_deg": rad_to_deg(last_gimbal_command_rad),
 		"propellant_kg": propellant_kg,
 		"mass_kg": total_mass_kg(),
-		"dynamic_pressure_pa": 0.5 * FlightModelRef.atmospheric_density_kg_m3(maxf(0.0, position_m.y)) * velocity_m_s.length_squared(),
+		"dynamic_pressure_pa": 0.5 * last_air_density_kg_m3 * (velocity_m_s - last_wind_m_s).length_squared(),
+		"air_density_kg_m3": last_air_density_kg_m3,
+		"air_pressure_pa": last_air_pressure_pa,
+		"air_temperature_k": last_air_temperature_k,
+		"wind_m_s": [last_wind_m_s.x, last_wind_m_s.y],
+		"available_thrust_n": thrust_vacuum_n,
 		"max_dynamic_pressure_pa": max_q_pa,
 		"orbital_position_m": [orbital_position_m().x, orbital_position_m().y],
 		"orbital_velocity_mps": [orbital_velocity_m_s().x, orbital_velocity_m_s().y],
