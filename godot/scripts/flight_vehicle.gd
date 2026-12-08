@@ -3,6 +3,7 @@ class_name FlightVehicle
 
 const FlightModel = preload("res://scripts/flight_model.gd")
 const VariantCatalog = preload("res://scripts/vehicle_variant_catalog.gd")
+const SequenceCatalog = preload("res://scripts/flight_sequence_catalog.gd")
 const EARTH_RADIUS_M := 6371000.0
 const EARTH_CENTRE := Vector3(0.0,-6371000.0,0.0)
 const EARTH_MU := 3.986004418e14
@@ -67,6 +68,12 @@ var current_flap_deflections: Array[float] = [0.0,0.0,0.0,0.0]
 var flight_event_sequence := 0
 var last_flight_event := ""
 var last_flight_event_detail := ""
+var active_flight_sequence_profile: Dictionary = {}
+var active_flight_sequence_template: Dictionary = {}
+var mission_elapsed_s := 0.0
+var next_sequence_event_index := 0
+var pending_stage_ignition_t_plus_s := -1.0
+var pending_stage_transition: Dictionary = {}
 var touchdown_detected := false
 var max_q_pa := 0.0
 var mach_number := 0.0
@@ -1254,6 +1261,10 @@ func _physics_process(delta: float) -> void:
 	var speed_of_sound := sqrt(1.4 * 287.05 * local_temperature)
 	mach_number = air_speed / maxf(speed_of_sound,1.0)
 
+	if control_mode == "AUTOPILOT" and autopilot_phase not in ["IDLE","LANDED","CAUGHT","GUIDANCE_UNAVAILABLE"]:
+		mission_elapsed_s += delta
+		_advance_profile_events()
+
 	# Guidance runs before aerodynamics so flap and thrust-vector commands affect this physics step.
 	if control_mode == "AUTOPILOT":
 		if selected_variant_id == "starship_v3_solo_bellyflop_test":
@@ -1831,7 +1842,7 @@ func start_planned_flight(plan: Dictionary) -> void:
 		match str(profile.get("mission_class", "")):
 			"RECOVERY": preferred_mode = "BOOSTER_RECOVERY" if allowed_modes.has("BOOSTER_RECOVERY") else ("MULTI_CORE_RECOVERY" if allowed_modes.has("MULTI_CORE_RECOVERY") else ("EXPERIMENTAL_BOOSTER_RECOVERY" if allowed_modes.has("EXPERIMENTAL_BOOSTER_RECOVERY") else "BOOSTER_RECOVERY_DESIGN"))
 			"CAPSULE_ABORT": preferred_mode = "CAPSULE_ABORT"
-			"CAPSULE": preferred_mode = "CAPSULE_PARACHUTE"
+			"CAPSULE": preferred_mode = "ASCENT_AND_STAGING"
 			"BALLISTIC": preferred_mode = "BALLISTIC_GUIDANCE"
 			"SUBORBITAL": preferred_mode = "SUBORBITAL_TEST_GUIDANCE" if allowed_modes.has("SUBORBITAL_TEST_GUIDANCE") else "ASCENT_AND_STAGING"
 			_: preferred_mode = "ORBITAL_INSERTION" if str(profile.get("trajectory_class", "")) == "ORBITAL" else "ASCENT_AND_STAGING"
@@ -1842,9 +1853,13 @@ func start_planned_flight(plan: Dictionary) -> void:
 			push_warning("Autopilot %s is not valid for %s / %s; using %s." % [selected_autopilot_mode, selected_variant_id, selected_flight_type, preferred_mode])
 			selected_autopilot_mode = preferred_mode
 		flight_plan_type = str(profile.get("trajectory_class", "SUBORBITAL"))
+		active_flight_sequence_profile = SequenceCatalog.load_variant_profile(selected_variant_id,selected_flight_type)
+		active_flight_sequence_template = active_flight_sequence_profile.get("sequence_template",{})
 	else:
 		selected_autopilot_mode = str(plan.get("autopilot_mode", "STARSHIP_FULL" if selected_flight_type == "STARSHIP_HOP" else "ORBITAL_INSERTION"))
 		flight_plan_type = "ORBITAL" if _variant_flight_type_is_orbital(selected_flight_type) else "SUBORBITAL"
+		active_flight_sequence_profile = SequenceCatalog.load_variant_profile(selected_variant_id,selected_flight_type)
+		active_flight_sequence_template = active_flight_sequence_profile.get("sequence_template",{})
 	flight_plan_inclination_degrees = clampf(float(plan.get("inclination_degrees",28.5)),0.0,90.0)
 	var maximum_target_altitude := 200000.0 if flight_plan_type == "ORBITAL" else 120000.0
 	autopilot_target_altitude_m = clampf(float(plan.get("target_altitude_m",6000.0)),80000.0 if flight_plan_type == "ORBITAL" else 6000.0,maximum_target_altitude)
