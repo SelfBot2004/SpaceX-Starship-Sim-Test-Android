@@ -44,8 +44,12 @@ func _draw() -> void:
 		speed = simulator.vehicle.velocity_m_s.length()
 		downrange = simulator.vehicle.position_m.x
 		camera_scale = lerpf(1.0, 0.62, clampf(altitude / 150000.0, 0.0, 1.0))
-	var horizon_y := h * 0.78 + clampf(altitude / 250000.0, 0.0, 1.0) * h * 0.12
-	_draw_environment_sprites(w, h, horizon_y, downrange, altitude)
+	var horizon_y := h * 0.60 + clampf(altitude / 250000.0, 0.0, 1.0) * h * 0.30
+	var selected_pad_x := w * 0.65
+	if simulator != null and simulator.selected_launchpad_id.ends_with("pad_1"):
+		selected_pad_x = w * 0.35
+	var environment_shift := w * 0.5 - selected_pad_x
+	_draw_environment_sprites(w, h, horizon_y, downrange, altitude, environment_shift)
 	var craft_center := Vector2(w * 0.5, h * 0.53)
 	if simulator != null:
 		var active_stage = simulator.stack.active_stage()
@@ -62,12 +66,8 @@ func _draw() -> void:
 	else:
 		ship_sprite_layer.visible = false
 		booster_sprite_layer.visible = false
-	_draw_hud_text(Vector2(24, 34), "STARBASE FLIGHT TEST  /  2D FLIGHT PLANE", 17, Color(0.72, 0.85, 0.91))
-	_draw_hud_text(Vector2(24, 60), "ALT  %s   SPEED  %s   Q  %s" % [_format_number(altitude) + " m", _format_number(speed) + " m/s", _format_number(simulator.vehicle.max_q_pa) + " Pa" if simulator != null else "0 Pa"], 14, Color(0.48, 0.75, 0.77))
-	_draw_hud_text(Vector2(24, 84), "PITCH  %+.1f°   AXIAL ROLL  %+.1f°" % [rad_to_deg(attitude), rad_to_deg(axial_roll)], 13, Color(0.72, 0.8, 0.84))
-	if simulator != null:
-		_draw_trajectory_map(Vector2(w - 252.0, 20.0), simulator.telemetry_history)
-	_draw_hud_text(Vector2(24, h - 22), "2D PHYSICS  /  SPRITE-ANIMATED ROLL  /  NOT TO SCALE", 12, Color(0.5, 0.62, 0.68))
+	if simulator != null and w >= 600.0:
+		_draw_trajectory_map(Vector2(w - 252.0, 132.0), simulator.telemetry_history)
 
 
 func _draw_world_sprites(w: float, h: float, sim_time: float) -> void:
@@ -81,19 +81,19 @@ func _draw_world_sprites(w: float, h: float, sim_time: float) -> void:
 		var y := 55.0 + float((i * 67) % maxi(1, int(h * 0.3)))
 		draw_texture_rect_region(WORLD_SPRITE_ATLAS, Rect2(x, y, 128.0, 64.0), Rect2(768.0, 0.0, 128.0, 128.0))
 
-func _draw_environment_sprites(w: float, h: float, horizon_y: float, downrange: float, altitude: float) -> void:
+func _draw_environment_sprites(w: float, h: float, horizon_y: float, downrange: float, altitude: float, environment_shift: float) -> void:
 	var ground_y := horizon_y
 	for i in range(10):
-		var gx := fposmod(float(i) * 128.0 - downrange * 0.012, w + 128.0) - 64.0
+		var gx := fposmod(float(i) * 128.0 - downrange * 0.012 + environment_shift, w + 128.0) - 64.0
 		draw_texture_rect_region(WORLD_SPRITE_ATLAS, Rect2(gx, ground_y, 128.0, 128.0), Rect2(0.0, 384.0, 128.0, 128.0))
-	draw_texture_rect_region(WORLD_SPRITE_ATLAS, Rect2(w * 0.56, ground_y + 12.0, w * 0.5, h - ground_y), Rect2(128.0, 384.0, 128.0, 128.0))
+	draw_texture_rect_region(WORLD_SPRITE_ATLAS, Rect2(w * 0.56 + environment_shift, ground_y + 12.0, w * 0.5, h - ground_y), Rect2(128.0, 384.0, 128.0, 128.0))
 	var scale := clampf(1.0 - altitude / 180000.0, 0.45, 1.0)
-	draw_texture_rect_region(WORLD_SPRITE_ATLAS, Rect2(w * 0.08, ground_y - 54.0, 86.0, 70.0), Rect2(384.0, 384.0, 128.0, 128.0))
-	draw_texture_rect_region(WORLD_SPRITE_ATLAS, Rect2(w * 0.77, ground_y - 58.0, 96.0, 72.0), Rect2(512.0, 256.0, 128.0, 128.0))
-	_draw_dual_catch_towers(w, ground_y, scale)
+	draw_texture_rect_region(WORLD_SPRITE_ATLAS, Rect2(w * 0.08 + environment_shift, ground_y - 54.0, 86.0, 70.0), Rect2(384.0, 384.0, 128.0, 128.0))
+	draw_texture_rect_region(WORLD_SPRITE_ATLAS, Rect2(w * 0.77 + environment_shift, ground_y - 58.0, 96.0, 72.0), Rect2(512.0, 256.0, 128.0, 128.0))
+	_draw_dual_catch_towers(w, ground_y, scale, environment_shift)
 
 
-func _draw_dual_catch_towers(w: float, ground_y: float, visual_scale: float) -> void:
+func _draw_dual_catch_towers(w: float, ground_y: float, visual_scale: float, environment_shift: float) -> void:
 	# Two distinct, independent catch installations: historic Pad 1 and updated Pad 2.
 	# Each receives its own tower silhouette, launch mount and articulated chopstick pair.
 	var tower_width := 112.0 * visual_scale
@@ -103,14 +103,16 @@ func _draw_dual_catch_towers(w: float, ground_y: float, visual_scale: float) -> 
 	var catch_y := ground_y - 150.0 * visual_scale
 	var arm_length := 94.0 * visual_scale
 	var arm_height := 22.0 * visual_scale
-	var left_x := w * 0.22
-	var right_x := w * 0.78
+	var left_x := w * 0.22 + environment_shift
+	var right_x := w * 0.78 + environment_shift
+	var left_pad_x := w * 0.35 + environment_shift
+	var right_pad_x := w * 0.65 + environment_shift
 	var tower_rect_left := Rect2(left_x - tower_width * 0.5, ground_y - tower_height, tower_width, tower_height)
 	var tower_rect_right := Rect2(right_x - tower_width * 0.5, ground_y - tower_height, tower_width, tower_height)
 	draw_texture_rect_region(DUAL_TOWER_ATLAS, tower_rect_left, Rect2(0.0, 0.0, 128.0, 256.0))
 	draw_texture_rect_region(DUAL_TOWER_ATLAS, tower_rect_right, Rect2(128.0, 0.0, 128.0, 256.0))
-	draw_texture_rect_region(DUAL_TOWER_ATLAS, Rect2(left_x - pad_width * 0.5, ground_y - pad_height, pad_width, pad_height), Rect2(0.0, 256.0, 128.0, 256.0))
-	draw_texture_rect_region(DUAL_TOWER_ATLAS, Rect2(right_x - pad_width * 0.5, ground_y - pad_height, pad_width, pad_height), Rect2(128.0, 256.0, 128.0, 256.0))
+	draw_texture_rect_region(DUAL_TOWER_ATLAS, Rect2(left_pad_x - pad_width * 0.5, ground_y - pad_height, pad_width, pad_height), Rect2(0.0, 256.0, 128.0, 256.0))
+	draw_texture_rect_region(DUAL_TOWER_ATLAS, Rect2(right_pad_x - pad_width * 0.5, ground_y - pad_height, pad_width, pad_height), Rect2(128.0, 256.0, 128.0, 256.0))
 	# Left tower arms point inward; right tower arms are mirrored by a 180-degree pivot.
 	for arm_index in range(2):
 		var vertical_offset := (float(arm_index) - 0.5) * 13.0 * visual_scale
@@ -121,19 +123,19 @@ func _draw_dual_catch_towers(w: float, ground_y: float, visual_scale: float) -> 
 		draw_set_transform(right_pivot, PI + (-0.06 if arm_index == 0 else 0.06), Vector2.ONE)
 		draw_texture_rect_region(DUAL_TOWER_ATLAS, Rect2(0.0, -arm_height * 0.5, arm_length, arm_height), Rect2(256.0, 0.0, 128.0, 128.0))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	_draw_hud_text(Vector2(left_x - 31.0, ground_y + 13.0), "PAD 1", 9, Color(0.74, 0.82, 0.86))
-	_draw_hud_text(Vector2(right_x - 31.0, ground_y + 13.0), "PAD 2", 9, Color(0.74, 0.82, 0.86))
+	_draw_hud_text(Vector2(left_pad_x - 31.0, ground_y + 13.0), "PAD 1", 9, Color(0.78, 0.80, 0.82))
+	_draw_hud_text(Vector2(right_pad_x - 31.0, ground_y + 13.0), "PAD 2", 9, Color(0.78, 0.80, 0.82))
 
 func _draw_trajectory_map(origin: Vector2, history: Array[Dictionary]) -> void:
 	var panel := Rect2(origin, Vector2(228.0, 128.0))
-	draw_rect(panel, Color(0.015, 0.03, 0.045, 0.86))
-	draw_rect(panel, Color(0.24, 0.47, 0.53, 0.75), false, 1.0)
-	_draw_hud_text(origin + Vector2(10.0, 17.0), "FLIGHT PATH  /  LOCAL 2D", 10, Color(0.65, 0.8, 0.84))
+	draw_rect(panel, Color(0.025, 0.03, 0.035, 0.92))
+	draw_rect(panel, Color(0.48, 0.51, 0.54, 0.85), false, 1.0)
+	_draw_hud_text(origin + Vector2(10.0, 17.0), "FLIGHT PATH  /  LOCAL 2D", 10, Color(0.78, 0.80, 0.82))
 	var plot := Rect2(origin + Vector2(10.0, 25.0), Vector2(208.0, 91.0))
-	draw_line(plot.position + Vector2(0.0, plot.size.y), plot.position + plot.size, Color(0.35, 0.55, 0.59, 0.75), 1.0)
-	draw_line(plot.position, plot.position + Vector2(0.0, plot.size.y), Color(0.35, 0.55, 0.59, 0.75), 1.0)
+	draw_line(plot.position + Vector2(0.0, plot.size.y), plot.position + plot.size, Color(0.45, 0.48, 0.51, 0.85), 1.0)
+	draw_line(plot.position, plot.position + Vector2(0.0, plot.size.y), Color(0.45, 0.48, 0.51, 0.85), 1.0)
 	if history.size() < 2:
-		_draw_hud_text(plot.position + Vector2(8.0, 45.0), "AWAITING FLIGHT DATA", 9, Color(0.48, 0.61, 0.65))
+		_draw_hud_text(plot.position + Vector2(8.0, 45.0), "AWAITING FLIGHT DATA", 9, Color(0.62, 0.64, 0.66))
 		return
 	var max_downrange := 1.0
 	var max_altitude := 1.0
@@ -155,9 +157,9 @@ func _draw_trajectory_map(origin: Vector2, history: Array[Dictionary]) -> void:
 		py = clampf(py, 0.0, plot.size.y)
 		path.append(plot.position + Vector2(px, py))
 	if path.size() >= 2:
-		draw_polyline(path, Color(0.37, 0.88, 0.77, 0.95), 2.0, true)
+		draw_polyline(path, Color(0.84, 0.86, 0.88, 0.95), 2.0, true)
 	if not path.is_empty():
-		draw_circle(path[path.size() - 1], 3.0, Color(0.95, 0.75, 0.35))
+		draw_circle(path[path.size() - 1], 3.0, Color(1.0, 1.0, 1.0, 1.0))
 
 func _draw_motion_streaks(center: Vector2, speed: float, sim_time: float) -> void:
 	var intensity := clampf((speed - 80.0) / 1200.0, 0.0, 1.0)
