@@ -433,9 +433,12 @@ func _refresh_context_action() -> void:
 		elif simulator.booster_recovery_active:
 			main_action_button.text = "SHIP CAUGHT — BOOSTER RETURN ACTIVE"
 			main_action_button.disabled = true
-		elif simulator.booster_body.powered and simulator.booster_body.propellant_kg > 0.0001:
+		elif simulator.has_feature("base.feature.booster_recovery") and simulator.booster_body.powered and simulator.booster_body.propellant_kg > 0.0001:
 			main_action_button.text = "START BOOSTER RETURN"
 			main_action_button.disabled = false
+		elif not simulator.has_feature("base.feature.booster_recovery"):
+			main_action_button.text = "SHIP CAUGHT — BOOSTER RECOVERY NOT INCLUDED"
+			main_action_button.disabled = true
 		else:
 			main_action_button.text = "SHIP CAUGHT — BOOSTER RETURN FAILED"
 			main_action_button.disabled = true
@@ -478,7 +481,7 @@ func _refresh_context_action() -> void:
 	elif not active.engines_ignited:
 		main_action_button.text = "IGNITE ENGINES"
 		main_action_button.disabled = false
-	elif simulator.booster_body != null and not simulator.booster_recovery_active and not simulator.booster_caught and simulator.booster_body.powered and simulator.booster_body.propellant_kg > 0.0001:
+	elif simulator.booster_body != null and simulator.has_feature("base.feature.booster_recovery") and not simulator.booster_recovery_active and not simulator.booster_caught and simulator.booster_body.powered and simulator.booster_body.propellant_kg > 0.0001:
 		main_action_button.text = "START BOOSTER RETURN"
 		main_action_button.disabled = false
 	elif autopilot_enabled or simulator.plan_running or simulator.landing_guidance_active or simulator.orbital_guidance_active:
@@ -498,7 +501,7 @@ func _on_context_action() -> void:
 	if simulator == null:
 		return
 	if simulator.ship_caught:
-		if simulator.booster_body != null and not simulator.booster_caught and not simulator.booster_recovery_active and simulator.booster_body.powered and simulator.booster_body.propellant_kg > 0.0001:
+		if simulator.booster_body != null and simulator.has_feature("base.feature.booster_recovery") and not simulator.booster_caught and not simulator.booster_recovery_active and simulator.booster_body.powered and simulator.booster_body.propellant_kg > 0.0001:
 			_on_booster_return()
 		_refresh_context_action()
 		return
