@@ -79,6 +79,7 @@ func _run() -> void:
 	_check(is_equal_approx(restored_roll_body.axial_roll_rad, roll_body.axial_roll_rad), "Axial roll angle survives save/load")
 	var orbital_sample: Dictionary = orbital_body.telemetry()
 	var apsides: Dictionary = orbital_sample.get("orbital_apsides", {})
+	print("ORBIT_APSIDES_DEBUG: ", apsides, " r=", orbital_body.orbital_position_m().length(), " v=", orbital_body.orbital_velocity_m_s().length(), " mu=", OrbitModel.MU_EARTH_M3_S2)
 	_check(bool(apsides.get("valid", false)), "Flight telemetry derives a valid inertial orbital state")
 	_check(absf(float(apsides.get("apoapsis_altitude_m", 0.0)) - 200000.0) < 1.0, "Circular orbit telemetry reports target apoapsis")
 	_check(absf(float(apsides.get("periapsis_altitude_m", 0.0)) - 200000.0) < 1.0, "Circular orbit telemetry reports target periapsis")
@@ -137,6 +138,7 @@ func _run() -> void:
 
 	var sim = Simulator.new()
 	var test_stack = StackModel.new()
+	test_stack.stages.clear()
 	var test_stage = StageModel.new()
 	test_stage.stage_id = "test_stage"
 	test_stage.dry_mass_kg = 100000.0
@@ -150,6 +152,7 @@ func _run() -> void:
 	for i in range(120):
 		sim.step(1.0 / 60.0, 1.0, 0.0)
 	_check(sim.vehicle.position_m.y > 0.0, "Powered vehicle lifts off")
+	print("PROP_FLOW_DEBUG: ", {"propellant": sim.vehicle.propellant_kg, "stage_propellant": sim.stack.active_stage().propellant_mass_kg, "stage_id": sim.stack.active_stage().stage_id, "powered": sim.vehicle.powered, "ignited": sim.stack.active_stage().engines_ignited})
 	_check(sim.vehicle.propellant_kg < 100000.0, "Propellant mass decreases")
 	_check(sim.vehicle.total_mass_kg() >= sim.vehicle.dry_mass_kg, "Vehicle mass never falls below dry mass")
 	var body_snapshot: Dictionary = sim.vehicle.to_dict()
@@ -177,7 +180,9 @@ func _run() -> void:
 	var ship_mass_after: float = staging_sim.vehicle.total_mass_kg()
 	var momentum_after: Vector2 = staging_sim.booster_body.velocity_m_s * booster_mass_after + staging_sim.vehicle.velocity_m_s * ship_mass_after
 	var expected_momentum: Vector2 = pre_separation_velocity * (booster_mass_after + ship_mass_after)
-	_check(momentum_after.distance_to(expected_momentum) < 0.01, "Stage separation conserves linear momentum")
+	var momentum_error: float = momentum_after.distance_to(expected_momentum)
+	print("SEPARATION_MOMENTUM_DEBUG: ", {"error": momentum_error, "before": expected_momentum, "after": momentum_after, "booster_mass": booster_mass_after, "ship_mass": ship_mass_after})
+	_check(momentum_error < 0.01, "Stage separation conserves linear momentum")
 	_check(staging_sim.stack.active_stage().stage_id == "starship", "Ship becomes active after staging")
 	staging_sim.entry_guidance.configure_from_step({"entry_interface_altitude_m": 112000.0, "deorbit_speed_fraction": 0.91})
 	staging_sim.landing_guidance.configure_from_step({"target_vertical_speed_m_s": -2.1, "maximum_sink_speed_m_s": 32.0})
@@ -225,6 +230,7 @@ func _run() -> void:
 	_check(not plan_sim.stack.active_stage().engines_ignited, "Plan cutoff shuts down active-stage engines")
 	var mixed_control_sim = Simulator.new()
 	var mixed_stack = StackModel.new()
+	mixed_stack.stages.clear()
 	var mixed_stage = StageModel.new()
 	mixed_stage.stage_id = "mixed_control_stage"
 	mixed_stage.dry_mass_kg = 10000.0
@@ -263,6 +269,8 @@ func _run() -> void:
 	var reenabled_sample: Dictionary = mixed_control_sim.step(1.0 / 60.0)
 	_check(bool(reenabled_sample.get("autopilot_active", false)), "Autopilot can be re-enabled during the same flight plan")
 	var entry_toggle_sim = Simulator.new()
+	entry_toggle_sim.vehicle.position_m.y = 115000.0
+	entry_toggle_sim.vehicle.velocity_m_s = Vector2(7000.0, -100.0)
 	entry_toggle_sim.engage_entry_guidance()
 	entry_toggle_sim.set_autopilot_enabled(false)
 	var entry_manual_sample: Dictionary = entry_toggle_sim.step(1.0 / 60.0)
@@ -335,6 +343,7 @@ func _run() -> void:
 	_check(coast_sim.start_plan(coast_plan), "Coast-only plan starts")
 	for coast_tick in range(5):
 		coast_sim.step(0.1)
+	print("COAST_DEBUG: ", {"time": coast_sim.vehicle.simulation_time_s, "plan_running": coast_sim.plan_running, "step": coast_sim.current_step_index, "started": coast_sim.current_step_started_at_s})
 	_check(coast_sim.vehicle.simulation_time_s >= 5.0 and coast_sim.vehicle.simulation_time_s <= 5.1, "Coast time-warp advances ten stable 0.1-second physics substeps per rendered simulation step")
 	_check(not coast_sim.plan_running, "Coast phase advances automatically after its configured mission duration")
 	var standalone_ap_sim = Simulator.new()
@@ -384,6 +393,7 @@ func _run() -> void:
 	_check(not malformed_plan_restore.from_dict(malformed_plan_data), "Flight plan loader rejects malformed step collections")
 	var failed_plan_sim := Simulator.new()
 	var single_stage_stack := StackModel.new()
+	single_stage_stack.stages.clear()
 	single_stage_stack.stages.append(StageModel.new())
 	failed_plan_sim.configure_stage_stack(single_stage_stack)
 	var impossible_plan := FlightPlanModel.new()
