@@ -70,6 +70,7 @@ func _run() -> void:
 		failures.append("Bottom flight-control dock is missing")
 	else:
 		var dock_rect := dock.get_global_rect()
+		print("MOBILE_DOCK_GEOMETRY viewport=%s rect=%s bottom_gap=%s parent_size=%s offsets=(%s,%s)" % [viewport_size, dock_rect, viewport_size.y - (dock_rect.position.y + dock_rect.size.y), dock.get_parent().size, dock.offset_top, dock.offset_bottom])
 		if dock_rect.size.y < 300.0:
 			failures.append("Bottom dock is too short for its touch controls")
 		if dock_rect.position.y + dock_rect.size.y > viewport_size.y - 20.0:
