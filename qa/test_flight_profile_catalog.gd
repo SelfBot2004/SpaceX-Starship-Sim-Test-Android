@@ -16,6 +16,9 @@ func _run() -> void:
 	_check(not catalog.resolve("starship", "base.starship_super_heavy", "orbital_recovery").valid, "A Falcon plan cannot be assigned to Starship")
 	_check(not catalog.resolve("falcon", "base.starship_super_heavy", "orbital_recovery").valid, "A Starship variant cannot be assigned to Falcon")
 	_check(not catalog.resolve("saturn", "saturn.v", "lunar_injection").valid, "Unimplemented vehicle families cannot be launched from reference-only plans")
+	var saturn_earth_orbit = catalog.resolve("saturn", "saturn.saturn_v", "earth_orbit_test")
+	_check(bool(saturn_earth_orbit.get("valid", false)) and saturn_earth_orbit.get("phases", []).has("s_ivb_ignition"), "Saturn V exposes its implemented staged Earth-orbit test profile")
+	_check(not catalog.resolve("saturn", "saturn.saturn_v", "lunar_injection").valid, "Apollo lunar injection remains reference-only until TLI and spacecraft operations are implemented")
 	var vehicle_catalog = VehicleCatalogModel.new()
 	_check(vehicle_catalog.load_from_file(), "Vehicle catalogue loads for flight-profile compatibility validation")
 	for family_id in vehicle_catalog.family_ids():
