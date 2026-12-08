@@ -1695,8 +1695,16 @@
             "notes": [
               "The January 2025 Payload User's Guide gives a 5.5 m fairing; the public overview has also listed 5 m. Preserve this as a source revision discrepancy.",
               "Nine Archimedes sea-level engines on the first stage and one Archimedes Vacuum engine on the upper stage.",
-              "Do not label payload performance or first-stage recovery as flight-proven."
-            ]
+              "Do not label payload performance or first-stage recovery as flight-proven.",
+              "Rocket Lab's October 14, 2026 update moved inaugural launch expectation to 2027 following first-stage composite tank manufacturing process issues; schedule remains subject to qualification and integration.",
+              "2025 Payload User's Guide gives 6,600 kN total Stage 1 thrust and 900 kN Stage 2 thrust; individual engine ratings are 733 kN sea-level and 890 kN vacuum. Do not conflate rounded stage totals."
+            ],
+            "development_status": {
+              "as_of": "2026-12-08",
+              "first_launch_target": "2027",
+              "status": "in_development",
+              "source_id": "neutron_development_update_2026_10"
+            }
           },
           "component_instances": [
             {
@@ -2911,26 +2919,32 @@
       "component_type": "rocket_engine",
       "display_name": "Archimedes sea-level",
       "propellant": "LOX/methane",
-      "cycle": "staged_combustion",
+      "cycle": "oxidizer_rich_staged_combustion",
       "source_ids": [
         "neutron_technical_dossier",
-        "neutron_deep_technical_research"
+        "neutron_variant_specifications"
       ],
-      "evidence": "MANUFACTURER_PUBLISHED_ENGINE_ARCHITECTURE",
-      "performance_status": "PUBLIC_DETAILED_THRUST_AND_THROTTLE_MAP_NOT_ESTABLISHED"
+      "evidence": "MANUFACTURER_PUBLISHED_ENGINE_RATING",
+      "performance_status": "PUBLIC_DETAILED_THRUST_AND_THROTTLE_MAP_NOT_ESTABLISHED",
+      "thrust_sea_level_n": 733000,
+      "restart_capable": true,
+      "minimum_throttle_fraction": 0.65
     },
     {
       "component_id": "engine.neutron.archimedes_vac",
       "component_type": "rocket_engine",
       "display_name": "Archimedes Vacuum",
       "propellant": "LOX/methane",
-      "cycle": "staged_combustion",
+      "cycle": "oxidizer_rich_staged_combustion",
       "source_ids": [
         "neutron_technical_dossier",
-        "neutron_deep_technical_research"
+        "neutron_variant_specifications"
       ],
-      "evidence": "MANUFACTURER_PUBLISHED_ENGINE_ARCHITECTURE",
-      "performance_status": "PUBLIC_DETAILED_THRUST_AND_THROTTLE_MAP_NOT_ESTABLISHED"
+      "evidence": "MANUFACTURER_PUBLISHED_ENGINE_RATING",
+      "performance_status": "PUBLIC_DETAILED_THRUST_AND_THROTTLE_MAP_NOT_ESTABLISHED",
+      "thrust_vacuum_n": 890000,
+      "restart_capable": true,
+      "minimum_throttle_fraction": 0.65
     },
     {
       "component_id": "stage.neutron.first.2021",
@@ -2944,7 +2958,10 @@
       "source_ids": [
         "neutron_variant_comparison"
       ],
-      "evidence": "DATED_EARLY_PUBLIC_CONCEPT"
+      "evidence": "DATED_EARLY_PUBLIC_CONCEPT",
+      "thrust_sea_level_n": null,
+      "specific_impulse_s": null,
+      "performance_status": "NOT_PUBLISHED"
     },
     {
       "component_id": "stage.neutron.first.2022",
@@ -2958,7 +2975,10 @@
       "source_ids": [
         "neutron_variant_comparison"
       ],
-      "evidence": "DATED_PUBLIC_DESIGN_REVISION"
+      "evidence": "DATED_PUBLIC_DESIGN_REVISION",
+      "thrust_sea_level_n": 6597000,
+      "specific_impulse_s": null,
+      "performance_status": "PUBLISHED_ENGINE_RATING_DERIVED_STAGE_TOTAL"
     },
     {
       "component_id": "stage.neutron.first.2025",
@@ -2974,7 +2994,17 @@
         "neutron_technical_dossier",
         "neutron_variant_specifications"
       ],
-      "evidence": "MANUFACTURER_PUBLISHED_DESIGN_BASELINE"
+      "evidence": "MANUFACTURER_PUBLISHED_DESIGN_BASELINE",
+      "thrust_sea_level_n": 6600000,
+      "specific_impulse_s": null,
+      "minimum_throttle_fraction": 0.65,
+      "restart_capable": true,
+      "gimbal_control": "engine_gimbal_pitch_yaw",
+      "roll_control": "cold_gas_thrusters",
+      "separation_system": "pneumatic",
+      "structure": "carbon_fiber_composite_monocoque",
+      "fairing_retained": true,
+      "performance_status": "MANUFACTURER_PUBLISHED_STAGE_TOTAL"
     },
     {
       "component_id": "stage.neutron.second",
@@ -2989,7 +3019,15 @@
         "neutron_technical_dossier",
         "neutron_variant_specifications"
       ],
-      "evidence": "MANUFACTURER_PUBLISHED_DESIGN_BASELINE"
+      "evidence": "MANUFACTURER_PUBLISHED_DESIGN_BASELINE",
+      "thrust_vacuum_n": 900000,
+      "specific_impulse_s": null,
+      "minimum_throttle_fraction": 0.65,
+      "restart_capable": true,
+      "gimbal_control": "engine_gimbal_pitch_yaw",
+      "roll_control": "cold_gas_thrusters",
+      "structure": "carbon_fiber_composite_monocoque",
+      "performance_status": "MANUFACTURER_PUBLISHED_STAGE_TOTAL"
     },
     {
       "component_id": "fairing.neutron.hungry_hippo",
