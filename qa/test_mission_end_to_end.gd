@@ -21,9 +21,12 @@ func _run() -> void:
 	var last_sample: Dictionary = {}
 	var step_transition_log: Array[Dictionary] = []
 	var last_plan_step := -1
+	var guidance_trace: Array[Dictionary] = []
 	for tick in range(90000):
 		var sample: Dictionary = simulator.step(0.1)
 		last_sample = sample
+		if tick % 1000 == 0 and (simulator.entry_guidance_active or simulator.booster_recovery_active):
+			guidance_trace.append({"time_s": simulator.vehicle.simulation_time_s, "plan_step": simulator.current_step_index, "entry_phase": EntryGuidancePhaseName(simulator.entry_guidance.phase), "ship_altitude_m": simulator.vehicle.position_m.y, "ship_velocity_m_s": [simulator.vehicle.velocity_m_s.x, simulator.vehicle.velocity_m_s.y], "ship_attitude_rad": simulator.vehicle.attitude_rad, "ship_angular_velocity_rad_s": simulator.vehicle.angular_velocity_rad_s, "ship_propellant_kg": simulator.vehicle.propellant_kg, "ship_throttle": float(sample.get("control_commands", {}).get("throttle", -1.0)), "ship_pitch_command_rad": float(sample.get("control_commands", {}).get("pitch_rad", 0.0)), "booster_position_m": [simulator.booster_body.position_m.x, simulator.booster_body.position_m.y] if simulator.booster_body != null else [], "booster_velocity_m_s": [simulator.booster_body.velocity_m_s.x, simulator.booster_body.velocity_m_s.y] if simulator.booster_body != null else [], "booster_attitude_rad": simulator.booster_body.attitude_rad if simulator.booster_body != null else 0.0, "booster_angular_velocity_rad_s": simulator.booster_body.angular_velocity_rad_s if simulator.booster_body != null else 0.0, "booster_propellant_kg": simulator.booster_body.propellant_kg if simulator.booster_body != null else -1.0, "booster_recovery_phase": str(sample.get("booster_recovery_phase", ""))})
 		var phase := str(sample.get("phase", "UNKNOWN"))
 		orbital_guidance_seen = orbital_guidance_seen or bool(sample.get("orbital_guidance_active", false))
 		entry_guidance_seen = entry_guidance_seen or bool(sample.get("entry_guidance_active", false))
@@ -77,6 +80,7 @@ func _run() -> void:
 		"booster_caught": simulator.booster_caught,
 		"booster_catch_ready": simulator.booster_catch_ready,
 		"plan_step_transition_log": step_transition_log,
+		"guidance_trace": guidance_trace,
 		"phase_changes": phase_changes,
 		"failures": failures
 	}))
