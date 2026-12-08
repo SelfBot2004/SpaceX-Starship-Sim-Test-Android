@@ -11,7 +11,7 @@ Each row is a distinct selectable vehicle-variant and mission-type pairing. Shar
 | saturn_v_apollo | LUNAR_INJECTION | SATURN_V_APOLLO11 | NASA_FLIGHT_TELEMETRY_AND_PRESS_KIT | Apollo 11 / AS-506 |
 | falcon9_v1_0 | ORBITAL_INSERTION | FALCON9_LEO | OFFICIAL_SAMPLE_MISSION_TIMELINE | SpaceX Falcon 9 sample LEO mission |
 | falcon9_v1_1 | ORBITAL_INSERTION | FALCON9_LEO | OFFICIAL_SAMPLE_MISSION_TIMELINE | SpaceX Falcon 9 sample LEO mission |
-| falcon9_v1_1 | BOOSTER_RECOVERY_TEST | FALCON9_EARLY_RECOVERY_TEST | HISTORICAL_TEST_SEQUENCE_NO_UNIVERSAL_TIMESTAMPS | Falcon 9 v1.1 early controlled-descent/recovery test programme |
+| falcon9_v1_1 | BOOSTER_RECOVERY_TEST | FALCON9_EARLY_RECOVERY_TEST | HISTORICAL_TEST_SEQUENCE_NO_UNIVERSAL_TIMESTAMPS | Falcon 9 v1.1 CRS-4 ascent and early booster recovery test |
 | falcon9_full_thrust | ORBITAL_INSERTION | FALCON9_LEO | OFFICIAL_SAMPLE_MISSION_TIMELINE | SpaceX Falcon 9 sample LEO mission |
 | falcon9_full_thrust | BOOSTER_RECOVERY | FALCON9_PRE_BLOCK5_RECOVERY | FAMILY_SEQUENCE_ONLY_NO_VARIANT_SPECIFIC_TELEMETRY | Falcon 9 Full Thrust / Block 3 / Block 4 recovery procedure family |
 | falcon9_block3 | ORBITAL_INSERTION | FALCON9_LEO | OFFICIAL_SAMPLE_MISSION_TIMELINE | SpaceX Falcon 9 sample LEO mission |
