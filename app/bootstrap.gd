@@ -361,11 +361,31 @@ func _populate_catalog_variant_selector() -> void:
 func _on_catalog_family_selected(_index: int) -> void:
 	_on_clear_manual_inputs()
 	_populate_catalog_variant_selector()
+	_select_catalog_content_configuration()
 	_apply_selected_configuration()
 
 func _on_catalog_variant_selected(_index: int) -> void:
 	_on_clear_manual_inputs()
+	_select_catalog_content_configuration()
 	_apply_selected_configuration()
+
+
+func _select_catalog_content_configuration() -> void:
+	var variant_id := _selected_content_id(catalog_variant_input)
+	if variant_id.is_empty():
+		return
+	var resolved := content_registry.vehicle_catalog.resolve_variant(variant_id)
+	if not bool(resolved.get("valid", false)):
+		return
+	var content_rocket_id := str(resolved.get("assembly", {}).get("content_rocket_id", ""))
+	if content_rocket_id.is_empty() or not content_registry.rockets.has(content_rocket_id):
+		return
+	for index in range(rocket_input.item_count):
+		if str(rocket_input.get_item_metadata(index)) == content_rocket_id:
+			rocket_input.select(index)
+			_populate_launchpad_selector()
+			_populate_mission_profile_selector()
+			return
 
 func _populate_content_selectors() -> void:
 	rocket_input.clear()
@@ -417,6 +437,10 @@ func _apply_selected_configuration() -> bool:
 		status_label.text = "FLIGHT CONFIGURATION UNAVAILABLE"
 		return false
 	var rocket: Dictionary = content_registry.rockets[rocket_id]
+	if selected_catalog_variant_id.is_empty() and bool(rocket.get("catalog_only", false)):
+		catalog_selection_blocked = true
+		status_label.text = "SELECT THE MATCHING CATALOGUE VEHICLE VARIANT TO ASSEMBLE THIS ROCKET"
+		return false
 	var pad: Dictionary = content_registry.launchpads[pad_id]
 	var profile: Dictionary = content_registry.mission_profiles[profile_id]
 	if not selected_catalog_variant_id.is_empty():
