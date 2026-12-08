@@ -78,6 +78,10 @@ var active_stage_mass_accounting := false
 var active_stage_dry_mass_kg := 0.0
 var active_stage_propellant_remaining_kg := 0.0
 var active_stage_expected_residual_propellant_kg := -1.0
+var capsule_separated := false
+var capsule_return_active := false
+var capsule_parachute_deployed := false
+var capsule_landed := false
 var active_stage_thrust_sea_level_n := 0.0
 var active_stage_thrust_vacuum_n := 0.0
 var active_stage_isp_sea_level_s := -1.0
@@ -1027,9 +1031,31 @@ func _execute_profile_event(event: Dictionary) -> void:
 			shutdown_all_engines()
 			autopilot_phase = "PARACHUTE_DESCENT"
 			linear_damp = 0.45
-		"CAPSULE_DESCENT", "CAPSULE_PARACHUTE":
-			shutdown_all_engines()
-			autopilot_phase = "PARACHUTE_DESCENT"
+		"CAPSULE_SEPARATION":
+			if selected_variant_id.begins_with("new_shepard_"):
+				capsule_separated = true
+				capsule_return_active = true
+				if selected_flight_type in ["CREWED_SUBORBITAL","PAYLOAD_SUBORBITAL"]:
+					autopilot_phase = "BOOSTER_COAST"
+		"CAPSULE_DESCENT":
+			if selected_variant_id.begins_with("new_shepard_"):
+				capsule_return_active = true
+			else:
+				shutdown_all_engines()
+				autopilot_phase = "PARACHUTE_DESCENT"
+		"CAPSULE_PARACHUTE":
+			if selected_variant_id.begins_with("new_shepard_"):
+				capsule_parachute_deployed = true
+			else:
+				shutdown_all_engines()
+				autopilot_phase = "PARACHUTE_DESCENT"
+		"CAPSULE_LANDED":
+			if selected_variant_id.begins_with("new_shepard_"):
+				capsule_landed = true
+				capsule_return_active = false
+			else:
+				autopilot_phase = "LANDED"
+				touchdown_detected = true
 		"ORBIT_INSERTION":
 			orbital_insertion_complete = true
 		"LUNAR_INJECTION":
@@ -1194,7 +1220,7 @@ func _update_variant_flight(delta: float, gravity: float, thrust_per_engine: flo
 	if autopilot_phase == "LUNAR_TRANSFER":
 		throttle_command = 0.0
 		return
-	if selected_variant_id.begins_with("new_shepard_") and selected_flight_type == "BOOSTER_RECOVERY" and selected_autopilot_mode == "BOOSTER_RECOVERY":
+	if selected_variant_id.begins_with("new_shepard_") and ((selected_flight_type == "BOOSTER_RECOVERY" and selected_autopilot_mode == "BOOSTER_RECOVERY") or (selected_flight_type in ["CREWED_SUBORBITAL","PAYLOAD_SUBORBITAL"] and capsule_separated)):
 		_update_new_shepard_booster_recovery(delta,gravity,thrust_per_engine)
 		return
 	if str(variant_config.get("family","")) == "electron" and selected_flight_type == "EXPERIMENTAL_BOOSTER_RECOVERY" and selected_autopilot_mode == "EXPERIMENTAL_BOOSTER_RECOVERY":
@@ -2218,6 +2244,10 @@ func start_automated_test_flight() -> void:
 	reset_flight_test()
 	mission_elapsed_s = 0.0
 	next_sequence_event_index = 0
+	capsule_separated = false
+	capsule_return_active = false
+	capsule_parachute_deployed = false
+	capsule_landed = false
 	pending_stage_ignition_t_plus_s = -1.0
 	pending_stage_transition = {}
 	if propellant_remaining_kg <= 0.0:
