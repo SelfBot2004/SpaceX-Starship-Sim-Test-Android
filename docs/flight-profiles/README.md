@@ -48,4 +48,4 @@ The flight planner now resolves a **variant-specific mission profile**, not a un
 - `mass_checkpoints`: actual mass checkpoints; stage mass, interstage mass and residual propellant are kept separate.
 - `stage_transitions`: stage order, elapsed-time gate, altitude gate when published, ignition time and separation mass reference.
 
-See [the complete profile matrix](PROFILE_MATRIX.md) and [Apollo 11 telemetry dossier](APOLLO_11_AS506_TELEMETRY.md).
+See [the complete profile matrix](PROFILE_MATRIX.md), [Apollo 11 telemetry dossier](APOLLO_11_AS506_TELEMETRY.md), [Falcon 9 recovery profile](FALCON_9_RECOVERY.md), [Electron recovery and Photon](ELECTRON_RECOVERY.md), [New Shepard booster/capsule profiles](NEW_SHEPARD.md), and [family guidance behaviour matrix](FAMILY_GUIDANCE_BEHAVIOURS.md).
