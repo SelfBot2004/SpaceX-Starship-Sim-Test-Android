@@ -8,6 +8,7 @@ const StackModel = preload("res://simulation/vehicle_stack.gd")
 const StageModel = preload("res://simulation/vehicle_stage.gd")
 const FlightBodyModel = preload("res://simulation/flight_state.gd")
 const OrbitModel = preload("res://simulation/orbit_model.gd")
+const VehicleCatalogModel = preload("res://simulation/vehicle_catalog.gd")
 
 var failures: Array[String] = []
 
@@ -50,6 +51,17 @@ func _run() -> void:
 	_check(bool(apsides.get("valid", false)), "Flight telemetry derives a valid inertial orbital state")
 	_check(absf(float(apsides.get("apoapsis_altitude_m", 0.0)) - 200000.0) < 1.0, "Circular orbit telemetry reports target apoapsis")
 	_check(absf(float(apsides.get("periapsis_altitude_m", 0.0)) - 200000.0) < 1.0, "Circular orbit telemetry reports target periapsis")
+
+	var saturn_catalog = VehicleCatalogModel.new()
+	_check(saturn_catalog.load_from_file(), "Saturn V runtime integration loads the researched vehicle catalogue")
+	var saturn_runtime: Dictionary = saturn_catalog.runtime_readiness("saturn.saturn_v")
+	var saturn_sim = Simulator.new()
+	_check(bool(saturn_runtime.get("ready", false)) and saturn_sim.configure_catalog_content("saturn.saturn_v", saturn_runtime, {"id": "saturn_test_pad", "spawn_position_m": [0.0, 0.0]}, "saturn.profile.apollo16_reference", [], {}), "Saturn V catalogue assembly configures the live flight simulator")
+	_check(saturn_sim.stack.stages.size() == 3 and saturn_sim.stack.stages[0].engine_count == 5 and saturn_sim.stack.stages[1].engine_count == 5 and saturn_sim.stack.stages[2].engine_count == 1, "Live Saturn V simulator stack preserves S-IC/S-II/S-IVB stage and engine order")
+	_check(is_equal_approx(saturn_sim.stack.total_mass_kg(), 2871231.0), "Live Saturn V launch mass includes all three fuelled stages and the Instrument Unit")
+	_check(saturn_sim.ignite_active_stage(1.0), "Saturn V S-IC can ignite through the shared simulator")
+	var saturn_launch_sample: Dictionary = saturn_sim.step(1.0 / 60.0, 1.0, 0.0)
+	_check(saturn_sim.vehicle.position_m.y > 0.0 and float(saturn_launch_sample.get("thrust_n", 0.0)) > 30000000.0, "Saturn V produces powered liftoff using its published first-stage thrust")
 	var sim = Simulator.new()
 	var test_stack = StackModel.new()
 	var test_stage = StageModel.new()
