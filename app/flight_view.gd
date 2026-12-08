@@ -11,6 +11,11 @@ var ship_sprite_layer: Node2D
 var booster_sprite_layer: Node2D
 
 var simulator
+var camera_mode := 0 # 0 AUTO, 1 CLOSE, 2 WIDE
+
+func set_camera_mode(mode: int) -> void:
+	camera_mode = posmod(mode, 3)
+	queue_redraw()
 
 func _ready() -> void:
 	ship_sprite_layer = VehicleSpriteLayer.new()
@@ -44,6 +49,11 @@ func _draw() -> void:
 		speed = simulator.vehicle.velocity_m_s.length()
 		downrange = simulator.vehicle.position_m.x
 		camera_scale = lerpf(1.0, 0.62, clampf(altitude / 150000.0, 0.0, 1.0))
+		match camera_mode:
+			1:
+				camera_scale = maxf(0.88, camera_scale * 1.22)
+			2:
+				camera_scale = minf(0.72, camera_scale)
 	var horizon_y := h * 0.60 + clampf(altitude / 250000.0, 0.0, 1.0) * h * 0.30
 	var selected_pad_x := w * 0.65
 	if simulator != null and simulator.selected_launchpad_id.ends_with("pad_1"):
@@ -60,7 +70,14 @@ func _draw() -> void:
 		var active_throttle := active_stage.throttle if active_stage != null else 0.5
 		ship_sprite_layer.configure(craft_center, attitude, axial_roll, is_booster, simulator.vehicle.powered, simulator.vehicle.propellant_kg, active_throttle, camera_scale, sim_time)
 		if simulator.booster_body != null:
-			var separation := Vector2(-w * 0.19, clampf((simulator.vehicle.position_m.y - simulator.booster_body.position_m.y) * 0.0008, -h * 0.2, h * 0.2))
+			var horizontal_separation := w * 0.19
+			var vertical_factor := 0.0008
+			var vertical_limit := h * 0.2
+			if camera_mode == 2:
+				horizontal_separation = w * 0.14
+				vertical_factor = 0.00045
+				vertical_limit = h * 0.14
+			var separation := Vector2(-horizontal_separation, clampf((simulator.vehicle.position_m.y - simulator.booster_body.position_m.y) * vertical_factor, -vertical_limit, vertical_limit))
 			booster_sprite_layer.configure(craft_center + separation, simulator.booster_body.attitude_rad, simulator.booster_body.axial_roll_rad, true, simulator.booster_body.powered, simulator.booster_body.propellant_kg, 0.5, camera_scale, sim_time)
 		else:
 			booster_sprite_layer.visible = false
