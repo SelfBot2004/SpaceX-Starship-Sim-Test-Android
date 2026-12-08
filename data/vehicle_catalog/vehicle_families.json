@@ -134,6 +134,20 @@
                 "stack_order": 4,
                 "role": "payload"
               }
+            },
+            {
+              "component_id": "interstage.saturn_v.s_ic_s_ii",
+              "count": 1,
+              "placement": {
+                "role": "interstage_structure"
+              }
+            },
+            {
+              "component_id": "interstage.saturn_v.s_ii_s_ivb",
+              "count": 1,
+              "placement": {
+                "role": "interstage_structure"
+              }
             }
           ],
           "inheritance_status": "GEOMETRY_VERIFIED_COMPONENT_REUSE_ONLY",
@@ -3150,6 +3164,30 @@
       ],
       "evidence": "DERIVED_FROM_PUBLISHED",
       "runtime_data_note": "Aggregate Apollo 16 CSM/LM spacecraft lift-off mass converted from the mission report. Modelled as a non-propulsive payload body; spacecraft internal propellant and later module separation are not independently simulated yet."
+    },
+    {
+      "component_id": "interstage.saturn_v.s_ic_s_ii",
+      "component_type": "interstage",
+      "display_name": "Saturn V S-IC / S-II interstage",
+      "dry_mass_kg": 4581,
+      "attached_to_component_id": "stage.saturn_v.s_ii",
+      "runtime_mass_role": "attached_dry_mass",
+      "source_ids": [
+        "saturn_v_apollo16_presskit"
+      ],
+      "evidence": "PUBLISHED"
+    },
+    {
+      "component_id": "interstage.saturn_v.s_ii_s_ivb",
+      "component_type": "interstage",
+      "display_name": "Saturn V S-II / S-IVB interstage",
+      "dry_mass_kg": 3674,
+      "attached_to_component_id": "stage.saturn_v.s_ivb",
+      "runtime_mass_role": "attached_dry_mass",
+      "source_ids": [
+        "saturn_v_apollo16_presskit"
+      ],
+      "evidence": "PUBLISHED"
     }
   ]
 }
