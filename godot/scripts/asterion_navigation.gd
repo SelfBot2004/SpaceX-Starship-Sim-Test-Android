@@ -266,7 +266,7 @@ func _build_hangar() -> void:
 	_add_action("CONTINUE TO BUILD", func() -> void: show_page("BUILD"))
 	_add_action("MISSION SETUP", func() -> void: show_page("MISSION"))
 	_add_heading("FIRST FLIGHT")
-	_add_body("Start with the supplied test vehicle. " + ("The current 2D flight runtime supports manual throttle and pitch control; automated guidance is not enabled yet." if planar_runtime_mode else "Use Manual for direct control, Assist for rate damping, or the experimental 3D automated profile to exercise ascent, hold and landing."))
+	_add_body("Start with the supplied test vehicle. " + ("The current 2D flight runtime supports manual throttle and pitch control plus a tested vertical ascent, hold and powered-descent profile." if planar_runtime_mode else "Use Manual for direct control, Assist for rate damping, or the experimental 3D automated profile to exercise ascent, hold and landing."))
 	_add_action("OPEN FLIGHT PLANNER", func() -> void: show_page("PLANNER"))
 	_add_action("OPEN 2D FLIGHT TEST", func() -> void: planar_demo_requested.emit())
 
@@ -337,7 +337,7 @@ func _build_mission() -> void:
 	_add_metric("Launch site", "Prototype test pad")
 	_add_metric("Recovery", "Vertical touchdown")
 	_add_metric("Mission state", mission_state)
-	_add_body("The current prototype supports " + ("manual planar throttle and pitch control. Automated guidance, orbital insertion, payload deployment and multi-stage missions remain unavailable." if planar_runtime_mode else "a vertical automated test profile and manual/assisted flight. Orbital insertion, payload deployment and multi-stage mission planning are not yet available."))
+	_add_body("The current prototype supports " + ("manual planar throttle and pitch control plus a vertical automated profile. Orbital insertion, payload deployment and multi-stage missions remain unavailable." if planar_runtime_mode else "a vertical automated test profile and manual/assisted flight. Orbital insertion, payload deployment and multi-stage mission planning are not yet available."))
 	_add_action("OPEN FLIGHT PLANNER", func() -> void: show_page("PLANNER"), not vehicle_config.is_empty())
 	
 
@@ -409,7 +409,7 @@ func _build_planner() -> void:
 	_add_body("READINESS: " + str(plan.readiness), THEME.SUCCESS if ready else THEME.ERROR)
 	for issue in plan.issues:
 		_add_body("• " + issue, THEME.ERROR)
-	_add_action("LAUNCH WITH AUTOPILOT", func() -> void: _launch_planned_mission(true, plan), ready and not planar_runtime_mode)
+	_add_action("LAUNCH WITH AUTOPILOT", func() -> void: _launch_planned_mission(true, plan), ready)
 	if planar_runtime_mode:
 		_add_body("AUTOPILOT UNAVAILABLE: this 2D runtime does not yet have validated guidance for the selected profile.", THEME.MUTED)
 	_add_action("LAUNCH WITH MANUAL CONTROL", func() -> void: _launch_planned_mission(false, plan), ready)
