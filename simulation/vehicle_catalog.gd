@@ -34,6 +34,11 @@ func load_data(data: Dictionary) -> bool:
 			load_error = "Missing or duplicate component ID"
 			return false
 		components[component_id] = component_entry.duplicate(true)
+	for component_id in components:
+		var engine_component_id := str(components[component_id].get("engine_component_id", ""))
+		if not engine_component_id.is_empty() and not components.has(engine_component_id):
+			load_error = "Component references missing engine definition: " + engine_component_id
+			return false
 	for family_entry in data.get("families", []):
 		if not family_entry is Dictionary:
 			load_error = "Invalid vehicle family definition"
