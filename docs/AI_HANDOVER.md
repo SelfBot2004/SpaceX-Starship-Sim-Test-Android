@@ -7,14 +7,14 @@
 
 - Repository: `SelfBot2004/SpaceX-Starship-Sim-Test-Android`
 - Working branch: `development`
-- Current branch HEAD / this handover checkpoint commit: `dc6dc15349027fcd69815b928afbf5edefae5a09` (8 Dec 2026).
+- Last repository HEAD inspected immediately before this final handover update: `dc6dc15349027fcd69815b928afbf5edefae5a09`. This handover refresh is committed separately; refresh the branch HEAD before relying on this historical checkpoint.
 - Latest source-code commit currently identified: `20c2bdfe9e399505b5d92a74621b9d4e69c6dde8` (8 Dec 2026, 22:37 UTC).
 - Commits after the source-code commit are documentation-only handover/logging updates. No later simulation/vehicle source changes were found in the checked commit history.
-- Latest workflow observed at final refresh: [#1055](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48184296527), run ID `48184296527`, on the immediately preceding documentation commit `77a27cdd70694380decf3454015b408cb8aa6941`; status was **in progress**. It does not validate the current HEAD `dc6dc15349027fcd69815b928afbf5edefae5a09`.
-- Runs #1052–#1054 were cancelled or superseded during successive documentation pushes. No completed CI result for the current handover HEAD was observed at the final refresh.
+- Latest workflow observed at final refresh: [#1056](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48184338842), run ID `48184338842`, on documentation commit `dc6dc15349027fcd69815b928afbf5edefae5a09`; status was **in progress**. It does not validate any subsequent handover-only commit.
+- Runs #1052–#1055 were cancelled or superseded during successive documentation pushes. No completed CI result for the handover commit itself was observed at the final refresh.
 - Previous source validation [#1045](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48178459007) **FAILED** on source commit `20c2bdfe9e399505b5d92a74621b9d4e69c6dde8`.
 - No successful APK artifact or physical Galaxy A15 device validation has been established.
-- The current handover commit may trigger CI asynchronously; no result for this exact HEAD is recorded yet. **Refresh branch HEAD and latest workflow runs before continuing**; do not assume any pending/in-progress run above validates the current HEAD.
+- This documentation refresh creates another commit and may trigger CI asynchronously. No result for that new commit is recorded in this snapshot. **Refresh branch HEAD and latest workflow runs before continuing**; do not assume any pending/in-progress run above validates the current HEAD.
 
 ## Exact current test state
 
