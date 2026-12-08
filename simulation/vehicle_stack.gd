@@ -90,6 +90,7 @@ func arm_hot_staging() -> bool:
 	if not upper.attached or upper.propellant_mass_kg <= 0.0:
 		return false
 	upper.engines_ignited = true
+	upper.engine_ignition_count = maxi(1, upper.engine_ignition_count)
 	upper.throttle = 0.0
 	hot_staging_armed = true
 	events.append({"event": "UPPER_STAGE_PREIGNITION", "stage_id": upper.stage_id})
