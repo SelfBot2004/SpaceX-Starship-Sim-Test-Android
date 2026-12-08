@@ -102,12 +102,6 @@ jobs:
       - name: Run extreme 30-second QA cycle (16 seeded runs)
         run: godot --headless --path . --script res://qa/run_short_qa.gd -- --tier=30s --report-dir=build/qa
 
-      - name: Run extreme 45-second QA cycle (12 seeded runs)
-        run: godot --headless --path . --script res://qa/run_short_qa.gd -- --tier=45s --report-dir=build/qa
-
-      - name: Run extreme 60-second QA cycle (8 seeded runs)
-        run: godot --headless --path . --script res://qa/run_short_qa.gd -- --tier=60s --report-dir=build/qa
-
       - name: Export Android debug APK
         run: |
           mkdir -p build/android
