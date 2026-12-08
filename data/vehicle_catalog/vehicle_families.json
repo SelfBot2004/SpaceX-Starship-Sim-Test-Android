@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "description": "Research-backed family index plus first-pass component assemblies. Only published values are numeric; unavailable stage masses and geometry remain null. New Glenn has been added as a distinct researched family.",
+  "description": "Research-backed family index plus first-pass component assemblies. Published values retain evidence classes; unknown stage masses and performance maps remain null. Neutron is versioned by dated public design revision.",
   "rules": {
     "family_base": "Each family owns one canonical assembly definition.",
     "variant_inheritance": "Variants inherit the canonical assembly and apply explicit field patches.",
@@ -1534,6 +1534,199 @@
           "content_type": "suborbital_vehicle"
         }
       ]
+    },
+    {
+      "family_id": "neutron",
+      "display_name": "Neutron",
+      "base_assembly_id": "neutron.base",
+      "variants": [
+        {
+          "variant_id": "neutron.revision_a_2021",
+          "display_name": "Neutron 2021 early concept",
+          "inherits": null,
+          "assembly_base": "neutron.2021_concept",
+          "variant_patch": {
+            "design_revision": "2021_public_concept",
+            "vehicle_class": "partially_reusable_medium_lift_orbital",
+            "historical_status": "development_concept_unflown",
+            "evidence_status": "EARLY_PUBLIC_CONCEPT",
+            "overall": {
+              "height_m": null,
+              "diameter_m": null,
+              "fairing_diameter_m": null,
+              "liftoff_mass_kg": null
+            },
+            "propellant": "LOX/methane",
+            "notes": [
+              "Early public concept; approximately 40 m and 5 m-class fairing reported in the dated comparison.",
+              "Seven Archimedes engines shown in the early concept; do not substitute the later nine-engine cluster.",
+              "Stage masses, propellant loads and engine performance curves remain unpublished in this research baseline."
+            ]
+          },
+          "component_instances": [
+            {
+              "component_id": "stage.neutron.first.2021",
+              "count": 1,
+              "placement": {
+                "stack_order": 0
+              }
+            },
+            {
+              "component_id": "stage.neutron.second",
+              "count": 1,
+              "placement": {
+                "stack_order": 1
+              }
+            },
+            {
+              "component_id": "fairing.neutron.hungry_hippo",
+              "count": 1,
+              "placement": {
+                "attachment": "integrated_with_first_stage",
+                "jettisoned": false
+              }
+            }
+          ],
+          "assembly_status": "PARTIALLY_ASSEMBLED",
+          "inheritance_status": "DATED_CONCEPT_BASELINE",
+          "content_type": "launch_vehicle"
+        },
+        {
+          "variant_id": "neutron.revision_b_2022",
+          "display_name": "Neutron 2022 redesigned concept",
+          "inherits": null,
+          "assembly_base": "neutron.2022_concept",
+          "variant_patch": {
+            "design_revision": "2022_investor_day_redesign",
+            "vehicle_class": "partially_reusable_medium_lift_orbital",
+            "historical_status": "development_concept_unflown",
+            "evidence_status": "PUBLIC_DESIGN_REVISION",
+            "overall": {
+              "height_m": 42,
+              "diameter_m": null,
+              "fairing_diameter_m": null,
+              "liftoff_mass_kg": null
+            },
+            "propellant": "LOX/methane",
+            "fairing": {
+              "architecture": "two_hinged_halves",
+              "hinge_hubs": 2,
+              "retained_with_first_stage": true
+            },
+            "recovery": {
+              "modes": [
+                "return_to_launch_site",
+                "downrange_ocean_platform"
+              ],
+              "status": "design_concept"
+            },
+            "notes": [
+              "Nine-engine first-stage cluster replaces the early seven-engine concept.",
+              "2022 public material described a larger first stage and revised two-half Hungry Hippo fairing architecture.",
+              "Payload and recovery figures remain dated design targets, not demonstrated capability."
+            ]
+          },
+          "component_instances": [
+            {
+              "component_id": "stage.neutron.first.2022",
+              "count": 1,
+              "placement": {
+                "stack_order": 0
+              }
+            },
+            {
+              "component_id": "stage.neutron.second",
+              "count": 1,
+              "placement": {
+                "stack_order": 1
+              }
+            },
+            {
+              "component_id": "fairing.neutron.hungry_hippo",
+              "count": 1,
+              "placement": {
+                "attachment": "integrated_with_first_stage",
+                "jettisoned": false
+              }
+            }
+          ],
+          "assembly_status": "PARTIALLY_ASSEMBLED",
+          "inheritance_status": "DATED_CONCEPT_BASELINE",
+          "content_type": "launch_vehicle"
+        },
+        {
+          "variant_id": "neutron.revision_c_2025",
+          "display_name": "Neutron 2025 Payload User's Guide baseline",
+          "inherits": null,
+          "assembly_base": "neutron.2025_pug_v1",
+          "variant_patch": {
+            "design_revision": "2025_payload_users_guide_v1",
+            "vehicle_class": "partially_reusable_medium_lift_orbital",
+            "historical_status": "development_vehicle_unflown",
+            "evidence_status": "MANUFACTURER_PUBLISHED_DESIGN_TARGET",
+            "overall": {
+              "height_m": 43,
+              "diameter_m": 7,
+              "fairing_diameter_m": 5.5,
+              "liftoff_mass_kg": 480000
+            },
+            "propellant": "LOX/methane",
+            "performance": {
+              "leo_payload_kg_reusable": 13000,
+              "leo_payload_kg_expendable": 15000,
+              "tli_payload_kg": 2000,
+              "performance_status": "manufacturer_design_targets",
+              "conditions": "Payload guide mission assumptions apply; orbit, inclination and recovery condition must be shown in planner."
+            },
+            "fairing": {
+              "architecture": "Hungry Hippo",
+              "diameter_m": 5.5,
+              "retained_with_first_stage": true,
+              "opens_for_payload_access": true,
+              "jettisoned": false
+            },
+            "recovery": {
+              "modes": [
+                "return_to_launch_site",
+                "ocean_platform"
+              ],
+              "status": "design_intent_not_flight_proven"
+            },
+            "notes": [
+              "The January 2025 Payload User's Guide gives a 5.5 m fairing; the public overview has also listed 5 m. Preserve this as a source revision discrepancy.",
+              "Nine Archimedes sea-level engines on the first stage and one Archimedes Vacuum engine on the upper stage.",
+              "Do not label payload performance or first-stage recovery as flight-proven."
+            ]
+          },
+          "component_instances": [
+            {
+              "component_id": "stage.neutron.first.2025",
+              "count": 1,
+              "placement": {
+                "stack_order": 0
+              }
+            },
+            {
+              "component_id": "stage.neutron.second",
+              "count": 1,
+              "placement": {
+                "stack_order": 1
+              }
+            },
+            {
+              "component_id": "fairing.neutron.hungry_hippo",
+              "count": 1,
+              "placement": {
+                "attachment": "integrated_with_first_stage",
+                "jettisoned": false
+              }
+            }
+          ],
+          "assembly_status": "PARTIALLY_ASSEMBLED",
+          "inheritance_status": "PUBLISHED_DESIGN_BASELINE",
+          "content_type": "launch_vehicle"
+        }
+      ]
     }
   ],
   "exclusions": [
@@ -2712,6 +2905,103 @@
         "new_shepard_technical_dossier"
       ],
       "evidence": "PUBLISHED_SYSTEM_ARCHITECTURE"
+    },
+    {
+      "component_id": "engine.neutron.archimedes",
+      "component_type": "rocket_engine",
+      "display_name": "Archimedes sea-level",
+      "propellant": "LOX/methane",
+      "cycle": "staged_combustion",
+      "source_ids": [
+        "neutron_technical_dossier",
+        "neutron_deep_technical_research"
+      ],
+      "evidence": "MANUFACTURER_PUBLISHED_ENGINE_ARCHITECTURE",
+      "performance_status": "PUBLIC_DETAILED_THRUST_AND_THROTTLE_MAP_NOT_ESTABLISHED"
+    },
+    {
+      "component_id": "engine.neutron.archimedes_vac",
+      "component_type": "rocket_engine",
+      "display_name": "Archimedes Vacuum",
+      "propellant": "LOX/methane",
+      "cycle": "staged_combustion",
+      "source_ids": [
+        "neutron_technical_dossier",
+        "neutron_deep_technical_research"
+      ],
+      "evidence": "MANUFACTURER_PUBLISHED_ENGINE_ARCHITECTURE",
+      "performance_status": "PUBLIC_DETAILED_THRUST_AND_THROTTLE_MAP_NOT_ESTABLISHED"
+    },
+    {
+      "component_id": "stage.neutron.first.2021",
+      "component_type": "stage",
+      "display_name": "Neutron 2021 concept first stage",
+      "engine_component_id": "engine.neutron.archimedes",
+      "engine_count": 7,
+      "propellant": "LOX/methane",
+      "dry_mass_kg": null,
+      "propellant_mass_kg": null,
+      "source_ids": [
+        "neutron_variant_comparison"
+      ],
+      "evidence": "DATED_EARLY_PUBLIC_CONCEPT"
+    },
+    {
+      "component_id": "stage.neutron.first.2022",
+      "component_type": "stage",
+      "display_name": "Neutron 2022 redesign first stage",
+      "engine_component_id": "engine.neutron.archimedes",
+      "engine_count": 9,
+      "propellant": "LOX/methane",
+      "dry_mass_kg": null,
+      "propellant_mass_kg": null,
+      "source_ids": [
+        "neutron_variant_comparison"
+      ],
+      "evidence": "DATED_PUBLIC_DESIGN_REVISION"
+    },
+    {
+      "component_id": "stage.neutron.first.2025",
+      "component_type": "stage",
+      "display_name": "Neutron 2025 first stage",
+      "engine_component_id": "engine.neutron.archimedes",
+      "engine_count": 9,
+      "propellant": "LOX/methane",
+      "dry_mass_kg": null,
+      "propellant_mass_kg": null,
+      "fuelled_mass_kg": null,
+      "source_ids": [
+        "neutron_technical_dossier",
+        "neutron_variant_specifications"
+      ],
+      "evidence": "MANUFACTURER_PUBLISHED_DESIGN_BASELINE"
+    },
+    {
+      "component_id": "stage.neutron.second",
+      "component_type": "stage",
+      "display_name": "Neutron upper stage",
+      "engine_component_id": "engine.neutron.archimedes_vac",
+      "engine_count": 1,
+      "propellant": "LOX/methane",
+      "dry_mass_kg": null,
+      "propellant_mass_kg": null,
+      "source_ids": [
+        "neutron_technical_dossier",
+        "neutron_variant_specifications"
+      ],
+      "evidence": "MANUFACTURER_PUBLISHED_DESIGN_BASELINE"
+    },
+    {
+      "component_id": "fairing.neutron.hungry_hippo",
+      "component_type": "reusable_integrated_payload_fairing",
+      "display_name": "Neutron Hungry Hippo reusable fairing",
+      "diameter_m": 5.5,
+      "source_ids": [
+        "neutron_technical_dossier",
+        "neutron_variant_comparison"
+      ],
+      "evidence": "MANUFACTURER_PUBLISHED_DESIGN_BASELINE",
+      "architecture": "two hinged fairing halves; retained with first stage for recovery; not jettisoned"
     }
   ]
 }
