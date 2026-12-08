@@ -1,0 +1,39 @@
+name: Asterion Rapid QA (15s / 30s / 45s / 2m)
+on:
+  push:
+    branches:
+      - feature/mobile-two-thumb-flight-ui
+    paths:
+      - "app/**"
+      - "simulation/**"
+      - "data/**"
+      - "scenes/**"
+      - "qa/**"
+      - "project.godot"
+      - "assets/**"
+      - ".github/workflows/qa-rapid.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: asterion-rapid-qa-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  rapid-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    container:
+      image: barichello/godot-ci:4.4.1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Run four escalating rapid QA tiers
+        run: bash qa/run_rapid_qa.sh
+      - name: Upload rapid QA ledger
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapid-qa-ledger-${{ github.sha }}
+          path: artifacts/rapid-qa-ledger.jsonl
+          if-no-files-found: warn
+          retention-days: 30
