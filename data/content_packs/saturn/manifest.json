@@ -2,7 +2,7 @@
   "schema_version": 1,
   "pack_id": "saturn",
   "version": "0.1.0",
-  "display_name": "Saturn V Apollo 16 reference configuration",
+  "display_name": "Saturn V Apollo 16 executable lunar mission",
   "dependencies": [
     "base"
   ],
@@ -65,7 +65,7 @@
   "mission_profiles": [
     {
       "id": "saturn.apollo16_lunar_mission",
-      "display_name": "Saturn V — Apollo 16 reference configuration",
+      "display_name": "Saturn V — Apollo 16 lunar injection",
       "features": [
         "base.feature.autopilot",
         "base.feature.flight_plan",
@@ -77,7 +77,7 @@
       "compatible_launchpads": [
         "saturn.kennedy_lc39a"
       ],
-      "flight_plan_id": "saturn.saturn_v_earth_orbit_test"
+      "flight_plan_id": "saturn.saturn_v_apollo16_lunar_mission"
     }
   ],
   "api_version": 1
