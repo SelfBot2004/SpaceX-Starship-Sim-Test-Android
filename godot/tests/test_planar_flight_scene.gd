@@ -16,8 +16,9 @@ func _initialize() -> void:
 	var state = scene.get("flight_state")
 	var initial_position: Vector2 = state.position_m
 	scene.set("camera_offset", Vector2(120.0, -45.0))
+	scene.call("_update_camera_follow", 1.0 / 60.0)
 	if not state.position_m.is_equal_approx(initial_position):
-		push_error("Changing presentation camera offset must not alter simulation state.")
+		push_error("Camera offset and altitude tracking must not alter simulation state.")
 		quit(1)
 	scene.set("engine_enabled", true)
 	scene.set("throttle", 0.85)
