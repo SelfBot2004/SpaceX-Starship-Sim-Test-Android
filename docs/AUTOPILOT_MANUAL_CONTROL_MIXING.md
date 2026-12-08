@@ -16,7 +16,7 @@ Manual staging is also allowed without disabling the plan. If the pilot stages b
 
 ## Data binding
 
-The active flight-plan step supplies target_altitude_m, target_pitch_rad, max_throttle and gravity_turn_exponent to the autopilot. The gravity-turn target is shaped against the configured target altitude and exponent; it no longer assumes a hard-coded 80 km target. The plan validator rejects non-finite or out-of-range pitch, throttle and turn-shape values.
+The active flight-plan step supplies target_altitude_m, target_pitch_rad, max_throttle and gravity_turn_exponent to ascent guidance. The gravity-turn target is shaped against the configured target altitude and exponent; it no longer assumes a hard-coded 80 km target. Orbital insertion, entry, powered landing and booster recovery controllers also accept phase-specific targets and gains from their own plan step, including catch-envelope and transition altitudes. The plan validator rejects non-finite or out-of-range guidance values. All four specialised controller configurations are included in flight snapshots.
 
 Standalone autopilot operation is supported independently of a running flight plan. Guidance state and its active target parameters are persisted in flight snapshots.
 
