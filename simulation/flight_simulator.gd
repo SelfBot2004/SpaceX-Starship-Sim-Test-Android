@@ -160,9 +160,9 @@ func configure_catalog_content(variant_id: String, runtime_report: Dictionary, l
 	if not configure_content(rocket_definition, launchpad_definition, profile_id, feature_ids, pack_versions):
 		return false
 	selected_vehicle_variant_id = variant_id
-	if variant_id == "saturn.saturn_v" and profile_id == "saturn.apollo16_lunar_mission":
+	if variant_id == "saturn.saturn_v" and profile_id in ["saturn.apollo16_lunar_mission", "saturn.profile.apollo16_reference"]:
 		flight_plan = FlightPlanModel.new()
-		flight_plan.configure_saturn_v_earth_orbit_test()
+		flight_plan.configure_saturn_v_apollo16_lunar_mission()
 	return true
 
 func has_feature(feature_id: String) -> bool:
