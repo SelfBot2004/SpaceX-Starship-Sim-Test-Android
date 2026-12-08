@@ -140,7 +140,7 @@ func _run() -> void:
 	test_stage.propellant_mass_kg = 100000.0
 	test_stage.thrust_n = 2000000.0
 	test_stage.specific_impulse_s = 330.0
-	test_stack.stages = [test_stage]
+	test_stack.stages.append(test_stage)
 	test_stack.active_stage_index = 0
 	sim.configure_stage_stack(test_stack)
 	sim.vehicle.position_m = Vector2(0.0, 0.0)
