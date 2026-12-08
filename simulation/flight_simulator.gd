@@ -919,5 +919,7 @@ func from_dict(data: Dictionary) -> bool:
 	for sample in history.slice(history_start):
 		if sample is Dictionary:
 			telemetry_history.append(sample.duplicate(true))
+	flight_recorder.begin_session("flight-load-%d" % Time.get_ticks_usec(), selected_mission_profile_id)
+	flight_recorder.mark_event("FLIGHT_SNAPSHOT_LOADED", vehicle.time_s, {"rocket_id": selected_rocket_id, "launchpad_id": selected_launchpad_id})
 	last_recorded_stack_event_index = stack.events.size()
 	return true
