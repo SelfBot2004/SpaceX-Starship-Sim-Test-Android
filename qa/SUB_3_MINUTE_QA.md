@@ -23,9 +23,9 @@ Each case runs for its named wall-clock duration while advancing the simulation 
 - 5 UI and touch-control structural smoke checks
 - 5 flight physics and propulsion checks
 - 5 staging/state-transition checks
-- 3 flight-view/camera-host checks
-- 3 engine failure checks
-- 3 serialization/reset/lifecycle checks
+- 3 flight-view host checks
+- 3 engine-failure handling checks
+- 3 serialization and state-restore checks
 - 4 seeded randomized regression checks
 
 ## Strict evidence rules
