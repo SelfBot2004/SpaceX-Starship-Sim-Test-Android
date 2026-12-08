@@ -52,9 +52,7 @@ func update(state: PlanarFlightState, environment: Dictionary, delta_s: float) -
 	var engine_start_confirmed := bool(environment.get("engine_start_confirmed", false))
 	var capture_confirmed := bool(environment.get("capture_confirmed", false))
 	var thrust_per_engine := maxf(float(environment.get("thrust_per_engine_n", 0.0)), 0.0)
-	var isp := maxf(float(environment.get("specific_impulse_s", 0.0)), 1.0)
 	var min_throttle := clampf(float(environment.get("minimum_throttle", 0.4)), 0.0, 1.0)
-	var max_flap_rate := maxf(float(environment.get("flap_rate_rad_s", max_flap_rate_rad_s)), 0.0)
 	var available_thrust := thrust_per_engine * float(engines_available)
 
 	if phase in [PHASE_IDLE, PHASE_CAPTURED, PHASE_ABORTED, PHASE_MISSED]:
@@ -98,17 +96,18 @@ func update(state: PlanarFlightState, environment: Dictionary, delta_s: float) -
 		PHASE_ENGINE_START:
 			engine_start_request = true
 			selected_engines = mini(3, engines_available)
-			if engine_start_confirmed and selected_engines > 0 and available_thrust > state.mass_kg * gravity * 1.05:
+			if engine_start_confirmed and selected_engines > 0 and thrust_per_engine * float(selected_engines) > state.mass_kg * gravity * 1.05:
 				phase = PHASE_LANDING_FLIP
 				phase_elapsed_s = 0.0
 			elif phase_elapsed_s > engine_start_timeout_s:
 				return _abort("Landing engine start was not confirmed before timeout.")
 			else:
-				return _commands(0.0, selected_engines, PI * 0.5, 0.0, true, false)
+				return _commands(0.0, selected_engines, PI * 0.5, _attitude_controller(state, PI * 0.5), true, false)
 		PHASE_LANDING_FLIP:
 			target_attitude = 0.0
 			selected_engines = mini(3, engines_available)
-			if selected_engines <= 0 or available_thrust < state.mass_kg * gravity * 1.05:
+			throttle = 0.72
+			if selected_engines <= 0 or thrust_per_engine * float(selected_engines) < state.mass_kg * gravity * 1.05:
 				return _abort("Insufficient confirmed engine thrust for landing flip.")
 			if absf(_attitude_error(0.0, state.attitude_rad)) <= 3.0 * DEG_TO_RAD and absf(state.angular_velocity_rad_s) <= 3.0 * DEG_TO_RAD:
 				phase = PHASE_LANDING_BURN
