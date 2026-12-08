@@ -178,11 +178,14 @@ Use a clean implementation boundary: upstream code is a reference or a small lic
 
 ## 8. Immediate next tasks
 
-1. Complete the code-reuse audit of the MIT 2D rocket simulator, Godot 4.7 Astrarium, SFSim, Human Space Program and relevant SFS mods.
-2. Choose the minimum set of algorithms to port; do not import a whole game.
-3. Define the new simulation-state schema and 2D coordinate conventions.
-4. Build the Phase 1 vertical slice before expanding the builder or world.
-5. Run a short, deterministic flight regression suite after each physics change.
+The original scaffold-first tasks below have been superseded by the live implementation ledger. Current priorities on the mobile UI feature branch are:
+
+1. Get the latest Godot 4.4.1 headless CI run to complete; fix parser, runtime and regression failures rather than treating queued or cancelled jobs as evidence.
+2. Finish the state/action audit for entry burns, engine cut-off, stage handoff, catch attempts and independent booster recovery.
+3. Validate save/load invariants and controller hand-off across all guidance phases.
+4. Connect the global launch-site catalogue to playable launch configuration, or keep it explicitly marked as research-only until then.
+5. Complete the Earth/space renderer, branded loading/main-menu flow and remaining launchpad/vehicle-specific artwork.
+6. Run the full automated flight campaign, then the physical Galaxy A15 acceptance suite. CI is not device validation.
 
 ## 9. Scope decision log
 
@@ -220,12 +223,12 @@ The QA foundation carries forward the prior system:
 - The 10-test physical Galaxy A15 acceptance suite, recorded separately from CI and emulator checks.
 - Optional Cloudflare reporting to the existing D1 `debugtest` database and R2 `appdebugtest` bucket. Cloud ingestion is not configured or claimed live in this scaffold; local evidence remains authoritative.
 
-Current QA status: bootstrap smoke test is implemented but not yet executed; complete-flight campaign is BLOCKED until the new simulation runner exists; all physical-device tests are NOT RUN. See `qa/README.md` and `qa/DEVICE_ACCEPTANCE.md`.
+Current QA status: multiple headless regression scripts and bounded GitHub Actions workflows are implemented. The latest mobile UI workflow is queued/pending; earlier runs were cancelled by subsequent commits. No green result is claimed. The 40–80 complete-flight campaign runner is not yet implemented, and all physical Galaxy A15 acceptance tests remain NOT RUN. See `qa/README.md` and `qa/DEVICE_ACCEPTANCE.md`.
 
 
-## 13. Execution game plan — implementation order
+## 13. Original execution game plan — historical milestone order
 
-This is the active task order. Work top-to-bottom; each milestone must leave the project runnable and add automated evidence.
+The Gate A–I sequence below records the original implementation order. It is now a historical planning reference, not a statement that the current repository is still at Gate A. Use the live implementation ledger and the immediate tasks in Section 8 to determine current work. Work remains on the specifically authorised feature branch until the user approves a merge.
 
 ### Gate A — make the scaffold genuinely buildable
 1. Run GitHub Actions and fix project/config/import/export issues until a debug APK artifact is produced.
@@ -294,7 +297,7 @@ Exit: cohesive sandbox with launch, ship-return and booster-recovery loops acces
 Exit: documented green regression campaign, required device tests passed or explicitly waived, no critical/high blockers, verified release artifact and licence notices.
 
 ### Work discipline
-- One small, reviewable change set per task; stay on development until explicit merge approval.
+- One small, reviewable change set per task; stay on `development` or a specifically authorised child feature branch until explicit merge approval.
 - Never delete the preserved research archive or import entire upstream game frameworks.
 - Do not build the full UI before the state contract exists; temporary debug controls are acceptable.
 - Every new physics behaviour gets at least one nominal and one failure regression case.
@@ -302,16 +305,18 @@ Exit: documented green regression campaign, required device tests passed or expl
 - QA findings create proposals and regression cases; they do not silently auto-edit or merge code.
 - If a gate fails, fix it before expanding scope. Never report a feature/build/flight/upload/device test complete without evidence.
 
-### Current execution position
-- Repository cleanup and research retention: completed.
-- Android application and QA scaffold: committed; CI result still requires verification.
-- Initial code-reuse candidate audit: completed; exact source commits and file-level records must be pinned before copying code.
-- Simulation state contract: not started.
-- Flight physics and playable gameplay: not started.
-- Automated flight campaign: blocked until simulation scenarios exist.
-- Physical-device acceptance: not run until a suitable APK and playable systems exist.
+### Current execution position — mobile UI feature branch
+- Android portrait application shell, diagnostics, export preset and fixed-step 2D simulation: implemented; export and runtime still require successful CI verification.
+- Playable Starship/Super Heavy prototype: manual throttle, pitch/axial roll, stage ignition/separation, ascent autopilot, flight plans, orbital/entry/landing guidance and independent booster recovery are implemented as prototype systems.
+- Mobile UI: bottom-docked two-thumb controls, phase-aware action button, compact telemetry and hidden-by-default advanced panel are implemented. The entry-burn/staging/catch action paths are under active regression testing.
+- Simulation contracts and repeatable scenario fixtures: implemented; the 40–80 complete-flight campaign runner remains outstanding.
+- Global launch locations: catalogue and registry exist, but the selector and geographic launch initialisation are not connected to runtime.
+- World presentation: Starbase-focused sprite renderer exists; a persistent globe/recognisable continents/variable galaxies and site-specific launch environments remain unfinished.
+- Branded presentation: geometric emblem exists; loading screen and main menu remain unfinished.
+- CI: latest mobile workflow is queued/pending, with earlier superseded runs cancelled. No test suite is currently claimed green.
+- Physical Galaxy A15 testing, Android navigation-inset validation, APK installation and performance/thermal profiling: NOT RUN.
 
-**Immediate next task: Gate A.** Verify the scaffold can export a CI APK. Then proceed to Gate B and Gate C without building the full editor or environment prematurely.
+**Immediate next task:** complete the current CI run and resolve any failures, then continue the simulation/save-state audit and connect the remaining player-facing systems. Do not merge this branch without explicit approval.
 
 
 ## 13. Live implementation ledger — 7 December 2026
