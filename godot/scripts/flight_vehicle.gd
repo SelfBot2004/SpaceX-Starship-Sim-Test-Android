@@ -1319,6 +1319,19 @@ func _update_variant_flight(delta: float, gravity: float, thrust_per_engine: flo
 
 
 
+
+func _apply_kord_engine_monitoring() -> void:
+	if active_stage_order != 0 or engine_running.size() < 30 or autopilot_phase != "ASCENT": return
+	for i in range(15):
+		var opposite := i + 15
+		if engine_running[i] != engine_running[opposite]:
+			engine_running[i] = false
+			engine_running[opposite] = false
+			last_flight_event = "KORD_PAIRED_ENGINE_SHUTDOWN"
+			last_flight_event_detail = "failed_pair=%d_%d;T_plus_s=%.2f" % [i+1,opposite+1,mission_elapsed_s]
+			flight_event_sequence += 1
+
+
 func _profile_event_time(event_name: String) -> float:
 	for event in active_flight_sequence_template.get("events",[]):
 		if str(event.get("event","")) == event_name and event.get("t_plus_s",null) != null:
@@ -1559,6 +1572,8 @@ func _physics_process(delta: float) -> void:
 		mission_elapsed_s += delta
 		if selected_variant_id != "starship_v3_solo_bellyflop_test":
 			_advance_profile_events()
+			if selected_autopilot_mode == "KORD_ENGINE_MONITORING":
+				_apply_kord_engine_monitoring()
 
 	# Guidance runs before aerodynamics so flap and thrust-vector commands affect this physics step.
 	if control_mode == "AUTOPILOT":
@@ -2146,6 +2161,7 @@ func start_planned_flight(plan: Dictionary) -> void:
 			"CAPSULE_ABORT": preferred_mode = "CAPSULE_ABORT"
 			"CAPSULE": preferred_mode = "ASCENT_AND_STAGING"
 			"BALLISTIC": preferred_mode = "BALLISTIC_GUIDANCE"
+			"TEST": preferred_mode = "KORD_ENGINE_MONITORING" if allowed_modes.has("KORD_ENGINE_MONITORING") else "ASCENT_AND_STAGING"
 			"SUBORBITAL": preferred_mode = "SUBORBITAL_TEST_GUIDANCE" if allowed_modes.has("SUBORBITAL_TEST_GUIDANCE") else "ASCENT_AND_STAGING"
 			_: preferred_mode = "ORBITAL_INSERTION" if str(profile.get("trajectory_class", "")) == "ORBITAL" else "ASCENT_AND_STAGING"
 		if not allowed_modes.has(preferred_mode):
