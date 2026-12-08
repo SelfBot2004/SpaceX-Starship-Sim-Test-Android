@@ -977,14 +977,20 @@ func _execute_profile_event(event: Dictionary) -> void:
 				autopilot_phase = "ENTRY"
 		"ENTRY_BURN":
 			for i in range(engine_running.size()): engine_running[i] = true
-			autopilot_phase = "ENTRY"
+			autopilot_phase = "ENTRY_BURN"
+			autopilot_hold_timer_s = 0.0
 		"LANDING_BURN", "BOOSTER_LANDING_BURN":
 			for i in range(engine_running.size()): engine_running[i] = true
 			autopilot_phase = "LANDING"
-		"BOOSTER_CAPTURE", "SHIP_CAPTURE", "CAPSULE_LANDED":
+		"CAPSULE_LANDED":
 			shutdown_all_engines()
 			autopilot_phase = "LANDED"
 			touchdown_detected = true
+		"BOOSTER_CAPTURE", "SHIP_CAPTURE", "HELICOPTER_CAPTURE":
+			pass
+		"BOOSTBACK_CUTOFF":
+			shutdown_all_engines()
+			autopilot_phase = "ENTRY"
 		"CAPSULE_DESCENT", "CAPSULE_PARACHUTE":
 			shutdown_all_engines()
 			autopilot_phase = "PARACHUTE_DESCENT"
@@ -1065,6 +1071,15 @@ func _begin_variant_stage_separation(next_order: int, resume_phase: String) -> v
 
 
 func _update_variant_flight(delta: float, gravity: float, thrust_per_engine: float) -> void:
+	if autopilot_phase == "LUNAR_INJECTION":
+		throttle_command = 1.0
+		return
+	if autopilot_phase == "LUNAR_TRANSFER":
+		throttle_command = 0.0
+		return
+	if selected_variant_id.begins_with("new_shepard_") and selected_flight_type == "BOOSTER_RECOVERY":
+		_update_new_shepard_booster_recovery(delta,gravity,thrust_per_engine)
+		return
 	if autopilot_phase == "STAGE_SEPARATION":
 		throttle_command = 0.0
 		autopilot_hold_timer_s += delta
