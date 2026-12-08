@@ -16,6 +16,7 @@ func _run() -> void:
 	for node_path in ["FlightView", "TelemetryPanel", "FlightControls", "AdvancedPanel"]:
 		if root.get_node_or_null(node_path) == null:
 			failures.append("Missing expected UI node: %s" % node_path)
+	var viewport_size := root.get_viewport_rect().size
 	var action := root.get_node_or_null("FlightControls/FlightControlLayout/ContextAction") as Button
 	if action == null or action.text != "IGNITE ENGINES":
 		failures.append("Contextual action button did not initialise to IGNITE ENGINES")
@@ -56,11 +57,17 @@ func _run() -> void:
 		failures.append("Bottom flight-control dock is missing")
 	else:
 		var dock_rect := dock.get_global_rect()
-		var viewport_size := root.get_viewport_rect().size
 		if dock_rect.size.y < 300.0:
 			failures.append("Bottom dock is too short for its touch controls")
 		if dock_rect.position.y + dock_rect.size.y > viewport_size.y - 20.0:
 			failures.append("Bottom dock overlaps the reserved Android navigation margin")
+	var action_rect := action.get_global_rect() if action != null else Rect2()
+	if action == null or action_rect.size.y < 48.0 or action_rect.size.x < viewport_size.x * 0.75:
+		failures.append("Primary contextual action is too small to remain clearly visible and tappable")
+	var throttle_up := root.get("throttle_up_button") as Button
+	var throttle_down := root.get("throttle_down_button") as Button
+	if throttle_up == null or throttle_down == null or throttle_up.size.x < 56.0 or throttle_up.size.y < 56.0 or throttle_down.size.x < 56.0 or throttle_down.size.y < 56.0:
+		failures.append("Right-thumb throttle buttons are smaller than the mobile acceptance minimum")
 	var joystick := root.get_node_or_null("FlightControls/FlightControlLayout/ThumbControls/SteeringColumn/SteeringJoystick")
 	if joystick == null or not joystick.has_signal("steering_changed"):
 		failures.append("Two-axis steering joystick or signal is missing")
