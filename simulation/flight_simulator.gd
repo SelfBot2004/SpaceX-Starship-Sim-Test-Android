@@ -413,8 +413,9 @@ func set_autopilot_enabled(enabled: bool) -> void:
 
 func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: float = 0.0, manual_roll_command: float = 0.0, manual_input: Dictionary = {}) -> Dictionary:
 	var dt := clampf(delta_time_s, 0.0, 0.1)
+	var simulation_substeps := 1
 	if plan_running and current_step_index < flight_plan.steps.size() and str(flight_plan.steps[current_step_index].get("action", "")) == "COAST":
-		dt *= clampf(float(flight_plan.steps[current_step_index].get("time_scale", 1.0)), 1.0, 10.0)
+		simulation_substeps = clampi(roundi(float(flight_plan.steps[current_step_index].get("time_scale", 1.0))), 1, 10)
 	var throttle := clampf(manual_throttle, 0.0, 1.0)
 	var pitch := manual_pitch_rad
 	if autopilot_enabled and entry_guidance_active and not manual_override:
@@ -464,7 +465,8 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 	if ship_caught:
 		sample = vehicle.telemetry()
 	else:
-		sample = vehicle.step(dt, throttle, pitch, Vector2.ZERO, feed_limit, gimbal_command, manual_roll_command)
+		for substep in range(simulation_substeps):
+			sample = vehicle.step(dt, throttle, pitch, Vector2.ZERO, feed_limit, gimbal_command, manual_roll_command)
 	var burned := maxf(0.0, before_propellant - vehicle.propellant_kg)
 	var active = stack.active_stage()
 	if active != null and active.attached:
@@ -478,7 +480,8 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 		var detached_record: Dictionary = detached_stage_bodies[detached_index]
 		var older_body = detached_record.get("body")
 		if older_body != null:
-			older_body.step(dt, 0.0, older_body.attitude_rad, Vector2.ZERO, -1.0, 0.0, 0.0)
+			for substep in range(simulation_substeps):
+				older_body.step(dt, 0.0, older_body.attitude_rad, Vector2.ZERO, -1.0, 0.0, 0.0)
 	if booster_body != null:
 		var booster_throttle := 0.0
 		var booster_pitch := booster_body.attitude_rad
@@ -495,7 +498,8 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 				sample["booster_catch_tower"] = selected_booster_tower_id
 				sample["booster_catch_reasons"] = catch_result.get("reasons", [])
 		if not booster_caught:
-			booster_body.step(dt, booster_throttle, booster_pitch, Vector2.ZERO, -1.0, 0.0, 0.0)
+			for substep in range(simulation_substeps):
+				booster_body.step(dt, booster_throttle, booster_pitch, Vector2.ZERO, -1.0, 0.0, 0.0)
 	sample["autopilot_active"] = autopilot_enabled and (autopilot.mode != AutopilotModel.Mode.OFF or landing_guidance_active or orbital_guidance_active or entry_guidance_active or booster_recovery_active) and not manual_override
 	sample["autopilot_enabled"] = autopilot_enabled
 	sample["manual_control_active"] = bool(manual_input.get("throttle_active", false)) or bool(manual_input.get("pitch_trim_active", false)) or bool(manual_input.get("gimbal_active", false)) or absf(manual_roll_command) > 0.0001
