@@ -31,6 +31,9 @@ func _run() -> void:
 	restart_stage.propellant_mass_kg = 5000.0
 	restart_stage.thrust_n = 920000.0
 	restart_stage.engine_count = 1
+	restart_stage.height_m = 20.0
+	restart_stage.diameter_m = 5.0
+	restart_stage.attached_component_dimensions.append({"component_id": "test_instrument_unit", "height_m": 1.0, "diameter_m": 5.0, "position": "above"})
 	restart_stage.engine_restart_capable = true
 	restart_stage.max_engine_restarts = 1
 	restart_stack.stages = [restart_stage]
@@ -45,6 +48,7 @@ func _run() -> void:
 	var restored_restart_stack = Stack.new()
 	_check(restored_restart_stack.from_dict(restart_stack.to_dict()), "Upper-stage restart state survives stack save and restore")
 	_check(restored_restart_stack.active_stage().engine_ignition_count == 2 and restored_restart_stack.active_stage().engine_restart_count == 1, "Restored restart and total ignition counters remain exact")
+	_check(is_equal_approx(restored_restart_stack.active_stage().height_m, 20.0) and is_equal_approx(restored_restart_stack.active_stage().diameter_m, 5.0) and restored_restart_stack.active_stage().attached_component_dimensions.size() == 1, "Stage envelope and attached component geometry survive flight save and restore")
 	var non_restart_stack = Stack.new()
 	var non_restart_stage = Stack.StageDefinition.new()
 	non_restart_stage.stage_id = "non_restartable_test"
