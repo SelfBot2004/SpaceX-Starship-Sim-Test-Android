@@ -48,21 +48,41 @@
       "variants": [
         {
           "variant_id": "saturn.saturn_i",
-          "display_name": "Saturn I",
+          "display_name": "Saturn I (base taxonomy entry)",
           "inherits": null,
-          "variant_patch": {},
+          "variant_patch": {
+            "note": "Select Block I or Block II below; stage and upper-stage geometry differ."
+          },
           "component_instances": [],
           "inheritance_status": "UNASSESSED",
-          "content_type": "launch_vehicle"
+          "content_type": "launch_vehicle",
+          "assembly_status": "SEE_BLOCK_VARIANTS"
         },
         {
           "variant_id": "saturn.saturn_ib",
           "display_name": "Saturn IB",
           "inherits": null,
           "variant_patch": {},
-          "component_instances": [],
+          "component_instances": [
+            {
+              "component_id": "stage.saturn.s_ib",
+              "count": 1,
+              "placement": {
+                "stack_order": 0
+              }
+            },
+            {
+              "component_id": "stage.saturn.s_ivb.j2",
+              "count": 1,
+              "placement": {
+                "stack_order": 1
+              }
+            }
+          ],
           "inheritance_status": "UNASSESSED",
-          "content_type": "launch_vehicle"
+          "content_type": "launch_vehicle",
+          "assembly_base": "saturn_ib_reference",
+          "assembly_status": "PARTIALLY_ASSEMBLED"
         },
         {
           "variant_id": "saturn.saturn_v",
@@ -111,6 +131,63 @@
           "content_type": "launch_vehicle",
           "assembly_base": "saturn_v.apollo16_reference",
           "assembly_status": "PARTIALLY_ASSEMBLED"
+        },
+        {
+          "variant_id": "saturn.saturn_i_block_i",
+          "display_name": "Saturn I Block I",
+          "inherits": null,
+          "assembly_base": "saturn_i_block_i_reference",
+          "variant_patch": {
+            "upper_stage": "S-IV with six RL10 engines",
+            "mission": "development_and_upper_stage_tests"
+          },
+          "component_instances": [
+            {
+              "component_id": "stage.saturn.s_i",
+              "count": 1,
+              "placement": {
+                "stack_order": 0
+              }
+            },
+            {
+              "component_id": "stage.saturn.s_iv",
+              "count": 1,
+              "placement": {
+                "stack_order": 1
+              }
+            }
+          ],
+          "assembly_status": "PARTIALLY_ASSEMBLED",
+          "inheritance_status": "BASE_MODEL",
+          "content_type": "launch_vehicle"
+        },
+        {
+          "variant_id": "saturn.saturn_i_block_ii",
+          "display_name": "Saturn I Block II",
+          "inherits": null,
+          "assembly_base": "saturn_i_block_ii_reference",
+          "variant_patch": {
+            "upper_stage": "S-IVB derivative with six RL10 engines"
+          },
+          "component_instances": [
+            {
+              "component_id": "stage.saturn.s_i.block2",
+              "count": 1,
+              "placement": {
+                "stack_order": 0
+              }
+            },
+            {
+              "component_id": "stage.saturn.s_ivb.saturn_i",
+              "count": 1,
+              "placement": {
+                "stack_order": 1
+              }
+            }
+          ],
+          "assembly_status": "PARTIALLY_ASSEMBLED",
+          "inheritance_status": "BASE_MODEL",
+          "content_type": "launch_vehicle"
         }
       ]
     },
@@ -130,7 +207,7 @@
         },
         {
           "variant_id": "falcon.falcon_9",
-          "display_name": "Falcon 9",
+          "display_name": "Falcon 9 Block 5 (reference baseline)",
           "inherits": null,
           "variant_patch": {
             "overall": {
@@ -141,7 +218,7 @@
               "gto_payload_max_kg": 8300,
               "mars_transfer_payload_max_kg": 4020
             },
-            "variant_label": "Block 5 reference baseline",
+            "variant_label": "Block 5",
             "recovery_modes": [
               "expendable",
               "RTLS",
@@ -220,6 +297,122 @@
           "component_role": "three_core_stack",
           "assembly_base": "falcon_heavy.block5_derived",
           "assembly_status": "PARTIALLY_ASSEMBLED"
+        },
+        {
+          "variant_id": "falcon.falcon9_v10",
+          "display_name": "Falcon 9 v1.0",
+          "inherits": null,
+          "assembly_base": "falcon9.v10",
+          "variant_patch": {
+            "variant_details": {
+              "stage_length": "short_early",
+              "interstage": "early"
+            },
+            "stage_masses": "not_published_in_research_set"
+          },
+          "component_instances": [
+            {
+              "component_id": "stage.falcon9.v10.first",
+              "count": 1,
+              "placement": {}
+            }
+          ],
+          "assembly_status": "PARTIALLY_ASSEMBLED",
+          "inheritance_status": "BASE_MODEL",
+          "content_type": "launch_vehicle"
+        },
+        {
+          "variant_id": "falcon.falcon9_v11",
+          "display_name": "Falcon 9 v1.1",
+          "inherits": null,
+          "assembly_base": "falcon9.v11",
+          "variant_patch": {
+            "variant_details": {
+              "stage_length": "stretched",
+              "engine_arrangement": "octaweb"
+            },
+            "stage_masses": "not_published_in_research_set"
+          },
+          "component_instances": [
+            {
+              "component_id": "stage.falcon9.v11.first",
+              "count": 1,
+              "placement": {}
+            }
+          ],
+          "assembly_status": "PARTIALLY_ASSEMBLED",
+          "inheritance_status": "BASE_MODEL",
+          "content_type": "launch_vehicle"
+        },
+        {
+          "variant_id": "falcon.falcon9_ft",
+          "display_name": "Falcon 9 Full Thrust / v1.2",
+          "inherits": null,
+          "assembly_base": "falcon9.ft",
+          "variant_patch": {
+            "variant_details": {
+              "densified_propellants": true,
+              "landing_legs": true,
+              "grid_fins": true
+            },
+            "stage_masses": "not_published_in_research_set"
+          },
+          "component_instances": [
+            {
+              "component_id": "stage.falcon9.ft.first",
+              "count": 1,
+              "placement": {}
+            }
+          ],
+          "assembly_status": "PARTIALLY_ASSEMBLED",
+          "inheritance_status": "BASE_MODEL",
+          "content_type": "launch_vehicle"
+        },
+        {
+          "variant_id": "falcon.falcon9_b3",
+          "display_name": "Falcon 9 Block 3",
+          "inherits": null,
+          "assembly_base": "falcon9.b3",
+          "variant_patch": {
+            "variant_details": {
+              "structure": "incremental_upgrade",
+              "propulsion": "upgraded_merlin_1d"
+            },
+            "stage_masses": "not_published_in_research_set"
+          },
+          "component_instances": [
+            {
+              "component_id": "stage.falcon9.b3.first",
+              "count": 1,
+              "placement": {}
+            }
+          ],
+          "assembly_status": "PARTIALLY_ASSEMBLED",
+          "inheritance_status": "BASE_MODEL",
+          "content_type": "launch_vehicle"
+        },
+        {
+          "variant_id": "falcon.falcon9_b4",
+          "display_name": "Falcon 9 Block 4",
+          "inherits": null,
+          "assembly_base": "falcon9.b4",
+          "variant_patch": {
+            "variant_details": {
+              "structure": "incremental_upgrade",
+              "propulsion": "upgraded_merlin_1d"
+            },
+            "stage_masses": "not_published_in_research_set"
+          },
+          "component_instances": [
+            {
+              "component_id": "stage.falcon9.b4.first",
+              "count": 1,
+              "placement": {}
+            }
+          ],
+          "assembly_status": "PARTIALLY_ASSEMBLED",
+          "inheritance_status": "BASE_MODEL",
+          "content_type": "launch_vehicle"
         }
       ]
     },
@@ -325,6 +518,36 @@
           "content_type": "launch_vehicle",
           "assembly_base": "titan_ii_glv_reference",
           "assembly_status": "PARTIALLY_ASSEMBLED"
+        },
+        {
+          "variant_id": "titan.titan_ii_missile",
+          "display_name": "Titan II missile",
+          "inherits": null,
+          "assembly_base": "titan_ii_missile_reference",
+          "variant_patch": {
+            "mission": "ballistic_missile",
+            "not_orbital_launcher": true,
+            "propellant": "N2O4/Aerozine-50",
+            "engine_marks": [
+              "LR87-AJ-5",
+              "LR91-AJ-5"
+            ]
+          },
+          "component_instances": [
+            {
+              "component_id": "stage.titan2.missile.first",
+              "count": 1,
+              "placement": {}
+            },
+            {
+              "component_id": "stage.titan2.missile.second",
+              "count": 1,
+              "placement": {}
+            }
+          ],
+          "assembly_status": "PARTIALLY_ASSEMBLED",
+          "inheritance_status": "BASE_MODEL",
+          "content_type": "launch_vehicle"
         }
       ]
     },
@@ -501,6 +724,33 @@
           "content_type": "launch_vehicle",
           "assembly_base": "soyuz_2_1b_reference",
           "assembly_status": "PARTIALLY_ASSEMBLED"
+        },
+        {
+          "variant_id": "r7.soyuz_2_1v",
+          "display_name": "Soyuz-2.1v",
+          "inherits": null,
+          "assembly_base": "soyuz_2_1v_reference",
+          "variant_patch": {
+            "strap_on_boosters": false,
+            "first_stage_engine": "NK-33",
+            "third_stage_engine": "RD-0110",
+            "upper_stage": "mission_specific"
+          },
+          "component_instances": [
+            {
+              "component_id": "stage.soyuz_2_1v.first",
+              "count": 1,
+              "placement": {}
+            },
+            {
+              "component_id": "stage.soyuz.third.rd0110",
+              "count": 1,
+              "placement": {}
+            }
+          ],
+          "assembly_status": "PARTIALLY_ASSEMBLED",
+          "inheritance_status": "BASE_MODEL",
+          "content_type": "launch_vehicle"
         }
       ]
     },
@@ -1576,6 +1826,308 @@
         "starship_vehicle_catalog"
       ],
       "evidence": "DIMENSIONS_DOCUMENTED_MASS_UNKNOWN"
+    },
+    {
+      "component_id": "engine.h1",
+      "component_type": "rocket_engine",
+      "display_name": "H-1",
+      "propellant": "LOX/RP-1",
+      "source_ids": [
+        "saturn_v_deep_technical_research"
+      ],
+      "evidence": "QUALITATIVE_PUBLIC"
+    },
+    {
+      "component_id": "engine.rl10",
+      "component_type": "rocket_engine",
+      "display_name": "RL10",
+      "propellant": "LOX/LH2",
+      "source_ids": [
+        "saturn_v_deep_technical_research"
+      ],
+      "evidence": "QUALITATIVE_PUBLIC"
+    },
+    {
+      "component_id": "stage.saturn.s_i",
+      "component_type": "stage",
+      "display_name": "Saturn I S-I Block I",
+      "engine_component_id": "engine.h1",
+      "engine_count": 8,
+      "propellant": "LOX/RP-1",
+      "dry_mass_kg": null,
+      "propellant_mass_kg": null,
+      "geometry": {
+        "tank_layout": "clustered_Redstone_Jupiter_derived"
+      },
+      "source_ids": [
+        "saturn_v_deep_technical_research"
+      ],
+      "evidence": "PARTIALLY_PUBLISHED"
+    },
+    {
+      "component_id": "stage.saturn.s_i.block2",
+      "component_type": "stage",
+      "display_name": "Saturn I S-I Block II",
+      "engine_component_id": "engine.h1",
+      "engine_count": 8,
+      "propellant": "LOX/RP-1",
+      "dry_mass_kg": null,
+      "propellant_mass_kg": null,
+      "geometry": {
+        "tank_layout": "upgraded_clustered"
+      },
+      "source_ids": [
+        "saturn_v_deep_technical_research"
+      ],
+      "evidence": "PARTIALLY_PUBLISHED"
+    },
+    {
+      "component_id": "stage.saturn.s_iv",
+      "component_type": "stage",
+      "display_name": "Saturn I S-IV",
+      "engine_component_id": "engine.rl10",
+      "engine_count": 6,
+      "propellant": "LOX/LH2",
+      "dry_mass_kg": null,
+      "propellant_mass_kg": null,
+      "source_ids": [
+        "saturn_v_deep_technical_research"
+      ],
+      "evidence": "PARTIALLY_PUBLISHED"
+    },
+    {
+      "component_id": "stage.saturn.s_ivb.saturn_i",
+      "component_type": "stage",
+      "display_name": "Saturn I Block II S-IVB",
+      "engine_component_id": "engine.rl10",
+      "engine_count": 6,
+      "propellant": "LOX/LH2",
+      "dry_mass_kg": null,
+      "propellant_mass_kg": null,
+      "source_ids": [
+        "saturn_v_variant_specifications"
+      ],
+      "evidence": "PARTIALLY_PUBLISHED"
+    },
+    {
+      "component_id": "stage.saturn.s_ib",
+      "component_type": "stage",
+      "display_name": "Saturn IB S-IB",
+      "engine_component_id": "engine.h1",
+      "engine_count": 8,
+      "propellant": "LOX/RP-1",
+      "dry_mass_kg": null,
+      "propellant_mass_kg": null,
+      "geometry": {
+        "tank_layout": "purpose_built_S_IB_cluster"
+      },
+      "source_ids": [
+        "saturn_v_deep_technical_research"
+      ],
+      "evidence": "PARTIALLY_PUBLISHED"
+    },
+    {
+      "component_id": "stage.saturn.s_ivb.j2",
+      "component_type": "stage",
+      "display_name": "Saturn IB S-IVB",
+      "engine_component_id": "engine.j2",
+      "engine_count": 1,
+      "propellant": "LOX/LH2",
+      "dry_mass_kg": null,
+      "propellant_mass_kg": null,
+      "source_ids": [
+        "saturn_v_variant_specifications"
+      ],
+      "evidence": "PARTIALLY_PUBLISHED"
+    },
+    {
+      "component_id": "engine.merlin_1c",
+      "component_type": "rocket_engine",
+      "display_name": "Merlin 1C",
+      "propellant": "LOX/RP-1",
+      "source_ids": [
+        "falcon9_deep_technical_research"
+      ],
+      "evidence": "QUALITATIVE_PUBLIC"
+    },
+    {
+      "component_id": "engine.merlin_1d",
+      "component_type": "rocket_engine",
+      "display_name": "Merlin 1D family",
+      "propellant": "LOX/RP-1",
+      "source_ids": [
+        "falcon9_deep_technical_research"
+      ],
+      "evidence": "QUALITATIVE_PUBLIC"
+    },
+    {
+      "component_id": "stage.falcon9.v10.first",
+      "component_type": "stage",
+      "display_name": "Falcon 9 v1.0 first stage",
+      "engine_component_id": "engine.merlin_1c",
+      "engine_count": 9,
+      "propellant": "LOX/RP-1",
+      "dry_mass_kg": null,
+      "propellant_mass_kg": null,
+      "revision_details": {
+        "stage_length": "short_early",
+        "interstage": "early"
+      },
+      "source_ids": [
+        "falcon9_variant_specifications"
+      ],
+      "evidence": "HISTORICAL_VARIANT_QUALITATIVE"
+    },
+    {
+      "component_id": "stage.falcon9.v11.first",
+      "component_type": "stage",
+      "display_name": "Falcon 9 v1.1 first stage",
+      "engine_component_id": "engine.merlin_1d",
+      "engine_count": 9,
+      "propellant": "LOX/RP-1",
+      "dry_mass_kg": null,
+      "propellant_mass_kg": null,
+      "revision_details": {
+        "stage_length": "stretched",
+        "engine_arrangement": "octaweb"
+      },
+      "source_ids": [
+        "falcon9_variant_specifications"
+      ],
+      "evidence": "HISTORICAL_VARIANT_QUALITATIVE"
+    },
+    {
+      "component_id": "stage.falcon9.ft.first",
+      "component_type": "stage",
+      "display_name": "Falcon 9 Full Thrust / v1.2 first stage",
+      "engine_component_id": "engine.merlin_1d",
+      "engine_count": 9,
+      "propellant": "LOX/RP-1",
+      "dry_mass_kg": null,
+      "propellant_mass_kg": null,
+      "revision_details": {
+        "densified_propellants": true,
+        "landing_legs": true,
+        "grid_fins": true
+      },
+      "source_ids": [
+        "falcon9_variant_specifications"
+      ],
+      "evidence": "HISTORICAL_VARIANT_QUALITATIVE"
+    },
+    {
+      "component_id": "stage.falcon9.b3.first",
+      "component_type": "stage",
+      "display_name": "Falcon 9 Block 3 first stage",
+      "engine_component_id": "engine.merlin_1d",
+      "engine_count": 9,
+      "propellant": "LOX/RP-1",
+      "dry_mass_kg": null,
+      "propellant_mass_kg": null,
+      "revision_details": {
+        "structure": "incremental_upgrade",
+        "propulsion": "upgraded_merlin_1d"
+      },
+      "source_ids": [
+        "falcon9_variant_specifications"
+      ],
+      "evidence": "HISTORICAL_VARIANT_QUALITATIVE"
+    },
+    {
+      "component_id": "stage.falcon9.b4.first",
+      "component_type": "stage",
+      "display_name": "Falcon 9 Block 4 first stage",
+      "engine_component_id": "engine.merlin_1d",
+      "engine_count": 9,
+      "propellant": "LOX/RP-1",
+      "dry_mass_kg": null,
+      "propellant_mass_kg": null,
+      "revision_details": {
+        "structure": "incremental_upgrade",
+        "propulsion": "upgraded_merlin_1d"
+      },
+      "source_ids": [
+        "falcon9_variant_specifications"
+      ],
+      "evidence": "HISTORICAL_VARIANT_QUALITATIVE"
+    },
+    {
+      "component_id": "engine.lr87_aj5",
+      "component_type": "rocket_engine_assembly",
+      "display_name": "LR87-AJ-5",
+      "propellant": "N2O4/Aerozine-50",
+      "combustion_chambers": 2,
+      "source_ids": [
+        "titan_ii_glv_deep_technical_research"
+      ],
+      "evidence": "QUALITATIVE_PUBLIC"
+    },
+    {
+      "component_id": "engine.lr91_aj5",
+      "component_type": "rocket_engine",
+      "display_name": "LR91-AJ-5",
+      "propellant": "N2O4/Aerozine-50",
+      "combustion_chambers": 1,
+      "source_ids": [
+        "titan_ii_glv_deep_technical_research"
+      ],
+      "evidence": "QUALITATIVE_PUBLIC"
+    },
+    {
+      "component_id": "stage.titan2.missile.first",
+      "component_type": "stage",
+      "display_name": "Titan II missile first stage",
+      "engine_component_id": "engine.lr87_aj5",
+      "engine_count": 1,
+      "propellant": "N2O4/Aerozine-50",
+      "dry_mass_kg": null,
+      "propellant_mass_kg": null,
+      "source_ids": [
+        "titan_ii_glv_deep_technical_research"
+      ],
+      "evidence": "PARTIALLY_PUBLISHED"
+    },
+    {
+      "component_id": "stage.titan2.missile.second",
+      "component_type": "stage",
+      "display_name": "Titan II missile second stage",
+      "engine_component_id": "engine.lr91_aj5",
+      "engine_count": 1,
+      "propellant": "N2O4/Aerozine-50",
+      "dry_mass_kg": null,
+      "propellant_mass_kg": null,
+      "source_ids": [
+        "titan_ii_glv_deep_technical_research"
+      ],
+      "evidence": "PARTIALLY_PUBLISHED"
+    },
+    {
+      "component_id": "engine.nk33",
+      "component_type": "rocket_engine",
+      "display_name": "NK-33",
+      "propellant": "LOX/kerosene",
+      "source_ids": [
+        "soyuz_deep_technical_research"
+      ],
+      "evidence": "QUALITATIVE_PUBLIC"
+    },
+    {
+      "component_id": "stage.soyuz_2_1v.first",
+      "component_type": "stage",
+      "display_name": "Soyuz-2.1v first stage",
+      "engine_component_id": "engine.nk33",
+      "engine_count": 1,
+      "propellant": "LOX/kerosene",
+      "dry_mass_kg": null,
+      "propellant_mass_kg": null,
+      "geometry": {
+        "strap_ons": false,
+        "layout": "light_launcher"
+      },
+      "source_ids": [
+        "soyuz_deep_technical_research"
+      ],
+      "evidence": "PARTIALLY_PUBLISHED"
     }
   ]
 }
