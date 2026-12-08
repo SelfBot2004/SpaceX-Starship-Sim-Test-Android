@@ -29,6 +29,21 @@ func _initialize() -> void:
 		quit(1)
 		return
 	scene._reset_flight()
+	scene.set("engine_enabled", true)
+	scene.set("throttle", 0.85)
+	scene.set("attitude_command", 0.6)
+	for _i in range(90):
+		scene.call("_simulation_step", 1.0 / 60.0)
+	if state.attitude_rad <= 0.0 or state.velocity_m_s.x <= 0.0:
+		push_error("Manual pitch command must change physical attitude and downrange velocity.")
+		quit(1)
+		return
+	var state_before_camera: Vector2 = state.position_m
+	scene.call("_update_camera_follow", 1.0 / 60.0)
+	if not state.position_m.is_equal_approx(state_before_camera):
+		push_error("Two-axis camera tracking must not modify physical trajectory.")
+		quit(1)
+	scene._reset_flight()
 	if bool(scene.get("engine_enabled")) or state.position_m.length() > 0.001:
 		push_error("Planar flight reset must restore the idle state.")
 		quit(1)
