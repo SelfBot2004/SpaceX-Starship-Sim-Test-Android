@@ -468,8 +468,12 @@ func _refresh_context_action() -> void:
 		main_action_button.text = "IGNITE ENGINES"
 		main_action_button.disabled = false
 	elif simulator.booster_body != null and not simulator.booster_recovery_active and not simulator.booster_caught:
-		main_action_button.text = "START BOOSTER RETURN"
-		main_action_button.disabled = false
+		if simulator.booster_body.powered and simulator.booster_body.propellant_kg > 0.0001:
+			main_action_button.text = "START BOOSTER RETURN"
+			main_action_button.disabled = false
+		else:
+			main_action_button.text = "BOOSTER RETURN UNAVAILABLE"
+			main_action_button.disabled = true
 	elif autopilot_enabled or simulator.plan_running or simulator.landing_guidance_active or simulator.orbital_guidance_active:
 		main_action_button.text = "GUIDANCE ACTIVE"
 		main_action_button.disabled = true
@@ -506,7 +510,7 @@ func _on_context_action() -> void:
 		_on_separate()
 	elif not active.engines_ignited:
 		_on_ignite()
-	elif simulator.booster_body != null and not simulator.booster_recovery_active and not simulator.booster_caught:
+	elif simulator.booster_body != null and not simulator.booster_recovery_active and not simulator.booster_caught and simulator.booster_body.powered and simulator.booster_body.propellant_kg > 0.0001:
 		_on_booster_return()
 	elif simulator.vehicle.position_m.y >= 100000.0 and simulator.stack.active_stage_index == simulator.stack.stages.size() - 1 and not simulator.entry_guidance_active and not simulator.orbital_guidance_active and not simulator.landing_guidance_active and not autopilot_enabled:
 		_on_ship_entry()
