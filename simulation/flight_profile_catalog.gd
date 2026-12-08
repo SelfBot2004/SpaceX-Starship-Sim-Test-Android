@@ -102,14 +102,6 @@ const FAMILIES := {
 			"recovery_test": {"display_name": "First-stage recovery experiment", "runtime_status": "reference_only", "phases": ["first_stage_ascent", "stage_separation", "first_stage_reentry", "parachute_deployment", "aerial_or_ocean_recovery"]}
 		}
 	},
-	"haste": {
-		"display_name": "HASTE",
-		"runtime_status": "reference_only",
-		"variants": [],
-		"plans": {
-			"suborbital": {"display_name": "Suborbital hypersonic payload delivery", "runtime_status": "reference_only", "phases": ["prelaunch", "ascent", "payload_separation", "suborbital_trajectory", "mission_termination"]}
-		}
-	},
 	"neutron": {
 		"display_name": "Neutron",
 		"runtime_status": "reference_only",
