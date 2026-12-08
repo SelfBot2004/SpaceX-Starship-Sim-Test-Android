@@ -162,13 +162,13 @@ func separate_stage(separation_impulse_m_s: float = 2.0) -> bool:
 	var lower = stack.active_stage()
 	if lower == null or stack.active_stage_index + 1 >= stack.stages.size():
 		return false
-	var booster_mass := lower.total_mass_kg()
+	var booster_mass: float = float(lower.total_mass_kg())
 	var ship_mass := 0.0
 	for index in range(stack.active_stage_index + 1, stack.stages.size()):
 		ship_mass += stack.stages[index].total_mass_kg()
 	if booster_mass <= 0.0 or ship_mass <= 0.0:
 		return false
-	var combined_mass := booster_mass + ship_mass
+	var combined_mass: float = booster_mass + ship_mass
 	var pre_separation_velocity := vehicle.velocity_m_s
 	var relative_impulse := maxf(0.0, separation_impulse_m_s)
 	var separation_direction := Vector2(-sin(vehicle.attitude_rad), -cos(vehicle.attitude_rad))
@@ -358,8 +358,8 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 		_sync_active_stage_controls(throttle)
 	var before_propellant := vehicle.propellant_kg
 	var active_feed = stack.active_stage()
-	var feed_limit := active_feed.propellant_mass_kg if active_feed != null else 0.0
-	var gimbal_command := active_feed.gimbal_angle_rad() if active_feed != null else 0.0
+	var feed_limit: float = float(active_feed.propellant_mass_kg) if active_feed != null else 0.0
+	var gimbal_command: float = float(active_feed.gimbal_angle_rad()) if active_feed != null else 0.0
 	var sample: Dictionary
 	if ship_caught:
 		sample = vehicle.telemetry()
