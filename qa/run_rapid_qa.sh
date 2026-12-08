@@ -52,12 +52,12 @@ run_bounded() {
 # Tier 1: 15 seconds. Static checks only; no Godot import cost.
 if run_bounded "Micro QA / 15s" 15 bash -c '
   set -e
-  git diff --check
+  git diff --check HEAD^ HEAD
   test -s project.godot
   test -s scenes/main.tscn
   test -s app/mobile_flight_console.gd
   test -s qa/run_headless_smoke.gd
-  bash -n qa/run_quick_qa.sh qa/run_regression_3m.sh qa/run_engine_performance_5m.sh
+  bash -n qa/run_quick_qa.sh qa/run_regression_3m.sh qa/run_engine_performance_5m.sh qa/run_rapid_qa.sh
 '; then :; else failed=1; fi
 
 # Tier 2: 30 seconds. Project import and startup smoke, sharing generated cache
