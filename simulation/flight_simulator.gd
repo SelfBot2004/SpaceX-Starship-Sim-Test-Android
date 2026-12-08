@@ -441,9 +441,24 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 			active.engines_ignited = false
 			active.throttle = 0.0
 			vehicle.powered = false
+			vehicle.last_throttle_command = 0.0
+			vehicle.last_gimbal_command_rad = 0.0
 			stack.events.append({"event": "ENGINE_CUTOFF_PROPELLANT_DEPLETED", "stage_id": active.stage_id})
 			if plan_running:
 				_fail_current_plan_step("ENGINE_CUTOFF_PROPELLANT_DEPLETED", "Active stage propellant feed depleted before the current plan step completed")
+		elif active.engines_ignited and active.active_engine_count() <= 0:
+			active.engines_ignited = false
+			active.throttle = 0.0
+			vehicle.powered = false
+			vehicle.last_throttle_command = 0.0
+			vehicle.last_gimbal_command_rad = 0.0
+			stack.events.append({"event": "ENGINE_CUTOFF_ALL_ENGINES_FAILED", "stage_id": active.stage_id})
+			if plan_running:
+				_fail_current_plan_step("ENGINE_CUTOFF_ALL_ENGINES_FAILED", "All active-stage engines have failed")
+		sample["powered"] = vehicle.powered
+		sample["throttle"] = vehicle.last_throttle_command
+		sample["propellant_kg"] = vehicle.propellant_kg
+		sample["mass_kg"] = vehicle.total_mass_kg()
 	_advance_plan_if_complete()
 	if landing_guidance_active and vehicle.position_m.y <= 0.5 and absf(vehicle.velocity_m_s.y) <= 2.0 and absf(vehicle.velocity_m_s.x) <= 2.0:
 		disengage_landing_guidance()
