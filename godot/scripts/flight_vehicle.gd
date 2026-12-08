@@ -1827,10 +1827,20 @@ func start_planned_flight(plan: Dictionary) -> void:
 			selected_flight_type = str(supported_flights[0]) if not supported_flights.is_empty() else "ORBITAL_INSERTION"
 		var profile := _variant_flight_profile(selected_flight_type)
 		var allowed_modes: Array = profile.get("autopilot_modes", [])
-		selected_autopilot_mode = str(plan.get("autopilot_mode", allowed_modes[0] if not allowed_modes.is_empty() else "ASCENT_AND_STAGING"))
+		var preferred_mode := "ASCENT_AND_STAGING"
+		match str(profile.get("mission_class", "")):
+			"RECOVERY": preferred_mode = "BOOSTER_RECOVERY" if allowed_modes.has("BOOSTER_RECOVERY") else ("MULTI_CORE_RECOVERY" if allowed_modes.has("MULTI_CORE_RECOVERY") else ("EXPERIMENTAL_BOOSTER_RECOVERY" if allowed_modes.has("EXPERIMENTAL_BOOSTER_RECOVERY") else "BOOSTER_RECOVERY_DESIGN"))
+			"CAPSULE_ABORT": preferred_mode = "CAPSULE_ABORT"
+			"CAPSULE": preferred_mode = "CAPSULE_PARACHUTE"
+			"BALLISTIC": preferred_mode = "BALLISTIC_GUIDANCE"
+			"SUBORBITAL": preferred_mode = "SUBORBITAL_TEST_GUIDANCE" if allowed_modes.has("SUBORBITAL_TEST_GUIDANCE") else "ASCENT_AND_STAGING"
+			_: preferred_mode = "ORBITAL_INSERTION" if str(profile.get("trajectory_class", "")) == "ORBITAL" else "ASCENT_AND_STAGING"
+		if not allowed_modes.has(preferred_mode):
+			preferred_mode = str(allowed_modes[0]) if not allowed_modes.is_empty() else "ASCENT_AND_STAGING"
+		selected_autopilot_mode = str(plan.get("autopilot_mode", preferred_mode))
 		if not allowed_modes.has(selected_autopilot_mode):
-			push_warning("Autopilot %s is not valid for %s / %s; using a compatible mode." % [selected_autopilot_mode, selected_variant_id, selected_flight_type])
-			selected_autopilot_mode = str(allowed_modes[0]) if not allowed_modes.is_empty() else "ASCENT_AND_STAGING"
+			push_warning("Autopilot %s is not valid for %s / %s; using %s." % [selected_autopilot_mode, selected_variant_id, selected_flight_type, preferred_mode])
+			selected_autopilot_mode = preferred_mode
 		flight_plan_type = str(profile.get("trajectory_class", "SUBORBITAL"))
 	else:
 		selected_autopilot_mode = str(plan.get("autopilot_mode", "STARSHIP_FULL" if selected_flight_type == "STARSHIP_HOP" else "ORBITAL_INSERTION"))
