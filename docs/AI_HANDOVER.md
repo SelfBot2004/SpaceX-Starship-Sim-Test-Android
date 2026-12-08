@@ -16,6 +16,53 @@ At each 10-minute checkpoint:
 
 Before stopping, perform a final checkpoint. Never say tests passed unless run. **This cadence applies during an active session only:** ChatGPT cannot guarantee autonomous wake-ups or messages after the chat/session ends or the app closes. Do not claim background monitoring is active; the committed handover bridges sessions.
 
+## CURRENT SESSION CHECKPOINT — 2026-12-08
+
+**This section supersedes the older repository snapshot, test-state and immediate-next-action sections below.** Historical entries remain for audit; refresh GitHub before relying on any older SHA or run.
+
+- Repository: `SelfBot2004/SpaceX-Starship-Sim-Test-Android`
+- Working branch: `development`
+- Latest source-code HEAD before this handover commit: [`35da28d98380f391122a07cca122cb011de4db91`](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/35da28d98380f391122a07cca122cb011de4db91)
+- Latest workflow: [Android and QA Foundation #1068](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48190276732), run ID `48190276732`, on source HEAD `35da28d`. The end-to-end Ship landing test **PASSED**. The workflow overall **FAILED** at Android debug APK export because Godot 4.4.1 export templates were absent from the CI container.
+- No APK was produced. The export log explicitly reports missing `android_debug.apk` and `android_release.apk` templates under `/github/home/.local/share/godot/export_templates/4.4.1.stable/`.
+- Ship touchdown report: landed=true; altitude=0 m; total speed=1.999948 m/s; remaining Ship propellant=0 kg; simulation time=6831.6 s. This passes the current Ship-only assertion but has effectively no fuel reserve.
+- **Booster catch remains FAILED / NOT OBSERVED:** `booster_catch_seen=false`, `booster_caught=false`, `booster_catch_ready=false`; booster ended at approximately 329,610 m downrange with zero propellant. The default flight plan stopped at step 7 (`CUTOFF`) without waiting for booster catch. The current end-to-end test does not assert booster catch, so its pass must not be described as full Starship/Super Heavy mission success.
+- CI #1067 [run 48189877727](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48189877727) failed before the landing-guidance fix: Ship reached ground but horizontal speed was about 3.67 m/s. #1068 passed after the landing-guidance fix.
+- CI #1063–#1066 were diagnostic failures of the original end-to-end Ship landing assertion. They established that the Ship reached orbital insertion with only 79,364 kg propellant, and the deorbit controller repeatedly re-armed as orbital speed oscillated around its threshold.
+- No physical Samsung Galaxy A15 test has been performed.
+
+### Source commits in this session
+
+- [`6906861`](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/6906861f15a2a8242ca23446a449abd59a53d903) — initial end-to-end failure telemetry.
+- [`98b3cc0`](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/98b3cc03652407d0a8ea832f99ad4589fbc0de76) — mission phase/propellant transition log.
+- [`d64e125`](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/d64e1254f483c75c9b9d4ddae9f75b474e8c067b) — periodic Ship/booster guidance trace.
+- [`2cdde3c`](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/2cdde3c7b993c939c8fb8768d9c967a3f8bb3109) — periapsis and deorbit transition telemetry.
+- [`bf8db9c`](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/bf8db9c9ebc909049312f73504a2357eb23c0f9d) — one-way deorbit completion latch and regression tests.
+- [`35da28d`](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/35da28d98380f391122a07cca122cb011de4db91) — landing guidance now keeps thrust active until both vertical and horizontal touchdown speeds are safe; deorbit latch state is persisted and tested.
+
+### Verified fixes and remaining limitations
+
+1. **Ship deorbit guidance:** confirmed defect was repeated deorbit re-arming when horizontal orbital speed oscillated around the threshold. A latched completion state prevents additional deorbit burns after the target is first reached. The state is included in simulator save/load.
+2. **Ship touchdown:** landing guidance previously cut thrust when vertical speed was safe even if horizontal speed exceeded the 2 m/s touchdown limit. Shutdown now requires both components to be within limits. CI #1068 reports Ship touchdown at 1.999948 m/s, but with zero propellant remaining; improve reserve margin later.
+3. **Booster recovery:** still unresolved. At stage separation the booster has approximately 141,000 kg propellant remaining; it is exhausted early and the body finishes hundreds of kilometres downrange. The current mission plan stops after Ship cutoff and does not wait for tower catch. Do not mark booster recovery or integrated stack recovery complete.
+4. **CI Android export:** workflow is missing the Godot 4.4.1 Android export templates. Add a deterministic template installation step to the workflow, verify the installed version/path, then rerun export. Do not claim APK availability until the artifact exists.
+
+### Exact next actions — resume here
+
+1. Read current `simulation/booster_recovery_guidance.gd`, `simulation/flight_simulator.gd`, `simulation/flight_plan.gd`, default stack data and `qa/test_booster_recovery_guidance.gd`. Diagnose why the booster burns its remaining propellant and ends ~329.6 km downrange. Trace thrust vector, phase transitions, propellant flow and tower eligibility; do not guess fuel values.
+2. Make the default mission wait for the booster recovery result after Ship entry/landing and before final mission completion. The existing `BOOSTER_RECOVERY` action already waits on `booster_catch_ready`; integrate it without prematurely cutting off the booster. Extend `qa/test_mission_end_to_end.gd` to assert `booster_caught` and a valid tower catch, not merely that recovery guidance started.
+3. Add focused booster regression tests, then rerun the end-to-end mission. A Ship-only touchdown pass is not a full stack pass.
+4. Repair the CI export-template installation and verify a real Android APK artifact/checksum. Then plan install/performance checks on the Samsung Galaxy A15; none have been run.
+5. Once the Starship/Super Heavy recovery wave is stable, continue the balanced Saturn V development wave and keep Saturn V ahead of Neutron. Preserve all approved requirements in `docs/DEVELOPMENT_PLAN.md`.
+
+### Files changed in this session
+
+- `qa/test_mission_end_to_end.gd` — failure telemetry, plan-step transitions and guidance traces.
+- `simulation/entry_guidance.gd`, `qa/test_entry_guidance.gd` — deorbit completion latch and re-arm regression.
+- `simulation/landing_guidance.gd`, `qa/test_landing_guidance.gd` — safe horizontal touchdown braking and regression.
+- `simulation/flight_simulator.gd`, `qa/test_flight_execution.gd` — save/load persistence for deorbit completion state.
+- This handover, development log, QA register and vehicle completion matrix — checkpoint evidence only.
+
 ## Last verified repository snapshot
 
 - Repository: `SelfBot2004/SpaceX-Starship-Sim-Test-Android`

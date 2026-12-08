@@ -20,7 +20,7 @@ A vehicle may have different statuses for assembly, propulsion, staging, guidanc
 
 | Vehicle / family | Current documented position | Next major acceptance gate | Notes |
 |---|---|---|---|
-| Starship / Super Heavy V1 | Catalogue, staging, propulsion, entry and recovery-guidance tests passed in CI #1045; integrated default mission **FAILED** at Ship safe-touchdown assertion; booster catch not observed | Diagnose and pass full integrated ascent, staging, orbital/entry/Ship landing and booster catch mission | Powered landing and tower catch; no generic parachutes |
+| Starship / Super Heavy V1 | CI #1068 passes Ship touchdown at 1.999948 m/s, but with 0 kg fuel remaining; booster catch **NOT OBSERVED** and full stack recovery is not proven | Fix booster recovery/propellant trajectory, require tower catch in the default plan and end-to-end test, then improve Ship landing reserve | Powered landing and tower catch; no generic parachutes |
 | Starship / Super Heavy V2 | Generation-specific definitions and mixed V2 Ship + V1 Booster pairing documented; runtime/mission verification remains incomplete | Validate variant-specific performance, interfaces, full mission and recovery | Keep mixed-generation pairing explicit |
 | Starship / Super Heavy V3 | Generation-specific definitions and V3 pairing documented; some masses are model-derived estimates | Validate source evidence, mass assumptions, propulsion and recovery | Preserve estimated vs manufacturer-published data distinction |
 | Saturn V / Apollo 16 | Three-stage assembly, engine references, Apollo payload representation and TLI-oriented plan documented; family/staging/component tests are present, but full mission validation is not established by current CI evidence | Full automated ascent, staging, parking orbit, restart and TLI flight validation; then Apollo spacecraft mission/recovery phases | Saturn V is expendable; Apollo CM parachute recovery belongs to spacecraft subsystem |
@@ -37,13 +37,13 @@ The repository documents catalogue/research scaffolds for Falcon, Soyuz/R-7, Tit
 |---|---|---|
 | Modular content registry | AUTOMATED TESTED in CI #1045 | External pack discovery and Android isolation tests |
 | Family-bound flight profiles | AUTOMATED TESTED in CI #1045 for suite assertions | Exact researched profiles and runtime vehicle coverage |
-| Starship/Super Heavy staging and propulsion | AUTOMATED TESTED in CI #1045 for focused assertions; integrated mission still failing | End-to-end regression |
+| Starship/Super Heavy staging and propulsion | AUTOMATED TESTED for focused assertions; Ship-only end-to-end touchdown passes CI #1068; booster catch still fails/unverified | Full stack end-to-end regression including actual booster tower catch and propellant reserve |
 | Saturn V staged propulsion and payload | IN PROGRESS; relevant catalogue/component test coverage exists, full Saturn V mission not proven | Full ascent/orbit/TLI validation |
 | Autopilot/manual input mixing | Foundation documented; current end-to-end mission still fails | Full CI and physical-device validation |
-| Tower catch | Focused dual-catch-tower and booster-recovery guidance tests passed in CI #1045; actual booster catch not observed in mission | Full carriage/contact/load geometry and successful mission integration |
+| Tower catch | Focused dual-catch-tower and booster-recovery guidance tests passed in CI #1045; actual booster catch not observed in CI #1068 (booster ended ~329.6 km downrange, 0 kg propellant) | Fix booster recovery trajectory and prove catch through integrated end-to-end acceptance |
 | Parachute recovery framework | NOT STARTED / REQUIRED | Design shared contract, research each supported vehicle, implement staged deployment and tests |
 | Other recovery modes | IN PROGRESS | Per-vehicle configuration and full mission validation |
-| Android export/device acceptance | BLOCKED / UNVERIFIED; export step skipped in failed CI #1045 | Successful export, install and ten-test Galaxy A15 suite |
+| Android export/device acceptance | BLOCKED: CI #1068 Ship test passed but export failed because Godot 4.4.1 Android export templates were missing; no APK artifact | Install matching templates in CI, export/checksum APK, then install and run ten Galaxy A15 tests |
 
 ## Vehicle recovery configuration rule
 

@@ -78,3 +78,18 @@ Chronological project record. **Append new entries; do not erase or rewrite hist
 - Documented that autonomous background wake-ups/check-ins cannot be guaranteed after a chat/session closes. The 10-minute cadence applies during active work; the committed handover bridges sessions.
 - Documentation-only update. No simulation source/tests changed. No tests/builds run. Latest observed CI before this commit: #1061 (48186845597) in progress on starting HEAD e3f9288ce08e4e45f0f914a280e98c13e206081a.
 - Next task remains diagnosis of integrated Starship/Super Heavy mission failure. Do not weaken acceptance assertion.
+
+## 2026-12-08 — Integrated Starship mission diagnostics and Ship return fixes
+
+- Working branch: `development`; source HEAD before this documentation checkpoint: `35da28d98380f391122a07cca122cb011de4db91`.
+- Added end-to-end telemetry in commits `6906861`, `98b3cc0`, `d64e125` and `2cdde3c`: propellant at flight-plan transitions, Ship/booster state, guidance phase/attitude, periapsis and periodic return traces.
+- Root cause of the original Ship failure: deorbit guidance re-armed repeatedly when orbital speed oscillated around the deorbit threshold. The first burn had already produced a predicted periapsis below Earth's surface, but subsequent re-arming consumed propellant and disturbed the return trajectory.
+- Implemented a one-way deorbit completion latch in `simulation/entry_guidance.gd`; added tests for no re-arm after target speed and reset for a new flight. Persisted this state through simulator `to_dict/from_dict` and added save/load regression coverage.
+- The next CI run, #1067 (ID `48189877727`), still failed touchdown because the landing controller shut down at ground contact with horizontal speed ~3.67 m/s.
+- Implemented a landing shutdown condition requiring both vertical and horizontal touchdown speeds to be within 2 m/s. Added regression tests proving thrust remains active at ground contact when horizontal speed is unsafe, and cuts only when both components are safe.
+- CI #1068 (ID `48190276732`) passed the end-to-end Ship touchdown test. Report: landed=true, altitude=0 m, speed=1.999948 m/s, remaining propellant=0 kg. This is a Ship-only acceptance pass with no landing reserve; improve reserve margin later.
+- **Important limitation:** #1068 reported `booster_catch_seen=false`, `booster_caught=false`, booster downrange ~329,610 m and zero propellant. The current default flight plan ends at `CUTOFF` and does not wait for catch; the current test therefore does not prove full stack recovery.
+- Workflow #1068 overall FAILED at Android export because Godot 4.4.1 Android export templates were missing from the CI container. No APK artifact was produced.
+- No physical Galaxy A15 test was run.
+- Next action: diagnose booster propellant/thrust-vector/trajectory, make the default mission wait for a real tower catch, assert `booster_caught` in the end-to-end test, then repair CI export-template installation. Continue Saturn V in a balanced wave after this recovery gate.
+

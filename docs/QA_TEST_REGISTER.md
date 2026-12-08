@@ -117,3 +117,25 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 - Tests/builds executed: none. No gameplay source or tests changed.
 - Latest observed workflow before this docs commit: #1061, run ID 48186845597, status IN PROGRESS on starting HEAD. This does not validate the new documentation commit; refresh the newest run after commit.
 - No APK artifact or physical-device test was produced by this documentation-only change.
+
+## 2026-12-08 — Android and QA Foundation #1063–#1067 — DIAGNOSTIC FAILURES
+
+- Runs: [#1063](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48188118347), [#1064](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48188466782), [#1065](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48188863131), [#1066](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48189578504), [#1067](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48189877727).
+- All five runs failed the Ship safe-touchdown assertion. Added telemetry progressively to capture remaining propellant, plan-step transitions, orbital periapsis, guidance phase, attitude and booster trajectory.
+- The transition report showed Ship propellant fell from 1,200,000 kg at separation to 79,364 kg at orbital insertion completion. Further traces showed the deorbit controller repeatedly re-armed after reaching its speed target, consuming propellant and preventing a stable entry trajectory.
+- Commit `bf8db9c` added a latched deorbit completion state. #1067 then reached ground but failed the safe-touchdown assertion at approximately 3.67 m/s horizontal speed. This exposed a second defect: landing guidance shut down based only on vertical speed.
+
+## 2026-12-08 — Android and QA Foundation #1068 — SHIP TOUCHDOWN PASS / ANDROID EXPORT FAIL
+
+- Branch: `development`
+- Source commit: `35da28d98380f391122a07cca122cb011de4db91`
+- Run ID: `48190276732`
+- Run URL: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48190276732
+- Result: end-to-end Ship landing step **PASSED**; overall workflow **FAILED** at Android debug APK export.
+- Focused landing guidance, entry guidance, flight execution and prior foundation steps passed in this run.
+- Mission report: `landed=true`; altitude `0 m`; total speed `1.99994826316833 m/s`; Ship propellant remaining `0 kg`; simulation time `6831.6 s`; `plan_running=false`.
+- **Booster recovery did not pass:** `booster_catch_seen=false`; `booster_caught=false`; `booster_catch_ready=false`; booster ended at `329609.90625 m` downrange with zero propellant. The current test checks that booster recovery guidance starts but does not assert tower catch. The plan ends at `CUTOFF` without waiting for catch. This is not full Starship/Super Heavy recovery acceptance.
+- Android export failed because Godot 4.4.1 export templates were absent: expected `/github/home/.local/share/godot/export_templates/4.4.1.stable/android_debug.apk` and `android_release.apk`. No APK or checksum artifact was produced.
+- Physical Galaxy A15 validation: not run.
+- Follow-up: make the flight plan wait for actual booster catch, add an end-to-end catch assertion, diagnose booster trajectory/propellant use, and install the correct Godot export templates in CI.
+
