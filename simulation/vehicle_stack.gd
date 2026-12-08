@@ -115,6 +115,15 @@ func from_dict(data: Dictionary) -> bool:
 	var index := int(data.get("active_stage_index", 0))
 	if index < 0 or index >= rebuilt.size():
 		return false
+	for stage_index in range(rebuilt.size()):
+		var should_be_attached := stage_index >= index
+		if rebuilt[stage_index].attached != should_be_attached:
+			return false
+		if not should_be_attached and (rebuilt[stage_index].engines_ignited or rebuilt[stage_index].throttle > 0.0):
+			return false
+	var restored_hot_staging := bool(data.get("hot_staging_armed", false))
+	if restored_hot_staging and (index + 1 >= rebuilt.size() or not rebuilt[index + 1].engines_ignited):
+		return false
 	stages = rebuilt
 	active_stage_index = index
 	events.clear()
@@ -122,5 +131,5 @@ func from_dict(data: Dictionary) -> bool:
 	for event in saved_events:
 		if event is Dictionary:
 			events.append(event.duplicate(true))
-	hot_staging_armed = bool(data.get("hot_staging_armed", false))
+	hot_staging_armed = restored_hot_staging
 	return true
