@@ -27,17 +27,19 @@ func _run() -> void:
 	_check(saturn_simulator.configure_catalog_content("saturn.saturn_v", saturn_runtime.get("runtime", {}), saturn_pad, str(saturn_profile.id), saturn_profile.features, saturn_pack_versions), "Saturn V configures its researched assembly at Kennedy LC-39A")
 	_check(saturn_simulator.selected_launchpad_id == "saturn.kennedy_lc39a" and saturn_simulator.stack.stages.size() == 4, "Saturn V live stack retains its Kennedy launch site and Apollo payload")
 	_check(saturn_profile.features.has("base.feature.flight_plan") and saturn_profile.features.has("base.feature.orbital_guidance"), "Saturn V Apollo profile enables flight planning and orbital guidance")
-	_check(saturn_simulator.flight_plan.plan_id == "saturn.saturn_v_earth_orbit_test" and saturn_simulator.flight_plan.steps.size() == 10, "Saturn V automatically loads its ten-step staged ascent and Earth-orbit test plan")
-	_check(saturn_simulator.start_plan() and saturn_simulator.current_step_index == 1 and saturn_simulator.stack.active_stage().engines_ignited, "Saturn V test plan starts by igniting the S-IC and engaging the vertical ascent sequence")
+	_check(saturn_simulator.flight_plan.plan_id == "saturn.apollo16_lunar_mission" and saturn_simulator.flight_plan.steps.size() == 16, "Saturn V automatically loads the 16-step Apollo 16 parking-orbit and translunar-injection mission plan")
+	_check(str(saturn_simulator.flight_plan.steps[10].get("action", "")) == "COAST" and is_equal_approx(float(saturn_simulator.flight_plan.steps[10].get("duration_s", 0.0)), 9217.0), "Apollo 16 plan includes the researched S-IVB parking-orbit coast")
+	_check(str(saturn_simulator.flight_plan.steps[11].get("action", "")) == "RESTART_ACTIVE_STAGE" and is_equal_approx(float(saturn_simulator.flight_plan.steps[12].get("target_horizontal_speed_m_s", 0.0)), 10850.0), "Apollo 16 plan restarts S-IVB for its prograde translunar-injection target")
+	_check(saturn_simulator.start_plan() and saturn_simulator.current_step_index == 1 and saturn_simulator.stack.active_stage().engines_ignited, "Apollo 16 plan starts by igniting the S-IC and engaging the vertical ascent sequence")
 	saturn_simulator.vehicle.position_m.y = 1500.0
 	saturn_simulator._advance_plan_if_complete()
-	_check(saturn_simulator.current_step_index == 2, "Saturn V test plan advances from vertical ascent into the S-IC gravity turn")
+	_check(saturn_simulator.current_step_index == 2, "Apollo 16 plan advances from vertical ascent into the S-IC gravity turn")
 	saturn_simulator.vehicle.position_m.y = 61000.0
 	saturn_simulator._advance_plan_if_complete()
-	_check(saturn_simulator.stack.active_stage_index == 1 and saturn_simulator.stack.active_stage().engines_ignited, "Saturn V test plan separates S-IC and ignites S-II")
+	_check(saturn_simulator.stack.active_stage_index == 1 and saturn_simulator.stack.active_stage().engines_ignited, "Apollo 16 plan separates S-IC and ignites S-II")
 	saturn_simulator.vehicle.position_m.y = 185000.0
 	saturn_simulator._advance_plan_if_complete()
-	_check(saturn_simulator.stack.active_stage_index == 2 and saturn_simulator.stack.active_stage().engines_ignited, "Saturn V test plan performs the second separation and ignites S-IVB");
+	_check(saturn_simulator.stack.active_stage_index == 2 and saturn_simulator.stack.active_stage().engines_ignited, "Apollo 16 plan performs the second separation and ignites S-IVB");
 
 	_check(is_equal_approx(saturn_simulator.stack.stages[0].height_m, 42.1) and saturn_simulator.stack.stages[2].attached_component_dimensions.size() == 1, "Saturn V visual geometry survives conversion into VehicleStage runtime objects")
 	var saturn_restored = Simulator.new()
