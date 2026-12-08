@@ -89,7 +89,7 @@ func _run() -> void:
 		"engine_version": Engine.get_version_info().string,
 		"duration_simulated_seconds_per_run": duration_s,
 		"results": results,
-		"confirmed_failure_candidates": failures,
+		"failure_records": failures,
 		"device_validation": "NOT_PERFORMED_HEADLESS_ONLY"
 	}
 	var report_text := JSON.stringify(report, "\t")
@@ -123,7 +123,7 @@ func _execute_run(category: String, seed: int) -> Dictionary:
 	var critical_failure := false
 	var sim = Simulator.new()
 	var scene_instance: Node
-	if category in ["startup_scene", "ui_controls_smoke", "flight_view_camera_presence"]:
+	if category in ["startup_scene", "ui_controls_smoke", "flight_view_host_smoke"]:
 		var packed := load("res://scenes/main.tscn") as PackedScene
 		if packed == null:
 			issues.append("Main scene failed to load")
@@ -153,11 +153,11 @@ func _execute_run(category: String, seed: int) -> Dictionary:
 		_check(sim.arm_hot_staging(), "Hot staging can be armed", issues)
 		_check(sim.separate_stage(2.0), "Stage separation succeeds", issues)
 		_check(sim.booster_body != null, "Detached booster body created", issues)
-	elif category == "engine_failure_recovery":
+	elif category == "engine_failure_handling":
 		_check(sim.fail_active_engine(0), "Engine failure accepted", issues)
 		_check(not sim.fail_active_engine(0), "Duplicate engine failure rejected", issues)
 		_check(sim.stack.active_stage().active_engine_count() == 32, "Active engine count reflects failure", issues)
-	elif category == "reset_serialization_lifecycle":
+	elif category == "serialization_state_restore":
 		var snapshot: Dictionary = sim.to_dict()
 		var restored = Simulator.new()
 		_check(restored.from_dict(snapshot), "Simulator state round-trips", issues)
@@ -175,7 +175,7 @@ func _execute_run(category: String, seed: int) -> Dictionary:
 		elif category == "flight_physics_propulsion":
 			throttle = 1.0 if step_index < steps / 2 else 0.55
 			pitch = sin(float(step_index) * 0.006) * 0.08
-		elif category == "engine_failure_recovery":
+		elif category == "engine_failure_handling":
 			throttle = 0.8
 			roll = sin(float(step_index) * 0.02)
 		if step_index == 0:
