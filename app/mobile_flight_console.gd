@@ -394,7 +394,7 @@ func _process(delta: float) -> void:
 		var old_value := throttle_control.value
 		throttle_control.value = clampf(old_value + throttle_direction * delta * 0.55, 0.0, 1.0)
 		if not is_equal_approx(old_value, throttle_control.value):
-			_on_manual_control_changed(throttle_control.value)
+			_on_throttle_manual_control_changed(throttle_control.value)
 			throttle_readout.text = "%d%%" % roundi(throttle_control.value * 100.0)
 	super._process(delta)
 	_refresh_context_action()
@@ -540,13 +540,26 @@ func _on_toggle_autopilot() -> void:
 	_refresh_context_action()
 
 func _on_manual_control_changed(_value: float) -> void:
+	_suspend_ship_guidance_for_manual_input(true)
+
+func _on_throttle_manual_control_changed(_value: float) -> void:
+	_suspend_ship_guidance_for_manual_input(false)
+
+func _suspend_ship_guidance_for_manual_input(preserve_current_throttle: bool) -> void:
 	if simulator == null:
 		return
-	if autopilot_enabled or simulator.plan_running or simulator.entry_guidance_active or simulator.landing_guidance_active or simulator.orbital_guidance_active:
-		autopilot_enabled = false
-		simulator.stop_plan()
-		simulator.set_manual_override(true)
-		status_label.text = "MANUAL OVERRIDE — SHIP GUIDANCE SUSPENDED"
+	var guidance_active := autopilot_enabled or simulator.plan_running or simulator.entry_guidance_active or simulator.landing_guidance_active or simulator.orbital_guidance_active
+	if not guidance_active:
+		return
+	if preserve_current_throttle:
+		var active = simulator.stack.active_stage()
+		if active != null:
+			throttle_control.value = active.throttle
+			throttle_readout.text = "%d%%" % roundi(active.throttle * 100.0)
+	autopilot_enabled = false
+	simulator.stop_plan()
+	simulator.set_manual_override(true)
+	status_label.text = "MANUAL OVERRIDE — SHIP GUIDANCE SUSPENDED"
 
 func _on_toggle_pause() -> void:
 	super._on_toggle_pause()
