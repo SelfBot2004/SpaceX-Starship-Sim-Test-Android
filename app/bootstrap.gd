@@ -464,8 +464,8 @@ func _apply_selected_configuration() -> bool:
 				return false
 			var ship_variant_id := str(resolved_stack.get("ship", {}).get("variant_id", ""))
 			var booster_variant_id := str(resolved_stack.get("booster", {}).get("variant_id", ""))
-			var ship_runtime := content_registry.vehicle_catalog.runtime_readiness(ship_variant_id)
-			var booster_runtime := content_registry.vehicle_catalog.runtime_readiness(booster_variant_id)
+			var ship_runtime: Dictionary = content_registry.vehicle_catalog.runtime_readiness(ship_variant_id)
+			var booster_runtime: Dictionary = content_registry.vehicle_catalog.runtime_readiness(booster_variant_id)
 			var stack_features: Array = profile.get("features", [])
 			var stack_validation: Dictionary = content_registry.validate_configuration(rocket_id, pad_id, stack_features)
 			if not bool(stack_validation.get("valid", false)):
