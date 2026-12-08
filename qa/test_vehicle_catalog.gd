@@ -67,7 +67,7 @@ func _run() -> void:
 	_check(str(catalog.resolve_variant("neutron.revision_b_2022").get("component_instances", [])[2].get("component_id", "")) == "fairing.neutron.hungry_hippo.2022", "Neutron 2022 uses a distinct two-hinge fairing revision")
 	_check(str(catalog.resolve_variant("neutron.revision_c_2025").get("component_instances", [])[2].get("component_id", "")) == "fairing.neutron.hungry_hippo.2025", "Neutron 2025 uses its own PUG fairing component geometry")
 	_check(float(catalog.components["stage.neutron.first.2025"].get("thrust_sea_level_n", 0.0)) == 6600000.0 and float(catalog.components["stage.neutron.second"].get("thrust_vacuum_n", 0.0)) == 900000.0, "Neutron 2025 stage-total thrust matches the Payload User's Guide")
-	_check(float(catalog.components["engine.neutron.archimedes"].get("minimum_throttle_fraction", 0.0)) == 0.65 and bool(catalog.components["engine.neutron.archimedes"].get("restart_capable", false)), "Neutron Archimedes minimum throttle and restart capability are represented")
+	_check(float(catalog.components["engine.neutron.archimedes.2025"].get("minimum_throttle_fraction", 0.0)) == 0.65 and bool(catalog.components["engine.neutron.archimedes"].get("restart_capable", false)), "Neutron Archimedes minimum throttle and restart capability are represented")
 	_check(str(catalog.resolve_variant("neutron.revision_c_2025").get("assembly", {}).get("development_status", {}).get("first_launch_target", "")) == "2027", "Neutron launch schedule reflects the October 2026 manufacturer update")
 	var neutron_2021: Dictionary = catalog.resolve_variant("neutron.revision_a_2021")
 	_check(bool(neutron_2021.get("valid", false)), "Neutron 2021 concept resolves as a dated design revision")
