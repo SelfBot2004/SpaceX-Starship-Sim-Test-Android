@@ -214,6 +214,7 @@ func runtime_readiness(variant_id: String) -> Dictionary:
 		var component_id := str(instance.get("component_id", ""))
 		var component: Dictionary = components.get(component_id, {})
 		var component_type := str(component.get("component_type", "")).to_lower()
+		var count := int(instance.get("count", 0))
 		if ["spacecraft", "spacecraft_payload", "payload"].has(component_type):
 			var payload_mass: Variant = component.get("mass_kg", component.get("dry_mass_kg", null))
 			if count <= 0 or payload_mass == null or not is_finite(float(payload_mass)) or float(payload_mass) <= 0.0:
@@ -233,12 +234,13 @@ func runtime_readiness(variant_id: String) -> Dictionary:
 				"engine_count": 0,
 				"stage_role": "payload",
 				"source_component_id": component_id,
-				"mass_reference_condition": str(component.get("mass_reference_condition", "unspecified"))
+				"mass_reference_condition": str(component.get("mass_reference_condition", "unspecified")),
+				"height_m": float(component.get("height_m", 0.0)),
+				"diameter_m": float(component.get("diameter_m", 0.0))
 			})
 			continue
 		if not ["stage", "spacecraft_stage", "booster", "booster_stage", "reusable_booster", "strap_on_booster", "orbital_transfer_stage"].has(component_type):
 			continue
-		var count := int(instance.get("count", 0))
 		var dry_mass: Variant = component.get("dry_mass_kg", null)
 		var propellant_mass: Variant = component.get("propellant_mass_kg", null)
 		var derived_propellant := false
@@ -292,6 +294,8 @@ func runtime_readiness(variant_id: String) -> Dictionary:
 				"stage_id": component_id,
 				"display_name": str(component.get("display_name", component_id)),
 				"instance_count": count,
+				"height_m": float(component.get("height_m", 0.0)),
+				"diameter_m": float(component.get("diameter_m", 0.0)),
 				"dry_mass_kg": float(dry_mass) * count,
 				"propellant_mass_kg": float(propellant_mass) * count,
 				"thrust_n": float(thrust) * count,
