@@ -91,12 +91,12 @@ func _draw_kennedy_lc39a(w: float, ground_y: float, visual_scale: float) -> void
 	draw_rect(Rect2(w * 0.5 - platform_width * 0.42, ground_y - platform_height * 1.8, platform_width * 0.84, platform_height * 0.8), Color(0.32, 0.35, 0.36))
 	draw_rect(Rect2(tower_x - tower_width * 0.5, ground_y - tower_height, tower_width, tower_height), Color(0.30, 0.34, 0.37))
 	for level in range(9):
-		var y := ground_y - tower_height + float(level) * tower_height / 8.0
-		draw_line(Vector2(tower_x - tower_width * 0.65, y), Vector2(tower_x + tower_width * 0.65, y), Color(0.52, 0.57, 0.59), 2.0 * visual_scale)
-		draw_line(Vector2(tower_x - tower_width * 0.5, y), Vector2(tower_x + tower_width * 0.5, y - tower_height / 8.0), Color(0.43, 0.48, 0.50), 1.2 * visual_scale)
+		var level_y := ground_y - tower_height + float(level) * tower_height / 8.0
+		draw_line(Vector2(tower_x - tower_width * 0.65, level_y), Vector2(tower_x + tower_width * 0.65, level_y), Color(0.52, 0.57, 0.59), 2.0 * visual_scale)
+		draw_line(Vector2(tower_x - tower_width * 0.5, level_y), Vector2(tower_x + tower_width * 0.5, level_y - tower_height / 8.0), Color(0.43, 0.48, 0.50), 1.2 * visual_scale)
 	for arm_y in [0.28, 0.47, 0.66, 0.84]:
-		var y := ground_y - tower_height * arm_y
-		draw_rect(Rect2(tower_x - tower_width * 0.9, y - 3.0 * visual_scale, -w * 0.18, 6.0 * visual_scale), Color(0.48, 0.53, 0.55))
+		var arm_y_position := ground_y - tower_height * arm_y
+		draw_rect(Rect2(tower_x - tower_width * 0.9 - w * 0.18, arm_y_position - 3.0 * visual_scale, w * 0.18, 6.0 * visual_scale), Color(0.48, 0.53, 0.55))
 	draw_rect(Rect2(w * 0.5 - 95.0 * visual_scale, ground_y - 4.0 * visual_scale, 190.0 * visual_scale, 4.0 * visual_scale), Color(0.12, 0.15, 0.17))
 	_draw_hud_text(Vector2(w * 0.69, ground_y + 14.0), "LC-39A", 10, Color(0.76, 0.83, 0.86))
 
@@ -153,8 +153,8 @@ func _draw_saturn_v_assembly(center: Vector2, attitude: float, sim_time: float, 
 				for engine_index in range(engine_count):
 					var engine_x := 0.0
 					if engine_count == 5:
-						var engine_positions := [Vector2(-0.23, 0.0), Vector2(0.23, 0.0), Vector2(0.0, -0.22), Vector2(0.0, 0.22), Vector2.ZERO]
-						engine_x = engine_positions[engine_index].x * stage_width
+						var engine_positions := [-0.24, -0.12, 0.0, 0.12, 0.24]
+						engine_x = float(engine_positions[engine_index]) * stage_width
 					var flame_length := (3.0 + 2.0 * absf(sin(sim_time * 26.0 + float(engine_index) * 1.7))) * stage.throttle
 					var flame_width := stage_width * 0.055
 					draw_colored_polygon(PackedVector2Array([Vector2(engine_x - flame_width, cursor_y + stage_height), Vector2(engine_x + flame_width, cursor_y + stage_height), Vector2(engine_x, cursor_y + stage_height + flame_length)]), Color(1.0, 0.53 + 0.18 * sin(sim_time * 22.0 + engine_index), 0.12, 0.92))
