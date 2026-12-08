@@ -39,7 +39,8 @@ const FAMILIES := {
 		"variants": ["saturn.saturn_i", "saturn.saturn_ib", "saturn.saturn_v", "saturn.saturn_i_block_i", "saturn.saturn_i_block_ii"],
 		"plans": {
 			"lunar_injection": {"display_name": "Apollo lunar mission", "runtime_status": "reference_only", "phases": ["prelaunch", "s_ic_ascent", "s_ic_separation", "s_ii_ascent", "s_ii_separation", "s_ivb_insertion", "parking_orbit", "tli", "spacecraft_separation"]},
-			"earth_orbit": {"display_name": "Earth-orbit mission", "runtime_status": "reference_only", "phases": ["prelaunch", "multi_stage_ascent", "parking_orbit", "payload_deployment"]}
+			"earth_orbit": {"display_name": "Earth-orbit mission", "runtime_status": "reference_only", "phases": ["prelaunch", "multi_stage_ascent", "parking_orbit", "payload_deployment"]},
+			"earth_orbit_test": {"display_name": "Saturn V staged ascent and Earth-orbit insertion", "runtime_status": "in_development", "phases": ["s_ic_ignition", "s_ic_ascent", "s_ic_separation", "s_ii_ignition", "s_ii_ascent", "s_ii_separation", "s_ivb_ignition", "orbital_insertion", "s_ivb_cutoff"]}
 		}
 	},
 	"falcon": {
