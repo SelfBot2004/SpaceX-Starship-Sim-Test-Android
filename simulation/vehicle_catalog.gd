@@ -309,6 +309,9 @@ func runtime_readiness(variant_id: String) -> Dictionary:
 				"engine_component_id": engine_id,
 				"thrust_reference_condition": thrust_condition,
 				"source_component_id": component_id,
+				"mass_evidence": str(component.get("mass_evidence", component.get("evidence", "UNSPECIFIED"))),
+				"mass_estimate_basis": str(component.get("mass_estimate_basis", "")),
+				"performance_note": str(engine.get("performance_note", "")),
 				"derived_fields": ["propellant_mass_kg=fuelled_mass_kg-dry_mass_kg"] if derived_propellant else []
 			}
 			stage_index_by_component[component_id] = runtime_stages.size()
