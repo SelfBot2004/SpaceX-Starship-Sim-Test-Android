@@ -11,7 +11,6 @@ var main_action_button: Button
 var advanced_panel: PanelContainer
 var throttle_direction := 0.0
 var camera_mode_index := 0
-var camera_mode_label: Label
 var camera_mode_button: Button
 var menu_confirm_dialog: ConfirmationDialog
 var guidance_button: Button
