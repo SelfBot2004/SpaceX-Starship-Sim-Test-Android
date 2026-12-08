@@ -361,6 +361,10 @@ func attempt_ship_tower_catch(tower_id: String = "") -> Dictionary:
 		vehicle.last_throttle_command = 0.0
 		vehicle.last_gimbal_command_rad = 0.0
 		vehicle.velocity_m_s = Vector2.ZERO
+		vehicle.acceleration_m_s2 = Vector2.ZERO
+		vehicle.angular_velocity_rad_s = 0.0
+		vehicle.angular_acceleration_rad_s2 = 0.0
+		vehicle.axial_roll_rate_rad_s = 0.0
 		var caught_stage = stack.active_stage()
 		if caught_stage != null:
 			caught_stage.engines_ignited = false
@@ -383,6 +387,10 @@ func attempt_booster_tower_catch(tower_id: String = "") -> Dictionary:
 		booster_body.last_throttle_command = 0.0
 		booster_body.last_gimbal_command_rad = 0.0
 		booster_body.velocity_m_s = Vector2.ZERO
+		booster_body.acceleration_m_s2 = Vector2.ZERO
+		booster_body.angular_velocity_rad_s = 0.0
+		booster_body.angular_acceleration_rad_s2 = 0.0
+		booster_body.axial_roll_rate_rad_s = 0.0
 		stack.events.append({"event": "SUPER_HEAVY_TOWER_CAUGHT", "tower_id": target_tower})
 	return result
 
@@ -946,6 +954,10 @@ func from_dict(data: Dictionary) -> bool:
 		vehicle.last_throttle_command = 0.0
 		vehicle.last_gimbal_command_rad = 0.0
 		vehicle.velocity_m_s = Vector2.ZERO
+		vehicle.acceleration_m_s2 = Vector2.ZERO
+		vehicle.angular_velocity_rad_s = 0.0
+		vehicle.angular_acceleration_rad_s2 = 0.0
+		vehicle.axial_roll_rate_rad_s = 0.0
 	if booster_caught:
 		booster_recovery_active = false
 		booster_manual_override = false
@@ -953,6 +965,10 @@ func from_dict(data: Dictionary) -> bool:
 		booster_body.powered = false
 		booster_body.last_throttle_command = 0.0
 		booster_body.velocity_m_s = Vector2.ZERO
+		booster_body.acceleration_m_s2 = Vector2.ZERO
+		booster_body.angular_velocity_rad_s = 0.0
+		booster_body.angular_acceleration_rad_s2 = 0.0
+		booster_body.axial_roll_rate_rad_s = 0.0
 	var active = stack.active_stage()
 	if not ship_caught and active != null:
 		if not active.engines_ignited or active.propellant_mass_kg <= 0.0001 or active.active_engine_count() <= 0:
