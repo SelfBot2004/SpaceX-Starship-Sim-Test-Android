@@ -13,6 +13,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: asterion-mobile-ui-qa-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   mobile-ui-smoke:
     runs-on: ubuntu-latest
