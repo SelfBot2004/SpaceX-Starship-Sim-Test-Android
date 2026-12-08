@@ -1,0 +1,181 @@
+extends Node2D
+class_name PlanarFlightDemo
+
+const StateScript = preload("res://scripts/planar_flight_state.gd")
+const FlightModel = preload("res://scripts/planar_flight_model.gd")
+
+const FIXED_STEP := 1.0 / 60.0
+const MAX_STEPS_PER_FRAME := 8
+const PIXELS_PER_METRE := 0.42
+
+var flight_state: PlanarFlightState
+var accumulator := 0.0
+var throttle := 0.0
+var engine_enabled := false
+var elapsed_s := 0.0
+var history: PackedVector2Array = []
+var telemetry_label: Label
+var throttle_slider: HSlider
+var launch_button: Button
+var reset_button: Button
+var camera_offset := Vector2(0.0, 0.0)
+
+func _ready() -> void:
+	flight_state = StateScript.new()
+	flight_state.dry_mass_kg = 1000.0
+	flight_state.propellant_mass_kg = 100.0
+	flight_state.mass_kg = 1100.0
+	_build_controls()
+	queue_redraw()
+
+func _physics_process(delta: float) -> void:
+	accumulator += minf(delta, 0.25)
+	var steps := 0
+	while accumulator >= FIXED_STEP and steps < MAX_STEPS_PER_FRAME:
+		_simulation_step(FIXED_STEP)
+		accumulator -= FIXED_STEP
+		steps += 1
+	if steps == MAX_STEPS_PER_FRAME:
+		accumulator = 0.0
+	_update_telemetry()
+	queue_redraw()
+
+func _simulation_step(dt: float) -> void:
+	if engine_enabled and flight_state.propellant_mass_kg > 0.0:
+		var commands := {
+			"gravity_m_s2": 9.81,
+			"thrust_n": 18000.0,
+			"throttle": throttle,
+			"specific_impulse_s": 300.0,
+			"drag_coefficient": 0.35,
+			"reference_area_m2": 8.0,
+			"sea_level_density_kg_m3": 1.225,
+			"scale_height_m": 8500.0,
+			"max_attitude_rate_rad_s": 0.35,
+			"max_angular_acceleration_rad_s2": 0.5,
+			"attitude_command": 0.0
+		}
+		FlightModel.step(flight_state, commands, dt)
+	else:
+		FlightModel.step(flight_state, {"gravity_m_s2": 9.81}, dt)
+	if flight_state.position_m.y < 0.0:
+		flight_state.position_m.y = 0.0
+		flight_state.velocity_m_s.y = maxf(flight_state.velocity_m_s.y, 0.0)
+	elapsed_s += dt
+	if history.is_empty() or history[history.size() - 1].distance_to(flight_state.position_m) >= 0.5:
+		history.append(flight_state.position_m)
+		if history.size() > 500:
+			history.remove_at(0)
+
+func _build_controls() -> void:
+	var layer := CanvasLayer.new()
+	layer.name = "FlightControls"
+	add_child(layer)
+	var panel := PanelContainer.new()
+	panel.position = Vector2(18.0, 18.0)
+	panel.custom_minimum_size = Vector2(270.0, 0.0)
+	layer.add_child(panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 8)
+	panel.add_child(column)
+	var title := Label.new()
+	title.text = "ASTERION  /  PLANAR FLIGHT TEST"
+	column.add_child(title)
+	telemetry_label = Label.new()
+	telemetry_label.text = "ALT 0 m  |  VERT 0 m/s"
+	column.add_child(telemetry_label)
+	var throttle_row := HBoxContainer.new()
+	column.add_child(throttle_row)
+	var throttle_name := Label.new()
+	throttle_name.text = "THROTTLE"
+	throttle_row.add_child(throttle_name)
+	throttle_slider = HSlider.new()
+	throttle_slider.min_value = 0.0
+	throttle_slider.max_value = 1.0
+	throttle_slider.step = 0.01
+	throttle_slider.value = 0.85
+	throttle_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	throttle_slider.value_changed.connect(_on_throttle_changed)
+	throttle_row.add_child(throttle_slider)
+	var actions := HBoxContainer.new()
+	column.add_child(actions)
+	launch_button = Button.new()
+	launch_button.text = "IGNITE / LIFTOFF"
+	launch_button.pressed.connect(_toggle_engine)
+	actions.add_child(launch_button)
+	reset_button = Button.new()
+	reset_button.text = "RESET"
+	reset_button.pressed.connect(_reset_flight)
+	actions.add_child(reset_button)
+	var note := Label.new()
+	note.text = "2D simulation core • 2.5D presentation prototype"
+	column.add_child(note)
+
+func _on_throttle_changed(value: float) -> void:
+	throttle = clampf(value, 0.0, 1.0)
+
+func _toggle_engine() -> void:
+	engine_enabled = not engine_enabled
+	launch_button.text = "ENGINE CUTOFF" if engine_enabled else "IGNITE / LIFTOFF"
+
+func _reset_flight() -> void:
+	engine_enabled = false
+	launch_button.text = "IGNITE / LIFTOFF"
+	flight_state.reset()
+	accumulator = 0.0
+	elapsed_s = 0.0
+	history.clear()
+	camera_offset = Vector2.ZERO
+	_update_telemetry()
+	queue_redraw()
+
+func _update_telemetry() -> void:
+	if telemetry_label == null:
+		return
+	telemetry_label.text = "ALT %6.1f m  |  VERT %5.1f m/s\nMASS %7.1f kg  |  PROP %6.1f kg\nT+ %5.1f s  |  %s" % [
+		flight_state.position_m.y,
+		flight_state.velocity_m_s.y,
+		flight_state.mass_kg,
+		flight_state.propellant_mass_kg,
+		elapsed_s,
+		"ENGINE ON" if engine_enabled else "ENGINE OFF"
+	]
+
+func _world_to_screen(world_position: Vector2) -> Vector2:
+	var centre := get_viewport_rect().size * 0.5
+	return Vector2(centre.x + world_position.x * PIXELS_PER_METRE, centre.y - world_position.y * PIXELS_PER_METRE) + camera_offset
+
+func _draw() -> void:
+	var size := get_viewport_rect().size
+	var ground_y := size.y * 0.78
+	var ground_origin := _world_to_screen(Vector2.ZERO)
+	draw_rect(Rect2(Vector2(0.0, ground_y), Vector2(size.x, size.y - ground_y)), Color("#202A31"))
+	draw_line(Vector2(0.0, ground_y), Vector2(size.x, ground_y), Color("#9AA7B2"), 2.0)
+	var pad := Rect2(ground_origin.x - 62.0, ground_y - 8.0, 124.0, 8.0)
+	draw_rect(pad, Color("#65717D"))
+	for i in range(1, 12):
+		var x := fposmod(float(i) * 180.0, size.x)
+		draw_line(Vector2(x, ground_y + 18.0), Vector2(x + 28.0, ground_y + 18.0), Color("#3B4852"), 1.0)
+	if history.size() > 1:
+		var trail := PackedVector2Array()
+		for point in history:
+			trail.append(_world_to_screen(point))
+		draw_polyline(trail, Color("#8FA4B5"), 2.0, true)
+	var rocket_position := _world_to_screen(flight_state.position_m)
+	draw_set_transform(rocket_position, -flight_state.attitude_rad, Vector2.ONE)
+	var hull := PackedVector2Array([
+		Vector2(0.0, -42.0),
+		Vector2(-8.0, -25.0),
+		Vector2(-9.0, 28.0),
+		Vector2(9.0, 28.0),
+		Vector2(8.0, -25.0)
+	])
+	draw_colored_polygon(hull, Color("#D9E0E5"))
+	draw_line(Vector2(0.0, -40.0), Vector2(0.0, 27.0), Color("#8C9AA5"), 1.0)
+	draw_rect(Rect2(-10.0, 18.0, 20.0, 10.0), Color("#65717D"))
+	if engine_enabled and throttle > 0.01 and flight_state.propellant_mass_kg > 0.0:
+		var plume_length := 16.0 + throttle * 34.0
+		var plume := PackedVector2Array([Vector2(-5.0, 29.0), Vector2(5.0, 29.0), Vector2(0.0, 29.0 + plume_length)])
+		draw_colored_polygon(plume, Color("#B7C6D2"))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	draw_string(ThemeDB.fallback_font, Vector2(24.0, size.y - 24.0), "SIDE-ON FLIGHT VIEW  /  SIMULATION STATE IS INDEPENDENT OF CAMERA", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 12, Color("#AAB6C0"))
