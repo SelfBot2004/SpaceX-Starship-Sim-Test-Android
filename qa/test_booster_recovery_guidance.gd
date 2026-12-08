@@ -35,6 +35,20 @@ func _run() -> void:
 	unpowered_simulator.booster_body.propellant_kg = 0.0
 	unpowered_simulator.booster_body.powered = false
 	_check(not unpowered_simulator.engage_booster_recovery(0.0), "A booster with no propellant cannot engage recovery guidance")
+	var depletion_simulator = Simulator.new()
+	_check(depletion_simulator.ignite_active_stage(1.0) and depletion_simulator.separate_stage(), "Propellant-depletion test creates a detached booster")
+	depletion_simulator.booster_body.position_m = Vector2(0.0, 10000.0)
+	depletion_simulator.booster_body.velocity_m_s = Vector2(0.0, -100.0)
+	depletion_simulator.booster_body.propellant_kg = 0.1
+	_check(depletion_simulator.engage_booster_recovery(0.0), "Booster with residual propellant starts recovery")
+	depletion_simulator.step(0.1)
+	depletion_simulator.step(0.1)
+	_check(not depletion_simulator.booster_recovery_active, "Booster recovery aborts after propellant depletion")
+	var abort_recorded := false
+	for event in depletion_simulator.stack.events:
+		if str(event.get("event", "")) == "BOOSTER_RECOVERY_ABORTED_NO_THRUST":
+			abort_recorded = true
+	_check(abort_recorded, "Booster propulsion loss is recorded as a recovery-abort event")
 	if failures.is_empty():
 		print("BOOSTER_RECOVERY_GUIDANCE_TESTS_PASS")
 		quit(0)
