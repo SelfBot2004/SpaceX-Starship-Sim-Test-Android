@@ -46,7 +46,7 @@ func orbital_position_m() -> Vector2:
 
 func orbital_velocity_m_s() -> Vector2:
 	var angle := position_m.x / FlightModelRef.EARTH_RADIUS_M
-	var radial := Vector2(sinf(angle), cosf(angle))
+	var radial := Vector2(sin(angle), cos(angle))
 	var tangent := Vector2(cosf(angle), -sinf(angle))
 	return radial * velocity_m_s.y + tangent * velocity_m_s.x
 
