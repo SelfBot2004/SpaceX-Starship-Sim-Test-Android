@@ -194,6 +194,11 @@ func _run() -> void:
 	var restored_guidance_sim := Simulator.new()
 	_check(restored_guidance_sim.from_dict(guidance_snapshot_sim.to_dict()), "Autopilot controller state restores with flight snapshot")
 	_check(is_equal_approx(restored_guidance_sim.autopilot.previous_throttle, 0.75) and is_equal_approx(restored_guidance_sim.autopilot.integral_error, 0.2), "Autopilot throttle slew and integral state survive save/load")
+	var inconsistent_snapshot: Dictionary = guidance_snapshot_sim.to_dict()
+	inconsistent_snapshot["booster_separated"] = true
+	var rejected_restore := Simulator.new()
+	_check(not rejected_restore.from_dict(inconsistent_snapshot), "Flight restore rejects a booster-separation flag without a detached booster body")
+	_check(rejected_restore.stack.active_stage().stage_id == "super_heavy", "Rejected flight restore leaves the existing simulator unchanged")
 	var plan = FlightPlanModel.new()
 	_check(plan.steps.size() >= 5, "Default multi-step flight plan exists")
 	_check(str(plan.steps[0].get("action", "")) == "IGNITE_ACTIVE_STAGE", "Default flight plan begins with explicit engine ignition")
