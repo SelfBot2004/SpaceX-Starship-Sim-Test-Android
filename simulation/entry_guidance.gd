@@ -14,6 +14,8 @@ var target_bellyflop_aoa_rad := deg_to_rad(55.0)
 var flip_rate_limit_rad_s := 1.2
 var deorbit_speed_fraction := 0.96
 var phase: Phase = Phase.ENTRY
+## Once the retrograde target is reached, coast into entry; never re-arm from orbital speed oscillation.
+var deorbit_complete := false
 
 func configure_from_step(step: Dictionary) -> void:
 	entry_interface_altitude_m = clampf(float(step.get("entry_interface_altitude_m", entry_interface_altitude_m)), 70000.0, 130000.0)
@@ -36,6 +38,7 @@ func configuration_data() -> Dictionary:
 
 func reset() -> void:
 	phase = Phase.ENTRY
+	deorbit_complete = false
 
 func compute(altitude_m: float, velocity_m_s: Vector2, current_attitude_rad: float) -> Dictionary:
 	var altitude := maxf(0.0, altitude_m)
@@ -45,11 +48,15 @@ func compute(altitude_m: float, velocity_m_s: Vector2, current_attitude_rad: flo
 	var rate_limit := 0.45
 	var deorbit_required := false
 	var deorbit_target_speed := OrbitModelRef.circular_velocity_m_s(FlightModelRef.EARTH_RADIUS_M + altitude) * deorbit_speed_fraction
-	if altitude > entry_interface_altitude_m and absf(velocity_m_s.x) > deorbit_target_speed:
-		phase = Phase.DEORBIT
-		target_attitude = -signf(velocity_m_s.x) * PI * 0.5
-		rate_limit = 0.45
-		deorbit_required = true
+	if altitude > entry_interface_altitude_m and not deorbit_complete:
+		if absf(velocity_m_s.x) > deorbit_target_speed:
+			phase = Phase.DEORBIT
+			target_attitude = -signf(velocity_m_s.x) * PI * 0.5
+			rate_limit = 0.45
+			deorbit_required = true
+		else:
+			deorbit_complete = true
+			phase = Phase.ENTRY
 	elif altitude > entry_interface_altitude_m:
 		phase = Phase.ENTRY
 	elif altitude > flip_start_altitude_m:
