@@ -1,13 +1,7 @@
 name: Asterion 40-Flight Deterministic Campaign
 
 on:
-  push:
-    branches:
-      - feature/mobile-two-thumb-flight-ui
-    paths:
-      - "qa/run_flight_campaign.gd"
-      - "qa/flight_campaign_matrix.json"
-      - ".github/workflows/qa-flight-campaign.yml"
+  # Full 40-flight campaign is deliberately manual; rapid QA is the push gate.
   workflow_dispatch:
 
 permissions:
