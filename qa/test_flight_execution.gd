@@ -160,6 +160,7 @@ func _run() -> void:
 	_check(not bool(manual.get("active", true)), "Manual override immediately suspends autopilot")
 	var plan = FlightPlanModel.new()
 	_check(plan.steps.size() >= 5, "Default multi-step flight plan exists")
+	_check(str(plan.steps[0].get("action", "")) == "IGNITE_ACTIVE_STAGE", "Default flight plan begins with explicit engine ignition")
 	var plan_actions: Array[String] = []
 	for plan_step in plan.steps:
 		plan_actions.append(str(plan_step.get("action", "")))
@@ -190,6 +191,10 @@ func _run() -> void:
 	var malformed_plan_restore := FlightPlanModel.new()
 	_check(not malformed_plan_restore.from_dict(malformed_plan_data), "Flight plan loader rejects malformed step collections")
 	var failed_plan_sim := Simulator.new()
+	var blocking_recovery_plan := FlightPlanModel.new()
+	blocking_recovery_plan.steps = [{"id": "recover_missing_booster", "action": "BOOSTER_RECOVERY", "enabled": true}]
+	_check(not failed_plan_sim.start_plan(blocking_recovery_plan), "Long-running booster recovery plan fails cleanly when no detached booster exists")
+	_check(not failed_plan_sim.plan_error.is_empty(), "Missing booster recovery reports a useful plan error")
 	var single_stage_stack := StackModel.new()
 	single_stage_stack.stages = [StageModel.new()]
 	failed_plan_sim.configure_stage_stack(single_stage_stack)
