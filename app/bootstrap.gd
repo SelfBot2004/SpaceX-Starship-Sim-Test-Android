@@ -454,6 +454,34 @@ func _apply_selected_configuration() -> bool:
 			catalog_selection_blocked = true
 			status_label.text = "VEHICLE REQUIRES ITS MATCHING LAUNCH CONFIGURATION — %s" % required_content_rocket_id
 			return false
+		var selected_variant_record: Dictionary = content_registry.vehicle_catalog.variants.get(selected_catalog_variant_id, {})
+		if str(selected_variant_record.get("family_id", "")) == "starship":
+			var stack_id := _starship_stack_id_for_variant(selected_catalog_variant_id)
+			var resolved_stack: Dictionary = content_registry.vehicle_catalog.resolve_stack_preset(stack_id) if not stack_id.is_empty() else {"valid": false}
+			if not bool(resolved_stack.get("valid", false)):
+				catalog_selection_blocked = true
+				status_label.text = "STARSHIP STACK PAIRING UNAVAILABLE — SELECT A SHIP OR BOOSTER GENERATION"
+				return false
+			var ship_variant_id := str(resolved_stack.get("ship", {}).get("variant_id", ""))
+			var booster_variant_id := str(resolved_stack.get("booster", {}).get("variant_id", ""))
+			var ship_runtime := content_registry.vehicle_catalog.runtime_readiness(ship_variant_id)
+			var booster_runtime := content_registry.vehicle_catalog.runtime_readiness(booster_variant_id)
+			var stack_features: Array = profile.get("features", [])
+			var stack_validation: Dictionary = content_registry.validate_configuration(rocket_id, pad_id, stack_features)
+			if not bool(stack_validation.get("valid", false)):
+				catalog_selection_blocked = true
+				status_label.text = "STARSHIP STACK LOADOUT REJECTED — %s" % str(stack_validation.get("reason", "Invalid mission features"))
+				return false
+			var stack_pack_versions: Dictionary = content_registry.pack_versions_for_definitions([pad, profile])
+			if not simulator.configure_catalog_stack(stack_id, selected_catalog_variant_id, ship_variant_id, ship_runtime, booster_variant_id, booster_runtime, rocket_id, str(resolved_stack.get("display_name", stack_id)), pad, profile_id, stack_features, stack_pack_versions, str(resolved_stack.get("hot_stage_interface", ""))):
+				catalog_selection_blocked = true
+				status_label.text = "STARSHIP STACK ASSEMBLY REJECTED — CHECK SHIP / BOOSTER COMPATIBILITY"
+				return false
+			catalog_selection_blocked = false
+			flight_view.set("simulator", simulator)
+			_sync_tower_selection_controls()
+			status_label.text = "READY — %s / %s" % [resolved_stack.get("display_name", stack_id), pad.get("display_name", pad_id)]
+			return true
 		var catalog_features: Array = profile.get("features", [])
 		var catalog_validation: Dictionary = content_registry.validate_configuration(rocket_id, pad_id, catalog_features)
 		if not bool(catalog_validation.get("valid", false)):
@@ -486,6 +514,18 @@ func _apply_selected_configuration() -> bool:
 	_sync_tower_selection_controls()
 	status_label.text = "READY — %s / %s" % [rocket.get("display_name", rocket_id), pad.get("display_name", pad_id)]
 	return true
+
+
+func _starship_stack_id_for_variant(variant_id: String) -> String:
+	match variant_id:
+		"starship.ship_v1", "starship.booster_v1":
+			return "starship.v1.v1"
+		"starship.ship_v2":
+			return "starship.v2_ship.v1_booster"
+		"starship.ship_v3", "starship.booster_v3":
+			return "starship.v3.v3"
+	return ""
+
 
 func _on_rocket_selected(_index: int) -> void:
 	_on_clear_manual_inputs()
