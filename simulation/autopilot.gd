@@ -34,7 +34,7 @@ func compute_commands(telemetry: Dictionary, delta_time_s: float, manual_overrid
 		Mode.VERTICAL_ASCENT:
 			desired_pitch = 0.0
 		Mode.GRAVITY_TURN:
-			var progress := clampf(altitude / 80000.0, 0.0, 1.0)
+			var progress := clampf(altitude / maxf(1.0, target_altitude_m), 0.0, 1.0)
 			desired_pitch = deg_to_rad(85.0 * progress)
 		Mode.TARGET_ALTITUDE:
 			var remaining := target_altitude_m - altitude
