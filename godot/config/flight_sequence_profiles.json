@@ -198,7 +198,7 @@
           "to_stage_order": 1,
           "t_plus_s": 162.3,
           "altitude_m": 66700,
-          "ignition_t_plus_s": 163.2,
+          "ignition_t_plus_s": 166.2,
           "event": "S_IC_S_II_SEPARATION",
           "jettison_mass_kg": 164381,
           "jettison_dry_mass_kg": 131036,
@@ -209,11 +209,11 @@
           "to_stage_order": 2,
           "t_plus_s": 549,
           "altitude_m": 187400,
-          "ignition_t_plus_s": 555.4,
+          "ignition_t_plus_s": 554.7,
           "event": "S_II_S_IVB_SEPARATION",
           "jettison_mass_kg": 43436,
-          "jettison_dry_mass_kg": 39430.2,
-          "expected_residual_propellant_kg": 3521.8
+          "jettison_dry_mass_kg": 36250.2,
+          "expected_residual_propellant_kg": 7185.8
         }
       ],
       "telemetry_samples": [
@@ -353,74 +353,258 @@
           "action": "START_ASCENT"
         },
         {
+          "t_plus_s": 1.7,
+          "event": "TOWER_CLEARANCE_YAW_BEGIN",
+          "action": "SATURN_GUIDANCE_PHASE",
+          "guidance_phase": "PRELAUNCH_YAW_MANEUVER"
+        },
+        {
+          "t_plus_s": 9.7,
+          "event": "YAW_MANEUVER_END",
+          "action": "SATURN_GUIDANCE_PHASE",
+          "guidance_phase": "PITCH_ROLL_PROGRAM"
+        },
+        {
+          "t_plus_s": 13.2,
+          "event": "PITCH_ROLL_MANEUVER_BEGIN",
+          "action": "SATURN_GUIDANCE_PHASE",
+          "guidance_phase": "PITCH_ROLL_PROGRAM"
+        },
+        {
+          "t_plus_s": 20.6,
+          "event": "S_IC_OUTBOARD_ENGINE_CANT",
+          "action": "SIC_ENGINE_CANT"
+        },
+        {
+          "t_plus_s": 31.1,
+          "event": "ROLL_MANEUVER_END",
+          "action": "SATURN_GUIDANCE_PHASE",
+          "guidance_phase": "PITCH_TILT_PROGRAM"
+        },
+        {
+          "t_plus_s": 66.3,
+          "event": "MACH_1",
+          "action": "MACH_MARKER"
+        },
+        {
           "t_plus_s": 83,
           "event": "MAX_Q",
           "action": "MARK_MAX_Q"
         },
         {
           "t_plus_s": 135.2,
-          "event": "S_IC_CENTER_CUTOFF",
-          "action": "CENTER_ENGINE_CUTOFF"
+          "event": "S_IC_CENTER_ENGINE_CUTOFF",
+          "action": "CENTER_ENGINE_CUTOFF",
+          "stage_order": 0
+        },
+        {
+          "t_plus_s": 160,
+          "event": "S_IC_TILT_ARREST",
+          "action": "SATURN_GUIDANCE_PHASE",
+          "guidance_phase": "TILT_ARREST"
         },
         {
           "t_plus_s": 161.63,
-          "event": "S_IC_OUTBOARD_CUTOFF",
-          "action": "OUTBOARD_ENGINE_CUTOFF"
+          "event": "S_IC_OUTBOARD_ENGINE_CUTOFF",
+          "action": "OUTBOARD_ENGINE_CUTOFF",
+          "stage_order": 0
         },
         {
           "t_plus_s": 162.3,
           "event": "S_IC_S_II_SEPARATION",
-          "action": "STAGE_SEPARATION"
+          "action": "STAGE_SEPARATION",
+          "from_stage_order": 0,
+          "to_stage_order": 1
         },
         {
-          "t_plus_s": 163.2,
-          "event": "S_II_IGNITION",
-          "action": "STAGE_IGNITION"
+          "t_plus_s": 163,
+          "event": "S_II_ENGINE_START_COMMAND",
+          "action": "STAGE_START_COMMAND",
+          "stage_order": 1
+        },
+        {
+          "t_plus_s": 164,
+          "event": "S_II_ENGINE_SOLENOID_ACTIVATION",
+          "action": "STAGE_IGNITION_SEQUENCE",
+          "stage_order": 1
+        },
+        {
+          "t_plus_s": 166.2,
+          "event": "S_II_MAINSTAGE",
+          "action": "STAGE_IGNITION",
+          "stage_order": 1
+        },
+        {
+          "t_plus_s": 192.3,
+          "event": "S_II_SECOND_PLANE_SEPARATION",
+          "action": "STAGE_COMPONENT_JETTISON",
+          "stage_order": 1,
+          "component_id": "S-II_AFT_INTERSTAGE",
+          "dry_mass_kg": 3180,
+          "propellant_kg": 484
+        },
+        {
+          "t_plus_s": 197.9,
+          "event": "LAUNCH_ESCAPE_TOWER_JETTISON",
+          "action": "PAYLOAD_DEPLOY",
+          "stage_order": 1
+        },
+        {
+          "t_plus_s": 204.1,
+          "event": "S_II_IGM_PHASE_1",
+          "action": "SATURN_GUIDANCE_PHASE",
+          "guidance_phase": "IGM_PHASE_1"
+        },
+        {
+          "t_plus_s": 261.6,
+          "event": "S_II_LOX_STEP_PRESSURIZATION",
+          "action": "SATURN_GUIDANCE_PHASE",
+          "guidance_phase": "IGM_PHASE_1_LOX_STEP"
         },
         {
           "t_plus_s": 460.6,
-          "event": "S_II_CENTER_CUTOFF",
-          "action": "CENTER_ENGINE_CUTOFF"
+          "event": "S_II_CENTER_ENGINE_CUTOFF",
+          "action": "CENTER_ENGINE_CUTOFF",
+          "stage_order": 1
+        },
+        {
+          "t_plus_s": 461.6,
+          "event": "S_II_LH2_STEP_PRESSURIZATION",
+          "action": "SATURN_GUIDANCE_PHASE",
+          "guidance_phase": "IGM_PHASE_1_LH2_STEP"
+        },
+        {
+          "t_plus_s": 494.8,
+          "event": "S_II_IGM_PHASE_2_EMR_SHIFT",
+          "action": "SATURN_GUIDANCE_PHASE",
+          "guidance_phase": "IGM_PHASE_2_EMR_SHIFT"
+        },
+        {
+          "t_plus_s": 498,
+          "event": "S_II_LOW_ENGINE_MIXTURE_RATIO_SHIFT",
+          "action": "SATURN_GUIDANCE_PHASE",
+          "guidance_phase": "LOW_ENGINE_MIXTURE_RATIO"
+        },
+        {
+          "t_plus_s": 504.2,
+          "event": "S_II_ARTIFICIAL_TAU_END",
+          "action": "SATURN_GUIDANCE_PHASE",
+          "guidance_phase": "IGM_PHASE_2_COMPLETE"
         },
         {
           "t_plus_s": 548.2,
-          "event": "S_II_OUTBOARD_CUTOFF",
-          "action": "OUTBOARD_ENGINE_CUTOFF"
+          "event": "S_II_OUTBOARD_ENGINE_CUTOFF",
+          "action": "OUTBOARD_ENGINE_CUTOFF",
+          "stage_order": 1
+        },
+        {
+          "t_plus_s": 548.2,
+          "event": "S_II_IGM_PHASE_3",
+          "action": "SATURN_GUIDANCE_PHASE",
+          "guidance_phase": "IGM_PHASE_3"
+        },
+        {
+          "t_plus_s": 548.9,
+          "event": "S_IVB_ULLAGE_MOTOR_IGNITION",
+          "action": "ULLAGE_MOTOR_IGNITION",
+          "stage_order": 2
         },
         {
           "t_plus_s": 549,
           "event": "S_II_S_IVB_SEPARATION",
-          "action": "STAGE_SEPARATION"
+          "action": "STAGE_SEPARATION",
+          "from_stage_order": 1,
+          "to_stage_order": 2
         },
         {
-          "t_plus_s": 555.4,
+          "t_plus_s": 549.2,
+          "event": "S_IVB_ENGINE_START_COMMAND",
+          "action": "STAGE_START_COMMAND",
+          "stage_order": 2
+        },
+        {
+          "t_plus_s": 552.2,
           "event": "S_IVB_IGNITION",
-          "action": "STAGE_IGNITION"
+          "action": "STAGE_IGNITION_SEQUENCE",
+          "stage_order": 2
         },
         {
-          "t_plus_s": 699.3,
-          "event": "S_IVB_FIRST_CUTOFF",
-          "action": "ENGINE_CUTOFF"
+          "t_plus_s": 554.7,
+          "event": "S_IVB_MAINSTAGE",
+          "action": "STAGE_IGNITION",
+          "stage_order": 2
         },
         {
-          "t_plus_s": 709.33,
+          "t_plus_s": 561,
+          "event": "S_IVB_ULLAGE_CASE_JETTISON",
+          "action": "SATURN_GUIDANCE_PHASE",
+          "guidance_phase": "S_IVB_ASCENT"
+        },
+        {
+          "t_plus_s": 665.2,
+          "event": "S_IVB_TERMINAL_GUIDANCE_BEGIN",
+          "action": "SATURN_GUIDANCE_PHASE",
+          "guidance_phase": "TERMINAL_GUIDANCE"
+        },
+        {
+          "t_plus_s": 691.6,
+          "event": "S_IVB_IGM_PHASE_3_END_CHI_FREEZE",
+          "action": "SATURN_GUIDANCE_PHASE",
+          "guidance_phase": "CHI_FREEZE"
+        },
+        {
+          "t_plus_s": 699.34,
+          "event": "S_IVB_FIRST_BURN_CUTOFF",
+          "action": "ENGINE_CUTOFF",
+          "stage_order": 2
+        },
+        {
+          "t_plus_s": 709.34,
           "event": "PARKING_ORBIT_INSERTION",
-          "action": "ORBIT_INSERTION"
+          "action": "ORBIT_INSERTION",
+          "stage_order": 2
         },
         {
-          "t_plus_s": 9854.8,
-          "event": "S_IVB_TLI_RESTART",
-          "action": "UPPER_STAGE_RESTART"
+          "t_plus_s": 719.3,
+          "event": "MANEUVER_TO_LOCAL_HORIZONTAL",
+          "action": "SATURN_GUIDANCE_PHASE",
+          "guidance_phase": "LOCAL_HORIZONTAL_ATTITUDE"
+        },
+        {
+          "t_plus_s": 9278.2,
+          "event": "S_IVB_RESTART_PREPARATIONS",
+          "action": "SATURN_GUIDANCE_PHASE",
+          "guidance_phase": "S_IVB_RESTART_PREPARATION"
+        },
+        {
+          "t_plus_s": 9848.2,
+          "event": "S_IVB_SECOND_RESTART_COMMAND",
+          "action": "UPPER_STAGE_RESTART",
+          "stage_order": 2
+        },
+        {
+          "t_plus_s": 9856.2,
+          "event": "S_IVB_SECOND_IGNITION",
+          "action": "STAGE_IGNITION",
+          "stage_order": 2
         },
         {
           "t_plus_s": 10203.11,
-          "event": "S_IVB_TLI_CUTOFF",
-          "action": "ENGINE_CUTOFF"
+          "event": "S_IVB_SECOND_BURN_CUTOFF_TLI",
+          "action": "ENGINE_CUTOFF",
+          "stage_order": 2
         },
         {
-          "t_plus_s": 10213.1,
+          "t_plus_s": 10213,
           "event": "TRANSLUNAR_INJECTION",
-          "action": "LUNAR_INJECTION"
+          "action": "LUNAR_INJECTION",
+          "stage_order": 2
+        },
+        {
+          "t_plus_s": 11723,
+          "event": "S_IVB_CSM_SEPARATION",
+          "action": "PAYLOAD_DEPLOY",
+          "stage_order": 2
         }
       ],
       "telemetry_source": "Saturn V Launch Vehicle Flight Evaluation Report AS-506 Apollo 11, Tables 4-1, 4-2 and 4-3; actual post-flight values, not nominal planning values.",
@@ -468,12 +652,18 @@
           "second_flight_stage_mass_kg": 658363
         },
         {
+          "t_plus_s": 192.3,
+          "event": "S_II_AFT_INTERSTAGE_JETTISON",
+          "interstage_dry_mass_kg": 3180,
+          "interstage_propellant_kg": 484
+        },
+        {
           "t_plus_s": 549,
           "event": "S_II_S_IVB_SEPARATION",
           "second_flight_stage_mass_kg": 213757,
           "stage_jettison_mass_kg": 43436,
-          "interstage_dry_mass_kg": 3180,
-          "interstage_propellant_kg": 484,
+          "interstage_dry_mass_kg": 0,
+          "interstage_propellant_kg": 0,
           "post_separation_third_flight_stage_mass_kg": 166609
         },
         {
@@ -495,6 +685,93 @@
           "t_plus_s": 10203.07,
           "event": "S_IVB_SECOND_CUTOFF",
           "third_flight_stage_mass_kg": 63189
+        }
+      ],
+      "prelaunch_events": [
+        {
+          "t_plus_s": -8.9,
+          "event": "S_IC_ENGINE_START_SEQUENCE_COMMAND"
+        },
+        {
+          "t_plus_s": -6.4,
+          "event": "S_IC_ENGINE_5_START"
+        },
+        {
+          "t_plus_s": -6.1,
+          "event": "S_IC_ENGINE_1_AND_3_START"
+        },
+        {
+          "t_plus_s": -6,
+          "event": "S_IC_ENGINE_4_START"
+        },
+        {
+          "t_plus_s": -5.9,
+          "event": "S_IC_ENGINE_2_START"
+        },
+        {
+          "t_plus_s": -1.6,
+          "event": "ALL_S_IC_ENGINES_THRUST_OK"
+        },
+        {
+          "t_plus_s": 0.3,
+          "event": "HOLD_DOWN_ARM_RELEASE"
+        }
+      ],
+      "control_program": [
+        {
+          "t_plus_s": 1.7,
+          "phase": "YAW_MANEUVER",
+          "source": "AS-506 Table 2-2"
+        },
+        {
+          "t_plus_s": 13.2,
+          "phase": "PITCH_AND_ROLL_MANEUVER",
+          "source": "AS-506 Table 2-2"
+        },
+        {
+          "t_plus_s": 31.1,
+          "phase": "END_ROLL_MANEUVER",
+          "source": "AS-506 Table 2-2"
+        },
+        {
+          "t_plus_s": 160,
+          "phase": "TILT_ARREST",
+          "source": "AS-506 Table 2-2"
+        },
+        {
+          "t_plus_s": 204.1,
+          "phase": "IGM_PHASE_1",
+          "source": "AS-506 Table 2-2"
+        },
+        {
+          "t_plus_s": 494.8,
+          "phase": "IGM_PHASE_2_EMR_SHIFT",
+          "source": "AS-506 Table 2-2"
+        },
+        {
+          "t_plus_s": 548.2,
+          "phase": "IGM_PHASE_3",
+          "source": "AS-506 Table 2-2"
+        },
+        {
+          "t_plus_s": 665.2,
+          "phase": "TERMINAL_GUIDANCE",
+          "source": "AS-506 Table 2-2"
+        },
+        {
+          "t_plus_s": 691.6,
+          "phase": "CHI_FREEZE",
+          "source": "AS-506 Table 2-2"
+        },
+        {
+          "t_plus_s": 719.3,
+          "phase": "LOCAL_HORIZONTAL_ATTITUDE",
+          "source": "AS-506 Table 2-2"
+        },
+        {
+          "t_plus_s": 9278.2,
+          "phase": "S_IVB_RESTART_PREPARATION",
+          "source": "AS-506 Table 2-2"
         }
       ]
     },
