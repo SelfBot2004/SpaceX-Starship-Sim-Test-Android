@@ -13,6 +13,7 @@ var vertical_gain := 0.12
 var catch_altitude_m := 50.0
 var catch_radius_m := 8.0
 var catch_speed_m_s := 2.0
+var catch_height_tolerance_m := 7.0
 
 const FlightModelRef = preload("res://simulation/flight_model.gd")
 
@@ -46,7 +47,7 @@ func compute(position_m: Vector2, velocity_m_s: Vector2, mass_kg: float, thrust_
 		phase = Phase.LANDING
 	else:
 		phase = Phase.TERMINAL
-	var catch_ready := altitude <= catch_altitude_m and absf(horizontal_error) <= catch_radius_m and velocity_m_s.length() <= catch_speed_m_s
+	var catch_ready := absf(altitude - catch_altitude_m) <= catch_height_tolerance_m and absf(horizontal_error) <= catch_radius_m and velocity_m_s.length() <= catch_speed_m_s
 	return {
 		"phase": Phase.keys()[phase],
 		"throttle": throttle,
