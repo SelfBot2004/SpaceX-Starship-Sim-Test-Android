@@ -209,7 +209,12 @@ func _validate_manifest(manifest: Dictionary) -> Dictionary:
 	if pack_id.is_empty() or not pack_id.is_valid_identifier():
 		return {"valid": false, "reason": "Invalid pack_id"}
 	for forbidden_key in ["scripts", "autoloads", "native_libraries", "scene_overrides", "gdscript"]:
-		if manifest.has(forbidden_key) and manifest[forbidden_key] != [] and manifest[forbidden_key] != {}:
+		if not manifest.has(forbidden_key):
+			continue
+		var forbidden_value: Variant = manifest[forbidden_key]
+		var empty_array := forbidden_value is Array and forbidden_value.is_empty()
+		var empty_dictionary := forbidden_value is Dictionary and forbidden_value.is_empty()
+		if not empty_array and not empty_dictionary:
 			return {"valid": false, "reason": "Executable extension field is not supported: " + forbidden_key}
 	for collection in ["rockets", "launchpads", "features", "mission_profiles", "dependencies", "conflicts"]:
 		if not manifest.get(collection, []) is Array:
