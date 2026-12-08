@@ -8,7 +8,7 @@ The first planar implementation now exists alongside the legacy prototype:
 
 - `godot/scripts/planar_flight_state.gd`: authoritative planar position, velocity, attitude, mass and propellant state.
 - `godot/scripts/planar_flight_model.gd`: headless fixed-step force and mass-flow integrator, independent of Node2D/Node3D transforms.
-- `godot/scripts/planar_flight_demo.gd` and `godot/scenes/planar_flight_demo.tscn`: side-on 2D flight view with a basic rocket silhouette, ground/pad, trajectory trace, presentation-only altitude tracking, throttle, ignition/cutoff, reset and telemetry.
+- `godot/scripts/planar_flight_demo.gd` and `godot/scenes/planar_flight_demo.tscn`: side-on 2D flight view with a basic rocket silhouette, ground/pad, trajectory trace, two-axis presentation-only altitude/downrange tracking, throttle and pitch sliders, ignition/cutoff, reset and telemetry.
 - Hangar now exposes the planar flight demo. The existing 3D vehicle is frozen while the separate 2D scene is active; returning restores the Hangar.
 - `godot/tests/test_planar_flight_model.gd`: planar force, thrust, drag, fuel cutoff, attitude bound, repeatability and visual axial-roll isolation tests.
 - `godot/tests/test_planar_flight_scene.gd`: side-on scene, camera/presentation isolation, powered ascent and reset checks.
