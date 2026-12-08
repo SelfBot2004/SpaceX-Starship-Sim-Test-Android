@@ -984,6 +984,9 @@ func _execute_profile_event(event: Dictionary) -> void:
 				shutdown_all_engines()
 				if selected_autopilot_mode in ["BOOSTER_RECOVERY","MULTI_CORE_RECOVERY","EXPERIMENTAL_BOOSTER_RECOVERY"]:
 					autopilot_phase = "RECOVERY_COAST" if str(variant_config.get("family","")) == "electron" else "BOOSTER_COAST"
+		"STAGE_SEPARATION":
+			if selected_autopilot_mode in ["BOOSTER_RECOVERY","MULTI_CORE_RECOVERY","EXPERIMENTAL_BOOSTER_RECOVERY"] and not _profile_has_timed_event("BOOSTER_FLIP"):
+				autopilot_phase = "FLIP"
 		"STAGE_IGNITION":
 			if int(event.get("stage_order", active_stage_order)) == active_stage_order:
 				for i in range(engine_running.size()): engine_running[i] = true
@@ -1241,7 +1244,7 @@ func _update_variant_flight(delta: float, gravity: float, thrust_per_engine: flo
 				throttle_command = FlightModel.vertical_controller_throttle(mass,gravity,clampf((target_speed-linear_velocity.y)*0.25,-0.5,1.5),float(get_running_engine_count())*thrust_per_engine)
 				if get_altitude_m() >= autopilot_target_altitude_m:
 					shutdown_all_engines()
-					autopilot_phase = "BOOSTBACK"
+					autopilot_phase = "FLIP" if _profile_has_action("BOOSTER_FLIP") else "BOOSTBACK"
 			"BOOSTER_COAST":
 				throttle_command = 0.0
 			"FLIP":
@@ -1330,6 +1333,21 @@ func _apply_kord_engine_monitoring() -> void:
 			last_flight_event = "KORD_PAIRED_ENGINE_SHUTDOWN"
 			last_flight_event_detail = "failed_pair=%d_%d;T_plus_s=%.2f" % [i+1,opposite+1,mission_elapsed_s]
 			flight_event_sequence += 1
+
+
+
+func _profile_has_action(action_name: String) -> bool:
+	for event in active_flight_sequence_template.get("events",[]):
+		if str(event.get("action","")) == action_name or str(event.get("event","")) == action_name:
+			return true
+	return false
+
+
+func _profile_has_timed_event(event_name: String) -> bool:
+	for event in active_flight_sequence_template.get("events",[]):
+		if str(event.get("event","")) == event_name and event.get("t_plus_s",null) != null:
+			return true
+	return false
 
 
 func _profile_event_time(event_name: String) -> float:
@@ -1693,7 +1711,7 @@ func _apply_attitude_stability(delta: float, control: Dictionary) -> void:
 			target_basis = Basis(x_axis,tangent,z_axis).orthonormalized()
 		elif autopilot_phase in ["ORBITAL_TURN","ORBITAL_INSERTION","ORBITAL_COAST","ORBIT_COMPLETE"]:
 			target_basis = _orbital_target_basis()
-		elif autopilot_phase == "FLIP" and str(variant_config.get("family","")) in ["falcon-9","falcon-heavy","new-glenn"]:
+		elif autopilot_phase in ["FLIP","BOOSTBACK"] and str(variant_config.get("family","")) in ["falcon-9","falcon-heavy","new-glenn"]:
 			target_basis = Basis(Vector3.RIGHT,Vector3.DOWN,Vector3.FORWARD).orthonormalized()
 		var current_q := global_basis.get_rotation_quaternion()
 		var error_q := target_basis.get_rotation_quaternion() * current_q.inverse()
