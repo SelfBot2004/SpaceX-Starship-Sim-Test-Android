@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0.0",
+  "id": "electron_standard_with_kick_stage_option",
+  "name": "Rocket Lab Electron",
+  "family": "electron",
+  "vehicle_class": "two_stage_small_orbital_launch_vehicle",
+  "units": "SI",
+  "evidence_policy": "Published values retain source conditions; unknown values are null; planned and estimated configurations are never promoted to flown status.",
+  "source_research_repository": "SelfBot2004/Rocket-launch-game-research-data",
+  "source_research_path": "requested_vehicles/electron/",
+  "source_documents": [
+    "technical_dossier.md",
+    "variant_comparison.md",
+    "variant_specifications.md",
+    "deep_technical_research.md"
+  ],
+  "status": "flown_operational_reference",
+  "height_m": 18,
+  "diameter_m": 1.2,
+  "launch_mass_kg": 13000,
+  "payload_capacity_kg": {
+    "leo": 300,
+    "sso_legacy_reference": 200
+  },
+  "propellant": "LOX/kerosene",
+  "structure": "carbon_fibre_composite_monocoque",
+  "stages": [
+    {
+      "id": "first_stage",
+      "engine": "Rutherford_sea_level",
+      "engine_count": 9,
+      "cluster_liftoff_thrust_n": 190000,
+      "cluster_peak_thrust_n": 224000,
+      "electric_pump_fed": true
+    },
+    {
+      "id": "second_stage",
+      "engine": "Rutherford_Vacuum",
+      "engine_count": 1,
+      "thrust_n": 25800,
+      "isp_s": 343
+    }
+  ],
+  "optional_stages": [
+    {
+      "id": "kick_stage",
+      "role": "orbital_transfer_stage",
+      "optional": true,
+      "restartable": true
+    },
+    {
+      "id": "photon",
+      "role": "spacecraft_bus_not_rocket_stage",
+      "optional": true
+    }
+  ],
+  "mission_modes": [
+    "LEO",
+    "SSO",
+    "rideshare_multi_plane_deployment",
+    "mission_specific_recovery_experiment"
+  ],
+  "recovery": {
+    "default": "expendable",
+    "experimental_options": [
+      "first_stage_ocean_recovery"
+    ],
+    "universal_reuse": false
+  },
+  "variant_rules": [
+    "Kick Stage is a separate optional orbital transfer stage.",
+    "Photon is a spacecraft bus, not a launch vehicle stage.",
+    "HASTE is a distinct suborbital derivative and is not included in the Electron base configuration."
+  ],
+  "unknowns": [
+    "Current stage dry/wet mass and usable propellant",
+    "Detailed engine operating envelope and battery sizing",
+    "Mission-specific payload limits and recovery reserves"
+  ],
+  "source_urls": [
+    "https://rocketlabcorp.com/launch/electron/",
+    "https://rocketlabcorp.com/assets/Uploads/Return-to-Sender-Press-Kit-RL-Final3.pdf",
+    "https://rocketlabcorp.com/assets/Uploads/FINAL-RL-F51-Capella-Press-Kit.pdf"
+  ]
+}
