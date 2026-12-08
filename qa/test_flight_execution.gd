@@ -169,6 +169,44 @@ func _run() -> void:
 	_check(mixed_control_sim.plan_running, "Manual inputs do not cancel or pause the active flight plan")
 	_check(not mixed_control_sim.manual_override, "Ordinary manual inputs do not activate the full-guidance suspension flag")
 	_check(mixed_control_sim.current_step_index == 0, "Manual inputs do not advance or skip the current flight-plan objective")
+	var phase_binding_sim = Simulator.new()
+	var phase_binding_plan = FlightPlanModel.new()
+	phase_binding_plan.steps = [{
+		"id": "configured_entry",
+		"action": "ENTRY_SEQUENCE",
+		"entry_interface_altitude_m": 115000.0,
+		"flip_start_altitude_m": 3200.0,
+		"landing_burn_altitude_m": 1100.0,
+		"deorbit_speed_fraction": 0.92,
+		"enabled": true
+	}]
+	_check(phase_binding_sim.start_plan(phase_binding_plan), "Flight plan accepts a configured entry sequence")
+	_check(phase_binding_sim.entry_guidance_active, "Flight-plan entry action engages the entry controller")
+	_check(is_equal_approx(phase_binding_sim.entry_guidance.entry_interface_altitude_m, 115000.0), "Entry plan parameters reach the active simulator guidance")
+	var orbital_binding_sim = Simulator.new()
+	var orbital_binding_plan = FlightPlanModel.new()
+	orbital_binding_plan.steps = [{"id": "configured_orbit", "action": "ORBITAL_INSERTION", "target_altitude_m": 240000.0, "velocity_gain": 0.06, "enabled": true}]
+	_check(orbital_binding_sim.start_plan(orbital_binding_plan), "Flight plan accepts a configured orbital insertion")
+	_check(orbital_binding_sim.orbital_guidance_active, "Flight-plan orbital action engages orbital guidance")
+	_check(is_equal_approx(orbital_binding_sim.orbital_guidance.target_altitude_m, 240000.0), "Orbital target altitude reaches the active simulator guidance")
+	_check(is_equal_approx(orbital_binding_sim.orbital_guidance.velocity_gain, 0.06), "Orbital controller gain reaches the active simulator guidance")
+	var landing_binding_sim = Simulator.new()
+	var landing_binding_plan = FlightPlanModel.new()
+	landing_binding_plan.steps = [{"id": "configured_landing", "action": "LANDING_BURN", "target_vertical_speed_m_s": -2.4, "maximum_sink_speed_m_s": 30.0, "enabled": true}]
+	_check(landing_binding_sim.start_plan(landing_binding_plan), "Flight plan accepts a configured powered landing")
+	_check(landing_binding_sim.landing_guidance_active, "Flight-plan landing action engages powered-descent guidance")
+	_check(is_equal_approx(landing_binding_sim.landing_guidance.target_vertical_speed_m_s, -2.4), "Landing target sink rate reaches the active simulator guidance")
+	var recovery_binding_sim = Simulator.new()
+	_check(recovery_binding_sim.separate_stage(2.0), "Recovery profile test creates a detached booster")
+	var recovery_binding_plan = FlightPlanModel.new()
+	recovery_binding_plan.steps = [
+		{"id": "configured_recovery", "action": "BOOSTER_RECOVERY_START", "target_downrange_m": 25.0, "catch_altitude_m": 35.0, "catch_radius_m": 9.0, "enabled": true},
+		{"id": "continue_ship", "action": "AUTOPILOT_VERTICAL", "target_altitude_m": 50000.0, "enabled": true}
+	]
+	_check(recovery_binding_sim.start_plan(recovery_binding_plan), "Flight plan accepts a configured booster recovery sequence")
+	_check(recovery_binding_sim.booster_recovery_active, "Flight-plan recovery action engages booster guidance")
+	_check(is_equal_approx(recovery_binding_sim.booster_recovery.target_downrange_m, 25.0), "Booster target downrange reaches the active recovery controller")
+	_check(is_equal_approx(recovery_binding_sim.booster_recovery.catch_radius_m, 9.0), "Booster catch envelope reaches the active recovery controller")
 	var standalone_ap_sim = Simulator.new()
 	standalone_ap_sim.autopilot.engage(Autopilot.Mode.GRAVITY_TURN, 60000.0)
 	var standalone_ap_sample: Dictionary = standalone_ap_sim.step(1.0 / 60.0)
