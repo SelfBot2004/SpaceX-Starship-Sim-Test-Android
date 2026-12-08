@@ -657,6 +657,9 @@ func _apply_current_step() -> void:
 			var active = stack.active_stage()
 			if active != null:
 				active.engines_ignited = false
+				active.throttle = 0.0
+			vehicle.last_throttle_command = 0.0
+			vehicle.last_gimbal_command_rad = 0.0
 			plan_running = false
 			landing_guidance_active = false
 			orbital_guidance_active = false
@@ -921,19 +924,27 @@ func from_dict(data: Dictionary) -> bool:
 			captured_stage.engines_ignited = false
 			captured_stage.throttle = 0.0
 		vehicle.powered = false
+		vehicle.last_throttle_command = 0.0
+		vehicle.last_gimbal_command_rad = 0.0
 		vehicle.velocity_m_s = Vector2.ZERO
 	if booster_caught:
 		booster_recovery_active = false
 		booster_manual_override = false
 		booster_catch_ready = true
 		booster_body.powered = false
+		booster_body.last_throttle_command = 0.0
 		booster_body.velocity_m_s = Vector2.ZERO
 	var active = stack.active_stage()
 	if not ship_caught and active != null:
-		if active.engines_ignited and active.propellant_mass_kg <= 0.0001:
+		if not active.engines_ignited or active.propellant_mass_kg <= 0.0001 or active.active_engine_count() <= 0:
 			active.engines_ignited = false
 			active.throttle = 0.0
-		vehicle.powered = active.engines_ignited
+			vehicle.powered = false
+			vehicle.last_throttle_command = 0.0
+		else:
+			vehicle.powered = true
+			vehicle.last_throttle_command = active.throttle
+		vehicle.last_gimbal_command_rad = active.gimbal_angle_rad()
 		vehicle.thrust_vacuum_n = active.available_thrust_n()
 		vehicle.specific_impulse_s = maxf(1.0, active.specific_impulse_s)
 	telemetry_history.clear()
