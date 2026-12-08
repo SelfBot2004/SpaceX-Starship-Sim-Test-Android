@@ -87,7 +87,7 @@ func arm_hot_staging() -> bool:
 	if active_stage_index + 1 >= stages.size():
 		return false
 	var upper := stages[active_stage_index + 1]
-	if not upper.attached or upper.propellant_mass_kg <= 0.0:
+	if not upper.attached or upper.propellant_mass_kg <= 0.0 or upper.engines_ignited or upper.engine_ignition_count > 0:
 		return false
 	upper.engines_ignited = true
 	upper.engine_ignition_count = maxi(1, upper.engine_ignition_count)
