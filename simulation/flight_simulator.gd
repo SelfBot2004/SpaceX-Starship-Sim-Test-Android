@@ -234,6 +234,8 @@ func engage_entry_guidance(step: Dictionary = {}) -> void:
 		return
 	entry_guidance.reset()
 	entry_guidance.configure_from_step(step)
+	landing_guidance.reset()
+	landing_guidance.configure_from_step(step)
 	stack.events.append({"event": "ENTRY_GUIDANCE_ENGAGED", "profile": step.duplicate(true)})
 	entry_guidance_active = true
 	landing_guidance_active = false
@@ -663,6 +665,7 @@ func to_dict() -> Dictionary:
 		"autopilot_target_pitch_rad": autopilot.target_pitch_rad,
 		"autopilot_max_throttle": autopilot.max_throttle,
 		"autopilot_gravity_turn_exponent": autopilot.gravity_turn_exponent,
+		"autopilot_max_pitch_rate_rad_s": autopilot.max_pitch_rate_rad_s,
 		"landing_guidance_active": landing_guidance_active,
 		"orbital_guidance_active": orbital_guidance_active,
 		"booster_recovery_active": booster_recovery_active,
@@ -752,6 +755,7 @@ func from_dict(data: Dictionary) -> bool:
 	autopilot.target_pitch_rad = clampf(float(data.get("autopilot_target_pitch_rad", deg_to_rad(85.0))), -PI, PI)
 	autopilot.max_throttle = clampf(float(data.get("autopilot_max_throttle", 1.0)), 0.0, 1.0)
 	autopilot.gravity_turn_exponent = clampf(float(data.get("autopilot_gravity_turn_exponent", 1.0)), 0.25, 4.0)
+	autopilot.max_pitch_rate_rad_s = clampf(float(data.get("autopilot_max_pitch_rate_rad_s", 0.08)), 0.01, 0.5)
 	landing_guidance_active = bool(data.get("landing_guidance_active", false))
 	orbital_guidance_active = bool(data.get("orbital_guidance_active", false))
 	booster_recovery_active = bool(data.get("booster_recovery_active", false))
