@@ -48,6 +48,8 @@ func _run() -> void:
 	var dual_catch_simulator = Simulator.new()
 	_check(dual_catch_simulator.ignite_active_stage(1.0), "Dual-catch mission ignites its booster")
 	_check(dual_catch_simulator.separate_stage(), "Dual-catch mission creates a real detached booster body")
+	_check(dual_catch_simulator.engage_booster_recovery(0.0), "Booster recovery runs independently while the ship continues")
+	_check(dual_catch_simulator.start_plan() and dual_catch_simulator.plan_running, "Ship flight plan can run alongside independent booster recovery")
 	_check(dual_catch_simulator.set_ship_catch_tower(Registry.TOWER_1), "Ship can target Tower 1")
 	dual_catch_simulator.vehicle.position_m = Vector2(0.0, 50.0)
 	dual_catch_simulator.vehicle.velocity_m_s = Vector2.ZERO
@@ -56,6 +58,7 @@ func _run() -> void:
 	var dual_ship_catch: Dictionary = dual_catch_simulator.attempt_ship_tower_catch()
 	_check(bool(dual_ship_catch.get("accepted", false)), "Dual-catch mission accepts a valid ship catch")
 	_check(not dual_catch_simulator.entry_guidance_active and not dual_catch_simulator.plan_running, "Ship catch ends ship guidance and the flight plan")
+	_check(dual_catch_simulator.booster_recovery_active, "Ship catch does not stop independent booster recovery")
 	dual_catch_simulator.booster_body.position_m = Vector2(0.0, 50.0)
 	dual_catch_simulator.booster_body.velocity_m_s = Vector2.ZERO
 	dual_catch_simulator.booster_body.attitude_rad = 0.0
