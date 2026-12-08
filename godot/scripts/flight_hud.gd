@@ -778,7 +778,7 @@ func _refresh_plan_autopilot_options() -> void:
 			if str(variant.get("id", "")) == selected_variant:
 				available = variant.get("autopilot_modes", [])
 				break
-		var recovery_flight := flight_id in ["BOOSTER_RECOVERY","BOOSTER_RECOVERY_TEST","SIDE_BOOSTER_RECOVERY","CENTRE_CORE_RECOVERY","EXPERIMENTAL_BOOSTER_RECOVERY"]
+		var recovery_flight := flight_id in ["BOOSTER_RECOVERY","BOOSTER_RECOVERY_TEST","SIDE_BOOSTER_RECOVERY","CENTRE_CORE_RECOVERY","EXPERIMENTAL_BOOSTER_RECOVERY","BOOSTER_RECOVERY_DESIGN"]
 		var capsule_flight := flight_id in ["CREWED_SUBORBITAL","PAYLOAD_SUBORBITAL","CAPSULE_ABORT_TEST"]
 		var ballistic_flight := flight_id == "BALLISTIC_TEST"
 		var suborbital_flight := flight_id in ["SUBORBITAL_TEST","HYPERSONIC_SUBORBITAL_TEST"]
