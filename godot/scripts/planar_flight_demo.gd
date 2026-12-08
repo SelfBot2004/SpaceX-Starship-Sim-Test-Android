@@ -36,8 +36,9 @@ var camera_offset := Vector2(0.0, 0.0)
 func _ready() -> void:
 	flight_state = StateScript.new()
 	flight_state.dry_mass_kg = 1000.0
-	flight_state.propellant_mass_kg = 100.0
-	flight_state.mass_kg = 1300.0
+	flight_state.propellant_mass_kg = 300.0
+	flight_state.reset()
+	throttle = 0.85
 	autopilot = AutopilotScript.new()
 	_build_controls()
 	queue_redraw()
@@ -183,6 +184,7 @@ func _manual_override_autopilot() -> void:
 		auto_button.text = "AUTO PROFILE"
 
 func _toggle_engine() -> void:
+	_manual_override_autopilot()
 	engine_enabled = not engine_enabled
 	launch_button.text = "ENGINE CUTOFF" if engine_enabled else "IGNITE / LIFTOFF"
 
@@ -268,6 +270,12 @@ func _draw() -> void:
 func configure_vehicle(config: Dictionary) -> void:
 	if flight_state == null:
 		return
+	throttle = 0.85
+	attitude_command = 0.0
+	if throttle_slider != null:
+		throttle_slider.set_value_no_signal(throttle)
+	if attitude_slider != null:
+		attitude_slider.set_value_no_signal(attitude_command)
 	var engines: Dictionary = config.get("engines", {})
 	var aerodynamics: Dictionary = config.get("aerodynamics", {})
 	flight_state.dry_mass_kg = maxf(float(config.get("dry_mass_kg", 1000.0)), 1.0)
@@ -297,12 +305,15 @@ func get_telemetry() -> Dictionary:
 		"engine_enabled": engine_enabled,
 		"throttle": throttle,
 		"attitude_rad": flight_state.attitude_rad,
-		"elapsed_s": elapsed_s
+		"elapsed_s": elapsed_s,
+		"autopilot_phase": autopilot.phase if autopilot_active else "MANUAL"
 	}
 
 
 func start_automated_profile(target_altitude_m: float = 180.0) -> bool:
 	_reset_flight()
+	if vehicle_thrust_n / maxf(flight_state.mass_kg * 9.81, 0.001) < 1.05:
+		return false
 	if not autopilot.start(target_altitude_m, 3.0):
 		return false
 	autopilot_active = true
