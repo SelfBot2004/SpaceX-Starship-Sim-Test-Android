@@ -37,14 +37,7 @@ jobs:
           test -f qa/run_report.schema.json
 
       - name: Validate JSON QA configuration
-        run: |
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-          for path in Path("qa").glob("*.json"):
-              json.loads(path.read_text())
-              print(f"VALID JSON: {path}")
-          PY
+        run: godot --headless --path . --script res://qa/validate_json_configs.gd
 
       - name: Import project
         run: godot --headless --editor --path . --quit
@@ -66,6 +59,9 @@ jobs:
 
       - name: Run integrated flight execution tests
         run: godot --headless --path . --script res://qa/test_flight_execution.gd
+
+      - name: Run family-bound flight profile tests
+        run: godot --headless --path . --script res://qa/test_flight_profile_catalog.gd
 
       - name: Run vehicle staging tests
         run: godot --headless --path . --script res://qa/test_vehicle_staging.gd
