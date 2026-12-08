@@ -138,7 +138,6 @@ func _run() -> void:
 
 	var sim = Simulator.new()
 	var test_stack = StackModel.new()
-	test_stack.stages.clear()
 	var test_stage = StageModel.new()
 	test_stack.stages.clear()
 	test_stage.stage_id = "test_stage"
@@ -229,7 +228,6 @@ func _run() -> void:
 	_check(not plan_sim.stack.active_stage().engines_ignited, "Plan cutoff shuts down active-stage engines")
 	var mixed_control_sim = Simulator.new()
 	var mixed_stack = StackModel.new()
-	mixed_stack.stages.clear()
 	var mixed_stage = StageModel.new()
 	mixed_stack.stages.clear()
 	mixed_stage.stage_id = "mixed_control_stage"
