@@ -12,6 +12,10 @@ A launch vehicle is assembled from reusable, dimensionally defined components. A
 - If a tank changes length, diameter, dome profile, material structure or interface, it receives a distinct component ID/model. It can still inherit unchanged engines, avionics, plumbing or other matching components.
 - Shared component definitions are immutable. Variant patches are data-only and are validated before use.
 
+## Independent Ship / Booster generation pairing
+
+Starship and Super Heavy are separate vehicle variants with independent component, engine, geometry and performance records. A selectable stack preset resolves one Ship variant and one Booster variant, validates both runtime reports, and records the exact interface used between them. The supported reference pairings are V1 Ship + V1 Booster, V2 Ship + V1 Booster (mixed-generation flights 7–11), and V3 Ship + V3 Booster. The hot-stage interface is a property of the pairing: the earlier pairings use the separate ring, while the V3 pairing uses the integrated interface. Selecting a Booster generation must not silently replace the Ship generation, and vice versa; any pairing not explicitly registered is rejected.
+
 ## Content type boundaries
 
 Keep launch vehicles, upper stages, spacecraft, strap-on boosters and launch facilities as separate content types. A vehicle assembly references those records rather than embedding duplicate definitions. This lets the same upper stage or spacecraft be reused by multiple launch vehicles where the real hardware and interfaces permit it.
