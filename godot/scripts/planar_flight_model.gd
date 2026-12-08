@@ -14,8 +14,20 @@ static func step(state: PlanarFlightState, inputs: Dictionary, delta_s: float) -
 	var gravity := maxf(float(inputs.get("gravity_m_s2", 9.81)), 0.0)
 	var throttle := clampf(float(inputs.get("throttle", 0.0)), 0.0, 1.0)
 	var requested_thrust := maxf(float(inputs.get("thrust_n", 0.0)), 0.0) * throttle
+	var isp := maxf(float(inputs.get("specific_impulse_s", 0.0)), 0.0)
+	var effective_thrust := 0.0
+	var consumed_propellant := 0.0
+	if requested_thrust > 0.0 and isp > 0.0 and state.propellant_mass_kg > 0.0:
+		var requested_mass_flow := requested_thrust / (isp * STANDARD_GRAVITY_M_S2)
+		var burn_duration := state.propellant_mass_kg / requested_mass_flow
+		var powered_duration := minf(dt, burn_duration)
+		# Average thrust over the step accounts for an engine shutting down when
+		# the remaining propellant is exhausted part-way through the integration.
+		effective_thrust = requested_thrust * powered_duration / dt
+		consumed_propellant = minf(requested_mass_flow * powered_duration, state.propellant_mass_kg)
+
 	var thrust_direction := Vector2(sin(state.attitude_rad), cos(state.attitude_rad))
-	var total_force := thrust_direction * requested_thrust
+	var total_force := thrust_direction * effective_thrust
 	total_force += Vector2.DOWN * (mass * gravity)
 
 	var wind: Vector2 = inputs.get("wind_velocity_m_s", Vector2.ZERO)
@@ -60,11 +72,8 @@ static func step(state: PlanarFlightState, inputs: Dictionary, delta_s: float) -
 	state.velocity_m_s += acceleration * dt
 	state.position_m += state.velocity_m_s * dt
 
-	var isp := maxf(float(inputs.get("specific_impulse_s", 0.0)), 0.0)
-	if requested_thrust > 0.0 and isp > 0.0 and state.propellant_mass_kg > 0.0:
-		var requested_mass_flow := requested_thrust / (isp * STANDARD_GRAVITY_M_S2)
-		var consumed := minf(requested_mass_flow * dt, state.propellant_mass_kg)
-		state.propellant_mass_kg -= consumed
+	if consumed_propellant > 0.0:
+		state.propellant_mass_kg = maxf(state.propellant_mass_kg - consumed_propellant, 0.0)
 		state.mass_kg = maxf(state.dry_mass_kg, 0.001) + state.propellant_mass_kg
 
 static func clone_state(source: PlanarFlightState) -> PlanarFlightState:
