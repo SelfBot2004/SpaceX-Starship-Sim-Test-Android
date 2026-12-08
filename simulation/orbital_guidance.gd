@@ -6,6 +6,7 @@ extends RefCounted
 const OrbitModelRef = preload("res://simulation/orbit_model.gd")
 const FlightModelRef = preload("res://simulation/flight_model.gd")
 var target_altitude_m := 200000.0
+var target_horizontal_speed_m_s := 0.0
 var velocity_gain := 0.035
 var altitude_gain := 0.000015
 var vertical_velocity_gain := 0.08
@@ -17,6 +18,7 @@ func configure(altitude_m: float) -> void:
 
 func configure_from_step(step: Dictionary) -> void:
 	configure(float(step.get("target_altitude_m", target_altitude_m)))
+	target_horizontal_speed_m_s = clampf(float(step.get("target_horizontal_speed_m_s", 0.0)), 0.0, 12000.0)
 	velocity_gain = clampf(float(step.get("velocity_gain", velocity_gain)), 0.001, 0.2)
 	altitude_gain = clampf(float(step.get("altitude_gain", altitude_gain)), 0.000001, 0.0001)
 	vertical_velocity_gain = clampf(float(step.get("vertical_velocity_gain", vertical_velocity_gain)), 0.01, 1.0)
@@ -27,6 +29,7 @@ func configure_from_step(step: Dictionary) -> void:
 func configuration_data() -> Dictionary:
 	return {
 		"target_altitude_m": target_altitude_m,
+		"target_horizontal_speed_m_s": target_horizontal_speed_m_s,
 		"velocity_gain": velocity_gain,
 		"altitude_gain": altitude_gain,
 		"vertical_velocity_gain": vertical_velocity_gain,
@@ -36,7 +39,7 @@ func configuration_data() -> Dictionary:
 
 func compute(altitude_m: float, horizontal_speed_m_s: float, vertical_speed_m_s: float, mass_kg: float, thrust_n: float) -> Dictionary:
 	var radius := OrbitModelRef.EARTH_RADIUS_M + maxf(0.0, altitude_m)
-	var target_speed := OrbitModelRef.circular_velocity_m_s(radius)
+	var target_speed := target_horizontal_speed_m_s if target_horizontal_speed_m_s > 0.0 else OrbitModelRef.circular_velocity_m_s(radius)
 	var speed_error := target_speed - horizontal_speed_m_s
 	var altitude_error := target_altitude_m - altitude_m
 	var desired_vertical_speed := clampf(altitude_error * altitude_gain, -150.0, 250.0)
@@ -55,6 +58,7 @@ func compute(altitude_m: float, horizontal_speed_m_s: float, vertical_speed_m_s:
 		"throttle": throttle,
 		"pitch_rad": pitch,
 		"target_circular_speed_m_s": target_speed,
+		"target_horizontal_speed_m_s": target_speed,
 		"horizontal_speed_error_m_s": speed_error,
 		"altitude_error_m": altitude_error,
 		"complete": complete
