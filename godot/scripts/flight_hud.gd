@@ -10,6 +10,7 @@ signal auto_test_flight_requested
 signal auto_landing_requested
 signal atmosphere_settings_changed(settings: Dictionary)
 signal reset_flight_requested
+signal pause_requested
 
 const COLOR_PANEL := Color("#10151B")
 const COLOR_PANEL_ALT := Color("#18212A")
@@ -31,6 +32,7 @@ var autopilot_status_label: Label
 var advanced_telemetry_label: Label
 var advanced_panel: PanelContainer
 var advanced_toggle_button: Button
+var pause_button: Button
 var atmosphere_window: Window
 var atmosphere_sliders: Dictionary = {}
 var atmosphere_value_labels: Dictionary = {}
@@ -152,6 +154,18 @@ func _build_flight_dock(root: Control) -> void:
 	_style_button(advanced_toggle_button)
 	advanced_toggle_button.pressed.connect(_toggle_advanced_panel)
 	more_group.add_child(advanced_toggle_button)
+
+	var pause_group := VBoxContainer.new()
+	pause_group.custom_minimum_size.x = 92.0
+	row.add_child(pause_group)
+	pause_group.add_child(_make_label("SESSION", 11, COLOR_MUTED))
+	pause_button = Button.new()
+	pause_button.name = "PauseFlightButton"
+	pause_button.text = "PAUSE"
+	pause_button.custom_minimum_size = Vector2(88.0, 48.0)
+	_style_button(pause_button)
+	pause_button.pressed.connect(func() -> void: pause_requested.emit())
+	pause_group.add_child(pause_button)
 
 
 func _add_attitude_control(parent: HBoxContainer, label_text: String) -> HSlider:
