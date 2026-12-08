@@ -155,21 +155,43 @@ func _draw_saturn_v_assembly(center: Vector2, attitude: float, sim_time: float, 
 			if stage.stage_id == "stage.saturn_v.s_ic":
 				body_color = Color(0.78, 0.79, 0.76)
 			draw_rect(Rect2(-stage_width * 0.5, cursor_y, stage_width, stage_height), body_color)
-			draw_rect(Rect2(-stage_width * 0.5, cursor_y + stage_height * 0.12, stage_width, stage_height * 0.035), Color(0.12, 0.14, 0.16))
+			var seam_color := Color(0.12, 0.14, 0.16)
+			draw_rect(Rect2(-stage_width * 0.5, cursor_y + stage_height * 0.12, stage_width, stage_height * 0.035), seam_color)
 			draw_rect(Rect2(-stage_width * 0.5, cursor_y + stage_height * 0.88, stage_width, stage_height * 0.12), Color(0.22, 0.24, 0.26))
-			if stage.stage_id == "stage.saturn_v.s_ivb":
-				draw_rect(Rect2(-stage_width * 0.5, cursor_y + stage_height * 0.72, stage_width, stage_height * 0.035), Color(0.12, 0.14, 0.16))
-			var engine_count := maxi(1, stage.engine_count)
-			var engine_positions := [Vector2(-0.22, 0.0), Vector2(0.0, 0.18), Vector2(0.22, 0.0), Vector2(0.0, -0.18), Vector2.ZERO] if engine_count == 5 else [Vector2.ZERO]
+			for panel_index in range(1, 4):
+				var panel_x: float = -stage_width * 0.5 + stage_width * float(panel_index) * 0.25
+				draw_line(Vector2(panel_x, cursor_y + stage_height * 0.16), Vector2(panel_x, cursor_y + stage_height * 0.86), Color(0.66, 0.68, 0.67, 0.52), maxf(0.025, stage_width * 0.003))
+			if stage.stage_id == "stage.saturn_v.s_ic":
+				# S-IC's high-contrast black roll-pattern bands distinguish the F-1 first stage.
+				draw_rect(Rect2(-stage_width * 0.5, cursor_y + stage_height * 0.22, stage_width, stage_height * 0.055), seam_color)
+				draw_rect(Rect2(-stage_width * 0.5, cursor_y + stage_height * 0.62, stage_width, stage_height * 0.055), seam_color)
+				draw_rect(Rect2(-stage_width * 0.075, cursor_y + stage_height * 0.275, stage_width * 0.15, stage_height * 0.345), seam_color)
+			elif stage.stage_id == "stage.saturn_v.s_ii":
+				draw_rect(Rect2(-stage_width * 0.5, cursor_y + stage_height * 0.20, stage_width, stage_height * 0.045), seam_color)
+				draw_rect(Rect2(-stage_width * 0.5, cursor_y + stage_height * 0.79, stage_width, stage_height * 0.045), seam_color)
+			elif stage.stage_id == "stage.saturn_v.s_ivb":
+				draw_rect(Rect2(-stage_width * 0.5, cursor_y + stage_height * 0.72, stage_width, stage_height * 0.035), seam_color)
+				draw_rect(Rect2(-stage_width * 0.5, cursor_y + stage_height * 0.08, stage_width, stage_height * 0.025), Color(0.48, 0.50, 0.49))
+			var engine_count: int = maxi(1, stage.engine_count)
+			var engine_positions: Array[Vector2] = [Vector2(-0.22, 0.0), Vector2(0.0, 0.18), Vector2(0.22, 0.0), Vector2(0.0, -0.18), Vector2.ZERO] if engine_count == 5 else [Vector2.ZERO]
 			for engine_index in range(engine_count):
 				var engine_offset: Vector2 = engine_positions[engine_index] if engine_count == 5 else Vector2.ZERO
-				var engine_x := engine_offset.x * stage_width
-				var nozzle_y := cursor_y + stage_height + engine_offset.y * stage_width * 0.08
-				draw_circle(Vector2(engine_x, nozzle_y), stage_width * 0.025, Color(0.10, 0.11, 0.12))
+				var engine_x: float = engine_offset.x * stage_width
+				var nozzle_y: float = cursor_y + stage_height + engine_offset.y * stage_width * 0.08
+				var nozzle_half_width: float = stage_width * (0.035 if engine_count == 5 else 0.055)
+				var nozzle_depth: float = stage_width * 0.07
+				draw_colored_polygon(PackedVector2Array([
+					Vector2(engine_x - nozzle_half_width, nozzle_y),
+					Vector2(engine_x + nozzle_half_width, nozzle_y),
+					Vector2(engine_x + nozzle_half_width * 0.72, nozzle_y + nozzle_depth),
+					Vector2(engine_x - nozzle_half_width * 0.72, nozzle_y + nozzle_depth)
+				]), Color(0.24, 0.27, 0.29))
+				draw_line(Vector2(engine_x - nozzle_half_width, nozzle_y), Vector2(engine_x + nozzle_half_width, nozzle_y), Color(0.58, 0.60, 0.59), maxf(0.025, stage_width * 0.004))
 				if stage == active_stage and stage.engines_ignited and stage.throttle > 0.0:
 					var flame_length: float = (3.0 + 2.0 * absf(sin(sim_time * 26.0 + float(engine_index) * 1.7))) * stage.throttle
-					var flame_width := stage_width * 0.055
-					draw_colored_polygon(PackedVector2Array([Vector2(engine_x - flame_width, nozzle_y), Vector2(engine_x + flame_width, nozzle_y), Vector2(engine_x, nozzle_y + flame_length)]), Color(1.0, 0.53 + 0.18 * sin(sim_time * 22.0 + engine_index), 0.12, 0.92))
+					var flame_width: float = stage_width * 0.055
+					var flame_flicker: float = 0.53 + 0.18 * sin(sim_time * 22.0 + float(engine_index) * 1.3)
+					draw_colored_polygon(PackedVector2Array([Vector2(engine_x - flame_width, nozzle_y + nozzle_depth), Vector2(engine_x + flame_width, nozzle_y + nozzle_depth), Vector2(engine_x, nozzle_y + nozzle_depth + flame_length)]), Color(1.0, flame_flicker, 0.12, 0.92))
 		cursor_y += stage_height
 		draw_rect(Rect2(-stage_width * 0.5, cursor_y - 0.12, stage_width, 0.12), Color(0.12, 0.14, 0.16))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
