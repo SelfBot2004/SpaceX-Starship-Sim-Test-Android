@@ -563,6 +563,11 @@ func _sync_attached_mass_only() -> void:
 	vehicle.dry_mass_kg = maxf(1.0, dry_total)
 	vehicle.propellant_kg = propellant_total
 
+func _engage_ascent_autopilot(mode: int, target_altitude_m: float) -> void:
+	var active = stack.active_stage()
+	var initial_throttle := active.throttle if active != null and active.engines_ignited else 0.0
+	autopilot.engage(mode, target_altitude_m, initial_throttle)
+
 func _apply_current_step() -> void:
 	if current_step_index >= flight_plan.steps.size():
 		stop_plan()
@@ -576,11 +581,11 @@ func _apply_current_step() -> void:
 	var target := float(item.get("target_altitude_m", 100000.0))
 	match action:
 		"AUTOPILOT_VERTICAL":
-			autopilot.engage(AutopilotModel.Mode.VERTICAL_ASCENT, target)
+			_engage_ascent_autopilot(AutopilotModel.Mode.VERTICAL_ASCENT, target)
 		"AUTOPILOT_GRAVITY_TURN":
-			autopilot.engage(AutopilotModel.Mode.GRAVITY_TURN, target)
+			_engage_ascent_autopilot(AutopilotModel.Mode.GRAVITY_TURN, target)
 		"AUTOPILOT_TARGET_ALTITUDE":
-			autopilot.engage(AutopilotModel.Mode.TARGET_ALTITUDE, target)
+			_engage_ascent_autopilot(AutopilotModel.Mode.TARGET_ALTITUDE, target)
 		"IGNITE_ACTIVE_STAGE":
 			if ignite_active_stage(float(item.get("throttle", 1.0))):
 				_advance_event_step()
@@ -709,6 +714,9 @@ func to_dict() -> Dictionary:
 		"booster_manual_override": booster_manual_override,
 		"autopilot_mode": int(autopilot.mode),
 		"autopilot_target_altitude_m": autopilot.target_altitude_m,
+		"autopilot_integral_error": autopilot.integral_error,
+		"autopilot_previous_error": autopilot.previous_error,
+		"autopilot_previous_throttle": autopilot.previous_throttle,
 		"landing_guidance_active": landing_guidance_active,
 		"orbital_guidance_active": orbital_guidance_active,
 		"booster_recovery_active": booster_recovery_active,
@@ -799,6 +807,9 @@ func from_dict(data: Dictionary) -> bool:
 	booster_manual_override = bool(data.get("booster_manual_override", false))
 	autopilot.mode = clampi(int(data.get("autopilot_mode", 0)), 0, AutopilotModel.Mode.size() - 1)
 	autopilot.target_altitude_m = maxf(0.0, float(data.get("autopilot_target_altitude_m", 100000.0)))
+	autopilot.integral_error = clampf(float(data.get("autopilot_integral_error", 0.0)), -0.8, 0.8)
+	autopilot.previous_error = clampf(float(data.get("autopilot_previous_error", 0.0)), -2.0, 2.0)
+	autopilot.previous_throttle = clampf(float(data.get("autopilot_previous_throttle", 0.0)), 0.0, 1.0)
 	landing_guidance_active = bool(data.get("landing_guidance_active", false))
 	orbital_guidance_active = bool(data.get("orbital_guidance_active", false))
 	booster_recovery_active = bool(data.get("booster_recovery_active", false))
