@@ -360,6 +360,12 @@ func _run() -> void:
 	_check(accelerated_coast_sim.vehicle.simulation_time_s >= 19.9 and not accelerated_coast_sim.plan_running, "High-speed coast advances a long orbital coast using 200 stable substeps without a large integration delta")
 	print("FLIGHT_EXECUTION_PROGRESS: bounded coast tests complete")
 	print("FLIGHT_EXECUTION_PROGRESS: guidance binding checks complete")
+	var guidance_state_sim := Simulator.new()
+	guidance_state_sim.entry_guidance.deorbit_complete = true
+	var guidance_state_snapshot: Dictionary = guidance_state_sim.to_dict()
+	var guidance_state_restore := Simulator.new()
+	_check(guidance_state_restore.from_dict(guidance_state_snapshot), "Flight snapshot restores after deorbit completion")
+	_check(guidance_state_restore.entry_guidance.deorbit_complete, "Completed deorbit latch survives save/load")
 	var standalone_ap_sim = Simulator.new()
 	standalone_ap_sim.autopilot.engage(Autopilot.Mode.GRAVITY_TURN, 60000.0)
 	var standalone_ap_sample: Dictionary = standalone_ap_sim.step(1.0 / 60.0)

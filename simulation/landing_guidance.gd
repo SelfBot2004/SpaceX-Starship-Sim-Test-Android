@@ -55,7 +55,7 @@ func compute(altitude_m: float, vertical_speed_m_s: float, mass_kg: float, avail
 	var required_vector := Vector2(lateral_acceleration, required_acceleration)
 	var pitch_command := atan2(required_vector.x, maxf(0.1, required_vector.y))
 	var throttle := clampf(required_vector.length() / maxf(0.1, max_acceleration), 0.0, 1.0)
-	if altitude <= 0.5 and absf(vertical_speed_m_s) <= 2.0:
+	if altitude <= 0.5 and absf(vertical_speed_m_s) <= 2.0 and absf(horizontal_speed_m_s) <= 2.0:
 		throttle = 0.0
 	return {
 		"active": true,
