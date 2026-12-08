@@ -69,6 +69,8 @@ func current_thrust_n() -> float:
 func to_dict() -> Dictionary:
 	return {
 		"stage_id": stage_id, "display_name": display_name, "stage_role": stage_role,
+		"height_m": height_m, "diameter_m": diameter_m,
+		"attached_component_dimensions": attached_component_dimensions.duplicate(true),
 		"dry_mass_kg": dry_mass_kg, "propellant_mass_kg": propellant_mass_kg,
 		"thrust_n": thrust_n, "thrust_sea_level_n": thrust_sea_level_n, "thrust_vacuum_n": thrust_vacuum_n,
 		"specific_impulse_s": specific_impulse_s, "specific_impulse_sea_level_s": specific_impulse_sea_level_s,
