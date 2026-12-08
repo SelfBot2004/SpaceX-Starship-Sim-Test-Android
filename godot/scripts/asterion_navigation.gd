@@ -383,7 +383,7 @@ func _build_planner() -> void:
 	trajectory_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	trajectory_view.set_plan(plan)
 	content.add_child(trajectory_view)
-	_add_body("SOURCE: " + str(plan.get("trajectory_source", "Unspecified")) + " — schematic waypoints, not numerically propagated.")
+	_add_body("SOURCE: " + str(plan.get("trajectory_source", "Unspecified")) + (" — numerical planar prediction." if bool(plan.get("trajectory_propagated", false)) else " — incomplete prediction; launch blocked."))
 	_add_heading("FLIGHT SEQUENCE")
 	_add_metric("01 · Launch", "Vertical ascent")
 	_add_metric("02 · Hold", "Three-second altitude hold")
@@ -400,11 +400,15 @@ func _build_planner() -> void:
 	_add_heading("PERFORMANCE")
 	_add_metric("Launch mass", "%.1f t" % (float(plan.initial_mass_kg) / 1000.0))
 	_add_metric("Liftoff TWR", "%.2f" % float(plan.twr))
+	_add_metric("Predicted peak altitude", "%.1f m" % float(plan.get("predicted_peak_altitude_m", 0.0)))
+	_add_metric("Predicted flight duration", "%.1f s" % float(plan.get("predicted_flight_duration_s", 0.0)))
+	_add_metric("Predicted touchdown speed", "%.2f m/s" % float(plan.get("predicted_touchdown_speed_m_s", 0.0)))
+	_add_metric("Propellant at touchdown", "%.1f kg" % float(plan.get("predicted_propellant_remaining_kg", 0.0)))
 	if advanced_planning:
 		_add_metric("Ideal delta-v estimate", "%.0f m/s" % float(plan.ideal_delta_v_m_s))
 		_add_metric("Full-thrust burn estimate", "%.1f s" % float(plan.estimated_full_thrust_burn_s))
 		_add_body("Idealised engineering estimates using prototype placeholder data.")
-	_add_body("Trajectory is a vertical test profile, not an orbital or physics-propagated prediction.")
+	_add_body("This is a numerically propagated planar vertical test profile, not an orbital trajectory or lateral-guidance prediction.")
 	var ready := PlanModel.plan_is_launchable(plan)
 	_add_body("READINESS: " + str(plan.readiness), THEME.SUCCESS if ready else THEME.ERROR)
 	for issue in plan.issues:
