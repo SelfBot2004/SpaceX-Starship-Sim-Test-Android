@@ -52,7 +52,7 @@ func _load_user_mods() -> void:
 		var progressed := false
 		for path in pending_paths.duplicate():
 			var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-			var pack_id := str(parsed.get("pack_id", path)) if parsed is Dictionary else path
+			var pack_id: String = str(parsed.get("pack_id", path)) if parsed is Dictionary else path
 			var missing_dependency := ""
 			var waiting_for_dependency := false
 			if parsed is Dictionary:
@@ -356,7 +356,7 @@ func pack_versions_for_definitions(definitions: Array) -> Dictionary:
 			if not pack_id.is_empty() and not pending.has(pack_id):
 				pending.append(pack_id)
 	while not pending.is_empty():
-		var pack_id := pending.pop_front()
+		var pack_id: String = pending.pop_front()
 		if versions.has(pack_id) or not packs.has(pack_id):
 			continue
 		var pack: Dictionary = packs[pack_id]
