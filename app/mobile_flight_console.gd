@@ -184,12 +184,14 @@ func _build_flight_dock() -> void:
 	throttle_column.add_child(hold_hint)
 
 	var utility_row := HBoxContainer.new()
+	utility_row.name = "UtilityRow"
 	utility_row.add_theme_constant_override("separation", 6)
 	layout.add_child(utility_row)
 	pause_button = _utility_button(utility_row, "PAUSE", _on_toggle_pause)
 	guidance_button = _utility_button(utility_row, "GUIDANCE", _on_toggle_autopilot)
 	time_warp_button = _utility_button(utility_row, "TIME 1X", _on_cycle_time_warp)
 	camera_mode_button = _utility_button(utility_row, "CAM AUTO", _on_cycle_camera_mode)
+	camera_mode_button.name = "CameraMode"
 	camera_mode_button.custom_minimum_size.x = 76
 	var more_button := _utility_button(utility_row, "MORE", _toggle_advanced_panel)
 	more_button.custom_minimum_size.x = 62
