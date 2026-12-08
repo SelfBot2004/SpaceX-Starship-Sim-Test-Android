@@ -69,6 +69,15 @@ func _run() -> void:
 	for stage in new_shepard.get("stages", []):
 		if bool(stage.get("separate_body", false)) and str(stage.get("recovery_guidance", "")) == "CAPSULE_PARACHUTE": has_capsule = true
 	_expect(has_capsule, "New Shepard capsule parachute return must be separate from booster landing.")
+	var n1_test := VariantCatalog.load_variant("n1_3l")
+	_expect(n1_test.get("flight_types",[]).has("HISTORICAL_TEST_FLIGHT"), "N1 flown test articles must use historical test profiles, not nominal orbital insertion.")
+	_expect(not n1_test.get("flight_types",[]).has("ORBITAL_INSERTION"), "N1 test articles must not claim a successful orbital insertion.")
+	var n1_profile := SequenceCatalog.load_variant_profile("n1_3l","HISTORICAL_TEST_FLIGHT")
+	_expect(n1_profile.get("sequence_template",{}).get("evidence_level","") == "HISTORICAL_FLIGHT_HISTORY_NO_SUCCESSFUL_ORBITAL_TELEMETRY", "N1 historical test profile must explicitly record the lack of successful orbital telemetry.")
+	var falcon_v11_profile := SequenceCatalog.load_variant_profile("falcon9_v1_1","BOOSTER_RECOVERY_TEST").get("sequence_template",{})
+	_expect(falcon_v11_profile.get("evidence_level","") == "HISTORICAL_TEST_SEQUENCE_NO_UNIVERSAL_TIMESTAMPS", "Falcon 9 v1.1 recovery tests must not inherit Block 5 operational timing.")
+	var photon_profile := SequenceCatalog.load_variant_profile("electron_photon","INTERPLANETARY_SPACECRAFT").get("sequence_template",{})
+	_expect(photon_profile.get("maneuvers",[]).has("Photon_RCS_and_orbit_control"), "Electron Photon missions must use spacecraft-bus operations after separation.")
 	var titan := VariantCatalog.load_variant("titan_ii_missile")
 	_expect(titan.get("flight_types", []).has("BALLISTIC_TEST"), "Titan II missile must expose ballistic test.")
 	_expect(not titan.get("flight_types", []).has("ORBITAL_INSERTION"), "Titan II missile must not expose orbital insertion.")
