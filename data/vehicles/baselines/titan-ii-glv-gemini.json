@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0.0",
+  "id": "titan_ii_glv_gemini",
+  "name": "Titan II GLV / Gemini Launch Vehicle",
+  "family": "titan_ii_glv",
+  "vehicle_class": "two_stage_expendable_crewed_orbital",
+  "units": "SI",
+  "evidence_policy": "Published values retain source conditions; unknown values are null; planned and estimated configurations are never promoted to flown status.",
+  "source_research_repository": "SelfBot2004/Rocket-launch-game-research-data",
+  "source_research_path": "requested_vehicles/titan-ii-glv-gemini/",
+  "source_documents": [
+    "technical_dossier.md",
+    "variant_comparison.md",
+    "variant_specifications.md",
+    "deep_technical_research.md"
+  ],
+  "status": "flown_historical",
+  "height_m": 27.4,
+  "diameter_m": 3,
+  "launch_mass_kg": 150000,
+  "payload_capacity_kg": {
+    "leo_185km": 3200
+  },
+  "propellant": "Aerozine-50 (UDMH/hydrazine blend) / nitrogen tetroxide; hypergolic",
+  "stages": [
+    {
+      "id": "stage_1",
+      "engine": "LR87-AJ-7",
+      "engine_count": 2,
+      "engine_chambers": 2,
+      "total_thrust_n": 1912600
+    },
+    {
+      "id": "stage_2",
+      "engine": "LR91-AJ-7",
+      "engine_count": 1,
+      "total_thrust_n": 444800
+    }
+  ],
+  "flight_systems": [
+    "storable_hypergolic_propellants",
+    "Gemini_launch_vehicle_redundancy_and_fault_monitoring",
+    "crew_spacecraft_adapter"
+  ],
+  "payload": {
+    "name": "Gemini spacecraft",
+    "separate_from_launch_vehicle": true,
+    "includes_launch_escape_system": true
+  },
+  "mission_modes": [
+    "crewed_LEO_insertion",
+    "rendezvous_and_docking_payload_mission"
+  ],
+  "recovery": {
+    "launch_vehicle": "expendable",
+    "spacecraft": "separate_capsule_return"
+  },
+  "variant_rules": [
+    "Do not substitute Titan II missile engine marks for GLV marks.",
+    "Gemini spacecraft and escape system are payload-stack hardware, not Titan stages."
+  ],
+  "unknowns": [
+    "Stage wet/dry mass split",
+    "Engine throttle and Isp curves",
+    "Detailed ascent guidance and redundancy logic"
+  ],
+  "source_urls": [
+    "https://www.nasa.gov/wp-content/uploads/2023/04/sp-4012v2.pdf",
+    "https://ntrs.nasa.gov/"
+  ]
+}
