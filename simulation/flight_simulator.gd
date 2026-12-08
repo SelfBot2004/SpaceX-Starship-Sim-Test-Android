@@ -495,6 +495,8 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 			booster_recovery_active = false
 			booster_catch_ready = false
 			stack.events.append({"event": "BOOSTER_RECOVERY_ABORTED_NO_THRUST", "reason": "BOOSTER_PROPULSION_UNAVAILABLE"})
+			if plan_running and current_step_index < flight_plan.steps.size() and str(flight_plan.steps[current_step_index].get("action", "")) == "BOOSTER_RECOVERY":
+				_fail_current_plan_step("BOOSTER_RECOVERY_ABORTED_NO_THRUST", "Detached booster propulsion became unavailable before tower catch")
 		var booster_throttle := 0.0
 		var booster_pitch := booster_body.attitude_rad
 		if booster_recovery_active and not booster_manual_override:
