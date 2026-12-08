@@ -56,6 +56,12 @@ func _run_tests() -> void:
 	_expect(hud.engine_buttons[1].text == "E2  OFF", "Engine controls should reflect actual engine state.")
 	_expect(hud.flight_status_label.text.contains("LANDING"), "Flight status should explain the active autopilot phase.")
 
+	_expect(hud.pause_button != null and hud.pause_button.custom_minimum_size.y >= 48.0, "Flight HUD should expose a 48-unit pause control.")
+	hud.set_pause_state(true)
+	_expect(hud.pause_button.text == "RESUME", "Pause control should show Resume while paused.")
+	hud.set_pause_state(false)
+	_expect(hud.pause_button.text == "PAUSE", "Pause control should return to Pause when resumed.")
+
 	hud._toggle_advanced_panel()
 	_expect(hud.advanced_panel.visible, "Advanced controls should open on request.")
 	hud._toggle_advanced_panel()
