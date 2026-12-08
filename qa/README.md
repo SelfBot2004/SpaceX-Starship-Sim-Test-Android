@@ -5,6 +5,9 @@
 - Dual Starbase tower catch test: `test_catch_tower_registry.gd` validates Pad 1 and Pad 2 against Ship and Super Heavy catch envelopes, rejection conditions, manual capture and snapshot persistence.
 - Modular content test: `test_content_registry.gd` validates base pack loading, rocket/pad compatibility, feature dependencies, script rejection, simulator loadout configuration, save/load provenance and feature gating.
 - Sprite import test: `test_sprite_assets.gd` checks the dual-tower atlas alongside vehicle materials and sprite sheets.
+- Mobile two-thumb console smoke test: `test_mobile_flight_ui.gd` checks the real control hierarchy, bottom-dock sizing, standalone autopilot persistence, manual override, normal stage handoff, explicit upper-stage ignition, independent booster return, ship entry and ship tower catch.
+- Flight execution regressions cover explicit engine ignition, propellant-depletion cutoff, flight-plan start guards, independent ship/booster guidance, throttle telemetry and autopilot save/load state.
+- Bounded 60 Hz simulation catch-up: no more than 20 physics steps are processed per rendered frame to limit mobile catch-up spirals.
 - Structured local diagnostics through the `Diagnostics` autoload.
 - 15-specialist evidence-based review council in `review_council.json`.
 - 40–80 full-flight campaign target and scenario dimensions in `flight_campaign_matrix.json`.
@@ -21,7 +24,7 @@ The campaign target is 40–80 complete simulated flights. Unit tests do not cou
 An integrated simulation runner, default multi-step flight plan, and end-to-end mission regression test are now present. The automated campaign target remains **BLOCKED pending execution and validation**: CI must first run the tests, then a seeded 40–80-flight campaign runner must produce complete per-flight evidence. A single mission regression test does not count as 40–80 campaign flights. Do not fabricate results or mark the campaign complete until those runs execute.
 
 ## Device QA
-Use `DEVICE_ACCEPTANCE.md` for the 10-test Galaxy A15 acceptance suite. Record exact APK SHA, device/Android version, results, frame-time, memory, temperature and logs. CI, emulator and APK export are not device validation.
+Use `DEVICE_ACCEPTANCE.md` for the 10-test Galaxy A15 acceptance suite. Record exact APK SHA, device/Android version, results, frame-time, memory, temperature and logs. CI jobs are bounded to ten minutes each. CI, emulator and APK export are not device validation.
 
 ## Cloud reporting
 Cloudflare D1 database `debugtest` and R2 bucket `appdebugtest` are optional reporting destinations. The schema and API contract are preparatory only; no live Worker integration or deployment is claimed. Local evidence is authoritative and must remain available offline. Do not add credentials to Git or upload private logs without explicit user action.
