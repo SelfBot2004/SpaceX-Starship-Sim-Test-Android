@@ -28,7 +28,7 @@ static func step(state: PlanarFlightState, inputs: Dictionary, delta_s: float) -
 
 	var thrust_direction := Vector2(sin(state.attitude_rad), cos(state.attitude_rad))
 	var total_force := thrust_direction * effective_thrust
-	total_force += Vector2.DOWN * (mass * gravity)
+	total_force += Vector2.UP * (mass * gravity)
 
 	var wind: Vector2 = inputs.get("wind_velocity_m_s", Vector2.ZERO)
 	var relative_velocity := state.velocity_m_s - wind
