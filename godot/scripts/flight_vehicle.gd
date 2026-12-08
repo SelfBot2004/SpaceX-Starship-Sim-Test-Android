@@ -2028,6 +2028,10 @@ func _variant_flight_type_is_orbital(identifier: String) -> bool:
 
 func start_automated_test_flight() -> void:
 	reset_flight_test()
+	mission_elapsed_s = 0.0
+	next_sequence_event_index = 0
+	pending_stage_ignition_t_plus_s = -1.0
+	pending_stage_transition = {}
 	if propellant_remaining_kg <= 0.0:
 		autopilot_phase = "NO FUEL"
 		return
@@ -2058,7 +2062,7 @@ func start_automated_test_flight() -> void:
 	for i in range(engine_running.size()):
 		engine_running[i] = flight_plan_type == "ORBITAL" or not engine_is_vacuum[i]
 	if selected_variant_id != "starship_v3_solo_bellyflop_test":
-		if selected_autopilot_mode in ["CAPSULE_PARACHUTE","CAPSULE_ABORT"]:
+		if selected_autopilot_mode == "CAPSULE_ABORT" or (selected_autopilot_mode == "CAPSULE_PARACHUTE" and selected_flight_type == "CAPSULE_DESCENT_TEST"):
 			for i in range(engine_running.size()): engine_running[i] = false
 			global_position.y = maxf(global_position.y, 5025.0)
 			linear_velocity = Vector3(0.0,-20.0 if selected_autopilot_mode == "CAPSULE_ABORT" else -35.0,0.0)
