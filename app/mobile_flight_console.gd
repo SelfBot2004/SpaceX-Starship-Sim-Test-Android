@@ -3,7 +3,7 @@ extends "res://app/bootstrap.gd"
 
 const MobileJoystickScript = preload("res://app/mobile_joystick.gd")
 
-var joystick: Control
+var joystick
 var throttle_readout: Label
 var throttle_up_button: Button
 var throttle_down_button: Button
