@@ -89,7 +89,11 @@ func configure_content(rocket_definition: Dictionary, launchpad_definition: Dict
 	manual_override = false
 	telemetry_history.clear()
 	last_recorded_stack_event_index = 0
-	autopilot.disengage()
+	autopilot = AutopilotModel.new()
+	landing_guidance = LandingGuidanceModel.new()
+	orbital_guidance = OrbitalGuidanceModel.new()
+	booster_recovery = BoosterRecoveryModel.new()
+	entry_guidance = EntryGuidanceModel.new()
 	landing_guidance_active = false
 	orbital_guidance_active = false
 	booster_recovery_active = false
