@@ -58,3 +58,32 @@ The existing flight-model, scene-smoke, autopilot and World-store tests remain r
 3. Add phase-specific telemetry selection only when the simulation exposes authoritative phase/state information.
 4. Introduce shared screen/theme components before implementing Hangar, Build and Mission screens.
 5. Add navigation and screen-transition tests before adding more screens.
+
+
+## Full application navigation and screen foundation
+
+The next implementation slice adds a reusable Asterion theme and a live application shell around the existing 3D prototype.
+
+### Implemented
+
+- Added `godot/scripts/asterion_theme.gd` as a shared source for graphite, titanium, industrial-grey, semantic status colours, panel surfaces and button states.
+- Added `godot/scripts/asterion_navigation.gd` with the Hangar, Build, Mission, Map and Review destinations plus a focused Flight hand-off.
+- Connected the shell to the live vehicle and flight HUD in `main.gd`; entering Flight hides the application shell, while a persistent return control restores navigation.
+- Hangar displays the current vehicle identity and its available prototype capabilities.
+- Build reads the actual vehicle configuration and performs basic structural validation; it does not pretend that a component-placement editor exists.
+- Mission exposes the currently supported vertical test objective and distinguishes automated test flight from manual flight.
+- Map reports live local test-range state. Orbital maps, target orbits and trajectory planning are explicitly marked unavailable.
+- Review records the latest available vehicle telemetry and mission state when a flight is left or the prototype autopilot detects touchdown.
+- Added automated navigation regression coverage and included it in the Godot CI workflow.
+
+### Current prototype boundaries
+
+The screen architecture is now present and connected, but several underlying game systems do not yet exist. There is one selectable test vehicle, not a complete vehicle catalogue or saved-craft browser. Build is a configuration inspector and validator, not a modular construction editor. Mission setup is limited to the vertical test profile and manual flight. Map is a local state view, not an orbital/world map. Review stores a concise latest-flight snapshot, not a replay, event timeline or engineering reconstruction.
+
+These are deliberate truthful states rather than decorative controls that imply unsupported behaviour. The full research specification remains the target for subsequent gameplay-system implementation.
+
+### Validation and device gate
+
+The navigation test checks initial Hangar state, all five destinations, configuration validation, automated-flight hand-off, flight return, map content and Review state. CI must pass the existing physics, scene, autopilot, World-store and HUD tests alongside this new test.
+
+This code has not yet been visually or tactually validated on the physical Galaxy A15. The prototype viewport is currently landscape (1280×720); the research summary also calls for portrait-oriented Android evaluation. Orientation and responsive layout must be resolved with an on-device usability pass before release rather than assuming that desktop logical units equal Android dp.
