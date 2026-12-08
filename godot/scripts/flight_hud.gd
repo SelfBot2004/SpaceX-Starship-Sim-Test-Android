@@ -761,15 +761,48 @@ func _refresh_variant_plan_options() -> void:
 		var flight_id := str(flight_type)
 		plan_flight_type_ids.append(flight_id)
 		plan_type_selector.add_item(VehicleVariantCatalog.display_label(flight_id, "flight"))
+	if plan_type_selector.item_count > 0: plan_type_selector.select(0)
+	_refresh_plan_autopilot_options()
+	_on_plan_flight_type_changed()
+
+
+func _refresh_plan_autopilot_options() -> void:
+	if plan_type_selector == null or plan_autopilot_selector == null or plan_flight_type_ids.size() <= plan_type_selector.selected: return
+	var flight_id := plan_flight_type_ids[plan_type_selector.selected]
+	var selected_variant := plan_vehicle_ids[plan_vehicle_selector.selected] if plan_vehicle_ids.size() > plan_vehicle_selector.selected else "starship_v3_solo_bellyflop_test"
+	var available: Array = []
+	if selected_variant == "starship_v3_solo_bellyflop_test":
+		available = ["STARSHIP_FULL","ORBITAL_INSERTION"] if _is_orbital_flight_type(flight_id) else ["STARSHIP_FULL"]
+	else:
+		for variant in vehicle_catalog.get("variants", []):
+			if str(variant.get("id", "")) == selected_variant:
+				available = variant.get("autopilot_modes", [])
+				break
+		var recovery_flight := flight_id in ["BOOSTER_RECOVERY","BOOSTER_RECOVERY_TEST","SIDE_BOOSTER_RECOVERY","CENTRE_CORE_RECOVERY","EXPERIMENTAL_BOOSTER_RECOVERY"]
+		var capsule_flight := flight_id in ["CREWED_SUBORBITAL","PAYLOAD_SUBORBITAL","CAPSULE_ABORT_TEST"]
+		var ballistic_flight := flight_id == "BALLISTIC_TEST"
+		var suborbital_flight := flight_id in ["SUBORBITAL_TEST","HYPERSONIC_SUBORBITAL_TEST"]
+		var filtered: Array = []
+		for mode in available:
+			var mode_id := str(mode)
+			if recovery_flight and mode_id in ["ASCENT_AND_STAGING","BOOSTER_RECOVERY","MULTI_CORE_RECOVERY","EXPERIMENTAL_BOOSTER_RECOVERY","BOOSTER_RECOVERY_DESIGN"]:
+				filtered.append(mode_id)
+			elif capsule_flight and mode_id in ["ASCENT_AND_STAGING","BOOSTER_RECOVERY","CAPSULE_PARACHUTE","CAPSULE_ABORT"]:
+				filtered.append(mode_id)
+			elif ballistic_flight and mode_id in ["ASCENT_AND_STAGING","BALLISTIC_GUIDANCE"]:
+				filtered.append(mode_id)
+			elif suborbital_flight and mode_id in ["ASCENT_AND_STAGING","SUBORBITAL_TEST_GUIDANCE"]:
+				filtered.append(mode_id)
+			elif not recovery_flight and not capsule_flight and not ballistic_flight and not suborbital_flight:
+				filtered.append(mode_id)
+		available = filtered
 	plan_autopilot_selector.clear()
 	plan_autopilot_ids.clear()
-	for mode in autopilots:
+	for mode in available:
 		var mode_id := str(mode)
 		plan_autopilot_ids.append(mode_id)
 		plan_autopilot_selector.add_item(VehicleVariantCatalog.display_label(mode_id, "autopilot"))
-	if plan_type_selector.item_count > 0: plan_type_selector.select(0)
 	if plan_autopilot_selector.item_count > 0: plan_autopilot_selector.select(0)
-	_on_plan_flight_type_changed()
 
 
 func _is_orbital_flight_type(identifier: String) -> bool:
@@ -778,6 +811,7 @@ func _is_orbital_flight_type(identifier: String) -> bool:
 
 func _on_plan_flight_type_changed() -> void:
 	if plan_type_selector == null or plan_flight_type_ids.size() <= plan_type_selector.selected: return
+	_refresh_plan_autopilot_options()
 	var orbital := _is_orbital_flight_type(plan_flight_type_ids[plan_type_selector.selected])
 	plan_altitude_slider.min_value = 80000.0 if orbital else 6000.0
 	plan_altitude_slider.max_value = 200000.0 if orbital else 120000.0
