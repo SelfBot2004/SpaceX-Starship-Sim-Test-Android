@@ -101,20 +101,20 @@ A standalone ARM64 Android debug APK has now been built and published by GitHub 
 The original Kotlin beta APK remains a separate title-screen/diagnostics build. The Godot test APK uses a distinct Android package ID and can be installed alongside it. This is not yet a merged Godot runtime inside the original Kotlin app.
 
 
-## Latest Android build with integrated planar demo
+## Latest Android build with planar flight controls and mission planner
 
-A fresh standalone ARM64 debug APK was exported from feature-branch commit `f9a794d2ec42e3e759f84d4a29898d88e75b6482`. This source includes the Hangar entry point and first side-on planar demo integration.
+A fresh standalone ARM64 debug APK was exported from feature-branch commit `97cdd78c1693396b1002cbf95fb744d0059b28b5`. This source includes the Hangar entry point, side-on planar demo, manual pitch control, presentation-only camera tracking, and shared mission-plan stage/phase/trajectory data.
 
-- Workflow: [Godot Android Flight Test APK — run #528](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47989751464)
-- Artifact: [starship-flight-test-android-arm64-beta](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47989751464/artifacts/16137085560)
+- Workflow: [Godot Android Flight Test APK — run #539](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47990357632)
+- Artifact: [starship-flight-test-android-arm64-beta](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47990357632/artifacts/16137335595)
 - Package: `com.selfbot.starshipflightsimulator.flighttest`
 - Version: `0.2.0-beta`, versionCode 2, target SDK 34
-- Uploaded artifact ZIP size: 26,814,038 bytes
-- Artifact ZIP SHA-256: `89117368b7ce15a74d8c8a4afad185f6a55452fd29ad7e436352af45c93758f8`
+- Uploaded artifact ZIP size: 26,818,467 bytes
+- Artifact ZIP SHA-256: `1448cea9364127fa4f38e49c37f3095c2fa680fe829edba6c116b56c1f1b0090`
 - APK signature verification: passed (v1, v2 and v3 schemes)
 - Artifact expiry: 22 December 2026
 
-This APK predates the subsequent presentation-only altitude camera-follow adjustment and its additional regression assertion. It is not the latest branch build. No physical Galaxy A15 installation or performance test has been performed.
+This is a CI-built standalone APK, not yet installed or manually tested on the Galaxy A15. The project still starts in the legacy 3D app shell, with the planar demo opened from Hangar; the final 2D/2.5D runtime replacement is not complete.
 
 ## Next engineering gates
 
