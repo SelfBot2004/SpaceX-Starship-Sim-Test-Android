@@ -1,11 +1,11 @@
 # Development Plan — Asterion Launch Simulator
 
-**Revision:** 1.0  
-**Date:** 7 December 2026  
-**Status:** New direction / planning baseline  
-**Engine:** Godot 4.x (retain current engine family; no migration approved)  
+**Revision:** 1.1  
+**Date:** 8 December 2026  
+**Status:** Active implementation baseline; prototype audit in progress  
+**Engine:** Godot 4.4.1  
 **Target:** Android first  
-**Working branch:** `development`
+**Working branch:** `feature/mobile-two-thumb-flight-ui` (unmerged; do not merge without approval)
 
 ## 1. Product definition
 
