@@ -591,14 +591,25 @@ func _sync_active_stage_controls(throttle: float) -> void:
 		vehicle.powered = false
 		return
 	var can_thrust: bool = active.engine_count > 0 and active.propellant_mass_kg > 0.0 and active.available_thrust_n() > 0.0
-	active.throttle = clampf(throttle, 0.0, 1.0) if can_thrust else 0.0
+	var requested_throttle := clampf(throttle, 0.0, 1.0) if can_thrust else 0.0
+	if requested_throttle > 0.0 and not active.engines_ignited:
+		if active.engine_ignition_count == 0:
+			active.engine_ignition_count = 1
+			active.engines_ignited = true
+			stack.events.append({"event": "ENGINE_IGNITION", "stage_id": active.stage_id, "source": "manual_throttle"})
+		elif active.engine_restart_capable and active.engine_restart_count < active.max_engine_restarts:
+			active.engine_restart_count += 1
+			active.engine_ignition_count += 1
+			active.engines_ignited = true
+			stack.events.append({"event": "ENGINE_RESTART", "stage_id": active.stage_id, "restart_count": active.engine_restart_count, "source": "manual_throttle"})
+		else:
+			requested_throttle = 0.0
+	active.throttle = requested_throttle if can_thrust and active.engines_ignited else 0.0
 	vehicle.thrust_vacuum_n = active.available_thrust_n()
 	vehicle.thrust_sea_level_n = active.available_thrust_sea_level_n()
 	vehicle.specific_impulse_s = maxf(1.0, active.specific_impulse_s)
 	vehicle.specific_impulse_sea_level_s = maxf(0.0, active.specific_impulse_sea_level_s)
-	vehicle.powered = can_thrust and (active.engines_ignited or throttle > 0.0)
-	if vehicle.powered and not active.engines_ignited:
-		active.engines_ignited = true
+	vehicle.powered = can_thrust and active.engines_ignited
 	_sync_attached_mass_only()
 
 func _sync_attached_mass_only() -> void:
