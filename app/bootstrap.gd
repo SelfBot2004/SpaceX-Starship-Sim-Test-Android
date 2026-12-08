@@ -345,6 +345,7 @@ func _populate_catalog_variant_selector() -> void:
 	var family_id := _selected_content_id(catalog_family_input)
 	if family_id.is_empty():
 		catalog_variant_input.add_item("Select a family")
+		catalog_variant_input.set_item_metadata(0, "")
 		catalog_variant_input.set_item_disabled(0, true)
 		return
 	for variant_id in content_registry.vehicle_catalog.variant_ids_for_family(family_id):
