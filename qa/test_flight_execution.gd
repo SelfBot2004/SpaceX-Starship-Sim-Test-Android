@@ -159,6 +159,7 @@ func _run() -> void:
 	_check(is_equal_approx(float(mixed_sample.get("control_commands", {}).get("throttle", -1.0)), 0.35), "Manual throttle input is applied without disabling attitude guidance")
 	_check(float(mixed_sample.get("control_commands", {}).get("pitch_rad", 0.0)) > 0.1, "Manual pitch trim is added to the autopilot attitude command")
 	_check(mixed_control_sim.plan_running, "Manual inputs do not cancel or pause the active flight plan")
+	_check(not mixed_control_sim.manual_override, "Ordinary manual inputs do not activate the full-guidance suspension flag")
 	_check(mixed_control_sim.current_step_index == 0, "Manual inputs do not advance or skip the current flight-plan objective")
 	var standalone_ap_sim = Simulator.new()
 	standalone_ap_sim.autopilot.engage(Autopilot.Mode.GRAVITY_TURN, 60000.0)
