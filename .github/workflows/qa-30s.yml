@@ -1,17 +1,6 @@
 name: Asterion Dedicated 30s QA
 on:
-  push:
-    branches:
-      - feature/mobile-two-thumb-flight-ui
-    paths:
-      - ".github/workflows/qa-30s.yml"
-      - "app/**"
-      - "simulation/**"
-      - "data/**"
-      - "scenes/**"
-      - "qa/**"
-      - "project.godot"
-      - "assets/**"
+  # Automatic code-push coverage is provided by qa-rapid.yml; keep this suite manual.
   workflow_dispatch:
 permissions:
   contents: read
