@@ -62,6 +62,7 @@ func _run() -> void:
 	test_stack.active_stage_index = 0
 	sim.configure_stage_stack(test_stack)
 	sim.vehicle.position_m = Vector2(0.0, 0.0)
+	_check(sim.ignite_active_stage(1.0), "Explicit stage ignition is accepted before powered flight")
 	for i in range(120):
 		sim.step(1.0 / 60.0, 1.0, 0.0)
 	_check(sim.vehicle.position_m.y > 0.0, "Powered vehicle lifts off")
@@ -94,6 +95,13 @@ func _run() -> void:
 	var expected_momentum := pre_separation_velocity * (booster_mass_after + ship_mass_after)
 	_check(momentum_after.distance_to(expected_momentum) < 0.01, "Stage separation conserves linear momentum")
 	_check(staging_sim.stack.active_stage().stage_id == "starship", "Ship becomes active after staging")
+	_check(staging_sim.stack.active_stage().engines_ignited, "Hot-staged upper stage remains ignited after separation")
+	staging_sim.engage_booster_recovery(0.0)
+	staging_sim.set_manual_override(true)
+	staging_sim.step(1.0 / 60.0, 0.0, 0.0)
+	_check(staging_sim.booster_recovery_active, "Ship manual override does not cancel independent booster recovery")
+	staging_sim.stop_plan()
+	_check(staging_sim.booster_recovery_active, "Stopping the ship flight plan does not cancel booster recovery")
 	var stage_snapshot: Dictionary = staging_sim.to_dict()
 	var encoded_snapshot := JSON.stringify(stage_snapshot)
 	var parsed_snapshot: Variant = JSON.parse_string(encoded_snapshot)
@@ -124,6 +132,7 @@ func _run() -> void:
 	var plan_sim = Simulator.new()
 	var executable_plan = FlightPlanModel.new()
 	executable_plan.steps = [
+		{"id": "ignite", "action": "IGNITE_ACTIVE_STAGE", "throttle": 1.0, "enabled": true},
 		{"id": "vertical", "action": "AUTOPILOT_VERTICAL", "target_altitude_m": 0.0, "enabled": true},
 		{"id": "cutoff", "action": "CUTOFF", "enabled": true}
 	]
@@ -131,6 +140,17 @@ func _run() -> void:
 	plan_sim.step(1.0 / 60.0)
 	_check(not plan_sim.plan_running, "Plan advances through altitude trigger to terminal cutoff")
 	_check(not plan_sim.stack.active_stage().engines_ignited, "Plan cutoff shuts down active-stage engines")
+	var unignited_plan_sim = Simulator.new()
+	var unignited_plan := FlightPlanModel.new()
+	unignited_plan.steps = [{"id": "vertical_without_ignition", "action": "AUTOPILOT_VERTICAL", "target_altitude_m": 1000.0, "enabled": true}]
+	_check(not unignited_plan_sim.start_plan(unignited_plan), "Powered flight plan is rejected when engine ignition is missing")
+	_check(unignited_plan_sim.plan_error.contains("Ignite"), "Missing ignition returns an actionable plan error")
+	var unignited_manual_sim = Simulator.new()
+	unignited_manual_sim.vehicle.position_m = Vector2(0.0, 1000.0)
+	var unignited_sample: Dictionary = unignited_manual_sim.step(1.0 / 60.0, 1.0, 0.0)
+	_check(not unignited_manual_sim.stack.active_stage().engines_ignited, "Throttle command alone cannot ignite an unignited stage")
+	var unignited_controls: Dictionary = unignited_sample.get("control_commands", {})
+	_check(float(unignited_controls.get("requested_throttle", 0.0)) > 0.9 and is_equal_approx(float(unignited_controls.get("throttle", -1.0)), 0.0), "Telemetry separates requested throttle from actual engine throttle")
 	var controller = Autopilot.new()
 	controller.engage(Autopilot.Mode.GRAVITY_TURN, 80000.0)
 	var command: Dictionary = controller.compute_commands({"altitude_m": 40000.0, "attitude_rad": 0.0, "vertical_speed_m_s": 100.0}, 1.0)
