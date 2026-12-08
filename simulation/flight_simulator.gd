@@ -358,7 +358,8 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 		if bool(entry_command.deorbit_burn_required):
 			throttle = float(entry_command.throttle)
 		if bool(entry_command.landing_burn_required):
-			var entry_landing_command: Dictionary = landing_guidance.compute(vehicle.position_m.y, vehicle.velocity_m_s.y, vehicle.total_mass_kg(), vehicle.thrust_vacuum_n, dt, vehicle.velocity_m_s.x)
+			var ship_catch_target_m := 50.0 if has_feature("base.feature.tower_catch") else 0.0
+			var entry_landing_command: Dictionary = landing_guidance.compute(vehicle.position_m.y, vehicle.velocity_m_s.y, vehicle.total_mass_kg(), vehicle.thrust_vacuum_n, dt, vehicle.velocity_m_s.x, ship_catch_target_m)
 			throttle = float(entry_landing_command.throttle)
 			pitch = float(entry_landing_command.pitch_rad)
 		if bool(entry_command.touchdown):
