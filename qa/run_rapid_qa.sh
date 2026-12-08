@@ -76,7 +76,7 @@ fi
 # Tier 3: 45 seconds. Focused player-facing and recovery regressions.
 if (( failed == 0 )); then
   tier_start=$SECONDS
-  for target in qa/test_mobile_flight_ui.gd qa/test_booster_recovery_guidance.gd; do
+  for target in qa/test_mobile_flight_ui.gd qa/test_booster_recovery_guidance.gd qa/validate_json_files.gd; do
     remaining=$((45 - (SECONDS - tier_start)))
     if (( remaining <= 0 )); then
       echo "TIMEOUT: Focused regression / 45s"
@@ -94,10 +94,45 @@ else
   record "Focused regression / 45s" "SKIPPED" 0 "earlier tier failed"
 fi
 
-# Tier 4: 2 minutes. Run the broad test collection, excluding the dedicated
-# long engine benchmark. Every process shares a single hard tier deadline.
+# Tier 4: 2 minutes. Run every discovered regression test in bounded groups of
+# four. Parallelism reduces wall time; individual logs are retained for diagnosis.
 if (( failed == 0 )); then
   tier_start=$SECONDS
+  mkdir -p artifacts/rapid-qa-logs
+  batch_pids=()
+  batch_targets=()
+  batch_logs=()
+  flush_batch() {
+    local i status elapsed target log
+    for i in "${!batch_pids[@]}"; do
+      target="${batch_targets[$i]}"
+      log="${batch_logs[$i]}"
+      if wait "${batch_pids[$i]}"; then
+        status=0
+      else
+        status=$?
+      fi
+      if (( status == 0 )); then
+        echo "PASS: Mini regression: $target"
+        record "Mini regression: $target" "PASS" 0 "parallel test completed; log=$log"
+      else
+        failed=1
+        if (( status == 124 || status == 137 )); then
+          echo "TIMEOUT: Mini regression: $target (exit $status)"
+          record "Mini regression: $target" "TIMEOUT" 0 "budget exceeded; log=$log"
+        else
+          echo "FAIL: Mini regression: $target (exit $status)"
+          record "Mini regression: $target" "FAIL" 0 "exit $status; log=$log"
+        fi
+        cat "$log"
+      fi
+    done
+    batch_pids=()
+    batch_targets=()
+    batch_logs=()
+  }
+
+  test_count=0
   for target in qa/test_*.gd; do
     [[ "$target" == "qa/test_engine_performance.gd" ]] && continue
     remaining=$((120 - (SECONDS - tier_start)))
@@ -107,12 +142,26 @@ if (( failed == 0 )); then
       failed=1
       break
     fi
-    if ! run_bounded "Mini regression: $target" "$remaining" godot --headless --path . --script "res://$target"; then
-      failed=1
-      break
+    log="artifacts/rapid-qa-logs/${target##*/}.log"
+    echo "[MINI QA] $target (shared remaining budget: ${remaining}s)"
+    timeout --signal=TERM --kill-after=2s "${remaining}s" godot --headless --path . --script "res://$target" >"$log" 2>&1 &
+    batch_pids+=("$!")
+    batch_targets+=("$target")
+    batch_logs+=("$log")
+    test_count=$((test_count + 1))
+    if (( ${#batch_pids[@]} >= 4 )); then
+      flush_batch
     fi
   done
-  if (( failed == 0 )); then record "Mini regression / 2m" "PASS" "$((SECONDS-tier_start))" "all discovered test scripts except engine benchmark"; fi
+  if (( ${#batch_pids[@]} > 0 )); then
+    flush_batch
+  fi
+  elapsed=$((SECONDS-tier_start))
+  if (( failed == 0 )); then
+    record "Mini regression / 2m" "PASS" "$elapsed" "$test_count test scripts; max parallelism=4"
+  else
+    record "Mini regression / 2m" "FAIL" "$elapsed" "$test_count test scripts attempted; inspect per-test logs"
+  fi
 else
   record "Mini regression / 2m" "SKIPPED" 0 "earlier tier failed"
 fi
