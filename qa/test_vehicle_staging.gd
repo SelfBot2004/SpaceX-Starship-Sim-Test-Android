@@ -37,6 +37,7 @@ func _run() -> void:
 	_check(restart_stack.restart_active_stage(0.65), "Restart-capable upper stage accepts its one permitted restart")
 	_check(restart_stack.active_stage().engine_restart_count == 1 and is_equal_approx(restart_stack.active_stage().throttle, 0.65), "Restart count and commanded throttle are retained")
 	_check(not restart_stack.restart_active_stage(1.0), "Upper stage cannot exceed its configured restart limit")
+	_check(not restart_stack.ignite_active_stage(1.0), "Initial ignition command cannot bypass the configured restart limit after shutdown")
 	_check(restart_stack.events[-1].event == "ENGINE_RESTART", "Upper-stage restart is explicitly journalled")
 	var non_restart_stack = Stack.new()
 	var non_restart_stage = Stack.StageDefinition.new()
