@@ -133,7 +133,7 @@ func _build_shell() -> void:
 	flight_exit_button.offset_bottom = 66.0
 	THEME.style_button(flight_exit_button)
 	flight_exit_button.pressed.connect(_on_return_from_flight)
-	root.add_child(flight_exit_button)
+	add_child(flight_exit_button)
 	flight_exit_button.visible = false
 
 
@@ -181,8 +181,6 @@ func _on_return_from_flight() -> void:
 func set_vehicle_data(config: Dictionary, current_telemetry: Dictionary) -> void:
 	vehicle_config = config.duplicate(true)
 	telemetry = current_telemetry.duplicate(true)
-	if current_page == "BUILD" or current_page == "MAP" or current_page == "REVIEW":
-		show_page(current_page)
 
 
 func set_mission_result(result: Dictionary, state: String) -> void:
