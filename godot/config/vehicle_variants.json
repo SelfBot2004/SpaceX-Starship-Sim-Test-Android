@@ -1284,12 +1284,31 @@
           "core_role": "centre"
         },
         {
+          "id": "centre_core_continuation",
+          "engine": "Merlin 1D family",
+          "engine_count": 9,
+          "thrust_each_n": 650000,
+          "propellant": "LOX/RP-1",
+          "stage_order": 1,
+          "role": "centre_core",
+          "parallel_first_stage": false,
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance_modes": [
+            "CORE_ASCENT",
+            "STAGING"
+          ],
+          "core_role": "centre"
+        },
+        {
           "id": "upper_stage",
           "engine": "Merlin Vacuum",
           "engine_count": 1,
           "thrust_each_n": 981000,
           "propellant": "LOX/RP-1",
-          "stage_order": 1,
+          "stage_order": 2,
           "role": "upper_stage",
           "parallel_first_stage": false,
           "wet_mass_kg": null,
@@ -1359,8 +1378,20 @@
           "separate_body": false
         },
         {
-          "stage_id": "upper_stage",
+          "stage_id": "centre_core_continuation",
           "stage_order": 1,
+          "role": "centre_core",
+          "enabled_modes": [
+            "CORE_ASCENT",
+            "STAGING"
+          ],
+          "landing_guidance": false,
+          "parachute_guidance": false,
+          "separate_body": false
+        },
+        {
+          "stage_id": "upper_stage",
+          "stage_order": 2,
           "role": "upper_stage",
           "enabled_modes": [
             "UPPER_STAGE_BURN",
@@ -1483,12 +1514,31 @@
           "core_role": "centre"
         },
         {
+          "id": "centre_core_continuation",
+          "engine": "Merlin 1D family",
+          "engine_count": 9,
+          "thrust_each_n": 845000,
+          "propellant": "LOX/RP-1",
+          "stage_order": 1,
+          "role": "centre_core",
+          "parallel_first_stage": false,
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance_modes": [
+            "CORE_ASCENT",
+            "STAGING"
+          ],
+          "core_role": "centre"
+        },
+        {
           "id": "upper_stage",
           "engine": "Merlin Vacuum",
           "engine_count": 1,
           "thrust_each_n": 981000,
           "propellant": "LOX/RP-1",
-          "stage_order": 1,
+          "stage_order": 2,
           "role": "upper_stage",
           "parallel_first_stage": false,
           "wet_mass_kg": null,
@@ -1560,8 +1610,20 @@
           "separate_body": false
         },
         {
-          "stage_id": "upper_stage",
+          "stage_id": "centre_core_continuation",
           "stage_order": 1,
+          "role": "centre_core",
+          "enabled_modes": [
+            "CORE_ASCENT",
+            "STAGING"
+          ],
+          "landing_guidance": false,
+          "parachute_guidance": false,
+          "separate_body": false
+        },
+        {
+          "stage_id": "upper_stage",
+          "stage_order": 2,
           "role": "upper_stage",
           "enabled_modes": [
             "UPPER_STAGE_BURN",
@@ -1859,30 +1921,12 @@
           ]
         },
         {
-          "id": "central_core",
-          "engine": "RD-118/RD-108A",
-          "engine_count": 1,
-          "thrust_each_n": 1010000,
-          "propellant": "LOX/kerosene",
-          "stage_order": 0,
-          "role": "central_core",
-          "parallel_first_stage": true,
-          "wet_mass_kg": null,
-          "dry_mass_kg": null,
-          "usable_propellant_kg": null,
-          "landing_guidance": false,
-          "guidance_modes": [
-            "ASCENT_GUIDANCE",
-            "STAGING"
-          ]
-        },
-        {
           "id": "third_stage",
           "engine": "RD-0110",
           "engine_count": 1,
           "thrust_each_n": 298000,
           "propellant": "LOX/kerosene",
-          "stage_order": 1,
+          "stage_order": 2,
           "role": "upper_stage",
           "parallel_first_stage": false,
           "wet_mass_kg": null,
@@ -1900,7 +1944,7 @@
           "engine_count": 1,
           "thrust_each_n": null,
           "propellant": "UDMH/N2O4",
-          "stage_order": 2,
+          "stage_order": 3,
           "role": "optional_upper_stage",
           "parallel_first_stage": false,
           "wet_mass_kg": null,
@@ -1913,6 +1957,24 @@
           ],
           "optional": true,
           "restartable": true
+        },
+        {
+          "id": "central_core_continuation",
+          "engine": "RD-118/RD-108A",
+          "engine_count": 1,
+          "thrust_each_n": 1010000,
+          "propellant": "LOX/kerosene",
+          "stage_order": 1,
+          "role": "central_core",
+          "parallel_first_stage": false,
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance_modes": [
+            "CORE_ASCENT",
+            "STAGING"
+          ]
         }
       ],
       "flight_types": [
@@ -1936,20 +1998,8 @@
           "separate_body": false
         },
         {
-          "stage_id": "central_core",
-          "stage_order": 0,
-          "role": "central_core",
-          "enabled_modes": [
-            "ASCENT_GUIDANCE",
-            "STAGING"
-          ],
-          "landing_guidance": false,
-          "parachute_guidance": false,
-          "separate_body": false
-        },
-        {
           "stage_id": "third_stage",
-          "stage_order": 1,
+          "stage_order": 2,
           "role": "upper_stage",
           "enabled_modes": [
             "UPPER_STAGE_BURN",
@@ -1961,11 +2011,23 @@
         },
         {
           "stage_id": "fregat_optional",
-          "stage_order": 2,
+          "stage_order": 3,
           "role": "optional_upper_stage",
           "enabled_modes": [
             "UPPER_STAGE_BURN",
             "ORBITAL_INSERTION"
+          ],
+          "landing_guidance": false,
+          "parachute_guidance": false,
+          "separate_body": false
+        },
+        {
+          "stage_id": "central_core_continuation",
+          "stage_order": 1,
+          "role": "central_core",
+          "enabled_modes": [
+            "CORE_ASCENT",
+            "STAGING"
           ],
           "landing_guidance": false,
           "parachute_guidance": false,
@@ -1999,8 +2061,8 @@
           "detailed flight guidance and telemetry"
         ]
       },
-      "primary_stage_engine_count": 5,
-      "primary_stage_total_thrust_n": 5090000
+      "primary_stage_engine_count": 4,
+      "primary_stage_total_thrust_n": 4080000
     },
     {
       "id": "soyuz_u2",
@@ -2032,30 +2094,12 @@
           ]
         },
         {
-          "id": "central_core",
-          "engine": "RD-118/RD-108A",
-          "engine_count": 1,
-          "thrust_each_n": 1010000,
-          "propellant": "LOX/kerosene",
-          "stage_order": 0,
-          "role": "central_core",
-          "parallel_first_stage": true,
-          "wet_mass_kg": null,
-          "dry_mass_kg": null,
-          "usable_propellant_kg": null,
-          "landing_guidance": false,
-          "guidance_modes": [
-            "ASCENT_GUIDANCE",
-            "STAGING"
-          ]
-        },
-        {
           "id": "third_stage",
           "engine": "RD-0110",
           "engine_count": 1,
           "thrust_each_n": 298000,
           "propellant": "LOX/kerosene",
-          "stage_order": 1,
+          "stage_order": 2,
           "role": "upper_stage",
           "parallel_first_stage": false,
           "wet_mass_kg": null,
@@ -2073,7 +2117,7 @@
           "engine_count": 1,
           "thrust_each_n": null,
           "propellant": "UDMH/N2O4",
-          "stage_order": 2,
+          "stage_order": 3,
           "role": "optional_upper_stage",
           "parallel_first_stage": false,
           "wet_mass_kg": null,
@@ -2086,6 +2130,24 @@
           ],
           "optional": true,
           "restartable": true
+        },
+        {
+          "id": "central_core_continuation",
+          "engine": "RD-118/RD-108A",
+          "engine_count": 1,
+          "thrust_each_n": 1010000,
+          "propellant": "LOX/kerosene",
+          "stage_order": 1,
+          "role": "central_core",
+          "parallel_first_stage": false,
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance_modes": [
+            "CORE_ASCENT",
+            "STAGING"
+          ]
         }
       ],
       "flight_types": [
@@ -2109,20 +2171,8 @@
           "separate_body": false
         },
         {
-          "stage_id": "central_core",
-          "stage_order": 0,
-          "role": "central_core",
-          "enabled_modes": [
-            "ASCENT_GUIDANCE",
-            "STAGING"
-          ],
-          "landing_guidance": false,
-          "parachute_guidance": false,
-          "separate_body": false
-        },
-        {
           "stage_id": "third_stage",
-          "stage_order": 1,
+          "stage_order": 2,
           "role": "upper_stage",
           "enabled_modes": [
             "UPPER_STAGE_BURN",
@@ -2134,11 +2184,23 @@
         },
         {
           "stage_id": "fregat_optional",
-          "stage_order": 2,
+          "stage_order": 3,
           "role": "optional_upper_stage",
           "enabled_modes": [
             "UPPER_STAGE_BURN",
             "ORBITAL_INSERTION"
+          ],
+          "landing_guidance": false,
+          "parachute_guidance": false,
+          "separate_body": false
+        },
+        {
+          "stage_id": "central_core_continuation",
+          "stage_order": 1,
+          "role": "central_core",
+          "enabled_modes": [
+            "CORE_ASCENT",
+            "STAGING"
           ],
           "landing_guidance": false,
           "parachute_guidance": false,
@@ -2172,8 +2234,8 @@
           "detailed flight guidance and telemetry"
         ]
       },
-      "primary_stage_engine_count": 5,
-      "primary_stage_total_thrust_n": 5090000
+      "primary_stage_engine_count": 4,
+      "primary_stage_total_thrust_n": 4080000
     },
     {
       "id": "soyuz_fg",
@@ -2205,30 +2267,12 @@
           ]
         },
         {
-          "id": "central_core",
-          "engine": "RD-118/RD-108A",
-          "engine_count": 1,
-          "thrust_each_n": 1010000,
-          "propellant": "LOX/kerosene",
-          "stage_order": 0,
-          "role": "central_core",
-          "parallel_first_stage": true,
-          "wet_mass_kg": null,
-          "dry_mass_kg": null,
-          "usable_propellant_kg": null,
-          "landing_guidance": false,
-          "guidance_modes": [
-            "ASCENT_GUIDANCE",
-            "STAGING"
-          ]
-        },
-        {
           "id": "third_stage",
           "engine": "RD-0110",
           "engine_count": 1,
           "thrust_each_n": 298000,
           "propellant": "LOX/kerosene",
-          "stage_order": 1,
+          "stage_order": 2,
           "role": "upper_stage",
           "parallel_first_stage": false,
           "wet_mass_kg": null,
@@ -2246,7 +2290,7 @@
           "engine_count": 1,
           "thrust_each_n": null,
           "propellant": "UDMH/N2O4",
-          "stage_order": 2,
+          "stage_order": 3,
           "role": "optional_upper_stage",
           "parallel_first_stage": false,
           "wet_mass_kg": null,
@@ -2259,6 +2303,24 @@
           ],
           "optional": true,
           "restartable": true
+        },
+        {
+          "id": "central_core_continuation",
+          "engine": "RD-118/RD-108A",
+          "engine_count": 1,
+          "thrust_each_n": 1010000,
+          "propellant": "LOX/kerosene",
+          "stage_order": 1,
+          "role": "central_core",
+          "parallel_first_stage": false,
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance_modes": [
+            "CORE_ASCENT",
+            "STAGING"
+          ]
         }
       ],
       "flight_types": [
@@ -2283,20 +2345,8 @@
           "separate_body": false
         },
         {
-          "stage_id": "central_core",
-          "stage_order": 0,
-          "role": "central_core",
-          "enabled_modes": [
-            "ASCENT_GUIDANCE",
-            "STAGING"
-          ],
-          "landing_guidance": false,
-          "parachute_guidance": false,
-          "separate_body": false
-        },
-        {
           "stage_id": "third_stage",
-          "stage_order": 1,
+          "stage_order": 2,
           "role": "upper_stage",
           "enabled_modes": [
             "UPPER_STAGE_BURN",
@@ -2308,11 +2358,23 @@
         },
         {
           "stage_id": "fregat_optional",
-          "stage_order": 2,
+          "stage_order": 3,
           "role": "optional_upper_stage",
           "enabled_modes": [
             "UPPER_STAGE_BURN",
             "ORBITAL_INSERTION"
+          ],
+          "landing_guidance": false,
+          "parachute_guidance": false,
+          "separate_body": false
+        },
+        {
+          "stage_id": "central_core_continuation",
+          "stage_order": 1,
+          "role": "central_core",
+          "enabled_modes": [
+            "CORE_ASCENT",
+            "STAGING"
           ],
           "landing_guidance": false,
           "parachute_guidance": false,
@@ -2346,8 +2408,8 @@
           "detailed flight guidance and telemetry"
         ]
       },
-      "primary_stage_engine_count": 5,
-      "primary_stage_total_thrust_n": 5090000
+      "primary_stage_engine_count": 4,
+      "primary_stage_total_thrust_n": 4080000
     },
     {
       "id": "soyuz_2_1a",
@@ -2379,30 +2441,12 @@
           ]
         },
         {
-          "id": "central_core",
-          "engine": "RD-118/RD-108A",
-          "engine_count": 1,
-          "thrust_each_n": 1010000,
-          "propellant": "LOX/kerosene",
-          "stage_order": 0,
-          "role": "central_core",
-          "parallel_first_stage": true,
-          "wet_mass_kg": null,
-          "dry_mass_kg": null,
-          "usable_propellant_kg": null,
-          "landing_guidance": false,
-          "guidance_modes": [
-            "ASCENT_GUIDANCE",
-            "STAGING"
-          ]
-        },
-        {
           "id": "third_stage",
           "engine": "RD-0110",
           "engine_count": 1,
           "thrust_each_n": 298000,
           "propellant": "LOX/kerosene",
-          "stage_order": 1,
+          "stage_order": 2,
           "role": "upper_stage",
           "parallel_first_stage": false,
           "wet_mass_kg": null,
@@ -2420,7 +2464,7 @@
           "engine_count": 1,
           "thrust_each_n": null,
           "propellant": "UDMH/N2O4",
-          "stage_order": 2,
+          "stage_order": 3,
           "role": "optional_upper_stage",
           "parallel_first_stage": false,
           "wet_mass_kg": null,
@@ -2433,6 +2477,24 @@
           ],
           "optional": true,
           "restartable": true
+        },
+        {
+          "id": "central_core_continuation",
+          "engine": "RD-118/RD-108A",
+          "engine_count": 1,
+          "thrust_each_n": 1010000,
+          "propellant": "LOX/kerosene",
+          "stage_order": 1,
+          "role": "central_core",
+          "parallel_first_stage": false,
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance_modes": [
+            "CORE_ASCENT",
+            "STAGING"
+          ]
         }
       ],
       "flight_types": [
@@ -2458,20 +2520,8 @@
           "separate_body": false
         },
         {
-          "stage_id": "central_core",
-          "stage_order": 0,
-          "role": "central_core",
-          "enabled_modes": [
-            "ASCENT_GUIDANCE",
-            "STAGING"
-          ],
-          "landing_guidance": false,
-          "parachute_guidance": false,
-          "separate_body": false
-        },
-        {
           "stage_id": "third_stage",
-          "stage_order": 1,
+          "stage_order": 2,
           "role": "upper_stage",
           "enabled_modes": [
             "UPPER_STAGE_BURN",
@@ -2483,11 +2533,23 @@
         },
         {
           "stage_id": "fregat_optional",
-          "stage_order": 2,
+          "stage_order": 3,
           "role": "optional_upper_stage",
           "enabled_modes": [
             "UPPER_STAGE_BURN",
             "ORBITAL_INSERTION"
+          ],
+          "landing_guidance": false,
+          "parachute_guidance": false,
+          "separate_body": false
+        },
+        {
+          "stage_id": "central_core_continuation",
+          "stage_order": 1,
+          "role": "central_core",
+          "enabled_modes": [
+            "CORE_ASCENT",
+            "STAGING"
           ],
           "landing_guidance": false,
           "parachute_guidance": false,
@@ -2521,8 +2583,8 @@
           "detailed flight guidance and telemetry"
         ]
       },
-      "primary_stage_engine_count": 5,
-      "primary_stage_total_thrust_n": 5090000
+      "primary_stage_engine_count": 4,
+      "primary_stage_total_thrust_n": 4080000
     },
     {
       "id": "soyuz_2_1b",
@@ -2554,30 +2616,12 @@
           ]
         },
         {
-          "id": "central_core",
-          "engine": "RD-118/RD-108A",
-          "engine_count": 1,
-          "thrust_each_n": 1010000,
-          "propellant": "LOX/kerosene",
-          "stage_order": 0,
-          "role": "central_core",
-          "parallel_first_stage": true,
-          "wet_mass_kg": null,
-          "dry_mass_kg": null,
-          "usable_propellant_kg": null,
-          "landing_guidance": false,
-          "guidance_modes": [
-            "ASCENT_GUIDANCE",
-            "STAGING"
-          ]
-        },
-        {
           "id": "third_stage",
           "engine": "RD-0124",
           "engine_count": 1,
           "thrust_each_n": 294000,
           "propellant": "LOX/kerosene",
-          "stage_order": 1,
+          "stage_order": 2,
           "role": "upper_stage",
           "parallel_first_stage": false,
           "wet_mass_kg": null,
@@ -2595,7 +2639,7 @@
           "engine_count": 1,
           "thrust_each_n": null,
           "propellant": "UDMH/N2O4",
-          "stage_order": 2,
+          "stage_order": 3,
           "role": "optional_upper_stage",
           "parallel_first_stage": false,
           "wet_mass_kg": null,
@@ -2608,6 +2652,24 @@
           ],
           "optional": true,
           "restartable": true
+        },
+        {
+          "id": "central_core_continuation",
+          "engine": "RD-118/RD-108A",
+          "engine_count": 1,
+          "thrust_each_n": 1010000,
+          "propellant": "LOX/kerosene",
+          "stage_order": 1,
+          "role": "central_core",
+          "parallel_first_stage": false,
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance_modes": [
+            "CORE_ASCENT",
+            "STAGING"
+          ]
         }
       ],
       "flight_types": [
@@ -2633,20 +2695,8 @@
           "separate_body": false
         },
         {
-          "stage_id": "central_core",
-          "stage_order": 0,
-          "role": "central_core",
-          "enabled_modes": [
-            "ASCENT_GUIDANCE",
-            "STAGING"
-          ],
-          "landing_guidance": false,
-          "parachute_guidance": false,
-          "separate_body": false
-        },
-        {
           "stage_id": "third_stage",
-          "stage_order": 1,
+          "stage_order": 2,
           "role": "upper_stage",
           "enabled_modes": [
             "UPPER_STAGE_BURN",
@@ -2658,11 +2708,23 @@
         },
         {
           "stage_id": "fregat_optional",
-          "stage_order": 2,
+          "stage_order": 3,
           "role": "optional_upper_stage",
           "enabled_modes": [
             "UPPER_STAGE_BURN",
             "ORBITAL_INSERTION"
+          ],
+          "landing_guidance": false,
+          "parachute_guidance": false,
+          "separate_body": false
+        },
+        {
+          "stage_id": "central_core_continuation",
+          "stage_order": 1,
+          "role": "central_core",
+          "enabled_modes": [
+            "CORE_ASCENT",
+            "STAGING"
           ],
           "landing_guidance": false,
           "parachute_guidance": false,
@@ -2696,8 +2758,8 @@
           "detailed flight guidance and telemetry"
         ]
       },
-      "primary_stage_engine_count": 5,
-      "primary_stage_total_thrust_n": 5090000
+      "primary_stage_engine_count": 4,
+      "primary_stage_total_thrust_n": 4080000
     },
     {
       "id": "soyuz_2_1v",
@@ -2870,30 +2932,12 @@
           ]
         },
         {
-          "id": "central_core",
-          "engine": "RD-118/RD-108A",
-          "engine_count": 1,
-          "thrust_each_n": 1010000,
-          "propellant": "LOX/kerosene",
-          "stage_order": 0,
-          "role": "central_core",
-          "parallel_first_stage": true,
-          "wet_mass_kg": null,
-          "dry_mass_kg": null,
-          "usable_propellant_kg": null,
-          "landing_guidance": false,
-          "guidance_modes": [
-            "ASCENT_GUIDANCE",
-            "STAGING"
-          ]
-        },
-        {
           "id": "third_stage",
           "engine": "RD-0110",
           "engine_count": 1,
           "thrust_each_n": 298000,
           "propellant": "LOX/kerosene",
-          "stage_order": 1,
+          "stage_order": 2,
           "role": "upper_stage",
           "parallel_first_stage": false,
           "wet_mass_kg": null,
@@ -2911,7 +2955,7 @@
           "engine_count": 1,
           "thrust_each_n": null,
           "propellant": "UDMH/N2O4",
-          "stage_order": 2,
+          "stage_order": 3,
           "role": "optional_upper_stage",
           "parallel_first_stage": false,
           "wet_mass_kg": null,
@@ -2924,6 +2968,24 @@
           ],
           "optional": true,
           "restartable": true
+        },
+        {
+          "id": "central_core_continuation",
+          "engine": "RD-118/RD-108A",
+          "engine_count": 1,
+          "thrust_each_n": 1010000,
+          "propellant": "LOX/kerosene",
+          "stage_order": 1,
+          "role": "central_core",
+          "parallel_first_stage": false,
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance_modes": [
+            "CORE_ASCENT",
+            "STAGING"
+          ]
         }
       ],
       "flight_types": [
@@ -2949,20 +3011,8 @@
           "separate_body": false
         },
         {
-          "stage_id": "central_core",
-          "stage_order": 0,
-          "role": "central_core",
-          "enabled_modes": [
-            "ASCENT_GUIDANCE",
-            "STAGING"
-          ],
-          "landing_guidance": false,
-          "parachute_guidance": false,
-          "separate_body": false
-        },
-        {
           "stage_id": "third_stage",
-          "stage_order": 1,
+          "stage_order": 2,
           "role": "upper_stage",
           "enabled_modes": [
             "UPPER_STAGE_BURN",
@@ -2974,11 +3024,23 @@
         },
         {
           "stage_id": "fregat_optional",
-          "stage_order": 2,
+          "stage_order": 3,
           "role": "optional_upper_stage",
           "enabled_modes": [
             "UPPER_STAGE_BURN",
             "ORBITAL_INSERTION"
+          ],
+          "landing_guidance": false,
+          "parachute_guidance": false,
+          "separate_body": false
+        },
+        {
+          "stage_id": "central_core_continuation",
+          "stage_order": 1,
+          "role": "central_core",
+          "enabled_modes": [
+            "CORE_ASCENT",
+            "STAGING"
           ],
           "landing_guidance": false,
           "parachute_guidance": false,
@@ -3012,8 +3074,8 @@
           "detailed flight guidance and telemetry"
         ]
       },
-      "primary_stage_engine_count": 5,
-      "primary_stage_total_thrust_n": 5090000
+      "primary_stage_engine_count": 4,
+      "primary_stage_total_thrust_n": 4080000
     },
     {
       "id": "soyuz_st_b",
@@ -3045,30 +3107,12 @@
           ]
         },
         {
-          "id": "central_core",
-          "engine": "RD-118/RD-108A",
-          "engine_count": 1,
-          "thrust_each_n": 1010000,
-          "propellant": "LOX/kerosene",
-          "stage_order": 0,
-          "role": "central_core",
-          "parallel_first_stage": true,
-          "wet_mass_kg": null,
-          "dry_mass_kg": null,
-          "usable_propellant_kg": null,
-          "landing_guidance": false,
-          "guidance_modes": [
-            "ASCENT_GUIDANCE",
-            "STAGING"
-          ]
-        },
-        {
           "id": "third_stage",
           "engine": "RD-0124",
           "engine_count": 1,
           "thrust_each_n": 294000,
           "propellant": "LOX/kerosene",
-          "stage_order": 1,
+          "stage_order": 2,
           "role": "upper_stage",
           "parallel_first_stage": false,
           "wet_mass_kg": null,
@@ -3086,7 +3130,7 @@
           "engine_count": 1,
           "thrust_each_n": null,
           "propellant": "UDMH/N2O4",
-          "stage_order": 2,
+          "stage_order": 3,
           "role": "optional_upper_stage",
           "parallel_first_stage": false,
           "wet_mass_kg": null,
@@ -3099,6 +3143,24 @@
           ],
           "optional": true,
           "restartable": true
+        },
+        {
+          "id": "central_core_continuation",
+          "engine": "RD-118/RD-108A",
+          "engine_count": 1,
+          "thrust_each_n": 1010000,
+          "propellant": "LOX/kerosene",
+          "stage_order": 1,
+          "role": "central_core",
+          "parallel_first_stage": false,
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance_modes": [
+            "CORE_ASCENT",
+            "STAGING"
+          ]
         }
       ],
       "flight_types": [
@@ -3124,20 +3186,8 @@
           "separate_body": false
         },
         {
-          "stage_id": "central_core",
-          "stage_order": 0,
-          "role": "central_core",
-          "enabled_modes": [
-            "ASCENT_GUIDANCE",
-            "STAGING"
-          ],
-          "landing_guidance": false,
-          "parachute_guidance": false,
-          "separate_body": false
-        },
-        {
           "stage_id": "third_stage",
-          "stage_order": 1,
+          "stage_order": 2,
           "role": "upper_stage",
           "enabled_modes": [
             "UPPER_STAGE_BURN",
@@ -3149,11 +3199,23 @@
         },
         {
           "stage_id": "fregat_optional",
-          "stage_order": 2,
+          "stage_order": 3,
           "role": "optional_upper_stage",
           "enabled_modes": [
             "UPPER_STAGE_BURN",
             "ORBITAL_INSERTION"
+          ],
+          "landing_guidance": false,
+          "parachute_guidance": false,
+          "separate_body": false
+        },
+        {
+          "stage_id": "central_core_continuation",
+          "stage_order": 1,
+          "role": "central_core",
+          "enabled_modes": [
+            "CORE_ASCENT",
+            "STAGING"
           ],
           "landing_guidance": false,
           "parachute_guidance": false,
@@ -3187,8 +3249,8 @@
           "detailed flight guidance and telemetry"
         ]
       },
-      "primary_stage_engine_count": 5,
-      "primary_stage_total_thrust_n": 5090000
+      "primary_stage_engine_count": 4,
+      "primary_stage_total_thrust_n": 4080000
     },
     {
       "id": "n1_3l",
