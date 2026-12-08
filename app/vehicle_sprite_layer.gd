@@ -18,6 +18,7 @@ var _propellant_kg := 0.0
 var _throttle := 0.0
 var _simulation_time_s := 0.0
 var _variant_id := ""
+var _engine_count := 6
 
 func _ready() -> void:
 	light_mask = 2
@@ -31,7 +32,7 @@ func _ready() -> void:
 	sunlight.shadow_enabled = false
 	add_child(sunlight)
 
-func configure(center: Vector2, attitude: float, axial_roll: float, is_booster: bool, powered: bool, propellant_kg: float, throttle: float, camera_scale: float, simulation_time_s: float, variant_id: String = "") -> void:
+func configure(center: Vector2, attitude: float, axial_roll: float, is_booster: bool, powered: bool, propellant_kg: float, throttle: float, camera_scale: float, simulation_time_s: float, variant_id: String = "", engine_count: int = 6) -> void:
 	position = center
 	rotation = -attitude
 	scale = Vector2.ONE * camera_scale
@@ -42,6 +43,7 @@ func configure(center: Vector2, attitude: float, axial_roll: float, is_booster: 
 	_throttle = clampf(throttle, 0.0, 1.0)
 	_simulation_time_s = simulation_time_s
 	_variant_id = variant_id
+	_engine_count = clampi(engine_count, 0, 33)
 	visible = true
 	queue_redraw()
 
@@ -77,13 +79,39 @@ func _draw() -> void:
 			draw_line(Vector2(-10.0, 12.0), Vector2(10.0, 12.0), Color(0.56, 0.59, 0.58), 1.0)
 		else:
 			draw_rect(Rect2(-7.0, 4.0, 14.0, 10.0), Color(0.27, 0.30, 0.32))
-	for engine_index in range(3):
-		var engine_x := -12.0 + float(engine_index) * 12.0
-		draw_texture_rect_region(PARTS_TEXTURE, Rect2(engine_x - 4.0, 45.0, 8.0, 12.0), Rect2(320.0 + float(engine_index) * 64.0, 0.0, 64.0, 64.0))
+	for engine_index in range(_engine_count):
+		var nozzle_position := _engine_position(engine_index)
+		draw_circle(nozzle_position, 1.7 if _booster else 2.4, Color(0.10, 0.12, 0.14))
 	if _powered and _propellant_kg > 0.0:
 		var pulse: float = 0.88 + 0.12 * sin(_simulation_time_s * 34.0)
 		var plume_length: float = (18.0 + 34.0 * _throttle) * pulse
 		draw_texture_rect_region(WORLD_TEXTURE, Rect2(-15.0, 55.0, 30.0, plume_length + 30.0), Rect2(896.0, 0.0, 128.0, 128.0))
+		for engine_index in range(_engine_count):
+			var nozzle_position := _engine_position(engine_index)
+			var flicker := 0.82 + 0.18 * sin(_simulation_time_s * 39.0 + float(engine_index) * 1.73)
+			var flame_length: float = (5.0 + 15.0 * _throttle) * flicker
+			var flame_width: float = 1.0 if _booster else 1.8
+			draw_colored_polygon(PackedVector2Array([
+				nozzle_position + Vector2(-flame_width, 0.0),
+				nozzle_position + Vector2(flame_width, 0.0),
+				nozzle_position + Vector2(0.0, flame_length)
+			]), Color(1.0, 0.48 + 0.18 * flicker, 0.12, 0.9))
+
+
+func _engine_position(engine_index: int) -> Vector2:
+	if _booster:
+		var columns := 11
+		var row := engine_index / columns
+		var column := engine_index % columns
+		return Vector2(-16.0 + float(column) * 3.2, 66.0 + float(row) * 3.0)
+	if _engine_count >= 6:
+		var ship_positions := [
+			Vector2(-10.0, 47.0), Vector2(0.0, 47.0), Vector2(10.0, 47.0),
+			Vector2(-6.0, 53.0), Vector2(6.0, 53.0), Vector2(0.0, 56.0)
+		]
+		return ship_positions[engine_index % ship_positions.size()]
+	return Vector2(-12.0 + float(engine_index) * 12.0, 50.0)
+
 
 func _roll_frame(roll_rad: float) -> int:
 	var degrees := fposmod(rad_to_deg(roll_rad), 360.0)
