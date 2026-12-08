@@ -45,3 +45,7 @@ The loading screen and main menu should use the same graphite/titanium/industria
 - Keep assets lightweight and usable offline.
 - Do not require a network connection for branding or menu presentation.
 - Preserve the project's strict 2D rendering direction.
+
+## Current implementation status
+
+The SVG emblem and monochrome control styling are present. The requested branded loading screen and main menu are not implemented yet: the current main scene proceeds directly into the flight console. Do not describe the splash/menu experience as complete until it has its own scene, navigation flow and startup tests.
