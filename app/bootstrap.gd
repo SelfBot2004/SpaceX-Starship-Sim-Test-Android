@@ -541,8 +541,11 @@ func _on_clear_manual_inputs() -> void:
 	status_label.text = "MANUAL INPUTS CLEARED — GUIDANCE HAS CONTROL"
 
 func _on_gimbal_changed(value: float) -> void:
+	manual_control_inputs["gimbal_active"] = true
 	if simulator != null:
 		simulator.command_active_stage_gimbal(deg_to_rad(value))
+		if autopilot_enabled or simulator.plan_running or simulator.entry_guidance_active or simulator.landing_guidance_active or simulator.orbital_guidance_active:
+			status_label.text = "MANUAL GIMBAL INPUT — GUIDANCE RETAINED"
 
 func _on_plan_step_selected(value: float) -> void:
 	var index := int(value) - 1
