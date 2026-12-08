@@ -67,9 +67,10 @@ Stage separation mass is not identical to stage dry mass. The post-flight mass t
 | Separation | Total jettison mass | Dry stage + interstage | Expected residual propellant |
 |---|---:|---:|---:|
 | S-IC / S-II | 164,381 kg | 131,036 kg | 33,262 kg |
-| S-II / S-IVB | 43,436 kg | 39,430.2 kg | 3,521.8 kg |
+| S-II aft interstage (T+192.3 s) | 3,180 kg dry + 484 kg propellant | — | — |
+| S-II / S-IVB | 43,436 kg | 36,250.2 kg | 7,185.8 kg |
 
-The S-II/S-IVB separation also records 3,180 kg of interstage dry mass and 484 kg of interstage propellant separately.
+The S-II aft interstage is jettisoned earlier at the second-plane separation event (T+192.3 s); its 3,180 kg dry mass and 484 kg propellant are removed separately from the S-II stage at T+549.0 s.
 
 ## Apollo 11-specific stage data
 
