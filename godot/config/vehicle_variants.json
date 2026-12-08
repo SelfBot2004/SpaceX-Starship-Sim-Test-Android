@@ -2888,7 +2888,7 @@
           "wet_mass_kg": null,
           "dry_mass_kg": null,
           "usable_propellant_kg": null,
-          "landing_guidance": true,
+          "landing_guidance": false,
           "guidance": [
             "ASCENT_GUIDANCE",
             "STAGING"
@@ -2918,7 +2918,7 @@
       "autopilot_modes": [
         "ASCENT_AND_STAGING",
         "ORBITAL_INSERTION",
-        "BOOSTER_RECOVERY"
+        "BOOSTER_RECOVERY_DESIGN"
       ],
       "stage_guidance": [
         {
@@ -2938,9 +2938,7 @@
           ]
         }
       ],
-      "recovery_capable_stages": [
-        "first_stage"
-      ],
+      "recovery_capable_stages": [],
       "simulation_tuning": {
         "dry_mass_kg": null,
         "propellant_mass_kg": null,
@@ -3293,7 +3291,7 @@
           "wet_mass_kg": null,
           "dry_mass_kg": null,
           "usable_propellant_kg": null,
-          "landing_guidance": true,
+          "landing_guidance": false,
           "guidance": [
             "ASCENT_GUIDANCE",
             "STAGING"
@@ -3322,7 +3320,7 @@
       "autopilot_modes": [
         "ASCENT_AND_STAGING",
         "ORBITAL_INSERTION",
-        "BOOSTER_RECOVERY"
+        "BOOSTER_RECOVERY_DESIGN"
       ],
       "stage_guidance": [
         {
@@ -3342,9 +3340,7 @@
           ]
         }
       ],
-      "recovery_capable_stages": [
-        "first_stage"
-      ],
+      "recovery_capable_stages": [],
       "simulation_tuning": {
         "dry_mass_kg": null,
         "propellant_mass_kg": null,
@@ -3393,7 +3389,7 @@
           "wet_mass_kg": null,
           "dry_mass_kg": null,
           "usable_propellant_kg": null,
-          "landing_guidance": true,
+          "landing_guidance": false,
           "guidance": [
             "ASCENT_GUIDANCE",
             "STAGING"
@@ -3422,7 +3418,7 @@
       "autopilot_modes": [
         "ASCENT_AND_STAGING",
         "ORBITAL_INSERTION",
-        "BOOSTER_RECOVERY"
+        "BOOSTER_RECOVERY_DESIGN"
       ],
       "stage_guidance": [
         {
@@ -3442,9 +3438,7 @@
           ]
         }
       ],
-      "recovery_capable_stages": [
-        "first_stage"
-      ],
+      "recovery_capable_stages": [],
       "simulation_tuning": {
         "dry_mass_kg": null,
         "propellant_mass_kg": null,
@@ -3493,7 +3487,7 @@
           "wet_mass_kg": null,
           "dry_mass_kg": null,
           "usable_propellant_kg": null,
-          "landing_guidance": true,
+          "landing_guidance": false,
           "guidance": [
             "ASCENT_GUIDANCE",
             "STAGING"
@@ -3523,7 +3517,7 @@
       "autopilot_modes": [
         "ASCENT_AND_STAGING",
         "ORBITAL_INSERTION",
-        "BOOSTER_RECOVERY"
+        "BOOSTER_RECOVERY_DESIGN"
       ],
       "stage_guidance": [
         {
@@ -3543,9 +3537,7 @@
           ]
         }
       ],
-      "recovery_capable_stages": [
-        "first_stage"
-      ],
+      "recovery_capable_stages": [],
       "simulation_tuning": {
         "dry_mass_kg": 86400,
         "propellant_mass_kg": 393600,
@@ -4234,6 +4226,11 @@
       "id": "STARSHIP_FULL",
       "label": "Starship belly-flop / flip / landing",
       "landing_guidance": true
+    },
+    {
+      "id": "BOOSTER_RECOVERY_DESIGN",
+      "label": "Booster recovery design simulation (unvalidated)",
+      "landing_guidance": false
     }
   ]
 }
