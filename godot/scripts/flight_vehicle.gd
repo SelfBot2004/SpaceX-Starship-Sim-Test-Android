@@ -1033,6 +1033,7 @@ func _execute_profile_event(event: Dictionary) -> void:
 			linear_damp = 0.45
 		"CAPSULE_SEPARATION":
 			if selected_variant_id.begins_with("new_shepard_"):
+				shutdown_all_engines()
 				capsule_separated = true
 				capsule_return_active = true
 				if selected_flight_type in ["CREWED_SUBORBITAL","PAYLOAD_SUBORBITAL"]:
