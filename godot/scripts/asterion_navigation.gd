@@ -383,7 +383,7 @@ func _build_planner() -> void:
 	trajectory_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	trajectory_view.set_plan(plan)
 	content.add_child(trajectory_view)
-	_add_body("SOURCE: " + str(plan.get("trajectory_source", "Unspecified")) + (" — numerical planar prediction." if bool(plan.get("trajectory_propagated", false)) else " — incomplete prediction; launch blocked."))
+	_add_body("SOURCE: " + str(plan.get("trajectory_source", "Unspecified")) + (" — no orbital insertion or lateral guidance." if bool(plan.get("trajectory_propagated", false)) else " — incomplete prediction; launch blocked."))
 	_add_heading("FLIGHT SEQUENCE")
 	_add_metric("01 · Launch", "Vertical ascent")
 	_add_metric("02 · Hold", "Three-second altitude hold")
