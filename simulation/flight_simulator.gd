@@ -92,15 +92,21 @@ func configure_content(rocket_definition: Dictionary, launchpad_definition: Dict
 	ship_caught = false
 	booster_catch_ready = false
 	plan_running = false
+	plan_error = ""
 	current_step_index = 0
+	flight_plan = FlightPlanModel.new()
 	manual_override = false
 	booster_manual_override = false
 	telemetry_history.clear()
 	last_recorded_stack_event_index = 0
 	autopilot.disengage()
+	landing_guidance = LandingGuidanceModel.new()
 	landing_guidance_active = false
+	orbital_guidance = OrbitalGuidanceModel.new()
 	orbital_guidance_active = false
+	booster_recovery = BoosterRecoveryModel.new()
 	booster_recovery_active = false
+	entry_guidance = EntryGuidanceModel.new()
 	entry_guidance_active = false
 	selected_rocket_id = str(rocket_definition.get("id", ""))
 	selected_launchpad_id = str(launchpad_definition.get("id", ""))
@@ -109,12 +115,16 @@ func configure_content(rocket_definition: Dictionary, launchpad_definition: Dict
 	enabled_features.clear()
 	for feature_id in feature_ids:
 		enabled_features[str(feature_id)] = true
+	selected_ship_tower_id = CatchTowerRegistryModel.TOWER_2
+	selected_booster_tower_id = CatchTowerRegistryModel.TOWER_2
 	var tower_id := str(launchpad_definition.get("tower_id", CatchTowerRegistryModel.TOWER_2))
 	if catch_towers.supports(tower_id, "ship"):
 		selected_ship_tower_id = tower_id
 	if catch_towers.supports(tower_id, "super_heavy"):
 		selected_booster_tower_id = tower_id
-	last_recorded_stack_event_index = 0
+	set_ship_catch_tower(selected_ship_tower_id)
+	set_booster_catch_tower(selected_booster_tower_id)
+	flight_recorder.begin_session("flight-%d" % Time.get_ticks_usec())
 	_sync_vehicle_from_stack()
 	return true
 
@@ -123,6 +133,7 @@ func has_feature(feature_id: String) -> bool:
 
 func configure_stage_stack(new_stack = null) -> void:
 	stack = new_stack if new_stack != null else StackModel.new()
+	vehicle = FlightBody.new()
 	booster_separated = false
 	booster_body = null
 	booster_caught = false
@@ -130,7 +141,22 @@ func configure_stage_stack(new_stack = null) -> void:
 	booster_catch_ready = false
 	manual_override = false
 	booster_manual_override = false
+	plan_running = false
+	plan_error = ""
+	current_step_index = 0
+	flight_plan = FlightPlanModel.new()
+	autopilot.disengage()
+	landing_guidance = LandingGuidanceModel.new()
+	landing_guidance_active = false
+	orbital_guidance = OrbitalGuidanceModel.new()
+	orbital_guidance_active = false
+	booster_recovery = BoosterRecoveryModel.new()
+	booster_recovery_active = false
+	entry_guidance = EntryGuidanceModel.new()
+	entry_guidance_active = false
+	telemetry_history.clear()
 	last_recorded_stack_event_index = 0
+	flight_recorder.begin_session("flight-%d" % Time.get_ticks_usec())
 	_sync_vehicle_from_stack()
 
 func ignite_active_stage(throttle_command: float = 1.0) -> bool:
