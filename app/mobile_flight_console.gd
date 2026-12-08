@@ -426,8 +426,18 @@ func _refresh_context_action() -> void:
 		return
 	var active = simulator.stack.active_stage()
 	if simulator.ship_caught:
-		main_action_button.text = "SHIP CAUGHT"
-		main_action_button.disabled = true
+		if simulator.booster_caught or simulator.booster_body == null:
+			main_action_button.text = "MISSION COMPLETE"
+			main_action_button.disabled = true
+		elif simulator.booster_recovery_active:
+			main_action_button.text = "SHIP CAUGHT — BOOSTER RETURN ACTIVE"
+			main_action_button.disabled = true
+		elif simulator.booster_body.powered and simulator.booster_body.propellant_kg > 0.0001:
+			main_action_button.text = "START BOOSTER RETURN"
+			main_action_button.disabled = false
+		else:
+			main_action_button.text = "SHIP CAUGHT — BOOSTER RETURN FAILED"
+			main_action_button.disabled = true
 	elif active == null:
 		main_action_button.text = "FLIGHT COMPLETE"
 		main_action_button.disabled = true
@@ -486,8 +496,13 @@ func _refresh_context_action() -> void:
 func _on_context_action() -> void:
 	if simulator == null:
 		return
+	if simulator.ship_caught:
+		if simulator.booster_body != null and not simulator.booster_caught and not simulator.booster_recovery_active and simulator.booster_body.powered and simulator.booster_body.propellant_kg > 0.0001:
+			_on_booster_return()
+		_refresh_context_action()
+		return
 	var active = simulator.stack.active_stage()
-	if active == null or simulator.ship_caught:
+	if active == null:
 		return
 	if simulator.entry_guidance_active:
 		if simulator.vehicle.position_m.y <= 80.0 and simulator.has_feature("base.feature.tower_catch"):
