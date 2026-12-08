@@ -10,6 +10,11 @@ const FIXED_STEP := 1.0 / 60.0
 const MAX_STEPS_PER_FRAME := 8
 const PIXELS_PER_METRE := 0.42
 
+var vehicle_thrust_n := 18000.0
+var vehicle_isp_s := 300.0
+var vehicle_drag_coefficient := 0.35
+var vehicle_reference_area_m2 := 8.0
+
 var flight_state: PlanarFlightState
 var accumulator := 0.0
 var throttle := 0.0
@@ -49,11 +54,11 @@ func _simulation_step(dt: float) -> void:
 	if engine_enabled and flight_state.propellant_mass_kg > 0.0:
 		var commands := {
 			"gravity_m_s2": 9.81,
-			"thrust_n": 18000.0,
+			"thrust_n": vehicle_thrust_n,
 			"throttle": throttle,
-			"specific_impulse_s": 300.0,
-			"drag_coefficient": 0.35,
-			"reference_area_m2": 8.0,
+			"specific_impulse_s": vehicle_isp_s,
+			"drag_coefficient": vehicle_drag_coefficient,
+			"reference_area_m2": vehicle_reference_area_m2,
 			"sea_level_density_kg_m3": 1.225,
 			"scale_height_m": 8500.0,
 			"max_attitude_rate_rad_s": 0.35,
@@ -219,3 +224,36 @@ func _draw() -> void:
 		draw_colored_polygon(plume, Color("#B7C6D2"))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	draw_string(ThemeDB.fallback_font, Vector2(24.0, size.y - 24.0), "SIDE-ON FLIGHT VIEW  /  SIMULATION STATE IS INDEPENDENT OF CAMERA", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 12, Color("#AAB6C0"))
+
+
+func configure_vehicle(config: Dictionary) -> void:
+	if flight_state == null:
+		return
+	var engines: Dictionary = config.get("engines", {})
+	var aerodynamics: Dictionary = config.get("aerodynamics", {})
+	flight_state.dry_mass_kg = maxf(float(config.get("dry_mass_kg", 1000.0)), 1.0)
+	flight_state.propellant_mass_kg = maxf(float(config.get("propellant_mass_kg", 100.0)), 0.0)
+	flight_state.reset()
+	vehicle_thrust_n = maxf(float(engines.get("thrust_per_engine_n", 3000.0)), 0.0) * maxf(float(engines.get("count", 6)), 0.0)
+	vehicle_isp_s = maxf(float(config.get("specific_impulse_s", 300.0)), 1.0)
+	vehicle_drag_coefficient = maxf(float(aerodynamics.get("drag_coefficient", 0.35)), 0.0)
+	vehicle_reference_area_m2 = maxf(float(aerodynamics.get("reference_area_m2", 8.0)), 0.0)
+	engine_enabled = false
+	elapsed_s = 0.0
+	accumulator = 0.0
+	history.clear()
+	_update_telemetry()
+	queue_redraw()
+
+func get_telemetry() -> Dictionary:
+	return {
+		"altitude_m": flight_state.position_m.y,
+		"speed_m_s": flight_state.velocity_m_s.length(),
+		"vertical_speed_m_s": flight_state.velocity_m_s.y,
+		"propellant_remaining_kg": flight_state.propellant_mass_kg,
+		"mass_kg": flight_state.mass_kg,
+		"engine_enabled": engine_enabled,
+		"throttle": throttle,
+		"attitude_rad": flight_state.attitude_rad,
+		"elapsed_s": elapsed_s
+	}
