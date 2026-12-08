@@ -183,7 +183,7 @@ func _run_one_flight(run_index: int, max_ticks: int, output_dir: String) -> Dict
 			failure_reason = "NO_TELEMETRY_SAMPLES"
 
 	var telemetry_path := output_dir.path_join(run_id + "_telemetry.json")
-	var telemetry_error := simulator.flight_recorder.export_json(telemetry_path)
+	var telemetry_error: Error = simulator.flight_recorder.export_json(telemetry_path)
 	if telemetry_error != OK:
 		status = "INVALID"
 		failure_reason = "TELEMETRY_EXPORT_FAILED_" + error_string(telemetry_error)
