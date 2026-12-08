@@ -230,14 +230,20 @@ func runtime_readiness(variant_id: String) -> Dictionary:
 		var engine_id := str(component.get("engine_component_id", ""))
 		var engine: Dictionary = components.get(engine_id, {})
 		var isp: Variant = component.get("specific_impulse_s", engine.get("specific_impulse_s", null))
+		var isp_sea_level: Variant = component.get("specific_impulse_sea_level_s", engine.get("specific_impulse_sea_level_s", null))
+		var thrust_sea_level: Variant = component.get("thrust_sea_level_n", null)
+		var thrust_vacuum: Variant = component.get("thrust_vacuum_n", null)
 		var thrust: Variant = component.get("thrust_n", null)
 		if thrust == null:
-			thrust = component.get("thrust_sea_level_n", null)
-		if thrust == null:
-			thrust = component.get("thrust_vacuum_n", null)
+			thrust = thrust_vacuum if thrust_vacuum != null else thrust_sea_level
 		var thrust_condition := str(component.get("thrust_reference_condition", ""))
-		if thrust == null and component.has("thrust_reference_n") and ["sea_level", "vacuum"].has(thrust_condition):
-			thrust = component.get("thrust_reference_n", null)
+		if component.has("thrust_reference_n") and ["sea_level", "vacuum"].has(thrust_condition):
+			if thrust == null:
+				thrust = component.get("thrust_reference_n", null)
+			if thrust_condition == "sea_level" and thrust_sea_level == null:
+				thrust_sea_level = component.get("thrust_reference_n", null)
+			elif thrust_condition == "vacuum" and thrust_vacuum == null:
+				thrust_vacuum = component.get("thrust_reference_n", null)
 		if thrust == null and not engine.is_empty():
 			var engine_thrust: Variant = engine.get("thrust_sea_level_n", engine.get("thrust_vacuum_n", null))
 			if engine_thrust != null and engine_count > 0:
@@ -267,7 +273,10 @@ func runtime_readiness(variant_id: String) -> Dictionary:
 				"dry_mass_kg": float(dry_mass) * count,
 				"propellant_mass_kg": float(propellant_mass) * count,
 				"thrust_n": float(thrust) * count,
+				"thrust_sea_level_n": float(thrust_sea_level) * count if thrust_sea_level != null else 0.0,
+				"thrust_vacuum_n": float(thrust_vacuum) * count if thrust_vacuum != null else 0.0,
 				"specific_impulse_s": float(isp),
+				"specific_impulse_sea_level_s": float(isp_sea_level) if isp_sea_level != null else 0.0,
 				"engine_count": engine_count * count,
 				"engine_component_id": engine_id,
 				"thrust_reference_condition": thrust_condition,
