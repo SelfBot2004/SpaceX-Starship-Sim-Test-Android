@@ -146,6 +146,8 @@ func _build_navigation() -> void:
 	navigation.flight_requested.connect(_enter_manual_flight)
 	navigation.resume_flight_requested.connect(_resume_flight)
 	navigation.automated_flight_requested.connect(_start_auto_test_flight)
+	navigation.planned_flight_requested.connect(_start_planned_flight)
+	navigation.build_configuration_changed.connect(vehicle.apply_build_configuration)
 	navigation.return_to_hangar_requested.connect(_leave_flight)
 	navigation.set_vehicle_data(vehicle.config, vehicle.telemetry())
 
@@ -212,6 +214,19 @@ func _start_auto_test_flight() -> void:
 	vehicle.reset_flight_test()
 	vehicle.start_automated_test_flight()
 
+func _start_planned_flight(plan: Dictionary, automated: bool) -> void:
+	Engine.time_scale = 1.0
+	flight_paused = false
+	hud.set_pause_state(false)
+	review_recorded = false
+	vehicle.reset_flight_test()
+	vehicle.set_autopilot_target_altitude(float(plan.get("target_altitude_m", 180.0)))
+	hud.visible = true
+	navigation.set_mission_result({}, "PLANNED FLIGHT IN PROGRESS")
+	if automated:
+		vehicle.start_automated_test_flight(float(plan.get("target_altitude_m", 180.0)))
+	else:
+		vehicle.set_control_mode("MANUAL")
 
 func _start_auto_landing() -> void:
 	vehicle.request_automated_landing()
