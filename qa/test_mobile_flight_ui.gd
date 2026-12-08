@@ -5,7 +5,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var failures: Array[String] = []
-	var packed := load("res://scenes/main.tscn") as PackedScene
+	var packed := load("res://scenes/flight.tscn") as PackedScene
 	if packed == null:
 		push_error("Main scene could not be loaded")
 		quit(1)
@@ -17,6 +17,19 @@ func _run() -> void:
 		if root.get_node_or_null(node_path) == null:
 			failures.append("Missing expected UI node: %s" % node_path)
 	var viewport_size := root.get_viewport_rect().size
+	var camera_button := root.get_node_or_null("FlightControls/FlightControlLayout/UtilityRow/CameraMode") as Button
+	if camera_button == null:
+		failures.append("Camera framing selector is missing from the flight utility row")
+	else:
+		root.call("_on_cycle_camera_mode")
+		if camera_button.text != "CAM CLOSE" or int(root.get("camera_mode_index")) != 1:
+			failures.append("Camera selector did not switch to CLOSE framing")
+		root.call("_on_cycle_camera_mode")
+		if camera_button.text != "CAM WIDE" or int(root.get("camera_mode_index")) != 2:
+			failures.append("Camera selector did not switch to WIDE framing")
+		root.call("_on_cycle_camera_mode")
+		if camera_button.text != "CAM AUTO" or int(root.get("camera_mode_index")) != 0:
+			failures.append("Camera selector did not return to AUTO framing")
 	var action := root.get_node_or_null("FlightControls/FlightControlLayout/ContextAction") as Button
 	if action == null or action.text != "IGNITE ENGINES":
 		failures.append("Contextual action button did not initialise to IGNITE ENGINES")
