@@ -1,0 +1,514 @@
+{
+  "schema_version": 1,
+  "description": "Vehicle family and variant index. Engineering values and geometry bindings are populated only after source verification; empty patches are intentional, not assumed equality.",
+  "rules": {
+    "family_base": "Each family owns one canonical assembly definition.",
+    "variant_inheritance": "Variants inherit the canonical assembly and apply explicit field patches.",
+    "geometry_reuse": "A component is reused only when its physical geometry and interface are the same. Similar names are not sufficient.",
+    "repeated_components": "Use component_instances entries with count for repeated identical parts; do not copy the component definition.",
+    "structural_changes": "Use a distinct component/model when dimensions, shape, interfaces or construction materially differ.",
+    "separate_content_types": [
+      "launch_vehicle",
+      "upper_stage",
+      "spacecraft",
+      "strap_on_booster",
+      "launch_facility"
+    ]
+  },
+  "families": [
+    {
+      "family_id": "atlas",
+      "display_name": "Atlas",
+      "base_assembly_id": "atlas.base",
+      "variants": [
+        {
+          "variant_id": "atlas.atlas_ii",
+          "display_name": "Atlas II",
+          "inherits": null,
+          "variant_patch": {},
+          "component_instances": []
+        },
+        {
+          "variant_id": "atlas.atlas_v",
+          "display_name": "Atlas V",
+          "inherits": "atlas.atlas_ii",
+          "variant_patch": {},
+          "component_instances": []
+        }
+      ]
+    },
+    {
+      "family_id": "saturn",
+      "display_name": "Saturn",
+      "base_assembly_id": "saturn.base",
+      "variants": [
+        {
+          "variant_id": "saturn.saturn_i",
+          "display_name": "Saturn I",
+          "inherits": null,
+          "variant_patch": {},
+          "component_instances": []
+        },
+        {
+          "variant_id": "saturn.saturn_ib",
+          "display_name": "Saturn IB",
+          "inherits": "saturn.saturn_i",
+          "variant_patch": {},
+          "component_instances": []
+        },
+        {
+          "variant_id": "saturn.saturn_v",
+          "display_name": "Saturn V",
+          "inherits": "saturn.saturn_i",
+          "variant_patch": {},
+          "component_instances": []
+        }
+      ]
+    },
+    {
+      "family_id": "falcon",
+      "display_name": "Falcon",
+      "base_assembly_id": "falcon.base",
+      "variants": [
+        {
+          "variant_id": "falcon.falcon_1",
+          "display_name": "Falcon 1",
+          "inherits": null,
+          "variant_patch": {},
+          "component_instances": []
+        },
+        {
+          "variant_id": "falcon.falcon_9",
+          "display_name": "Falcon 9",
+          "inherits": "falcon.falcon_1",
+          "variant_patch": {},
+          "component_instances": []
+        },
+        {
+          "variant_id": "falcon.falcon_heavy",
+          "display_name": "Falcon Heavy",
+          "inherits": "falcon.falcon_1",
+          "variant_patch": {},
+          "component_instances": []
+        }
+      ]
+    },
+    {
+      "family_id": "delta",
+      "display_name": "Delta",
+      "base_assembly_id": "delta.base",
+      "variants": [
+        {
+          "variant_id": "delta.delta_ii",
+          "display_name": "Delta II",
+          "inherits": null,
+          "variant_patch": {},
+          "component_instances": []
+        },
+        {
+          "variant_id": "delta.delta_iii",
+          "display_name": "Delta III",
+          "inherits": "delta.delta_ii",
+          "variant_patch": {},
+          "component_instances": []
+        },
+        {
+          "variant_id": "delta.delta_iv",
+          "display_name": "Delta IV",
+          "inherits": "delta.delta_ii",
+          "variant_patch": {},
+          "component_instances": []
+        },
+        {
+          "variant_id": "delta.delta_iv_heavy",
+          "display_name": "Delta IV Heavy",
+          "inherits": "delta.delta_ii",
+          "variant_patch": {},
+          "component_instances": []
+        }
+      ]
+    },
+    {
+      "family_id": "titan",
+      "display_name": "Titan",
+      "base_assembly_id": "titan.base",
+      "variants": [
+        {
+          "variant_id": "titan.titan_ii",
+          "display_name": "Titan II",
+          "inherits": null,
+          "variant_patch": {},
+          "component_instances": []
+        },
+        {
+          "variant_id": "titan.titan_iii",
+          "display_name": "Titan III",
+          "inherits": "titan.titan_ii",
+          "variant_patch": {},
+          "component_instances": []
+        },
+        {
+          "variant_id": "titan.titan_iv",
+          "display_name": "Titan IV",
+          "inherits": "titan.titan_ii",
+          "variant_patch": {},
+          "component_instances": []
+        },
+        {
+          "variant_id": "titan.gemini_titan_ii_glv",
+          "display_name": "Gemini Titan II GLV",
+          "inherits": "titan.titan_ii",
+          "variant_patch": {},
+          "component_instances": []
+        }
+      ]
+    },
+    {
+      "family_id": "ariane",
+      "display_name": "Ariane",
+      "base_assembly_id": "ariane.base",
+      "variants": [
+        {
+          "variant_id": "ariane.ariane_1",
+          "display_name": "Ariane 1",
+          "inherits": null,
+          "variant_patch": {},
+          "component_instances": []
+        },
+        {
+          "variant_id": "ariane.ariane_2",
+          "display_name": "Ariane 2",
+          "inherits": "ariane.ariane_1",
+          "variant_patch": {},
+          "component_instances": []
+        },
+        {
+          "variant_id": "ariane.ariane_3",
+          "display_name": "Ariane 3",
+          "inherits": "ariane.ariane_1",
+          "variant_patch": {},
+          "component_instances": []
+        },
+        {
+          "variant_id": "ariane.ariane_4",
+          "display_name": "Ariane 4",
+          "inherits": "ariane.ariane_1",
+          "variant_patch": {},
+          "component_instances": []
+        },
+        {
+          "variant_id": "ariane.ariane_5",
+          "display_name": "Ariane 5",
+          "inherits": "ariane.ariane_1",
+          "variant_patch": {},
+          "component_instances": []
+        },
+        {
+          "variant_id": "ariane.ariane_6",
+          "display_name": "Ariane 6",
+          "inherits": "ariane.ariane_1",
+          "variant_patch": {},
+          "component_instances": []
+        }
+      ]
+    },
+    {
+      "family_id": "r7",
+      "display_name": "R-7",
+      "base_assembly_id": "r7.base",
+      "variants": [
+        {
+          "variant_id": "r7.sputnik",
+          "display_name": "Sputnik",
+          "inherits": null,
+          "variant_patch": {},
+          "component_instances": []
+        },
+        {
+          "variant_id": "r7.vostok_derived",
+          "display_name": "Vostok-derived",
+          "inherits": "r7.sputnik",
+          "variant_patch": {},
+          "component_instances": []
+        },
+        {
+          "variant_id": "r7.soyuz",
+          "display_name": "Soyuz",
+          "inherits": "r7.sputnik",
+          "variant_patch": {},
+          "component_instances": []
+        }
+      ]
+    },
+    {
+      "family_id": "proton",
+      "display_name": "Proton",
+      "base_assembly_id": "proton.base",
+      "variants": [
+        {
+          "variant_id": "proton.proton_k",
+          "display_name": "Proton-K",
+          "inherits": null,
+          "variant_patch": {},
+          "component_instances": []
+        },
+        {
+          "variant_id": "proton.proton_m",
+          "display_name": "Proton-M",
+          "inherits": "proton.proton_k",
+          "variant_patch": {},
+          "component_instances": []
+        }
+      ]
+    },
+    {
+      "family_id": "energia",
+      "display_name": "Energia",
+      "base_assembly_id": "energia.base",
+      "variants": [
+        {
+          "variant_id": "energia.energia",
+          "display_name": "Energia",
+          "inherits": null,
+          "variant_patch": {},
+          "component_instances": []
+        }
+      ]
+    },
+    {
+      "family_id": "long_march",
+      "display_name": "Long March",
+      "base_assembly_id": "long_march.base",
+      "variants": [
+        {
+          "variant_id": "long_march.long_march_2",
+          "display_name": "Long March 2",
+          "inherits": null,
+          "variant_patch": {},
+          "component_instances": []
+        },
+        {
+          "variant_id": "long_march.long_march_3",
+          "display_name": "Long March 3",
+          "inherits": "long_march.long_march_2",
+          "variant_patch": {},
+          "component_instances": []
+        },
+        {
+          "variant_id": "long_march.long_march_5",
+          "display_name": "Long March 5",
+          "inherits": "long_march.long_march_2",
+          "variant_patch": {},
+          "component_instances": []
+        },
+        {
+          "variant_id": "long_march.long_march_7",
+          "display_name": "Long March 7",
+          "inherits": "long_march.long_march_2",
+          "variant_patch": {},
+          "component_instances": []
+        },
+        {
+          "variant_id": "long_march.long_march_8",
+          "display_name": "Long March 8",
+          "inherits": "long_march.long_march_2",
+          "variant_patch": {},
+          "component_instances": []
+        },
+        {
+          "variant_id": "long_march.long_march_9",
+          "display_name": "Long March 9",
+          "inherits": "long_march.long_march_2",
+          "variant_patch": {},
+          "component_instances": []
+        }
+      ]
+    },
+    {
+      "family_id": "kosmos",
+      "display_name": "Kosmos",
+      "base_assembly_id": "kosmos.base",
+      "variants": [
+        {
+          "variant_id": "kosmos.kosmos_2",
+          "display_name": "Kosmos 2",
+          "inherits": null,
+          "variant_patch": {},
+          "component_instances": []
+        },
+        {
+          "variant_id": "kosmos.kosmos_3m",
+          "display_name": "Kosmos 3M",
+          "inherits": "kosmos.kosmos_2",
+          "variant_patch": {},
+          "component_instances": []
+        }
+      ]
+    },
+    {
+      "family_id": "vostok",
+      "display_name": "Vostok",
+      "base_assembly_id": "vostok.base",
+      "variants": [
+        {
+          "variant_id": "vostok.vostok",
+          "display_name": "Vostok",
+          "inherits": null,
+          "variant_patch": {},
+          "component_instances": []
+        }
+      ]
+    },
+    {
+      "family_id": "vulcan",
+      "display_name": "Vulcan",
+      "base_assembly_id": "vulcan.base",
+      "variants": [
+        {
+          "variant_id": "vulcan.vulcan_centaur",
+          "display_name": "Vulcan Centaur",
+          "inherits": null,
+          "variant_patch": {},
+          "component_instances": []
+        }
+      ]
+    },
+    {
+      "family_id": "firefly",
+      "display_name": "Firefly",
+      "base_assembly_id": "firefly.base",
+      "variants": [
+        {
+          "variant_id": "firefly.firefly_alpha",
+          "display_name": "Firefly Alpha",
+          "inherits": null,
+          "variant_patch": {},
+          "component_instances": []
+        }
+      ]
+    },
+    {
+      "family_id": "terran",
+      "display_name": "Terran",
+      "base_assembly_id": "terran.base",
+      "variants": [
+        {
+          "variant_id": "terran.terran_1",
+          "display_name": "Terran 1",
+          "inherits": null,
+          "variant_patch": {},
+          "component_instances": []
+        },
+        {
+          "variant_id": "terran.terran_r",
+          "display_name": "Terran R",
+          "inherits": "terran.terran_1",
+          "variant_patch": {},
+          "component_instances": []
+        }
+      ]
+    },
+    {
+      "family_id": "starship",
+      "display_name": "Starship",
+      "base_assembly_id": "starship.base",
+      "variants": [
+        {
+          "variant_id": "starship.starship",
+          "display_name": "Starship",
+          "inherits": null,
+          "variant_patch": {},
+          "component_instances": []
+        },
+        {
+          "variant_id": "starship.super_heavy",
+          "display_name": "Super Heavy",
+          "inherits": "starship.starship",
+          "variant_patch": {},
+          "component_instances": []
+        }
+      ]
+    },
+    {
+      "family_id": "sls",
+      "display_name": "SLS",
+      "base_assembly_id": "sls.base",
+      "variants": [
+        {
+          "variant_id": "sls.sls_block_1",
+          "display_name": "SLS Block 1",
+          "inherits": null,
+          "variant_patch": {},
+          "component_instances": []
+        },
+        {
+          "variant_id": "sls.sls_block_1b",
+          "display_name": "SLS Block 1B",
+          "inherits": "sls.sls_block_1",
+          "variant_patch": {},
+          "component_instances": []
+        },
+        {
+          "variant_id": "sls.sls_block_2",
+          "display_name": "SLS Block 2",
+          "inherits": "sls.sls_block_1",
+          "variant_patch": {},
+          "component_instances": []
+        }
+      ]
+    },
+    {
+      "family_id": "thor",
+      "display_name": "Thor",
+      "base_assembly_id": "thor.base",
+      "variants": [
+        {
+          "variant_id": "thor.thor_able",
+          "display_name": "Thor-Able",
+          "inherits": null,
+          "variant_patch": {},
+          "component_instances": []
+        },
+        {
+          "variant_id": "thor.thor_delta",
+          "display_name": "Thor-Delta",
+          "inherits": "thor.thor_able",
+          "variant_patch": {},
+          "component_instances": []
+        }
+      ]
+    },
+    {
+      "family_id": "redstone",
+      "display_name": "Redstone",
+      "base_assembly_id": "redstone.base",
+      "variants": [
+        {
+          "variant_id": "redstone.redstone",
+          "display_name": "Redstone",
+          "inherits": null,
+          "variant_patch": {},
+          "component_instances": []
+        },
+        {
+          "variant_id": "redstone.mercury_redstone",
+          "display_name": "Mercury-Redstone",
+          "inherits": "redstone.redstone",
+          "variant_patch": {},
+          "component_instances": []
+        },
+        {
+          "variant_id": "redstone.jupiter_c",
+          "display_name": "Jupiter-C",
+          "inherits": "redstone.redstone",
+          "variant_patch": {},
+          "component_instances": []
+        }
+      ]
+    }
+  ],
+  "exclusions": [
+    "Space Shuttle"
+  ],
+  "content_type_separation": "Upper stages, spacecraft, strap-on boosters and launch facilities are independent content records and may be referenced by vehicle assemblies."
+}
