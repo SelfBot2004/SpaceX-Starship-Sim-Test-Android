@@ -37,7 +37,7 @@ func total_mass_kg() -> float:
 		total += stage.total_mass_kg()
 	return total
 
-func active_stage() -> VehicleStage:
+func active_stage() -> StageDefinition:
 	if active_stage_index < 0 or active_stage_index >= stages.size():
 		return null
 	return stages[active_stage_index]
@@ -111,7 +111,7 @@ func from_dict(data: Dictionary) -> bool:
 		if seen_stage_ids.has(stage_id):
 			return false
 		seen_stage_ids.append(stage_id)
-		rebuilt.append(VehicleStage.from_dict(item))
+		rebuilt.append(StageDefinition.from_dict(item))
 	var index := int(data.get("active_stage_index", 0))
 	if index < 0 or index >= rebuilt.size():
 		return false
