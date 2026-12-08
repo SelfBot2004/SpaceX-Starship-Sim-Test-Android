@@ -29,7 +29,7 @@
         {
           "stage_id": "stage.saturn_v.s_ii",
           "display_name": "S-II",
-          "dry_mass_kg": 37820,
+          "dry_mass_kg": 42401,
           "propellant_mass_kg": 467930,
           "thrust_n": 5150000,
           "specific_impulse_s": 421,
@@ -38,7 +38,7 @@
         {
           "stage_id": "stage.saturn_v.s_ivb",
           "display_name": "S-IVB + Instrument Unit",
-          "dry_mass_kg": 13380,
+          "dry_mass_kg": 17054,
           "propellant_mass_kg": 106821,
           "thrust_n": 920000,
           "specific_impulse_s": 421,
