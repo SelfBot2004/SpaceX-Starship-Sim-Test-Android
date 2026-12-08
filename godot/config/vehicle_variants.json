@@ -3988,7 +3988,7 @@
         }
       ],
       "flight_types": [
-        "ORBITAL_INSERTION"
+        "HISTORICAL_TEST_FLIGHT"
       ],
       "autopilot_modes": [
         "ASCENT_AND_STAGING",
@@ -4063,14 +4063,14 @@
       "primary_stage_total_thrust_n": 45300000,
       "flight_profiles": [
         {
-          "flight_type_id": "ORBITAL_INSERTION",
-          "trajectory_class": "ORBITAL",
-          "mission_class": "ASCENT",
+          "flight_type_id": "HISTORICAL_TEST_FLIGHT",
+          "trajectory_class": "SUBORBITAL",
+          "mission_class": "TEST",
           "autopilot_modes": [
             "ASCENT_AND_STAGING",
             "KORD_ENGINE_MONITORING"
           ],
-          "sequence_profile_id": "n1_3l:ORBITAL_INSERTION"
+          "sequence_profile_id": "n1_3l:HISTORICAL_TEST_FLIGHT"
         }
       ]
     },
@@ -4141,7 +4141,7 @@
         }
       ],
       "flight_types": [
-        "ORBITAL_INSERTION"
+        "HISTORICAL_TEST_FLIGHT"
       ],
       "autopilot_modes": [
         "ASCENT_AND_STAGING",
@@ -4216,14 +4216,14 @@
       "primary_stage_total_thrust_n": 45300000,
       "flight_profiles": [
         {
-          "flight_type_id": "ORBITAL_INSERTION",
-          "trajectory_class": "ORBITAL",
-          "mission_class": "ASCENT",
+          "flight_type_id": "HISTORICAL_TEST_FLIGHT",
+          "trajectory_class": "SUBORBITAL",
+          "mission_class": "TEST",
           "autopilot_modes": [
             "ASCENT_AND_STAGING",
             "KORD_ENGINE_MONITORING"
           ],
-          "sequence_profile_id": "n1_5l:ORBITAL_INSERTION"
+          "sequence_profile_id": "n1_5l:HISTORICAL_TEST_FLIGHT"
         }
       ]
     },
@@ -4294,7 +4294,7 @@
         }
       ],
       "flight_types": [
-        "ORBITAL_INSERTION"
+        "HISTORICAL_TEST_FLIGHT"
       ],
       "autopilot_modes": [
         "ASCENT_AND_STAGING",
@@ -4369,14 +4369,14 @@
       "primary_stage_total_thrust_n": 45300000,
       "flight_profiles": [
         {
-          "flight_type_id": "ORBITAL_INSERTION",
-          "trajectory_class": "ORBITAL",
-          "mission_class": "ASCENT",
+          "flight_type_id": "HISTORICAL_TEST_FLIGHT",
+          "trajectory_class": "SUBORBITAL",
+          "mission_class": "TEST",
           "autopilot_modes": [
             "ASCENT_AND_STAGING",
             "KORD_ENGINE_MONITORING"
           ],
-          "sequence_profile_id": "n1_6l:ORBITAL_INSERTION"
+          "sequence_profile_id": "n1_6l:HISTORICAL_TEST_FLIGHT"
         }
       ]
     },
@@ -4447,7 +4447,7 @@
         }
       ],
       "flight_types": [
-        "ORBITAL_INSERTION"
+        "HISTORICAL_TEST_FLIGHT"
       ],
       "autopilot_modes": [
         "ASCENT_AND_STAGING",
@@ -4522,14 +4522,14 @@
       "primary_stage_total_thrust_n": 45300000,
       "flight_profiles": [
         {
-          "flight_type_id": "ORBITAL_INSERTION",
-          "trajectory_class": "ORBITAL",
-          "mission_class": "ASCENT",
+          "flight_type_id": "HISTORICAL_TEST_FLIGHT",
+          "trajectory_class": "SUBORBITAL",
+          "mission_class": "TEST",
           "autopilot_modes": [
             "ASCENT_AND_STAGING",
             "KORD_ENGINE_MONITORING"
           ],
-          "sequence_profile_id": "n1_7l:ORBITAL_INSERTION"
+          "sequence_profile_id": "n1_7l:HISTORICAL_TEST_FLIGHT"
         }
       ]
     },
@@ -6903,6 +6903,12 @@
       "label": "Expendable orbital flight",
       "trajectory_class": "ORBITAL",
       "mission_class": "ASCENT"
+    },
+    {
+      "id": "HISTORICAL_TEST_FLIGHT",
+      "label": "Historical test flight",
+      "trajectory_class": "SUBORBITAL",
+      "mission_class": "TEST"
     }
   ],
   "autopilot_mode_definitions": [
