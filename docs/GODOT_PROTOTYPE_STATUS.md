@@ -107,16 +107,16 @@ A standalone ARM64 Android debug APK has now been built and published by GitHub 
 The original Kotlin beta APK remains a separate title-screen/diagnostics build. The Godot test APK uses a distinct Android package ID and can be installed alongside it. This is not yet a merged Godot runtime inside the original Kotlin app.
 
 
-## Latest Android build with native 2D entry point and vertical autopilot
+## Latest Android build with native 2D entry point and propagated Flight Planner
 
-A fresh standalone ARM64 debug APK was exported from feature-branch commit `bb23af04c6ef989022b2c8c3bced32db10dce7d8`. This source includes the native 2D main scene, Asterion navigation, side-on planar flight demo, configurable vehicle handoff, manual pitch/throttle control, presentation-only camera tracking, shared mission-plan stage/phase/trajectory data, and the vertical ascent/hold/descent autopilot.
+A fresh standalone ARM64 debug APK was exported from feature-branch commit `5bf40f906b38c15a30c5942a7b861b179fcb859f`. This source includes the native 2D main scene, side-on planar flight demo, manual controls, vertical autopilot, shared stage/phase mission-plan data and numerically propagated vertical trajectory preview.
 
-- Workflow: [Godot Android Flight Test APK — run #555](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47991454214)
-- Artifact: [starship-flight-test-android-arm64-beta](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47991454214/artifacts/16137276125)
+- Workflow: [Godot Android Flight Test APK — run #558](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47991812387)
+- Artifact: [starship-flight-test-android-arm64-beta](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47991812387/artifacts/16138045471)
 - Package: `com.selfbot.starshipflightsimulator.flighttest`
 - Version: `0.2.0-beta`, versionCode 2, target SDK 34
-- Uploaded artifact ZIP size: 26,832,573 bytes
-- Artifact ZIP SHA-256: `c46b6b923219cc865519777b9fcb5976e28cb72b46547f8f47ee19d7a2460042`
+- Uploaded artifact ZIP size: 26,836,312 bytes
+- Artifact ZIP SHA-256: `a34ca9e52b2d3328f1085957311db0e65a9322d31b845a5c9270db732b6e6e5f`
 - APK signature verification: passed (v1, v2 and v3 schemes)
 - Artifact expiry: 22 December 2026
 
