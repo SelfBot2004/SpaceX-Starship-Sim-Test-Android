@@ -2,7 +2,7 @@
 
 ## Scope
 
-This branch adds a data-driven foundation for the next autopilot and flight-dynamics iteration. It is additive: the existing controller remains available while deterministic atmosphere profiles, a persistent launch-site catalogue and bounded QA recording are introduced.
+This branch delivers the first implementation slice of the data-driven autopilot and flight-dynamics overhaul. The ascent autopilot is upgraded and connected to environment telemetry; entry, orbital insertion, landing and booster-return controllers remain separate prototype controllers and still require their own state-aware redesign and validation.
 
 ## Guidance data contract
 
@@ -28,9 +28,9 @@ The current commercial candidate list is Saturn V, Soyuz / R-7, Atlas V, Ariane 
 
 ## Next engineering stages
 
-1. Complete guidance/navigation/control separation and state estimation.
-2. Apply environment samples consistently to active vehicle and detached booster dynamics.
-3. Add planetary rotation to launch initial conditions and surface-relative telemetry.
+1. Complete the guidance/navigation/control split and add a state estimator.
+2. Apply latitude-dependent planetary rotation to launch initial conditions and surface-relative telemetry.
+3. Redesign orbital insertion, entry, landing and booster recovery around the same state-vector contract.
 4. Build ascent, orbital insertion, entry, landing and recovery QA campaigns.
 5. Compare controller changes against deterministic baselines; never auto-tune from synthetic tests alone.
 6. Validate on the Galaxy A15. CI timing is not physical-device performance evidence.
