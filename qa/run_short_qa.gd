@@ -163,7 +163,7 @@ func _execute_run(category: String, seed: int) -> Dictionary:
 		_check(restored.from_dict(snapshot), "Simulator state round-trips", issues)
 		_check(restored.stack.stages.size() == sim.stack.stages.size(), "Restored stage count matches", issues)
 	var steps := int(round(duration_s * 60.0))
-	var previous_propellant := sim.vehicle.propellant_kg
+	var previous_propellant: float = float(sim.vehicle.propellant_kg)
 	for step_index in range(steps):
 		var throttle := 0.72
 		var pitch := 0.0
