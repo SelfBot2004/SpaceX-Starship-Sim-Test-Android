@@ -215,12 +215,12 @@ func runtime_readiness(variant_id: String) -> Dictionary:
 		var count := int(instance.get("count", 0))
 		var dry_mass: Variant = component.get("dry_mass_kg", null)
 		var propellant_mass: Variant = component.get("propellant_mass_kg", null)
-		var isp: Variant = component.get("specific_impulse_s", null)
-	if isp == null:
-		isp = engine.get("specific_impulse_s", null)
 		var engine_count := int(component.get("engine_count", 0))
 		var engine_id := str(component.get("engine_component_id", ""))
 		var engine: Dictionary = components.get(engine_id, {})
+		var isp: Variant = component.get("specific_impulse_s", null)
+		if isp == null:
+			isp = engine.get("specific_impulse_s", null)
 		var thrust: Variant = component.get("thrust_n", null)
 		if thrust == null:
 			thrust = component.get("thrust_sea_level_n", null)
