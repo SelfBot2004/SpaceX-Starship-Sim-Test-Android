@@ -36,7 +36,7 @@ The catalogue is now a research-backed assembly foundation, not a complete high-
 1. Finish geometry dimensions and component placements from primary drawings/manuals.
 2. Add stage dry/usable/residual propellant masses and engine curves only where source evidence supports them.
 3. Implement coupled three-core Falcon Heavy flight dynamics and multi-body Soyuz strap-on separation.
-4. Add actual vehicle-specific 2D/2.5D visual assemblies and hook them to the flight planner selection.
+4. Add actual vehicle-specific 2D/2.5D visual assemblies and hook them to the flight planner selection. The planner now exposes catalogue family and variant selectors, and a selected variant is routed through the runtime readiness gate and simulator stack builder; incomplete variants are explicitly blocked.
 5. Complete all remaining indexed families and upper-stage/spacecraft/facility records.
 6. Add family-by-family automated flight profiles and QA; only mark a vehicle complete after simulation and visual tests pass.
 7. Integrate Neutron's dated fairing mechanism and first-stage recovery state machine. Published stage thrust, throttle floor, restart capability, gimbal/control architecture and the October 2026 schedule update are now encoded. Neutron remains blocked from runtime assembly until stage dry masses, propellant loads and specific-impulse data are supported by sources; the new readiness gate prevents placeholder values from silently entering simulation.
