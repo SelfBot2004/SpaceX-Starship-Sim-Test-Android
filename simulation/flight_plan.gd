@@ -172,6 +172,12 @@ func _valid_step(step: Dictionary) -> bool:
 			return false
 	if step.has("target_downrange_m") and not is_finite(float(step.get("target_downrange_m", 0.0))):
 		return false
+	if step.has("duration_s") and (not is_finite(float(step.get("duration_s", 0.0))) or float(step.get("duration_s", 0.0)) < 0.0 or float(step.get("duration_s", 0.0)) > 20000.0):
+		return false
+	if step.has("time_scale") and (not is_finite(float(step.get("time_scale", 1.0))) or float(step.get("time_scale", 1.0)) < 1.0 or float(step.get("time_scale", 1.0)) > 100.0):
+		return false
+	if step.has("target_horizontal_speed_m_s") and (not is_finite(float(step.get("target_horizontal_speed_m_s", 0.0))) or float(step.get("target_horizontal_speed_m_s", 0.0)) < 7000.0 or float(step.get("target_horizontal_speed_m_s", 0.0)) > 12000.0):
+		return false
 	if step.has("target_pitch_rad"):
 		var pitch_target := float(step.get("target_pitch_rad", 0.0))
 		if not is_finite(pitch_target) or pitch_target < -PI or pitch_target > PI:
