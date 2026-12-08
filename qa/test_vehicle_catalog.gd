@@ -20,7 +20,8 @@ func _run() -> void:
 		"schema_version": 1,
 		"components": [
 			{"component_id": "engine.common", "component_type": "engine"},
-			{"component_id": "tank.common", "component_type": "tank"}
+			{"component_id": "tank.common", "component_type": "tank"},
+			{"component_id": "booster.common", "component_type": "booster"}
 		],
 		"families": [{
 			"family_id": "test",
@@ -30,14 +31,14 @@ func _run() -> void:
 					"display_name": "Test Base",
 					"inherits": null,
 					"variant_patch": {"stages": [{"stage_id": "core", "propellant_kg": 100.0}], "metadata": {"generation": 1}},
-					"component_instances": [{"component_id": "engine.common", "count": 1}, {"component_id": "tank.common", "count": 1}]
+					"component_instances": [{"component_id": "engine.common", "count": 1}, {"component_id": "tank.common", "count": 1}, {"component_id": "booster.common", "count": 1}]
 				},
 				{
 					"variant_id": "test.heavy",
 					"display_name": "Test Heavy",
 					"inherits": "test.base",
 					"variant_patch": {"metadata": {"generation": 2}},
-					"component_instance_operations": [{"op": "set_count", "component_id": "engine.common", "count": 3}, {"op": "add", "component_id": "tank.common", "count": 1}]
+					"component_instance_operations": [{"op": "set_count", "component_id": "engine.common", "count": 3}, {"op": "add", "component_id": "tank.common", "count": 1}, {"op": "set_count", "component_id": "booster.common", "count": 2}]
 				}
 			]
 		}]
@@ -51,6 +52,7 @@ func _run() -> void:
 	var instances: Array = resolved.get("component_instances", [])
 	_check(int(instances[0].get("count", 0)) == 3, "Repeated engines use one component definition with a higher instance count")
 	_check(instances.size() == 3, "Variant can add repeated shared component instances")
+	_check(int(instances[2].get("count", 0)) == 2, "Heavy vehicle duplicates the same booster component instead of copying its model")
 	var cycle_data := sample_data.duplicate(true)
 	cycle_data["families"][0]["variants"][0]["inherits"] = "test.heavy"
 	_check(not VehicleCatalogModel.new().load_data(cycle_data), "Catalog rejects cyclic variant inheritance")
