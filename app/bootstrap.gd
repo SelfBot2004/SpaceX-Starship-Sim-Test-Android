@@ -592,8 +592,11 @@ func _on_ship_entry() -> void:
 		status_label.text = "SHIP ENTRY GUIDANCE NOT INCLUDED IN THIS LOADOUT"
 		return
 	simulator.set_manual_override(false)
+	simulator.set_autopilot_enabled(true)
+	autopilot_enabled = true
+	if autopilot_button != null:
+		autopilot_button.text = "AUTOPILOT ON"
 	simulator.engage_entry_guidance()
-	autopilot_enabled = false
 	status_label.text = "SHIP ENTRY GUIDANCE ACTIVE — EXPERIMENTAL"
 
 func _on_booster_return() -> void:
@@ -602,6 +605,10 @@ func _on_booster_return() -> void:
 		return
 	simulator.set_manual_override(false)
 	if simulator.engage_booster_recovery(0.0):
+		simulator.set_autopilot_enabled(true)
+		autopilot_enabled = true
+		if autopilot_button != null:
+			autopilot_button.text = "AUTOPILOT ON"
 		status_label.text = "BOOSTER RETURN GUIDANCE ACTIVE — EXPERIMENTAL"
 	else:
 		status_label.text = "NO DETACHED BOOSTER AVAILABLE"
