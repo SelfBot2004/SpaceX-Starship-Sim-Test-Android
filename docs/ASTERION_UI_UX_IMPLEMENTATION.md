@@ -76,6 +76,9 @@ The next implementation slice adds a reusable Asterion theme and a live applicat
 - Review records the latest available vehicle telemetry and mission state when a flight is left or the prototype autopilot detects touchdown.
 - Added automated navigation regression coverage and included it in the Godot CI workflow.
 
+- Added a primary Pause/Resume control to the flight dock; the simulation time scale is stopped and restored explicitly, and leaving Flight always restores normal time.
+- Map-to-Flight return now resumes the existing vehicle state instead of restarting the flight session.
+
 ### Current prototype boundaries
 
 The screen architecture is now present and connected, but several underlying game systems do not yet exist. There is one selectable test vehicle, not a complete vehicle catalogue or saved-craft browser. Build is a configuration inspector and validator, not a modular construction editor. Mission setup is limited to the vertical test profile and manual flight. Map is a local state view, not an orbital/world map. Review stores a concise latest-flight snapshot, not a replay, event timeline or engineering reconstruction.
