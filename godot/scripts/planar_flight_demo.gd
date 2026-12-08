@@ -39,6 +39,7 @@ func _physics_process(delta: float) -> void:
 		steps += 1
 	if steps == MAX_STEPS_PER_FRAME:
 		accumulator = 0.0
+	_update_camera_follow(delta)
 	_update_telemetry()
 	queue_redraw()
 
@@ -68,6 +69,11 @@ func _simulation_step(dt: float) -> void:
 		history.append(flight_state.position_m)
 		if history.size() > 500:
 			history.remove_at(0)
+
+func _update_camera_follow(delta: float) -> void:
+	var viewport_height := get_viewport_rect().size.y
+	var desired_y := maxf(0.0, flight_state.position_m.y * PIXELS_PER_METRE - viewport_height * 0.30)
+	camera_offset.y = lerpf(camera_offset.y, desired_y, 1.0 - exp(-4.0 * delta))
 
 func _build_controls() -> void:
 	var layer := CanvasLayer.new()
