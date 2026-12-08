@@ -69,6 +69,16 @@
     "apogee": {
       "title": "Project height estimate source",
       "notes": "Estimated V1 booster height; not a primary published measurement."
+    },
+    "spacex_falcon9_public_page": {
+      "title": "SpaceX Falcon 9 official vehicle page",
+      "url": "https://www.spacex.com/vehicles/falcon-9/",
+      "notes": "Current manufacturer headline specifications; not historic block-by-block engine data."
+    },
+    "spacex_falcon_users_guide_2025": {
+      "title": "SpaceX Falcon User's Guide, 2025",
+      "url": "https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf",
+      "notes": "Payload, mission and interface reference."
     }
   }
 }
