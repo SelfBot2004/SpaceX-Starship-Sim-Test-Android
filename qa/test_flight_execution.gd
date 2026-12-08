@@ -40,6 +40,7 @@ func _run() -> void:
 	sea_level_thrust_body.step(0.1, 1.0, 0.0)
 	vacuum_thrust_body.step(0.1, 1.0, 0.0)
 	_check(vacuum_thrust_body.acceleration_m_s2.y > sea_level_thrust_body.acceleration_m_s2.y, "Stage thrust transitions from sea-level to vacuum reference as atmospheric pressure falls")
+	_check(is_equal_approx(float(sea_level_thrust_body.telemetry().get("effective_thrust_n", 0.0)), 2000.0) and is_equal_approx(float(vacuum_thrust_body.telemetry().get("effective_thrust_n", 0.0)), 4000.0), "Telemetry reports the actual altitude-adjusted stage thrust")
 	var sea_level_isp_body := FlightBodyModel.new()
 	var vacuum_isp_body := FlightBodyModel.new()
 	for isp_body in [sea_level_isp_body, vacuum_isp_body]:
@@ -55,6 +56,7 @@ func _run() -> void:
 	sea_level_isp_body.step(0.1, 1.0, 0.0)
 	vacuum_isp_body.step(0.1, 1.0, 0.0)
 	_check(sea_level_isp_body.propellant_kg < vacuum_isp_body.propellant_kg, "Propellant mass flow uses the lower sea-level specific impulse and higher vacuum specific impulse")
+	_check(is_equal_approx(float(sea_level_isp_body.telemetry().get("effective_specific_impulse_s", 0.0)), 200.0) and is_equal_approx(float(vacuum_isp_body.telemetry().get("effective_specific_impulse_s", 0.0)), 300.0), "Telemetry reports altitude-adjusted specific impulse")
 	var roll_body := FlightBodyModel.new()
 	var no_roll_body := FlightBodyModel.new()
 	roll_body.powered = false
