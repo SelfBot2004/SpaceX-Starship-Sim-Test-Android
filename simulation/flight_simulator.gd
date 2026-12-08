@@ -33,6 +33,10 @@ var booster_caught := false
 var ship_caught := false
 var selected_rocket_id := "base.starship_super_heavy"
 var selected_vehicle_variant_id := ""
+var selected_vehicle_stack_id := ""
+var selected_ship_variant_id := ""
+var selected_booster_variant_id := ""
+var selected_hot_stage_interface := ""
 var selected_launchpad_id := "base.starbase_pad_2"
 var selected_mission_profile_id := "base.profile.full_mission"
 var selected_content_pack_versions: Dictionary = {}
@@ -106,6 +110,10 @@ func configure_content(rocket_definition: Dictionary, launchpad_definition: Dict
 	entry_guidance_active = false
 	selected_rocket_id = str(rocket_definition.get("id", ""))
 	selected_vehicle_variant_id = ""
+	selected_vehicle_stack_id = ""
+	selected_ship_variant_id = ""
+	selected_booster_variant_id = ""
+	selected_hot_stage_interface = ""
 	selected_launchpad_id = str(launchpad_definition.get("id", ""))
 	selected_mission_profile_id = profile_id
 	selected_content_pack_versions = pack_versions.duplicate(true)
@@ -164,6 +172,65 @@ func configure_catalog_content(variant_id: String, runtime_report: Dictionary, l
 		flight_plan = FlightPlanModel.new()
 		flight_plan.configure_saturn_v_apollo16_lunar_mission()
 	return true
+
+
+func configure_catalog_stack(stack_id: String, selected_variant_id: String, ship_variant_id: String, ship_runtime_report: Dictionary, booster_variant_id: String, booster_runtime_report: Dictionary, rocket_id: String, rocket_display_name: String, launchpad_definition: Dictionary, profile_id: String, feature_ids: Array, pack_versions: Dictionary = {}, hot_stage_interface: String = "") -> bool:
+	if stack_id.is_empty() or selected_variant_id.is_empty():
+		return false
+	if str(ship_runtime_report.get("variant_id", "")) != ship_variant_id or not bool(ship_runtime_report.get("ready", false)):
+		return false
+	if str(booster_runtime_report.get("variant_id", "")) != booster_variant_id or not bool(booster_runtime_report.get("ready", false)):
+		return false
+	var booster_stages: Array = booster_runtime_report.get("stages", [])
+	var ship_stages: Array = ship_runtime_report.get("stages", [])
+	if booster_stages.is_empty() or ship_stages.is_empty():
+		return false
+	var rocket_definition := {
+		"id": rocket_id,
+		"display_name": rocket_display_name,
+		"stages": [],
+		"compatible_launchpads": [str(launchpad_definition.get("id", ""))]
+	}
+	for stage_data in booster_stages:
+		if not stage_data is Dictionary:
+			return false
+		rocket_definition["stages"].append(_catalog_runtime_stage_to_definition(stage_data))
+	for stage_data in ship_stages:
+		if not stage_data is Dictionary:
+			return false
+		rocket_definition["stages"].append(_catalog_runtime_stage_to_definition(stage_data))
+	if not configure_content(rocket_definition, launchpad_definition, profile_id, feature_ids, pack_versions):
+		return false
+	selected_vehicle_variant_id = selected_variant_id
+	selected_vehicle_stack_id = stack_id
+	selected_ship_variant_id = ship_variant_id
+	selected_booster_variant_id = booster_variant_id
+	selected_hot_stage_interface = hot_stage_interface
+	return true
+
+func _catalog_runtime_stage_to_definition(stage_data: Dictionary) -> Dictionary:
+	return {
+		"stage_id": str(stage_data.get("stage_id", "")),
+		"display_name": str(stage_data.get("display_name", "")),
+		"stage_role": str(stage_data.get("stage_role", "propulsive")),
+		"height_m": float(stage_data.get("height_m", 0.0)),
+		"diameter_m": float(stage_data.get("diameter_m", 0.0)),
+		"attached_component_dimensions": stage_data.get("attached_component_dimensions", []),
+		"dry_mass_kg": float(stage_data.get("dry_mass_kg", 0.0)),
+		"propellant_mass_kg": float(stage_data.get("propellant_mass_kg", 0.0)),
+		"thrust_n": float(stage_data.get("thrust_n", 0.0)),
+		"thrust_sea_level_n": float(stage_data.get("thrust_sea_level_n", 0.0)),
+		"thrust_vacuum_n": float(stage_data.get("thrust_vacuum_n", 0.0)),
+		"specific_impulse_s": float(stage_data.get("specific_impulse_s", 0.0)),
+		"specific_impulse_sea_level_s": float(stage_data.get("specific_impulse_sea_level_s", 0.0)),
+		"engine_count": int(stage_data.get("engine_count", 0)),
+		"engine_restart_capable": bool(stage_data.get("engine_restart_capable", false)),
+		"max_engine_restarts": int(stage_data.get("max_engine_restarts", 0)),
+		"attached": true,
+		"engines_ignited": false,
+		"throttle": 0.0
+	}
+
 
 func has_feature(feature_id: String) -> bool:
 	return bool(enabled_features.get(feature_id, false))
@@ -812,6 +879,10 @@ func to_dict() -> Dictionary:
 		"ship_caught": ship_caught,
 		"selected_rocket_id": selected_rocket_id,
 		"selected_vehicle_variant_id": selected_vehicle_variant_id,
+		"selected_vehicle_stack_id": selected_vehicle_stack_id,
+		"selected_ship_variant_id": selected_ship_variant_id,
+		"selected_booster_variant_id": selected_booster_variant_id,
+		"selected_hot_stage_interface": selected_hot_stage_interface,
 		"selected_launchpad_id": selected_launchpad_id,
 		"selected_mission_profile_id": selected_mission_profile_id,
 		"selected_content_pack_versions": selected_content_pack_versions.duplicate(true),
@@ -895,6 +966,10 @@ func from_dict(data: Dictionary) -> bool:
 	ship_caught = bool(data.get("ship_caught", false))
 	selected_rocket_id = str(data.get("selected_rocket_id", "base.starship_super_heavy"))
 	selected_vehicle_variant_id = str(data.get("selected_vehicle_variant_id", ""))
+	selected_vehicle_stack_id = str(data.get("selected_vehicle_stack_id", ""))
+	selected_ship_variant_id = str(data.get("selected_ship_variant_id", ""))
+	selected_booster_variant_id = str(data.get("selected_booster_variant_id", ""))
+	selected_hot_stage_interface = str(data.get("selected_hot_stage_interface", ""))
 	selected_launchpad_id = str(data.get("selected_launchpad_id", "base.starbase_pad_2"))
 	selected_mission_profile_id = str(data.get("selected_mission_profile_id", "base.profile.full_mission"))
 	selected_content_pack_versions = data.get("selected_content_pack_versions", {}).duplicate(true) if data.get("selected_content_pack_versions", {}) is Dictionary else {}
