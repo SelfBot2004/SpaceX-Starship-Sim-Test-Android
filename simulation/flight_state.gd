@@ -42,12 +42,12 @@ var last_gimbal_command_rad := 0.0
 func orbital_position_m() -> Vector2:
 	var radius := FlightModelRef.EARTH_RADIUS_M + maxf(0.0, position_m.y)
 	var angle := position_m.x / FlightModelRef.EARTH_RADIUS_M
-	return Vector2(sinf(angle), cosf(angle)) * radius
+	return Vector2(sin(angle), cos(angle)) * radius
 
 func orbital_velocity_m_s() -> Vector2:
 	var angle := position_m.x / FlightModelRef.EARTH_RADIUS_M
-	var radial := Vector2(sinf(angle), cosf(angle))
-	var tangent := Vector2(cosf(angle), -sinf(angle))
+	var radial := Vector2(sin(angle), cos(angle))
+	var tangent := Vector2(cos(angle), -sin(angle))
 	return radial * velocity_m_s.y + tangent * velocity_m_s.x
 
 func total_mass_kg() -> float:
@@ -85,7 +85,7 @@ func step(delta_time_s: float, throttle: float, pitch_command_rad: float, wind_m
 	var available_thrust := thrust_vacuum_n * command
 	var thrust_angle := attitude_rad + clampf(thrust_gimbal_rad, -deg_to_rad(15.0), deg_to_rad(15.0))
 	thrust_direction_rad = thrust_angle
-	var thrust_force := Vector2(sinf(thrust_angle), cosf(thrust_angle)) * available_thrust
+	var thrust_force := Vector2(sin(thrust_angle), cos(thrust_angle)) * available_thrust
 	var thrust_torque_nm := 0.0
 	var mass_flow := available_thrust / maxf(1.0, specific_impulse_s * FlightModelRef.STANDARD_GRAVITY)
 	var available_feed := propellant_kg if feed_limit_kg < 0.0 else minf(propellant_kg, maxf(0.0, feed_limit_kg))
@@ -96,7 +96,7 @@ func step(delta_time_s: float, throttle: float, pitch_command_rad: float, wind_m
 		thrust_force = Vector2.ZERO
 		actual_flow = 0.0
 	propellant_burn(actual_flow * dt)
-	thrust_torque_nm = body_length_m * 0.5 * thrust_force.length() * sinf(clampf(thrust_gimbal_rad, -deg_to_rad(15.0), deg_to_rad(15.0)))
+	thrust_torque_nm = body_length_m * 0.5 * thrust_force.length() * sin(clampf(thrust_gimbal_rad, -deg_to_rad(15.0), deg_to_rad(15.0)))
 	var local_radius := FlightModelRef.EARTH_RADIUS_M + maxf(0.0, position_m.y)
 	var gravity := FlightModelRef.EARTH_MU / (local_radius * local_radius)
 	var total_force := thrust_force + drag_force + lift_force
