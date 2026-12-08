@@ -1751,7 +1751,10 @@
       "source_ids": [
         "saturn_v_apollo16_presskit"
       ],
-      "evidence": "PUBLISHED"
+      "evidence": "PUBLISHED",
+      "specific_impulse_s": 263,
+      "specific_impulse_reference_condition": "sea_level",
+      "specific_impulse_source": "NASA NTRS Saturn V Engine Systems; SA-504 and subsequent F-1 rating"
     },
     {
       "component_id": "engine.j2",
@@ -1762,7 +1765,10 @@
       "source_ids": [
         "saturn_v_apollo16_presskit"
       ],
-      "evidence": "PUBLISHED"
+      "evidence": "PUBLISHED",
+      "specific_impulse_s": 421,
+      "specific_impulse_reference_condition": "vacuum",
+      "specific_impulse_source": "NASA NTRS Saturn V Engine Systems; SA-504 and subsequent J-2 rating"
     },
     {
       "component_id": "stage.saturn_v.s_ic",
@@ -1779,7 +1785,10 @@
       "source_ids": [
         "saturn_v_apollo16_presskit"
       ],
-      "evidence": "PUBLISHED"
+      "evidence": "PUBLISHED",
+      "thrust_reference_condition": "sea_level",
+      "propellant_mass_derivation": "fuelled_mass_kg - dry_mass_kg",
+      "runtime_data_note": "Propellant mass is derived from published fuelled and dry stage masses; thrust is a published stage-total reference value."
     },
     {
       "component_id": "stage.saturn_v.s_ii",
@@ -1796,7 +1805,10 @@
       "source_ids": [
         "saturn_v_apollo16_presskit"
       ],
-      "evidence": "PUBLISHED"
+      "evidence": "PUBLISHED",
+      "thrust_reference_condition": "vacuum",
+      "propellant_mass_derivation": "fuelled_mass_kg - dry_mass_kg",
+      "runtime_data_note": "Propellant mass is derived from published fuelled and dry stage masses; thrust is a published stage-total reference value."
     },
     {
       "component_id": "stage.saturn_v.s_ivb",
@@ -1813,7 +1825,10 @@
       "source_ids": [
         "saturn_v_apollo16_presskit"
       ],
-      "evidence": "PUBLISHED"
+      "evidence": "PUBLISHED",
+      "thrust_reference_condition": "vacuum",
+      "propellant_mass_derivation": "fuelled_mass_kg - dry_mass_kg",
+      "runtime_data_note": "Propellant mass is derived from published fuelled and dry stage masses; thrust is a published stage-total reference value."
     },
     {
       "component_id": "stage.saturn_v.instrument_unit",
@@ -1825,7 +1840,9 @@
       "source_ids": [
         "saturn_v_apollo16_presskit"
       ],
-      "evidence": "PUBLISHED"
+      "evidence": "PUBLISHED",
+      "attached_to_component_id": "stage.saturn_v.s_ivb",
+      "runtime_mass_role": "attached_dry_mass"
     },
     {
       "component_id": "engine.merlin_1d_sl",
