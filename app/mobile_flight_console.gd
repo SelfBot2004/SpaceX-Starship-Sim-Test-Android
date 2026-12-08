@@ -534,5 +534,5 @@ func _on_load_flight() -> void:
 	var restored_throttle := active.throttle if active != null else 0.0
 	throttle_control.value = restored_throttle
 	throttle_readout.text = "%d%%" % roundi(restored_throttle * 100.0)
-	autopilot_enabled = simulator.plan_running or simulator.autopilot.mode != FlightAutopilot.Mode.OFF or simulator.entry_guidance_active or simulator.landing_guidance_active or simulator.orbital_guidance_active
+	autopilot_enabled = simulator.plan_running or simulator.autopilot.mode != FlightAutopilot.Mode.OFF
 	_refresh_context_action()
