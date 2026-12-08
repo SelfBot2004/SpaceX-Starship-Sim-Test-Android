@@ -95,7 +95,8 @@
               "spacecraft_interface": "Apollo or mission-specific payload",
               "parking_orbit_then_tli_restart": true
             },
-            "evidence_policy": "Apollo 16 press-kit stage values"
+            "evidence_policy": "Apollo 16 press-kit stage values",
+            "content_rocket_id": "saturn.apollo16_reference"
           },
           "component_instances": [
             {
