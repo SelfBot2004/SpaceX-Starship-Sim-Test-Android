@@ -157,6 +157,9 @@ func configure_catalog_content(variant_id: String, runtime_report: Dictionary, l
 	if not configure_content(rocket_definition, launchpad_definition, profile_id, feature_ids, pack_versions):
 		return false
 	selected_vehicle_variant_id = variant_id
+	if variant_id == "saturn.saturn_v" and profile_id == "saturn.apollo16_lunar_mission":
+		flight_plan = FlightPlanModel.new()
+		flight_plan.configure_saturn_v_earth_orbit_test()
 	return true
 
 func has_feature(feature_id: String) -> bool:
@@ -616,9 +619,7 @@ func _apply_current_step() -> void:
 			else:
 				_fail_current_plan_step(action, "Upper stage could not be pre-ignited")
 		"STAGE_SEPARATION":
-			if booster_separated:
-				_advance_event_step()
-			elif separate_stage(float(item.get("separation_impulse_m_s", 2.0))):
+			if separate_stage(float(item.get("separation_impulse_m_s", 2.0))):
 				_advance_event_step()
 			else:
 				_fail_current_plan_step(action, "Stage separation conditions were not met")
