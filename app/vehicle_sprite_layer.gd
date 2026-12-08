@@ -19,6 +19,7 @@ var _throttle := 0.0
 var _simulation_time_s := 0.0
 var _variant_id := ""
 var _engine_count := 6
+var _hot_stage_interface := ""
 
 func _ready() -> void:
 	light_mask = 2
@@ -32,7 +33,7 @@ func _ready() -> void:
 	sunlight.shadow_enabled = false
 	add_child(sunlight)
 
-func configure(center: Vector2, attitude: float, axial_roll: float, is_booster: bool, powered: bool, propellant_kg: float, throttle: float, camera_scale: float, simulation_time_s: float, variant_id: String = "", engine_count: int = 6) -> void:
+func configure(center: Vector2, attitude: float, axial_roll: float, is_booster: bool, powered: bool, propellant_kg: float, throttle: float, camera_scale: float, simulation_time_s: float, variant_id: String = "", engine_count: int = 6, hot_stage_interface: String = "") -> void:
 	position = center
 	rotation = -attitude
 	scale = Vector2.ONE * camera_scale
@@ -44,6 +45,7 @@ func configure(center: Vector2, attitude: float, axial_roll: float, is_booster: 
 	_simulation_time_s = simulation_time_s
 	_variant_id = variant_id
 	_engine_count = clampi(engine_count, 0, 33)
+	_hot_stage_interface = hot_stage_interface
 	visible = true
 	queue_redraw()
 
@@ -82,6 +84,9 @@ func _draw() -> void:
 	for engine_index in range(_engine_count):
 		var nozzle_position := _engine_position(engine_index)
 		draw_circle(nozzle_position, 1.7 if _booster else 2.4, Color(0.10, 0.12, 0.14))
+	if not _booster and _hot_stage_interface == "separate_ring":
+		draw_rect(Rect2(-23.0, 51.0, 46.0, 5.0), Color(0.19, 0.22, 0.24))
+		draw_line(Vector2(-22.0, 52.0), Vector2(22.0, 52.0), Color(0.57, 0.60, 0.60), 1.0)
 	if _powered and _propellant_kg > 0.0:
 		var pulse: float = 0.88 + 0.12 * sin(_simulation_time_s * 34.0)
 		var plume_length: float = (18.0 + 34.0 * _throttle) * pulse
