@@ -621,7 +621,10 @@
           "landing_guidance": true,
           "guidance_modes": [
             "ASCENT_GUIDANCE",
-            "STAGING"
+            "STAGING",
+            "BOOSTBACK",
+            "ENTRY_GUIDANCE",
+            "LANDING_BURN"
           ]
         },
         {
@@ -660,7 +663,10 @@
           "role": "first_stage",
           "enabled_modes": [
             "ASCENT_GUIDANCE",
-            "STAGING"
+            "STAGING",
+            "BOOSTBACK",
+            "ENTRY_GUIDANCE",
+            "LANDING_BURN"
           ],
           "landing_guidance": true,
           "parachute_guidance": false,
@@ -737,7 +743,10 @@
           "landing_guidance": true,
           "guidance_modes": [
             "ASCENT_GUIDANCE",
-            "STAGING"
+            "STAGING",
+            "BOOSTBACK",
+            "ENTRY_GUIDANCE",
+            "LANDING_BURN"
           ]
         },
         {
@@ -776,7 +785,10 @@
           "role": "first_stage",
           "enabled_modes": [
             "ASCENT_GUIDANCE",
-            "STAGING"
+            "STAGING",
+            "BOOSTBACK",
+            "ENTRY_GUIDANCE",
+            "LANDING_BURN"
           ],
           "landing_guidance": true,
           "parachute_guidance": false,
@@ -853,7 +865,10 @@
           "landing_guidance": true,
           "guidance_modes": [
             "ASCENT_GUIDANCE",
-            "STAGING"
+            "STAGING",
+            "BOOSTBACK",
+            "ENTRY_GUIDANCE",
+            "LANDING_BURN"
           ]
         },
         {
@@ -892,7 +907,10 @@
           "role": "first_stage",
           "enabled_modes": [
             "ASCENT_GUIDANCE",
-            "STAGING"
+            "STAGING",
+            "BOOSTBACK",
+            "ENTRY_GUIDANCE",
+            "LANDING_BURN"
           ],
           "landing_guidance": true,
           "parachute_guidance": false,
@@ -969,7 +987,10 @@
           "landing_guidance": true,
           "guidance_modes": [
             "ASCENT_GUIDANCE",
-            "STAGING"
+            "STAGING",
+            "BOOSTBACK",
+            "ENTRY_GUIDANCE",
+            "LANDING_BURN"
           ]
         },
         {
@@ -1008,7 +1029,10 @@
           "role": "first_stage",
           "enabled_modes": [
             "ASCENT_GUIDANCE",
-            "STAGING"
+            "STAGING",
+            "BOOSTBACK",
+            "ENTRY_GUIDANCE",
+            "LANDING_BURN"
           ],
           "landing_guidance": true,
           "parachute_guidance": false,
@@ -1085,7 +1109,10 @@
           "landing_guidance": true,
           "guidance_modes": [
             "ASCENT_GUIDANCE",
-            "STAGING"
+            "STAGING",
+            "BOOSTBACK",
+            "ENTRY_GUIDANCE",
+            "LANDING_BURN"
           ]
         },
         {
@@ -1125,7 +1152,10 @@
           "role": "first_stage",
           "enabled_modes": [
             "ASCENT_GUIDANCE",
-            "STAGING"
+            "STAGING",
+            "BOOSTBACK",
+            "ENTRY_GUIDANCE",
+            "LANDING_BURN"
           ],
           "landing_guidance": true,
           "parachute_guidance": false,
@@ -1202,7 +1232,10 @@
           "landing_guidance": true,
           "guidance_modes": [
             "ASCENT_GUIDANCE",
-            "STAGING"
+            "STAGING",
+            "BOOSTBACK",
+            "ENTRY_GUIDANCE",
+            "LANDING_BURN"
           ],
           "core_role": "left"
         },
@@ -1221,7 +1254,10 @@
           "landing_guidance": true,
           "guidance_modes": [
             "ASCENT_GUIDANCE",
-            "STAGING"
+            "STAGING",
+            "BOOSTBACK",
+            "ENTRY_GUIDANCE",
+            "LANDING_BURN"
           ],
           "core_role": "right"
         },
@@ -1240,7 +1276,10 @@
           "landing_guidance": true,
           "guidance_modes": [
             "ASCENT_GUIDANCE",
-            "STAGING"
+            "STAGING",
+            "BOOSTBACK",
+            "ENTRY_GUIDANCE",
+            "LANDING_BURN"
           ],
           "core_role": "centre"
         },
@@ -1280,7 +1319,10 @@
           "role": "side_booster",
           "enabled_modes": [
             "ASCENT_GUIDANCE",
-            "STAGING"
+            "STAGING",
+            "BOOSTBACK",
+            "ENTRY_GUIDANCE",
+            "LANDING_BURN"
           ],
           "landing_guidance": true,
           "parachute_guidance": false,
@@ -1292,7 +1334,10 @@
           "role": "side_booster",
           "enabled_modes": [
             "ASCENT_GUIDANCE",
-            "STAGING"
+            "STAGING",
+            "BOOSTBACK",
+            "ENTRY_GUIDANCE",
+            "LANDING_BURN"
           ],
           "landing_guidance": true,
           "parachute_guidance": false,
@@ -1304,7 +1349,10 @@
           "role": "centre_core",
           "enabled_modes": [
             "ASCENT_GUIDANCE",
-            "STAGING"
+            "STAGING",
+            "BOOSTBACK",
+            "ENTRY_GUIDANCE",
+            "LANDING_BURN"
           ],
           "landing_guidance": true,
           "parachute_guidance": false,
@@ -1383,7 +1431,10 @@
           "landing_guidance": true,
           "guidance_modes": [
             "ASCENT_GUIDANCE",
-            "STAGING"
+            "STAGING",
+            "BOOSTBACK",
+            "ENTRY_GUIDANCE",
+            "LANDING_BURN"
           ],
           "core_role": "left"
         },
@@ -1402,7 +1453,10 @@
           "landing_guidance": true,
           "guidance_modes": [
             "ASCENT_GUIDANCE",
-            "STAGING"
+            "STAGING",
+            "BOOSTBACK",
+            "ENTRY_GUIDANCE",
+            "LANDING_BURN"
           ],
           "core_role": "right"
         },
@@ -1421,7 +1475,10 @@
           "landing_guidance": true,
           "guidance_modes": [
             "ASCENT_GUIDANCE",
-            "STAGING"
+            "STAGING",
+            "BOOSTBACK",
+            "ENTRY_GUIDANCE",
+            "LANDING_BURN"
           ],
           "core_role": "centre"
         },
@@ -1463,7 +1520,10 @@
           "role": "side_booster",
           "enabled_modes": [
             "ASCENT_GUIDANCE",
-            "STAGING"
+            "STAGING",
+            "BOOSTBACK",
+            "ENTRY_GUIDANCE",
+            "LANDING_BURN"
           ],
           "landing_guidance": true,
           "parachute_guidance": false,
@@ -1475,7 +1535,10 @@
           "role": "side_booster",
           "enabled_modes": [
             "ASCENT_GUIDANCE",
-            "STAGING"
+            "STAGING",
+            "BOOSTBACK",
+            "ENTRY_GUIDANCE",
+            "LANDING_BURN"
           ],
           "landing_guidance": true,
           "parachute_guidance": false,
@@ -1487,7 +1550,10 @@
           "role": "centre_core",
           "enabled_modes": [
             "ASCENT_GUIDANCE",
-            "STAGING"
+            "STAGING",
+            "BOOSTBACK",
+            "ENTRY_GUIDANCE",
+            "LANDING_BURN"
           ],
           "landing_guidance": true,
           "parachute_guidance": false,
@@ -4059,7 +4125,10 @@
           "landing_guidance": true,
           "guidance_modes": [
             "ASCENT_GUIDANCE",
-            "STAGING"
+            "STAGING",
+            "BOOSTBACK",
+            "ENTRY_GUIDANCE",
+            "LANDING_BURN"
           ]
         },
         {
@@ -4098,7 +4167,10 @@
           "role": "recoverable_booster",
           "enabled_modes": [
             "ASCENT_GUIDANCE",
-            "STAGING"
+            "STAGING",
+            "BOOSTBACK",
+            "ENTRY_GUIDANCE",
+            "LANDING_BURN"
           ],
           "landing_guidance": true,
           "parachute_guidance": false,
@@ -4289,7 +4361,10 @@
           "landing_guidance": true,
           "guidance_modes": [
             "ASCENT_GUIDANCE",
-            "STAGING"
+            "STAGING",
+            "BOOSTBACK",
+            "ENTRY_GUIDANCE",
+            "LANDING_BURN"
           ]
         },
         {
@@ -4301,7 +4376,10 @@
           "recovery_guidance": "CAPSULE_PARACHUTE",
           "parachute_guidance": true,
           "wet_mass_kg": null,
-          "dry_mass_kg": null
+          "dry_mass_kg": null,
+          "guidance_modes": [
+            "CAPSULE_PARACHUTE"
+          ]
         }
       ],
       "flight_types": [
@@ -4320,7 +4398,10 @@
           "role": "recoverable_booster",
           "enabled_modes": [
             "ASCENT_GUIDANCE",
-            "STAGING"
+            "STAGING",
+            "BOOSTBACK",
+            "ENTRY_GUIDANCE",
+            "LANDING_BURN"
           ],
           "landing_guidance": true,
           "parachute_guidance": false,
@@ -4330,7 +4411,9 @@
           "stage_id": "crew_or_payload_capsule",
           "stage_order": null,
           "role": "separate_recoverable_capsule",
-          "enabled_modes": [],
+          "enabled_modes": [
+            "CAPSULE_PARACHUTE"
+          ],
           "landing_guidance": false,
           "parachute_guidance": true,
           "separate_body": true
@@ -4394,7 +4477,10 @@
           "landing_guidance": true,
           "guidance_modes": [
             "ASCENT_GUIDANCE",
-            "STAGING"
+            "STAGING",
+            "BOOSTBACK",
+            "ENTRY_GUIDANCE",
+            "LANDING_BURN"
           ]
         },
         {
@@ -4406,7 +4492,10 @@
           "recovery_guidance": "CAPSULE_PARACHUTE",
           "parachute_guidance": true,
           "wet_mass_kg": null,
-          "dry_mass_kg": null
+          "dry_mass_kg": null,
+          "guidance_modes": [
+            "CAPSULE_PARACHUTE"
+          ]
         }
       ],
       "flight_types": [
@@ -4426,7 +4515,10 @@
           "role": "recoverable_booster",
           "enabled_modes": [
             "ASCENT_GUIDANCE",
-            "STAGING"
+            "STAGING",
+            "BOOSTBACK",
+            "ENTRY_GUIDANCE",
+            "LANDING_BURN"
           ],
           "landing_guidance": true,
           "parachute_guidance": false,
@@ -4436,7 +4528,9 @@
           "stage_id": "crew_or_payload_capsule",
           "stage_order": null,
           "role": "separate_recoverable_capsule",
-          "enabled_modes": [],
+          "enabled_modes": [
+            "CAPSULE_PARACHUTE"
+          ],
           "landing_guidance": false,
           "parachute_guidance": true,
           "separate_body": true
@@ -4500,7 +4594,10 @@
           "landing_guidance": true,
           "guidance_modes": [
             "ASCENT_GUIDANCE",
-            "STAGING"
+            "STAGING",
+            "BOOSTBACK",
+            "ENTRY_GUIDANCE",
+            "LANDING_BURN"
           ]
         },
         {
@@ -4512,7 +4609,10 @@
           "recovery_guidance": "CAPSULE_PARACHUTE",
           "parachute_guidance": true,
           "wet_mass_kg": null,
-          "dry_mass_kg": null
+          "dry_mass_kg": null,
+          "guidance_modes": [
+            "CAPSULE_PARACHUTE"
+          ]
         }
       ],
       "flight_types": [
@@ -4531,7 +4631,10 @@
           "role": "recoverable_booster",
           "enabled_modes": [
             "ASCENT_GUIDANCE",
-            "STAGING"
+            "STAGING",
+            "BOOSTBACK",
+            "ENTRY_GUIDANCE",
+            "LANDING_BURN"
           ],
           "landing_guidance": true,
           "parachute_guidance": false,
@@ -4541,7 +4644,9 @@
           "stage_id": "crew_or_payload_capsule",
           "stage_order": null,
           "role": "separate_recoverable_capsule",
-          "enabled_modes": [],
+          "enabled_modes": [
+            "CAPSULE_PARACHUTE"
+          ],
           "landing_guidance": false,
           "parachute_guidance": true,
           "separate_body": true
@@ -5226,7 +5331,8 @@
           "separate_body": true,
           "landing_guidance": false,
           "wet_mass_kg": null,
-          "dry_mass_kg": null
+          "dry_mass_kg": null,
+          "guidance_modes": []
         }
       ],
       "flight_types": [
@@ -5330,7 +5436,10 @@
           "landing_guidance": true,
           "guidance_modes": [
             "ASCENT_GUIDANCE",
-            "STAGING"
+            "STAGING",
+            "BOOSTBACK",
+            "ENTRY_GUIDANCE",
+            "LANDING_BURN"
           ]
         },
         {
@@ -5368,7 +5477,10 @@
           "role": "experimental_recovery_booster",
           "enabled_modes": [
             "ASCENT_GUIDANCE",
-            "STAGING"
+            "STAGING",
+            "BOOSTBACK",
+            "ENTRY_GUIDANCE",
+            "LANDING_BURN"
           ],
           "landing_guidance": true,
           "parachute_guidance": false,
@@ -5619,6 +5731,14 @@
     {
       "id": "EXPERIMENTAL_BOOSTER_RECOVERY",
       "label": "Experimental booster recovery"
+    },
+    {
+      "id": "BOOSTER_RECOVERY_DESIGN",
+      "label": "Booster recovery design test"
+    },
+    {
+      "id": "STARSHIP_HOP",
+      "label": "Starship suborbital hop"
     }
   ],
   "autopilot_mode_definitions": [
