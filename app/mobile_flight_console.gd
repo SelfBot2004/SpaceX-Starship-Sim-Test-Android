@@ -551,7 +551,7 @@ func _suspend_ship_guidance_for_manual_input(preserve_current_throttle: bool) ->
 	var guidance_active := autopilot_enabled or simulator.plan_running or simulator.entry_guidance_active or simulator.landing_guidance_active or simulator.orbital_guidance_active
 	if not guidance_active:
 		return
-	if preserve_current_throttle:
+	if preserve_current_throttle and is_zero_approx(throttle_direction):
 		var active = simulator.stack.active_stage()
 		if active != null:
 			throttle_control.value = active.throttle
