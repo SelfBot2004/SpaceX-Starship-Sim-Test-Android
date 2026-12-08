@@ -181,6 +181,7 @@
       "evidence_level": "NASA_FLIGHT_TELEMETRY_AND_PRESS_KIT",
       "timing_basis": "NASA post-flight ascent telemetry; Press Kit supplements discrete events",
       "sources": [
+        "https://www.ibiblio.org/apollo/Documents/lvfea-AS506-Apollo11.pdf",
         "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11d_Ascent_Phase.htm",
         "https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/a/Apollo_11.pdf",
         "https://www.ibiblio.org/apollo/Documents/Saturn_V_Flight_Manual_SA_504.pdf"
@@ -196,116 +197,147 @@
           "from_stage_order": 0,
           "to_stage_order": 1,
           "t_plus_s": 162.3,
-          "altitude_m": 66765,
-          "ignition_delay_s": 0.9
+          "altitude_m": 66700,
+          "ignition_t_plus_s": 163.2,
+          "event": "S_IC_S_II_SEPARATION"
         },
         {
           "from_stage_order": 1,
           "to_stage_order": 2,
           "t_plus_s": 549,
-          "altitude_m": 187376,
-          "ignition_delay_s": 6.4
+          "altitude_m": 187400,
+          "ignition_t_plus_s": 555.4,
+          "event": "S_II_S_IVB_SEPARATION"
         }
       ],
       "telemetry_samples": [
         {
-          "t_plus_s": 0.63,
-          "altitude_m": 59.264,
-          "range_m": 0,
-          "velocity_m_s": 408.64536000000004,
-          "flight_path_angle_deg": 0.06,
-          "heading_deg": 90,
-          "event": "LIFTOFF"
+          "t_plus_s": 0.3,
+          "event": "FIRST_MOTION",
+          "total_inertial_acceleration_m_s2": 10.47
         },
         {
           "t_plus_s": 66.3,
-          "altitude_m": 7845.071999999999,
-          "range_m": 1933.488,
-          "velocity_m_s": 616.88472,
-          "flight_path_angle_deg": 27.88,
-          "heading_deg": 85.32,
-          "event": "MACH_1"
+          "event": "MACH_1",
+          "altitude_m": 7800
         },
         {
           "t_plus_s": 83,
-          "altitude_m": 13567.751999999999,
-          "range_m": 5578.224,
-          "velocity_m_s": 814.39512,
-          "flight_path_angle_deg": 29.23,
-          "heading_deg": 82.41,
-          "event": "MAX_Q"
+          "event": "MAX_Q",
+          "altitude_m": 13600,
+          "dynamic_pressure_pa": 35200
         },
         {
           "t_plus_s": 135.2,
-          "altitude_m": 44005.371999999996,
-          "range_m": 46424.084,
-          "velocity_m_s": 1979.0054400000001,
+          "event": "S_IC_CENTER_ENGINE_CUTOFF",
+          "altitude_m": 44000,
+          "range_m": 46400,
+          "space_fixed_velocity_m_s": 1979,
           "flight_path_angle_deg": 22.957,
-          "heading_deg": 76.315,
-          "event": "S_IC_CENTER_CUTOFF"
+          "heading_deg": 76.315
         },
         {
-          "t_plus_s": 161.63,
-          "altitude_m": 66118.25200000001,
-          "range_m": 93579.70800000001,
-          "velocity_m_s": 2764.10928,
+          "t_plus_s": 161.6,
+          "event": "S_IC_OUTBOARD_ENGINE_CUTOFF",
+          "altitude_m": 66100,
+          "range_m": 93600,
+          "space_fixed_velocity_m_s": 2764.1,
           "flight_path_angle_deg": 19.114,
-          "heading_deg": 75.439,
-          "event": "S_IC_OUTBOARD_CUTOFF"
+          "heading_deg": 75.439
         },
         {
           "t_plus_s": 162.3,
-          "altitude_m": 66725.70800000001,
-          "range_m": 95050.196,
-          "velocity_m_s": 2773.86288,
+          "event": "S_IC_S_II_SEPARATION",
+          "altitude_m": 66700,
+          "range_m": 95100,
+          "space_fixed_velocity_m_s": 2773.9,
           "flight_path_angle_deg": 19.02,
-          "heading_deg": 75.436,
-          "event": "S_IC_S_II_SEPARATION"
+          "heading_deg": 75.436
         },
         {
-          "t_plus_s": 460.62,
-          "altitude_m": 180162.56,
-          "range_m": 1114307.656,
-          "velocity_m_s": 5707.5324,
+          "t_plus_s": 161.7,
+          "event": "S_IC_MAX_INERTIAL_ACCELERATION",
+          "acceleration_m_s2": 38.61
+        },
+        {
+          "t_plus_s": 269.1,
+          "event": "S_IC_STAGE_APEX",
+          "altitude_m": 115000,
+          "range_m": 327400
+        },
+        {
+          "t_plus_s": 460.6,
+          "event": "S_II_CENTER_ENGINE_CUTOFF",
+          "altitude_m": 180200,
+          "range_m": 1114300,
+          "space_fixed_velocity_m_s": 5707.5,
           "flight_path_angle_deg": 0.897,
-          "heading_deg": 79.646,
-          "event": "S_II_CENTER_CUTOFF"
+          "heading_deg": 79.646
         },
         {
-          "t_plus_s": 548.22,
-          "altitude_m": 187314.984,
-          "range_m": 1618436.872,
-          "velocity_m_s": 6916.15584,
-          "flight_path_angle_deg": 0.619,
-          "heading_deg": 82.396,
-          "event": "S_II_OUTBOARD_CUTOFF"
+          "t_plus_s": 460.7,
+          "event": "S_II_MAX_INERTIAL_ACCELERATION",
+          "acceleration_m_s2": 17.84
+        },
+        {
+          "t_plus_s": 548.2,
+          "event": "S_II_OUTBOARD_ENGINE_CUTOFF",
+          "altitude_m": 187300,
+          "range_m": 1617000,
+          "space_fixed_velocity_m_s": 6916.1,
+          "flight_path_angle_deg": 0.608,
+          "heading_deg": 82.389
         },
         {
           "t_plus_s": 549,
-          "altitude_m": 187376.1,
-          "range_m": 1623370.5999999999,
-          "velocity_m_s": 6918.8380799999995,
+          "event": "S_II_S_IVB_SEPARATION",
+          "altitude_m": 187400,
+          "range_m": 1623400,
+          "space_fixed_velocity_m_s": 6918.8,
           "flight_path_angle_deg": 0.611,
-          "heading_deg": 82.426,
-          "event": "S_II_S_IVB_SEPARATION"
+          "heading_deg": 82.426
         },
         {
-          "t_plus_s": 699.33,
-          "altitude_m": 191130.104,
-          "range_m": 2633468.068,
-          "velocity_m_s": 7791.17568,
-          "flight_path_angle_deg": 0.011,
-          "heading_deg": 88.414,
-          "event": "S_IVB_FIRST_CUTOFF"
+          "t_plus_s": 587,
+          "event": "S_II_STAGE_APEX",
+          "altitude_m": 188800,
+          "range_m": 1862900
+        },
+        {
+          "t_plus_s": 699.3,
+          "event": "S_IVB_FIRST_BURN_CUTOFF",
+          "altitude_m": 191100,
+          "range_m": 2634000,
+          "space_fixed_velocity_m_s": 7791.2,
+          "flight_path_angle_deg": 0.015,
+          "heading_deg": 88.416
+        },
+        {
+          "t_plus_s": 699.41,
+          "event": "S_IVB_FIRST_BURN_MAX_INERTIAL_ACCELERATION",
+          "acceleration_m_s2": 6.73
         },
         {
           "t_plus_s": 709.33,
-          "altitude_m": 191081.952,
-          "range_m": 2705210.8439999996,
-          "velocity_m_s": 7793.095920000001,
-          "flight_path_angle_deg": 0.012,
-          "heading_deg": 88.848,
-          "event": "EARTH_PARKING_ORBIT"
+          "event": "PARKING_ORBIT_MAX_EARTH_FIXED_VELOCITY",
+          "earth_fixed_velocity_m_s": 7389.5
+        },
+        {
+          "t_plus_s": 10203.11,
+          "event": "S_IVB_SECOND_BURN_CUTOFF_TLI",
+          "altitude_m": 320900,
+          "space_fixed_velocity_m_s": 10841,
+          "flight_path_angle_deg": 6.913,
+          "heading_deg": 59.934,
+          "acceleration_m_s2": 14.23
+        },
+        {
+          "t_plus_s": 11723,
+          "event": "S_IVB_CSM_SEPARATION",
+          "altitude_m": 7065700,
+          "space_fixed_velocity_m_s": 7608.6,
+          "flight_path_angle_deg": 45.148,
+          "heading_deg": 93.758
         }
       ],
       "events": [
@@ -340,12 +372,12 @@
           "action": "STAGE_IGNITION"
         },
         {
-          "t_plus_s": 460.62,
+          "t_plus_s": 460.6,
           "event": "S_II_CENTER_CUTOFF",
           "action": "CENTER_ENGINE_CUTOFF"
         },
         {
-          "t_plus_s": 548.22,
+          "t_plus_s": 548.2,
           "event": "S_II_OUTBOARD_CUTOFF",
           "action": "OUTBOARD_ENGINE_CUTOFF"
         },
@@ -360,7 +392,7 @@
           "action": "STAGE_IGNITION"
         },
         {
-          "t_plus_s": 699.33,
+          "t_plus_s": 699.3,
           "event": "S_IVB_FIRST_CUTOFF",
           "action": "ENGINE_CUTOFF"
         },
@@ -375,7 +407,7 @@
           "action": "UPPER_STAGE_RESTART"
         },
         {
-          "t_plus_s": 10203.1,
+          "t_plus_s": 10203.11,
           "event": "S_IVB_TLI_CUTOFF",
           "action": "ENGINE_CUTOFF"
         },
@@ -384,7 +416,17 @@
           "event": "TRANSLUNAR_INJECTION",
           "action": "LUNAR_INJECTION"
         }
-      ]
+      ],
+      "telemetry_source": "Saturn V Launch Vehicle Flight Evaluation Report AS-506 Apollo 11, Tables 4-1, 4-2 and 4-3; actual post-flight values, not nominal planning values.",
+      "orbital_parameters": {
+        "tli_cutoff_t_plus_s": 10203.11,
+        "perigee_m": null,
+        "apogee_m": null,
+        "eccentricity": 0.97537,
+        "c3_m2_s2": -1487528,
+        "inclination_deg": 31.386,
+        "descending_node_deg": 121.85
+      }
     },
     "SATURN_GENERIC": {
       "family": "saturn",
