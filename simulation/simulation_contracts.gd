@@ -36,6 +36,10 @@ static func validate_stage_definition(data: Variant) -> Dictionary:
 			return _failure(key + " must be finite and non-negative")
 	if int(data.engine_count) < 0:
 		return _failure("engine_count must be non-negative")
+	var sea_level_engines := int(data.get("sea_level_engine_count", 0))
+	var vacuum_engines := int(data.get("vacuum_engine_count", 0))
+	if sea_level_engines < 0 or vacuum_engines < 0 or sea_level_engines + vacuum_engines > int(data.engine_count):
+		return _failure("Sea-level and vacuum engine counts must be non-negative and cannot exceed engine_count")
 	if float(data.specific_impulse_s) <= 0.0 and float(data.thrust_n) > 0.0:
 		return _failure("A thrust-producing stage requires positive specific impulse")
 	return _success()
