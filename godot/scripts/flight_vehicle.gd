@@ -1805,14 +1805,36 @@ func shutdown_all_engines() -> void:
 	throttle_command = 0.0
 	current_thrust_n = 0.0
 
+func _variant_flight_profile(flight_id: String) -> Dictionary:
+	for profile in variant_config.get("flight_profiles", []):
+		if str(profile.get("flight_type_id", "")) == flight_id:
+			return profile
+	return {}
+
+
 func start_planned_flight(plan: Dictionary) -> void:
 	var requested_variant := str(plan.get("vehicle_variant_id", "starship_v3_solo_bellyflop_test"))
 	if requested_variant != selected_variant_id:
-		_apply_variant_configuration(requested_variant, true)
-	var default_flight_type := "ORBITAL_INSERTION" if str(plan.get("type", "SUBORBITAL")) == "ORBITAL" else ("STARSHIP_HOP" if selected_variant_id == "starship_v3_solo_bellyflop_test" else "ORBITAL_INSERTION")
+		if not _apply_variant_configuration(requested_variant, true):
+			push_warning("Flight plan rejected: unknown vehicle variant " + requested_variant)
+			return
+	var default_flight_type := "STARSHIP_HOP" if selected_variant_id == "starship_v3_solo_bellyflop_test" else (str(variant_config.get("flight_types", ["ORBITAL_INSERTION"])[0]))
 	selected_flight_type = str(plan.get("flight_type", default_flight_type))
-	selected_autopilot_mode = str(plan.get("autopilot_mode", "STARSHIP_FULL" if selected_variant_id == "starship_v3_solo_bellyflop_test" else "ASCENT_AND_STAGING"))
-	flight_plan_type = "ORBITAL" if selected_flight_type.contains("ORBITAL") or selected_flight_type.contains("LUNAR") or selected_flight_type.contains("FREGAT") or selected_flight_type.contains("MULTI_PLANE") else "SUBORBITAL"
+	if selected_variant_id != "starship_v3_solo_bellyflop_test":
+		var supported_flights: Array = variant_config.get("flight_types", [])
+		if not supported_flights.has(selected_flight_type):
+			push_warning("Unsupported flight type %s for %s; using first supported profile." % [selected_flight_type, selected_variant_id])
+			selected_flight_type = str(supported_flights[0]) if not supported_flights.is_empty() else "ORBITAL_INSERTION"
+		var profile := _variant_flight_profile(selected_flight_type)
+		var allowed_modes: Array = profile.get("autopilot_modes", [])
+		selected_autopilot_mode = str(plan.get("autopilot_mode", allowed_modes[0] if not allowed_modes.is_empty() else "ASCENT_AND_STAGING"))
+		if not allowed_modes.has(selected_autopilot_mode):
+			push_warning("Autopilot %s is not valid for %s / %s; using a compatible mode." % [selected_autopilot_mode, selected_variant_id, selected_flight_type])
+			selected_autopilot_mode = str(allowed_modes[0]) if not allowed_modes.is_empty() else "ASCENT_AND_STAGING"
+		flight_plan_type = str(profile.get("trajectory_class", "SUBORBITAL"))
+	else:
+		selected_autopilot_mode = str(plan.get("autopilot_mode", "STARSHIP_FULL" if selected_flight_type == "STARSHIP_HOP" else "ORBITAL_INSERTION"))
+		flight_plan_type = "ORBITAL" if _variant_flight_type_is_orbital(selected_flight_type) else "SUBORBITAL"
 	flight_plan_inclination_degrees = clampf(float(plan.get("inclination_degrees",28.5)),0.0,90.0)
 	var maximum_target_altitude := 200000.0 if flight_plan_type == "ORBITAL" else 120000.0
 	autopilot_target_altitude_m = clampf(float(plan.get("target_altitude_m",6000.0)),80000.0 if flight_plan_type == "ORBITAL" else 6000.0,maximum_target_altitude)
@@ -1821,6 +1843,14 @@ func start_planned_flight(plan: Dictionary) -> void:
 		initial_propellant_kg = float(config["propellant_mass_kg"])
 		propellant_remaining_kg = initial_propellant_kg
 	start_automated_test_flight()
+
+
+func _variant_flight_type_is_orbital(identifier: String) -> bool:
+	var definition := VehicleVariantCatalog.load_catalog().get("flight_type_definitions", [])
+	for item in definition:
+		if str(item.get("id", "")) == identifier:
+			return str(item.get("trajectory_class", "SUBORBITAL")) == "ORBITAL"
+	return identifier.contains("ORBITAL") or identifier.contains("LUNAR") or identifier.contains("FREGAT") or identifier.contains("MULTI_PLANE") or identifier.contains("INTERPLANETARY") or identifier.contains("HOSTED")
 
 
 func start_automated_test_flight() -> void:
