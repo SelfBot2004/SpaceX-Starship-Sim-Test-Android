@@ -116,6 +116,7 @@ The first planar implementation now includes:
 - `PlanarFlightState` and `PlanarFlightModel`, independent of scene transforms.
 - A side-on `Node2D` flight demo with throttle, pitch, ignition/cutoff, reset, telemetry, trajectory trace and presentation-only two-axis camera tracking.
 - A basic deterministic vertical autopilot for ascent, altitude hold and powered descent, with manual throttle/pitch override. It is validated only for the generic vertical test profile.
+- Four independently commanded, rate-smoothed Starship flap visuals and a bounded deterministic Raptor plume-flicker presentation. These are visual-only at this milestone; no Starship return guidance or flap aerodynamics are claimed.
 - A native 2D main scene and Hangar entry point that open the planar demo; the legacy 3D prototype is isolated and not loaded by the default application.
 - A shared mission-plan structure containing stage records, ordered mission phases and trajectory waypoints.
 - A trajectory view that reads numerically propagated waypoints from the same mission-plan data used by the planner and the vertical autopilot. Propagation uses the shared planar flight model and guidance controller, and records predicted peak altitude, duration, touchdown speed and remaining propellant.
