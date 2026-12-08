@@ -12,19 +12,19 @@ Commanded and achieved values must be recorded separately. A requested pitch or 
 
 ## Environment profiles
 
-The flight environment provides standard Earth, hot/low-density, cold/high-density, high-pressure, low-pressure, crosswind, turbulent-wind and vacuum profiles. These are deterministic QA inputs, not weather forecasts. Overrides are validated and clamped.
+The flight environment provides standard Earth, hot/low-density, cold/high-density, high-pressure, low-pressure, crosswind, turbulent-wind and vacuum profiles. These are deterministic QA inputs, not weather forecasts. Overrides are validated and clamped. The simulator samples the selected profile each physics step and passes density, pressure, temperature and wind into both the active vehicle and detached booster dynamics. The selected profile is saved with flight snapshots.
 
 The current flight model remains a simplified 2D local-plane model. These profiles do not make it a validated 3D atmosphere or CFD solver. Equations and coefficients require calibration against trusted reference data before physical-accuracy claims.
 
 ## Flight research recorder
 
-The recorder samples at a configurable interval, stores event markers and enforces a bounded in-memory history. It performs no disk I/O during physics stepping. JSON export is explicit and intended for QA/research sessions, not player save files.
+The recorder is connected to simulator stepping and samples at a configurable interval, stores event markers and enforces a bounded in-memory history. It performs no disk I/O during physics stepping. JSON export is explicit and intended for QA/research sessions, not player save files.
 
 ## Persistent launch locations
 
 The global catalogue retains the original 13 sites and adds Vandenberg and Vostochny. Every facility points to one shared temporary SVG launchpad illustration. Vehicle-specific art can replace each image reference later without changing location identity or coordinates.
 
-Compatibility IDs are data mappings and some refer to future content placeholders. They do not assert that each rocket family is implemented or commercially cleared. Historical capabilities must be marked historical, not current. Validate each facility/vehicle pairing before enabling it in a playable loadout.
+The current commercial candidate list is Saturn V, Soyuz / R-7, Atlas V, Ariane 6 and Electron; none is declared commercially cleared by this catalogue. Current mappings are Kennedy–Saturn V; Baikonur, Plesetsk and Vostochny–Soyuz / R-7; Cape Canaveral and Vandenberg–Atlas V; Kourou–Ariane 6 plus historical Soyuz; Māhia–Electron. Starbase, Wenchang, Jiuquan, SaxaVord, Tanegashima, Uchinoura and Arnhem remain visible global sites but have no current commercial-candidate assignment. Compatibility IDs are future content placeholders; they do not assert that the rocket family is implemented or commercially cleared.
 
 ## Next engineering stages
 
