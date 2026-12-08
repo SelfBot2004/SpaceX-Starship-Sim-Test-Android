@@ -316,6 +316,14 @@ func _run() -> void:
 	_check(recovery_binding_sim.booster_recovery_active, "Flight-plan recovery action engages booster guidance")
 	_check(is_equal_approx(recovery_binding_sim.booster_recovery.target_downrange_m, 25.0), "Booster target downrange reaches the active recovery controller")
 	_check(is_equal_approx(recovery_binding_sim.booster_recovery.catch_radius_m, 9.0), "Booster catch envelope reaches the active recovery controller")
+	var coast_sim = Simulator.new()
+	var coast_plan = FlightPlanModel.new()
+	coast_plan.steps = [{"id": "test_coast", "action": "COAST", "duration_s": 5.0, "time_scale": 10.0, "enabled": true}]
+	_check(coast_sim.start_plan(coast_plan), "Coast-only plan starts")
+	for coast_tick in range(5):
+		coast_sim.step(0.1)
+	_check(coast_sim.vehicle.simulation_time_s >= 5.0 and coast_sim.vehicle.simulation_time_s <= 5.1, "Coast time-warp advances ten stable 0.1-second physics substeps per rendered simulation step")
+	_check(not coast_sim.plan_running, "Coast phase advances automatically after its configured mission duration")
 	var standalone_ap_sim = Simulator.new()
 	standalone_ap_sim.autopilot.engage(Autopilot.Mode.GRAVITY_TURN, 60000.0)
 	var standalone_ap_sample: Dictionary = standalone_ap_sim.step(1.0 / 60.0)
