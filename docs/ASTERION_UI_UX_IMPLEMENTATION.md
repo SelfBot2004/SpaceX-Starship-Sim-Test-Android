@@ -22,6 +22,7 @@ The first implementation applies the research's essential/contextual/advanced in
 - Moved automated test flight, automated landing, atmosphere settings, individual engine controls, engine shutdown and test reset into a contextual Advanced Systems panel.
 - Preserved the existing HUD signals so the current main scene and vehicle controller remain connected.
 - Applied the established graphite/titanium/industrial-grey Asterion palette; removed the old orange HUD accent.
+- Set primary flight controls and attitude sliders to a minimum 48 dp touch-target height.
 - Added a headless HUD regression test and included it in the Godot prototype validation workflow.
 
 ## Deliberately not changed
@@ -46,6 +47,7 @@ The new automated HUD test checks:
 8. Flight status identifies the active autopilot phase.
 9. The Advanced Systems panel opens and closes.
 10. Atmosphere settings update their controls.
+11. Primary throttle, attitude and mode controls meet the 48 dp touch-target height baseline.
 
 The existing flight-model, scene-smoke, autopilot and World-store tests remain required. The Android build and a physical-device usability/performance pass are still required before calling this upgrade complete.
 
