@@ -563,11 +563,21 @@ func _on_separate() -> void:
 
 func _on_load_test_scenario() -> void:
 	super._on_load_test_scenario()
+	_sync_mobile_flight_controls()
+
+func _on_reset_test_scenario() -> void:
+	super._on_reset_test_scenario()
+	_sync_mobile_flight_controls()
+
+func _sync_mobile_flight_controls() -> void:
+	if simulator == null:
+		return
 	throttle_direction = 0.0
 	var active = simulator.stack.active_stage()
 	var restored_throttle := active.throttle if active != null else 0.0
 	throttle_control.value = restored_throttle
 	throttle_readout.text = "%d%%" % roundi(restored_throttle * 100.0)
+	autopilot_enabled = simulator.plan_running or simulator.autopilot.mode != FlightAutopilot.Mode.OFF
 	_refresh_context_action()
 
 func _on_load_flight() -> void:
