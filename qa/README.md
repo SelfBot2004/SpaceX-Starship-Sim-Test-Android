@@ -25,6 +25,12 @@ The campaign target is 40–80 complete simulated flights. Unit tests do not cou
 
 The integrated runner executes 40 complete-mission attempts across seven deterministic atmosphere profiles. `.github/workflows/qa-flight-campaign.yml` triggers when the campaign runner/matrix/workflow changes on the authorised feature branch and splits the 40 flights into five parallel batches of eight, each with a ten-minute job limit. A manual dispatch is also defined for when the workflow is available from the repository's default branch. Each run writes a telemetry export and a schema-shaped report; each batch writes a summary. The recorded seed is a reproducibility identifier, not a stochastic physics input. The campaign status is **IMPLEMENTED — NOT RUN** until the workflow is dispatched and artifacts are reviewed. A run is PASS only after ascent, staging, orbital insertion, entry guidance and safe ship touchdown, with independent booster recovery guidance started. The runner does not claim physical booster contact or a complete booster catch.
 
+## Tiered CI QA
+- 60-second Quick QA: `qa/run_quick_qa.sh` checks application startup, mobile flight controls, content registration and booster recovery eligibility.
+- 3-minute Regression QA: `qa/run_regression_3m.sh` runs the complete `test_*.gd` regression collection, including the end-to-end mission, within a hard 180-second test budget. The dedicated engine benchmark is excluded from this tier.
+- 5-minute Engine Performance QA: `qa/run_engine_performance_5m.sh` runs repeatable headless CPU/simulation throughput, per-step p95/p99 timing, bounded telemetry-history, memory-growth and repeated flight-scene instantiation checks. It reports raw measurements rather than asserting a hardware-independent FPS threshold.
+- These CI tiers run on a GitHub-hosted Linux runner. They do not measure the Galaxy A15 GPU, Android thermal throttling, touch latency, or real-device frame pacing; those remain device-acceptance tests.
+
 ## Device QA
 Use `DEVICE_ACCEPTANCE.md` for the 10-test Galaxy A15 acceptance suite. Record exact APK SHA, device/Android version, results, frame-time, memory, temperature and logs. CI jobs are bounded to ten minutes each. CI, emulator and APK export are not device validation.
 
