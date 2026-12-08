@@ -444,7 +444,7 @@ func _refresh_context_action() -> void:
 		elif simulator.booster_recovery_active:
 			main_action_button.text = "SHIP CAUGHT — BOOSTER RETURN ACTIVE"
 			main_action_button.disabled = true
-		elif simulator.has_feature("base.feature.booster_recovery") and simulator.booster_body.powered and simulator.booster_body.propellant_kg > 0.0001:
+		elif simulator.has_feature("base.feature.booster_recovery") and simulator.booster_body.powered and simulator.booster_body.thrust_vacuum_n > 0.0001 and simulator.booster_body.propellant_kg > 0.0001:
 			main_action_button.text = "START BOOSTER RETURN"
 			main_action_button.disabled = false
 		elif not simulator.has_feature("base.feature.booster_recovery"):
