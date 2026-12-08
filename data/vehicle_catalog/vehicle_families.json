@@ -81,22 +81,30 @@
             {
               "component_id": "stage.saturn_v.s_ic",
               "count": 1,
-              "placement": {}
+              "placement": {
+                "stack_order": 0
+              }
             },
             {
               "component_id": "stage.saturn_v.s_ii",
               "count": 1,
-              "placement": {}
+              "placement": {
+                "stack_order": 1
+              }
             },
             {
               "component_id": "stage.saturn_v.s_ivb",
               "count": 1,
-              "placement": {}
+              "placement": {
+                "stack_order": 2
+              }
             },
             {
               "component_id": "stage.saturn_v.instrument_unit",
               "count": 1,
-              "placement": {}
+              "placement": {
+                "stack_order": 3
+              }
             }
           ],
           "inheritance_status": "GEOMETRY_VERIFIED_COMPONENT_REUSE_ONLY",
@@ -182,7 +190,14 @@
             {
               "component_id": "stage.falcon9.block5.first",
               "count": 2,
-              "placement": "side_boosters"
+              "placement": {
+                "role": "side_boosters",
+                "offsets_m": [
+                  -4.1,
+                  4.1
+                ],
+                "coupled_to": "stage.falconheavy.center.block5"
+              }
             },
             {
               "component_id": "stage.falconheavy.center.block5",
@@ -412,7 +427,16 @@
             {
               "component_id": "stage.soyuz.strapon",
               "count": 4,
-              "placement": {}
+              "placement": {
+                "layout": "radial",
+                "azimuths_deg": [
+                  0,
+                  90,
+                  180,
+                  270
+                ],
+                "separation_pattern": "korolev_cross"
+              }
             },
             {
               "component_id": "stage.soyuz.core",
@@ -448,7 +472,17 @@
           "component_instances": [
             {
               "component_id": "stage.soyuz.strapon",
-              "count": 4
+              "count": 4,
+              "placement": {
+                "layout": "radial",
+                "azimuths_deg": [
+                  0,
+                  90,
+                  180,
+                  270
+                ],
+                "separation_pattern": "korolev_cross"
+              }
             },
             {
               "component_id": "stage.soyuz.core",
