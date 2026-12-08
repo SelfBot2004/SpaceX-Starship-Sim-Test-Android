@@ -16,6 +16,16 @@ var catch_speed_m_s := 2.0
 
 const FlightModelRef = preload("res://simulation/flight_model.gd")
 
+func configure_from_step(step: Dictionary) -> void:
+	reset(float(step.get("target_downrange_m", target_downrange_m)))
+	target_vertical_speed_m_s = clampf(float(step.get("target_vertical_speed_m_s", target_vertical_speed_m_s)), -10.0, -0.1)
+	maximum_sink_speed_m_s = clampf(float(step.get("maximum_sink_speed_m_s", maximum_sink_speed_m_s)), 5.0, 120.0)
+	horizontal_gain = clampf(float(step.get("horizontal_gain", horizontal_gain)), 0.001, 0.2)
+	vertical_gain = clampf(float(step.get("vertical_gain", vertical_gain)), 0.01, 1.0)
+	catch_altitude_m = clampf(float(step.get("catch_altitude_m", catch_altitude_m)), 10.0, 100.0)
+	catch_radius_m = clampf(float(step.get("catch_radius_m", catch_radius_m)), 1.0, 50.0)
+	catch_speed_m_s = clampf(float(step.get("catch_speed_m_s", catch_speed_m_s)), 0.2, 5.0)
+
 func reset(target_x_m: float = 0.0) -> void:
 	target_downrange_m = target_x_m
 	phase = Phase.BOOSTBACK
