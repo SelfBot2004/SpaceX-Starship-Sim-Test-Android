@@ -19,6 +19,8 @@ var _throttle := 0.0
 var _simulation_time_s := 0.0
 var _variant_id := ""
 var _engine_count := 6
+var _sea_level_engine_count := 0
+var _vacuum_engine_count := 0
 var _hot_stage_interface := ""
 
 func _ready() -> void:
@@ -33,7 +35,7 @@ func _ready() -> void:
 	sunlight.shadow_enabled = false
 	add_child(sunlight)
 
-func configure(center: Vector2, attitude: float, axial_roll: float, is_booster: bool, powered: bool, propellant_kg: float, throttle: float, camera_scale: float, simulation_time_s: float, variant_id: String = "", engine_count: int = 6, hot_stage_interface: String = "") -> void:
+func configure(center: Vector2, attitude: float, axial_roll: float, is_booster: bool, powered: bool, propellant_kg: float, throttle: float, camera_scale: float, simulation_time_s: float, variant_id: String = "", engine_count: int = 6, hot_stage_interface: String = "", sea_level_engine_count: int = 0, vacuum_engine_count: int = 0) -> void:
 	position = center
 	rotation = -attitude
 	scale = Vector2.ONE * camera_scale
@@ -45,6 +47,8 @@ func configure(center: Vector2, attitude: float, axial_roll: float, is_booster: 
 	_simulation_time_s = simulation_time_s
 	_variant_id = variant_id
 	_engine_count = clampi(engine_count, 0, 33)
+	_sea_level_engine_count = clampi(sea_level_engine_count, 0, _engine_count)
+	_vacuum_engine_count = clampi(vacuum_engine_count, 0, _engine_count - _sea_level_engine_count)
 	_hot_stage_interface = hot_stage_interface
 	visible = true
 	queue_redraw()
@@ -83,7 +87,8 @@ func _draw() -> void:
 			draw_rect(Rect2(-7.0, 4.0, 14.0, 10.0), Color(0.27, 0.30, 0.32))
 	for engine_index in range(_engine_count):
 		var nozzle_position := _engine_position(engine_index)
-		draw_circle(nozzle_position, 1.7 if _booster else 2.4, Color(0.10, 0.12, 0.14))
+		var is_vacuum_nozzle := not _booster and _vacuum_engine_count > 0 and engine_index >= _sea_level_engine_count
+		draw_circle(nozzle_position, 1.7 if _booster else (3.0 if is_vacuum_nozzle else 2.2), Color(0.10, 0.12, 0.14) if not is_vacuum_nozzle else Color(0.18, 0.21, 0.23))
 	if not _booster and _hot_stage_interface == "separate_ring":
 		draw_rect(Rect2(-23.0, 51.0, 46.0, 5.0), Color(0.19, 0.22, 0.24))
 		draw_line(Vector2(-22.0, 52.0), Vector2(22.0, 52.0), Color(0.57, 0.60, 0.60), 1.0)
@@ -95,7 +100,8 @@ func _draw() -> void:
 			var nozzle_position := _engine_position(engine_index)
 			var flicker := 0.82 + 0.18 * sin(_simulation_time_s * 39.0 + float(engine_index) * 1.73)
 			var flame_length: float = (5.0 + 15.0 * _throttle) * flicker
-			var flame_width: float = 1.0 if _booster else 1.8
+			var is_vacuum_nozzle := not _booster and _vacuum_engine_count > 0 and engine_index >= _sea_level_engine_count
+			var flame_width: float = 1.0 if _booster else (2.1 if is_vacuum_nozzle else 1.55)
 			draw_colored_polygon(PackedVector2Array([
 				nozzle_position + Vector2(-flame_width, 0.0),
 				nozzle_position + Vector2(flame_width, 0.0),
