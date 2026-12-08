@@ -19,13 +19,13 @@ func _run() -> void:
 	_check(catalog.stack_presets.size() == 3, "Three generation-specific Starship stack pairings are registered")
 	var mixed_generation_stack: Dictionary = catalog.resolve_stack_preset("starship.v2_ship.v1_booster")
 	_check(bool(mixed_generation_stack.get("valid", false)) and str(mixed_generation_stack.get("historical_status", "")) == "flown_mixed_generation_pairing", "V2 Ship plus V1 Booster is represented as an explicit historical mixed-generation pairing")
-	_check(catalog.family_ids().size() == 20, "Catalog contains all 20 researched and planned vehicle families")
+	_check(catalog.family_ids().size() == 23, "Catalog contains all 20 researched and planned vehicle families")
 	var total_variants := 0
 	for family_id in catalog.family_ids():
 		total_variants += catalog.variant_ids_for_family(family_id).size()
-	_check(total_variants == 68, "Catalog contains all 68 indexed vehicle variants")
+	_check(total_variants == 78, "Catalog contains all 68 indexed vehicle variants")
 	_check(not catalog.family_ids().has("space_shuttle"), "Space Shuttle remains excluded")
-	_check(catalog.components.size() >= 60, "Research-backed shared component library is loaded")
+	_check(catalog.components.size() >= 80, "Research-backed shared component library is loaded")
 	var saturn_v: Dictionary = catalog.resolve_variant("saturn.saturn_v")
 	_check(bool(saturn_v.get("valid", false)) and str(saturn_v.get("assembly_base_id", "")) == "saturn_v.apollo16_reference", "Saturn V resolves its research-backed Apollo 16 assembly")
 	_check(int(saturn_v.get("component_instances", []).size()) == 4, "Saturn V assembly reuses its three stages and instrument unit as component instances")
@@ -50,6 +50,19 @@ func _run() -> void:
 	_check(str(soyuz_21v.get("component_instances", [])[0].get("component_id", "")) == "stage.soyuz_2_1v.first", "Soyuz-2.1v uses a separate no-strap-on first stage")
 	var starship_v3: Dictionary = catalog.resolve_variant("starship.ship_v3")
 	_check(str(starship_v3.get("component_instances", [])[0].get("component_id", "")) == "stage.starship.v3.ship", "Starship V3 uses its distinct Raptor 3 and revised hardware component")
+	var n1_stack: Dictionary = catalog.resolve_variant("n1.n1_l3_lunar_stack")
+	_check(bool(n1_stack.get("valid", false)), "N1-L3 planned lunar stack resolves separately from flown N1 test articles")
+	_check(str(n1_stack.get("assembly", {}).get("historical_status", "")) == "unflown_planned_mission_architecture", "N1-L3 is explicitly labelled as planned and unflown")
+	_check(int(n1_stack.get("component_instances", [])[0].get("count", 0)) == 1 and str(n1_stack.get("component_instances", [])[0].get("component_id", "")) == "stage.n1.block_a", "N1-L3 inherits the distinct three-stage N1 booster base")
+	_check(int(n1_stack.get("component_instances", [])[0].get("count", 0)) == 1 and int(catalog.components["stage.n1.block_a"].get("engine_count", 0)) == 30, "N1 Block A preserves its 30-engine cluster as one reusable stage definition")
+	var electron: Dictionary = catalog.resolve_variant("electron.electron_standard")
+	_check(bool(electron.get("valid", false)) and electron.get("component_instances", []).size() == 3, "Electron resolves its two stages and composite fairing")
+	_check(int(catalog.components["stage.electron.first"].get("engine_count", 0)) == 9, "Electron first stage uses nine Rutherford engines")
+	var electron_kick: Dictionary = catalog.resolve_variant("electron.electron_kick_stage")
+	_check(electron_kick.get("component_instances", []).size() == 4, "Electron Kick Stage is an optional additional component")
+	var new_shepard: Dictionary = catalog.resolve_variant("new_shepard.new_shepard_reusable")
+	_check(bool(new_shepard.get("valid", false)) and str(new_shepard.get("assembly", {}).get("vehicle_class", "")) == "reusable_suborbital", "New Shepard is classified as a reusable suborbital system, not an orbital launcher")
+	_check(int(new_shepard.get("component_instances", []).size()) == 3, "New Shepard assembly keeps booster, capsule and abort propulsion separate")
 	var sample_data := {
 		"schema_version": 1,
 		"components": [
