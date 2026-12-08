@@ -272,3 +272,12 @@ These references inform original camera behaviour, shot composition, lighting, b
 - Post Magazine, **Director's Chair: Alfonso Cuarón — Gravity**. Long-take camera choreography and virtual lighting/camera systems. https://www.postmagazine.com/publications/2013/november-1-2013/directors-chair-alfonso-cuaron-gravity/
 
 **Research boundary:** The design document translates public production discussions into original game requirements. It does not claim to reproduce confidential SpaceX production methods or any cited film's protected creative expression. All third-party media remains excluded unless separately licensed and recorded at asset level.
+
+
+## NASA — Apollo 11 Press Kit (Saturn V configuration)
+- Publisher: NASA.
+- Source: https://science.nasa.gov/wp-content/uploads/2023/09/Apollo_11.pdf
+- Relevant material: Saturn V vehicle drawing and Apollo 11 nominal S-IC, S-II and S-IVB stage dimensions, propellant quantities, engine counts, stage masses and thrust ranges.
+- Use in this project: Source-specific Apollo 11 configuration for the Saturn V vehicle catalog. Values are converted to SI units and retained with source provenance; rounding and launch-specific differences are acknowledged.
+- Rights note: Used as a factual research reference. The document's images and diagrams are not bundled or redistributed by this implementation.
+- Current status: **Research reference; factual values transcribed with attribution.** NASA material usage conditions still apply to any future copied media.
