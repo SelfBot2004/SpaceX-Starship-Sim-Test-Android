@@ -150,6 +150,8 @@ func configure_catalog_content(variant_id: String, runtime_report: Dictionary, l
 			"specific_impulse_s": float(stage_data.get("specific_impulse_s", 0.0)),
 			"specific_impulse_sea_level_s": float(stage_data.get("specific_impulse_sea_level_s", 0.0)),
 			"engine_count": int(stage_data.get("engine_count", 0)),
+			"engine_restart_capable": bool(stage_data.get("engine_restart_capable", false)),
+			"max_engine_restarts": int(stage_data.get("max_engine_restarts", 0)),
 			"attached": true,
 			"engines_ignited": false,
 			"throttle": 0.0
@@ -178,6 +180,18 @@ func configure_stage_stack(new_stack = null) -> void:
 
 func ignite_active_stage(throttle_command: float = 1.0) -> bool:
 	var success: bool = stack.ignite_active_stage(throttle_command)
+	if success:
+		_sync_vehicle_from_stack()
+	return success
+
+func shutdown_active_stage() -> bool:
+	var success: bool = stack.shutdown_active_stage()
+	if success:
+		_sync_vehicle_from_stack()
+	return success
+
+func restart_active_stage(throttle_command: float = 1.0) -> bool:
+	var success: bool = stack.restart_active_stage(throttle_command)
 	if success:
 		_sync_vehicle_from_stack()
 	return success
