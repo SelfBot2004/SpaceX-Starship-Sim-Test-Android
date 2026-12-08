@@ -95,6 +95,8 @@ func _run() -> void:
 	root.call("_on_context_action")
 	if not entry_stage.engines_ignited or not simulator.entry_guidance_active:
 		failures.append("Deorbit ignition did not start engines while preserving entry guidance")
+	if root.get("throttle_readout").text != "AUTO":
+		failures.append("Deorbit guidance did not mark the throttle readout as automatic")
 	entry_stage.engines_ignited = false
 	entry_stage.throttle = 0.0
 	simulator.vehicle.powered = false
@@ -106,6 +108,8 @@ func _run() -> void:
 	root.call("_on_context_action")
 	if not entry_stage.engines_ignited or not simulator.entry_guidance_active:
 		failures.append("Landing-burn ignition did not preserve entry guidance")
+	if root.get("throttle_readout").text != "AUTO":
+		failures.append("Landing guidance did not mark the throttle readout as automatic")
 	entry_stage.engines_ignited = false
 	entry_stage.throttle = 0.0
 	simulator.vehicle.powered = false
