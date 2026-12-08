@@ -1801,7 +1801,10 @@
       "specific_impulse_source": "NASA NTRS Saturn V Engine Systems; SA-504 and subsequent J-2 rating",
       "specific_impulse_vacuum_s": 421,
       "thrust_vacuum_n": 1023090.971509915,
-      "thrust_source": "NASA Saturn V engine systems; J-2 230,000 lbf vacuum nominal reference"
+      "thrust_source": "NASA Saturn V engine systems; J-2 230,000 lbf vacuum nominal reference",
+      "restart_capable": true,
+      "max_restarts": 1,
+      "restart_reference": "S-IVB mission profile supports a later restart after the initial Earth-orbit burn"
     },
     {
       "component_id": "stage.saturn_v.s_ic",
