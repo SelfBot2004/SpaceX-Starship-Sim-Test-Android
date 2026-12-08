@@ -733,9 +733,12 @@
       "maneuvers": [
         "triple_core_ascent",
         "side_booster_separation",
+        "side_booster_flip",
         "side_booster_boostback",
         "centre_core_continuation",
         "centre_core_separation",
+        "centre_core_flip",
+        "centre_core_boostback",
         "upper_stage_ignition",
         "independent_core_recovery"
       ],
@@ -747,6 +750,10 @@
         {
           "event": "SIDE_BOOSTER_SEPARATION",
           "action": "SIDE_BOOSTER_SEPARATION"
+        },
+        {
+          "event": "BOOSTER_FLIP",
+          "action": "BOOSTER_FLIP"
         },
         {
           "event": "SIDE_BOOSTER_BOOSTBACK",
@@ -761,6 +768,14 @@
           "action": "CENTRE_CORE_SEPARATION"
         },
         {
+          "event": "BOOSTER_FLIP",
+          "action": "BOOSTER_FLIP"
+        },
+        {
+          "event": "CENTRE_CORE_BOOSTBACK",
+          "action": "CENTRE_CORE_BOOSTBACK"
+        },
+        {
           "event": "UPPER_STAGE_IGNITION",
           "action": "UPPER_STAGE_IGNITION"
         },
@@ -770,7 +785,7 @@
         }
       ],
       "simulation_default_target_altitude_m": 80000,
-      "target_altitude_note": "Game-tuned recovery profile default; the cited SpaceX sample diagram supplies sequence order, not numeric separation altitude."
+      "target_altitude_note": "Game-tuned recovery profile default; SpaceX sequence diagram does not publish a numeric booster separation altitude."
     },
     "SOYUZ_ORBITAL": {
       "family": "soyuz",
@@ -2464,7 +2479,7 @@
       ],
       "target_altitude_m": null,
       "simulation_default_target_altitude_m": 80000,
-      "target_altitude_note": "Game-tuned recovery profile default; the cited SpaceX sample diagram supplies sequence order, not numeric separation altitude."
+      "target_altitude_note": "Game-tuned recovery profile default; SpaceX sequence diagram does not publish a numeric booster separation altitude."
     },
     "falcon_heavy_demo_2018:SIDE_BOOSTER_RECOVERY": {
       "vehicle_variant_id": "falcon_heavy_demo_2018",
@@ -2498,7 +2513,7 @@
       ],
       "target_altitude_m": null,
       "simulation_default_target_altitude_m": 80000,
-      "target_altitude_note": "Game-tuned recovery profile default; the cited SpaceX sample diagram supplies sequence order, not numeric separation altitude."
+      "target_altitude_note": "Game-tuned recovery profile default; SpaceX sequence diagram does not publish a numeric booster separation altitude."
     },
     "falcon_heavy_block5:ORBITAL_INSERTION": {
       "vehicle_variant_id": "falcon_heavy_block5",
@@ -2532,7 +2547,7 @@
       ],
       "target_altitude_m": null,
       "simulation_default_target_altitude_m": 80000,
-      "target_altitude_note": "Game-tuned recovery profile default; the cited SpaceX sample diagram supplies sequence order, not numeric separation altitude."
+      "target_altitude_note": "Game-tuned recovery profile default; SpaceX sequence diagram does not publish a numeric booster separation altitude."
     },
     "falcon_heavy_block5:SIDE_BOOSTER_RECOVERY": {
       "vehicle_variant_id": "falcon_heavy_block5",
@@ -2566,7 +2581,7 @@
       ],
       "target_altitude_m": null,
       "simulation_default_target_altitude_m": 80000,
-      "target_altitude_note": "Game-tuned recovery profile default; the cited SpaceX sample diagram supplies sequence order, not numeric separation altitude."
+      "target_altitude_note": "Game-tuned recovery profile default; SpaceX sequence diagram does not publish a numeric booster separation altitude."
     },
     "falcon_heavy_block5:CENTRE_CORE_RECOVERY": {
       "vehicle_variant_id": "falcon_heavy_block5",
@@ -2600,7 +2615,7 @@
       ],
       "target_altitude_m": null,
       "simulation_default_target_altitude_m": 80000,
-      "target_altitude_note": "Game-tuned recovery profile default; the cited SpaceX sample diagram supplies sequence order, not numeric separation altitude."
+      "target_altitude_note": "Game-tuned recovery profile default; SpaceX sequence diagram does not publish a numeric booster separation altitude."
     },
     "falcon_heavy_block5:FULLY_EXPENDABLE": {
       "vehicle_variant_id": "falcon_heavy_block5",
@@ -2634,7 +2649,7 @@
       ],
       "target_altitude_m": null,
       "simulation_default_target_altitude_m": 80000,
-      "target_altitude_note": "Game-tuned recovery profile default; the cited SpaceX sample diagram supplies sequence order, not numeric separation altitude."
+      "target_altitude_note": "Game-tuned recovery profile default; SpaceX sequence diagram does not publish a numeric booster separation altitude."
     },
     "titan_ii_missile:BALLISTIC_TEST": {
       "vehicle_variant_id": "titan_ii_missile",
