@@ -77,7 +77,7 @@
       "compatible_launchpads": [
         "saturn.kennedy_lc39a"
       ],
-      "flight_plan_id": "saturn.saturn_v_apollo16_lunar_mission"
+      "flight_plan_id": "saturn.apollo16_lunar_mission"
     }
   ],
   "api_version": 1
