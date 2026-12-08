@@ -64,7 +64,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if simulator == null or simulation_paused:
 		return
-	if catalog_selection_blocked and simulator.vehicle.time_s <= 0.0:
+	if catalog_selection_blocked and simulator.vehicle.simulation_time_s <= 0.0:
 		return
 	fixed_step_accumulator += minf(delta, 0.1) * time_warp_levels[time_warp_index]
 	while fixed_step_accumulator >= 1.0 / 60.0:
