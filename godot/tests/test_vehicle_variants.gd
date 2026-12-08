@@ -19,6 +19,7 @@ func _run() -> void:
 		seen[identifier] = true
 		_expect(not item.get("research", {}).is_empty(), "Each variant must carry its own research provenance: " + identifier)
 		_expect(not item.get("stages", []).is_empty(), "Each variant must have its own stage/module roster: " + identifier)
+		_expect(item.get("flight_profiles", []).size() == item.get("flight_types", []).size(), "Every supported flight type must have its own autopilot profile: " + identifier)
 
 	var saturn := VariantCatalog.load_variant("saturn_v_apollo")
 	_expect(saturn.get("stages", []).size() == 3, "Saturn V must retain S-IC, S-II and S-IVB.")
@@ -47,11 +48,19 @@ func _run() -> void:
 	var titan := VariantCatalog.load_variant("titan_ii_missile")
 	_expect(titan.get("flight_types", []).has("BALLISTIC_TEST"), "Titan II missile must expose ballistic test.")
 	_expect(not titan.get("flight_types", []).has("ORBITAL_INSERTION"), "Titan II missile must not expose orbital insertion.")
+	var titan_ballistic: Dictionary = {}
+	for profile in titan.get("flight_profiles", []):
+		if str(profile.get("flight_type_id", "")) == "BALLISTIC_TEST": titan_ballistic = profile
+	_expect(titan_ballistic.get("autopilot_modes", []).has("BALLISTIC_GUIDANCE"), "Titan II ballistic mission must expose ballistic guidance.")
+	_expect(not titan_ballistic.get("autopilot_modes", []).has("BOOSTER_RECOVERY"), "Titan II ballistic mission must not expose booster landing guidance.")
 	var haste := VariantCatalog.load_variant("haste")
 	_expect(not haste.get("flight_types", []).has("ORBITAL_INSERTION"), "HASTE must not expose orbital insertion.")
+	_expect(str(haste.get("flight_profiles", [])[0].get("trajectory_class", "")) == "SUBORBITAL", "HASTE must use a suborbital trajectory profile.")
 	var ng9 := VariantCatalog.load_variant("new_glenn_9x4")
 	_expect(str(ng9.get("variant_status", "")) == "announced_future_configuration", "New Glenn 9x4 must remain announced, not flown.")
 	_expect(not bool(ng9.get("stages", [])[0].get("landing_guidance", false)), "New Glenn 9x4 must not claim operational landing guidance.")
+	for profile in ng9.get("flight_profiles", []):
+		_expect(not profile.get("autopilot_modes", []).has("BOOSTER_RECOVERY"), "Announced New Glenn 9x4 must not expose operational booster landing autopilot.")
 	var neutron := VariantCatalog.load_variant("neutron_revision_c_2025")
 	_expect(neutron.get("stages", [])[0].get("thrust_each_n") == null, "Unpublished Archimedes thrust must remain unknown.")
 
@@ -63,6 +72,8 @@ func _run() -> void:
 	_expect(vehicle.selected_variant_id == "saturn_v_apollo", "Runtime must load the selected variant before constructing visuals.")
 	_expect(vehicle.engine_running.size() == 5, "Saturn V must construct five S-IC engines.")
 	_expect(not vehicle._variant_landing_allowed(), "Expendable Saturn V must reject landing guidance.")
+	_expect(vehicle.variant_config.get("stages", [])[0].get("dry_mass_kg") == 130641, "Saturn V S-IC must retain published stage dry mass.")
+	_expect(vehicle.variant_config.get("stages", [])[0].get("usable_propellant_kg") == 2114639, "Saturn V S-IC must retain published usable propellant mass.")
 	vehicle.start_planned_flight({"vehicle_variant_id":"saturn_v_apollo","flight_type":"ORBITAL_INSERTION","autopilot_mode":"ASCENT_AND_STAGING","target_altitude_m":150000.0})
 	vehicle.global_position.y = 6025.0
 	vehicle._update_variant_flight(0.02,9.81,float(vehicle.config.engines.thrust_per_engine_n))
@@ -74,6 +85,9 @@ func _run() -> void:
 	_expect(vehicle.selected_variant_id == "falcon9_block5", "Planner must select exact Falcon 9 block.")
 	_expect(vehicle.engine_running.size() == 9, "Falcon 9 Block 5 must load nine first-stage engines.")
 	_expect(vehicle._variant_landing_allowed(), "Falcon 9 Block 5 recovery guidance must be enabled on first stage.")
+	vehicle.start_planned_flight({"vehicle_variant_id":"falcon9_block5","flight_type":"BOOSTER_RECOVERY","autopilot_mode":"STARSHIP_FULL","target_altitude_m":6000.0})
+	_expect(vehicle.selected_autopilot_mode == "ASCENT_AND_STAGING" or vehicle.selected_autopilot_mode == "BOOSTER_RECOVERY", "Unsupported autopilot must be replaced by a mode valid for the selected variant mission.")
+	_expect(vehicle._variant_landing_allowed(), "Validated Falcon 9 recovery profile must retain first-stage landing guidance.")
 	vehicle.active_stage_order = 1
 	_expect(not vehicle._variant_landing_allowed(), "Falcon 9 upper stage must not inherit booster recovery guidance.")
 	vehicle.start_planned_flight({"vehicle_variant_id":"falcon_heavy_block5","flight_type":"SIDE_BOOSTER_RECOVERY","autopilot_mode":"MULTI_CORE_RECOVERY","target_altitude_m":6000.0})
