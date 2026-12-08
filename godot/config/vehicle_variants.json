@@ -96,7 +96,7 @@
       },
       "research": {
         "repository": "SelfBot2004/Rocket-launch-game-research-data",
-        "family_folder": "requested_vehicles/saturn",
+        "family_folder": "requested_vehicles/saturn-v",
         "source_documents": [
           "technical_dossier.md",
           "variant_comparison.md",
@@ -113,7 +113,18 @@
         ]
       },
       "primary_stage_engine_count": 8,
-      "primary_stage_total_thrust_n": 6672000
+      "primary_stage_total_thrust_n": 6672000,
+      "flight_profiles": [
+        {
+          "flight_type_id": "ORBITAL_INSERTION",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ]
     },
     {
       "id": "saturn_i_block_ii",
@@ -207,7 +218,7 @@
       },
       "research": {
         "repository": "SelfBot2004/Rocket-launch-game-research-data",
-        "family_folder": "requested_vehicles/saturn",
+        "family_folder": "requested_vehicles/saturn-v",
         "source_documents": [
           "technical_dossier.md",
           "variant_comparison.md",
@@ -224,7 +235,18 @@
         ]
       },
       "primary_stage_engine_count": 8,
-      "primary_stage_total_thrust_n": 6672000
+      "primary_stage_total_thrust_n": 6672000,
+      "flight_profiles": [
+        {
+          "flight_type_id": "ORBITAL_INSERTION",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ]
     },
     {
       "id": "saturn_ib",
@@ -320,7 +342,7 @@
       },
       "research": {
         "repository": "SelfBot2004/Rocket-launch-game-research-data",
-        "family_folder": "requested_vehicles/saturn",
+        "family_folder": "requested_vehicles/saturn-v",
         "source_documents": [
           "technical_dossier.md",
           "variant_comparison.md",
@@ -337,7 +359,19 @@
         ]
       },
       "primary_stage_engine_count": 8,
-      "primary_stage_total_thrust_n": 7120000
+      "primary_stage_total_thrust_n": 7120000,
+      "flight_profiles": [
+        {
+          "flight_type_id": "ORBITAL_INSERTION",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION",
+            "UPPER_STAGE_RESTART"
+          ]
+        }
+      ]
     },
     {
       "id": "saturn_v_apollo",
@@ -359,9 +393,9 @@
           "stage_order": 0,
           "role": "first_stage",
           "parallel_first_stage": true,
-          "wet_mass_kg": null,
-          "dry_mass_kg": null,
-          "usable_propellant_kg": null,
+          "wet_mass_kg": 2245280,
+          "dry_mass_kg": 130641,
+          "usable_propellant_kg": 2114639,
           "landing_guidance": false,
           "guidance_modes": [
             "ASCENT_GUIDANCE",
@@ -377,9 +411,9 @@
           "stage_order": 1,
           "role": "upper_stage",
           "parallel_first_stage": false,
-          "wet_mass_kg": null,
-          "dry_mass_kg": null,
-          "usable_propellant_kg": null,
+          "wet_mass_kg": 505750,
+          "dry_mass_kg": 37820,
+          "usable_propellant_kg": 467930,
           "landing_guidance": false,
           "guidance_modes": [
             "UPPER_STAGE_BURN",
@@ -395,9 +429,9 @@
           "stage_order": 2,
           "role": "upper_stage",
           "parallel_first_stage": false,
-          "wet_mass_kg": null,
-          "dry_mass_kg": null,
-          "usable_propellant_kg": null,
+          "wet_mass_kg": 118161,
+          "dry_mass_kg": 11340,
+          "usable_propellant_kg": 106821,
           "landing_guidance": false,
           "guidance_modes": [
             "UPPER_STAGE_BURN",
@@ -459,12 +493,12 @@
         "propellant_mass_kg": 2316500,
         "thrust_per_engine_n": 6872000,
         "specific_impulse_s": null,
-        "evidence_class": "GAME_TUNED_OR_UNKNOWN",
-        "note": "Mass split is a temporary gameplay proxy, not a published property."
+        "evidence_class": "PUBLISHED_STAGE_MASS_PLUS_GAME_TUNED_GUIDANCE",
+        "note": "Stage wet/dry/propellant masses transcribed from the Saturn V Apollo 16 press-kit specification. Engine curves and closed-loop guidance remain game-tuned or unknown."
       },
       "research": {
         "repository": "SelfBot2004/Rocket-launch-game-research-data",
-        "family_folder": "requested_vehicles/saturn",
+        "family_folder": "requested_vehicles/saturn-v",
         "source_documents": [
           "technical_dossier.md",
           "variant_comparison.md",
@@ -481,7 +515,29 @@
         ]
       },
       "primary_stage_engine_count": 5,
-      "primary_stage_total_thrust_n": 34360000
+      "primary_stage_total_thrust_n": 34360000,
+      "flight_profiles": [
+        {
+          "flight_type_id": "ORBITAL_INSERTION",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION",
+            "UPPER_STAGE_RESTART"
+          ]
+        },
+        {
+          "flight_type_id": "LUNAR_INJECTION",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION",
+            "UPPER_STAGE_RESTART"
+          ]
+        }
+      ]
     },
     {
       "id": "falcon9_v1_0",
@@ -593,7 +649,18 @@
         ]
       },
       "primary_stage_engine_count": 9,
-      "primary_stage_total_thrust_n": 5004000
+      "primary_stage_total_thrust_n": 5004000,
+      "flight_profiles": [
+        {
+          "flight_type_id": "ORBITAL_INSERTION",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ]
     },
     {
       "id": "falcon9_v1_1",
@@ -715,7 +782,27 @@
         ]
       },
       "primary_stage_engine_count": 9,
-      "primary_stage_total_thrust_n": 5850000
+      "primary_stage_total_thrust_n": 5850000,
+      "flight_profiles": [
+        {
+          "flight_type_id": "ORBITAL_INSERTION",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION"
+          ]
+        },
+        {
+          "flight_type_id": "BOOSTER_RECOVERY_TEST",
+          "trajectory_class": "SUBORBITAL",
+          "mission_class": "RECOVERY",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "BOOSTER_RECOVERY"
+          ]
+        }
+      ]
     },
     {
       "id": "falcon9_full_thrust",
@@ -837,7 +924,27 @@
         ]
       },
       "primary_stage_engine_count": 9,
-      "primary_stage_total_thrust_n": 6975000
+      "primary_stage_total_thrust_n": 6975000,
+      "flight_profiles": [
+        {
+          "flight_type_id": "ORBITAL_INSERTION",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION"
+          ]
+        },
+        {
+          "flight_type_id": "BOOSTER_RECOVERY",
+          "trajectory_class": "SUBORBITAL",
+          "mission_class": "RECOVERY",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "BOOSTER_RECOVERY"
+          ]
+        }
+      ]
     },
     {
       "id": "falcon9_block3",
@@ -959,7 +1066,27 @@
         ]
       },
       "primary_stage_engine_count": 9,
-      "primary_stage_total_thrust_n": 6975000
+      "primary_stage_total_thrust_n": 6975000,
+      "flight_profiles": [
+        {
+          "flight_type_id": "ORBITAL_INSERTION",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION"
+          ]
+        },
+        {
+          "flight_type_id": "BOOSTER_RECOVERY",
+          "trajectory_class": "SUBORBITAL",
+          "mission_class": "RECOVERY",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "BOOSTER_RECOVERY"
+          ]
+        }
+      ]
     },
     {
       "id": "falcon9_block4",
@@ -1081,7 +1208,27 @@
         ]
       },
       "primary_stage_engine_count": 9,
-      "primary_stage_total_thrust_n": 7605000
+      "primary_stage_total_thrust_n": 7605000,
+      "flight_profiles": [
+        {
+          "flight_type_id": "ORBITAL_INSERTION",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION"
+          ]
+        },
+        {
+          "flight_type_id": "BOOSTER_RECOVERY",
+          "trajectory_class": "SUBORBITAL",
+          "mission_class": "RECOVERY",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "BOOSTER_RECOVERY"
+          ]
+        }
+      ]
     },
     {
       "id": "falcon9_block5",
@@ -1204,7 +1351,36 @@
         ]
       },
       "primary_stage_engine_count": 9,
-      "primary_stage_total_thrust_n": 7605000
+      "primary_stage_total_thrust_n": 7605000,
+      "flight_profiles": [
+        {
+          "flight_type_id": "ORBITAL_INSERTION",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION"
+          ]
+        },
+        {
+          "flight_type_id": "BOOSTER_RECOVERY",
+          "trajectory_class": "SUBORBITAL",
+          "mission_class": "RECOVERY",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "BOOSTER_RECOVERY"
+          ]
+        },
+        {
+          "flight_type_id": "EXPENDABLE_ORBITAL",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ]
     },
     {
       "id": "falcon_heavy_demo_2018",
@@ -1434,7 +1610,27 @@
         ]
       },
       "primary_stage_engine_count": 27,
-      "primary_stage_total_thrust_n": 17550000
+      "primary_stage_total_thrust_n": 17550000,
+      "flight_profiles": [
+        {
+          "flight_type_id": "ORBITAL_INSERTION",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION"
+          ]
+        },
+        {
+          "flight_type_id": "SIDE_BOOSTER_RECOVERY",
+          "trajectory_class": "SUBORBITAL",
+          "mission_class": "RECOVERY",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "MULTI_CORE_RECOVERY"
+          ]
+        }
+      ]
     },
     {
       "id": "falcon_heavy_block5",
@@ -1666,7 +1862,45 @@
         ]
       },
       "primary_stage_engine_count": 27,
-      "primary_stage_total_thrust_n": 22815000
+      "primary_stage_total_thrust_n": 22815000,
+      "flight_profiles": [
+        {
+          "flight_type_id": "ORBITAL_INSERTION",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION"
+          ]
+        },
+        {
+          "flight_type_id": "SIDE_BOOSTER_RECOVERY",
+          "trajectory_class": "SUBORBITAL",
+          "mission_class": "RECOVERY",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "MULTI_CORE_RECOVERY"
+          ]
+        },
+        {
+          "flight_type_id": "CENTRE_CORE_RECOVERY",
+          "trajectory_class": "SUBORBITAL",
+          "mission_class": "RECOVERY",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "MULTI_CORE_RECOVERY"
+          ]
+        },
+        {
+          "flight_type_id": "FULLY_EXPENDABLE",
+          "trajectory_class": "SUBORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ]
     },
     {
       "id": "titan_ii_missile",
@@ -1777,7 +2011,18 @@
         ]
       },
       "primary_stage_engine_count": 2,
-      "primary_stage_total_thrust_n": 1780000
+      "primary_stage_total_thrust_n": 1780000,
+      "flight_profiles": [
+        {
+          "flight_type_id": "BALLISTIC_TEST",
+          "trajectory_class": "SUBORBITAL",
+          "mission_class": "BALLISTIC",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "BALLISTIC_GUIDANCE"
+          ]
+        }
+      ]
     },
     {
       "id": "titan_ii_glv",
@@ -1889,7 +2134,19 @@
         ]
       },
       "primary_stage_engine_count": 2,
-      "primary_stage_total_thrust_n": 1912600
+      "primary_stage_total_thrust_n": 1912600,
+      "flight_profiles": [
+        {
+          "flight_type_id": "CREWED_ORBITAL_INSERTION",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION",
+            "CREWED_LAUNCH_MONITORING"
+          ]
+        }
+      ]
     },
     {
       "id": "soyuz_u",
@@ -2092,7 +2349,18 @@
         ]
       },
       "primary_stage_engine_count": 5,
-      "primary_stage_total_thrust_n": 5090000
+      "primary_stage_total_thrust_n": 5090000,
+      "flight_profiles": [
+        {
+          "flight_type_id": "ORBITAL_INSERTION",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ]
     },
     {
       "id": "soyuz_u2",
@@ -2295,7 +2563,18 @@
         ]
       },
       "primary_stage_engine_count": 5,
-      "primary_stage_total_thrust_n": 5090000
+      "primary_stage_total_thrust_n": 5090000,
+      "flight_profiles": [
+        {
+          "flight_type_id": "ORBITAL_INSERTION",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ]
     },
     {
       "id": "soyuz_fg",
@@ -2499,7 +2778,19 @@
         ]
       },
       "primary_stage_engine_count": 5,
-      "primary_stage_total_thrust_n": 5090000
+      "primary_stage_total_thrust_n": 5090000,
+      "flight_profiles": [
+        {
+          "flight_type_id": "CREWED_ORBITAL_INSERTION",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION",
+            "CREWED_LAUNCH_MONITORING"
+          ]
+        }
+      ]
     },
     {
       "id": "soyuz_2_1a",
@@ -2704,7 +2995,29 @@
         ]
       },
       "primary_stage_engine_count": 5,
-      "primary_stage_total_thrust_n": 5090000
+      "primary_stage_total_thrust_n": 5090000,
+      "flight_profiles": [
+        {
+          "flight_type_id": "ORBITAL_INSERTION",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION",
+            "UPPER_STAGE_RESTART"
+          ]
+        },
+        {
+          "flight_type_id": "FREGAT_TRANSFER",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION",
+            "UPPER_STAGE_RESTART"
+          ]
+        }
+      ]
     },
     {
       "id": "soyuz_2_1b",
@@ -2909,7 +3222,29 @@
         ]
       },
       "primary_stage_engine_count": 5,
-      "primary_stage_total_thrust_n": 5090000
+      "primary_stage_total_thrust_n": 5090000,
+      "flight_profiles": [
+        {
+          "flight_type_id": "ORBITAL_INSERTION",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION",
+            "UPPER_STAGE_RESTART"
+          ]
+        },
+        {
+          "flight_type_id": "FREGAT_TRANSFER",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION",
+            "UPPER_STAGE_RESTART"
+          ]
+        }
+      ]
     },
     {
       "id": "soyuz_2_1v",
@@ -3050,7 +3385,18 @@
         ]
       },
       "primary_stage_engine_count": 5,
-      "primary_stage_total_thrust_n": 1680000
+      "primary_stage_total_thrust_n": 1680000,
+      "flight_profiles": [
+        {
+          "flight_type_id": "ORBITAL_INSERTION",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ]
     },
     {
       "id": "soyuz_st_a",
@@ -3255,7 +3601,29 @@
         ]
       },
       "primary_stage_engine_count": 5,
-      "primary_stage_total_thrust_n": 5090000
+      "primary_stage_total_thrust_n": 5090000,
+      "flight_profiles": [
+        {
+          "flight_type_id": "ORBITAL_INSERTION",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION",
+            "UPPER_STAGE_RESTART"
+          ]
+        },
+        {
+          "flight_type_id": "FREGAT_TRANSFER",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION",
+            "UPPER_STAGE_RESTART"
+          ]
+        }
+      ]
     },
     {
       "id": "soyuz_st_b",
@@ -3460,7 +3828,29 @@
         ]
       },
       "primary_stage_engine_count": 5,
-      "primary_stage_total_thrust_n": 5090000
+      "primary_stage_total_thrust_n": 5090000,
+      "flight_profiles": [
+        {
+          "flight_type_id": "ORBITAL_INSERTION",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION",
+            "UPPER_STAGE_RESTART"
+          ]
+        },
+        {
+          "flight_type_id": "FREGAT_TRANSFER",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION",
+            "UPPER_STAGE_RESTART"
+          ]
+        }
+      ]
     },
     {
       "id": "n1_3l",
@@ -3601,7 +3991,18 @@
         ]
       },
       "primary_stage_engine_count": 30,
-      "primary_stage_total_thrust_n": 45300000
+      "primary_stage_total_thrust_n": 45300000,
+      "flight_profiles": [
+        {
+          "flight_type_id": "ORBITAL_INSERTION",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "KORD_ENGINE_MONITORING"
+          ]
+        }
+      ]
     },
     {
       "id": "n1_5l",
@@ -3742,7 +4143,18 @@
         ]
       },
       "primary_stage_engine_count": 30,
-      "primary_stage_total_thrust_n": 45300000
+      "primary_stage_total_thrust_n": 45300000,
+      "flight_profiles": [
+        {
+          "flight_type_id": "ORBITAL_INSERTION",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "KORD_ENGINE_MONITORING"
+          ]
+        }
+      ]
     },
     {
       "id": "n1_6l",
@@ -3883,7 +4295,18 @@
         ]
       },
       "primary_stage_engine_count": 30,
-      "primary_stage_total_thrust_n": 45300000
+      "primary_stage_total_thrust_n": 45300000,
+      "flight_profiles": [
+        {
+          "flight_type_id": "ORBITAL_INSERTION",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "KORD_ENGINE_MONITORING"
+          ]
+        }
+      ]
     },
     {
       "id": "n1_7l",
@@ -4024,7 +4447,18 @@
         ]
       },
       "primary_stage_engine_count": 30,
-      "primary_stage_total_thrust_n": 45300000
+      "primary_stage_total_thrust_n": 45300000,
+      "flight_profiles": [
+        {
+          "flight_type_id": "ORBITAL_INSERTION",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "KORD_ENGINE_MONITORING"
+          ]
+        }
+      ]
     },
     {
       "id": "n1_l3_planned",
@@ -4227,7 +4661,19 @@
         ]
       },
       "primary_stage_engine_count": 30,
-      "primary_stage_total_thrust_n": 45300000
+      "primary_stage_total_thrust_n": 45300000,
+      "flight_profiles": [
+        {
+          "flight_type_id": "LUNAR_INJECTION",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION",
+            "UPPER_STAGE_RESTART"
+          ]
+        }
+      ]
     },
     {
       "id": "n1f_proposed",
@@ -4369,7 +4815,27 @@
         ]
       },
       "primary_stage_engine_count": 30,
-      "primary_stage_total_thrust_n": 48900000
+      "primary_stage_total_thrust_n": 48900000,
+      "flight_profiles": [
+        {
+          "flight_type_id": "ORBITAL_INSERTION",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION"
+          ]
+        },
+        {
+          "flight_type_id": "LUNAR_INJECTION",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ]
     },
     {
       "id": "new_glenn_7x2",
@@ -4491,7 +4957,27 @@
         ]
       },
       "primary_stage_engine_count": 7,
-      "primary_stage_total_thrust_n": 19922000
+      "primary_stage_total_thrust_n": 19922000,
+      "flight_profiles": [
+        {
+          "flight_type_id": "ORBITAL_INSERTION",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION"
+          ]
+        },
+        {
+          "flight_type_id": "BOOSTER_RECOVERY",
+          "trajectory_class": "SUBORBITAL",
+          "mission_class": "RECOVERY",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "BOOSTER_RECOVERY"
+          ]
+        }
+      ]
     },
     {
       "id": "new_glenn_9x4",
@@ -4605,7 +5091,27 @@
         ]
       },
       "primary_stage_engine_count": 9,
-      "primary_stage_total_thrust_n": 25614000
+      "primary_stage_total_thrust_n": 25614000,
+      "flight_profiles": [
+        {
+          "flight_type_id": "ORBITAL_INSERTION",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION"
+          ]
+        },
+        {
+          "flight_type_id": "BOOSTER_RECOVERY_DESIGN",
+          "trajectory_class": "SUBORBITAL",
+          "mission_class": "RECOVERY",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "BOOSTER_RECOVERY_DESIGN"
+          ]
+        }
+      ]
     },
     {
       "id": "new_shepard_development",
@@ -4721,7 +5227,26 @@
         ]
       },
       "primary_stage_engine_count": 1,
-      "primary_stage_total_thrust_n": 489000
+      "primary_stage_total_thrust_n": 489000,
+      "flight_profiles": [
+        {
+          "flight_type_id": "SUBORBITAL_TEST",
+          "trajectory_class": "SUBORBITAL",
+          "mission_class": "SUBORBITAL",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING"
+          ]
+        },
+        {
+          "flight_type_id": "CAPSULE_ABORT_TEST",
+          "trajectory_class": "SUBORBITAL",
+          "mission_class": "CAPSULE_ABORT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "CAPSULE_PARACHUTE"
+          ]
+        }
+      ]
     },
     {
       "id": "new_shepard_crew",
@@ -4838,7 +5363,28 @@
         ]
       },
       "primary_stage_engine_count": 1,
-      "primary_stage_total_thrust_n": 489000
+      "primary_stage_total_thrust_n": 489000,
+      "flight_profiles": [
+        {
+          "flight_type_id": "CREWED_SUBORBITAL",
+          "trajectory_class": "SUBORBITAL",
+          "mission_class": "CAPSULE",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "CAPSULE_PARACHUTE"
+          ]
+        },
+        {
+          "flight_type_id": "CAPSULE_ABORT_TEST",
+          "trajectory_class": "SUBORBITAL",
+          "mission_class": "CAPSULE_ABORT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "CAPSULE_PARACHUTE",
+            "CAPSULE_ABORT"
+          ]
+        }
+      ]
     },
     {
       "id": "new_shepard_payload",
@@ -4954,7 +5500,27 @@
         ]
       },
       "primary_stage_engine_count": 1,
-      "primary_stage_total_thrust_n": 489000
+      "primary_stage_total_thrust_n": 489000,
+      "flight_profiles": [
+        {
+          "flight_type_id": "PAYLOAD_SUBORBITAL",
+          "trajectory_class": "SUBORBITAL",
+          "mission_class": "CAPSULE",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "CAPSULE_PARACHUTE"
+          ]
+        },
+        {
+          "flight_type_id": "CAPSULE_ABORT_TEST",
+          "trajectory_class": "SUBORBITAL",
+          "mission_class": "CAPSULE_ABORT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "CAPSULE_PARACHUTE"
+          ]
+        }
+      ]
     },
     {
       "id": "neutron_revision_a_2021",
@@ -5066,7 +5632,18 @@
         ]
       },
       "primary_stage_engine_count": 7,
-      "primary_stage_total_thrust_n": null
+      "primary_stage_total_thrust_n": null,
+      "flight_profiles": [
+        {
+          "flight_type_id": "ORBITAL_DESIGN_TARGET",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ]
     },
     {
       "id": "neutron_revision_b_2022",
@@ -5178,7 +5755,18 @@
         ]
       },
       "primary_stage_engine_count": 9,
-      "primary_stage_total_thrust_n": null
+      "primary_stage_total_thrust_n": null,
+      "flight_profiles": [
+        {
+          "flight_type_id": "ORBITAL_DESIGN_TARGET",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ]
     },
     {
       "id": "neutron_revision_c_2025",
@@ -5291,7 +5879,27 @@
         ]
       },
       "primary_stage_engine_count": 9,
-      "primary_stage_total_thrust_n": null
+      "primary_stage_total_thrust_n": null,
+      "flight_profiles": [
+        {
+          "flight_type_id": "ORBITAL_REUSABLE_TARGET",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION"
+          ]
+        },
+        {
+          "flight_type_id": "ORBITAL_EXPENDABLE_TARGET",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ]
     },
     {
       "id": "electron_standard",
@@ -5402,7 +6010,18 @@
         ]
       },
       "primary_stage_engine_count": 9,
-      "primary_stage_total_thrust_n": 189900
+      "primary_stage_total_thrust_n": 189900,
+      "flight_profiles": [
+        {
+          "flight_type_id": "ORBITAL_INSERTION",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ]
     },
     {
       "id": "electron_kick_stage",
@@ -5548,7 +6167,31 @@
         ]
       },
       "primary_stage_engine_count": 9,
-      "primary_stage_total_thrust_n": 189900
+      "primary_stage_total_thrust_n": 189900,
+      "flight_profiles": [
+        {
+          "flight_type_id": "ORBITAL_INSERTION",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION",
+            "UPPER_STAGE_RESTART",
+            "KICK_STAGE_MANOEUVRE"
+          ]
+        },
+        {
+          "flight_type_id": "MULTI_PLANE_DEPLOYMENT",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION",
+            "UPPER_STAGE_RESTART",
+            "KICK_STAGE_MANOEUVRE"
+          ]
+        }
+      ]
     },
     {
       "id": "electron_photon",
@@ -5680,7 +6323,39 @@
         ]
       },
       "primary_stage_engine_count": 9,
-      "primary_stage_total_thrust_n": 189900
+      "primary_stage_total_thrust_n": 189900,
+      "flight_profiles": [
+        {
+          "flight_type_id": "ORBITAL_INSERTION",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION",
+            "PHOTON_SPACECRAFT_OPERATIONS"
+          ]
+        },
+        {
+          "flight_type_id": "HOSTED_PAYLOAD",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION",
+            "PHOTON_SPACECRAFT_OPERATIONS"
+          ]
+        },
+        {
+          "flight_type_id": "INTERPLANETARY_SPACECRAFT",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION",
+            "PHOTON_SPACECRAFT_OPERATIONS"
+          ]
+        }
+      ]
     },
     {
       "id": "electron_recovery",
@@ -5801,7 +6476,27 @@
         ]
       },
       "primary_stage_engine_count": 9,
-      "primary_stage_total_thrust_n": 189900
+      "primary_stage_total_thrust_n": 189900,
+      "flight_profiles": [
+        {
+          "flight_type_id": "ORBITAL_INSERTION",
+          "trajectory_class": "ORBITAL",
+          "mission_class": "ASCENT",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "ORBITAL_INSERTION"
+          ]
+        },
+        {
+          "flight_type_id": "EXPERIMENTAL_BOOSTER_RECOVERY",
+          "trajectory_class": "SUBORBITAL",
+          "mission_class": "RECOVERY",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "EXPERIMENTAL_BOOSTER_RECOVERY"
+          ]
+        }
+      ]
     },
     {
       "id": "haste",
@@ -5912,105 +6607,170 @@
         ]
       },
       "primary_stage_engine_count": 9,
-      "primary_stage_total_thrust_n": 189900
+      "primary_stage_total_thrust_n": 189900,
+      "flight_profiles": [
+        {
+          "flight_type_id": "HYPERSONIC_SUBORBITAL_TEST",
+          "trajectory_class": "SUBORBITAL",
+          "mission_class": "SUBORBITAL",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "SUBORBITAL_TEST_GUIDANCE"
+          ]
+        }
+      ]
     }
   ],
   "flight_type_definitions": [
     {
       "id": "ORBITAL_INSERTION",
-      "label": "Orbital insertion"
+      "label": "Orbital insertion",
+      "trajectory_class": "ORBITAL",
+      "mission_class": "ASCENT"
     },
     {
       "id": "LUNAR_INJECTION",
-      "label": "Lunar injection"
+      "label": "Lunar injection",
+      "trajectory_class": "ORBITAL",
+      "mission_class": "ASCENT"
     },
     {
       "id": "SUBORBITAL_TEST",
-      "label": "Suborbital test"
+      "label": "Suborbital test",
+      "trajectory_class": "SUBORBITAL",
+      "mission_class": "SUBORBITAL"
     },
     {
       "id": "CREWED_SUBORBITAL",
-      "label": "Crewed suborbital"
+      "label": "Crewed suborbital",
+      "trajectory_class": "SUBORBITAL",
+      "mission_class": "CAPSULE"
     },
     {
       "id": "PAYLOAD_SUBORBITAL",
-      "label": "Payload suborbital"
+      "label": "Payload suborbital",
+      "trajectory_class": "SUBORBITAL",
+      "mission_class": "CAPSULE"
     },
     {
       "id": "HYPERSONIC_SUBORBITAL_TEST",
-      "label": "Hypersonic suborbital test"
+      "label": "Hypersonic suborbital test",
+      "trajectory_class": "SUBORBITAL",
+      "mission_class": "SUBORBITAL"
     },
     {
       "id": "BALLISTIC_TEST",
-      "label": "Ballistic test"
+      "label": "Ballistic test",
+      "trajectory_class": "SUBORBITAL",
+      "mission_class": "BALLISTIC"
     },
     {
       "id": "CREWED_ORBITAL_INSERTION",
-      "label": "Crewed orbital insertion"
+      "label": "Crewed orbital insertion",
+      "trajectory_class": "ORBITAL",
+      "mission_class": "ASCENT"
     },
     {
       "id": "FREGAT_TRANSFER",
-      "label": "Fregat transfer"
+      "label": "Fregat transfer",
+      "trajectory_class": "ORBITAL",
+      "mission_class": "ASCENT"
     },
     {
       "id": "BOOSTER_RECOVERY",
-      "label": "Booster recovery"
+      "label": "Booster recovery",
+      "trajectory_class": "SUBORBITAL",
+      "mission_class": "RECOVERY"
     },
     {
       "id": "BOOSTER_RECOVERY_TEST",
-      "label": "Booster recovery test"
+      "label": "Booster recovery test",
+      "trajectory_class": "SUBORBITAL",
+      "mission_class": "RECOVERY"
     },
     {
       "id": "SIDE_BOOSTER_RECOVERY",
-      "label": "Side booster recovery"
+      "label": "Side booster recovery",
+      "trajectory_class": "SUBORBITAL",
+      "mission_class": "RECOVERY"
     },
     {
       "id": "CENTRE_CORE_RECOVERY",
-      "label": "Centre core recovery"
+      "label": "Centre core recovery",
+      "trajectory_class": "SUBORBITAL",
+      "mission_class": "RECOVERY"
     },
     {
       "id": "FULLY_EXPENDABLE",
-      "label": "Fully expendable"
+      "label": "Fully expendable",
+      "trajectory_class": "SUBORBITAL",
+      "mission_class": "ASCENT"
     },
     {
       "id": "CAPSULE_ABORT_TEST",
-      "label": "Capsule abort test"
+      "label": "Capsule abort test",
+      "trajectory_class": "SUBORBITAL",
+      "mission_class": "CAPSULE_ABORT"
     },
     {
       "id": "ORBITAL_DESIGN_TARGET",
-      "label": "Orbital design target"
+      "label": "Orbital design target",
+      "trajectory_class": "ORBITAL",
+      "mission_class": "ASCENT"
     },
     {
       "id": "ORBITAL_REUSABLE_TARGET",
-      "label": "Reusable orbital design target"
+      "label": "Reusable orbital design target",
+      "trajectory_class": "ORBITAL",
+      "mission_class": "ASCENT"
     },
     {
       "id": "ORBITAL_EXPENDABLE_TARGET",
-      "label": "Expendable orbital design target"
+      "label": "Expendable orbital design target",
+      "trajectory_class": "ORBITAL",
+      "mission_class": "ASCENT"
     },
     {
       "id": "MULTI_PLANE_DEPLOYMENT",
-      "label": "Multi-plane deployment"
+      "label": "Multi-plane deployment",
+      "trajectory_class": "ORBITAL",
+      "mission_class": "ASCENT"
     },
     {
       "id": "HOSTED_PAYLOAD",
-      "label": "Hosted payload"
+      "label": "Hosted payload",
+      "trajectory_class": "ORBITAL",
+      "mission_class": "ASCENT"
     },
     {
       "id": "INTERPLANETARY_SPACECRAFT",
-      "label": "Interplanetary spacecraft"
+      "label": "Interplanetary spacecraft",
+      "trajectory_class": "ORBITAL",
+      "mission_class": "ASCENT"
     },
     {
       "id": "EXPERIMENTAL_BOOSTER_RECOVERY",
-      "label": "Experimental booster recovery"
+      "label": "Experimental booster recovery",
+      "trajectory_class": "SUBORBITAL",
+      "mission_class": "RECOVERY"
     },
     {
       "id": "BOOSTER_RECOVERY_DESIGN",
-      "label": "Booster recovery design test"
+      "label": "Booster recovery design test",
+      "trajectory_class": "SUBORBITAL",
+      "mission_class": "RECOVERY"
     },
     {
       "id": "STARSHIP_HOP",
-      "label": "Starship suborbital hop"
+      "label": "Starship suborbital hop",
+      "trajectory_class": "SUBORBITAL",
+      "mission_class": "SUBORBITAL"
+    },
+    {
+      "id": "EXPENDABLE_ORBITAL",
+      "label": "Expendable orbital flight",
+      "trajectory_class": "ORBITAL",
+      "mission_class": "ASCENT"
     }
   ],
   "autopilot_mode_definitions": [
