@@ -212,8 +212,8 @@ func _validate_manifest(manifest: Dictionary) -> Dictionary:
 		if not manifest.has(forbidden_key):
 			continue
 		var forbidden_value: Variant = manifest[forbidden_key]
-		var empty_array := forbidden_value is Array and forbidden_value.is_empty()
-		var empty_dictionary := forbidden_value is Dictionary and forbidden_value.is_empty()
+		var empty_array: bool = forbidden_value is Array and forbidden_value.is_empty()
+		var empty_dictionary: bool = forbidden_value is Dictionary and forbidden_value.is_empty()
 		if not empty_array and not empty_dictionary:
 			return {"valid": false, "reason": "Executable extension field is not supported: " + forbidden_key}
 	for collection in ["rockets", "launchpads", "features", "mission_profiles", "dependencies", "conflicts"]:
