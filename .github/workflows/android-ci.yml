@@ -18,15 +18,13 @@ permissions:
   contents: read
 
 jobs:
-  validate-and-export:
-    timeout-minutes: 45
+  validate-project:
+    timeout-minutes: 10
     runs-on: ubuntu-latest
     container:
       image: barichello/godot-ci:4.4.1
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
+      - uses: actions/checkout@v4
       - name: Verify project files
         run: |
           test -f project.godot
@@ -35,81 +33,107 @@ jobs:
           test -f qa/review_council.json
           test -f qa/flight_campaign_matrix.json
           test -f qa/run_report.schema.json
-
-      - name: Validate JSON QA configuration
+      - name: Validate all data and QA JSON
         run: |
           python3 - <<'PY'
           import json
           from pathlib import Path
-          for path in Path("qa").glob("*.json"):
-              json.loads(path.read_text())
-              print(f"VALID JSON: {path}")
+          files = list(Path("qa").rglob("*.json")) + list(Path("data").rglob("*.json"))
+          for path in files:
+              json.loads(path.read_text(encoding="utf-8"))
+          print(f"Validated {len(files)} JSON files")
           PY
-
       - name: Import project
         run: godot --headless --editor --path . --quit
-
       - name: Run startup smoke test
         run: godot --headless --path . --script res://qa/run_headless_smoke.gd
+      - name: Run sprite asset and visual manifest tests
+        run: |
+          godot --headless --path . --script res://qa/test_sprite_assets.gd
+          godot --headless --path . --script res://qa/test_sprite_visual_manifest.gd
+      - name: Run mobile flight UI smoke test
+        run: godot --headless --path . --script res://qa/test_mobile_flight_ui.gd
 
-      - name: Run sprite asset import tests
-        run: godot --headless --path . --script res://qa/test_sprite_assets.gd
+  simulation-core:
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.4.1
+    steps:
+      - uses: actions/checkout@v4
+      - run: godot --headless --editor --path . --quit
+      - name: Run simulation and vehicle regressions
+        run: |
+          godot --headless --path . --script res://qa/test_simulation_contracts.gd
+          godot --headless --path . --script res://qa/test_flight_model.gd
+          godot --headless --path . --script res://qa/test_flight_execution.gd
+          godot --headless --path . --script res://qa/test_vehicle_staging.gd
+          godot --headless --path . --script res://qa/test_engine_cluster.gd
+          godot --headless --path . --script res://qa/test_aero_model.gd
 
-      - name: Validate 2.5D sprite visual manifest
-        run: godot --headless --path . --script res://qa/test_sprite_visual_manifest.gd
+  guidance-and-recovery:
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.4.1
+    steps:
+      - uses: actions/checkout@v4
+      - run: godot --headless --editor --path . --quit
+      - name: Run orbital, entry, landing and recovery regressions
+        run: |
+          godot --headless --path . --script res://qa/test_orbit_model.gd
+          godot --headless --path . --script res://qa/test_landing_guidance.gd
+          godot --headless --path . --script res://qa/test_orbital_guidance.gd
+          godot --headless --path . --script res://qa/test_booster_recovery_guidance.gd
+          godot --headless --path . --script res://qa/test_entry_guidance.gd
+          godot --headless --path . --script res://qa/test_catch_tower_registry.gd
 
-      - name: Run simulation contract tests
-        run: godot --headless --path . --script res://qa/test_simulation_contracts.gd
+  content-and-environment:
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.4.1
+    steps:
+      - uses: actions/checkout@v4
+      - run: godot --headless --editor --path . --quit
+      - name: Run content, environment and QA scenario regressions
+        run: |
+          godot --headless --path . --script res://qa/test_test_scenario_registry.gd
+          godot --headless --path . --script res://qa/test_content_registry.gd
+          godot --headless --path . --script res://qa/test_flight_environment_and_locations.gd
+          godot --headless --path . --script res://qa/test_guidance_environment_integration.gd
 
-      - name: Run flight model unit tests
-        run: godot --headless --path . --script res://qa/test_flight_model.gd
-
-      - name: Run integrated flight execution tests
-        run: godot --headless --path . --script res://qa/test_flight_execution.gd
-
-      - name: Run vehicle staging tests
-        run: godot --headless --path . --script res://qa/test_vehicle_staging.gd
-
-      - name: Run engine cluster and gimbal tests
-        run: godot --headless --path . --script res://qa/test_engine_cluster.gd
-
-      - name: Run orbital mechanics tests
-        run: godot --headless --path . --script res://qa/test_orbit_model.gd
-
-      - name: Run landing guidance tests
-        run: godot --headless --path . --script res://qa/test_landing_guidance.gd
-
-      - name: Run orbital guidance tests
-        run: godot --headless --path . --script res://qa/test_orbital_guidance.gd
-
-      - name: Run booster recovery guidance tests
-        run: godot --headless --path . --script res://qa/test_booster_recovery_guidance.gd
-
-      - name: Run deterministic QA scenario registry tests
-        run: godot --headless --path . --script res://qa/test_test_scenario_registry.gd
-
-      - name: Run dual catch tower tests
-        run: godot --headless --path . --script res://qa/test_catch_tower_registry.gd
-
-      - name: Run modular content registry tests
-        run: godot --headless --path . --script res://qa/test_content_registry.gd
-
-      - name: Run aerodynamic model tests
-        run: godot --headless --path . --script res://qa/test_aero_model.gd
-
-      - name: Run entry guidance tests
-        run: godot --headless --path . --script res://qa/test_entry_guidance.gd
-
-      - name: Run end-to-end mission test
+  mission-end-to-end:
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.4.1
+    steps:
+      - uses: actions/checkout@v4
+      - run: godot --headless --editor --path . --quit
+      - name: Run full mission end-to-end test
         run: godot --headless --path . --script res://qa/test_mission_end_to_end.gd
 
-      - name: Export Android debug APK
+  android-export:
+    needs:
+      - validate-project
+      - simulation-core
+      - guidance-and-recovery
+      - content-and-environment
+      - mission-end-to-end
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.4.1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import project and export Android debug APK
         run: |
+          godot --headless --editor --path . --quit
           mkdir -p build/android
           godot --headless --path . --export-debug "Android" build/android/Asterion-Launch-Simulator-debug.apk
           test -s build/android/Asterion-Launch-Simulator-debug.apk
           sha256sum build/android/Asterion-Launch-Simulator-debug.apk > build/android/Asterion-Launch-Simulator-debug.apk.sha256
-
       - name: Upload QA and APK artifacts
         if: always()
         uses: actions/upload-artifact@v4
