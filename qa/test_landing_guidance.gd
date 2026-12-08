@@ -8,6 +8,10 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var guidance = Guidance.new()
+	guidance.configure_from_step({"target_vertical_speed_m_s": -2.0, "maximum_sink_speed_m_s": 35.0, "braking_acceleration_m_s2": 16.0})
+	_check(is_equal_approx(guidance.target_vertical_speed_m_s, -2.0), "Landing target sink rate is loaded from flight-plan data")
+	_check(is_equal_approx(guidance.maximum_sink_speed_m_s, 35.0), "Landing sink-speed limit is loaded from flight-plan data")
+	_check(is_equal_approx(guidance.braking_acceleration_m_s2, 16.0), "Landing braking acceleration is loaded from flight-plan data")
 	var slow := guidance.compute(1000.0, -5.0, 100000.0, 2000000.0, 1.0 / 60.0)
 	guidance.reset()
 	var fast := guidance.compute(1000.0, -40.0, 100000.0, 2000000.0, 1.0 / 60.0)
