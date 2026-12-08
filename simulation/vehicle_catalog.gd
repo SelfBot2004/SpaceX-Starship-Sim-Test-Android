@@ -304,6 +304,8 @@ func runtime_readiness(variant_id: String) -> Dictionary:
 				"specific_impulse_s": float(isp),
 				"specific_impulse_sea_level_s": float(isp_sea_level) if isp_sea_level != null else 0.0,
 				"engine_count": engine_count * count,
+				"engine_restart_capable": bool(component.get("engine_restart_capable", engine.get("restart_capable", false))),
+				"max_engine_restarts": int(component.get("max_engine_restarts", engine.get("max_restarts", 0))),
 				"engine_component_id": engine_id,
 				"thrust_reference_condition": thrust_condition,
 				"source_component_id": component_id,
