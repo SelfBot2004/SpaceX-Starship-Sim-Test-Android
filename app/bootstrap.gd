@@ -374,7 +374,7 @@ func _select_catalog_content_configuration() -> void:
 	var variant_id := _selected_content_id(catalog_variant_input)
 	if variant_id.is_empty():
 		return
-	var resolved := content_registry.vehicle_catalog.resolve_variant(variant_id)
+	var resolved: Dictionary = content_registry.vehicle_catalog.resolve_variant(variant_id)
 	if not bool(resolved.get("valid", false)):
 		return
 	var content_rocket_id := str(resolved.get("assembly", {}).get("content_rocket_id", ""))
