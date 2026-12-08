@@ -229,11 +229,12 @@ func stop_plan() -> void:
 	entry_guidance_active = false
 	vehicle.attitude_rate_limit_rad_s = 0.45
 
-func engage_entry_guidance() -> void:
+func engage_entry_guidance(step: Dictionary = {}) -> void:
 	if not has_feature("base.feature.ship_entry"):
 		return
 	entry_guidance.reset()
-	stack.events.append({"event": "ENTRY_GUIDANCE_ENGAGED"})
+	entry_guidance.configure_from_step(step)
+	stack.events.append({"event": "ENTRY_GUIDANCE_ENGAGED", "profile": step.duplicate(true)})
 	entry_guidance_active = true
 	landing_guidance_active = false
 	orbital_guidance_active = false
@@ -243,10 +244,11 @@ func disengage_entry_guidance() -> void:
 	entry_guidance_active = false
 	vehicle.attitude_rate_limit_rad_s = 0.45
 
-func engage_landing_guidance() -> void:
+func engage_landing_guidance(step: Dictionary = {}) -> void:
 	if not has_feature("base.feature.ship_landing"):
 		return
 	landing_guidance.reset()
+	landing_guidance.configure_from_step(step)
 	landing_guidance_active = true
 	orbital_guidance_active = false
 	autopilot.disengage()
@@ -254,19 +256,29 @@ func engage_landing_guidance() -> void:
 func disengage_landing_guidance() -> void:
 	landing_guidance_active = false
 
-func engage_orbital_guidance(target_altitude_m: float) -> void:
+func engage_orbital_guidance(target_altitude_m: float, step: Dictionary = {}) -> void:
 	if not has_feature("base.feature.orbital_guidance"):
 		return
-	orbital_guidance.configure(target_altitude_m)
-	stack.events.append({"event": "ORBITAL_GUIDANCE_ENGAGED", "target_altitude_m": target_altitude_m})
+	if step.is_empty():
+		orbital_guidance.configure(target_altitude_m)
+	else:
+		var orbital_step := step.duplicate(true)
+		orbital_step["target_altitude_m"] = target_altitude_m
+		orbital_guidance.configure_from_step(orbital_step)
+	stack.events.append({"event": "ORBITAL_GUIDANCE_ENGAGED", "target_altitude_m": target_altitude_m, "profile": step.duplicate(true)})
 	orbital_guidance_active = true
 	landing_guidance_active = false
 	autopilot.disengage()
 
-func engage_booster_recovery(target_downrange_m: float = 0.0) -> bool:
+func engage_booster_recovery(target_downrange_m: float = 0.0, step: Dictionary = {}) -> bool:
 	if not has_feature("base.feature.booster_recovery") or booster_body == null:
 		return false
-	booster_recovery.reset(target_downrange_m)
+	if step.is_empty():
+		booster_recovery.reset(target_downrange_m)
+	else:
+		var recovery_step := step.duplicate(true)
+		recovery_step["target_downrange_m"] = target_downrange_m
+		booster_recovery.configure_from_step(recovery_step)
 	booster_recovery_active = true
 	booster_catch_ready = false
 	stack.events.append({"event": "BOOSTER_RECOVERY_ENGAGED", "target_downrange_m": target_downrange_m})
@@ -539,18 +551,18 @@ func _apply_current_step() -> void:
 			else:
 				_fail_current_plan_step(action, "Stage separation conditions were not met")
 		"ORBITAL_INSERTION":
-			engage_orbital_guidance(target)
+			engage_orbital_guidance(target, item)
 		"ENTRY_SEQUENCE":
-			engage_entry_guidance()
+			engage_entry_guidance(item)
 		"BOOSTER_RECOVERY":
-			engage_booster_recovery(float(item.get("target_downrange_m", 0.0)))
+			engage_booster_recovery(float(item.get("target_downrange_m", 0.0)), item)
 		"BOOSTER_RECOVERY_START":
-			if engage_booster_recovery(float(item.get("target_downrange_m", 0.0))):
+			if engage_booster_recovery(float(item.get("target_downrange_m", 0.0)), item):
 				_advance_event_step()
 			else:
 				_fail_current_plan_step(action, "No detached booster is available for recovery")
 		"LANDING_BURN":
-			engage_landing_guidance()
+			engage_landing_guidance(item)
 		"LANDING_GUIDANCE_OFF":
 			disengage_landing_guidance()
 			_advance_event_step()
