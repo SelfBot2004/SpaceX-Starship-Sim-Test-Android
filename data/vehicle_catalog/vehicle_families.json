@@ -1873,7 +1873,10 @@
       "thrust_reference_condition": "vacuum",
       "propellant_mass_derivation": "fuelled_mass_kg - dry_mass_kg",
       "runtime_data_note": "Propellant mass is derived from published fuelled and dry stage masses; thrust is a published stage-total reference value.",
-      "thrust_vacuum_n": 920000
+      "thrust_vacuum_n": 920000,
+      "engine_restart_capable": true,
+      "max_engine_restarts": 1,
+      "restart_limit_basis": "Apollo S-IVB mission profile permits one post-parking-orbit restart; stage-specific simulator allowance"
     },
     {
       "component_id": "stage.saturn_v.instrument_unit",
