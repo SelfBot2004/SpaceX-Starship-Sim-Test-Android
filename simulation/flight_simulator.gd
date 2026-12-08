@@ -152,6 +152,7 @@ func configure_stage_stack(new_stack = null) -> void:
 	orbital_guidance_active = false
 	booster_recovery = BoosterRecoveryModel.new()
 	booster_recovery_active = false
+	set_booster_catch_tower(selected_booster_tower_id)
 	entry_guidance = EntryGuidanceModel.new()
 	entry_guidance_active = false
 	telemetry_history.clear()
@@ -563,7 +564,7 @@ func _sync_attached_mass_only() -> void:
 	vehicle.dry_mass_kg = maxf(1.0, dry_total)
 	vehicle.propellant_kg = propellant_total
 
-func _engage_ascent_autopilot(mode: int, target_altitude_m: float) -> void:
+func _engage_ascent_autopilot(mode, target_altitude_m: float) -> void:
 	var active = stack.active_stage()
 	var initial_throttle := active.throttle if active != null and active.engines_ignited else 0.0
 	autopilot.engage(mode, target_altitude_m, initial_throttle)
