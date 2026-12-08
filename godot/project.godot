@@ -1,7 +1,7 @@
 config_version=5
 
 [application]
-config/name="Starship Flight Simulator Prototype"
+config/name="Asterion"
 run/main_scene="res://scenes/main.tscn"
 
 [display]
