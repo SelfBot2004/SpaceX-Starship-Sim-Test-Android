@@ -904,6 +904,11 @@ func from_dict(data: Dictionary) -> bool:
 	booster_recovery_active = saved_booster_recovery_active
 	booster_catch_ready = bool(data.get("booster_catch_ready", false))
 	entry_guidance_active = bool(data.get("entry_guidance_active", false))
+	if manual_override:
+		landing_guidance_active = false
+		orbital_guidance_active = false
+		entry_guidance_active = false
+		autopilot.disengage()
 	if entry_guidance_active:
 		landing_guidance_active = false
 		orbital_guidance_active = false
