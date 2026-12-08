@@ -223,6 +223,15 @@ func _run() -> void:
 	var restored_manual_override := Simulator.new()
 	_check(restored_manual_override.from_dict(manual_override_snapshot), "Manual-override flight snapshot restores")
 	_check(restored_manual_override.manual_override and restored_manual_override.autopilot.mode == Autopilot.Mode.OFF and not restored_manual_override.entry_guidance_active, "Manual override restore clears conflicting ship guidance state")
+	var disabled_feature_snapshot: Dictionary = guidance_snapshot_sim.to_dict()
+	disabled_feature_snapshot["enabled_features"] = {"base.feature.axial_roll": true}
+	disabled_feature_snapshot["autopilot_mode"] = Autopilot.Mode.GRAVITY_TURN
+	disabled_feature_snapshot["entry_guidance_active"] = true
+	disabled_feature_snapshot["landing_guidance_active"] = true
+	disabled_feature_snapshot["orbital_guidance_active"] = true
+	var restored_disabled_features := Simulator.new()
+	_check(restored_disabled_features.from_dict(disabled_feature_snapshot), "Snapshot with a reduced feature loadout restores")
+	_check(restored_disabled_features.autopilot.mode == Autopilot.Mode.OFF and not restored_disabled_features.entry_guidance_active and not restored_disabled_features.landing_guidance_active and not restored_disabled_features.orbital_guidance_active, "Restore cannot reactivate controllers excluded by the saved mission loadout")
 	var plan = FlightPlanModel.new()
 	_check(plan.steps.size() >= 5, "Default multi-step flight plan exists")
 	_check(str(plan.steps[0].get("action", "")) == "IGNITE_ACTIVE_STAGE", "Default flight plan begins with explicit engine ignition")
