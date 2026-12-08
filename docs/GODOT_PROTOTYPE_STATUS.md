@@ -1,10 +1,30 @@
-# Godot Prototype — Implementation Status
+# Asterion Godot Prototype — Implementation Status
+
+## Current Asterion architecture and planar implementation — 8 December 2026
+
+**Product direction: 2D / 2.5D.** The 3D rigid-body scene below is retained as an experimental reference only. It is not the intended final runtime and must not be used to override the architecture decision in [ASTERION_2D_25D_ARCHITECTURE.md](ASTERION_2D_25D_ARCHITECTURE.md).
+
+The first planar implementation now exists alongside the legacy prototype:
+
+- `godot/scripts/planar_flight_state.gd`: authoritative planar position, velocity, attitude, mass and propellant state.
+- `godot/scripts/planar_flight_model.gd`: headless fixed-step force and mass-flow integrator, independent of Node2D/Node3D transforms.
+- `godot/scripts/planar_flight_demo.gd` and `godot/scenes/planar_flight_demo.tscn`: side-on 2D flight view with a basic rocket silhouette, ground/pad, trajectory trace, throttle, ignition/cutoff, reset and telemetry.
+- Hangar now exposes the planar flight demo. The existing 3D vehicle is frozen while the separate 2D scene is active; returning restores the Hangar.
+- `godot/tests/test_planar_flight_model.gd`: planar force, thrust, drag, fuel cutoff, attitude bound, repeatability and visual axial-roll isolation tests.
+- `godot/tests/test_planar_flight_scene.gd`: side-on scene, camera/presentation isolation, powered ascent and reset checks.
+
+The planar model uses a local tangent-plane convention with +X downrange and +Y altitude. The view maps altitude-up simulation coordinates to screen-down coordinates. Visual camera offset and axial-roll state are not part of the physics inputs.
+
+**Model limitations:** this is an early 2D demonstrator, not a validated launch vehicle simulator. The current demo uses a single generic test vehicle, constant gravity, exponential-density atmosphere, simplified drag/lift, fixed nominal thrust and Isp, and a basic attitude-rate limiter. It does not yet implement sourced vehicle data, thrust curves, variable gravity, robust contact/landing dynamics, structural loads, engine transients, orbital mechanics, staging or recovery. The simplified lift calculation requires further review before being used for flight-critical guidance.
+
+**Verification:** the planar flight model and scene tests are now part of the Godot headless CI workflow. CI passing establishes parser and automated test results only; it does not establish physical fidelity, visual quality, Android performance or Galaxy A15 compatibility. The legacy 3D scene remains the configured app main scene for now, with the planar demo accessible from Hangar.
+
 
 **Date:** 5 December 2026  
 **Engine:** Godot 4.4.1  
 **Status:** Standalone Godot ARM64 Android beta APK successfully exported, signature-verified and published. Not yet integrated into the original Kotlin title-screen app or device-tested.
 
-## Current 3D test scene
+## Experimental legacy 3D test scene — not the target architecture
 
 The Godot project is in `godot/`. It contains a procedural launch/test environment, camera, flight HUD and a low-poly Starship-inspired test vehicle. The vehicle has a metallic cylindrical hull, nose cone, lower dark heat-shield band, four simplified flaps, circumferential tank seams, six generic engine nozzles and throttle-driven placeholder plume meshes.
 
