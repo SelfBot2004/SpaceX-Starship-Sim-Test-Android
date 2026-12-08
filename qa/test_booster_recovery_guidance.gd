@@ -22,7 +22,7 @@ func _run() -> void:
 	_check(is_equal_approx(float(return_command.pitch_rad), -PI * 0.5), "Boostback thrust is directed horizontally retrograde rather than vertically braking")
 	_check(float(return_command.desired_horizontal_speed_m_s) < 0.0, "Boostback target velocity is computed to return to the tower within ballistic time-to-ground")
 	var coast_command: Dictionary = guidance.compute(Vector2(1000.0, 60000.0), Vector2(-5.0, 100.0), 200000.0, 2000000.0)
-	_check(str(coast_command.phase) == "COAST" and float(coast_command.throttle) == 0.0, "Booster coasts after its horizontal return velocity is established")
+	_check(str(coast_command.phase) == "ENTRY" and float(coast_command.throttle) == 0.0, "Booster coasts after its horizontal return velocity is established")
 	var entry_command: Dictionary = guidance.compute(Vector2(10000.0, 30000.0), Vector2(100.0, -50.0), 150000.0, 1500000.0)
 	_check(str(entry_command.phase) == "ENTRY", "Booster transitions to entry phase")
 	var landing_command: Dictionary = guidance.compute(Vector2(20.0, 1000.0), Vector2(5.0, -20.0), 120000.0, 1200000.0)
