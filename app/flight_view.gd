@@ -167,7 +167,10 @@ func _draw_trajectory_map(origin: Vector2, history: Array[Dictionary]) -> void:
 	# Keep one pixel scale for both SI axes so the inset never distorts trajectory angles.
 	var world_to_pixel := minf(plot.size.x / max_downrange, plot.size.y / max_altitude)
 	var path := PackedVector2Array()
-	for sample in history:
+	# Downsample the 30-second history to keep per-frame CanvasItem work bounded on mobile.
+	var sample_stride := maxi(1, ceili(float(history.size()) / 240.0))
+	for sample_index in range(0, history.size(), sample_stride):
+		var sample: Dictionary = history[sample_index]
 		var position: Array = sample.get("position_m", [0.0, 0.0])
 		if position.size() != 2:
 			continue
@@ -176,6 +179,13 @@ func _draw_trajectory_map(origin: Vector2, history: Array[Dictionary]) -> void:
 		px = clampf(px, 0.0, plot.size.x)
 		py = clampf(py, 0.0, plot.size.y)
 		path.append(plot.position + Vector2(px, py))
+	if not history.is_empty() and (history.size() - 1) % sample_stride != 0:
+		var latest: Dictionary = history[history.size() - 1]
+		var latest_position: Array = latest.get("position_m", [0.0, 0.0])
+		if latest_position.size() == 2:
+			var latest_px := clampf(float(latest_position[0]) * world_to_pixel, 0.0, plot.size.x)
+			var latest_py := clampf(plot.size.y - float(latest_position[1]) * world_to_pixel, 0.0, plot.size.y)
+			path.append(plot.position + Vector2(latest_px, latest_py))
 	if path.size() >= 2:
 		draw_polyline(path, Color(0.84, 0.86, 0.88, 0.95), 2.0, true)
 	if not path.is_empty():
