@@ -18,7 +18,13 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		throttle_direction = 0.0
 		if joystick != null:
-			joystick.call("_reset_stick")
+			joystick.call("_reset_stick", true)
+		if pitch_control != null:
+			pitch_control.value = 0.0
+		if roll_control != null:
+			roll_control.value = 0.0
+		if what == NOTIFICATION_APPLICATION_PAUSED and not simulation_paused:
+			_on_toggle_pause()
 	super._notification(what)
 
 func _build_playable_console() -> void:
