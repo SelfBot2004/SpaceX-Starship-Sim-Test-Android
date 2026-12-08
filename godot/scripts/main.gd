@@ -3,12 +3,15 @@ extends Node3D
 const VehicleScene = preload("res://scenes/flight_vehicle.tscn")
 const HudScene = preload("res://scripts/flight_hud.gd")
 const NavigationScene = preload("res://scripts/asterion_navigation.gd")
+const PlanarDemoScene = preload("res://scenes/planar_flight_demo.tscn")
 
 var vehicle: FlightVehicle
 var camera: Camera3D
 var scene_environment: Environment
 var hud: FlightHud
 var navigation: AsterionNavigation
+var planar_demo: Node
+var vehicle_was_frozen_before_planar_demo := false
 var review_recorded := false
 var flight_paused := false
 var shutdown_confirmation: ConfirmationDialog
@@ -149,6 +152,7 @@ func _build_navigation() -> void:
 	navigation.planned_flight_requested.connect(_start_planned_flight)
 	navigation.build_configuration_changed.connect(vehicle.apply_build_configuration)
 	navigation.return_to_hangar_requested.connect(_leave_flight)
+	navigation.planar_demo_requested.connect(_open_planar_demo)
 	navigation.set_vehicle_data(vehicle.config, vehicle.telemetry())
 
 
@@ -242,3 +246,25 @@ func _apply_atmosphere_settings(settings: Dictionary) -> void:
 	if scene_environment != null:
 		scene_environment.fog_enabled = density > 0.4
 		scene_environment.fog_density = clampf((density - 0.4) * 0.00035, 0.0, 0.00055)
+
+
+func _open_planar_demo() -> void:
+	if planar_demo != null:
+		return
+	Engine.time_scale = 1.0
+	vehicle_was_frozen_before_planar_demo = vehicle.freeze
+	vehicle.freeze = true
+	hud.visible = false
+	navigation.visible = false
+	planar_demo = PlanarDemoScene.instantiate()
+	planar_demo.exit_requested.connect(_close_planar_demo)
+	get_tree().root.add_child(planar_demo)
+
+
+func _close_planar_demo() -> void:
+	if planar_demo != null:
+		planar_demo.queue_free()
+		planar_demo = null
+	vehicle.freeze = vehicle_was_frozen_before_planar_demo
+	navigation.visible = true
+	navigation.show_page("HANGAR")
