@@ -126,4 +126,16 @@ func _valid_step(step: Dictionary) -> bool:
 			return false
 	if step.has("target_downrange_m") and not is_finite(float(step.get("target_downrange_m", 0.0))):
 		return false
+	if step.has("target_pitch_rad"):
+		var pitch_target := float(step.get("target_pitch_rad", 0.0))
+		if not is_finite(pitch_target) or pitch_target < -PI or pitch_target > PI:
+			return false
+	if step.has("max_throttle"):
+		var throttle_limit := float(step.get("max_throttle", 1.0))
+		if not is_finite(throttle_limit) or throttle_limit < 0.0 or throttle_limit > 1.0:
+			return false
+	if step.has("gravity_turn_exponent"):
+		var turn_exponent := float(step.get("gravity_turn_exponent", 1.0))
+		if not is_finite(turn_exponent) or turn_exponent < 0.25 or turn_exponent > 4.0:
+			return false
 	return true
