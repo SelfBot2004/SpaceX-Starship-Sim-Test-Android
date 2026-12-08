@@ -101,6 +101,9 @@ func _run_one_flight(run_index: int, max_ticks: int, output_dir: String) -> Dict
 	var run_id := "flight_%03d" % run_index
 	var simulator = Simulator.new()
 	simulator.flight_environment.configure(profile_id)
+	# Retain the whole mission at 1 Hz; the default interactive recorder window is shorter.
+	simulator.flight_recorder.sample_interval_s = 1.0
+	simulator.flight_recorder.max_samples = 9000
 	simulator.flight_recorder.begin_session(run_id, scenario_id)
 	var phase_changes: Array[String] = []
 	var last_phase := ""
