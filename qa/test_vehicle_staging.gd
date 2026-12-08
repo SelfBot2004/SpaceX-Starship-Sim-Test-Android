@@ -21,6 +21,32 @@ func _run() -> void:
 	_check(stack.total_mass_kg() < initial_mass, "Stack mass drops after booster separation")
 	_check(stack.events.size() == 3, "Ignition and staging events recorded")
 	_check(stack.events[2].event == "HOT_STAGE_SEPARATION", "Hot staging event is explicitly classified")
+	var restart_stack = Stack.new()
+	var restart_stage = Stack.StageDefinition.new()
+	restart_stage.stage_id = "saturn_s_ivb_restart_test"
+	restart_stage.dry_mass_kg = 10000.0
+	restart_stage.propellant_mass_kg = 5000.0
+	restart_stage.thrust_n = 920000.0
+	restart_stage.engine_count = 1
+	restart_stage.engine_restart_capable = true
+	restart_stage.max_engine_restarts = 1
+	restart_stack.stages = [restart_stage]
+	_check(restart_stack.ignite_active_stage(1.0), "Restart-capable upper stage accepts its initial ignition")
+	_check(restart_stack.shutdown_active_stage(), "Upper-stage engine shutdown is recorded")
+	_check(not restart_stack.active_stage().engines_ignited and restart_stack.active_stage().throttle == 0.0, "Shutdown removes thrust without discarding remaining propellant")
+	_check(restart_stack.restart_active_stage(0.65), "Restart-capable upper stage accepts its one permitted restart")
+	_check(restart_stack.active_stage().engine_restart_count == 1 and is_equal_approx(restart_stack.active_stage().throttle, 0.65), "Restart count and commanded throttle are retained")
+	_check(not restart_stack.restart_active_stage(1.0), "Upper stage cannot exceed its configured restart limit")
+	_check(restart_stack.events[-1].event == "ENGINE_RESTART", "Upper-stage restart is explicitly journalled")
+	var non_restart_stack = Stack.new()
+	var non_restart_stage = Stack.StageDefinition.new()
+	non_restart_stage.stage_id = "non_restartable_test"
+	non_restart_stage.engine_count = 1
+	non_restart_stage.propellant_mass_kg = 100.0
+	non_restart_stack.stages = [non_restart_stage]
+	_check(non_restart_stack.ignite_active_stage(), "Non-restartable stage can perform its initial ignition")
+	_check(non_restart_stack.shutdown_active_stage(), "Non-restartable stage can shut down")
+	_check(not non_restart_stack.restart_active_stage(), "Non-restartable engine rejects an attempted restart")
 	var restored = Stack.new()
 	_check(restored.from_dict(stack.to_dict()), "Stack configuration round-trips")
 	_check(restored.active_stage().stage_id == "starship", "Active stage survives round-trip")
