@@ -1,6 +1,10 @@
 extends RefCounted
 class_name FlightModel
 
+static func atmospheric_pressure(altitude_m: float, sea_level_pressure_pa: float = 101325.0, scale_height_m: float = 8500.0) -> float:
+	return maxf(sea_level_pressure_pa,0.0) * exp(-maxf(altitude_m,0.0) / maxf(scale_height_m,1.0))
+
+
 static func air_density(altitude_m: float, sea_level_density_kg_m3: float = 1.225, scale_height_m: float = 8500.0) -> float:
 	var altitude := maxf(altitude_m, 0.0)
 	var scale_height := maxf(scale_height_m, 1.0)
