@@ -116,6 +116,8 @@ func _valid_step(step: Dictionary) -> bool:
 		return false
 	if not is_finite(target_altitude) or target_altitude < 0.0:
 		return false
+	if action == "ORBITAL_INSERTION" and (target_altitude < 80000.0 or target_altitude > 2000000.0):
+		return false
 	if step.has("throttle"):
 		var throttle := float(step.get("throttle", 0.0))
 		if not is_finite(throttle) or throttle < 0.0 or throttle > 1.0:
