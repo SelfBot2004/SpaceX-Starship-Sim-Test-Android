@@ -13,10 +13,11 @@ run_check() {
     exit 124
   fi
   echo "[QUICK QA] $label (remaining budget: ${remaining}s)"
-  if ! timeout --signal=TERM --kill-after=2s "${remaining}s" godot --headless --path . --script "$target"; then
-    status=$?
+  timeout --signal=TERM --kill-after=2s "${remaining}s" godot --headless --path . --script "$target"
+  status=$?
+  if (( status != 0 )); then
     echo "FAIL: $label (exit $status)"
-    exit "${status:-1}"
+    exit "$status"
   fi
   echo "PASS: $label"
 }
