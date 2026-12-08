@@ -84,6 +84,39 @@
       "title": "Saturn I / IB / V variant specification register",
       "research_file": "requested_vehicles/saturn-v/variant_specifications.md",
       "notes": "Variant-specific upper-stage, first-stage and mission architecture distinctions."
+    },
+    "n1_technical_dossier": {
+      "title": "N1 / L3 Soviet lunar launch system technical dossier",
+      "research_repository": "SelfBot2004/Rocket-launch-game-research-data",
+      "research_file": "requested_vehicles/n1/technical_dossier.md",
+      "url": "https://www.lpi.usra.edu/publications/books/sovietReach/index.pdf",
+      "notes": "Historical reconstruction; dimensions and masses approximate; N1-L3 planned architecture is unflown; do not conflate uprated targets with flown test articles."
+    },
+    "n1_variant_specifications": {
+      "title": "N1 / N1F variant and stage specification register",
+      "research_repository": "SelfBot2004/Rocket-launch-game-research-data",
+      "research_file": "requested_vehicles/n1/variant_specifications.md",
+      "notes": "Stage engine-family and count register; engine marks vary across development articles and sources."
+    },
+    "electron_technical_dossier": {
+      "title": "Rocket Lab Electron technical dossier",
+      "research_repository": "SelfBot2004/Rocket-launch-game-research-data",
+      "research_file": "requested_vehicles/electron/technical_dossier.md",
+      "url": "https://rocketlabcorp.com/launch/electron/",
+      "notes": "Official current vehicle data plus press-kit details; do not invent unpublished stage masses."
+    },
+    "electron_variant_specifications": {
+      "title": "Electron / HASTE variant and mission configuration register",
+      "research_repository": "SelfBot2004/Rocket-launch-game-research-data",
+      "research_file": "requested_vehicles/electron/variant_specifications.md",
+      "notes": "Separates standard orbital Electron, optional Kick Stage, Photon spacecraft bus and HASTE suborbital derivative."
+    },
+    "new_shepard_technical_dossier": {
+      "title": "Blue Origin New Shepard technical dossier",
+      "research_repository": "SelfBot2004/Rocket-launch-game-research-data",
+      "research_file": "requested_vehicles/new-shepard/technical_dossier.md",
+      "url": "https://www.blueorigin.com/new-shepard/payloads",
+      "notes": "Reusable suborbital booster/capsule system; no orbital payload rating; public stage masses and propellant loads remain unknown."
     }
   }
 }
