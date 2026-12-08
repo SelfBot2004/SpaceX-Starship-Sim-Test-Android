@@ -1,5 +1,7 @@
 name: Godot Android Flight Test APK
 
+# Export the current 2D/2.5D-capable Godot project for ARM64 Android.
+
 on:
   push:
     branches: [ main, feature/asterion-ui-ux-overhaul ]
