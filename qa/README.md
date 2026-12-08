@@ -25,3 +25,7 @@ Use `DEVICE_ACCEPTANCE.md` for the 10-test Galaxy A15 acceptance suite. Record e
 
 ## Cloud reporting
 Cloudflare D1 database `debugtest` and R2 bucket `appdebugtest` are optional reporting destinations. The schema and API contract are preparatory only; no live Worker integration or deployment is claimed. Local evidence is authoritative and must remain available offline. Do not add credentials to Git or upload private logs without explicit user action.
+
+## Deterministic test scenarios
+
+The development console includes reusable QA starting states for launch, ascent, stage separation, Super Heavy booster return/catch, and Starship entry/landing/catch. See [TEST_SCENARIOS.md](TEST_SCENARIOS.md). Run `godot --headless --path . --script res://qa/test_test_scenario_registry.gd` for the bounded registry and snapshot checks. Scenario loads use fresh in-memory simulator instances and never touch player save files.
