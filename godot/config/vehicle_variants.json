@@ -5162,7 +5162,8 @@
       ],
       "flight_types": [
         "SUBORBITAL_TEST",
-        "CAPSULE_ABORT_TEST"
+        "CAPSULE_ABORT_TEST",
+        "BOOSTER_RECOVERY"
       ],
       "autopilot_modes": [
         "ASCENT_AND_STAGING",
@@ -5245,6 +5246,15 @@
             "ASCENT_AND_STAGING",
             "CAPSULE_PARACHUTE"
           ]
+        },
+        {
+          "flight_type_id": "BOOSTER_RECOVERY",
+          "trajectory_class": "SUBORBITAL",
+          "mission_class": "RECOVERY",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "BOOSTER_RECOVERY"
+          ]
         }
       ]
     },
@@ -5297,7 +5307,8 @@
       ],
       "flight_types": [
         "CREWED_SUBORBITAL",
-        "CAPSULE_ABORT_TEST"
+        "CAPSULE_ABORT_TEST",
+        "BOOSTER_RECOVERY"
       ],
       "autopilot_modes": [
         "ASCENT_AND_STAGING",
@@ -5383,6 +5394,15 @@
             "CAPSULE_PARACHUTE",
             "CAPSULE_ABORT"
           ]
+        },
+        {
+          "flight_type_id": "BOOSTER_RECOVERY",
+          "trajectory_class": "SUBORBITAL",
+          "mission_class": "RECOVERY",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "BOOSTER_RECOVERY"
+          ]
         }
       ]
     },
@@ -5435,7 +5455,8 @@
       ],
       "flight_types": [
         "PAYLOAD_SUBORBITAL",
-        "CAPSULE_ABORT_TEST"
+        "CAPSULE_ABORT_TEST",
+        "BOOSTER_RECOVERY"
       ],
       "autopilot_modes": [
         "ASCENT_AND_STAGING",
@@ -5518,6 +5539,15 @@
           "autopilot_modes": [
             "ASCENT_AND_STAGING",
             "CAPSULE_PARACHUTE"
+          ]
+        },
+        {
+          "flight_type_id": "BOOSTER_RECOVERY",
+          "trajectory_class": "SUBORBITAL",
+          "mission_class": "RECOVERY",
+          "autopilot_modes": [
+            "ASCENT_AND_STAGING",
+            "BOOSTER_RECOVERY"
           ]
         }
       ]
