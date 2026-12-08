@@ -164,6 +164,13 @@
       "url": "https://www.space.com/news/live/spacex-starship-flight-15-live-updates-nov-14-2026-starship-first-double-landing-attempt",
       "type": "secondary_post_flight_reporting_with_quoted_SpaceX_commentary",
       "accessed": "2026-12-05"
+    },
+    "nasa_apollo_11_presskit": {
+      "publisher": "NASA",
+      "title": "Apollo 11 Press Kit — Saturn V launch vehicle and stage specifications",
+      "url": "https://science.nasa.gov/wp-content/uploads/2023/09/Apollo_11.pdf",
+      "type": "government_primary",
+      "accessed": "2026-12-08"
     }
   }
 }
