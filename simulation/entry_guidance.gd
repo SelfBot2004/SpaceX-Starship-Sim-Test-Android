@@ -23,6 +23,17 @@ func configure_from_step(step: Dictionary) -> void:
 	flip_rate_limit_rad_s = clampf(float(step.get("flip_rate_limit_rad_s", flip_rate_limit_rad_s)), 0.1, 3.0)
 	deorbit_speed_fraction = clampf(float(step.get("deorbit_speed_fraction", deorbit_speed_fraction)), 0.8, 1.0)
 
+
+func configuration_data() -> Dictionary:
+	return {
+		"entry_interface_altitude_m": entry_interface_altitude_m,
+		"flip_start_altitude_m": flip_start_altitude_m,
+		"landing_burn_altitude_m": landing_burn_altitude_m,
+		"target_bellyflop_aoa_rad": target_bellyflop_aoa_rad,
+		"flip_rate_limit_rad_s": flip_rate_limit_rad_s,
+		"deorbit_speed_fraction": deorbit_speed_fraction
+	}
+
 func reset() -> void:
 	phase = Phase.ENTRY
 
