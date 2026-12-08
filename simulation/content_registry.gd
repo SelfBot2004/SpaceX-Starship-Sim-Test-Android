@@ -270,7 +270,7 @@ func resolve_vehicle_variant_runtime(variant_id: String) -> Dictionary:
 	if not bool(assembly.get("valid", false)):
 		return {"valid": false, "reason": str(assembly.get("reason", "Unknown vehicle variant"))}
 	var readiness := vehicle_catalog.runtime_readiness(variant_id)
-	return {"valid": bool(readiness.get("ready", false)), "assembly": assembly, "runtime": readiness, "reason": "" if bool(readiness.get("ready", false)) else "Vehicle variant is not runtime-ready: " + "; ".join(readiness.get("missing", []))}
+	return {"valid": bool(readiness.get("ready", false)), "assembly": assembly, "runtime": readiness, "reason": "" if bool(readiness.get("ready", false)) else "Vehicle variant is not runtime-ready: " + str(readiness.get("missing", []))}
 
 func rocket_ids() -> Array[String]:
 	var ids: Array[String] = []
