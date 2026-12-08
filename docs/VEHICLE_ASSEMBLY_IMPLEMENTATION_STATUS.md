@@ -22,6 +22,10 @@ The current catalogue contains 24 families, 81 indexed variants and 91 reusable 
 | Neutron 2021 / 2022 / 2025 | Three dated design revisions; seven-engine 2021 concept, nine-engine 2022/2025 redesigns, revision-specific fairing geometry, 6,600 kN / 900 kN stage thrust, 65% throttle floor, restart capability and retained Hungry Hippo fairing | 2025 PUG dimensions and payload figures are manufacturer design targets; stage masses, propellant loads and detailed engine maps remain null |
 | Starship V1 / V2 / V3 and Super Heavy V1 / V3 | Generation-specific ship/booster components and Raptor generation references | Existing research evidence classes preserved; unknown masses and engine maps remain unknown |
 
+## Family-bound flight profiles
+
+`FlightProfileCatalog` now carries the exact catalogue variant IDs for all 24 researched vehicle families. Family-specific plans remain `reference_only` until the corresponding runtime vehicle model, staging, propulsion and guidance have been implemented and tested. Neutron's 2021, 2022 and 2025 revisions are explicitly bound; the reusable orbital plan cannot execute yet.
+
 ## Geometry reuse decisions
 
 - Falcon Heavy's two side boosters reuse the same Falcon 9 Block 5-derived first-stage component definition. The centre core is a distinct component because its structural role and configuration differ.
