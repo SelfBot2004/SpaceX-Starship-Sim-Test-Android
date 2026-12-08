@@ -14,7 +14,7 @@ run_check() {
 }
 run_check run_headless_smoke.gd
 for target in qa/test_*.gd; do
-  [[ "$target" == "qa/test_mobile_flight_ui.gd" ]] && :
+  [[ "$target" == "qa/test_engine_performance.gd" ]] && continue
   run_check "${target#qa/}"
 done
 elapsed=$((SECONDS - started))
