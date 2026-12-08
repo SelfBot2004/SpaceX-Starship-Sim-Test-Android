@@ -10,12 +10,26 @@ func _initialize() -> void:
 func _run() -> void:
 	var catalog = VehicleCatalogModel.new()
 	_check(catalog.load_from_file(), "Vehicle family catalog loads and validates")
-	_check(catalog.family_ids().size() == 19, "Catalog contains all 19 planned vehicle families")
+	_check(catalog.family_ids().size() == 20, "Catalog contains all 20 researched and planned vehicle families")
 	var total_variants := 0
 	for family_id in catalog.family_ids():
 		total_variants += catalog.variant_ids_for_family(family_id).size()
-	_check(total_variants == 51, "Catalog contains all 51 planned vehicle variants")
+	_check(total_variants == 59, "Catalog contains all 59 indexed vehicle variants")
 	_check(not catalog.family_ids().has("space_shuttle"), "Space Shuttle remains excluded")
+	_check(catalog.components.size() >= 39, "Research-backed shared component library is loaded")
+	var saturn_v: Dictionary = catalog.resolve_variant("saturn.saturn_v")
+	_check(bool(saturn_v.get("valid", false)) and str(saturn_v.get("assembly_base_id", "")) == "saturn_v.apollo16_reference", "Saturn V resolves its research-backed Apollo 16 assembly")
+	_check(int(saturn_v.get("component_instances", []).size()) == 4, "Saturn V assembly reuses its three stages and instrument unit as component instances")
+	var falcon_heavy: Dictionary = catalog.resolve_variant("falcon.falcon_heavy")
+	_check(bool(falcon_heavy.get("valid", false)), "Falcon Heavy assembly resolves")
+	var fh_instances: Array = falcon_heavy.get("component_instances", [])
+	_check(int(fh_instances[0].get("count", 0)) == 2 and str(fh_instances[0].get("component_id", "")) == "stage.falcon9.block5.first", "Falcon Heavy reuses two identical Falcon-derived side booster modules")
+	var soyuz: Dictionary = catalog.resolve_variant("r7.soyuz")
+	_check(int(soyuz.get("component_instances", [])[0].get("count", 0)) == 4, "Soyuz uses four instances of one shared strap-on booster component")
+	var new_glenn_9x4: Dictionary = catalog.resolve_variant("new_glenn.9x4")
+	_check(int(new_glenn_9x4.get("component_instances", [])[0].get("count", 0)) == 1 and str(new_glenn_9x4.get("component_instances", [])[0].get("component_id", "")) == "stage.newglenn.first.9x4", "New Glenn 9x4 uses distinct announced first-stage configuration")
+	var starship_v3: Dictionary = catalog.resolve_variant("starship.ship_v3")
+	_check(str(starship_v3.get("component_instances", [])[0].get("component_id", "")) == "stage.starship.v3.ship", "Starship V3 uses its distinct Raptor 3 and revised hardware component")
 	var sample_data := {
 		"schema_version": 1,
 		"components": [
