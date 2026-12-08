@@ -36,7 +36,6 @@ func _run() -> void:
 		if pitch_control == null or pitch_control.value <= 0.0:
 			failures.append("Upward joystick movement did not command positive pitch")
 	root.call("_on_separate")
-	var simulator = root.get("simulator")
 	var upper_stage = simulator.stack.active_stage()
 	if upper_stage == null or upper_stage.stage_id != "starship":
 		failures.append("Context action failed to hand off to the Starship upper stage")
