@@ -377,3 +377,9 @@ func mission_profile_ids() -> Array[String]:
 		ids.append(str(key))
 	ids.sort()
 	return ids
+
+func resolve_vehicle_variant(variant_id: String) -> Dictionary:
+	return vehicle_catalog.resolve_variant(variant_id)
+
+func vehicle_family_ids() -> Array[String]:
+	return vehicle_catalog.family_ids()
