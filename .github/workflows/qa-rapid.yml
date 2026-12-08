@@ -27,6 +27,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Configure Git safe directory for container checkout
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - name: Run four escalating rapid QA tiers
         run: bash qa/run_rapid_qa.sh
       - name: Upload rapid QA ledger
