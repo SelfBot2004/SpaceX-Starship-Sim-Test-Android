@@ -10,6 +10,10 @@ func _initialize() -> void:
 func _run() -> void:
 	var catalog = VehicleCatalogModel.new()
 	_check(catalog.load_from_file(), "Vehicle family catalog loads and validates")
+	_check(catalog.load_stack_presets(), "Starship stack pairing presets load and validate")
+	_check(catalog.stack_presets.size() == 3, "Three generation-specific Starship stack pairings are registered")
+	var mixed_generation_stack: Dictionary = catalog.resolve_stack_preset("starship.v2_ship.v1_booster")
+	_check(bool(mixed_generation_stack.get("valid", false)) and str(mixed_generation_stack.get("historical_status", "")) == "flown_mixed_generation_pairing", "V2 Ship plus V1 Booster is represented as an explicit historical mixed-generation pairing")
 	_check(catalog.family_ids().size() == 20, "Catalog contains all 20 researched and planned vehicle families")
 	var total_variants := 0
 	for family_id in catalog.family_ids():
