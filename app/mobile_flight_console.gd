@@ -554,7 +554,7 @@ func _on_toggle_autopilot() -> void:
 	if simulator == null or not simulator.has_feature("base.feature.autopilot"):
 		status_label.text = "AUTOPILOT NOT INCLUDED IN THIS LOADOUT"
 		return
-	var guidance_active := autopilot_enabled or simulator.plan_running or simulator.entry_guidance_active or simulator.landing_guidance_active or simulator.orbital_guidance_active
+	var guidance_active: bool = autopilot_enabled or simulator.plan_running or simulator.entry_guidance_active or simulator.landing_guidance_active or simulator.orbital_guidance_active
 	if guidance_active:
 		var active = simulator.stack.active_stage()
 		if active != null:
@@ -675,7 +675,7 @@ func _on_load_flight() -> void:
 	super._on_load_flight()
 	throttle_direction = 0.0
 	var active = simulator.stack.active_stage()
-	var restored_throttle := active.throttle if active != null else 0.0
+	var restored_throttle: float = active.throttle if active != null else 0.0
 	throttle_control.value = restored_throttle
 	throttle_readout.text = "%d%%" % roundi(restored_throttle * 100.0)
 	autopilot_enabled = simulator.plan_running or simulator.autopilot.mode != FlightAutopilot.Mode.OFF
