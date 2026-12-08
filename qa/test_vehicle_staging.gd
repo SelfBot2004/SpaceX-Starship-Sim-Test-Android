@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Stack = preload("res://simulation/vehicle_stack.gd")
+const StageModel = preload("res://simulation/vehicle_stage.gd")
 
 var failures: Array[String] = []
 
@@ -15,6 +16,7 @@ func _run() -> void:
 	_check(stack.ignite_active_stage(1.0), "Booster engine ignition accepted")
 	_check(stack.arm_hot_staging(), "Upper-stage pre-ignition accepted")
 	_check(stack.stages[1].engines_ignited, "Upper-stage engine state armed before separation")
+	_check(stack.stages[1].engine_ignition_count == 1, "Hot-stage pre-ignition counts as the upper stage first engine start")
 	_check(stack.separate_active_stage(2.0), "Hot staging separation succeeds")
 	_check(stack.active_stage().stage_id == "starship", "Ship becomes active after staging")
 	_check(not stack.stages[0].attached, "Separated booster no longer contributes attached mass")
@@ -22,7 +24,7 @@ func _run() -> void:
 	_check(stack.events.size() == 3, "Ignition and staging events recorded")
 	_check(stack.events[2].event == "HOT_STAGE_SEPARATION", "Hot staging event is explicitly classified")
 	var restart_stack = Stack.new()
-	var restart_stage = Stack.StageDefinition.new()
+	var restart_stage = StageModel.new()
 	restart_stage.stage_id = "saturn_s_ivb_restart_test"
 	restart_stage.dry_mass_kg = 10000.0
 	restart_stage.propellant_mass_kg = 5000.0
