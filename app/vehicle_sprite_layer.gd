@@ -101,15 +101,16 @@ func _draw() -> void:
 func _engine_position(engine_index: int) -> Vector2:
 	if _booster:
 		var columns := 11
-		var row := engine_index / columns
-		var column := engine_index % columns
+		var row: int = floori(float(engine_index) / float(columns))
+		var column: int = engine_index % columns
 		return Vector2(-16.0 + float(column) * 3.2, 66.0 + float(row) * 3.0)
 	if _engine_count >= 6:
 		var ship_positions := [
 			Vector2(-10.0, 47.0), Vector2(0.0, 47.0), Vector2(10.0, 47.0),
 			Vector2(-6.0, 53.0), Vector2(6.0, 53.0), Vector2(0.0, 56.0)
 		]
-		return ship_positions[engine_index % ship_positions.size()]
+		var ship_position: Vector2 = ship_positions[engine_index % ship_positions.size()]
+		return ship_position
 	return Vector2(-12.0 + float(engine_index) * 12.0, 50.0)
 
 
