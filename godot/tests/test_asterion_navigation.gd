@@ -14,7 +14,7 @@ func _run() -> void:
 	await process_frame
 	_expect(navigation.current_page == "HANGAR", "Application should open in Hangar.")
 	_expect(navigation.root.visible, "Main navigation shell should be visible outside flight.")
-	_expect(navigation.nav_buttons.size() == 5, "All five non-flight destinations should be available.")
+	_expect(navigation.nav_buttons.size() == 6, "All five non-flight destinations should be available.")
 
 	var config := {
 		"config_id": "test_vehicle",
@@ -49,6 +49,14 @@ func _run() -> void:
 	navigation.show_page("REVIEW")
 	_expect(navigation.page_title.text == "Review", "Review destination should open.")
 	_expect(navigation.mission_state == "LANDED", "Review should retain the reported mission state.")
+	navigation.show_page("PLANNER")
+	_expect(navigation.current_page == "PLANNER", "Flight Planner destination should open before launch.")
+	_expect(navigation.content.get_child_count() > 0, "Flight Planner should expose mission configuration and readiness content.")
+	var planned_requests := [0]
+	navigation.planned_flight_requested.connect(func(_plan: Dictionary, _automated: bool) -> void: planned_requests[0] += 1)
+	var plan := { "target_altitude_m": 180.0 }
+	navigation._launch_planned_mission(true, plan)
+	_expect(planned_requests[0] == 1, "Flight Planner launch should emit one planned-flight request.")
 	navigation.show_page("MAP")
 	_expect(navigation.page_title.text == "Map", "Map destination should open.")
 	_expect(navigation.content.get_child_count() > 0, "Map should provide a meaningful local flight-state view.")
