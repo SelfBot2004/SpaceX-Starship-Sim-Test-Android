@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "suite_id": "asterion_extreme_short_qa",
+  "execution_mode": "adaptive_sequential",
+  "maximum_wall_seconds_per_run": 15,
+  "tiers": {
+    "15s": {"run_count": 32, "simulation_seconds_per_run": 15},
+    "30s": {"run_count": 16, "simulation_seconds_per_run": 30},
+    "45s": {"run_count": 12, "simulation_seconds_per_run": 45},
+    "60s": {"run_count": 8, "simulation_seconds_per_run": 60},
+    "90s": {"run_count": 6, "simulation_seconds_per_run": 90},
+    "120s": {"run_count": 4, "simulation_seconds_per_run": 120}
+  },
+  "categories": [
+    {"id": "startup_scene", "runs": 4},
+    {"id": "ui_controls_smoke", "runs": 5},
+    {"id": "flight_physics_propulsion", "runs": 5},
+    {"id": "staging_state_logic", "runs": 5},
+    {"id": "flight_view_camera_presence", "runs": 3},
+    {"id": "engine_failure_recovery", "runs": 3},
+    {"id": "reset_serialization_lifecycle", "runs": 3},
+    {"id": "seeded_random_regression", "runs": 4}
+  ],
+  "failure_policy": {
+    "preserve_first_failure": true,
+    "automatic_replay_count": 2,
+    "replay_same_seed_and_scenario": true,
+    "confirmed_failures_are_regression_candidates": true,
+    "critical_failure_stops_new_exploration": true
+  },
+  "device_gate": {
+    "device": "Samsung Galaxy A15 5G SM-A156U1/DS",
+    "required_navigation_modes": ["gesture", "three_button"],
+    "requires_physical_device": true,
+    "ci_or_emulator_counts_as_device_pass": false
+  }
+}
