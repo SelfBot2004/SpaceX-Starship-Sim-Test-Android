@@ -2,6 +2,7 @@ extends CanvasLayer
 class_name AsterionNavigation
 
 signal flight_requested
+signal resume_flight_requested
 signal automated_flight_requested
 signal return_to_hangar_requested
 
@@ -173,6 +174,12 @@ func _enter_flight(automated: bool) -> void:
 		flight_requested.emit()
 
 
+func _resume_flight() -> void:
+	root.visible = false
+	flight_exit_button.visible = true
+	resume_flight_requested.emit()
+
+
 func _on_return_from_flight() -> void:
 	return_to_hangar_requested.emit()
 	show_page("HANGAR")
@@ -316,7 +323,7 @@ func _build_map() -> void:
 	_add_metric("Autopilot phase", str(telemetry.get("autopilot_phase", "IDLE")))
 	_add_metric("Control mode", str(telemetry.get("mode", "MANUAL")))
 	_add_body("The current scene is a local vertical test range. There is no world map, orbital propagation or target-orbit layer in this prototype.")
-	_add_action("RETURN TO FLIGHT", func() -> void: _enter_flight(false))
+	_add_action("RETURN TO FLIGHT", func() -> void: _resume_flight())
 
 
 func _build_review() -> void:
