@@ -1,6 +1,14 @@
 name: Asterion Quick QA (60 seconds)
 on:
-  # Automatic code-push coverage is provided by qa-rapid.yml; keep this suite manual.
+  push:
+    branches:
+      - feature/mobile-two-thumb-flight-ui
+    paths:
+      - "qa/**"
+      - "app/**"
+      - "scenes/**"
+      - "project.godot"
+      - ".github/workflows/qa-quick.yml"
   workflow_dispatch:
 permissions:
   contents: read
