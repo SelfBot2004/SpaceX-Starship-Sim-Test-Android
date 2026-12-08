@@ -82,6 +82,10 @@ var capsule_separated := false
 var capsule_return_active := false
 var capsule_parachute_deployed := false
 var capsule_landed := false
+var saturn_guidance_mode := "PRELAUNCH"
+var saturn_ullage_motors_active := false
+var mach_1_reached := false
+var max_q_reached := false
 var active_stage_thrust_sea_level_n := 0.0
 var active_stage_thrust_vacuum_n := 0.0
 var active_stage_isp_sea_level_s := -1.0
@@ -988,6 +992,38 @@ func _execute_profile_event(event: Dictionary) -> void:
 				shutdown_all_engines()
 				if selected_autopilot_mode in ["BOOSTER_RECOVERY","MULTI_CORE_RECOVERY","EXPERIMENTAL_BOOSTER_RECOVERY"]:
 					autopilot_phase = "RECOVERY_COAST" if str(variant_config.get("family","")) == "electron" else "BOOSTER_COAST"
+		"STAGE_COMPONENT_JETTISON":
+			if int(event.get("stage_order",active_stage_order)) == active_stage_order:
+				var component_dry := _number_or(event.get("dry_mass_kg",null),0.0)
+				var component_propellant := _number_or(event.get("propellant_kg",null),0.0)
+				dry_mass_kg = maxf(dry_mass_kg-component_dry,1.0)
+				propellant_remaining_kg = maxf(propellant_remaining_kg-component_propellant,0.0)
+				mass = dry_mass_kg + propellant_remaining_kg
+				last_flight_event_detail += ";component_dry_jettison_kg=%.2f;component_propellant_jettison_kg=%.2f" % [component_dry,component_propellant]
+		"SATURN_GUIDANCE_PHASE":
+			if selected_variant_id == "saturn_v_apollo":
+				saturn_guidance_mode = str(event.get("guidance_phase","SATURN_GUIDANCE"))
+		"STAGE_START_COMMAND":
+			if selected_variant_id == "saturn_v_apollo":
+				saturn_guidance_mode = "STAGE_START_COMMAND"
+		"STAGE_IGNITION_SEQUENCE":
+			if selected_variant_id == "saturn_v_apollo":
+				saturn_guidance_mode = "STAGE_IGNITION_SEQUENCE"
+		"SIC_ENGINE_CANT":
+			if selected_variant_id == "saturn_v_apollo":
+				saturn_guidance_mode = "S_IC_OUTBOARD_ENGINE_CANT"
+		"ULLAGE_MOTOR_IGNITION":
+			saturn_ullage_motors_active = true
+		"MACH_MARKER":
+			mach_1_reached = true
+		"MARK_MAX_Q":
+			max_q_reached = true
+		"ORBIT_INSERTION":
+			if selected_variant_id == "saturn_v_apollo":
+				saturn_guidance_mode = "PARKING_ORBIT_INSERTION"
+		"LUNAR_INJECTION":
+			if selected_variant_id == "saturn_v_apollo":
+				saturn_guidance_mode = "TRANSLUNAR_INJECTION"
 		"STAGE_SEPARATION":
 			if selected_autopilot_mode in ["BOOSTER_RECOVERY","MULTI_CORE_RECOVERY","EXPERIMENTAL_BOOSTER_RECOVERY"] and not _profile_has_timed_event("BOOSTER_FLIP"):
 				autopilot_phase = "FLIP"
@@ -2255,6 +2291,10 @@ func start_automated_test_flight() -> void:
 	capsule_return_active = false
 	capsule_parachute_deployed = false
 	capsule_landed = false
+	saturn_guidance_mode = "PRELAUNCH"
+	saturn_ullage_motors_active = false
+	mach_1_reached = false
+	max_q_reached = false
 	pending_stage_ignition_t_plus_s = -1.0
 	pending_stage_transition = {}
 	if propellant_remaining_kg <= 0.0:
