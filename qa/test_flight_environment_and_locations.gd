@@ -24,6 +24,11 @@ func _run() -> void:
  _check(float(locations.get_location("kourou").latitude_deg) < 6.0,"Kourou uses its low-latitude geographical position")
  _check(locations.latitude_rotation_speed_m_s(0.0) > locations.latitude_rotation_speed_m_s(60.0),"Surface rotation speed varies with latitude")
  _check(locations.get_location("arnhem").image == Locations.PLACEHOLDER_IMAGE,"All sites use the shared temporary launchpad image")
+ _check(locations.compatible_locations("base.atlas_v").size() == 2,"Atlas V is mapped only to Cape Canaveral and Vandenberg")
+ _check(locations.compatible_locations("base.soyuz_r7").size() == 3,"Soyuz / R-7 is mapped to Baikonur, Plesetsk and Vostochny")
+ _check(locations.compatible_locations("base.electron").size() == 1 and str(locations.compatible_locations("base.electron")[0].id) == "mahia","Electron is mapped to Māhia, not SaxaVord")
+ _check(locations.get_location("saxavord").compatible_rocket_ids.is_empty(),"SaxaVord remains visible without an unsupported candidate assignment")
+ _check(locations.compatible_locations("base.soyuz_r7_historical").size() == 1,"Kourou records Soyuz as a historical capability")
  var recorder = Recorder.new()
  recorder.begin_session("qa-test-001","powered_ascent")
  recorder.sample_interval_s = 0.1
