@@ -73,7 +73,7 @@ func _run() -> void:
 	_check(float(neutron_2025.get("assembly", {}).get("overall", {}).get("height_m", 0.0)) == 43.0 and float(neutron_2025.get("assembly", {}).get("overall", {}).get("diameter_m", 0.0)) == 7.0, "Neutron 2025 published height and body diameter are retained")
 	_check(int(catalog.components["stage.neutron.first.2025"].get("engine_count", 0)) == 9 and int(catalog.components["stage.neutron.second"].get("engine_count", 0)) == 1, "Neutron 2025 uses nine sea-level engines and one vacuum upper-stage engine")
 	_check(float(neutron_2025.get("assembly", {}).get("performance", {}).get("leo_payload_kg_reusable", 0.0)) == 13000.0 and float(neutron_2025.get("assembly", {}).get("performance", {}).get("leo_payload_kg_expendable", 0.0)) == 15000.0, "Neutron reusable and expendable LEO design targets remain distinct")
-	_check(str(catalog.components["fairing.neutron.hungry_hippo"].get("architecture", "")).contains("not jettisoned"), "Neutron Hungry Hippo fairing is modelled as retained with the first stage")
+	_check(str(catalog.components["fairing.neutron.hungry_hippo.2025"].get("architecture", "")).contains("not jettisoned"), "Neutron Hungry Hippo fairing is modelled as retained with the first stage")
 	var neutron_readiness: Dictionary = catalog.runtime_readiness("neutron.revision_c_2025")
 	_check(not bool(neutron_readiness.get("ready", true)), "Neutron cannot enter runtime simulation while its stage mass and specific impulse remain unpublished")
 	_check(neutron_readiness.get("missing", []).size() >= 4, "Neutron runtime readiness reports each missing physical parameter instead of inventing values")
