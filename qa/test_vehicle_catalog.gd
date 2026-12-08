@@ -14,9 +14,9 @@ func _run() -> void:
 	var total_variants := 0
 	for family_id in catalog.family_ids():
 		total_variants += catalog.variant_ids_for_family(family_id).size()
-	_check(total_variants == 59, "Catalog contains all 59 indexed vehicle variants")
+	_check(total_variants == 68, "Catalog contains all 68 indexed vehicle variants")
 	_check(not catalog.family_ids().has("space_shuttle"), "Space Shuttle remains excluded")
-	_check(catalog.components.size() >= 39, "Research-backed shared component library is loaded")
+	_check(catalog.components.size() >= 60, "Research-backed shared component library is loaded")
 	var saturn_v: Dictionary = catalog.resolve_variant("saturn.saturn_v")
 	_check(bool(saturn_v.get("valid", false)) and str(saturn_v.get("assembly_base_id", "")) == "saturn_v.apollo16_reference", "Saturn V resolves its research-backed Apollo 16 assembly")
 	_check(int(saturn_v.get("component_instances", []).size()) == 4, "Saturn V assembly reuses its three stages and instrument unit as component instances")
@@ -28,6 +28,14 @@ func _run() -> void:
 	_check(int(soyuz.get("component_instances", [])[0].get("count", 0)) == 4, "Soyuz uses four instances of one shared strap-on booster component")
 	var new_glenn_9x4: Dictionary = catalog.resolve_variant("new_glenn.9x4")
 	_check(int(new_glenn_9x4.get("component_instances", [])[0].get("count", 0)) == 1 and str(new_glenn_9x4.get("component_instances", [])[0].get("component_id", "")) == "stage.newglenn.first.9x4", "New Glenn 9x4 uses distinct announced first-stage configuration")
+	var falcon_early: Dictionary = catalog.resolve_variant("falcon.falcon9_v10")
+	_check(str(falcon_early.get("component_instances", [])[0].get("component_id", "")) == "stage.falcon9.v10.first", "Falcon 9 v1.0 uses its distinct short first-stage assembly")
+	var saturn_ib: Dictionary = catalog.resolve_variant("saturn.saturn_ib")
+	_check(str(saturn_ib.get("component_instances", [])[0].get("component_id", "")) == "stage.saturn.s_ib", "Saturn IB uses its purpose-built S-IB stage")
+	var titan_missile: Dictionary = catalog.resolve_variant("titan.titan_ii_missile")
+	_check(bool(titan_missile.get("valid", false)) and str(titan_missile.get("assembly", {}).get("mission", "")) == "ballistic_missile", "Titan II missile remains distinct from Gemini Titan II GLV")
+	var soyuz_21v: Dictionary = catalog.resolve_variant("r7.soyuz_2_1v")
+	_check(str(soyuz_21v.get("component_instances", [])[0].get("component_id", "")) == "stage.soyuz_2_1v.first", "Soyuz-2.1v uses a separate no-strap-on first stage")
 	var starship_v3: Dictionary = catalog.resolve_variant("starship.ship_v3")
 	_check(str(starship_v3.get("component_instances", [])[0].get("component_id", "")) == "stage.starship.v3.ship", "Starship V3 uses its distinct Raptor 3 and revised hardware component")
 	var sample_data := {
