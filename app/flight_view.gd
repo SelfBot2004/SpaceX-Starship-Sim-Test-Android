@@ -63,10 +63,18 @@ func _draw() -> void:
 			var active_variant_id := str(simulator.selected_booster_variant_id if is_booster else simulator.selected_ship_variant_id)
 			if active_variant_id.is_empty():
 				active_variant_id = str(simulator.selected_vehicle_variant_id)
-			ship_sprite_layer.configure(craft_center, attitude, axial_roll, is_booster, simulator.vehicle.powered, simulator.vehicle.propellant_kg, active_throttle, camera_scale, sim_time, active_variant_id)
+			var active_engine_count: int = int(active_stage.engine_count) if active_stage != null else 6
+			ship_sprite_layer.configure(craft_center, attitude, axial_roll, is_booster, simulator.vehicle.powered, simulator.vehicle.propellant_kg, active_throttle, camera_scale, sim_time, active_variant_id, active_engine_count)
 			if simulator.booster_body != null:
 				var separation := Vector2(-w * 0.19, clampf((simulator.vehicle.position_m.y - simulator.booster_body.position_m.y) * 0.0008, -h * 0.2, h * 0.2))
-				booster_sprite_layer.configure(craft_center + separation, simulator.booster_body.attitude_rad, simulator.booster_body.axial_roll_rad, true, simulator.booster_body.powered, simulator.booster_body.propellant_kg, 0.5, camera_scale, sim_time, str(simulator.selected_booster_variant_id))
+				var detached_booster_engine_count := 33
+				if not simulator.detached_stage_bodies.is_empty():
+					var detached_booster_id := str(simulator.detached_stage_bodies.back().get("stage_id", ""))
+					for detached_stage in simulator.stack.stages:
+						if detached_stage.stage_id == detached_booster_id:
+							detached_booster_engine_count = int(detached_stage.engine_count)
+							break
+				booster_sprite_layer.configure(craft_center + separation, simulator.booster_body.attitude_rad, simulator.booster_body.axial_roll_rad, true, simulator.booster_body.powered, simulator.booster_body.propellant_kg, 0.5, camera_scale, sim_time, str(simulator.selected_booster_variant_id), detached_booster_engine_count)
 			else:
 				booster_sprite_layer.visible = false
 		if speed > 80.0:
