@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0.0",
+  "catalog_id": "asterion_non_starship_launch_vehicle_baselines",
+  "units": "SI",
+  "status": "research_baseline_only_not_yet_runtime_integrated",
+  "source_of_truth": "SelfBot2004/Rocket-launch-game-research-data",
+  "vehicles": [
+    {
+      "id": "saturn_v_apollo_baseline",
+      "name": "Saturn V",
+      "path": "data/vehicles/baselines/saturn-v.json",
+      "source_path": "requested_vehicles/saturn-v/",
+      "status": "flown_historical"
+    },
+    {
+      "id": "falcon_9_block5",
+      "name": "Falcon 9 Block 5",
+      "path": "data/vehicles/baselines/falcon-9.json",
+      "source_path": "requested_vehicles/falcon-9/",
+      "status": "flown_operational_reference"
+    },
+    {
+      "id": "falcon_heavy_block5_reference",
+      "name": "Falcon Heavy",
+      "path": "data/vehicles/baselines/falcon-heavy.json",
+      "source_path": "requested_vehicles/falcon-heavy/",
+      "status": "flown_operational_family"
+    },
+    {
+      "id": "titan_ii_glv_gemini",
+      "name": "Titan II GLV / Gemini Launch Vehicle",
+      "path": "data/vehicles/baselines/titan-ii-glv-gemini.json",
+      "source_path": "requested_vehicles/titan-ii-glv-gemini/",
+      "status": "flown_historical"
+    },
+    {
+      "id": "soyuz_2_1a_fregat_reference",
+      "name": "Soyuz-2.1a with Fregat",
+      "path": "data/vehicles/baselines/soyuz-2-1a-fregat.json",
+      "source_path": "requested_vehicles/soyuz/",
+      "status": "flown_operational_reference"
+    },
+    {
+      "id": "n1_flown_test_article_baseline",
+      "name": "N1 launch vehicle (flown test-article family)",
+      "path": "data/vehicles/baselines/n1.json",
+      "source_path": "requested_vehicles/n1/",
+      "status": "flown_historical_test_programme"
+    },
+    {
+      "id": "new_glenn_7x2",
+      "name": "New Glenn 7x2 baseline",
+      "path": "data/vehicles/baselines/new-glenn.json",
+      "source_path": "requested_vehicles/new-glenn/",
+      "status": "flown_reference_configuration"
+    },
+    {
+      "id": "new_shepard_booster_capsule",
+      "name": "New Shepard booster and capsule system",
+      "path": "data/vehicles/baselines/new-shepard.json",
+      "source_path": "requested_vehicles/new-shepard/",
+      "status": "flown_operational_suborbital_system"
+    },
+    {
+      "id": "neutron_2025_design",
+      "name": "Rocket Lab Neutron — 2025 design baseline",
+      "path": "data/vehicles/baselines/neutron.json",
+      "source_path": "requested_vehicles/neutron/",
+      "status": "development_design_not_flight_validated"
+    },
+    {
+      "id": "electron_standard_with_kick_stage_option",
+      "name": "Rocket Lab Electron",
+      "path": "data/vehicles/baselines/electron.json",
+      "source_path": "requested_vehicles/electron/",
+      "status": "flown_operational_reference"
+    }
+  ],
+  "integration_rules": [
+    "Load each baseline as an immutable configuration; custom derivatives must use new IDs.",
+    "Null means unknown, never zero. Do not infer missing stage masses, propellant loads, engine curves or flight-control laws.",
+    "Variant status must remain explicit: flown, historical, development, announced, planned or unflown.",
+    "Keep independently recovering boosters/capsules as separate simulation bodies.",
+    "Use SI units internally; retain source condition and uncertainty for each performance value.",
+    "This data drop does not claim runtime loader, physics, model, mission preset or UI integration."
+  ]
+}
