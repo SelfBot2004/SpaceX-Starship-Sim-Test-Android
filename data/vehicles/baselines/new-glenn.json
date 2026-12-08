@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0.0",
+  "id": "new_glenn_7x2",
+  "name": "New Glenn 7x2 baseline",
+  "family": "new_glenn",
+  "vehicle_class": "two_stage_partially_reusable_heavy_lift",
+  "units": "SI",
+  "evidence_policy": "Published values retain source conditions; unknown values are null; planned and estimated configurations are never promoted to flown status.",
+  "source_research_repository": "SelfBot2004/Rocket-launch-game-research-data",
+  "source_research_path": "requested_vehicles/new-glenn/",
+  "source_documents": [
+    "technical_dossier.md",
+    "variant_comparison.md",
+    "variant_specifications.md",
+    "deep_technical_research.md"
+  ],
+  "status": "flown_reference_configuration",
+  "height_m": 98,
+  "minimum_height": true,
+  "fairing_diameter_m": 7,
+  "payload_capacity_kg": {
+    "leo": 45000,
+    "gto": 13000
+  },
+  "propellant": "First stage LOX/LNG; second stage LOX/LH2",
+  "stages": [
+    {
+      "id": "first_stage",
+      "engine": "BE-4",
+      "engine_count": 7,
+      "thrust_each_n": 2846000,
+      "deep_throttle_min_thrust_n": 978600,
+      "reusable_design_target_flights": 25
+    },
+    {
+      "id": "second_stage",
+      "engine": "BE-3U",
+      "engine_count": 2,
+      "thrust_each_n": 890000,
+      "restartable": true
+    }
+  ],
+  "announced_future_variant": {
+    "id": "9x4",
+    "status": "announced_not_baseline_flown",
+    "first_stage_engines": 9,
+    "second_stage_engines": 4,
+    "fairing_diameter_m": 8.7
+  },
+  "recovery": {
+    "first_stage": "downrange_ocean_platform_and_vertical_landing",
+    "reusable": true
+  },
+  "variant_rules": [
+    "Keep 7x2 baseline separate from announced 9x4 configuration.",
+    "Do not merge conflicting BE-3U thrust ratings; record source condition and revision per engine data."
+  ],
+  "unknowns": [
+    "Complete stage wet/dry mass split",
+    "Tank geometry and usable propellant",
+    "Detailed booster return trajectory and throttle schedules"
+  ],
+  "source_urls": [
+    "https://www.blueorigin.com/new-glenn",
+    "https://www.blueorigin.com/engines",
+    "https://www.blueorigin.com/news/ast-spacemobile-selects-blue-origin-new-glenn"
+  ]
+}
