@@ -58,7 +58,8 @@ def main() -> int:
         historical_ships = load(files["historical_ships"])
         vehicle_profiles = load(files["vehicle_profiles"])
         locations = load(files["locations"])
-        capture_systems = load(files["capture_systems"])\n        vehicle_baselines = load(files["vehicle_baselines"])
+        capture_systems = load(files["capture_systems"])
+        vehicle_baselines = load(files["vehicle_baselines"])
     except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as exc:
         print(f"ERROR: package could not be loaded: {exc}")
         return 1
@@ -132,7 +133,9 @@ def main() -> int:
         "historical_ships": historical_ships,
         "vehicle_profiles": vehicle_profiles,
         "locations": locations,
-        "capture_systems": capture_systems,\n        "vehicle_baselines": vehicle_baselines,\n        "vehicle_baseline_records": baseline_records,
+        "capture_systems": capture_systems,
+        "vehicle_baselines": vehicle_baselines,
+        "vehicle_baseline_records": baseline_records,
     }
 
     def walk(value: Any, location: str = "$") -> None:
@@ -249,7 +252,8 @@ def main() -> int:
         "historical_test_flight_presets": len(historical_ships.get("test_flight_presets", [])),
         "vehicle_profiles": len(vehicle_profiles.get("profiles", [])),
         "locations": len(locations.get("locations", [])),
-        "capture_systems": len(capture_ids),\n        "vehicle_baseline_configurations": len(baseline_ids),
+        "capture_systems": len(capture_ids),
+        "vehicle_baseline_configurations": len(baseline_ids),
     }
     for key, actual in expected_counts.items():
         declared = manifest.get("counts", {}).get(key)
@@ -269,7 +273,8 @@ def main() -> int:
     print(f"Historical test-flight presets: {len(historical_preset_ids)}")
     print(f"Vehicle profiles: {len(profile_ids)}")
     print(f"Locations: {len(location_ids)}")
-    print(f"Capture systems: {len(capture_ids)}")\n    print(f"Vehicle baseline configurations: {len(baseline_ids)}")
+    print(f"Capture systems: {len(capture_ids)}")
+    print(f"Vehicle baseline configurations: {len(baseline_ids)}")
     return 0
 
 
