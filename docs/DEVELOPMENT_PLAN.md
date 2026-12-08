@@ -553,3 +553,21 @@ The vehicle archive now has family-level documentation scaffolds for the request
 - [x] Keep all new family scaffolds outside the runtime content registry and flight planner.
 
 **Boundary:** these are directory structures and documentation placeholders only. No vehicle physics, flight guidance, sprite artwork, runtime content definitions, selectable catalogue entries or validation claims have been added. Research, asset production, variant implementation and runtime registration remain future work.
+
+
+## 14. Family-bound flight profile foundation — 8 December 2026
+
+A first-pass FlightProfileCatalog now defines mission phase templates by vehicle family and requires an exact registered variant ID before resolving an executable plan. This prevents a plan designed for one family from being silently assigned to another.
+
+- [x] Add family-owned plan IDs and mission phase sequences for Starship, Saturn, Falcon, Titan, Soyuz/R-7, N1, New Shepard, New Glenn, Electron, HASTE and Neutron.
+- [x] Add exact family + variant binding to the resolver.
+- [x] Reject unknown families, mismatched plan families and unregistered variants.
+- [x] Mark unimplemented families as reference-only so their plans cannot be mistaken for working autopilots.
+- [x] Add focused QA for cross-family rejection and Starship prototype resolution.
+- [ ] Add the remaining researched families (Atlas, Delta, Ariane, Proton, Energia, Long March, Kosmos, Vostok, Vulcan, Firefly Alpha, Terran, SLS, Thor and Redstone).
+- [ ] Connect the resolver to the vehicle selector and pre-launch flight planner.
+- [ ] Replace generic family phase labels with variant-specific, evidence-linked sequences and verified target values.
+- [ ] Implement and validate each family's distinct propulsion, staging, guidance and recovery model before changing its profile from reference-only.
+- [ ] Add this test to the GitHub Actions test matrix and record a successful run.
+
+**Important:** this catalogue is a planning/compatibility foundation, not proof that the listed vehicles are selectable or simulated. Only the existing Starship/Super Heavy content definition is registered in the current base pack. The other families remain reference-only until their variant data and dynamics are implemented and tested.
