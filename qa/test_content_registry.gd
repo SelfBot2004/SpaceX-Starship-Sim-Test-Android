@@ -20,6 +20,13 @@ func _run() -> void:
 	_check(registry.validate_configuration("saturn.apollo16_reference", "saturn.kennedy_lc39a", []).valid, "Apollo 16 Saturn V launch configuration validates")
 	var saturn_runtime: Dictionary = registry.resolve_vehicle_variant_runtime("saturn.saturn_v")
 	_check(bool(saturn_runtime.get("valid", false)) and saturn_runtime.get("runtime", {}).get("stages", []).size() == 4, "Saturn V catalogue assembly resolves all propulsion stages and Apollo payload")
+	var saturn_pad: Dictionary = registry.launchpads["saturn.kennedy_lc39a"]
+	var saturn_profile: Dictionary = registry.mission_profiles["saturn.apollo16_lunar_mission"]
+	var saturn_pack_versions: Dictionary = registry.pack_versions_for_definitions([saturn_pad, saturn_profile])
+	var saturn_simulator = Simulator.new()
+	_check(saturn_simulator.configure_catalog_content("saturn.saturn_v", saturn_runtime.get("runtime", {}), saturn_pad, str(saturn_profile.id), saturn_profile.features, saturn_pack_versions), "Saturn V configures its researched assembly at Kennedy LC-39A")
+	_check(saturn_simulator.selected_launchpad_id == "saturn.kennedy_lc39a" and saturn_simulator.stack.stages.size() == 4, "Saturn V live stack retains its Kennedy launch site and Apollo payload")
+
 	_check(registry.rocket_ids().has("base.starship_super_heavy"), "Base Starship/Super Heavy rocket is registered")
 	var pads: Array[String] = registry.launchpad_ids_for_rocket("base.starship_super_heavy")
 	_check(pads.has("base.starbase_pad_1") and pads.has("base.starbase_pad_2"), "Both Starbase pads are compatible with the base rocket")
