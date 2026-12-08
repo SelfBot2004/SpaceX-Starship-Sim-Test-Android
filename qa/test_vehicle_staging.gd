@@ -50,6 +50,12 @@ func _run() -> void:
 	_check(restored_restart_stack.from_dict(restart_stack.to_dict()), "Upper-stage restart state survives stack save and restore")
 	_check(restored_restart_stack.active_stage().engine_ignition_count == 2 and restored_restart_stack.active_stage().engine_restart_count == 1, "Restored restart and total ignition counters remain exact")
 	_check(is_equal_approx(restored_restart_stack.active_stage().height_m, 20.0) and is_equal_approx(restored_restart_stack.active_stage().diameter_m, 5.0) and restored_restart_stack.active_stage().attached_component_dimensions.size() == 1, "Stage envelope and attached component geometry survive flight save and restore")
+	var cluster_stage = StageModel.new()
+	cluster_stage.engine_count = 6
+	cluster_stage.sea_level_engine_count = 3
+	cluster_stage.vacuum_engine_count = 3
+	var restored_cluster_stage = StageModel.from_dict(cluster_stage.to_dict())
+	_check(restored_cluster_stage.sea_level_engine_count == 3 and restored_cluster_stage.vacuum_engine_count == 3, "Sea-level and vacuum engine cluster counts survive stage save and restore")
 	var non_restart_stack = Stack.new()
 	non_restart_stack.stages.clear()
 	var non_restart_stage = Stack.StageDefinition.new()
