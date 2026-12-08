@@ -91,7 +91,7 @@ func _run() -> void:
 	_check(is_equal_approx(saturn_sim.stack.total_mass_kg(), 2871231.0), "Live Saturn V launch mass includes all three fuelled stages and the Instrument Unit")
 	_check(saturn_sim.ignite_active_stage(1.0), "Saturn V S-IC can ignite through the shared simulator")
 	var saturn_launch_sample: Dictionary = saturn_sim.step(1.0 / 60.0, 1.0, 0.0)
-	_check(saturn_sim.vehicle.position_m.y > 0.0 and float(saturn_launch_sample.get("thrust_n", 0.0)) > 30000000.0, "Saturn V produces powered liftoff using its published first-stage thrust")
+	_check(saturn_sim.vehicle.position_m.y > 0.0 and saturn_sim.vehicle.thrust_sea_level_n > 30000000.0 and int(saturn_launch_sample.get("active_engine_count", 0)) == 5, "Saturn V produces powered liftoff using its published first-stage thrust")
 	var sim = Simulator.new()
 	var test_stack = StackModel.new()
 	var test_stage = StageModel.new()
