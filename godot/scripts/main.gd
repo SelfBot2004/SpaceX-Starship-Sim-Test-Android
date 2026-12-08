@@ -257,7 +257,7 @@ func _open_planar_demo() -> void:
 	hud.visible = false
 	navigation.visible = false
 	planar_demo = PlanarDemoScene.instantiate()
-	planar_demo.exit_requested.connect(_close_planar_demo)
+	planar_demo.connect("exit_requested", _close_planar_demo)
 	get_tree().root.add_child(planar_demo)
 
 
