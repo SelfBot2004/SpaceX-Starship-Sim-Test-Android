@@ -422,7 +422,7 @@ func _sync_throttle_readout() -> void:
 	if active == null:
 		throttle_readout.text = "0%"
 		return
-	var guidance_owns_throttle := autopilot_enabled or simulator.plan_running or simulator.entry_guidance_active or simulator.landing_guidance_active or simulator.orbital_guidance_active
+	var guidance_owns_throttle: bool = autopilot_enabled or simulator.plan_running or simulator.entry_guidance_active or simulator.landing_guidance_active or simulator.orbital_guidance_active
 	if guidance_owns_throttle:
 		throttle_readout.text = "%d%% AUTO" % roundi(active.throttle * 100.0)
 	else:
@@ -505,7 +505,7 @@ func _refresh_context_action() -> void:
 		main_action_button.text = "ENGAGE AUTOPILOT"
 		main_action_button.disabled = false
 	if guidance_button != null:
-		var guidance_active := autopilot_enabled or simulator.plan_running or simulator.entry_guidance_active or simulator.landing_guidance_active or simulator.orbital_guidance_active
+		var guidance_active: bool = autopilot_enabled or simulator.plan_running or simulator.entry_guidance_active or simulator.landing_guidance_active or simulator.orbital_guidance_active
 		guidance_button.text = "GUIDANCE ON" if guidance_active else "GUIDANCE OFF"
 
 func _on_context_action() -> void:
@@ -568,7 +568,7 @@ func _on_toggle_autopilot() -> void:
 		simulator.set_manual_override(false)
 		autopilot_enabled = true
 		var active = simulator.stack.active_stage()
-		var initial_throttle := active.throttle if active != null and active.engines_ignited else 0.0
+		var initial_throttle: float = active.throttle if active != null and active.engines_ignited else 0.0
 		simulator.autopilot.engage(FlightAutopilot.Mode.GRAVITY_TURN, 80000.0, initial_throttle)
 		status_label.text = "GRAVITY TURN AUTOPILOT ENGAGED"
 	_refresh_context_action()
@@ -642,7 +642,7 @@ func _on_ignite() -> void:
 	_refresh_context_action()
 
 func _on_separate() -> void:
-	var previous_stage_index := simulator.stack.active_stage_index if simulator != null else -1
+	var previous_stage_index: int = simulator.stack.active_stage_index if simulator != null else -1
 	super._on_separate()
 	if simulator != null and simulator.stack.active_stage_index > previous_stage_index:
 		var new_active = simulator.stack.active_stage()
@@ -665,7 +665,7 @@ func _sync_mobile_flight_controls() -> void:
 		return
 	throttle_direction = 0.0
 	var active = simulator.stack.active_stage()
-	var restored_throttle := active.throttle if active != null else 0.0
+	var restored_throttle: float = active.throttle if active != null else 0.0
 	throttle_control.value = restored_throttle
 	throttle_readout.text = "%d%%" % roundi(restored_throttle * 100.0)
 	autopilot_enabled = simulator.plan_running or simulator.autopilot.mode != FlightAutopilot.Mode.OFF
