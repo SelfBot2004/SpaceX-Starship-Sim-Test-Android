@@ -1,0 +1,40 @@
+name: Flight Guidance and Environment QA
+on:
+  push:
+    branches:
+      - feature/flight-guidance-environment-foundation
+    paths:
+      - "simulation/autopilot.gd"
+      - "simulation/flight_environment.gd"
+      - "simulation/flight_data_recorder.gd"
+      - "simulation/flight_state.gd"
+      - "simulation/flight_simulator.gd"
+      - "simulation/launch_location_registry.gd"
+      - "data/launch_locations.json"
+      - "assets/sprites/launchpad_placeholder.svg"
+      - "qa/test_flight_environment_and_locations.gd"
+      - "qa/test_guidance_environment_integration.gd"
+      - ".github/workflows/qa-flight-research.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  flight-research:
+    name: Validate guidance, atmosphere and launch-site data
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: barichello/godot-ci:4.4.1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Import Godot project
+        run: godot --headless --editor --path . --quit
+      - name: Validate launch catalogue JSON
+        run: python3 -c "import json; json.load(open('data/launch_locations.json', encoding='utf-8'))"
+      - name: Test environment, location registry and recorder
+        run: godot --headless --path . --script res://qa/test_flight_environment_and_locations.gd
+      - name: Test guidance and environment integration
+        run: godot --headless --path . --script res://qa/test_guidance_environment_integration.gd
+      - name: Regression test QA scenarios
+        run: godot --headless --path . --script res://qa/test_test_scenario_registry.gd
