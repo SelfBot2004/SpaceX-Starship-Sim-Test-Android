@@ -122,6 +122,9 @@ jobs:
       - name: Run four-World persistence and isolation tests
         run: /tmp/godot-editor/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_world_store.gd
 
+      - name: Run paired Saturn V and Starship vehicle-wave regression tests
+        run: /tmp/godot-editor/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_vehicle_wave_regression.gd
+
       - name: Export ARM64 Android debug APK
         run: |
           mkdir -p godot/build
