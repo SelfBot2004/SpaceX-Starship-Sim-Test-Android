@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.invalid/starship-qa-run-report.schema.json",
-  "title": "Starship QA Run Report",
+  "$id": "urn:asterion:qa:run-report:1",
+  "title": "Asterion QA Run Report",
   "type": "object",
   "required": [
     "schema_version",
