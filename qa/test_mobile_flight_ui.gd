@@ -19,6 +19,14 @@ func _run() -> void:
 	var action := root.get_node_or_null("FlightControls/ContextAction") as Button
 	if action == null or action.text != "IGNITE ENGINES":
 		failures.append("Contextual action button did not initialise to IGNITE ENGINES")
+	root.call("_on_ignite")
+	if action != null and action.text != "ENGAGE AUTOPILOT":
+		failures.append("Contextual action offered stage separation prematurely on the launch pad")
+	var simulator = root.get("simulator")
+	simulator.vehicle.position_m.y = 60000.0
+	root.call("_refresh_context_action")
+	if action != null and action.text != "SEPARATE STAGE":
+		failures.append("Contextual action did not expose stage separation at ascent altitude")
 	var joystick := root.get_node_or_null("FlightControls/SteeringJoystick")
 	if joystick == null or not joystick.has_signal("steering_changed"):
 		failures.append("Two-axis steering joystick or signal is missing")
