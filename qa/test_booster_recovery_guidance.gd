@@ -2,6 +2,7 @@ extends SceneTree
 
 const Guidance = preload("res://simulation/booster_recovery_guidance.gd")
 const Simulator = preload("res://simulation/flight_simulator.gd")
+const FlightPlanModel = preload("res://simulation/flight_plan.gd")
 var failures: Array[String] = []
 
 func _initialize() -> void:
@@ -49,6 +50,19 @@ func _run() -> void:
 		if str(event.get("event", "")) == "BOOSTER_RECOVERY_ABORTED_NO_THRUST":
 			abort_recorded = true
 	_check(abort_recorded, "Booster propulsion loss is recorded as a recovery-abort event")
+	var blocking_plan_simulator = Simulator.new()
+	_check(blocking_plan_simulator.ignite_active_stage(1.0) and blocking_plan_simulator.separate_stage(), "Blocking-plan test creates a detached booster")
+	var blocking_plan = FlightPlanModel.new()
+	blocking_plan.steps.clear()
+	_check(blocking_plan.add_step({"id": "wait_for_booster", "phase": "RECOVERY", "action": "BOOSTER_RECOVERY", "enabled": true}), "Blocking booster-recovery plan step is valid")
+	_check(blocking_plan_simulator.start_plan(blocking_plan) and blocking_plan_simulator.plan_running, "Blocking booster-recovery plan starts")
+	blocking_plan_simulator.booster_body.position_m = Vector2(0.0, 10000.0)
+	blocking_plan_simulator.booster_body.velocity_m_s = Vector2(0.0, -100.0)
+	blocking_plan_simulator.booster_body.propellant_kg = 0.1
+	blocking_plan_simulator.step(0.1)
+	blocking_plan_simulator.step(0.1)
+	_check(not blocking_plan_simulator.plan_running, "Blocking flight plan fails cleanly when booster recovery loses propulsion")
+	_check(blocking_plan_simulator.plan_error.contains("BOOSTER_RECOVERY_ABORTED_NO_THRUST"), "Blocking plan reports the booster recovery abort reason")
 	if failures.is_empty():
 		print("BOOSTER_RECOVERY_GUIDANCE_TESTS_PASS")
 		quit(0)
