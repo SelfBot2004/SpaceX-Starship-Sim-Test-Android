@@ -32,7 +32,7 @@ The first playable milestone may use fixed, known-good vehicle presets before th
 ## 3. V1 scope
 
 ### Core gameplay — keep
-- One Earth/Starbase environment with a launch pad, tower, nearby coast/ocean and essential ground infrastructure.
+- Four independently persistent Earth-based Worlds, each with its own saved sandbox state. Starbase is the initial playable V1 location; maintain the full researched launch-location catalogue and release additional locations in phases.
 - Starship and Super Heavy as separate, independently controlled stages.
 - Compact modular vehicle configuration: tanks, engine clusters, nose/ship body, flaps/grid fins, interstage/hot-stage interface and payload.
 - Per-stage dry mass, propellant mass, thrust, specific impulse, engine count and basic engine state.
@@ -52,7 +52,7 @@ The first playable milestone may use fixed, known-good vehicle presets before th
 ### Presentation — keep
 - Detailed Starship/Super Heavy silhouettes and visible variant differences.
 - 2D sprite shading, layered exhaust/smoke sprites, animated heating effects, parallax and camera shake used sparingly.
-- Side-on flight camera, chase camera, close-up/cinematic camera and a simple orbital map.
+- Strictly 2D side-on, follow/chase and close-up/cinematic camera modes, plus a separate 2D orbital/trajectory map. Retain sprite-based 2.5D visual depth cues; do not add a 3D/free-orbit camera.
 - Sprite-sheet vehicle rendering with frame-based cylindrical surface highlights to communicate axial roll while retaining a true 2D flight plane.
 - Sprite-only visual asset policy for rockets, modular vehicle hardware, launch infrastructure, ground, ocean, sky, clouds, exhaust, smoke, heating, debris and motion effects. Reuse shared atlases rather than constructing scene objects from procedural geometry.
 - Atlas-based vehicle assembly: nose, tank sections, engine bells, flaps, grid fins, landing hardware and payload details are independent sprite regions that can be layered and reused.
@@ -62,10 +62,10 @@ The first playable milestone may use fixed, known-good vehicle presets before th
 
 ### Explicitly out of V1
 - Full 3D rigid-body flight and free camera orbital exploration.
-- Multiple persistent worlds, full KSC/VAB recreation, Moon/Mars locations and interplanetary campaigns.
+- Full KSC/VAB recreation, Moon/Mars locations and interplanetary campaigns. Four persistent Earth-based Worlds are included in V1; non-Earth worlds remain later scope.
 - Full unrestricted rocket construction with hundreds of parts.
 - CFD, FEA, N-body gravity, full cryogenic feed-system dynamics, full thermodynamics, detailed slosh, real-time structural simulation or full fluid/ocean simulation.
-- Advanced dynamic weather, volumetric cloud simulation, complete ground logistics and full Mechazilla hydraulic modelling.
+- Volumetric 3D cloud simulation, complete ground logistics and full Mechazilla hydraulic modelling. Advanced dynamic weather is required in V1 as a bounded 2D weather/atmosphere system.
 - Multiplayer, replay editor, mod marketplace, voice acting and large career progression.
 - A bespoke physics engine or a replacement game engine.
 
@@ -155,7 +155,7 @@ Use a clean implementation boundary: upstream code is a reference or a small lic
 **Exit:** repeatable booster return with a valid catch attempt and a safe abort path.
 
 ### Phase 6 — Starbase, presentation and content
-- One optimised Starbase scene, tower/pad/coastline, day/night, plume/smoke and cinematic cameras.
+- An optimised initial Starbase scene, tower/pad/coastline, day/night, plume/smoke and 2D cinematic cameras; support four persistent Worlds, V1 dynamic weather and the phased launch-location catalogue.
 - More vehicle variants, scenarios, engine failures and inspection content.
 **Exit:** cohesive playable sandbox with all core loops accessible.
 
@@ -598,7 +598,7 @@ This section records explicit user decisions resolving conflicts found during a 
 
 1. **Four persistent Worlds:** V1 must provide four independently persistent Earth-based sandbox Worlds/save states. Each retains its own state. This is not a career mode, replay system or a set of different planets.
 2. **Launch locations:** retain the full researched launch-location catalogue in project data and UI models. Release locations in phases. Starbase is the initial playable site; do not delete other researched locations because they are not in the first release.
-3. **Strict 2D presentation:** simulation, vehicle rendering, camera and orbital/trajectory map remain 2D. Use sprite-based vehicles and 2D camera modes. No 2.5D/3D scenes, 3D physics or 360-degree free camera. The earlier 360-degree orbital-camera idea is superseded by this explicit 2D decision.
+3. **Strict 2D presentation:** simulation, camera and orbital/trajectory map remain strictly 2D. Use sprite-based vehicles and 2D camera modes. Retain the already specified sprite-based 2.5D visual depth cues (layered sprites, directional views, axial-roll sheets and material shading); these are not 3D scenes, meshes, cameras or physics. No 360-degree free camera. The earlier 360-degree orbital-camera idea is superseded by this explicit 2D-camera decision.
 4. **Advanced dynamic weather:** weather is required in V1, not deferred. Implement a mobile-bounded, time-varying 2D weather model with wind/gust fields, atmospheric and visibility conditions, moving cloud/weather layers and launch/recovery constraints. Weather must affect relevant flight, aerodynamic and recovery calculations, not be visual-only. Full CFD, real-time ocean fluid simulation and volumetric 3D cloud rendering remain out of scope unless separately approved.
 
 ### Vehicle research and data requirements

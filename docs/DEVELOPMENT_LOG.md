@@ -52,3 +52,12 @@ Chronological project record. **Append new entries; do not erase or rewrite hist
 - Not run / unverified:
 - Decisions and rationale:
 - Remaining work / next exact action:
+
+## 2026-12-08 — Clarification: 2D camera with existing 2.5D sprite presentation
+
+- Starting branch/HEAD: development / 75baadebbc382d5d3fcd0005dbac315538f2b381.
+- During final consistency review, identified that the user's selected decision was to retain a strict 2D camera and orbital map, not to remove the already approved sprite-based 2.5D visual depth cues.
+- Corrected AGENTS.md, DEVELOPMENT_PLAN.md, AI_HANDOVER.md, AI_INSTRUCTIONS.md and VEHICLE_COMPLETION_MATRIX.md to preserve layered/directional sprite depth cues and axial-roll sheets while prohibiting 3D scenes, meshes, cameras, physics and a 360-degree free camera.
+- Also reconciled the older V1 scope bullets in DEVELOPMENT_PLAN.md: four persistent Earth-based Worlds and V1 dynamic weather are no longer listed as excluded; Starbase is the first playable location and the full location catalogue releases in phases.
+- CI #1059 (ID 48186346329) on the preceding documentation commit 75baadebbc382d5d3fcd0005dbac315538f2b381 was IN PROGRESS at the time of this correction. Run #1058 remains a confirmed failure. No tests were executed by this documentation correction.
+- This is a documentation clarification only; no gameplay implementation or QA status is promoted.

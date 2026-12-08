@@ -2,22 +2,22 @@
 
 This is the durable register of executed test/build/CI/device results. **Append results; never delete a failure after a later fix.** Link to raw GitHub Actions runs and commits wherever possible.
 
-## Latest observed checkpoint before scope update — 2026-12-08 23:13 UTC
+## Latest observed checkpoint before 2D/2.5D clarification — 2026-12-08 23:24 UTC
 
 | Field | Value |
 |---|---|
 | Branch | `development` |
 | Last source-code commit in current history | `20c2bdfe9e399505b5d92a74621b9d4e69c6dde8` |
-| Current documentation HEAD before this refresh | `188b3ca898c078fb831debf6ddff537d6bfc5a78` |
-| Latest observed workflow | Android and QA Foundation #1058 |
-| Run ID | `48184394359` |
-| Result at observation | **FAILED** |
-| Run URL | https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48184394359 |
+| Current documentation HEAD before this refresh | `75baadebbc382d5d3fcd0005dbac315538f2b381` |
+| Latest observed workflow | Android and QA Foundation #1059 |
+| Run ID | `48186346329` |
+| Result at observation | **IN PROGRESS** |
+| Run URL | https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48186346329 |
 | Previous source validation | #1045, ID `48178459007`, **FAILED** |
 | Physical Galaxy A15 test | Not established |
 | Successful APK artifact | Not established |
 
-Runs #1046–#1057 were cancelled/superseded during successive documentation commits. These are not test passes or source-code regressions. Run #1058 on HEAD failed at the end-to-end mission assertion (details below). This documentation refresh may trigger another workflow run; always query GitHub for the actual latest state before relying on this snapshot.
+Runs #1046–#1057 were cancelled/superseded during successive documentation commits. Run #1058 failed on the end-to-end mission assertion (details below). Run #1059 was IN PROGRESS on the documentation HEAD at the time of this checkpoint. This correction may trigger another workflow run; always query GitHub for the actual latest state.
 
 ## 2026-12-08 — Android and QA Foundation #1058 — FAIL
 
@@ -83,3 +83,10 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 - Artifacts:
 - Follow-up / regression test:
 - Verified by / notes:
+
+## 2026-12-08 — Documentation clarification: 2D camera and sprite depth cues
+
+- Starting branch/commit: development / 75baadebbc382d5d3fcd0005dbac315538f2b381.
+- Clarified the approved camera decision: strict 2D simulation, 2D camera and 2D orbital map remain; existing sprite-based 2.5D visual depth cues are retained. No 3D scenes/meshes/cameras/physics or 360-degree free camera.
+- Reconciled old plan bullets so four persistent Worlds and advanced dynamic weather are V1 requirements, while Starbase remains the first playable location and other catalogue locations are phased.
+- Tests/builds executed for this documentation clarification: none. Run #1059 was still in progress on the parent documentation commit when observed; it does not validate this correction commit.

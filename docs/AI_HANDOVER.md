@@ -10,8 +10,8 @@
 - Last repository HEAD inspected before this scope-reconciliation update: `188b3ca898c078fb831debf6ddff537d6bfc5a78`. This update will create a new documentation commit; refresh branch HEAD after it is committed.
 - Latest source-code commit currently identified: `20c2bdfe9e399505b5d92a74621b9d4e69c6dde8` (8 Dec 2026, 22:37 UTC).
 - Commits after the source-code commit are documentation-only handover/logging updates. No later simulation/vehicle source changes were found in the checked commit history.
-- Latest workflow observed before this update: [#1058](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48184394359), run ID `48184394359`, on commit `188b3ca898c078fb831debf6ddff537d6bfc5a78`; conclusion **FAILED**. The same end-to-end Ship touchdown assertion failed again; see QA register. This documentation commit is not yet tested.
-- Runs #1052–#1057 were cancelled/superseded during successive documentation pushes. Run #1058 is the latest observed completed run and failed on the same mission assertion. No APK artifact was produced.
+- Latest workflow observed before this correction: [#1059](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48186346329), run ID `48186346329`, on documentation commit `75baadebbc382d5d3fcd0005dbac315538f2b381`; status **IN PROGRESS** at observation. Previous run #1058 failed on the repeated Ship touchdown assertion; see QA register. This correction commit is not yet tested.
+- Runs #1052–#1057 were cancelled/superseded during successive documentation pushes. Run #1058 completed with failure on the same mission assertion and produced no APK; #1059 was in progress at the latest observation.
 - Previous source validation [#1045](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48178459007) **FAILED** on source commit `20c2bdfe9e399505b5d92a74621b9d4e69c6dde8`.
 - No successful APK artifact or physical Galaxy A15 device validation has been established.
 - This documentation refresh creates another commit and may trigger CI asynchronously. No result for that new commit is recorded in this snapshot. **Refresh branch HEAD and latest workflow runs before continuing**; do not assume any pending/in-progress run above validates the current HEAD.
@@ -46,7 +46,7 @@ These decisions were explicitly confirmed by the user after auditing prior chats
 
 - **Four persistent Worlds:** four independent persistent Earth-based sandbox saves in V1; no career or replay mode implied.
 - **Launch locations:** retain the full researched location catalogue and release sites in phases. Starbase is the initial playable location.
-- **Camera/rendering:** strict 2D simulation, sprite rendering, 2D camera and separate 2D orbital/trajectory map. No 2.5D/3D scene, 3D physics or 360-degree free camera.
+- **Camera/rendering:** strict 2D simulation, 2D camera and separate 2D orbital/trajectory map. Preserve the existing sprite-based 2.5D visual depth cues; no 3D scene, mesh, camera, physics or 360-degree free camera.
 - **Weather:** advanced dynamic weather is a V1 requirement. Build a bounded 2D weather/atmosphere model (wind/gusts, changing atmospheric and visibility conditions, moving cloud/weather layers, launch/recovery constraints) that affects relevant flight physics. Full CFD, real-time fluid oceans and volumetric 3D clouds are not implied.
 - Android is portrait-only at 720×1280, ARM64; retain stable 30 FPS as the acceptance floor and 60 FPS as the optimisation target.
 - Ten priority research families: Saturn V, Falcon 9, Falcon Heavy, Titan II GLV, Soyuz, N1, New Glenn, New Shepard, Neutron and Electron. This is not the full catalogue limit.

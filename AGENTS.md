@@ -1,7 +1,7 @@
 # Development Agent Rules
 
 ## Product direction
-Build Asterion as an Android-first, strict 2D sprite-based, physics-driven spaceflight sandbox. The approved direction includes a 2D orbital/trajectory map, four persistent Earth-based Worlds, a phased launch-location catalogue and advanced dynamic weather in V1. Read `docs/DEVELOPMENT_PLAN.md` before proposing implementation.
+Build Asterion as an Android-first, 2D physics-driven spaceflight sandbox with a strict 2D camera and orbital/trajectory map, using the approved sprite-based 2.5D visual depth cues, four persistent Earth-based Worlds, a phased launch-location catalogue and advanced dynamic weather in V1. Read `docs/DEVELOPMENT_PLAN.md` before proposing implementation.
 
 ## Work discipline
 - Work only on `development` or a specifically approved child branch.
@@ -66,7 +66,7 @@ This is mandatory even when work is incomplete or a test fails. Never claim the 
 
 - V1 requires four independently persistent Earth-based sandbox Worlds/save states. This does not imply career mode, replay mode or four different planets.
 - Keep the full researched launch-location catalogue in project data; release locations in phases. Starbase is the initial playable location.
-- Keep strict 2D simulation, sprite rendering, 2D camera presentation and a separate 2D orbital/trajectory map. No 2.5D/3D scenes, 3D physics or 360-degree free camera.
+- Keep strict 2D simulation, 2D camera presentation and a separate 2D orbital/trajectory map. Preserve the existing sprite-based 2.5D visual depth cues; do not introduce 3D scenes, meshes, 3D cameras, 3D physics or a 360-degree free camera.
 - Advanced dynamic weather is a V1 requirement. Implement mobile-bounded, time-varying 2D wind/gust and atmospheric/visibility fields, moving cloud/weather layers and launch/recovery constraints. Weather must affect relevant flight and recovery calculations, not visuals alone. Full CFD, real-time fluid simulation and volumetric 3D clouds are not implied.
 - Research and catalogue the full vehicle family/variant set. Ten families are priority deep-research targets, not a cap on the catalogue. Audit reported totals such as 41 variants and 67 profiles against actual data and runtime registration before reporting them as facts.
 - Technical dossiers must source dimensions, mass, propellant, engines, thrust/ISP, staging, performance, mission and recovery data. Classify evidence and digitise historical telemetry only where traceable source data exists.

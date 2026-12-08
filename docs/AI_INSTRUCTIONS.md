@@ -82,7 +82,7 @@ Do not fabricate missing details. Mark unknown values as unknown and return late
 
 ## 4. Engineering and project constraints
 
-- Follow docs/DEVELOPMENT_PLAN.md; current approved scope is Android-first Godot 4.x, strict 2D simulation/rendering and a separate 2D orbital/trajectory map. No 2.5D/3D camera, scene or physics.
+- Follow docs/DEVELOPMENT_PLAN.md; current approved scope is Android-first Godot 4.x, strict 2D simulation/camera and a separate 2D orbital/trajectory map, while retaining the approved sprite-based 2.5D visual depth cues. No 3D scenes, meshes, cameras or physics.
 - Use SI units internally and fixed-step simulation.
 - Keep physics, rendering, UI and content data separated.
 - Preserve deterministic regression tests.
