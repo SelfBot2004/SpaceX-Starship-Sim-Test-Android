@@ -12,6 +12,8 @@ var content_registry = ContentRegistryModel.new()
 var rocket_input: OptionButton
 var launchpad_input: OptionButton
 var mission_profile_input: OptionButton
+var catalog_family_input: OptionButton
+var catalog_variant_input: OptionButton
 var flight_view: Control
 var throttle_control: HSlider
 var pitch_control: HSlider
@@ -170,7 +172,25 @@ func _build_playable_console() -> void:
 	mission_profile_input = OptionButton.new()
 	mission_profile_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	profile_row.add_child(mission_profile_input)
+	var catalog_row := HFlowContainer.new()
+	catalog_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	controls.add_child(catalog_row)
+	var catalog_family_label := Label.new()
+	catalog_family_label.text = "CATALOGUE FAMILY"
+	catalog_row.add_child(catalog_family_label)
+	catalog_family_input = OptionButton.new()
+	catalog_family_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	catalog_row.add_child(catalog_family_input)
+	var catalog_variant_label := Label.new()
+	catalog_variant_label.text = "VARIANT"
+	catalog_row.add_child(catalog_variant_label)
+	catalog_variant_input = OptionButton.new()
+	catalog_variant_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	catalog_row.add_child(catalog_variant_input)
 	_populate_content_selectors()
+	_populate_catalog_family_selector()
+	catalog_family_input.item_selected.connect(_on_catalog_family_selected)
+	catalog_variant_input.item_selected.connect(_on_catalog_variant_selected)
 	rocket_input.item_selected.connect(_on_rocket_selected)
 	launchpad_input.item_selected.connect(_on_launchpad_selected)
 	mission_profile_input.item_selected.connect(_on_mission_profile_selected)
@@ -309,6 +329,38 @@ func _layout_mobile_ui() -> void:
 	controls_panel.offset_bottom = -side_margin
 
 
+func _populate_catalog_family_selector() -> void:
+	catalog_family_input.clear()
+	catalog_family_input.add_item("Standard content vehicle")
+	catalog_family_input.set_item_metadata(0, "")
+	for family_id in content_registry.vehicle_catalog.family_ids():
+		var family: Dictionary = content_registry.vehicle_catalog.families[family_id]
+		catalog_family_input.add_item(str(family.get("display_name", family_id)))
+		catalog_family_input.set_item_metadata(catalog_family_input.item_count - 1, family_id)
+	catalog_family_input.select(0)
+	_populate_catalog_variant_selector()
+
+func _populate_catalog_variant_selector() -> void:
+	catalog_variant_input.clear()
+	var family_id := _selected_content_id(catalog_family_input)
+	if family_id.is_empty():
+		catalog_variant_input.add_item("Select a family")
+		catalog_variant_input.set_item_disabled(0, true)
+		return
+	for variant_id in content_registry.vehicle_catalog.variant_ids_for_family(family_id):
+		var variant: Dictionary = content_registry.vehicle_catalog.variants[variant_id]
+		catalog_variant_input.add_item(str(variant.get("display_name", variant_id)))
+		catalog_variant_input.set_item_metadata(catalog_variant_input.item_count - 1, variant_id)
+	if catalog_variant_input.item_count > 0:
+		catalog_variant_input.select(0)
+
+func _on_catalog_family_selected(_index: int) -> void:
+	_populate_catalog_variant_selector()
+	_apply_selected_configuration()
+
+func _on_catalog_variant_selected(_index: int) -> void:
+	_apply_selected_configuration()
+
 func _populate_content_selectors() -> void:
 	rocket_input.clear()
 	for rocket_id in content_registry.rocket_ids():
@@ -359,6 +411,25 @@ func _apply_selected_configuration() -> bool:
 	var rocket: Dictionary = content_registry.rockets[rocket_id]
 	var pad: Dictionary = content_registry.launchpads[pad_id]
 	var profile: Dictionary = content_registry.mission_profiles[profile_id]
+	var selected_catalog_variant_id := _selected_content_id(catalog_variant_input)
+	if not selected_catalog_variant_id.is_empty():
+		var catalog_result: Dictionary = content_registry.resolve_vehicle_variant_runtime(selected_catalog_variant_id)
+		if not bool(catalog_result.get("valid", false)):
+			status_label.text = "VEHICLE NOT FLIGHT-READY — %s" % str(catalog_result.get("reason", "Missing verified physical data"))
+			return false
+		var catalog_features: Array = profile.get("features", [])
+		var catalog_validation: Dictionary = content_registry.validate_configuration(rocket_id, pad_id, catalog_features)
+		if not bool(catalog_validation.get("valid", false)):
+			status_label.text = "MISSION LOADOUT REJECTED — %s" % str(catalog_validation.get("reason", "Invalid mission features"))
+			return false
+		var catalog_pack_versions: Dictionary = content_registry.pack_versions_for_definitions([pad, profile])
+		if not simulator.configure_catalog_content(selected_catalog_variant_id, catalog_result.get("runtime", {}), pad, profile_id, catalog_features, catalog_pack_versions):
+			status_label.text = "CATALOGUE VEHICLE ASSEMBLY REJECTED"
+			return false
+		flight_view.set("simulator", simulator)
+		_sync_tower_selection_controls()
+		status_label.text = "READY — %s / %s" % [catalog_result.get("assembly", {}).get("display_name", selected_catalog_variant_id), pad.get("display_name", pad_id)]
+		return true
 	var selected_features: Array = profile.get("features", [])
 	var validation: Dictionary = content_registry.validate_configuration(rocket_id, pad_id, selected_features)
 	if not bool(validation.get("valid", false)):
