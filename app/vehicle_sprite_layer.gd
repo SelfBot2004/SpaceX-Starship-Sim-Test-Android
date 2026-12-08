@@ -17,6 +17,7 @@ var _powered := false
 var _propellant_kg := 0.0
 var _throttle := 0.0
 var _simulation_time_s := 0.0
+var _variant_id := ""
 
 func _ready() -> void:
 	light_mask = 2
@@ -30,7 +31,7 @@ func _ready() -> void:
 	sunlight.shadow_enabled = false
 	add_child(sunlight)
 
-func configure(center: Vector2, attitude: float, axial_roll: float, is_booster: bool, powered: bool, propellant_kg: float, throttle: float, camera_scale: float, simulation_time_s: float) -> void:
+func configure(center: Vector2, attitude: float, axial_roll: float, is_booster: bool, powered: bool, propellant_kg: float, throttle: float, camera_scale: float, simulation_time_s: float, variant_id: String = "") -> void:
 	position = center
 	rotation = -attitude
 	scale = Vector2.ONE * camera_scale
@@ -40,23 +41,42 @@ func configure(center: Vector2, attitude: float, axial_roll: float, is_booster: 
 	_propellant_kg = propellant_kg
 	_throttle = clampf(throttle, 0.0, 1.0)
 	_simulation_time_s = simulation_time_s
+	_variant_id = variant_id
 	visible = true
 	queue_redraw()
 
 func _draw() -> void:
 	var row_y := FRAME_HEIGHT if _booster else 0.0
 	var source := Rect2(float(_frame) * FRAME_WIDTH, row_y, FRAME_WIDTH, FRAME_HEIGHT)
-	var destination := Rect2(-23.0, -65.0, 46.0, 130.0)
+	var destination := Rect2(-23.0, -60.0, 46.0, 120.0)
 	if _booster:
-		destination = Rect2(-21.0, -59.0, 42.0, 118.0)
+		destination = Rect2(-23.0, -83.0, 46.0, 166.0)
 	draw_texture_rect_region(VEHICLE_TEXTURE, destination, source)
 	draw_texture_rect_region(SURFACE_DETAIL_TEXTURE, destination, source)
 	if _booster:
-		draw_texture_rect_region(PARTS_TEXTURE, Rect2(-30.0, -24.0, 13.0, 27.0), Rect2(128.0, 64.0, 64.0, 64.0))
-		draw_texture_rect_region(PARTS_TEXTURE, Rect2(17.0, -24.0, 13.0, 27.0), Rect2(192.0, 64.0, 64.0, 64.0))
+		var is_v3_booster := _variant_id.contains("v3")
+		var fin_y := -7.0 if is_v3_booster else -22.0
+		var fin_width := 17.0 if is_v3_booster else 13.0
+		var fin_height := 31.0 if is_v3_booster else 27.0
+		draw_texture_rect_region(PARTS_TEXTURE, Rect2(-30.0, fin_y, fin_width, fin_height), Rect2(128.0, 64.0, 64.0, 64.0))
+		draw_texture_rect_region(PARTS_TEXTURE, Rect2(13.0, fin_y, fin_width, fin_height), Rect2(192.0, 64.0, 64.0, 64.0))
+		if is_v3_booster:
+			draw_colored_polygon(PackedVector2Array([Vector2(-5.0, -13.0), Vector2(5.0, -13.0), Vector2(3.0, 4.0), Vector2(-3.0, 4.0)]), Color(0.38, 0.42, 0.44))
 	else:
 		draw_texture_rect_region(PARTS_TEXTURE, Rect2(-27.0, 26.0, 12.0, 20.0), Rect2(192.0, 64.0, 64.0, 64.0))
 		draw_texture_rect_region(PARTS_TEXTURE, Rect2(15.0, 26.0, 12.0, 20.0), Rect2(256.0, 64.0, 64.0, 64.0))
+		var is_v3_ship := _variant_id.contains("v3")
+		var flap_color := Color(0.56, 0.59, 0.59) if is_v3_ship else Color(0.46, 0.49, 0.50)
+		draw_colored_polygon(PackedVector2Array([Vector2(-19.0, -40.0), Vector2(-9.0, -40.0), Vector2(-7.0, -22.0), Vector2(-17.0, -24.0)]), flap_color)
+		draw_colored_polygon(PackedVector2Array([Vector2(19.0, -40.0), Vector2(9.0, -40.0), Vector2(7.0, -22.0), Vector2(17.0, -24.0)]), flap_color)
+		draw_line(Vector2(-18.0, -22.0), Vector2(-12.0, -8.0), Color(0.24, 0.28, 0.30), 2.0)
+		draw_line(Vector2(18.0, -22.0), Vector2(12.0, -8.0), Color(0.24, 0.28, 0.30), 2.0)
+		if is_v3_ship:
+			draw_circle(Vector2(-13.0, 8.0), 2.2, Color(0.18, 0.22, 0.24))
+			draw_circle(Vector2(13.0, 8.0), 2.2, Color(0.18, 0.22, 0.24))
+			draw_line(Vector2(-10.0, 12.0), Vector2(10.0, 12.0), Color(0.56, 0.59, 0.58), 1.0)
+		else:
+			draw_rect(Rect2(-7.0, 4.0, 14.0, 10.0), Color(0.27, 0.30, 0.32))
 	for engine_index in range(3):
 		var engine_x := -12.0 + float(engine_index) * 12.0
 		draw_texture_rect_region(PARTS_TEXTURE, Rect2(engine_x - 4.0, 45.0, 8.0, 12.0), Rect2(320.0 + float(engine_index) * 64.0, 0.0, 64.0, 64.0))
