@@ -367,11 +367,11 @@ func _layout_mobile_ui() -> void:
 	var bottom := 30.0
 	var hud := get_node_or_null("TelemetryPanel") as PanelContainer
 	var dock := get_node_or_null("FlightControls") as PanelContainer
+	var hud_height := 110.0 if viewport_size.x < 600.0 else 92.0
+	var dock_height := clampf(viewport_size.y * 0.255, 310.0, 326.0)
 	if hud != null:
 		hud.position = Vector2(side, top)
-		var hud_height := 110.0 if viewport_size.x < 600.0 else 92.0
 		hud.size = Vector2(viewport_size.x - side * 2.0, hud_height)
-	var dock_height := clampf(viewport_size.y * 0.255, 310.0, 326.0)
 	if dock != null:
 		dock.offset_left = side
 		dock.offset_top = -dock_height - bottom
@@ -379,7 +379,7 @@ func _layout_mobile_ui() -> void:
 		dock.offset_bottom = -bottom
 	if advanced_panel != null:
 		advanced_panel.offset_left = side
-		advanced_panel.offset_top = 122.0
+		advanced_panel.offset_top = top + hud_height + 8.0
 		advanced_panel.offset_right = -side
 		advanced_panel.offset_bottom = -dock_height - bottom - 8.0
 
