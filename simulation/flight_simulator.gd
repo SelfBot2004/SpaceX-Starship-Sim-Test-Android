@@ -440,6 +440,8 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 			active.throttle = 0.0
 			vehicle.powered = false
 			stack.events.append({"event": "ENGINE_CUTOFF_PROPELLANT_DEPLETED", "stage_id": active.stage_id})
+			if plan_running:
+				_fail_current_plan_step("ENGINE_CUTOFF_PROPELLANT_DEPLETED", "Active stage propellant feed depleted before the current plan step completed")
 	_advance_plan_if_complete()
 	if landing_guidance_active and vehicle.position_m.y <= 0.5 and absf(vehicle.velocity_m_s.y) <= 2.0 and absf(vehicle.velocity_m_s.x) <= 2.0:
 		disengage_landing_guidance()
@@ -653,7 +655,6 @@ func _fail_current_plan_step(action: String, reason: String) -> void:
 	autopilot.disengage()
 	landing_guidance_active = false
 	orbital_guidance_active = false
-	booster_recovery_active = false
 	entry_guidance_active = false
 	vehicle.attitude_rate_limit_rad_s = 0.45
 
