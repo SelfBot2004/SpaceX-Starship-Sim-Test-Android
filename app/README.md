@@ -9,4 +9,4 @@ This directory contains the Android-first application bootstrap, diagnostics, fl
 - `diagnostics/`: local-first structured logs and diagnostic export.
 - `services/`: reserved for future settings, persistence and platform adapters.
 
-The mobile console currently replaces the original scrolling console at startup. A separate loading screen and main menu are not implemented yet.
+The application now starts with an offline branded main menu, routes through an asynchronous loading screen, and opens the portrait two-thumb flight console as a separate scene. The flight console offers AUTO, CLOSE and WIDE camera framing modes. Physical-device safe-area and touch validation remain pending.
