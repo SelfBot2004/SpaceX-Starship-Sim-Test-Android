@@ -48,4 +48,4 @@ The loading screen and main menu should use the same graphite/titanium/industria
 
 ## Current implementation status
 
-The SVG emblem and monochrome control styling are present. The requested branded loading screen and main menu are not implemented yet: the current main scene proceeds directly into the flight console. Do not describe the splash/menu experience as complete until it has its own scene, navigation flow and startup tests.
+The SVG emblem and monochrome control styling are implemented. The application entry scene is a branded main menu with a Start Flight action; this opens a separate branded loading screen that asynchronously loads the flight scene. Headless startup QA exercises the menu-to-loading-to-flight transition. This is a functional first-pass startup flow, not a cinematic animated intro.
