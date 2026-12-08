@@ -40,16 +40,20 @@ run_bounded() {
   return "$status"
 }
 
-# Tier 1: 15 seconds. Static checks only; no Godot import cost.
-if run_bounded "Micro QA / 15s" 15 bash -c '
-  set -e
-  git diff-tree --check --no-commit-id HEAD -- "*.gd" "*.sh" "*.yml" "*.yaml" "*.godot" "*.tscn"
-  test -s project.godot
-  test -s scenes/main.tscn
-  test -s app/mobile_flight_console.gd
-  test -s qa/run_headless_smoke.gd
-  bash -n qa/run_quick_qa.sh qa/run_regression_3m.sh qa/run_engine_performance_5m.sh qa/run_rapid_qa.sh
-'; then :; else failed=1; fi
+# Tier 1: four independent 15-second Micro QA passes. Static checks only;
+# each pass has its own hard timeout and ledger entry.
+for micro_run in 1 2 3 4; do
+  if (( failed != 0 )); then break; fi
+  if run_bounded "Micro QA / 15s / pass $micro_run of 4" 15 bash -c '
+    set -e
+    git diff-tree --check --no-commit-id HEAD -- "*.gd" "*.sh" "*.yml" "*.yaml" "*.godot" "*.tscn"
+    test -s project.godot
+    test -s scenes/main.tscn
+    test -s app/mobile_flight_console.gd
+    test -s qa/run_headless_smoke.gd
+    bash -n qa/run_quick_qa.sh qa/run_regression_3m.sh qa/run_engine_performance_5m.sh qa/run_rapid_qa.sh
+  '; then :; else failed=1; fi
+done
 
 # Tier 2: 30 seconds. Project import and startup smoke, sharing generated cache
 # with the remaining tiers. Import itself is bounded by this tier.
@@ -94,9 +98,11 @@ else
   record "Focused regression / 45s" "SKIPPED" 0 "earlier tier failed"
 fi
 
-# Tier 4: 2 minutes. Run every discovered regression test in bounded groups of
-# four. Parallelism reduces wall time; individual logs are retained for diagnosis.
-if (( failed == 0 )); then
+# Tier 4: optional 2-minute regression. The default rapid lane deliberately
+# stops at 45 seconds; set QA_INCLUDE_2M=1 only for the separate longer tier.
+if [[ "${QA_INCLUDE_2M:-0}" != "1" ]]; then
+  record "Mini regression / 2m" "SKIPPED" 0 "excluded from <=60s rapid QA request"
+elif (( failed == 0 )); then
   tier_start=$SECONDS
   mkdir -p artifacts/rapid-qa-logs
   batch_pids=()
@@ -178,4 +184,4 @@ if (( failed != 0 )); then
   echo "FAIL: rapid QA pipeline stopped after a failed or timed-out tier (${elapsed}s)"
   exit 1
 fi
-echo "PASS: all four rapid QA tiers completed (${elapsed}s)"
+echo "PASS: all enabled rapid QA tiers completed (${elapsed}s)"
