@@ -470,7 +470,9 @@ func _on_toggle_autopilot() -> void:
 	else:
 		simulator.set_manual_override(false)
 		autopilot_enabled = true
-		simulator.autopilot.engage(FlightAutopilot.Mode.GRAVITY_TURN, 80000.0)
+		var active = simulator.stack.active_stage()
+		var initial_throttle := active.throttle if active != null and active.engines_ignited else 0.0
+		simulator.autopilot.engage(FlightAutopilot.Mode.GRAVITY_TURN, 80000.0, initial_throttle)
 		status_label.text = "GRAVITY TURN AUTOPILOT ENGAGED"
 	_refresh_context_action()
 
