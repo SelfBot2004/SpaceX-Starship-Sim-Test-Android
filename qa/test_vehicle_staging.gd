@@ -31,6 +31,12 @@ func _run() -> void:
 	unarmed_upper_snapshot["hot_staging_armed"] = false
 	var unarmed_upper_restore := Stack.new()
 	_check(not unarmed_upper_restore.from_dict(unarmed_upper_snapshot), "Stack restore rejects an ignited upper stage without hot-staging armed")
+	var orphaned_upper_command: Dictionary = armed_snapshot.duplicate(true)
+	orphaned_upper_command["hot_staging_armed"] = false
+	orphaned_upper_command["stages"][1]["engines_ignited"] = false
+	orphaned_upper_command["stages"][1]["throttle"] = 0.1
+	var orphaned_upper_restore := Stack.new()
+	_check(not orphaned_upper_restore.from_dict(orphaned_upper_command), "Stack restore rejects upper-stage throttle commands without hot-staging armed")
 	var thrusting_upper_snapshot: Dictionary = armed_snapshot.duplicate(true)
 	thrusting_upper_snapshot["stages"][1]["throttle"] = 0.1
 	var thrusting_upper_restore := Stack.new()
