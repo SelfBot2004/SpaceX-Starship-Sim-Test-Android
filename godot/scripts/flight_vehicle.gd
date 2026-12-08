@@ -915,6 +915,86 @@ func _variant_landing_allowed() -> bool:
 	return false
 
 
+
+func _profile_stage_transition(next_order: int) -> Dictionary:
+	for transition in active_flight_sequence_template.get("stage_transitions", []):
+		if int(transition.get("from_stage_order", -1)) == active_stage_order and int(transition.get("to_stage_order", -1)) == next_order:
+			return transition
+	return {}
+
+
+func _profile_stage_transition_due(next_order: int, fallback_altitude_m: float) -> bool:
+	var transition := _profile_stage_transition(next_order)
+	if not transition.is_empty():
+		if transition.get("t_plus_s", null) != null:
+			return mission_elapsed_s >= float(transition.get("t_plus_s", 0.0))
+		if transition.get("altitude_m", null) != null:
+			return get_altitude_m() >= float(transition.get("altitude_m", fallback_altitude_m))
+	return get_altitude_m() >= fallback_altitude_m
+
+
+func _advance_profile_events() -> void:
+	var events: Array = active_flight_sequence_template.get("events", [])
+	while next_sequence_event_index < events.size():
+		var event: Dictionary = events[next_sequence_event_index]
+		if not event.has("t_plus_s") or event.get("t_plus_s", null) == null:
+			next_sequence_event_index += 1
+			continue
+		if mission_elapsed_s < float(event.get("t_plus_s", 0.0)):
+			break
+		_execute_profile_event(event)
+		next_sequence_event_index += 1
+
+
+func _execute_profile_event(event: Dictionary) -> void:
+	var action := str(event.get("action", ""))
+	var event_name := str(event.get("event", "FLIGHT_EVENT"))
+	last_flight_event = event_name
+	last_flight_event_detail = "profile=%s;T_plus_s=%.2f;action=%s;altitude_m=%.1f" % [str(active_flight_sequence_profile.get("sequence_template_id", "")), float(event.get("t_plus_s", mission_elapsed_s)), action, get_altitude_m()]
+	flight_event_sequence += 1
+	match action:
+		"CENTER_ENGINE_CUTOFF":
+			if int(event.get("stage_order", active_stage_order)) == active_stage_order and not engine_running.is_empty():
+				engine_running[0] = false
+		"OUTBOARD_ENGINE_CUTOFF", "ENGINE_CUTOFF", "BOOSTER_CUTOFF":
+			if int(event.get("stage_order", active_stage_order)) == active_stage_order:
+				shutdown_all_engines()
+		"STAGE_IGNITION":
+			if int(event.get("stage_order", active_stage_order)) == active_stage_order:
+				for i in range(engine_running.size()): engine_running[i] = true
+		"UPPER_STAGE_RESTART":
+			if int(event.get("stage_order", active_stage_order)) == active_stage_order:
+				for i in range(engine_running.size()): engine_running[i] = true
+				if selected_flight_type == "LUNAR_INJECTION":
+					autopilot_phase = "LUNAR_INJECTION"
+					throttle_command = 1.0
+		"BOOSTBACK_BURN":
+			autopilot_phase = "BOOSTBACK"
+			for i in range(engine_running.size()): engine_running[i] = true
+		"BOOSTER_COAST", "RECOVERY_COAST", "GRID_FIN_GUIDANCE":
+			shutdown_all_engines()
+			if selected_autopilot_mode in ["BOOSTER_RECOVERY", "MULTI_CORE_RECOVERY", "EXPERIMENTAL_BOOSTER_RECOVERY"]:
+				autopilot_phase = "ENTRY"
+		"ENTRY_BURN":
+			for i in range(engine_running.size()): engine_running[i] = true
+			autopilot_phase = "ENTRY"
+		"LANDING_BURN", "BOOSTER_LANDING_BURN":
+			for i in range(engine_running.size()): engine_running[i] = true
+			autopilot_phase = "LANDING"
+		"BOOSTER_CAPTURE", "SHIP_CAPTURE", "CAPSULE_LANDED":
+			shutdown_all_engines()
+			autopilot_phase = "LANDED"
+			touchdown_detected = true
+		"CAPSULE_DESCENT", "CAPSULE_PARACHUTE":
+			shutdown_all_engines()
+			autopilot_phase = "PARACHUTE_DESCENT"
+		"ORBIT_INSERTION":
+			orbital_insertion_complete = true
+		"LUNAR_INJECTION":
+			shutdown_all_engines()
+			autopilot_phase = "LUNAR_TRANSFER"
+
+
 func _variant_stage_orders() -> Array[int]:
 	var orders: Array[int] = []
 	for stage in variant_config.get("stages", []):
