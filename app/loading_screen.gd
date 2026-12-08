@@ -6,6 +6,7 @@ const EMBLEM: Texture2D = preload("res://assets/branding/asterion_rocket_mark.sv
 
 var progress_bar: ProgressBar
 var status_label: Label
+var back_button: Button
 var request_started := false
 var scene_transition_started := false
 var elapsed_s := 0.0
@@ -85,6 +86,13 @@ func _build_loading_screen() -> void:
 	progress_bar.custom_minimum_size = Vector2(220.0, 8.0)
 	progress_bar.show_percentage = false
 	layout.add_child(progress_bar)
+	back_button = Button.new()
+	back_button.name = "ReturnToMenu"
+	back_button.text = "RETURN TO MAIN MENU"
+	back_button.custom_minimum_size = Vector2(220.0, 48.0)
+	back_button.visible = false
+	back_button.pressed.connect(_return_to_menu)
+	layout.add_child(back_button)
 
 func _show_error(message: String) -> void:
 	request_started = false
@@ -92,5 +100,12 @@ func _show_error(message: String) -> void:
 		status_label.text = message
 	if progress_bar != null:
 		progress_bar.value = 0.0
+	if back_button != null:
+		back_button.visible = true
 	push_error(message)
 	Diagnostics.error("app", "Flight scene loading failed", {"message": message})
+
+func _return_to_menu() -> void:
+	var error := get_tree().change_scene_to_file("res://scenes/main.tscn")
+	if error != OK:
+		_show_error("MAIN MENU LOAD FAILED — " + error_string(error))
