@@ -160,22 +160,46 @@ func _run_one_flight(run_index: int, max_ticks: int, output_dir: String) -> Dict
 	var samples: Array = simulator.flight_recorder.samples
 	var telemetry_valid := not samples.is_empty()
 	if telemetry_valid:
-		var first_sample: Dictionary = samples[0]
-		for key in REQUIRED_TELEMETRY:
-			if not first_sample.has(key):
+		var previous_time_s := -INF
+		for sample_index in range(samples.size()):
+			var sample_variant = samples[sample_index]
+			if not sample_variant is Dictionary:
 				telemetry_valid = false
-				failure_reason = "MISSING_TELEMETRY_FIELD_" + str(key).to_upper()
+				failure_reason = "TELEMETRY_SAMPLE_NOT_OBJECT_%d" % sample_index
 				break
-		if telemetry_valid:
-			for sample_variant in samples:
-				if not sample_variant is Dictionary:
+			var sample: Dictionary = sample_variant
+			for key in REQUIRED_TELEMETRY:
+				if not sample.has(key):
 					telemetry_valid = false
+					failure_reason = "MISSING_TELEMETRY_FIELD_" + str(key).to_upper()
 					break
-				var sample: Dictionary = sample_variant
-				for key in ["time_s", "altitude_m", "dynamic_pressure_pa", "propellant_kg", "mass_kg", "throttle"]:
-					if sample.has(key) and not is_finite(float(sample[key])):
-						telemetry_valid = false
+			if not telemetry_valid:
+				break
+			for key in ["time_s", "altitude_m", "dynamic_pressure_pa", "propellant_kg", "mass_kg", "throttle", "attitude_deg", "angular_velocity_dps"]:
+				if not is_finite(float(sample[key])):
+					telemetry_valid = false
 					failure_reason = "NON_FINITE_TELEMETRY_" + str(key).to_upper()
+					break
+			if not telemetry_valid:
+				break
+			var sample_time_s := float(sample["time_s"])
+			if sample_time_s < previous_time_s:
+				telemetry_valid = false
+				failure_reason = "NON_MONOTONIC_TELEMETRY_TIME"
+				break
+			previous_time_s = sample_time_s
+			for key in ["position_m", "velocity_mps", "acceleration_mps2"]:
+				var vector_value = sample[key]
+				if not vector_value is Array or vector_value.size() < 2:
+					telemetry_valid = false
+					failure_reason = "INVALID_TELEMETRY_VECTOR_" + str(key).to_upper()
+					break
+				for component in vector_value:
+					if not is_finite(float(component)):
+						telemetry_valid = false
+						failure_reason = "NON_FINITE_TELEMETRY_VECTOR_" + str(key).to_upper()
+						break
+				if not telemetry_valid:
 					break
 	if not telemetry_valid:
 		status = "INVALID"
