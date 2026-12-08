@@ -830,6 +830,8 @@ func from_dict(data: Dictionary) -> bool:
 	var saved_step_index := int(data.get("current_step_index", 0))
 	if saved_booster_separated != (restored_booster != null):
 		return false
+	if saved_booster_separated != (restored_stack.active_stage_index > 0):
+		return false
 	if saved_booster_caught and not saved_booster_separated:
 		return false
 	if saved_booster_recovery_active and (restored_booster == null or saved_booster_caught):
