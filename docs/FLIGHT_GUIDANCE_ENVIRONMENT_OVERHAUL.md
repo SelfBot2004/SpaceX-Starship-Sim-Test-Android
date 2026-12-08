@@ -1,0 +1,36 @@
+# Asterion flight guidance and environment foundation
+
+## Scope
+
+This branch adds a data-driven foundation for the next autopilot and flight-dynamics iteration. It is additive: the existing controller remains available while deterministic atmosphere profiles, a persistent launch-site catalogue and bounded QA recording are introduced.
+
+## Guidance data contract
+
+Guidance should consume a coherent state vector: local position and velocity; attitude, angular rate and acceleration; mass, propellant, thrust, specific impulse and engine state; atmospheric density, pressure, temperature, wind and dynamic pressure; orbital radius, gravity and target orbit; launch-site latitude, longitude, heading and surface rotation; flight phase and manual-override state.
+
+Commanded and achieved values must be recorded separately. A requested pitch or throttle is not proof that the vehicle achieved it.
+
+## Environment profiles
+
+The flight environment provides standard Earth, hot/low-density, cold/high-density, high-pressure, low-pressure, crosswind, turbulent-wind and vacuum profiles. These are deterministic QA inputs, not weather forecasts. Overrides are validated and clamped.
+
+The current flight model remains a simplified 2D local-plane model. These profiles do not make it a validated 3D atmosphere or CFD solver. Equations and coefficients require calibration against trusted reference data before physical-accuracy claims.
+
+## Flight research recorder
+
+The recorder samples at a configurable interval, stores event markers and enforces a bounded in-memory history. It performs no disk I/O during physics stepping. JSON export is explicit and intended for QA/research sessions, not player save files.
+
+## Persistent launch locations
+
+The global catalogue retains the original 13 sites and adds Vandenberg and Vostochny. Every facility points to one shared temporary SVG launchpad illustration. Vehicle-specific art can replace each image reference later without changing location identity or coordinates.
+
+Compatibility IDs are data mappings and some refer to future content placeholders. They do not assert that each rocket family is implemented or commercially cleared. Historical capabilities must be marked historical, not current. Validate each facility/vehicle pairing before enabling it in a playable loadout.
+
+## Next engineering stages
+
+1. Complete guidance/navigation/control separation and state estimation.
+2. Apply environment samples consistently to active vehicle and detached booster dynamics.
+3. Add planetary rotation to launch initial conditions and surface-relative telemetry.
+4. Build ascent, orbital insertion, entry, landing and recovery QA campaigns.
+5. Compare controller changes against deterministic baselines; never auto-tune from synthetic tests alone.
+6. Validate on the Galaxy A15. CI timing is not physical-device performance evidence.
