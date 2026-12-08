@@ -166,6 +166,7 @@ func telemetry() -> Dictionary:
 		"axial_roll_rate_dps": rad_to_deg(axial_roll_rate_rad_s),
 		"angular_acceleration_rad_s2": angular_acceleration_rad_s2,
 		"throttle": last_throttle_command,
+		"powered": powered,
 		"thrust_gimbal_deg": rad_to_deg(last_gimbal_command_rad),
 		"propellant_kg": propellant_kg,
 		"mass_kg": total_mass_kg(),
