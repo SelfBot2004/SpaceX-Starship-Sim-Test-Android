@@ -106,18 +106,18 @@ func _run() -> void:
 	staging_sim.ignite_active_stage(1.0)
 	staging_sim.arm_hot_staging()
 	staging_sim.step(1.0 / 60.0, 1.0, 0.0)
-	var pre_separation_mass := staging_sim.vehicle.total_mass_kg()
-	var pre_separation_velocity := staging_sim.vehicle.velocity_m_s
+	var pre_separation_mass: float = staging_sim.vehicle.total_mass_kg()
+	var pre_separation_velocity: Vector2 = staging_sim.vehicle.velocity_m_s
 	_check(staging_sim.stack.stages[1].propellant_mass_kg == 1200000.0, "Booster burn does not consume upper-stage propellant")
 	_check(staging_sim.separate_stage(2.0), "Simulator separates live booster stage")
 	_check(staging_sim.booster_body != null, "Detached booster receives its own flight body")
 	_check(staging_sim.vehicle.total_mass_kg() < pre_separation_mass, "Ship mass drops to upper-stage mass after separation")
-	var separated_relative_speed := staging_sim.booster_body.velocity_m_s.distance_to(staging_sim.vehicle.velocity_m_s)
+	var separated_relative_speed: float = staging_sim.booster_body.velocity_m_s.distance_to(staging_sim.vehicle.velocity_m_s)
 	_check(is_equal_approx(separated_relative_speed, 2.0), "Stage separation produces the configured relative separation speed")
-	var booster_mass_after := staging_sim.booster_body.total_mass_kg()
-	var ship_mass_after := staging_sim.vehicle.total_mass_kg()
-	var momentum_after := staging_sim.booster_body.velocity_m_s * booster_mass_after + staging_sim.vehicle.velocity_m_s * ship_mass_after
-	var expected_momentum := pre_separation_velocity * (booster_mass_after + ship_mass_after)
+	var booster_mass_after: float = staging_sim.booster_body.total_mass_kg()
+	var ship_mass_after: float = staging_sim.vehicle.total_mass_kg()
+	var momentum_after: Vector2 = staging_sim.booster_body.velocity_m_s * booster_mass_after + staging_sim.vehicle.velocity_m_s * ship_mass_after
+	var expected_momentum: Vector2 = pre_separation_velocity * (booster_mass_after + ship_mass_after)
 	_check(momentum_after.distance_to(expected_momentum) < 0.01, "Stage separation conserves linear momentum")
 	_check(staging_sim.stack.active_stage().stage_id == "starship", "Ship becomes active after staging")
 	_check(staging_sim.stack.active_stage().engines_ignited, "Hot-staged upper stage remains ignited after separation")
@@ -140,7 +140,7 @@ func _run() -> void:
 	_check(restored_stage_sim.stack.active_stage().stage_id == "starship", "Active ship stage survives flight snapshot restore")
 	_check(restored_stage_sim.telemetry_history.size() == staging_sim.telemetry_history.size(), "Flight telemetry history survives snapshot restore")
 	_check(restored_stage_sim.stack.events.size() == staging_sim.stack.events.size(), "Mission event journal survives snapshot restore")
-	var booster_start_altitude := staging_sim.booster_body.position_m.y
+	var booster_start_altitude: float = staging_sim.booster_body.position_m.y
 	staging_sim.step(1.0 / 60.0, 0.0, 0.0)
 	_check(staging_sim.booster_body.position_m.y <= booster_start_altitude + 1.0, "Detached booster continues independent ballistic simulation")
 	var engine_out_sim = Simulator.new()
