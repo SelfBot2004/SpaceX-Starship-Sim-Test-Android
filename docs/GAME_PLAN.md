@@ -1693,3 +1693,19 @@ The separate Godot Android export pipeline has succeeded. The ARM64 debug APK wa
 - APK SHA-256: `e95a65accbeec9cdc03a2dc5864d64f5bfc5d9da5101070007bd252ceae6bf31`
 
 The Android APK is a standalone Godot test app, not a merge into the original Kotlin title-screen/diagnostics app. The build was CI-exported and signature-verified; it has not yet been installed or manually tested on the Galaxy A15 5G. Device performance, touch layout, graphics correctness and real-time autopilot flight/landing remain user/device verification gates.
+
+
+## 20.28 Asterion application shell and screen architecture (8 December 2026)
+
+A first connected application shell now surrounds the Godot 3D flight-test prototype.
+
+- Shared Asterion theme tokens are defined in `godot/scripts/asterion_theme.gd`.
+- `godot/scripts/asterion_navigation.gd` provides Hangar, Build, Mission, Map and Review destinations, plus a focused Flight mode with a persistent return control.
+- Hangar presents the available test vehicle and its actual prototype capability summary.
+- Build reads and structurally validates the live vehicle configuration.
+- Mission exposes the supported vertical automated test profile and manual flight entry.
+- Map presents current local test-range telemetry and clearly identifies orbital mapping as unavailable.
+- Review retains the latest available flight-state snapshot.
+- Main-scene wiring connects navigation to the existing vehicle and HUD without changing flight physics.
+
+The implementation intentionally does not claim that full modular construction, multiple saved craft, orbital planning, payload operations, trajectory maps, mission replay or detailed event review are complete. Those require their corresponding simulation systems. See [Asterion UI/UX Implementation](ASTERION_UI_UX_IMPLEMENTATION.md) for the implementation boundary and validation plan.
