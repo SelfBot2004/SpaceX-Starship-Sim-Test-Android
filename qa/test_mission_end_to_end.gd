@@ -18,8 +18,11 @@ func _run() -> void:
 	var booster_recovery_seen := false
 	var booster_catch_seen := false
 	var maximum_altitude_m := 0.0
+	var last_sample: Dictionary = {}
+	var step_transition_log: Array[Dictionary] = []
 	for tick in range(90000):
 		var sample: Dictionary = simulator.step(0.1)
+		last_sample = sample
 		var phase := str(sample.get("phase", "UNKNOWN"))
 		orbital_guidance_seen = orbital_guidance_seen or bool(sample.get("orbital_guidance_active", false))
 		entry_guidance_seen = entry_guidance_seen or bool(sample.get("entry_guidance_active", false))
@@ -29,6 +32,7 @@ func _run() -> void:
 		if phase != last_phase:
 			phase_changes.append(phase)
 			last_phase = phase
+			step_transition_log.append({"time_s": simulator.vehicle.simulation_time_s, "phase": phase, "plan_step": simulator.current_step_index, "altitude_m": simulator.vehicle.position_m.y, "horizontal_speed_m_s": simulator.vehicle.velocity_m_s.x, "vertical_speed_m_s": simulator.vehicle.velocity_m_s.y, "propellant_kg": simulator.vehicle.propellant_kg})
 		if not simulator.plan_running and simulator.vehicle.position_m.y <= 0.5 and simulator.vehicle.velocity_m_s.length() <= 2.0:
 			landed = true
 			break
@@ -54,6 +58,20 @@ func _run() -> void:
 		"booster_catch_seen": booster_catch_seen,
 		"maximum_altitude_m": maximum_altitude_m,
 		"plan_running": simulator.plan_running,
+		"plan_step": simulator.current_step_index,
+		"plan_error": simulator.plan_error,
+		"entry_guidance_active": simulator.entry_guidance_active,
+		"entry_guidance_phase": EntryGuidancePhaseName(simulator.entry_guidance.phase),
+		"ship_propellant_remaining_kg": simulator.vehicle.propellant_kg,
+		"ship_throttle_command": float(last_sample.get("control_commands", {}).get("throttle", -1.0)),
+		"ship_attitude_rad": simulator.vehicle.attitude_rad,
+		"ship_horizontal_speed_m_s": simulator.vehicle.velocity_m_s.x,
+		"ship_vertical_speed_m_s": simulator.vehicle.velocity_m_s.y,
+		"booster_position_m": [simulator.booster_body.position_m.x, simulator.booster_body.position_m.y] if simulator.booster_body != null else [],
+		"booster_velocity_m_s": [simulator.booster_body.velocity_m_s.x, simulator.booster_body.velocity_m_s.y] if simulator.booster_body != null else [],
+		"booster_caught": simulator.booster_caught,
+		"booster_catch_ready": simulator.booster_catch_ready,
+		"step_transition_log": step_transition_log,
 		"phase_changes": phase_changes,
 		"failures": failures
 	}))
@@ -65,6 +83,11 @@ func _run() -> void:
 			push_error(failure)
 		print("END_TO_END_MISSION_FAIL count=%d" % failures.size())
 		quit(1)
+
+func EntryGuidancePhaseName(phase: int) -> String:
+	return EntryGuidancePhase.keys()[phase]
+
+const EntryGuidancePhase = preload("res://simulation/entry_guidance.gd").Phase
 
 func _check(condition: bool, description: String) -> void:
 	if condition:
