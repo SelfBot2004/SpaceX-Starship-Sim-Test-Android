@@ -15,6 +15,14 @@ var flip_rate_limit_rad_s := 1.2
 var deorbit_speed_fraction := 0.96
 var phase: Phase = Phase.ENTRY
 
+func configure_from_step(step: Dictionary) -> void:
+	entry_interface_altitude_m = clampf(float(step.get("entry_interface_altitude_m", entry_interface_altitude_m)), 70000.0, 130000.0)
+	flip_start_altitude_m = clampf(float(step.get("flip_start_altitude_m", flip_start_altitude_m)), 1000.0, 10000.0)
+	landing_burn_altitude_m = clampf(float(step.get("landing_burn_altitude_m", landing_burn_altitude_m)), 500.0, minf(5000.0, flip_start_altitude_m - 1.0))
+	target_bellyflop_aoa_rad = clampf(float(step.get("target_bellyflop_aoa_rad", target_bellyflop_aoa_rad)), deg_to_rad(20.0), deg_to_rad(80.0))
+	flip_rate_limit_rad_s = clampf(float(step.get("flip_rate_limit_rad_s", flip_rate_limit_rad_s)), 0.1, 3.0)
+	deorbit_speed_fraction = clampf(float(step.get("deorbit_speed_fraction", deorbit_speed_fraction)), 0.8, 1.0)
+
 func reset() -> void:
 	phase = Phase.ENTRY
 
