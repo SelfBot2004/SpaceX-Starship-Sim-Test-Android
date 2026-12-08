@@ -40,11 +40,17 @@ func _run_tests() -> void:
 		"engines": 5,
 		"engine_states": [true, false, true, true, true, true],
 		"fuel_kg": 410000.0,
+		"thrust_n": 2250000.0,
+		"mass_kg": 910000.0,
+		"air_density_kg_m3": 1.1,
+		"gravity_m_s2": 8.5,
 		"mode": "AUTOPILOT",
 		"autopilot_phase": "LANDING"
 	})
 	_expect(hud.telemetry_label.text.contains("125 m"), "Telemetry should display the current altitude.")
 	_expect(hud.telemetry_label.text.contains("42.5 m/s"), "Telemetry should display the current speed.")
+	_expect(hud.advanced_telemetry_label.text.contains("2.25 MN"), "Advanced telemetry should retain detailed thrust values.")
+	_expect(hud.advanced_telemetry_label.text.contains("8.50 m/s²"), "Advanced telemetry should retain environment values.")
 	_expect(not hud.throttle_slider.editable, "Autopilot telemetry should lock direct pilot sliders.")
 	_expect(hud.mode_selector.selected == 2, "Telemetry should synchronise the visible control mode.")
 	_expect(hud.engine_buttons[1].text == "E2  OFF", "Engine controls should reflect actual engine state.")
