@@ -492,7 +492,7 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 	var dt := clampf(delta_time_s, 0.0, 0.1)
 	var simulation_substeps := 1
 	if plan_running and current_step_index < flight_plan.steps.size() and str(flight_plan.steps[current_step_index].get("action", "")) == "COAST":
-		simulation_substeps = clampi(roundi(float(flight_plan.steps[current_step_index].get("time_scale", 1.0))), 1, 10)
+		simulation_substeps = clampi(roundi(float(flight_plan.steps[current_step_index].get("time_scale", 1.0))), 1, 200)
 	var throttle := clampf(manual_throttle, 0.0, 1.0)
 	var pitch := manual_pitch_rad
 	if autopilot_enabled and entry_guidance_active and not manual_override:
