@@ -1,31 +1,46 @@
-# Saturn I Block II — variant research record
+# Saturn I Block II — variant research baseline
 
-- Variant ID: `saturn_i_block_ii`
-- Family: saturn
-- Evidence status: flown_historical
-- Published overall height: 58 m
-- Published overall diameter: 6.6 m
-- Published launch mass: 550000 kg
-- Research repository: [SelfBot2004/Rocket-launch-game-research-data](https://github.com/SelfBot2004/Rocket-launch-game-research-data/tree/main/requested_vehicles/saturn)
+- **Variant ID:** `saturn_i_block_ii`
+- **Family:** saturn
+- **Evidence/status class:** `flown_historical`
+- **Overall height:** 58 m
+- **Maximum diameter:** 6.6 m
+- **Published launch mass:** 550000 kg
+- **Primary-stage engine count:** 8
+- **Primary-stage total thrust:** 6672000 N
+- **Runtime research source:** [SelfBot2004/Rocket-launch-game-research-data](https://github.com/SelfBot2004/Rocket-launch-game-research-data)
+- **Source folder:** [requested_vehicles/saturn-v](https://github.com/SelfBot2004/Rocket-launch-game-research-data/tree/main/requested_vehicles/saturn-v)
 
-## Variant-specific distinction
+## Variant-specific configuration
 
 S-I Block II with S-IVB/J-2 upper stage.
 
-## Variant-specific stage and module data
+## Stage and module data
 
-| Stage/module | Engine | Count | Thrust per engine (N) | Propellant | Stage order | Landing guidance |
-|---|---|---:|---:|---|---:|---|
-| S-I | H-1 | 8 | 834000 | LOX/RP-1 | 0 | NO |
-| S-IVB | J-2 | 1 | 890000 | LOX/LH2 | 1 | NO |
+Masses and thrust are only shown where the research catalogue contains a value. “Unknown” means no value has been established for this exact configuration in the current data baseline.
 
-## Flight and guidance eligibility
+| Stage/module | Engine | Count | Thrust/engine (N) | Propellant | Wet mass (kg) | Dry mass (kg) | Usable propellant (kg) | Landing guidance | Stage guidance modes |
+|---|---|---:|---:|---|---:|---:|---:|---|---|
+| S-I | H-1 | 8 | 834000 | LOX/RP-1 | unknown | unknown | unknown | NO | ASCENT_GUIDANCE, STAGING |
+| S-IVB | J-2 | 1 | 890000 | LOX/LH2 | unknown | unknown | unknown | NO | UPPER_STAGE_BURN, ORBITAL_INSERTION |
 
-- Flight types: ORBITAL_INSERTION
-- Autopilot modes: ASCENT_AND_STAGING, ORBITAL_INSERTION
-- Recovery-capable stages: none
+## Mission profiles and compatible autopilots
 
-## Primary research documents
+| Flight type | Trajectory | Mission class | Compatible autopilots |
+|---|---|---|---|
+| ORBITAL_INSERTION | ORBITAL | ASCENT | ASCENT_AND_STAGING, ORBITAL_INSERTION |
+
+## Simulation tuning and evidence
+
+- Evidence class: `GAME_TUNED_OR_UNKNOWN`
+- Runtime dry-mass proxy: 99000 kg
+- Runtime propellant proxy: 451000 kg
+- Runtime specific impulse: unknown s
+- Tuning note: Mass split is a temporary gameplay proxy, not a published property.
+
+Runtime fallback values are gameplay parameters only. They must not be cited as published engineering values. Stage separation must not discard mass unless a sourced stage mass and residual-propellant model are available.
+
+## Detailed source research
 
 - [Technical dossier](https://github.com/SelfBot2004/Rocket-launch-game-research-data/blob/main/requested_vehicles/saturn-v/technical_dossier.md)
 - [Variant comparison](https://github.com/SelfBot2004/Rocket-launch-game-research-data/blob/main/requested_vehicles/saturn-v/variant_comparison.md)
@@ -40,4 +55,11 @@ S-I Block II with S-IVB/J-2 upper stage.
 - mixture ratio and throttle envelope
 - detailed flight guidance and telemetry
 
-Unknown values remain null. Any runtime mass calibration is game-tuned, not a published stage mass or engine performance claim. Variant data must not be inherited from another block unless the source explicitly establishes common hardware.
+## Accuracy constraints
+
+- This file describes only `saturn_i_block_ii`; do not substitute data from another revision.
+- Preserve source conditions for thrust, Isp, payload capacity, launch mass and dimensions.
+- Keep sea-level and vacuum engine ratings separate.
+- Keep optional stages and spacecraft buses distinct from standard stages.
+- Proposed and announced configurations must remain clearly labelled and must not inherit operational performance.
+- Unknown values remain null in runtime JSON until a source supports a value.
