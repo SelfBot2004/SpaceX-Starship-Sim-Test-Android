@@ -95,6 +95,7 @@ func _build_flight_dock() -> void:
 	dock.add_theme_stylebox_override("panel", _panel_style(0.97))
 	add_child(dock)
 	var layout := VBoxContainer.new()
+	layout.name = "FlightControlLayout"
 	layout.add_theme_constant_override("separation", 7)
 	dock.add_child(layout)
 
@@ -108,11 +109,13 @@ func _build_flight_dock() -> void:
 	layout.add_child(main_action_button)
 
 	var thumb_row := HBoxContainer.new()
+	thumb_row.name = "ThumbControls"
 	thumb_row.add_theme_constant_override("separation", 12)
 	thumb_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	layout.add_child(thumb_row)
 
 	var steering_column := VBoxContainer.new()
+	steering_column.name = "SteeringColumn"
 	steering_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	steering_column.size_flags_stretch_ratio = 1.0
 	steering_column.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -131,6 +134,7 @@ func _build_flight_dock() -> void:
 	steering_column.add_child(joystick)
 
 	var throttle_column := VBoxContainer.new()
+	throttle_column.name = "ThrottleColumn"
 	throttle_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	throttle_column.size_flags_stretch_ratio = 1.0
 	throttle_column.alignment = BoxContainer.ALIGNMENT_CENTER
