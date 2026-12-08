@@ -2379,7 +2379,7 @@
       "max_engine_restarts": 4,
       "restart_limit_basis": "Simulator mission-cycle allowance; not a manufacturer-published engine-life limit",
       "mass_evidence": "RECONCILED_RESEARCH_ESTIMATE",
-      "mass_estimate_basis": "V3 full-stack mass 5,533 t published by SpaceX in its 5 June 2026 prospectus; 1,600 t Ship propellant from StarshipV3.com; remaining dry mass 283 t split using DLR V2 stage dry-mass ratio 319:126. Not a manufacturer-published stage dry mass."
+      "mass_estimate_basis": "V3 full-stack mass 5,533 t published by SpaceX in its 5 June 2026 prospectus; 1,600 t Ship propellant capacity published on SpaceX's Starship page; remaining dry mass 283 t split using the DLR V2 stage dry-mass ratio 319:126. Not a manufacturer-published stage dry mass."
     },
     {
       "component_id": "stage.starship.v3.booster",
@@ -2405,7 +2405,7 @@
       "max_engine_restarts": 3,
       "restart_limit_basis": "Simulator mission-cycle allowance; not a manufacturer-published engine-life limit",
       "mass_evidence": "RECONCILED_RESEARCH_ESTIMATE",
-      "mass_estimate_basis": "V3 full-stack mass 5,533 t published by SpaceX in its 5 June 2026 prospectus; 3,650 t Booster propellant from StarshipV3.com; remaining dry mass 283 t split using DLR V2 stage dry-mass ratio 319:126. Not a manufacturer-published stage dry mass."
+      "mass_estimate_basis": "V3 full-stack mass 5,533 t published by SpaceX in its 5 June 2026 prospectus; 3,650 t Super Heavy propellant capacity published on SpaceX's Starship page; remaining dry mass 283 t split using the DLR V2 stage dry-mass ratio 319:126. Not a manufacturer-published stage dry mass."
     },
     {
       "component_id": "engine.h1",
