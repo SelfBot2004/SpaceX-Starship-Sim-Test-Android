@@ -414,6 +414,15 @@ func _refresh_context_action() -> void:
 	elif active == null:
 		main_action_button.text = "FLIGHT COMPLETE"
 		main_action_button.disabled = true
+	elif active.propellant_mass_kg <= 0.0001 and simulator.stack.active_stage_index + 1 >= simulator.stack.stages.size():
+		main_action_button.text = "OUT OF PROPELLANT"
+		main_action_button.disabled = true
+	elif active.active_engine_count() <= 0 and simulator.stack.active_stage_index + 1 >= simulator.stack.stages.size():
+		main_action_button.text = "NO WORKING ENGINES"
+		main_action_button.disabled = true
+	elif simulator.stack.active_stage_index + 1 < simulator.stack.stages.size() and (active.propellant_mass_kg <= 0.0001 or active.active_engine_count() <= 0):
+		main_action_button.text = "SEPARATE STAGE"
+		main_action_button.disabled = false
 	elif not active.engines_ignited:
 		main_action_button.text = "IGNITE ENGINES"
 		main_action_button.disabled = false
@@ -449,7 +458,13 @@ func _on_context_action() -> void:
 	var active = simulator.stack.active_stage()
 	if active == null or simulator.ship_caught:
 		return
-	if not active.engines_ignited:
+	if active.propellant_mass_kg <= 0.0001 and simulator.stack.active_stage_index + 1 >= simulator.stack.stages.size():
+		return
+	elif active.active_engine_count() <= 0 and simulator.stack.active_stage_index + 1 >= simulator.stack.stages.size():
+		return
+	elif simulator.stack.active_stage_index + 1 < simulator.stack.stages.size() and (active.propellant_mass_kg <= 0.0001 or active.active_engine_count() <= 0):
+		_on_separate()
+	elif not active.engines_ignited:
 		_on_ignite()
 	elif simulator.entry_guidance_active and simulator.vehicle.position_m.y <= 80.0 and simulator.has_feature("base.feature.tower_catch"):
 		_on_ship_tower_catch()
