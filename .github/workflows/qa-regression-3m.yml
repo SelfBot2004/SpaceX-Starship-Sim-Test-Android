@@ -1,17 +1,6 @@
 name: Asterion Regression QA (3 minutes)
 on:
-  push:
-    branches:
-      - feature/mobile-two-thumb-flight-ui
-    paths:
-      - "app/**"
-      - "simulation/**"
-      - "data/**"
-      - "scenes/**"
-      - "qa/**"
-      - "project.godot"
-      - "assets/**"
-      - ".github/workflows/qa-regression-3m.yml"
+  # Automatic code-push coverage is provided by qa-rapid.yml; keep this suite manual.
   workflow_dispatch:
 permissions:
   contents: read
