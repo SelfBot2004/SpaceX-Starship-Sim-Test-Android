@@ -1186,6 +1186,43 @@ func _update_variant_flight(delta: float, gravity: float, thrust_per_engine: flo
 			throttle_command = 0.0
 
 
+
+func _profile_event_time(event_name: String) -> float:
+	for event in active_flight_sequence_template.get("events",[]):
+		if str(event.get("event","")) == event_name and event.get("t_plus_s",null) != null:
+			return float(event.get("t_plus_s",0.0))
+	return -1.0
+
+
+func _update_new_shepard_booster_recovery(delta: float, gravity: float, thrust_per_engine: float) -> void:
+	match autopilot_phase:
+		"ASCENT":
+			var remaining := maxf(autopilot_target_altitude_m-get_altitude_m(),0.0)
+			var target_speed := minf(sqrt(2.0*gravity*remaining),75.0)
+			var accel := clampf((target_speed-linear_velocity.y)*0.25,-0.4,1.5)
+			throttle_command = FlightModel.vertical_controller_throttle(mass,gravity,accel,float(get_running_engine_count())*thrust_per_engine)
+			if get_altitude_m() >= autopilot_target_altitude_m:
+				shutdown_all_engines()
+				autopilot_phase = "BOOSTER_COAST"
+		"BOOSTER_COAST":
+			throttle_command = 0.0
+			if linear_velocity.y <= 0.0:
+				autopilot_phase = "FLIP"
+		"FLIP":
+			throttle_command = 0.0
+			if global_basis.y.angle_to(Vector3.UP) <= deg_to_rad(4.0):
+				for i in range(engine_running.size()): engine_running[i] = true
+				autopilot_phase = "LANDING"
+		"LANDING":
+			var target_v := FlightModel.landing_descent_speed(get_altitude_m(),5.0,0.8,70.0)
+			var accel := clampf((target_v-linear_velocity.y)*0.8,-2.0,7.0)
+			throttle_command = FlightModel.vertical_controller_throttle(mass,gravity,accel,float(get_running_engine_count())*thrust_per_engine)
+		"LANDED":
+			throttle_command = 0.0
+		_:
+			throttle_command = 0.0
+
+
 func _make_revolved_profile(profile: Array[Vector2], segments: int) -> ArrayMesh:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
