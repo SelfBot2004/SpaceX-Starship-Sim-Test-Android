@@ -34,10 +34,11 @@ func _run() -> void:
 			tier = str(arg).trim_prefix("--tier=")
 		elif str(arg).begins_with("--report-dir="):
 			report_directory = "res://" + str(arg).trim_prefix("--report-dir=").trim_prefix("/")
-		var tiers: Dictionary = manifest.get("tiers", {})
-		if not tiers.has(tier):
-			push_error("SHORT_QA: unknown tier " + tier)
-			quit(2)
+	var tiers: Dictionary = manifest.get("tiers", {})
+	if not tiers.has(tier):
+		push_error("SHORT_QA: unknown tier " + tier)
+		quit(2)
+		return
 	var tier_config: Dictionary = tiers[tier]
 	run_count = int(tier_config.get("run_count", 32))
 	duration_s = float(tier_config.get("simulation_seconds_per_run", 15.0))
