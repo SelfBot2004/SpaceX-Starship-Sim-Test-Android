@@ -21,7 +21,8 @@ var telemetry_label: Label
 var orbit_label: Label
 var status_label: Label
 var engine_button: Button
-var autopilot_enabled := false
+var autopilot_button: Button
+var autopilot_enabled := true
 var flight_plan_active_ui := false
 var plan_step_input: SpinBox
 var plan_altitude_input: SpinBox
@@ -49,6 +50,7 @@ func _ready() -> void:
 	for content_error in content_registry.load_errors:
 		Diagnostics.warning("content", "Content loading issue", {"message": content_error})
 	simulator = FlightSimulator.new()
+	autopilot_enabled = simulator.autopilot_enabled
 	Diagnostics.info("app", "Application bootstrap completed", {
 		"app_version": APP_VERSION,
 		"engine_version": Engine.get_version_info().string
@@ -191,7 +193,7 @@ func _build_playable_console() -> void:
 	controls.add_child(primary_actions)
 	engine_button = _add_button(primary_actions, "IGNITE", _on_ignite)
 	_add_button(primary_actions, "FLIGHT PLAN", _on_start_flight_plan)
-	_add_button(primary_actions, "AUTOPILOT", _on_toggle_autopilot)
+	autopilot_button = _add_button(primary_actions, "AUTOPILOT ON", _on_toggle_autopilot)
 	_add_button(primary_actions, "HOT STAGE", _on_hot_stage)
 	_add_button(primary_actions, "SEPARATE", _on_separate)
 	time_warp_button = _add_button(primary_actions, "TIME 1X", _on_cycle_time_warp)
@@ -478,6 +480,8 @@ func _on_toggle_autopilot() -> void:
 		return
 	autopilot_enabled = not autopilot_enabled
 	simulator.set_autopilot_enabled(autopilot_enabled)
+	if autopilot_button != null:
+		autopilot_button.text = "AUTOPILOT ON" if autopilot_enabled else "AUTOPILOT OFF"
 	if autopilot_enabled:
 		simulator.set_manual_override(false)
 		if simulator.autopilot.mode == FlightAutopilot.Mode.OFF and not simulator.entry_guidance_active and not simulator.landing_guidance_active and not simulator.orbital_guidance_active:
