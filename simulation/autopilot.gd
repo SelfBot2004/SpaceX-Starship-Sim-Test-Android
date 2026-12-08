@@ -6,7 +6,7 @@ enum Mode { OFF, VERTICAL_ASCENT, GRAVITY_TURN, TARGET_ALTITUDE, HOLD_ATTITUDE }
 
 var mode: Mode = Mode.OFF
 var target_altitude_m := 100000.0
-var target_pitch_rad := deg_to_rad(85.0)
+var target_pitch_rad := 1.483529864
 var max_pitch_rate_rad_s := 0.08
 var max_throttle := 1.0
 var min_throttle := 0.0
