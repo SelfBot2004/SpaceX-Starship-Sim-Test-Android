@@ -17,6 +17,7 @@ func _run() -> void:
 	_check(not catalog.resolve("falcon", "base.starship_super_heavy", "orbital_recovery").valid, "A Starship variant cannot be assigned to Falcon")
 	var apollo16_lunar = catalog.resolve("saturn", "saturn.saturn_v", "lunar_injection")
 	_check(bool(apollo16_lunar.get("valid", false)) and apollo16_lunar.get("phases", []).has("tli"), "Saturn V Apollo 16 lunar-injection profile resolves as an executable staged mission")
+	_check(apollo16_lunar.get("phases", []).has("parking_orbit_coast") and apollo16_lunar.get("phases", []).has("s_ivb_restart") and apollo16_lunar.get("phases", []).has("spacecraft_separation"), "Apollo mission profile preserves the parking-orbit coast, S-IVB restart and spacecraft separation phases")
 	var saturn_earth_orbit = catalog.resolve("saturn", "saturn.saturn_v", "earth_orbit_test")
 	_check(bool(saturn_earth_orbit.get("valid", false)) and saturn_earth_orbit.get("phases", []).has("s_ivb_ignition"), "Saturn V exposes its implemented staged Earth-orbit test profile")
 	_check(bool(catalog.resolve("saturn", "saturn.saturn_v", "lunar_injection").get("valid", false)), "Apollo lunar injection is now available through the Saturn V family-bound profile")
