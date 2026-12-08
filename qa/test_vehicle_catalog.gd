@@ -74,6 +74,24 @@ func _run() -> void:
 	_check(int(catalog.components["stage.neutron.first.2025"].get("engine_count", 0)) == 9 and int(catalog.components["stage.neutron.second"].get("engine_count", 0)) == 1, "Neutron 2025 uses nine sea-level engines and one vacuum upper-stage engine")
 	_check(float(neutron_2025.get("assembly", {}).get("performance", {}).get("leo_payload_kg_reusable", 0.0)) == 13000.0 and float(neutron_2025.get("assembly", {}).get("performance", {}).get("leo_payload_kg_expendable", 0.0)) == 15000.0, "Neutron reusable and expendable LEO design targets remain distinct")
 	_check(str(catalog.components["fairing.neutron.hungry_hippo"].get("architecture", "")).contains("not jettisoned"), "Neutron Hungry Hippo fairing is modelled as retained with the first stage")
+	var neutron_readiness: Dictionary = catalog.runtime_readiness("neutron.revision_c_2025")
+	_check(not bool(neutron_readiness.get("ready", true)), "Neutron cannot enter runtime simulation while its stage mass and specific impulse remain unpublished")
+	_check(neutron_readiness.get("missing", []).size() >= 4, "Neutron runtime readiness reports each missing physical parameter instead of inventing values")
+	var runtime_test_data := {
+		"schema_version": 1,
+		"components": [
+			{"component_id": "engine.test", "component_type": "rocket_engine", "thrust_sea_level_n": 100000.0},
+			{"component_id": "stage.test", "component_type": "stage", "display_name": "Test Stage", "dry_mass_kg": 1000.0, "propellant_mass_kg": 5000.0, "specific_impulse_s": 300.0, "engine_count": 1, "engine_component_id": "engine.test"}
+		],
+		"families": [{"family_id": "runtime_test", "variants": [{"variant_id": "runtime_test.vehicle", "display_name": "Runtime Test Vehicle", "inherits": null, "variant_patch": {}, "component_instances": [{"component_id": "stage.test", "count": 2}]}]}]
+	}
+	var runtime_test_catalog = VehicleCatalogModel.new()
+	_check(runtime_test_catalog.load_data(runtime_test_data), "Complete runtime test vehicle catalogue loads")
+	var runtime_report: Dictionary = runtime_test_catalog.runtime_readiness("runtime_test.vehicle")
+	_check(bool(runtime_report.get("ready", false)), "Complete physical stage data passes runtime readiness")
+	_check(float(runtime_report.get("stages", [])[0].get("dry_mass_kg", 0.0)) == 2000.0 and float(runtime_report.get("stages", [])[0].get("propellant_mass_kg", 0.0)) == 10000.0, "Repeated component instances scale physical stage mass without duplicating definitions")
+	_check(float(runtime_report.get("stages", [])[0].get("thrust_n", 0.0)) == 200000.0, "Runtime stage thrust is derived from the engine rating and engine count")
+
 	var sample_data := {
 		"schema_version": 1,
 		"components": [
