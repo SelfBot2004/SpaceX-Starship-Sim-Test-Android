@@ -26,6 +26,19 @@ func configure_from_step(step: Dictionary) -> void:
 	catch_radius_m = clampf(float(step.get("catch_radius_m", catch_radius_m)), 1.0, 50.0)
 	catch_speed_m_s = clampf(float(step.get("catch_speed_m_s", catch_speed_m_s)), 0.2, 5.0)
 
+
+func configuration_data() -> Dictionary:
+	return {
+		"target_downrange_m": target_downrange_m,
+		"target_vertical_speed_m_s": target_vertical_speed_m_s,
+		"maximum_sink_speed_m_s": maximum_sink_speed_m_s,
+		"horizontal_gain": horizontal_gain,
+		"vertical_gain": vertical_gain,
+		"catch_altitude_m": catch_altitude_m,
+		"catch_radius_m": catch_radius_m,
+		"catch_speed_m_s": catch_speed_m_s
+	}
+
 func reset(target_x_m: float = 0.0) -> void:
 	target_downrange_m = target_x_m
 	phase = Phase.BOOSTBACK
