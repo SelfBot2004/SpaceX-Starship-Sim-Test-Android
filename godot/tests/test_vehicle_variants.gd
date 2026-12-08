@@ -116,11 +116,15 @@ func _run() -> void:
 	vehicle.mission_elapsed_s = 162.3
 	vehicle._update_variant_flight(0.02,9.81,float(vehicle.config.engines.thrust_per_engine_n))
 	_expect(vehicle.autopilot_phase == "STAGE_SEPARATION", "Ascent must enter stage separation at the transition.")
-	vehicle.mission_elapsed_s = 163.2
+	vehicle.mission_elapsed_s = 166.2
 	vehicle._update_variant_flight(1.1,9.81,float(vehicle.config.engines.thrust_per_engine_n))
 	_expect(vehicle.active_stage_id == "S-II" and vehicle.active_stage_order == 1, "Saturn V must switch guidance from S-IC to S-II.")
 	_expect(is_equal_approx(vehicle.dry_mass_kg,108999.0), "Apollo 11 S-IC and small interstage dry mass must be discarded at separation.")
-	_expect(vehicle.active_stage_mass_accounting and is_equal_approx(vehicle.active_stage_dry_mass_kg,39430.2), "Apollo 11 S-II mass accounting must load its own dry/interstage mass.")
+	_expect(vehicle.active_stage_mass_accounting and is_equal_approx(vehicle.active_stage_dry_mass_kg,36250.2), "Apollo 11 S-II mass accounting must load its own stage dry mass.")
+	vehicle.mission_elapsed_s = 192.3
+	vehicle._advance_profile_events()
+	_expect(is_equal_approx(vehicle.dry_mass_kg,105819.0), "Apollo 11 S-II aft interstage dry mass must be jettisoned at the second-plane separation event.")
+	_expect(is_equal_approx(vehicle.propellant_remaining_kg,550524.59), "Apollo 11 S-II interstage propellant must be removed separately from stage propellant.")
 	_expect(not vehicle._variant_landing_allowed(), "Upper stage must not inherit first-stage landing guidance.")
 	vehicle.start_planned_flight({"vehicle_variant_id":"saturn_v_apollo","flight_type":"ORBITAL_INSERTION","autopilot_mode":"ASCENT_AND_STAGING","target_altitude_m":191000.0})
 	vehicle.mission_elapsed_s = 135.2
@@ -129,6 +133,7 @@ func _run() -> void:
 	vehicle.mission_elapsed_s = 161.63
 	vehicle._advance_profile_events()
 	_expect(vehicle.get_running_engine_count() == 0, "Apollo 11 S-IC outboard engines must cut off at their own telemetry event.")
+	_expect(vehicle.mach_1_reached and vehicle.max_q_reached, "Apollo 11 Mach 1 and maximum-Q telemetry events must be recorded.")
 	vehicle.start_planned_flight({"vehicle_variant_id":"falcon9_block5","flight_type":"BOOSTER_RECOVERY","autopilot_mode":"BOOSTER_RECOVERY","target_altitude_m":80000.0})
 	vehicle.mission_elapsed_s = 142.0
 	vehicle._advance_profile_events()
