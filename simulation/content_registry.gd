@@ -42,7 +42,7 @@ func _load_user_mods() -> void:
 			continue
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 		if parsed is Dictionary:
-			var pack_id := str(parsed.get("pack_id", ""))
+			var pack_id: String = str(parsed.get("pack_id", ""))
 			if not pack_id.is_empty():
 				pending_paths.append(path)
 				pending_ids[pack_id] = path
@@ -78,7 +78,7 @@ func _load_user_mods() -> void:
 		if not progressed:
 			for path in pending_paths:
 				var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-				var pack_id := str(parsed.get("pack_id", path)) if parsed is Dictionary else path
+				var pack_id: String = str(parsed.get("pack_id", path)) if parsed is Dictionary else path
 				_disable_pack(pack_id, "Dependency cycle or unresolved dependency")
 			break
 
@@ -352,7 +352,7 @@ func pack_versions_for_definitions(definitions: Array) -> Dictionary:
 	var pending: Array[String] = []
 	for definition in definitions:
 		if definition is Dictionary:
-			var pack_id := str(definition.get("pack_id", ""))
+			var pack_id: String = str(definition.get("pack_id", ""))
 			if not pack_id.is_empty() and not pending.has(pack_id):
 				pending.append(pack_id)
 	while not pending.is_empty():
