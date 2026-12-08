@@ -199,6 +199,73 @@ func _resolve_variant(variant_id: String, resolving: Array[String]) -> Dictionar
 			return {"valid": false, "reason": "Resolved component count must be positive"}
 	return resolved
 
+## Produces an explicit runtime-readiness report. Missing physical values are never guessed.
+func runtime_readiness(variant_id: String) -> Dictionary:
+	var resolved := resolve_variant(variant_id)
+	if not bool(resolved.get("valid", false)):
+		return {"ready": false, "variant_id": variant_id, "missing": [str(resolved.get("reason", "Variant resolution failed"))], "stages": []}
+	var missing: Array[String] = []
+	var runtime_stages: Array[Dictionary] = []
+	for instance in resolved.get("component_instances", []):
+		var component_id := str(instance.get("component_id", ""))
+		var component: Dictionary = components.get(component_id, {})
+		var component_type := str(component.get("component_type", "")).to_lower()
+		if not ["stage", "spacecraft_stage", "booster"].has(component_type):
+			continue
+		var count := int(instance.get("count", 0))
+		var dry_mass: Variant = component.get("dry_mass_kg", null)
+		var propellant_mass: Variant = component.get("propellant_mass_kg", null)
+		var isp: Variant = component.get("specific_impulse_s", null)
+		var engine_count := int(component.get("engine_count", 0))
+		var engine_id := str(component.get("engine_component_id", ""))
+		var engine: Dictionary = components.get(engine_id, {})
+		var thrust: Variant = component.get("thrust_n", null)
+		if thrust == null:
+			thrust = component.get("thrust_sea_level_n", null)
+		if thrust == null:
+			thrust = component.get("thrust_vacuum_n", null)
+		if thrust == null and not engine.is_empty():
+			var engine_thrust: Variant = engine.get("thrust_sea_level_n", engine.get("thrust_vacuum_n", null))
+			if engine_thrust != null and engine_count > 0:
+				thrust = float(engine_thrust) * float(engine_count)
+		var prefix := "%s (%s)" % [str(component.get("display_name", component_id)), component_id]
+		if count <= 0:
+			missing.append(prefix + ": instance count must be positive")
+		if dry_mass == null:
+			missing.append(prefix + ": dry_mass_kg is unknown")
+		if propellant_mass == null:
+			missing.append(prefix + ": propellant_mass_kg is unknown")
+		if isp == null:
+			missing.append(prefix + ": specific_impulse_s is unknown")
+		if thrust == null or float(thrust) <= 0.0:
+			missing.append(prefix + ": positive stage thrust is unavailable")
+		if engine_count <= 0:
+			missing.append(prefix + ": engine_count is unknown or zero")
+		if not engine_id.is_empty() and not components.has(engine_id):
+			missing.append(prefix + ": engine definition is missing")
+		if dry_mass != null and propellant_mass != null and isp != null and thrust != null and count > 0 and engine_count > 0:
+			runtime_stages.append({
+				"stage_id": component_id,
+				"display_name": str(component.get("display_name", component_id)),
+				"instance_count": count,
+				"dry_mass_kg": float(dry_mass) * count,
+				"propellant_mass_kg": float(propellant_mass) * count,
+				"thrust_n": float(thrust) * count,
+				"specific_impulse_s": float(isp),
+				"engine_count": engine_count * count,
+				"source_component_id": component_id
+			})
+	if runtime_stages.is_empty():
+		missing.append("No complete propulsion stage components are available")
+	return {
+		"ready": missing.is_empty(),
+		"variant_id": variant_id,
+		"family_id": str(resolved.get("family_id", "")),
+		"assembly_status": str(resolved.get("assembly_status", "NOT_ASSEMBLED")),
+		"missing": missing,
+		"stages": runtime_stages if missing.is_empty() else []
+	}
+
 func _has_component(component_id: String) -> bool:
 	return components.has(component_id)
 
