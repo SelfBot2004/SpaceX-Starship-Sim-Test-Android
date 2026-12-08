@@ -117,6 +117,10 @@ func _run() -> void:
 	_check(staging_sim.booster_recovery_active, "Ship manual override does not cancel independent booster recovery")
 	staging_sim.stop_plan()
 	_check(staging_sim.booster_recovery_active, "Stopping the ship flight plan does not cancel booster recovery")
+	var ship_only_plan := FlightPlanModel.new()
+	ship_only_plan.steps = [{"id": "ship_vertical", "action": "AUTOPILOT_VERTICAL", "target_altitude_m": 100000.0, "enabled": true}]
+	_check(staging_sim.start_plan(ship_only_plan), "A ship-only flight plan starts while booster recovery is already active")
+	_check(staging_sim.booster_recovery_active, "Starting a ship-only flight plan preserves independent booster recovery")
 	var stage_snapshot: Dictionary = staging_sim.to_dict()
 	var encoded_snapshot := JSON.stringify(stage_snapshot)
 	var parsed_snapshot: Variant = JSON.parse_string(encoded_snapshot)
