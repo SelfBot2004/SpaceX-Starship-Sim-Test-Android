@@ -383,6 +383,7 @@ func _build_planner() -> void:
 	_add_action("LAUNCH WITH MANUAL CONTROL", func() -> void: _launch_planned_mission(false, plan), ready)
 
 func _launch_planned_mission(automated: bool, plan: Dictionary) -> void:
+	build_configuration_changed.emit(int(plan.get("engine_count", selected_engine_count)), float(plan.get("propellant_fraction", selected_propellant_fraction)))
 	planned_flight_requested.emit(plan, automated)
 	root.visible = false
 	flight_exit_button.visible = true
