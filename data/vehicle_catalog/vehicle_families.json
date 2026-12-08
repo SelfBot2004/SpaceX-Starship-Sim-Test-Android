@@ -125,6 +125,14 @@
               "placement": {
                 "stack_order": 3
               }
+            },
+            {
+              "component_id": "spacecraft.apollo16.launch_stack",
+              "count": 1,
+              "placement": {
+                "stack_order": 4,
+                "role": "payload"
+              }
             }
           ],
           "inheritance_status": "GEOMETRY_VERIFIED_COMPONENT_REUSE_ONLY",
@@ -3127,6 +3135,20 @@
       ],
       "evidence": "DATED_PUBLIC_DESIGN_REVISION",
       "performance_status": "REVISION_SPECIFIC_THRUST_AND_Isp_NOT_ESTABLISHED"
+    },
+    {
+      "component_id": "spacecraft.apollo16.launch_stack",
+      "component_type": "spacecraft",
+      "display_name": "Apollo 16 spacecraft launch stack",
+      "mass_kg": 52794.97672141,
+      "mass_reference_condition": "liftoff",
+      "source_mass_lb": 116393,
+      "source_ids": [
+        "apollo16_mission_report",
+        "saturn_v_apollo16_presskit"
+      ],
+      "evidence": "DERIVED_FROM_PUBLISHED",
+      "runtime_data_note": "Aggregate Apollo 16 CSM/LM spacecraft lift-off mass converted from the mission report. Modelled as a non-propulsive payload body; spacecraft internal propellant and later module separation are not independently simulated yet."
     }
   ]
 }
