@@ -2,11 +2,14 @@ extends Node3D
 
 const VehicleScene = preload("res://scenes/flight_vehicle.tscn")
 const HudScene = preload("res://scripts/flight_hud.gd")
+const NavigationScene = preload("res://scripts/asterion_navigation.gd")
 
 var vehicle: FlightVehicle
 var camera: Camera3D
 var scene_environment: Environment
 var hud: FlightHud
+var navigation: AsterionNavigation
+var review_recorded := false
 var shutdown_confirmation: ConfirmationDialog
 var engine_confirmation: ConfirmationDialog
 var pending_engine_index: int = -1
@@ -20,6 +23,7 @@ func _ready() -> void:
 	add_child(vehicle)
 	_build_camera()
 	_build_hud()
+	_build_navigation()
 
 
 func _process(delta: float) -> void:
@@ -32,7 +36,12 @@ func _process(delta: float) -> void:
 	telemetry_accumulator += delta
 	if telemetry_accumulator >= 0.12:
 		telemetry_accumulator = 0.0
-		hud.update_telemetry(vehicle.telemetry())
+		var current_telemetry := vehicle.telemetry()
+		hud.update_telemetry(current_telemetry)
+		navigation.set_vehicle_data(vehicle.config, current_telemetry)
+		if vehicle.touchdown_detected and not review_recorded:
+			review_recorded = true
+			navigation.set_mission_result(current_telemetry, "LANDED")
 
 
 func _build_environment() -> void:
@@ -115,6 +124,7 @@ func _build_hud() -> void:
 	hud.reset_flight_requested.connect(_reset_test_flight)
 	hud.set_atmosphere_settings(vehicle.atmosphere_settings)
 	hud.engine_toggle_requested.connect(_confirm_engine_toggle)
+	hud.visible = false
 
 	shutdown_confirmation = ConfirmationDialog.new()
 	shutdown_confirmation.title = "Engine shutdown"
@@ -126,6 +136,29 @@ func _build_hud() -> void:
 	engine_confirmation.title = "Engine control"
 	engine_confirmation.confirmed.connect(_apply_engine_toggle)
 	add_child(engine_confirmation)
+
+
+func _build_navigation() -> void:
+	navigation = NavigationScene.new() as AsterionNavigation
+	add_child(navigation)
+	navigation.flight_requested.connect(_enter_manual_flight)
+	navigation.automated_flight_requested.connect(_start_auto_test_flight)
+	navigation.return_to_hangar_requested.connect(_leave_flight)
+	navigation.set_vehicle_data(vehicle.config, vehicle.telemetry())
+
+
+func _enter_manual_flight() -> void:
+	review_recorded = false
+	navigation.set_mission_result({}, "IN PROGRESS")
+	hud.visible = true
+
+
+func _leave_flight() -> void:
+	var result := vehicle.telemetry()
+	var status := "LANDED" if vehicle.touchdown_detected else "IN PROGRESS / EXITED"
+	navigation.set_mission_result(result, status)
+	review_recorded = vehicle.touchdown_detected
+	hud.visible = false
 
 
 func _confirm_engine_shutdown() -> void:
@@ -151,6 +184,9 @@ func _apply_engine_toggle() -> void:
 
 
 func _start_auto_test_flight() -> void:
+	review_recorded = false
+	hud.visible = true
+	navigation.set_mission_result({}, "RUNNING AUTOMATED PROFILE")
 	vehicle.reset_flight_test()
 	vehicle.start_automated_test_flight()
 
