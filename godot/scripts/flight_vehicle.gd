@@ -1856,7 +1856,7 @@ func start_planned_flight(plan: Dictionary) -> void:
 
 
 func _variant_flight_type_is_orbital(identifier: String) -> bool:
-	var definition := VehicleVariantCatalog.load_catalog().get("flight_type_definitions", [])
+	var definition: Array = VehicleVariantCatalog.load_catalog().get("flight_type_definitions", [])
 	for item in definition:
 		if str(item.get("id", "")) == identifier:
 			return str(item.get("trajectory_class", "SUBORBITAL")) == "ORBITAL"
