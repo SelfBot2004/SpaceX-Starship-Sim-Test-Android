@@ -6,10 +6,11 @@ This branch contains an interactive 2D flight sandbox prototype. It is not a 3D 
 
 ## Starting a flight
 
-1. Launch the app and confirm the vehicle is on the pad.
-2. Open **MORE** for advanced controls, then use **FLIGHT PLAN** for the automated full mission; or use the main **IGNITE ENGINES** action followed by the left-thumb joystick and right-thumb throttle controls.
+1. Launch Asterion and wait for the main menu.
+2. Tap **START FLIGHT**; the loading screen opens the flight console.
+3. Open **MORE** for advanced controls, then use **FLIGHT PLAN** for the automated full mission; or use the main **IGNITE ENGINES** action followed by the left-thumb joystick and right-thumb throttle controls.
 3. The default plan commands vertical ascent, gravity turn, upper-stage pre-ignition, stage separation, concurrent booster-return guidance, orbital insertion, ship deorbit/entry, landing and engine cutoff.
-4. Use **TIME 1X** to cycle through 1x, 2x, 5x and 10x simulation speed.
+4. Use **TIME 1X** to cycle through 1x, 2x, 5x and 10x simulation speed. Use **CAM AUTO / CLOSE / WIDE** to change vehicle framing.
 
 ## Manual controls
 
@@ -31,6 +32,7 @@ This branch contains an interactive 2D flight sandbox prototype. It is not a 3D 
 - Edit a plan step number and target altitude, then choose **APPLY STEP**.
 - **SAVE PLAN / LOAD PLAN** use user://flight_plan.json.
 - **SAVE FLIGHT / LOAD FLIGHT** save and restore vehicle, stage stack, detached booster, guidance state and recent telemetry using user://flight_snapshot.json.
+- **RETURN TO MAIN MENU** is in the advanced controls and asks for confirmation before discarding unsaved flight progress.
 
 ## Known limitations
 
