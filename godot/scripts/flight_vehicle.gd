@@ -889,7 +889,12 @@ func _has_stage_landing_guidance(stage_id: String = "") -> bool:
 
 
 func _variant_landing_allowed() -> bool:
-	return selected_autopilot_mode in ["BOOSTER_RECOVERY","MULTI_CORE_RECOVERY","EXPERIMENTAL_BOOSTER_RECOVERY"] and _has_stage_landing_guidance()
+	if selected_autopilot_mode not in ["BOOSTER_RECOVERY","MULTI_CORE_RECOVERY","EXPERIMENTAL_BOOSTER_RECOVERY"]:
+		return false
+	for stage in variant_config.get("stages", []):
+		if int(stage.get("stage_order", 0)) == active_stage_order and bool(stage.get("landing_guidance", false)):
+			return true
+	return false
 
 
 func _variant_stage_orders() -> Array[int]:
