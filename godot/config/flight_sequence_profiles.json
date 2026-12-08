@@ -1624,6 +1624,249 @@
           "action": "SHIP_CAPTURE"
         }
       ]
+    },
+    "FALCON9_EARLY_RECOVERY_TEST": {
+      "family": "falcon-9",
+      "reference_mission": "Falcon 9 v1.1 early controlled-descent/recovery test programme",
+      "evidence_level": "HISTORICAL_TEST_SEQUENCE_NO_UNIVERSAL_TIMESTAMPS",
+      "timing_basis": "Event order only; do not reuse Block 5 operational recovery times",
+      "sources": [
+        "https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf"
+      ],
+      "maneuvers": [
+        "MECO",
+        "stage_separation",
+        "booster_reorientation",
+        "cold_gas_attitude_control",
+        "controlled_entry",
+        "grid_fin_or_thruster_test_as_fitted",
+        "experimental_recovery_outcome"
+      ],
+      "events": [
+        {
+          "event": "LIFTOFF",
+          "action": "LIFTOFF"
+        },
+        {
+          "event": "MECO",
+          "action": "MECO"
+        },
+        {
+          "event": "STAGE_SEPARATION",
+          "action": "STAGE_SEPARATION"
+        },
+        {
+          "event": "BOOSTER_FLIP",
+          "action": "BOOSTER_FLIP"
+        },
+        {
+          "event": "BOOSTBACK_OR_CONTROLLED_DESCENT_TEST",
+          "action": "BOOSTBACK_OR_CONTROLLED_DESCENT_TEST"
+        },
+        {
+          "event": "ENTRY_CONTROL_TEST",
+          "action": "ENTRY_CONTROL_TEST"
+        },
+        {
+          "event": "RECOVERY_TEST_RESULT",
+          "action": "RECOVERY_TEST_RESULT"
+        }
+      ]
+    },
+    "FALCON9_PRE_BLOCK5_RECOVERY": {
+      "family": "falcon-9",
+      "reference_mission": "Falcon 9 Full Thrust / Block 3 / Block 4 recovery procedure family",
+      "evidence_level": "FAMILY_SEQUENCE_ONLY_NO_VARIANT_SPECIFIC_TELEMETRY",
+      "timing_basis": "Event order only; Block 5 Twilight timestamps are not copied to earlier blocks",
+      "sources": [
+        "https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf"
+      ],
+      "maneuvers": [
+        "MECO",
+        "stage_separation",
+        "booster_flip",
+        "boostback_burn",
+        "entry_burn",
+        "grid_fin_guidance_if_fitted",
+        "landing_burn",
+        "pad_or_droneship_recovery"
+      ],
+      "events": [
+        {
+          "event": "LIFTOFF",
+          "action": "LIFTOFF"
+        },
+        {
+          "event": "MAX_Q",
+          "action": "MAX_Q"
+        },
+        {
+          "event": "MECO",
+          "action": "MECO"
+        },
+        {
+          "event": "STAGE_SEPARATION",
+          "action": "STAGE_SEPARATION"
+        },
+        {
+          "event": "BOOSTER_FLIP",
+          "action": "BOOSTER_FLIP"
+        },
+        {
+          "event": "BOOSTBACK_BURN",
+          "action": "BOOSTBACK_BURN"
+        },
+        {
+          "event": "BOOSTBACK_CUTOFF",
+          "action": "BOOSTBACK_CUTOFF"
+        },
+        {
+          "event": "ENTRY_BURN",
+          "action": "ENTRY_BURN"
+        },
+        {
+          "event": "GRID_FIN_GUIDANCE",
+          "action": "GRID_FIN_GUIDANCE"
+        },
+        {
+          "event": "LANDING_BURN",
+          "action": "LANDING_BURN"
+        },
+        {
+          "event": "BOOSTER_LANDING",
+          "action": "BOOSTER_LANDING"
+        }
+      ]
+    },
+    "N1F_DESIGN_ORBITAL": {
+      "family": "n1",
+      "evidence_level": "PROPOSED_UNFLOWN_DESIGN",
+      "timing_basis": "Unflown design sequence; no actual flight times or telemetry",
+      "sources": [
+        "https://www.nasa.gov/wp-content/uploads/static/history/SP-4408pt1.pdf",
+        "https://www.lpi.usra.edu/publications/books/sovietReach/index.pdf"
+      ],
+      "maneuvers": [
+        "N1F_three_stage_launch_vehicle_design",
+        "Block_A_cluster_ascent",
+        "Block_B_ignition",
+        "Block_V_ignition",
+        "Block_G_optional_transfer_stage",
+        "design_orbital_insertion"
+      ],
+      "events": [
+        {
+          "event": "N1F_DESIGN_LIFTOFF",
+          "action": "N1F_DESIGN_LIFTOFF"
+        },
+        {
+          "event": "BLOCK_A_CUTOFF_AND_SEPARATION",
+          "action": "BLOCK_A_CUTOFF_AND_SEPARATION"
+        },
+        {
+          "event": "BLOCK_B_IGNITION_AND_SEPARATION",
+          "action": "BLOCK_B_IGNITION_AND_SEPARATION"
+        },
+        {
+          "event": "BLOCK_V_IGNITION",
+          "action": "BLOCK_V_IGNITION"
+        },
+        {
+          "event": "DESIGN_ORBITAL_INSERTION",
+          "action": "DESIGN_ORBITAL_INSERTION"
+        }
+      ]
+    },
+    "N1F_DESIGN_LUNAR": {
+      "family": "n1",
+      "evidence_level": "PROPOSED_UNFLOWN_LUNAR_DESIGN",
+      "timing_basis": "Unflown lunar mission architecture; no actual flight times or telemetry",
+      "sources": [
+        "https://www.nasa.gov/wp-content/uploads/static/history/SP-4408pt1.pdf",
+        "https://www.lpi.usra.edu/publications/books/sovietReach/index.pdf"
+      ],
+      "maneuvers": [
+        "N1F_lunar_launch",
+        "Block_G_translunar_injection",
+        "lunar_transfer_coast",
+        "LOK_LK_separation",
+        "lunar_orbit_and_landing_mission"
+      ],
+      "events": [
+        {
+          "event": "N1F_LIFTOFF",
+          "action": "N1F_LIFTOFF"
+        },
+        {
+          "event": "BLOCK_A_B_V_STAGED_ASCENT",
+          "action": "BLOCK_A_B_V_STAGED_ASCENT"
+        },
+        {
+          "event": "BLOCK_G_TLI",
+          "action": "BLOCK_G_TLI"
+        },
+        {
+          "event": "LUNAR_TRANSFER",
+          "action": "LUNAR_TRANSFER"
+        },
+        {
+          "event": "LOK_LK_SEPARATION",
+          "action": "LOK_LK_SEPARATION"
+        }
+      ]
+    },
+    "ELECTRON_PHOTON": {
+      "family": "electron",
+      "reference_mission": "Electron with Photon spacecraft bus",
+      "evidence_level": "OFFICIAL_VEHICLE_AND_SPACECRAFT_ARCHITECTURE",
+      "timing_basis": "Sequence only; Photon mission duration and orbit changes depend on customer mission",
+      "sources": [
+        "https://rocketlabcorp.com/space-systems/satellite-components/",
+        "https://rocketlabcorp.com/assets/Rocket-Lab-Electron-Payload-User-Guide-8.0.pdf"
+      ],
+      "maneuvers": [
+        "Electron_two_stage_ascent",
+        "fairing_jettison",
+        "second_stage_cutoff",
+        "Photon_separation",
+        "Photon_solar_array_deployment",
+        "Photon_RCS_and_orbit_control",
+        "Photon_payload_or_interplanetary_operations"
+      ],
+      "events": [
+        {
+          "event": "LIFTOFF",
+          "action": "LIFTOFF"
+        },
+        {
+          "event": "STAGE_1_SEPARATION",
+          "action": "STAGE_1_SEPARATION"
+        },
+        {
+          "event": "STAGE_2_IGNITION",
+          "action": "STAGE_2_IGNITION"
+        },
+        {
+          "event": "FAIRING_SEPARATION",
+          "action": "FAIRING_SEPARATION"
+        },
+        {
+          "event": "ELECTRON_UPPER_STAGE_CUTOFF",
+          "action": "ELECTRON_UPPER_STAGE_CUTOFF"
+        },
+        {
+          "event": "PHOTON_SEPARATION",
+          "action": "PHOTON_SEPARATION"
+        },
+        {
+          "event": "PHOTON_SPACECRAFT_OPERATIONS",
+          "action": "PHOTON_SPACECRAFT_OPERATIONS"
+        },
+        {
+          "event": "CUSTOMER_PAYLOAD_OR_INTERPLANETARY_DEPLOYMENT",
+          "action": "CUSTOMER_PAYLOAD_OR_INTERPLANETARY_DEPLOYMENT"
+        }
+      ]
     }
   },
   "variant_profiles": {
@@ -1804,8 +2047,8 @@
     "falcon9_v1_1:BOOSTER_RECOVERY_TEST": {
       "vehicle_variant_id": "falcon9_v1_1",
       "flight_type_id": "BOOSTER_RECOVERY_TEST",
-      "sequence_template_id": "FALCON9_RECOVERY",
-      "evidence_level": "OFFICIAL_SAMPLE_SEQUENCE_AND_MISSION_TIMELINE",
+      "sequence_template_id": "FALCON9_EARLY_RECOVERY_TEST",
+      "evidence_level": "HISTORICAL_TEST_SEQUENCE_NO_UNIVERSAL_TIMESTAMPS",
       "variant_status": "flown_historical",
       "stage_sequence": [
         "first_stage",
@@ -1815,19 +2058,16 @@
         "first_stage"
       ],
       "maneuvers": [
-        "meco",
+        "MECO",
         "stage_separation",
-        "cold_gas_flip",
-        "boostback",
-        "grid_fin_deployment",
-        "entry_burn",
-        "grid_fin_guidance",
-        "landing_burn",
-        "droneship_or_pad_landing"
+        "booster_reorientation",
+        "cold_gas_attitude_control",
+        "controlled_entry",
+        "grid_fin_or_thruster_test_as_fitted",
+        "experimental_recovery_outcome"
       ],
       "profile_sources": [
-        "https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf",
-        "https://www.spacex.com/launches/twilight"
+        "https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf"
       ],
       "target_altitude_m": null
     },
@@ -1863,8 +2103,8 @@
     "falcon9_full_thrust:BOOSTER_RECOVERY": {
       "vehicle_variant_id": "falcon9_full_thrust",
       "flight_type_id": "BOOSTER_RECOVERY",
-      "sequence_template_id": "FALCON9_RECOVERY",
-      "evidence_level": "OFFICIAL_SAMPLE_SEQUENCE_AND_MISSION_TIMELINE",
+      "sequence_template_id": "FALCON9_PRE_BLOCK5_RECOVERY",
+      "evidence_level": "FAMILY_SEQUENCE_ONLY_NO_VARIANT_SPECIFIC_TELEMETRY",
       "variant_status": "flown_historical",
       "stage_sequence": [
         "first_stage",
@@ -1874,19 +2114,17 @@
         "first_stage"
       ],
       "maneuvers": [
-        "meco",
+        "MECO",
         "stage_separation",
-        "cold_gas_flip",
-        "boostback",
-        "grid_fin_deployment",
+        "booster_flip",
+        "boostback_burn",
         "entry_burn",
-        "grid_fin_guidance",
+        "grid_fin_guidance_if_fitted",
         "landing_burn",
-        "droneship_or_pad_landing"
+        "pad_or_droneship_recovery"
       ],
       "profile_sources": [
-        "https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf",
-        "https://www.spacex.com/launches/twilight"
+        "https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf"
       ],
       "target_altitude_m": null
     },
@@ -1922,8 +2160,8 @@
     "falcon9_block3:BOOSTER_RECOVERY": {
       "vehicle_variant_id": "falcon9_block3",
       "flight_type_id": "BOOSTER_RECOVERY",
-      "sequence_template_id": "FALCON9_RECOVERY",
-      "evidence_level": "OFFICIAL_SAMPLE_SEQUENCE_AND_MISSION_TIMELINE",
+      "sequence_template_id": "FALCON9_PRE_BLOCK5_RECOVERY",
+      "evidence_level": "FAMILY_SEQUENCE_ONLY_NO_VARIANT_SPECIFIC_TELEMETRY",
       "variant_status": "flown_historical",
       "stage_sequence": [
         "first_stage",
@@ -1933,19 +2171,17 @@
         "first_stage"
       ],
       "maneuvers": [
-        "meco",
+        "MECO",
         "stage_separation",
-        "cold_gas_flip",
-        "boostback",
-        "grid_fin_deployment",
+        "booster_flip",
+        "boostback_burn",
         "entry_burn",
-        "grid_fin_guidance",
+        "grid_fin_guidance_if_fitted",
         "landing_burn",
-        "droneship_or_pad_landing"
+        "pad_or_droneship_recovery"
       ],
       "profile_sources": [
-        "https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf",
-        "https://www.spacex.com/launches/twilight"
+        "https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf"
       ],
       "target_altitude_m": null
     },
@@ -1981,8 +2217,8 @@
     "falcon9_block4:BOOSTER_RECOVERY": {
       "vehicle_variant_id": "falcon9_block4",
       "flight_type_id": "BOOSTER_RECOVERY",
-      "sequence_template_id": "FALCON9_RECOVERY",
-      "evidence_level": "OFFICIAL_SAMPLE_SEQUENCE_AND_MISSION_TIMELINE",
+      "sequence_template_id": "FALCON9_PRE_BLOCK5_RECOVERY",
+      "evidence_level": "FAMILY_SEQUENCE_ONLY_NO_VARIANT_SPECIFIC_TELEMETRY",
       "variant_status": "flown_historical",
       "stage_sequence": [
         "first_stage",
@@ -1992,19 +2228,17 @@
         "first_stage"
       ],
       "maneuvers": [
-        "meco",
+        "MECO",
         "stage_separation",
-        "cold_gas_flip",
-        "boostback",
-        "grid_fin_deployment",
+        "booster_flip",
+        "boostback_burn",
         "entry_burn",
-        "grid_fin_guidance",
+        "grid_fin_guidance_if_fitted",
         "landing_burn",
-        "droneship_or_pad_landing"
+        "pad_or_droneship_recovery"
       ],
       "profile_sources": [
-        "https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf",
-        "https://www.spacex.com/launches/twilight"
+        "https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf"
       ],
       "target_altitude_m": null
     },
@@ -2802,8 +3036,8 @@
     "n1f_proposed:ORBITAL_INSERTION": {
       "vehicle_variant_id": "n1f_proposed",
       "flight_type_id": "ORBITAL_INSERTION",
-      "sequence_template_id": "N1_HISTORICAL",
-      "evidence_level": "HISTORICAL_FLIGHT_HISTORY_NO_SUCCESSFUL_ORBITAL_TELEMETRY",
+      "sequence_template_id": "N1F_DESIGN_ORBITAL",
+      "evidence_level": "PROPOSED_UNFLOWN_DESIGN",
       "variant_status": "proposed_unflown",
       "stage_sequence": [
         "Block_A",
@@ -2812,12 +3046,12 @@
       ],
       "recovery_capable_stages": [],
       "maneuvers": [
-        "30_engine_cluster",
-        "KORD_paired_engine_shutdown_approximation",
-        "Block_A_cutoff_and_separation",
-        "Block_B_ignition_and_separation",
+        "N1F_three_stage_launch_vehicle_design",
+        "Block_A_cluster_ascent",
+        "Block_B_ignition",
         "Block_V_ignition",
-        "mission_specific_abort"
+        "Block_G_optional_transfer_stage",
+        "design_orbital_insertion"
       ],
       "profile_sources": [
         "https://www.nasa.gov/wp-content/uploads/static/history/SP-4408pt1.pdf",
@@ -2828,8 +3062,8 @@
     "n1f_proposed:LUNAR_INJECTION": {
       "vehicle_variant_id": "n1f_proposed",
       "flight_type_id": "LUNAR_INJECTION",
-      "sequence_template_id": "N1_L3",
-      "evidence_level": "UNFLOWN_L3_DESIGN",
+      "sequence_template_id": "N1F_DESIGN_LUNAR",
+      "evidence_level": "PROPOSED_UNFLOWN_LUNAR_DESIGN",
       "variant_status": "proposed_unflown",
       "stage_sequence": [
         "Block_A",
@@ -2838,10 +3072,11 @@
       ],
       "recovery_capable_stages": [],
       "maneuvers": [
-        "N1_three_stage_ascent",
+        "N1F_lunar_launch",
         "Block_G_translunar_injection",
-        "Block_D_lunar_orbit_insertion",
-        "LOK_LK_separation"
+        "lunar_transfer_coast",
+        "LOK_LK_separation",
+        "lunar_orbit_and_landing_mission"
       ],
       "profile_sources": [
         "https://www.nasa.gov/wp-content/uploads/static/history/SP-4408pt1.pdf",
@@ -3263,8 +3498,8 @@
     "electron_photon:ORBITAL_INSERTION": {
       "vehicle_variant_id": "electron_photon",
       "flight_type_id": "ORBITAL_INSERTION",
-      "sequence_template_id": "ELECTRON_STANDARD",
-      "evidence_level": "OFFICIAL_EXAMPLE_PROFILE",
+      "sequence_template_id": "ELECTRON_PHOTON",
+      "evidence_level": "OFFICIAL_VEHICLE_AND_SPACECRAFT_ARCHITECTURE",
       "variant_status": "flown_operational_reference",
       "stage_sequence": [
         "first_stage",
@@ -3272,15 +3507,16 @@
       ],
       "recovery_capable_stages": [],
       "maneuvers": [
-        "nine_Rutherford_first_stage",
-        "stage_separation",
-        "vacuum_Rutherford_second_stage",
+        "Electron_two_stage_ascent",
         "fairing_jettison",
-        "battery_jettison",
         "second_stage_cutoff",
-        "payload_deployment"
+        "Photon_separation",
+        "Photon_solar_array_deployment",
+        "Photon_RCS_and_orbit_control",
+        "Photon_payload_or_interplanetary_operations"
       ],
       "profile_sources": [
+        "https://rocketlabcorp.com/space-systems/satellite-components/",
         "https://rocketlabcorp.com/assets/Rocket-Lab-Electron-Payload-User-Guide-8.0.pdf"
       ],
       "target_altitude_m": null
@@ -3288,8 +3524,8 @@
     "electron_photon:HOSTED_PAYLOAD": {
       "vehicle_variant_id": "electron_photon",
       "flight_type_id": "HOSTED_PAYLOAD",
-      "sequence_template_id": "ELECTRON_STANDARD",
-      "evidence_level": "OFFICIAL_EXAMPLE_PROFILE",
+      "sequence_template_id": "ELECTRON_PHOTON",
+      "evidence_level": "OFFICIAL_VEHICLE_AND_SPACECRAFT_ARCHITECTURE",
       "variant_status": "flown_operational_reference",
       "stage_sequence": [
         "first_stage",
@@ -3297,15 +3533,16 @@
       ],
       "recovery_capable_stages": [],
       "maneuvers": [
-        "nine_Rutherford_first_stage",
-        "stage_separation",
-        "vacuum_Rutherford_second_stage",
+        "Electron_two_stage_ascent",
         "fairing_jettison",
-        "battery_jettison",
         "second_stage_cutoff",
-        "payload_deployment"
+        "Photon_separation",
+        "Photon_solar_array_deployment",
+        "Photon_RCS_and_orbit_control",
+        "Photon_payload_or_interplanetary_operations"
       ],
       "profile_sources": [
+        "https://rocketlabcorp.com/space-systems/satellite-components/",
         "https://rocketlabcorp.com/assets/Rocket-Lab-Electron-Payload-User-Guide-8.0.pdf"
       ],
       "target_altitude_m": null
@@ -3313,8 +3550,8 @@
     "electron_photon:INTERPLANETARY_SPACECRAFT": {
       "vehicle_variant_id": "electron_photon",
       "flight_type_id": "INTERPLANETARY_SPACECRAFT",
-      "sequence_template_id": "ELECTRON_STANDARD",
-      "evidence_level": "OFFICIAL_EXAMPLE_PROFILE",
+      "sequence_template_id": "ELECTRON_PHOTON",
+      "evidence_level": "OFFICIAL_VEHICLE_AND_SPACECRAFT_ARCHITECTURE",
       "variant_status": "flown_operational_reference",
       "stage_sequence": [
         "first_stage",
@@ -3322,15 +3559,16 @@
       ],
       "recovery_capable_stages": [],
       "maneuvers": [
-        "nine_Rutherford_first_stage",
-        "stage_separation",
-        "vacuum_Rutherford_second_stage",
+        "Electron_two_stage_ascent",
         "fairing_jettison",
-        "battery_jettison",
         "second_stage_cutoff",
-        "payload_deployment"
+        "Photon_separation",
+        "Photon_solar_array_deployment",
+        "Photon_RCS_and_orbit_control",
+        "Photon_payload_or_interplanetary_operations"
       ],
       "profile_sources": [
+        "https://rocketlabcorp.com/space-systems/satellite-components/",
         "https://rocketlabcorp.com/assets/Rocket-Lab-Electron-Payload-User-Guide-8.0.pdf"
       ],
       "target_altitude_m": null
@@ -3541,6 +3779,110 @@
         "https://www.spacex.com/launches/starship-flight-15/"
       ],
       "target_altitude_m": 200000
+    },
+    "n1_3l:HISTORICAL_TEST_FLIGHT": {
+      "vehicle_variant_id": "n1_3l",
+      "flight_type_id": "HISTORICAL_TEST_FLIGHT",
+      "sequence_template_id": "N1_HISTORICAL",
+      "evidence_level": "HISTORICAL_FLIGHT_HISTORY_NO_SUCCESSFUL_ORBITAL_TELEMETRY",
+      "variant_status": "flown_test_article",
+      "stage_sequence": [
+        "Block_A",
+        "Block_B",
+        "Block_V"
+      ],
+      "recovery_capable_stages": [],
+      "maneuvers": [
+        "30_engine_cluster",
+        "KORD_paired_engine_shutdown_approximation",
+        "Block_A_cutoff_and_separation",
+        "Block_B_ignition_and_separation",
+        "Block_V_ignition",
+        "mission_specific_abort"
+      ],
+      "profile_sources": [
+        "https://www.nasa.gov/wp-content/uploads/static/history/SP-4408pt1.pdf",
+        "https://www.lpi.usra.edu/publications/books/sovietReach/index.pdf"
+      ],
+      "target_altitude_m": null
+    },
+    "n1_5l:HISTORICAL_TEST_FLIGHT": {
+      "vehicle_variant_id": "n1_5l",
+      "flight_type_id": "HISTORICAL_TEST_FLIGHT",
+      "sequence_template_id": "N1_HISTORICAL",
+      "evidence_level": "HISTORICAL_FLIGHT_HISTORY_NO_SUCCESSFUL_ORBITAL_TELEMETRY",
+      "variant_status": "flown_test_article",
+      "stage_sequence": [
+        "Block_A",
+        "Block_B",
+        "Block_V"
+      ],
+      "recovery_capable_stages": [],
+      "maneuvers": [
+        "30_engine_cluster",
+        "KORD_paired_engine_shutdown_approximation",
+        "Block_A_cutoff_and_separation",
+        "Block_B_ignition_and_separation",
+        "Block_V_ignition",
+        "mission_specific_abort"
+      ],
+      "profile_sources": [
+        "https://www.nasa.gov/wp-content/uploads/static/history/SP-4408pt1.pdf",
+        "https://www.lpi.usra.edu/publications/books/sovietReach/index.pdf"
+      ],
+      "target_altitude_m": null
+    },
+    "n1_6l:HISTORICAL_TEST_FLIGHT": {
+      "vehicle_variant_id": "n1_6l",
+      "flight_type_id": "HISTORICAL_TEST_FLIGHT",
+      "sequence_template_id": "N1_HISTORICAL",
+      "evidence_level": "HISTORICAL_FLIGHT_HISTORY_NO_SUCCESSFUL_ORBITAL_TELEMETRY",
+      "variant_status": "flown_test_article",
+      "stage_sequence": [
+        "Block_A",
+        "Block_B",
+        "Block_V"
+      ],
+      "recovery_capable_stages": [],
+      "maneuvers": [
+        "30_engine_cluster",
+        "KORD_paired_engine_shutdown_approximation",
+        "Block_A_cutoff_and_separation",
+        "Block_B_ignition_and_separation",
+        "Block_V_ignition",
+        "mission_specific_abort"
+      ],
+      "profile_sources": [
+        "https://www.nasa.gov/wp-content/uploads/static/history/SP-4408pt1.pdf",
+        "https://www.lpi.usra.edu/publications/books/sovietReach/index.pdf"
+      ],
+      "target_altitude_m": null
+    },
+    "n1_7l:HISTORICAL_TEST_FLIGHT": {
+      "vehicle_variant_id": "n1_7l",
+      "flight_type_id": "HISTORICAL_TEST_FLIGHT",
+      "sequence_template_id": "N1_HISTORICAL",
+      "evidence_level": "HISTORICAL_FLIGHT_HISTORY_NO_SUCCESSFUL_ORBITAL_TELEMETRY",
+      "variant_status": "flown_test_article",
+      "stage_sequence": [
+        "Block_A",
+        "Block_B",
+        "Block_V"
+      ],
+      "recovery_capable_stages": [],
+      "maneuvers": [
+        "30_engine_cluster",
+        "KORD_paired_engine_shutdown_approximation",
+        "Block_A_cutoff_and_separation",
+        "Block_B_ignition_and_separation",
+        "Block_V_ignition",
+        "mission_specific_abort"
+      ],
+      "profile_sources": [
+        "https://www.nasa.gov/wp-content/uploads/static/history/SP-4408pt1.pdf",
+        "https://www.lpi.usra.edu/publications/books/sovietReach/index.pdf"
+      ],
+      "target_altitude_m": null
     }
   }
 }
