@@ -13,11 +13,13 @@ const PIXELS_PER_METRE := 0.42
 var flight_state: PlanarFlightState
 var accumulator := 0.0
 var throttle := 0.0
+var attitude_command := 0.0
 var engine_enabled := false
 var elapsed_s := 0.0
 var history: PackedVector2Array = []
 var telemetry_label: Label
 var throttle_slider: HSlider
+var attitude_slider: HSlider
 var launch_button: Button
 var reset_button: Button
 var camera_offset := Vector2(0.0, 0.0)
@@ -56,7 +58,7 @@ func _simulation_step(dt: float) -> void:
 			"scale_height_m": 8500.0,
 			"max_attitude_rate_rad_s": 0.35,
 			"max_angular_acceleration_rad_s2": 0.5,
-			"attitude_command": 0.0
+			"attitude_command": attitude_command
 		}
 		FlightModel.step(flight_state, commands, dt)
 	else:
@@ -73,7 +75,10 @@ func _simulation_step(dt: float) -> void:
 func _update_camera_follow(delta: float) -> void:
 	var viewport_height := get_viewport_rect().size.y
 	var desired_y := maxf(0.0, flight_state.position_m.y * PIXELS_PER_METRE - viewport_height * 0.30)
-	camera_offset.y = lerpf(camera_offset.y, desired_y, 1.0 - exp(-4.0 * delta))
+	var desired_x := -flight_state.position_m.x * PIXELS_PER_METRE
+	var smoothing := 1.0 - exp(-4.0 * delta)
+	camera_offset.y = lerpf(camera_offset.y, desired_y, smoothing)
+	camera_offset.x = lerpf(camera_offset.x, desired_x, smoothing)
 
 func _build_controls() -> void:
 	var layer := CanvasLayer.new()
@@ -105,6 +110,19 @@ func _build_controls() -> void:
 	throttle_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	throttle_slider.value_changed.connect(_on_throttle_changed)
 	throttle_row.add_child(throttle_slider)
+	var attitude_row := HBoxContainer.new()
+	column.add_child(attitude_row)
+	var attitude_name := Label.new()
+	attitude_name.text = "PITCH"
+	attitude_row.add_child(attitude_name)
+	attitude_slider = HSlider.new()
+	attitude_slider.min_value = -1.0
+	attitude_slider.max_value = 1.0
+	attitude_slider.step = 0.01
+	attitude_slider.value = 0.0
+	attitude_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	attitude_slider.value_changed.connect(_on_attitude_changed)
+	attitude_row.add_child(attitude_slider)
 	var actions := HBoxContainer.new()
 	column.add_child(actions)
 	launch_button = Button.new()
@@ -122,6 +140,9 @@ func _build_controls() -> void:
 func _on_throttle_changed(value: float) -> void:
 	throttle = clampf(value, 0.0, 1.0)
 
+func _on_attitude_changed(value: float) -> void:
+	attitude_command = clampf(value, -1.0, 1.0)
+
 func _toggle_engine() -> void:
 	engine_enabled = not engine_enabled
 	launch_button.text = "ENGINE CUTOFF" if engine_enabled else "IGNITE / LIFTOFF"
@@ -133,6 +154,9 @@ func _reset_flight() -> void:
 	accumulator = 0.0
 	elapsed_s = 0.0
 	history.clear()
+	attitude_command = 0.0
+	if attitude_slider != null:
+		attitude_slider.value = 0.0
 	camera_offset = Vector2.ZERO
 	_update_telemetry()
 	queue_redraw()
@@ -160,6 +184,10 @@ func _draw() -> void:
 	var ground_origin := _world_to_screen(Vector2.ZERO)
 	draw_rect(Rect2(Vector2(0.0, ground_y), Vector2(size.x, size.y - ground_y)), Color("#202A31"))
 	draw_line(Vector2(0.0, ground_y), Vector2(size.x, ground_y), Color("#9AA7B2"), 2.0)
+	for altitude_mark in range(1, 6):
+		var mark_y := ground_y - float(altitude_mark) * 100.0
+		draw_line(Vector2(0.0, mark_y), Vector2(size.x, mark_y), Color("#65717D", 0.16), 1.0)
+		draw_string(ThemeDB.fallback_font, Vector2(size.x - 54.0, mark_y - 5.0), "%d m" % (altitude_mark * 100), HORIZONTAL_ALIGNMENT_RIGHT, -1.0, 10, Color("#8795A0"))
 	var pad := Rect2(ground_origin.x - 62.0, ground_y - 8.0, 124.0, 8.0)
 	draw_rect(pad, Color("#65717D"))
 	for i in range(1, 12):
@@ -181,6 +209,9 @@ func _draw() -> void:
 	])
 	draw_colored_polygon(hull, Color("#D9E0E5"))
 	draw_line(Vector2(0.0, -40.0), Vector2(0.0, 27.0), Color("#8C9AA5"), 1.0)
+	draw_line(Vector2(-6.0, -18.0), Vector2(6.0, -18.0), Color("#65717D"), 1.2)
+	draw_line(Vector2(-8.0, -4.0), Vector2(8.0, -4.0), Color("#AAB6C0"), 1.0)
+	draw_line(Vector2(-8.0, 10.0), Vector2(8.0, 10.0), Color("#AAB6C0"), 1.0)
 	draw_rect(Rect2(-10.0, 18.0, 20.0, 10.0), Color("#65717D"))
 	if engine_enabled and throttle > 0.01 and flight_state.propellant_mass_kg > 0.0:
 		var plume_length := 16.0 + throttle * 34.0
