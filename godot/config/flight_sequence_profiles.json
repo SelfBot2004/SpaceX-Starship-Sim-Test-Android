@@ -595,7 +595,8 @@
         {
           "t_plus_s": 489,
           "event": "SECO_1",
-          "action": "ENGINE_CUTOFF"
+          "action": "ENGINE_CUTOFF",
+          "stage_order": 1
         }
       ],
       "stage_transitions": [
@@ -1240,7 +1241,8 @@
         {
           "t_plus_s": 156,
           "event": "STAGE_2_IGNITION",
-          "action": "STAGE_IGNITION"
+          "action": "STAGE_IGNITION",
+          "stage_order": 1
         },
         {
           "t_plus_s": 186,
@@ -1285,12 +1287,14 @@
         {
           "t_plus_s": 3463,
           "event": "CURIE_IGNITION",
-          "action": "UPPER_STAGE_RESTART"
+          "action": "UPPER_STAGE_RESTART",
+          "stage_order": 2
         },
         {
           "t_plus_s": 3551,
           "event": "CURIE_CUTOFF",
-          "action": "ENGINE_CUTOFF"
+          "action": "ENGINE_CUTOFF",
+          "stage_order": 2
         },
         {
           "t_plus_s": 3600,
