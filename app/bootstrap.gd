@@ -22,6 +22,7 @@ var orbit_label: Label
 var status_label: Label
 var engine_button: Button
 var autopilot_enabled := false
+var flight_plan_active_ui := false
 var plan_step_input: SpinBox
 var plan_altitude_input: SpinBox
 var plan_action_input: OptionButton
@@ -70,7 +71,8 @@ func _process(delta: float) -> void:
 		fixed_step_accumulator -= 1.0 / 60.0
 		last_sample = sample
 		_update_telemetry(sample)
-		if autopilot_enabled and not simulator.plan_running:
+		if flight_plan_active_ui and not simulator.plan_running:
+			flight_plan_active_ui = false
 			autopilot_enabled = false
 			if not simulator.plan_error.is_empty():
 				status_label.text = "FLIGHT PLAN FAILED — %s" % simulator.plan_error
@@ -460,9 +462,11 @@ func _on_start_flight_plan() -> void:
 	var plan := simulator.flight_plan
 	if simulator.start_plan(plan):
 		autopilot_enabled = true
+		flight_plan_active_ui = true
 		status_label.text = "FLIGHT PLAN RUNNING — %s" % plan.display_name
 	else:
 		autopilot_enabled = false
+		flight_plan_active_ui = false
 		status_label.text = "FLIGHT PLAN FAILED — %s" % simulator.plan_error if not simulator.plan_error.is_empty() else "FLIGHT PLAN COULD NOT START"
 
 func _on_toggle_autopilot() -> void:
@@ -477,6 +481,7 @@ func _on_toggle_autopilot() -> void:
 	else:
 		simulator.autopilot.disengage()
 		simulator.plan_running = false
+		flight_plan_active_ui = false
 		status_label.text = "MANUAL FLIGHT CONTROL"
 
 func _on_hot_stage() -> void:
