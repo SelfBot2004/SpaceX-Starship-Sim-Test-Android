@@ -2,13 +2,13 @@
 
 ## Core rule
 
-A launch vehicle is assembled from reusable, dimensionally defined components. A family has one canonical base assembly. A variant inherits that assembly and stores only verified differences as a patch. The resolved runtime vehicle is built from the base plus the selected variant patch; the base is never mutated.
+A launch vehicle is assembled from reusable, dimensionally defined components. A family is a taxonomy group, not proof that every member has identical geometry. Each geometry-compatible model branch has a canonical base assembly. A variant inherits from that base only after dimensions, shape and interfaces are verified; otherwise it starts as a separate base model. The resolved runtime vehicle is built from the selected base plus verified patches; the base is never mutated.
 
 ## Component identity and reuse
 
 - Reuse a tank, engine, interstage, fairing, skirt, leg, flap or booster model only when its geometry, dimensions, mounting interfaces and construction match.
 - Repeated identical parts are instances of one component definition. A count of 4 means four placements/instances of the same model, not four copies of its definition.
-- A variant patch can change counts, engine arrangement, propellant capacity, stage order, structural dimensions, performance values or attached components.
+- A variant patch can change counts, engine arrangement, propellant capacity, stage order, structural dimensions, performance values or attached components. Never inherit solely because two vehicles share a family label.
 - If a tank changes length, diameter, dome profile, material structure or interface, it receives a distinct component ID/model. It can still inherit unchanged engines, avionics, plumbing or other matching components.
 - Shared component definitions are immutable. Variant patches are data-only and are validated before use.
 
