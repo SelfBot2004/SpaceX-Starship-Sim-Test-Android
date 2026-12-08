@@ -2245,7 +2245,10 @@
       ],
       "source_ids": [
         "spacex_updates"
-      ]
+      ],
+      "specific_impulse_s": 350,
+      "specific_impulse_sea_level_s": 327,
+      "performance_note": "Published/compiled Raptor 2 class reference values used as generation-level simulator baselines; transient and throttle-dependent performance maps remain unknown."
     },
     {
       "component_id": "engine.raptor3",
@@ -2264,7 +2267,10 @@
       ],
       "source_ids": [
         "spacex_updates"
-      ]
+      ],
+      "specific_impulse_s": 350,
+      "specific_impulse_sea_level_s": 330,
+      "performance_note": "V3 secondary specification baseline; vacuum Isp 350 s, sea-level value is a provisional simulator reference pending an official engine performance map."
     },
     {
       "component_id": "stage.starship.v1.ship",
