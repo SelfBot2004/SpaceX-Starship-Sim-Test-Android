@@ -161,6 +161,10 @@ func _build_controls() -> void:
 	launch_button.text = "IGNITE / LIFTOFF"
 	launch_button.pressed.connect(_toggle_engine)
 	actions.add_child(launch_button)
+	auto_button = Button.new()
+	auto_button.text = "AUTO PROFILE"
+	auto_button.pressed.connect(func() -> void: start_automated_profile(180.0))
+	actions.add_child(auto_button)
 	reset_button = Button.new()
 	reset_button.text = "RESET"
 	reset_button.pressed.connect(_reset_flight)
