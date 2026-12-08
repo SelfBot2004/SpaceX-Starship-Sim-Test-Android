@@ -142,8 +142,9 @@ func _update_telemetry() -> void:
 	]
 
 func _world_to_screen(world_position: Vector2) -> Vector2:
-	var centre := get_viewport_rect().size * 0.5
-	return Vector2(centre.x + world_position.x * PIXELS_PER_METRE, centre.y - world_position.y * PIXELS_PER_METRE) + camera_offset
+	var viewport_size := get_viewport_rect().size
+	var origin := Vector2(viewport_size.x * 0.5, viewport_size.y * 0.78)
+	return Vector2(origin.x + world_position.x * PIXELS_PER_METRE, origin.y - world_position.y * PIXELS_PER_METRE) + camera_offset
 
 func _draw() -> void:
 	var size := get_viewport_rect().size
