@@ -563,9 +563,14 @@
           "action": "BOOSTBACK_BURN"
         },
         {
-          "t_plus_s": 206,
+          "t_plus_s": 176,
           "event": "FAIRING_SEPARATION",
           "action": "FAIRING_SEPARATION"
+        },
+        {
+          "t_plus_s": 206,
+          "event": "BOOSTBACK_CUTOFF",
+          "action": "BOOSTBACK_CUTOFF"
         },
         {
           "t_plus_s": 368,
