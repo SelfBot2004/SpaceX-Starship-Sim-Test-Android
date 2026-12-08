@@ -1237,6 +1237,303 @@
           "inheritance_status": "SEPARATE_CONFIGURATION"
         }
       ]
+    },
+    {
+      "family_id": "n1",
+      "display_name": "N1",
+      "base_assembly_id": "n1.base",
+      "variants": [
+        {
+          "variant_id": "n1.n1_test_article_3l",
+          "display_name": "N1 flight article 3L",
+          "inherits": null,
+          "assembly_base": "n1.three_stage_historical_reference",
+          "assembly_status": "PARTIALLY_ASSEMBLED_RECONSTRUCTED",
+          "variant_patch": {
+            "historical_status": "flown_test_article",
+            "flight_article": "3L",
+            "stage_architecture": "Block A / Block B / Block V",
+            "flight_outcome": "No successful orbital insertion; preserve flight-specific failure record",
+            "evidence_policy": "Do not transfer later N1F or uprated design values into this article"
+          },
+          "component_instances": [
+            {
+              "component_id": "stage.n1.block_a",
+              "count": 1,
+              "placement": {
+                "stack_order": 0
+              }
+            },
+            {
+              "component_id": "stage.n1.block_b",
+              "count": 1,
+              "placement": {
+                "stack_order": 1
+              }
+            },
+            {
+              "component_id": "stage.n1.block_v",
+              "count": 1,
+              "placement": {
+                "stack_order": 2
+              }
+            }
+          ],
+          "content_type": "launch_vehicle"
+        },
+        {
+          "variant_id": "n1.n1_test_article_5l",
+          "display_name": "N1 flight article 5L",
+          "inherits": "n1.n1_test_article_3l",
+          "assembly_base": "n1.three_stage_historical_reference",
+          "assembly_status": "PARTIALLY_ASSEMBLED_ARTICLE_DETAILS_PENDING",
+          "variant_patch": {
+            "flight_article": "5L",
+            "article_specific_changes": "Not encoded until sourced article-level details are verified"
+          },
+          "component_instances": [],
+          "content_type": "launch_vehicle"
+        },
+        {
+          "variant_id": "n1.n1_test_article_6l",
+          "display_name": "N1 flight article 6L",
+          "inherits": "n1.n1_test_article_3l",
+          "assembly_base": "n1.three_stage_historical_reference",
+          "assembly_status": "PARTIALLY_ASSEMBLED_ARTICLE_DETAILS_PENDING",
+          "variant_patch": {
+            "flight_article": "6L",
+            "article_specific_changes": "Not encoded until sourced article-level details are verified"
+          },
+          "component_instances": [],
+          "content_type": "launch_vehicle"
+        },
+        {
+          "variant_id": "n1.n1_test_article_7l",
+          "display_name": "N1 flight article 7L",
+          "inherits": "n1.n1_test_article_3l",
+          "assembly_base": "n1.three_stage_historical_reference",
+          "assembly_status": "PARTIALLY_ASSEMBLED_ARTICLE_DETAILS_PENDING",
+          "variant_patch": {
+            "flight_article": "7L",
+            "article_specific_changes": "Not encoded until sourced article-level details are verified"
+          },
+          "component_instances": [],
+          "content_type": "launch_vehicle"
+        },
+        {
+          "variant_id": "n1.n1_l3_lunar_stack",
+          "display_name": "N1-L3 planned lunar stack",
+          "inherits": "n1.n1_test_article_3l",
+          "assembly_base": "n1.l3_unflown_architecture",
+          "assembly_status": "PLANNED_UNFLOWN_ARCHITECTURE",
+          "variant_patch": {
+            "historical_status": "unflown_planned_mission_architecture",
+            "overall_height_m": 105,
+            "maximum_base_diameter_m": 17,
+            "liftoff_mass_kg_min": 2700000,
+            "overall_mass_qualifier": "more_than",
+            "uprated_payload_goal_leo_kg_range": [
+              92000,
+              95000
+            ],
+            "mission_architecture": "L3 lunar complex; values describe planned/uprated system, not all flown test articles"
+          },
+          "component_instance_operations": [
+            {
+              "op": "add",
+              "component_id": "stage.n1.block_g",
+              "count": 1,
+              "placement": {
+                "stack_order": 3
+              }
+            },
+            {
+              "op": "add",
+              "component_id": "stage.n1.block_d",
+              "count": 1,
+              "placement": {
+                "stack_order": 4
+              }
+            },
+            {
+              "op": "add",
+              "component_id": "spacecraft.n1.lok",
+              "count": 1,
+              "placement": {
+                "stack_order": 5
+              }
+            },
+            {
+              "op": "add",
+              "component_id": "spacecraft.n1.lk",
+              "count": 1,
+              "placement": {
+                "mission_role": "lunar_lander"
+              }
+            }
+          ],
+          "content_type": "launch_vehicle"
+        }
+      ]
+    },
+    {
+      "family_id": "electron",
+      "display_name": "Electron",
+      "base_assembly_id": "electron.base",
+      "variants": [
+        {
+          "variant_id": "electron.electron_standard",
+          "display_name": "Electron standard two-stage orbital",
+          "inherits": null,
+          "assembly_base": "electron.two_stage_reference",
+          "assembly_status": "PARTIALLY_ASSEMBLED",
+          "variant_patch": {
+            "overall": {
+              "height_m": 18,
+              "diameter_m": 1.2,
+              "liftoff_mass_kg": 13000
+            },
+            "performance": {
+              "leo_payload_max_kg": 300
+            },
+            "mission_regime": "orbital",
+            "propellant": "LOX/RP-1",
+            "structure": "carbon_fibre_composite",
+            "recovery_modes": [
+              "expendable",
+              "mission_specific_experimental_recovery"
+            ],
+            "payload_capacity_note": "Up to 300 kg to LEO; orbit-dependent"
+          },
+          "component_instances": [
+            {
+              "component_id": "stage.electron.first",
+              "count": 1,
+              "placement": {
+                "stack_order": 0
+              }
+            },
+            {
+              "component_id": "stage.electron.second",
+              "count": 1,
+              "placement": {
+                "stack_order": 1
+              }
+            },
+            {
+              "component_id": "fairing.electron",
+              "count": 1,
+              "placement": {
+                "stack_order": 2
+              }
+            }
+          ],
+          "content_type": "launch_vehicle"
+        },
+        {
+          "variant_id": "electron.electron_kick_stage",
+          "display_name": "Electron with Kick Stage",
+          "inherits": "electron.electron_standard",
+          "assembly_base": "electron.kick_stage_reference",
+          "assembly_status": "PARTIALLY_ASSEMBLED",
+          "variant_patch": {
+            "mission_profile": "multi-burn orbital transfer and precision deployment",
+            "kick_stage_is_optional": true
+          },
+          "component_instance_operations": [
+            {
+              "op": "add",
+              "component_id": "stage.electron.kick",
+              "count": 1,
+              "placement": {
+                "stack_order": 2
+              }
+            },
+            {
+              "op": "set_count",
+              "component_id": "fairing.electron",
+              "count": 1
+            }
+          ],
+          "content_type": "launch_vehicle"
+        },
+        {
+          "variant_id": "electron.electron_recovery_test",
+          "display_name": "Electron recovery-test configuration",
+          "inherits": "electron.electron_standard",
+          "assembly_base": "electron.recovery_test_reference",
+          "assembly_status": "MISSION_SPECIFIC_RECOVERY_CONFIGURATION",
+          "variant_patch": {
+            "recovery": "experimental and mission-specific; not standard for every Electron launch",
+            "performance_impact": "not quantified in this source set"
+          },
+          "content_type": "launch_vehicle"
+        },
+        {
+          "variant_id": "electron.haste",
+          "display_name": "HASTE suborbital derivative",
+          "inherits": "electron.electron_standard",
+          "assembly_base": "electron.haste_derived_reference",
+          "assembly_status": "DERIVED_CONFIGURATION_DATA_INCOMPLETE",
+          "variant_patch": {
+            "mission_regime": "suborbital_hypersonic_test",
+            "orbital_insertion": false,
+            "vehicle_derivative": "Electron-derived HASTE; do not conflate with standard orbital Electron"
+          },
+          "content_type": "suborbital_launch_vehicle"
+        }
+      ]
+    },
+    {
+      "family_id": "new_shepard",
+      "display_name": "New Shepard",
+      "base_assembly_id": "new_shepard.base",
+      "variants": [
+        {
+          "variant_id": "new_shepard.new_shepard_reusable",
+          "display_name": "New Shepard reusable suborbital system",
+          "inherits": null,
+          "assembly_base": "new_shepard.booster_capsule_reference",
+          "assembly_status": "PARTIALLY_ASSEMBLED",
+          "variant_patch": {
+            "vehicle_class": "reusable_suborbital",
+            "orbital_launch_vehicle": false,
+            "overall_height_m": 18,
+            "crew_capacity_max": 6,
+            "mission_regime": "vertical_suborbital_ascent_capsule_coast_reentry_parachute_landing",
+            "payload_interfaces": {
+              "single_locker_kg": 11.34,
+              "double_locker_kg": 22.68,
+              "full_stack_kg": 68
+            },
+            "payload_interface_note": "Locker payload limits are not total capsule payload capacity"
+          },
+          "component_instances": [
+            {
+              "component_id": "stage.new_shepard.booster",
+              "count": 1,
+              "placement": {
+                "stack_order": 0
+              }
+            },
+            {
+              "component_id": "spacecraft.new_shepard.capsule",
+              "count": 1,
+              "placement": {
+                "stack_order": 1
+              }
+            },
+            {
+              "component_id": "propulsion.new_shepard.abort",
+              "count": 1,
+              "placement": {
+                "role": "capsule_abort_system"
+              }
+            }
+          ],
+          "content_type": "suborbital_vehicle"
+        }
+      ]
     }
   ],
   "exclusions": [
@@ -2123,6 +2420,298 @@
         "new_glenn_variant_specifications"
       ],
       "evidence": "ANNOUNCED_UNFLOWN"
+    },
+    {
+      "component_id": "engine.n1.nk15",
+      "component_type": "rocket_engine",
+      "display_name": "Kuznetsov NK-15",
+      "propellant": "LOX/kerosene",
+      "chamber_count": 1,
+      "source_ids": [
+        "n1_technical_dossier",
+        "n1_variant_specifications"
+      ],
+      "evidence": "HISTORICAL_RECONSTRUCTION"
+    },
+    {
+      "component_id": "engine.n1.nk15v",
+      "component_type": "rocket_engine",
+      "display_name": "Kuznetsov NK-15V",
+      "propellant": "LOX/kerosene",
+      "chamber_count": 1,
+      "source_ids": [
+        "n1_technical_dossier",
+        "n1_variant_specifications"
+      ],
+      "evidence": "HISTORICAL_RECONSTRUCTION"
+    },
+    {
+      "component_id": "engine.n1.nk21",
+      "component_type": "rocket_engine",
+      "display_name": "Kuznetsov NK-21",
+      "propellant": "LOX/kerosene",
+      "chamber_count": 1,
+      "source_ids": [
+        "n1_variant_specifications"
+      ],
+      "evidence": "HISTORICAL_RECONSTRUCTION"
+    },
+    {
+      "component_id": "engine.n1.nk19",
+      "component_type": "rocket_engine",
+      "display_name": "Kuznetsov NK-19",
+      "propellant": "LOX/kerosene",
+      "chamber_count": 1,
+      "source_ids": [
+        "n1_variant_specifications"
+      ],
+      "evidence": "HISTORICAL_RECONSTRUCTION"
+    },
+    {
+      "component_id": "engine.n1.rd58",
+      "component_type": "rocket_engine",
+      "display_name": "RD-58 family",
+      "propellant": "LOX/kerosene",
+      "chamber_count": 1,
+      "source_ids": [
+        "n1_variant_specifications"
+      ],
+      "evidence": "HISTORICAL_FAMILY_REFERENCE"
+    },
+    {
+      "component_id": "stage.n1.block_a",
+      "component_type": "stage",
+      "display_name": "N1 Block A first stage",
+      "height_m": 30,
+      "diameter_m": 16.8,
+      "fuelled_mass_kg": 1900000,
+      "dry_mass_kg": null,
+      "propellant_mass_kg": null,
+      "engine_component_id": "engine.n1.nk15",
+      "engine_count": 30,
+      "engine_arrangement": "24 peripheral + 6 central",
+      "propellant": "LOX/kerosene",
+      "engine_control_system": "KORD paired shutdown logic; simplified simulation model",
+      "source_ids": [
+        "n1_technical_dossier",
+        "n1_variant_specifications"
+      ],
+      "evidence": "HISTORICAL_RECONSTRUCTION_MASS_AND_DIMENSIONS_APPROXIMATE"
+    },
+    {
+      "component_id": "stage.n1.block_b",
+      "component_type": "stage",
+      "display_name": "N1 Block B second stage",
+      "height_m": 20.5,
+      "diameter_range_m": [
+        7.6,
+        10.3
+      ],
+      "fuelled_mass_kg": 540000,
+      "dry_mass_kg": null,
+      "propellant_mass_kg": null,
+      "engine_component_id": "engine.n1.nk15v",
+      "engine_count": 8,
+      "propellant": "LOX/kerosene",
+      "source_ids": [
+        "n1_technical_dossier",
+        "n1_variant_specifications"
+      ],
+      "evidence": "HISTORICAL_RECONSTRUCTION_MASS_AND_DIMENSIONS_APPROXIMATE"
+    },
+    {
+      "component_id": "stage.n1.block_v",
+      "component_type": "stage",
+      "display_name": "N1 Block V third stage",
+      "height_m": 11.5,
+      "diameter_range_m": [
+        6,
+        7.6
+      ],
+      "fuelled_mass_kg": 185000,
+      "dry_mass_kg": null,
+      "propellant_mass_kg": null,
+      "engine_component_id": "engine.n1.nk21",
+      "engine_count": 4,
+      "propellant": "LOX/kerosene",
+      "source_ids": [
+        "n1_technical_dossier",
+        "n1_variant_specifications"
+      ],
+      "evidence": "HISTORICAL_RECONSTRUCTION_MASS_AND_DIMENSIONS_APPROXIMATE"
+    },
+    {
+      "component_id": "stage.n1.block_g",
+      "component_type": "stage",
+      "display_name": "N1-L3 Block G translunar stage",
+      "engine_component_id": "engine.n1.nk19",
+      "engine_count": 4,
+      "propellant": "LOX/kerosene",
+      "restart_capability": "mission-specific; source describes translunar injection",
+      "source_ids": [
+        "n1_variant_specifications"
+      ],
+      "evidence": "HISTORICAL_PLANNED_ARCHITECTURE"
+    },
+    {
+      "component_id": "stage.n1.block_d",
+      "component_type": "stage",
+      "display_name": "N1-L3 Block D lunar transfer/descent stage",
+      "engine_component_id": "engine.n1.rd58",
+      "engine_count": 1,
+      "propellant": "LOX/kerosene",
+      "restart_capability": "mission manoeuvres; planned architecture",
+      "source_ids": [
+        "n1_variant_specifications"
+      ],
+      "evidence": "HISTORICAL_PLANNED_ARCHITECTURE"
+    },
+    {
+      "component_id": "spacecraft.n1.lok",
+      "component_type": "spacecraft",
+      "display_name": "Lunar Orbital Ship (LOK)",
+      "source_ids": [
+        "n1_technical_dossier"
+      ],
+      "evidence": "PLANNED_UNFLOWN_LUNAR_ARCHITECTURE"
+    },
+    {
+      "component_id": "spacecraft.n1.lk",
+      "component_type": "lunar_lander",
+      "display_name": "Lunar Cabin (LK) lander",
+      "source_ids": [
+        "n1_technical_dossier"
+      ],
+      "evidence": "PLANNED_UNFLOWN_LUNAR_ARCHITECTURE"
+    },
+    {
+      "component_id": "engine.electron.rutherford_sl",
+      "component_type": "rocket_engine",
+      "display_name": "Rutherford sea-level",
+      "propellant": "LOX/RP-1",
+      "pump_cycle": "electric-pump-fed",
+      "source_ids": [
+        "electron_technical_dossier",
+        "electron_variant_specifications"
+      ],
+      "evidence": "MANUFACTURER_PUBLISHED"
+    },
+    {
+      "component_id": "engine.electron.rutherford_vac",
+      "component_type": "rocket_engine",
+      "display_name": "Rutherford Vacuum",
+      "propellant": "LOX/RP-1",
+      "pump_cycle": "electric-pump-fed",
+      "thrust_reference_n": 25800,
+      "specific_impulse_s": 343,
+      "source_ids": [
+        "electron_technical_dossier",
+        "electron_variant_specifications"
+      ],
+      "evidence": "MANUFACTURER_PUBLISHED"
+    },
+    {
+      "component_id": "stage.electron.first",
+      "component_type": "stage",
+      "display_name": "Electron first stage",
+      "engine_component_id": "engine.electron.rutherford_sl",
+      "engine_count": 9,
+      "propellant": "LOX/RP-1",
+      "structure": "carbon-fibre composite",
+      "dry_mass_kg": null,
+      "propellant_mass_kg": null,
+      "source_ids": [
+        "electron_technical_dossier",
+        "electron_variant_specifications"
+      ],
+      "evidence": "PARTIALLY_PUBLISHED"
+    },
+    {
+      "component_id": "stage.electron.second",
+      "component_type": "stage",
+      "display_name": "Electron second stage",
+      "engine_component_id": "engine.electron.rutherford_vac",
+      "engine_count": 1,
+      "propellant": "LOX/RP-1",
+      "dry_mass_kg": null,
+      "propellant_mass_kg": null,
+      "source_ids": [
+        "electron_technical_dossier",
+        "electron_variant_specifications"
+      ],
+      "evidence": "PARTIALLY_PUBLISHED"
+    },
+    {
+      "component_id": "stage.electron.kick",
+      "component_type": "orbital_transfer_stage",
+      "display_name": "Electron Kick Stage",
+      "propellant": "LOX/RP-1",
+      "restartable": true,
+      "dry_mass_kg": null,
+      "propellant_mass_kg": null,
+      "source_ids": [
+        "electron_technical_dossier",
+        "electron_variant_specifications"
+      ],
+      "evidence": "PARTIALLY_PUBLISHED"
+    },
+    {
+      "component_id": "fairing.electron",
+      "component_type": "payload_fairing",
+      "display_name": "Electron composite payload fairing",
+      "diameter_m": 1.2,
+      "height_m": 2.5,
+      "source_ids": [
+        "electron_technical_dossier"
+      ],
+      "evidence": "PUBLISHED_APPROXIMATE"
+    },
+    {
+      "component_id": "engine.new_shepard.be3pm",
+      "component_type": "rocket_engine",
+      "display_name": "BE-3PM",
+      "propellant": "LOX/LH2",
+      "thrust_reference_n": 489000,
+      "source_ids": [
+        "new_shepard_technical_dossier"
+      ],
+      "evidence": "PUBLISHED_SECONDARY_TECHNICAL_REFERENCE"
+    },
+    {
+      "component_id": "stage.new_shepard.booster",
+      "component_type": "reusable_booster",
+      "display_name": "New Shepard reusable booster",
+      "engine_component_id": "engine.new_shepard.be3pm",
+      "engine_count": 1,
+      "propellant": "LOX/LH2",
+      "dry_mass_kg": null,
+      "propellant_mass_kg": null,
+      "recovery_mode": "powered_vertical_landing",
+      "source_ids": [
+        "new_shepard_technical_dossier"
+      ],
+      "evidence": "PARTIALLY_PUBLISHED"
+    },
+    {
+      "component_id": "spacecraft.new_shepard.capsule",
+      "component_type": "crew_capsule",
+      "display_name": "New Shepard crew capsule",
+      "crew_capacity": 6,
+      "recovery_mode": "parachute_descent",
+      "abort_system": "independent capsule abort motor system",
+      "source_ids": [
+        "new_shepard_technical_dossier"
+      ],
+      "evidence": "PARTIALLY_PUBLISHED"
+    },
+    {
+      "component_id": "propulsion.new_shepard.abort",
+      "component_type": "abort_propulsion",
+      "display_name": "New Shepard capsule abort motor system",
+      "source_ids": [
+        "new_shepard_technical_dossier"
+      ],
+      "evidence": "PUBLISHED_SYSTEM_ARCHITECTURE"
     }
   ]
 }
