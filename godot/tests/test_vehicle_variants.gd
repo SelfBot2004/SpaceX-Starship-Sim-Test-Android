@@ -76,6 +76,12 @@ func _run() -> void:
 	_expect(vehicle._variant_landing_allowed(), "Falcon 9 Block 5 recovery guidance must be enabled on first stage.")
 	vehicle.active_stage_order = 1
 	_expect(not vehicle._variant_landing_allowed(), "Falcon 9 upper stage must not inherit booster recovery guidance.")
+	vehicle.start_planned_flight({"vehicle_variant_id":"falcon_heavy_block5","flight_type":"SIDE_BOOSTER_RECOVERY","autopilot_mode":"MULTI_CORE_RECOVERY","target_altitude_m":6000.0})
+	_expect(vehicle.engine_running.size() == 18, "Falcon Heavy side-booster recovery profile must use only the two side cores.")
+	_expect(vehicle._variant_landing_allowed(), "Side booster recovery must enable guidance for side cores.")
+	vehicle.start_planned_flight({"vehicle_variant_id":"falcon_heavy_block5","flight_type":"CENTRE_CORE_RECOVERY","autopilot_mode":"MULTI_CORE_RECOVERY","target_altitude_m":6000.0})
+	_expect(vehicle.engine_running.size() == 9, "Falcon Heavy centre-core recovery profile must use only the centre core.")
+	_expect(vehicle._variant_landing_allowed(), "Centre-core recovery must enable guidance for the centre core only.")
 	vehicle.queue_free()
 	if failures.is_empty():
 		print("PASS: variant research catalogue, stage-specific guidance, mission restrictions and stage sequence.")
