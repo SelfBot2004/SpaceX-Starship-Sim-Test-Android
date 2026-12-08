@@ -59,7 +59,7 @@ func compute(position_m: Vector2, velocity_m_s: Vector2, mass_kg: float, thrust_
 	var gravity: float = FlightModelRef.EARTH_MU / (radius * radius)
 	var vertical_discriminant: float = maxf(0.0, velocity_m_s.y * velocity_m_s.y + 2.0 * gravity * altitude)
 	var time_to_ground: float = maxf(1.0, (velocity_m_s.y + sqrt(vertical_discriminant)) / maxf(0.1, gravity))
-	var desired_horizontal_speed: float = clampf(-horizontal_error / time_to_ground, -250.0, 250.0)
+	var desired_horizontal_speed: float = clampf(horizontal_error / time_to_ground, -250.0, 250.0)
 	var horizontal_velocity_error: float = desired_horizontal_speed - velocity_m_s.x
 	var max_acceleration: float = maxf(0.1, thrust_n / maxf(1.0, mass_kg))
 
