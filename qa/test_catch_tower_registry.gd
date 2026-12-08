@@ -34,8 +34,10 @@ func _run() -> void:
 	_check(bool(ship_catch.get("accepted", false)), "Simulator accepts a valid ship catch at selected tower")
 	_check(simulator.ship_caught, "Ship catch outcome is persisted in simulator state")
 	var captured_ship_position := simulator.vehicle.position_m
+	var captured_ship_time := simulator.vehicle.simulation_time_s
 	simulator.step(1.0 / 60.0)
 	_check(simulator.vehicle.position_m.is_equal_approx(captured_ship_position), "Captured ship remains held at the tower")
+	_check(simulator.vehicle.simulation_time_s > captured_ship_time, "Mission clock continues while the ship is held at the tower")
 	_check(not simulator.vehicle.powered, "Captured ship remains safed after capture")
 	_check(not simulator.stack.active_stage().engines_ignited, "Ship engine ignition is safed after tower capture")
 	var dual_catch_simulator = Simulator.new()
