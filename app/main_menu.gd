@@ -1,7 +1,7 @@
 extends Control
 ## Offline-first branded entry screen. Gameplay is loaded only after an explicit tap.
 
-const FLIGHT_SCENE := "res://scenes/flight.tscn"
+const LOADING_SCENE := "res://scenes/loading.tscn"
 const EMBLEM: Texture2D = preload("res://assets/branding/asterion_rocket_mark.svg")
 const APP_VERSION := "0.2.0"
 
@@ -130,7 +130,7 @@ func _start_flight() -> void:
 		start_button.text = "LOADING FLIGHT..."
 	if status_label != null:
 		status_label.text = "INITIALISING SIMULATION"
-	var error := get_tree().change_scene_to_file(FLIGHT_SCENE)
+	var error := get_tree().change_scene_to_file(LOADING_SCENE)
 	if error != OK:
 		if start_button != null:
 			start_button.disabled = false
