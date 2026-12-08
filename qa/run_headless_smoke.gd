@@ -19,6 +19,17 @@ func _run() -> void:
 		_check(instance.get_node_or_null("FlightControls") is PanelContainer, "Interactive flight controls are present")
 		_check(instance.get_node_or_null("FlightControls/ControlsScroll") is ScrollContainer, "Touch controls are vertically scrollable on compact screens")
 		_check(instance.get_node_or_null("TelemetryPanel") != null, "Compact telemetry panel is present")
+		var bootstrap_simulator: Variant = instance.get("simulator")
+		_check(bootstrap_simulator != null, "Application bootstrap creates the flight simulator")
+		if bootstrap_simulator != null:
+			var flight_vehicle: Variant = bootstrap_simulator.get("vehicle")
+			var vehicle_stack: Variant = bootstrap_simulator.get("stack")
+			_check(flight_vehicle != null, "Flight simulator creates its vehicle state")
+			_check(vehicle_stack != null, "Flight simulator creates its stage stack")
+			if vehicle_stack != null:
+				_check(vehicle_stack.get("stages").size() >= 2, "Default launch vehicle has at least two stages")
+			var flight_view: Node = instance.get_node_or_null("FlightView")
+			_check(flight_view != null and flight_view.get("simulator") == bootstrap_simulator, "Flight view is connected to the live simulator")
 		_check(Engine.get_main_loop() == self, "SceneTree is active")
 		instance.queue_free()
 		await process_frame
