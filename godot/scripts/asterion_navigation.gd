@@ -372,12 +372,20 @@ func _build_planner() -> void:
 	trajectory_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	trajectory_view.set_plan(plan)
 	content.add_child(trajectory_view)
-	_add_body("Illustrative commanded vertical profile; not an orbital or physics-propagated trajectory.")
+	_add_body("SOURCE: " + str(plan.get("trajectory_source", "Unspecified")) + " — schematic waypoints, not numerically propagated.")
 	_add_heading("FLIGHT SEQUENCE")
 	_add_metric("01 · Launch", "Vertical ascent")
 	_add_metric("02 · Hold", "Three-second altitude hold")
 	_add_metric("03 · Recovery", "Powered vertical touchdown")
-	_add_metric("Stages", "1 integrated stage; no separation")
+	_add_heading("STAGE PLAN")
+	for stage in plan.get("stages", []):
+		_add_metric("Stage %d" % int(stage.get("stage_number", 1)), str(stage.get("name", "Vehicle")))
+		_add_metric("Role / engines", "%s / %d" % [str(stage.get("role", "Stage")), int(stage.get("engine_count", 0))])
+		_add_metric("Separation", "Planned" if bool(stage.get("separation_planned", false)) else "Not planned")
+	_add_heading("MISSION PHASES")
+	for phase in plan.get("mission_phases", []):
+		_add_metric(str(phase.get("id", "PHASE")).to_upper(), str(phase.get("label", "Unspecified")))
+	_add_metric("Stage count", str(plan.get("stage_count", 1)))
 	_add_heading("PERFORMANCE")
 	_add_metric("Launch mass", "%.1f t" % (float(plan.initial_mass_kg) / 1000.0))
 	_add_metric("Liftoff TWR", "%.2f" % float(plan.twr))
