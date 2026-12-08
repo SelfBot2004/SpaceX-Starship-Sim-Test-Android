@@ -6,6 +6,7 @@ on:
     paths:
       - "qa/**"
       - "app/**"
+      - "simulation/**"
       - "scenes/**"
       - "project.godot"
       - ".github/workflows/qa-quick.yml"
