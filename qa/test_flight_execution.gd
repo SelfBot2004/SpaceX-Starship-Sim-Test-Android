@@ -158,6 +158,18 @@ func _run() -> void:
 	_check(float(command.get("pitch_rad", 0.0)) > 0.0, "Gravity-turn autopilot commands pitch")
 	var manual: Dictionary = controller.compute_commands({"attitude_rad": 0.2}, 1.0, true)
 	_check(not bool(manual.get("active", true)), "Manual override immediately suspends autopilot")
+	var seeded_controller := Autopilot.new()
+	seeded_controller.engage(Autopilot.Mode.GRAVITY_TURN, 80000.0, 0.75)
+	var seeded_command: Dictionary = seeded_controller.compute_commands({"altitude_m": 40000.0, "attitude_rad": 0.0, "vertical_speed_m_s": 100.0, "thrust_vacuum_n": 2000000.0, "mass_kg": 100000.0}, 0.1)
+	_check(float(seeded_command.throttle) >= 0.75, "Autopilot throttle slew starts from the current engine command")
+	var guidance_snapshot_sim := Simulator.new()
+	guidance_snapshot_sim.ignite_active_stage(0.75)
+	guidance_snapshot_sim.autopilot.engage(Autopilot.Mode.GRAVITY_TURN, 80000.0, 0.75)
+	guidance_snapshot_sim.autopilot.integral_error = 0.2
+	guidance_snapshot_sim.autopilot.previous_error = 0.3
+	var restored_guidance_sim := Simulator.new()
+	_check(restored_guidance_sim.from_dict(guidance_snapshot_sim.to_dict()), "Autopilot controller state restores with flight snapshot")
+	_check(is_equal_approx(restored_guidance_sim.autopilot.previous_throttle, 0.75) and is_equal_approx(restored_guidance_sim.autopilot.integral_error, 0.2), "Autopilot throttle slew and integral state survive save/load")
 	var plan = FlightPlanModel.new()
 	_check(plan.steps.size() >= 5, "Default multi-step flight plan exists")
 	_check(str(plan.steps[0].get("action", "")) == "IGNITE_ACTIVE_STAGE", "Default flight plan begins with explicit engine ignition")
