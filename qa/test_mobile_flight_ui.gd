@@ -72,6 +72,8 @@ func _run() -> void:
 	if joystick == null or not joystick.has_signal("steering_changed"):
 		failures.append("Two-axis steering joystick or signal is missing")
 	else:
+		if joystick.size.x < 120.0 or joystick.size.y < 120.0:
+			failures.append("Left-thumb joystick target is smaller than the mobile acceptance minimum")
 		joystick.call("_update_stick", joystick.size * 0.5 + Vector2(0.0, -24.0))
 		var pitch_control := root.get("pitch_control") as HSlider
 		if pitch_control == null or pitch_control.value <= 0.0:
