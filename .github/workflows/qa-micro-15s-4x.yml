@@ -29,15 +29,18 @@ jobs:
           for run in 1 2 3 4; do
             echo "===== MICRO QA RUN $run / 4 (15s hard limit) ====="
             start=$SECONDS
-            timeout --signal=TERM --kill-after=1s 15s bash -euo pipefail -c '
-              git diff --check HEAD^ HEAD
+            if timeout --signal=TERM --kill-after=1s 15s bash -euo pipefail -c '
+              git show --check --oneline HEAD
               test -s project.godot
               test -s scenes/main.tscn
               test -s app/mobile_flight_console.gd
               test -s qa/run_headless_smoke.gd
               bash -n qa/run_quick_qa.sh qa/run_regression_3m.sh qa/run_engine_performance_5m.sh qa/run_rapid_qa.sh
-            '
-            status=$?
+            '; then
+              status=0
+            else
+              status=$?
+            fi
             elapsed=$((SECONDS - start))
             if (( status == 0 )); then
               result=PASS
