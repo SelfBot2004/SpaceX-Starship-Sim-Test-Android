@@ -728,6 +728,8 @@ func _fail_current_plan_step(action: String, reason: String) -> void:
 	vehicle.attitude_rate_limit_rad_s = 0.45
 
 func _advance_plan_if_complete() -> void:
+	if not plan_running:
+		return
 	if current_step_index >= flight_plan.steps.size():
 		stop_plan()
 		return
