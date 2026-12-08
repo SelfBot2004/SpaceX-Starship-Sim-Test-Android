@@ -63,6 +63,8 @@ func _run() -> void:
 	_check(bool(titan_missile.get("valid", false)) and str(titan_missile.get("assembly", {}).get("mission", "")) == "ballistic_missile", "Titan II missile remains distinct from Gemini Titan II GLV")
 	var soyuz_21v: Dictionary = catalog.resolve_variant("r7.soyuz_2_1v")
 	_check(str(soyuz_21v.get("component_instances", [])[0].get("component_id", "")) == "stage.soyuz_2_1v.first", "Soyuz-2.1v uses a separate no-strap-on first stage")
+	_check(bool(catalog.components["stage.starship.v1.ship"].get("engine_restart_capable", false)) and int(catalog.components["stage.starship.v1.ship"].get("max_engine_restarts", 0)) == 4 and bool(catalog.components["stage.starship.v3.ship"].get("engine_restart_capable", false)), "Starship Ship Raptor generations support bounded simulator relight cycles")
+	_check(int(catalog.components["stage.starship.v1.booster"].get("max_engine_restarts", 0)) == 3 and str(catalog.components["stage.starship.v1.booster"].get("restart_limit_basis", "")).contains("not a manufacturer"), "Super Heavy restart allowance is identified as a simulator policy, not an undocumented manufacturer limit")
 	var starship_v3: Dictionary = catalog.resolve_variant("starship.ship_v3")
 	_check(str(starship_v3.get("component_instances", [])[0].get("component_id", "")) == "stage.starship.v3.ship", "Starship V3 uses its distinct Raptor 3 and revised hardware component")
 	var n1_stack: Dictionary = catalog.resolve_variant("n1.n1_l3_lunar_stack")
