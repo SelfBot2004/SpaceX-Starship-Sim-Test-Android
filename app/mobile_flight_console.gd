@@ -17,6 +17,8 @@ var guidance_button: Button
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		throttle_direction = 0.0
+		if joystick != null:
+			joystick.call("_reset_stick")
 	super._notification(what)
 
 func _build_playable_console() -> void:
