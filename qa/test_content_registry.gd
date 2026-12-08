@@ -9,9 +9,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var registry = Registry.new()
-	print("CONTENT_REGISTRY_PROGRESS: loading packs and vehicle catalog")
 	registry.load_all(false)
-	print("CONTENT_REGISTRY_PROGRESS: packs and vehicle catalog loaded")
 	_check(registry.packs.has("base"), "Base content pack loads")
 	_check(registry.packs.has("saturn"), "Built-in Saturn V content pack loads after the base pack")
 	var test_pad: Dictionary = registry.launchpads["base.starbase_pad_1"]
@@ -33,7 +31,6 @@ func _run() -> void:
 	_check(str(saturn_simulator.flight_plan.steps[10].get("action", "")) == "COAST" and is_equal_approx(float(saturn_simulator.flight_plan.steps[10].get("duration_s", 0.0)), 9217.0), "Apollo 16 plan includes the researched S-IVB parking-orbit coast")
 	_check(str(saturn_simulator.flight_plan.steps[11].get("action", "")) == "RESTART_ACTIVE_STAGE" and is_equal_approx(float(saturn_simulator.flight_plan.steps[12].get("target_horizontal_speed_m_s", 0.0)), 10850.0), "Apollo 16 plan restarts S-IVB for its prograde translunar-injection target")
 	_check(saturn_simulator.start_plan() and saturn_simulator.current_step_index == 1 and saturn_simulator.stack.active_stage().engines_ignited, "Apollo 16 plan starts by igniting the S-IC and engaging the vertical ascent sequence")
-	print("CONTENT_REGISTRY_PROGRESS: Apollo 16 plan started")
 	saturn_simulator.vehicle.position_m.y = 1500.0
 	saturn_simulator._advance_plan_if_complete()
 	_check(saturn_simulator.current_step_index == 2, "Apollo 16 plan advances from vertical ascent into the S-IC gravity turn")
@@ -47,7 +44,6 @@ func _run() -> void:
 	_check(is_equal_approx(saturn_simulator.stack.stages[0].height_m, 42.1) and saturn_simulator.stack.stages[2].attached_component_dimensions.size() == 1, "Saturn V visual geometry survives conversion into VehicleStage runtime objects")
 	var saturn_restored = Simulator.new()
 	_check(saturn_restored.from_dict(saturn_simulator.to_dict()) and is_equal_approx(saturn_restored.stack.stages[0].height_m, 42.1), "Saturn V geometry metadata persists across flight snapshots")
-	print("CONTENT_REGISTRY_PROGRESS: Saturn assembly, staging and save/restore complete")
 
 	_check(registry.rocket_ids().has("base.starship_super_heavy"), "Base Starship/Super Heavy rocket is registered")
 	var pads: Array[String] = registry.launchpad_ids_for_rocket("base.starship_super_heavy")
@@ -63,7 +59,6 @@ func _run() -> void:
 	_check(registry.feature_ids_for_configuration("base.starship_super_heavy", "base.starbase_pad_1").size() == registry.features.size(), "Compatible feature catalog is exposed to the flight planner")
 	_check(registry.mission_profile_ids_for_configuration("base.starship_super_heavy", "base.starbase_pad_1").has("base.profile.full_mission") and not registry.mission_profile_ids_for_configuration("base.starship_super_heavy", "base.starbase_pad_1").has("saturn.apollo16_lunar_mission"), "Only compatible mission profiles are exposed for the selected rocket and pad")
 
-	print("CONTENT_REGISTRY_PROGRESS: checking Neutron readiness gate")
 	var neutron_runtime: Dictionary = registry.resolve_vehicle_variant_runtime("neutron.revision_c_2025")
 	_check(not bool(neutron_runtime.get("valid", true)), "Neutron catalogue selection is blocked from simulation while physical stage data is incomplete")
 	_check(str(neutron_runtime.get("reason", "")).contains("dry_mass_kg"), "Registry explains the exact missing Neutron runtime data")
@@ -80,7 +75,6 @@ func _run() -> void:
 			"engine_count": 1
 		}]
 	}
-	print("CONTENT_REGISTRY_PROGRESS: checking synthetic catalogue runtime")
 	var catalog_simulator = Simulator.new()
 	_check(catalog_simulator.configure_catalog_content("test.complete_vehicle", synthetic_runtime, test_pad, str(test_profile.id), test_profile.features, test_pack_versions), "Simulator builds a real stage stack from a complete catalogue runtime report")
 	_check(catalog_simulator.selected_vehicle_variant_id == "test.complete_vehicle" and catalog_simulator.stack.stages.size() == 1, "Catalogue vehicle identity and assembled stage persist in simulator state")
@@ -92,7 +86,6 @@ func _run() -> void:
 	_check(not registry._validate_manifest(bad_manifest).valid, "Executable scripts are rejected from content packs")
 	var bad_namespace: Dictionary = {"schema_version": 1, "api_version": 1, "pack_id": "thirdparty", "rockets": [{"id": "base.injected"}], "launchpads": [], "features": [], "mission_profiles": []}
 	_check(not registry._validate_manifest(bad_namespace).valid, "Pack IDs must be namespaced to prevent content collisions")
-	print("CONTENT_REGISTRY_PROGRESS: checking base Starship content save/restore")
 	var simulator = Simulator.new()
 	var rocket: Dictionary = registry.rockets["base.starship_super_heavy"]
 	var pad: Dictionary = registry.launchpads["base.starbase_pad_1"]
@@ -109,7 +102,6 @@ func _run() -> void:
 	_check(restored.selected_content_pack_versions.get("base", "") == "1.0.0", "Selected content pack version provenance persists across save/load")
 	_check(restored.has_feature("base.feature.tower_catch"), "Selected mission feature set persists across save/load")
 
-	print("CONTENT_REGISTRY_PROGRESS: checking feature-gated core ascent profile")
 	var ascent_simulator = Simulator.new()
 	var ascent_profile: Dictionary = registry.mission_profiles["base.profile.core_ascent"]
 	var ascent_features: Array = ascent_profile.features.duplicate()
