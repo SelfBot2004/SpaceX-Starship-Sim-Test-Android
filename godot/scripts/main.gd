@@ -10,6 +10,7 @@ var scene_environment: Environment
 var hud: FlightHud
 var navigation: AsterionNavigation
 var review_recorded := false
+var flight_paused := false
 var shutdown_confirmation: ConfirmationDialog
 var engine_confirmation: ConfirmationDialog
 var pending_engine_index: int = -1
@@ -125,6 +126,7 @@ func _build_hud() -> void:
 	hud.set_atmosphere_settings(vehicle.atmosphere_settings)
 	hud.engine_toggle_requested.connect(_confirm_engine_toggle)
 	hud.visible = false
+	hud.pause_requested.connect(_toggle_flight_pause)
 
 	shutdown_confirmation = ConfirmationDialog.new()
 	shutdown_confirmation.title = "Engine shutdown"
@@ -142,18 +144,35 @@ func _build_navigation() -> void:
 	navigation = NavigationScene.new() as AsterionNavigation
 	add_child(navigation)
 	navigation.flight_requested.connect(_enter_manual_flight)
+	navigation.resume_flight_requested.connect(_resume_flight)
 	navigation.automated_flight_requested.connect(_start_auto_test_flight)
 	navigation.return_to_hangar_requested.connect(_leave_flight)
 	navigation.set_vehicle_data(vehicle.config, vehicle.telemetry())
 
 
 func _enter_manual_flight() -> void:
+	Engine.time_scale = 1.0
+	flight_paused = false
+	hud.set_pause_state(false)
 	review_recorded = false
 	navigation.set_mission_result({}, "IN PROGRESS")
 	hud.visible = true
 
 
+func _resume_flight() -> void:
+	hud.visible = true
+
+
+func _toggle_flight_pause() -> void:
+	flight_paused = not flight_paused
+	Engine.time_scale = 0.0 if flight_paused else 1.0
+	hud.set_pause_state(flight_paused)
+
+
 func _leave_flight() -> void:
+	Engine.time_scale = 1.0
+	flight_paused = false
+	hud.set_pause_state(false)
 	var result := vehicle.telemetry()
 	var status := "LANDED" if vehicle.touchdown_detected else "IN PROGRESS / EXITED"
 	navigation.set_mission_result(result, status)
@@ -184,6 +203,9 @@ func _apply_engine_toggle() -> void:
 
 
 func _start_auto_test_flight() -> void:
+	Engine.time_scale = 1.0
+	flight_paused = false
+	hud.set_pause_state(false)
 	review_recorded = false
 	hud.visible = true
 	navigation.set_mission_result({}, "RUNNING AUTOMATED PROFILE")
