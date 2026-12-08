@@ -73,7 +73,6 @@ func _process(delta: float) -> void:
 		_update_telemetry(sample)
 		if flight_plan_active_ui and not simulator.plan_running:
 			flight_plan_active_ui = false
-			autopilot_enabled = false
 			if not simulator.plan_error.is_empty():
 				status_label.text = "FLIGHT PLAN FAILED — %s" % simulator.plan_error
 			elif simulator.vehicle.position_m.y <= 0.5:
@@ -464,10 +463,12 @@ func _on_start_flight_plan() -> void:
 	var plan = simulator.flight_plan
 	if simulator.start_plan(plan):
 		autopilot_enabled = true
+		simulator.set_autopilot_enabled(true)
 		flight_plan_active_ui = true
 		status_label.text = "FLIGHT PLAN RUNNING — %s" % plan.display_name
 	else:
 		autopilot_enabled = false
+		simulator.set_autopilot_enabled(false)
 		flight_plan_active_ui = false
 		status_label.text = "FLIGHT PLAN FAILED — %s" % simulator.plan_error if not simulator.plan_error.is_empty() else "FLIGHT PLAN COULD NOT START"
 
@@ -476,15 +477,14 @@ func _on_toggle_autopilot() -> void:
 		status_label.text = "AUTOPILOT NOT INCLUDED IN THIS LOADOUT"
 		return
 	autopilot_enabled = not autopilot_enabled
+	simulator.set_autopilot_enabled(autopilot_enabled)
 	if autopilot_enabled:
 		simulator.set_manual_override(false)
-		simulator.autopilot.engage(FlightAutopilot.Mode.GRAVITY_TURN, 80000.0)
-		status_label.text = "GRAVITY TURN AUTOPILOT ENGAGED"
+		if simulator.autopilot.mode == FlightAutopilot.Mode.OFF and not simulator.entry_guidance_active and not simulator.landing_guidance_active and not simulator.orbital_guidance_active:
+			simulator.autopilot.engage(FlightAutopilot.Mode.GRAVITY_TURN, 80000.0)
+		status_label.text = "AUTOPILOT ON — GUIDANCE ACTIVE"
 	else:
-		simulator.autopilot.disengage()
-		simulator.plan_running = false
-		flight_plan_active_ui = false
-		status_label.text = "MANUAL FLIGHT CONTROL"
+		status_label.text = "AUTOPILOT OFF — FULL MANUAL CONTROL; FLIGHT PLAN RETAINED"
 
 func _on_hot_stage() -> void:
 	if not simulator.has_feature("base.feature.hot_staging"):
