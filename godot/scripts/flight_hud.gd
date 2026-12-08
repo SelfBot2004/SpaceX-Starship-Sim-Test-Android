@@ -54,7 +54,7 @@ func _build_telemetry_panel(root: Control) -> void:
 	var panel := PanelContainer.new()
 	panel.name = "FlightTelemetry"
 	panel.position = Vector2(16.0, 16.0)
-	panel.custom_minimum_size = Vector2(390.0, 92.0)
+	panel.custom_minimum_size = Vector2(430.0, 92.0)
 	panel.add_theme_stylebox_override("panel", _panel_style(0.94))
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(panel)
@@ -65,7 +65,7 @@ func _build_telemetry_panel(root: Control) -> void:
 	var title := _make_label("ASTERION  /  FLIGHT TELEMETRY", 12, COLOR_MUTED)
 	content.add_child(title)
 
-	telemetry_label = _make_label("ALT  0 m    SPEED  0.0 m/s    VERT  +0.0 m/s\nFUEL  100%    THROTTLE  0%    ENGINES  6 / 6", 14, COLOR_TEXT)
+	telemetry_label = _make_label("ALT  0 m  SPD  0.0 m/s  V/S  +0.0 m/s\nFUEL  100%  THR  0%  ENG  6 / 6", 14, COLOR_TEXT)
 	telemetry_label.name = "TelemetryValues"
 	content.add_child(telemetry_label)
 
@@ -117,7 +117,7 @@ func _build_flight_dock(root: Control) -> void:
 	throttle_slider.min_value = 0.0
 	throttle_slider.max_value = 1.0
 	throttle_slider.step = 0.01
-	throttle_slider.custom_minimum_size.y = 42.0
+	throttle_slider.custom_minimum_size.y = 48.0
 	throttle_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	throttle_slider.value_changed.connect(_on_throttle_changed)
 	throttle_group.add_child(throttle_slider)
@@ -135,7 +135,7 @@ func _build_flight_dock(root: Control) -> void:
 	mode_selector.add_item("MANUAL")
 	mode_selector.add_item("ASSIST")
 	mode_selector.add_item("AUTOPILOT")
-	mode_selector.custom_minimum_size = Vector2(145.0, 44.0)
+	mode_selector.custom_minimum_size = Vector2(145.0, 48.0)
 	mode_selector.add_theme_font_size_override("font_size", 12)
 	mode_selector.item_selected.connect(_on_mode_selected)
 	mode_group.add_child(mode_selector)
@@ -147,7 +147,7 @@ func _build_flight_dock(root: Control) -> void:
 	advanced_toggle_button = Button.new()
 	advanced_toggle_button.name = "AdvancedControlsButton"
 	advanced_toggle_button.text = "MORE / SYSTEMS"
-	advanced_toggle_button.custom_minimum_size = Vector2(132.0, 44.0)
+	advanced_toggle_button.custom_minimum_size = Vector2(132.0, 48.0)
 	_style_button(advanced_toggle_button)
 	advanced_toggle_button.pressed.connect(_toggle_advanced_panel)
 	more_group.add_child(advanced_toggle_button)
@@ -202,7 +202,7 @@ func _build_advanced_panel(root: Control) -> void:
 	heading.add_child(heading_label)
 	var close_button := Button.new()
 	close_button.text = "CLOSE"
-	close_button.custom_minimum_size = Vector2(72.0, 40.0)
+	close_button.custom_minimum_size = Vector2(72.0, 48.0)
 	_style_button(close_button)
 	close_button.pressed.connect(_toggle_advanced_panel)
 	heading.add_child(close_button)
@@ -223,7 +223,7 @@ func _build_advanced_panel(root: Control) -> void:
 	var auto_flight := Button.new()
 	auto_flight.text = "AUTO TEST"
 	auto_flight.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	auto_flight.custom_minimum_size.y = 46.0
+	auto_flight.custom_minimum_size.y = 48.0
 	_style_button(auto_flight)
 	auto_flight.pressed.connect(func() -> void: auto_test_flight_requested.emit())
 	autopilot_row.add_child(auto_flight)
@@ -239,7 +239,7 @@ func _build_advanced_panel(root: Control) -> void:
 	controls.add_child(autopilot_status_label)
 	var environment_button := Button.new()
 	environment_button.text = "ENVIRONMENT SETTINGS"
-	environment_button.custom_minimum_size.y = 44.0
+	environment_button.custom_minimum_size.y = 48.0
 	_style_button(environment_button)
 	environment_button.pressed.connect(_open_atmosphere_window)
 	controls.add_child(environment_button)
@@ -322,7 +322,7 @@ func _add_atmosphere_slider(parent: VBoxContainer, title: String, key: String, m
 	slider.max_value = maximum
 	slider.step = step
 	slider.value = initial
-	slider.custom_minimum_size.y = 34.0
+	slider.custom_minimum_size.y = 40.0
 	parent.add_child(slider)
 	atmosphere_sliders[key] = slider
 	atmosphere_value_labels[key] = {"label": value_label, "unit": unit, "step": step}
@@ -424,7 +424,7 @@ func update_telemetry(data: Dictionary) -> void:
 	var throttle := float(data.get("throttle", 0.0))
 	var fuel_fraction := float(data.get("fuel_fraction", 0.0))
 	var engines := int(data.get("engines", 0))
-	telemetry_label.text = "ALT  %.0f m    SPEED  %.1f m/s    VERT  %+.1f m/s\nFUEL  %.0f%%    THROTTLE  %.0f%%    ENGINES  %d / %d" % [
+	telemetry_label.text = "ALT  %.0f m  SPD  %.1f m/s  V/S  %+.1f m/s\nFUEL  %.0f%%  THR  %.0f%%  ENG  %d / %d" % [
 		altitude, speed, vertical_speed, fuel_fraction * 100.0, throttle * 100.0,
 		engines, engine_buttons.size()
 	]
