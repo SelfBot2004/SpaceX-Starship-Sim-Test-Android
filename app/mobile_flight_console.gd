@@ -346,6 +346,7 @@ func _build_advanced_panel() -> void:
 	_add_button(controls, "RETURN TO MAIN MENU", _on_return_to_main_menu)
 
 	menu_confirm_dialog = ConfirmationDialog.new()
+	menu_confirm_dialog.name = "ReturnToMenuConfirmation"
 	menu_confirm_dialog.title = "Return to Main Menu"
 	menu_confirm_dialog.dialog_text = "Return to the main menu? Unsaved flight progress will be lost."
 	menu_confirm_dialog.confirmed.connect(_confirm_return_to_main_menu)
