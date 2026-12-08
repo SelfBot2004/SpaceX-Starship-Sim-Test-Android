@@ -26,6 +26,7 @@ var engine_button: Button
 var autopilot_button: Button
 var autopilot_enabled := true
 var flight_plan_active_ui := false
+var catalog_selection_blocked := false
 var plan_step_input: SpinBox
 var plan_altitude_input: SpinBox
 var plan_action_input: OptionButton
@@ -62,6 +63,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if simulator == null or simulation_paused:
+		return
+	if catalog_selection_blocked and simulator.vehicle.time_s <= 0.0:
 		return
 	fixed_step_accumulator += minf(delta, 0.1) * time_warp_levels[time_warp_index]
 	while fixed_step_accumulator >= 1.0 / 60.0:
@@ -356,10 +359,12 @@ func _populate_catalog_variant_selector() -> void:
 		catalog_variant_input.select(0)
 
 func _on_catalog_family_selected(_index: int) -> void:
+	_on_clear_manual_inputs()
 	_populate_catalog_variant_selector()
 	_apply_selected_configuration()
 
 func _on_catalog_variant_selected(_index: int) -> void:
+	_on_clear_manual_inputs()
 	_apply_selected_configuration()
 
 func _populate_content_selectors() -> void:
@@ -406,31 +411,37 @@ func _apply_selected_configuration() -> bool:
 	var rocket_id := _selected_content_id(rocket_input)
 	var pad_id := _selected_content_id(launchpad_input)
 	var profile_id := _selected_content_id(mission_profile_input)
+	var selected_catalog_variant_id := _selected_content_id(catalog_variant_input)
 	if not content_registry.rockets.has(rocket_id) or not content_registry.launchpads.has(pad_id) or not content_registry.mission_profiles.has(profile_id):
+		catalog_selection_blocked = not selected_catalog_variant_id.is_empty()
 		status_label.text = "FLIGHT CONFIGURATION UNAVAILABLE"
 		return false
 	var rocket: Dictionary = content_registry.rockets[rocket_id]
 	var pad: Dictionary = content_registry.launchpads[pad_id]
 	var profile: Dictionary = content_registry.mission_profiles[profile_id]
-	var selected_catalog_variant_id := _selected_content_id(catalog_variant_input)
 	if not selected_catalog_variant_id.is_empty():
 		var catalog_result: Dictionary = content_registry.resolve_vehicle_variant_runtime(selected_catalog_variant_id)
 		if not bool(catalog_result.get("valid", false)):
+			catalog_selection_blocked = true
 			status_label.text = "VEHICLE NOT FLIGHT-READY — %s" % str(catalog_result.get("reason", "Missing verified physical data"))
 			return false
 		var catalog_features: Array = profile.get("features", [])
 		var catalog_validation: Dictionary = content_registry.validate_configuration(rocket_id, pad_id, catalog_features)
 		if not bool(catalog_validation.get("valid", false)):
+			catalog_selection_blocked = true
 			status_label.text = "MISSION LOADOUT REJECTED — %s" % str(catalog_validation.get("reason", "Invalid mission features"))
 			return false
 		var catalog_pack_versions: Dictionary = content_registry.pack_versions_for_definitions([pad, profile])
 		if not simulator.configure_catalog_content(selected_catalog_variant_id, catalog_result.get("runtime", {}), pad, profile_id, catalog_features, catalog_pack_versions):
+			catalog_selection_blocked = true
 			status_label.text = "CATALOGUE VEHICLE ASSEMBLY REJECTED"
 			return false
+		catalog_selection_blocked = false
 		flight_view.set("simulator", simulator)
 		_sync_tower_selection_controls()
 		status_label.text = "READY — %s / %s" % [catalog_result.get("assembly", {}).get("display_name", selected_catalog_variant_id), pad.get("display_name", pad_id)]
 		return true
+	catalog_selection_blocked = false
 	var selected_features: Array = profile.get("features", [])
 	var validation: Dictionary = content_registry.validate_configuration(rocket_id, pad_id, selected_features)
 	if not bool(validation.get("valid", false)):
@@ -550,6 +561,9 @@ func _add_button(parent: Container, caption: String, callback: Callable) -> Butt
 	return button
 
 func _on_ignite() -> void:
+	if catalog_selection_blocked:
+		status_label.text = "LAUNCH BLOCKED — SELECT A FLIGHT-READY VEHICLE VARIANT"
+		return
 	if simulator.ignite_active_stage(1.0):
 		status_label.text = "ENGINE IGNITION — %s" % simulator.stack.active_stage().display_name
 		engine_button.text = "ENGINES LIVE"
@@ -557,6 +571,9 @@ func _on_ignite() -> void:
 		status_label.text = "IGNITION UNAVAILABLE — CHECK ACTIVE STAGE"
 
 func _on_start_flight_plan() -> void:
+	if catalog_selection_blocked:
+		status_label.text = "FLIGHT PLAN BLOCKED — SELECT A FLIGHT-READY VEHICLE VARIANT"
+		return
 	if not simulator.has_feature("base.feature.flight_plan"):
 		status_label.text = "FLIGHT PLANS NOT INCLUDED IN THIS LOADOUT"
 		return
