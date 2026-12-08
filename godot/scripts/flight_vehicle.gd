@@ -1048,11 +1048,17 @@ func _configure_variant_stage(order: int, rebuild_visuals: bool = true) -> void:
 	engine_running.clear()
 	engine_is_vacuum.clear()
 	engine_positions.clear()
+	var center_engine_layout := names.has("S-IC") or names.has("S-II")
 	for i in range(count):
 		engine_running.append(false)
 		engine_is_vacuum.append(false)
-		var angle := TAU * float(i) / float(count)
-		engine_positions.append(Vector3(cos(angle)*_number_or(variant_config.dimensions_m.get("diameter", null),3.0)*0.3,0.0,sin(angle)*float(variant_config.dimensions_m.get("diameter",3.0))*0.3))
+		if center_engine_layout and i == 0:
+			engine_positions.append(Vector3.ZERO)
+		else:
+			var slot := i - 1 if center_engine_layout else i
+			var slot_count := count - 1 if center_engine_layout else count
+			var angle := TAU * float(slot) / float(maxi(slot_count,1))
+			engine_positions.append(Vector3(cos(angle)*_number_or(variant_config.dimensions_m.get("diameter", null),3.0)*0.3,0.0,sin(angle)*_number_or(variant_config.dimensions_m.get("diameter", null),3.0)*0.3))
 	if rebuild_visuals and generic_visual_root != null:
 		generic_visual_root.queue_free()
 		generic_visual_root = null
