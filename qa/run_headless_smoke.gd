@@ -10,7 +10,7 @@ func _run() -> void:
 	var scene_resource := load("res://scenes/main.tscn")
 	_check(scene_resource is PackedScene, "Main scene loads as PackedScene")
 	if scene_resource is PackedScene:
-		var instance := scene_resource.instantiate()
+		var instance: Node = scene_resource.instantiate()
 		root.add_child(instance)
 		await process_frame
 		_check(instance is Control, "Application root is a Control")
