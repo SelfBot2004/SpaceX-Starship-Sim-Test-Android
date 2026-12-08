@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0.0",
+  "id": "falcon_heavy_block5_reference",
+  "name": "Falcon Heavy",
+  "family": "falcon_heavy",
+  "vehicle_class": "three_core_two_stage_heavy_lift",
+  "units": "SI",
+  "evidence_policy": "Published values retain source conditions; unknown values are null; planned and estimated configurations are never promoted to flown status.",
+  "source_research_repository": "SelfBot2004/Rocket-launch-game-research-data",
+  "source_research_path": "requested_vehicles/falcon-heavy/",
+  "source_documents": [
+    "technical_dossier.md",
+    "variant_comparison.md",
+    "variant_specifications.md",
+    "deep_technical_research.md"
+  ],
+  "status": "flown_operational_family",
+  "height_m": 70,
+  "overall_width_m": 12.2,
+  "launch_mass_kg": 1420788,
+  "payload_capacity_kg": {
+    "leo": 63800,
+    "gto": 26700,
+    "mars_transfer": 16800
+  },
+  "liftoff_thrust_n": 22200000,
+  "propellant": "LOX/RP-1",
+  "first_stage_architecture": {
+    "core_count": 3,
+    "engines_per_core": 9,
+    "total_engines": 27,
+    "core_roles": [
+      "left_side_booster",
+      "centre_core",
+      "right_side_booster"
+    ],
+    "independent_state_required": true
+  },
+  "upper_stage": {
+    "engine": "Merlin_Vacuum",
+    "engine_count": 1
+  },
+  "mission_modes": [
+    "fully_expendable",
+    "side_cores_RT​​LS_centre_ASDS",
+    "side_cores_ASDS_centre_expendable",
+    "mission_specific_mixed_recovery"
+  ],
+  "recovery": {
+    "per_core_independent": true,
+    "side_core_options": [
+      "expendable",
+      "RTLS",
+      "ASDS"
+    ],
+    "centre_core_options": [
+      "expendable",
+      "ASDS",
+      "RTLS_if_mission_allows"
+    ]
+  },
+  "variant_rules": [
+    "Do not represent the first stage as one wide rigid body; use three independently tracked cores.",
+    "Side-core and centre-core hardware/recovery state must be independent.",
+    "Maximum payload figures are expendable published envelopes, not reusable guarantees."
+  ],
+  "unknowns": [
+    "Core-specific wet/dry mass and tank volumes",
+    "Inter-core structural loads and separation impulse",
+    "Mission-specific throttle and separation tables"
+  ],
+  "source_urls": [
+    "https://www.spacex.com/vehicles/falcon-heavy",
+    "https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf"
+  ]
+}
