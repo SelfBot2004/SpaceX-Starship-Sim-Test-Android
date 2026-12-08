@@ -4,20 +4,23 @@
 
 **Product direction: 2D / 2.5D.** The 3D rigid-body scene below is retained as an experimental reference only. It is not the intended final runtime and must not be used to override the architecture decision in [ASTERION_2D_25D_ARCHITECTURE.md](ASTERION_2D_25D_ARCHITECTURE.md).
 
-The first planar implementation now exists alongside the legacy prototype:
+The project now boots into a native 2D Asterion application shell. The legacy 3D prototype remains available as a separately testable reference scene. The first planar implementation includes:
 
 - `godot/scripts/planar_flight_state.gd`: authoritative planar position, velocity, attitude, mass and propellant state.
 - `godot/scripts/planar_flight_model.gd`: headless fixed-step force and mass-flow integrator, independent of Node2D/Node3D transforms.
 - `godot/scripts/planar_flight_demo.gd` and `godot/scenes/planar_flight_demo.tscn`: side-on 2D flight view with a basic rocket silhouette, ground/pad, trajectory trace, two-axis presentation-only altitude/downrange tracking, throttle and pitch sliders, ignition/cutoff, reset and telemetry.
-- Hangar now exposes the planar flight demo. The existing 3D vehicle is frozen while the separate 2D scene is active; returning restores the Hangar.
+- `godot/scripts/asterion_2d_main.gd` and `godot/scenes/asterion_2d_main.tscn`: native Node2D application entry point using the existing Asterion navigation shell, with no 3D world nodes.
+- `godot/project.godot` now launches `asterion_2d_main.tscn` by default. The older `godot/scenes/main.tscn` and `godot/scripts/main.gd` remain as the legacy 3D flight-test scene and are still covered by their own smoke test.
+- The native 2D main scene gates unsupported autopilot actions and launches the planar flight demo for manual flight. Vehicle mass, propellant, engine count, thrust, Isp and basic aerodynamic settings are passed from the selected configuration into the planar simulation.
 - `godot/tests/test_planar_flight_model.gd`: planar force, thrust, drag, fuel cutoff, attitude bound, repeatability and visual axial-roll isolation tests.
-- `godot/tests/test_planar_flight_scene.gd`: side-on scene, camera/presentation isolation, powered ascent and reset checks.
+- `godot/tests/test_planar_flight_scene.gd`: side-on scene, camera/presentation isolation, powered ascent, manual pitch response and reset checks.
+- `godot/tests/test_asterion_2d_main.gd`: verifies the native 2D entry scene, planner navigation, no 3D world nodes and Hangar-to-flight-to-Hangar handoff.
 
 The planar model uses a local tangent-plane convention with +X downrange and +Y altitude. The view maps altitude-up simulation coordinates to screen-down coordinates. Visual camera offset and axial-roll state are not part of the physics inputs.
 
 **Model limitations:** this is an early 2D demonstrator, not a validated launch vehicle simulator. The current demo uses a single generic test vehicle, constant gravity, exponential-density atmosphere, simplified drag/lift, fixed nominal thrust and Isp, and a basic attitude-rate limiter. It does not yet implement sourced vehicle data, thrust curves, variable gravity, robust contact/landing dynamics, structural loads, engine transients, orbital mechanics, staging or recovery. The simplified lift calculation requires further review before being used for flight-critical guidance.
 
-**Verification:** the planar flight model and scene tests are now part of the Godot headless CI workflow. CI passing establishes parser and automated test results only; it does not establish physical fidelity, visual quality, Android performance or Galaxy A15 compatibility. The legacy 3D scene remains the configured app main scene for now, with the planar demo accessible from Hangar.
+**Verification:** the planar flight model and scene tests are now part of the Godot headless CI workflow. CI passing establishes parser and automated test results only; it does not establish physical fidelity, visual quality, Android performance or Galaxy A15 compatibility. The new 2D main scene is now the configured app entry point. The legacy 3D scene is retained separately and is not loaded by the default 2D application.
 
 
 **Date:** 5 December 2026  
