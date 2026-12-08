@@ -1,0 +1,31 @@
+name: Asterion Engine Performance QA (5 minutes)
+on:
+  push:
+    branches:
+      - feature/mobile-two-thumb-flight-ui
+    paths:
+      - "app/**"
+      - "simulation/**"
+      - "scenes/**"
+      - "qa/test_engine_performance.gd"
+      - "qa/run_engine_performance_5m.sh"
+      - "project.godot"
+      - "assets/**"
+      - ".github/workflows/qa-engine-performance-5m.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: asterion-engine-performance-5m-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  engine-performance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    container:
+      image: barichello/godot-ci:4.4.1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Run bounded engine performance benchmark
+        run: bash qa/run_engine_performance_5m.sh
