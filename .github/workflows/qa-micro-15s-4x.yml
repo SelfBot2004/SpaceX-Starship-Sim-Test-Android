@@ -1,16 +1,6 @@
 name: Asterion Micro QA (4 x 15 seconds) # repeatability check; fixed runner validation
 on:
-  push:
-    branches:
-      - feature/mobile-two-thumb-flight-ui
-    paths:
-      - ".github/workflows/qa-micro-15s-4x.yml"
-      - ".github/workflows/**"
-      - "qa/**"
-      - "app/**"
-      - "simulation/**"
-      - "scenes/**"
-      - "project.godot"
+  # Automatic code-push coverage is provided by qa-rapid.yml; keep this suite manual.
   workflow_dispatch:
 permissions:
   contents: read
