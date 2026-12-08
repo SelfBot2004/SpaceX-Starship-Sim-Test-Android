@@ -51,6 +51,34 @@ func ignite_active_stage(throttle_command: float = 1.0) -> bool:
 	events.append({"event": "ENGINE_IGNITION", "stage_id": stage.stage_id, "throttle": stage.throttle})
 	return true
 
+func shutdown_active_stage() -> bool:
+	var stage := active_stage()
+	if stage == null or not stage.attached or not stage.engines_ignited:
+		return false
+	stage.engines_ignited = false
+	stage.throttle = 0.0
+	events.append({"event": "ENGINE_SHUTDOWN", "stage_id": stage.stage_id})
+	return true
+
+func restart_active_stage(throttle_command: float = 1.0) -> bool:
+	var stage := active_stage()
+	if stage == null or not stage.attached or stage.engines_ignited:
+		return false
+	if not stage.engine_restart_capable or stage.engine_restart_count >= stage.max_engine_restarts:
+		return false
+	if stage.engine_count <= 0 or stage.propellant_mass_kg <= 0.0:
+		return false
+	stage.engine_restart_count += 1
+	stage.engines_ignited = true
+	stage.throttle = clampf(throttle_command, 0.0, 1.0)
+	events.append({
+		"event": "ENGINE_RESTART",
+		"stage_id": stage.stage_id,
+		"restart_count": stage.engine_restart_count,
+		"throttle": stage.throttle
+	})
+	return true
+
 func arm_hot_staging() -> bool:
 	if active_stage_index + 1 >= stages.size():
 		return false
