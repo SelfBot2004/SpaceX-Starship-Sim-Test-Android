@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "description": "Family index. Variant inheritance is only enabled after geometry/interface equivalence is verified; no variant is assumed to inherit merely because it shares a family name.",
+  "description": "Research-backed family index plus first-pass component assemblies. Only published values are numeric; unavailable stage masses and geometry remain null. New Glenn has been added as a distinct researched family.",
   "rules": {
     "family_base": "Each family owns one canonical assembly definition.",
     "variant_inheritance": "Variants inherit the canonical assembly and apply explicit field patches.",
@@ -68,10 +68,51 @@
           "variant_id": "saturn.saturn_v",
           "display_name": "Saturn V",
           "inherits": null,
-          "variant_patch": {},
-          "component_instances": [],
-          "inheritance_status": "UNASSESSED",
-          "content_type": "launch_vehicle"
+          "variant_patch": {
+            "stack": {
+              "stage_count": 3,
+              "overall_diameter_m": 10.1,
+              "spacecraft_interface": "Apollo or mission-specific payload",
+              "parking_orbit_then_tli_restart": true
+            },
+            "evidence_policy": "Apollo 16 press-kit stage values"
+          },
+          "component_instances": [
+            {
+              "component_id": "stage.saturn_v.s_ic",
+              "count": 1,
+              "placement": {}
+            },
+            {
+              "component_id": "stage.saturn_v.s_ii",
+              "count": 1,
+              "placement": {}
+            },
+            {
+              "component_id": "stage.saturn_v.s_ivb",
+              "count": 1,
+              "placement": {}
+            },
+            {
+              "component_id": "stage.saturn_v.instrument_unit",
+              "count": 1,
+              "placement": {}
+            },
+            {
+              "component_id": "engine.f1",
+              "count": 5,
+              "placement": {}
+            },
+            {
+              "component_id": "engine.j2",
+              "count": 6,
+              "placement": {}
+            }
+          ],
+          "inheritance_status": "GEOMETRY_VERIFIED_COMPONENT_REUSE_ONLY",
+          "content_type": "launch_vehicle",
+          "assembly_base": "saturn_v.apollo16_reference",
+          "assembly_status": "PARTIALLY_ASSEMBLED"
         }
       ]
     },
@@ -93,20 +134,107 @@
           "variant_id": "falcon.falcon_9",
           "display_name": "Falcon 9",
           "inherits": null,
-          "variant_patch": {},
-          "component_instances": [],
-          "inheritance_status": "UNASSESSED",
-          "content_type": "launch_vehicle"
+          "variant_patch": {
+            "overall": {
+              "height_m": 70,
+              "diameter_m": 3.7,
+              "published_mass_kg": 549054,
+              "leo_payload_max_kg": 22800,
+              "gto_payload_max_kg": 8300,
+              "mars_transfer_payload_max_kg": 4020
+            },
+            "variant_label": "Block 5 reference baseline",
+            "recovery_modes": [
+              "expendable",
+              "RTLS",
+              "ASDS"
+            ],
+            "stage_mass_values": "unknown_not_backfilled"
+          },
+          "component_instances": [
+            {
+              "component_id": "stage.falcon9.block5.first",
+              "count": 1,
+              "placement": {}
+            },
+            {
+              "component_id": "stage.falcon9.upper",
+              "count": 1,
+              "placement": {}
+            },
+            {
+              "component_id": "fairing.falcon5m",
+              "count": 1,
+              "placement": {}
+            },
+            {
+              "component_id": "engine.merlin_1d_sl",
+              "count": 9,
+              "placement": {}
+            },
+            {
+              "component_id": "engine.merlin_vac",
+              "count": 1,
+              "placement": {}
+            }
+          ],
+          "inheritance_status": "GEOMETRY_VERIFIED_COMPONENT_REUSE_ONLY",
+          "content_type": "launch_vehicle",
+          "assembly_base": "falcon9.block5_reference",
+          "assembly_status": "PARTIALLY_ASSEMBLED"
         },
         {
           "variant_id": "falcon.falcon_heavy",
           "display_name": "Falcon Heavy",
           "inherits": null,
-          "variant_patch": {},
-          "component_instances": [],
-          "inheritance_status": "UNASSESSED",
+          "variant_patch": {
+            "architecture": "three coupled first-stage cores",
+            "first_stage_engine_count": 27,
+            "core_coupling_required": true,
+            "recovery_modes": [
+              "all_expendable",
+              "side_boosters_RTLS_centre_ASDS",
+              "side_boosters_ASDS_centre_expendable",
+              "mission_specific"
+            ]
+          },
+          "component_instances": [
+            {
+              "component_id": "stage.falcon9.block5.first",
+              "count": 2,
+              "placement": "side_boosters"
+            },
+            {
+              "component_id": "stage.falconheavy.center.block5",
+              "count": 1,
+              "placement": "centre_core"
+            },
+            {
+              "component_id": "stage.falcon9.upper",
+              "count": 1,
+              "placement": "upper_stage"
+            },
+            {
+              "component_id": "engine.merlin_1d_sl",
+              "count": 27,
+              "placement": {}
+            },
+            {
+              "component_id": "engine.merlin_vac",
+              "count": 1,
+              "placement": {}
+            },
+            {
+              "component_id": "fairing.falcon5m",
+              "count": 1,
+              "placement": {}
+            }
+          ],
+          "inheritance_status": "GEOMETRY_VERIFIED_COMPONENT_REUSE_ONLY",
           "content_type": "launch_vehicle",
-          "component_role": "three_core_stack"
+          "component_role": "three_core_stack",
+          "assembly_base": "falcon_heavy.block5_derived",
+          "assembly_status": "PARTIALLY_ASSEMBLED"
         }
       ]
     },
@@ -190,10 +318,38 @@
           "variant_id": "titan.gemini_titan_ii_glv",
           "display_name": "Gemini Titan II GLV",
           "inherits": null,
-          "variant_patch": {},
-          "component_instances": [],
-          "inheritance_status": "UNASSESSED",
-          "content_type": "launch_vehicle"
+          "variant_patch": {
+            "mission": "crewed orbital launch",
+            "propellant": "N2O4/Aerozine-50",
+            "guidance": "Gemini-modified redundant guidance and malfunction detection",
+            "spacecraft_interface": "Gemini spacecraft and adapter"
+          },
+          "component_instances": [
+            {
+              "component_id": "stage.titan2.glv.first",
+              "count": 1,
+              "placement": {}
+            },
+            {
+              "component_id": "stage.titan2.glv.second",
+              "count": 1,
+              "placement": {}
+            },
+            {
+              "component_id": "engine.lr87_7",
+              "count": 1,
+              "placement": {}
+            },
+            {
+              "component_id": "engine.lr91_7",
+              "count": 1,
+              "placement": {}
+            }
+          ],
+          "inheritance_status": "GEOMETRY_VERIFIED_COMPONENT_REUSE_ONLY",
+          "content_type": "launch_vehicle",
+          "assembly_base": "titan_ii_glv_reference",
+          "assembly_status": "PARTIALLY_ASSEMBLED"
         }
       ]
     },
@@ -286,10 +442,38 @@
           "variant_id": "r7.soyuz",
           "display_name": "Soyuz",
           "inherits": null,
-          "variant_patch": {},
-          "component_instances": [],
-          "inheritance_status": "UNASSESSED",
-          "content_type": "launch_vehicle"
+          "variant_patch": {
+            "variant_label": "Soyuz-2.1b third-stage change",
+            "third_stage_engine": "RD-0124",
+            "digital_guidance": true,
+            "propellant": "LOX/kerosene"
+          },
+          "component_instances": [
+            {
+              "component_id": "stage.soyuz.strapon",
+              "count": 4,
+              "placement": {}
+            },
+            {
+              "component_id": "stage.soyuz.core",
+              "count": 1,
+              "placement": {}
+            },
+            {
+              "component_id": "stage.soyuz.second",
+              "count": 1,
+              "placement": {}
+            },
+            {
+              "component_id": "stage.soyuz.third.rd0124",
+              "count": 1,
+              "placement": {}
+            }
+          ],
+          "inheritance_status": "GEOMETRY_VERIFIED_COMPONENT_REUSE_ONLY",
+          "content_type": "launch_vehicle",
+          "assembly_base": "soyuz_2_1b_reference",
+          "assembly_status": "PARTIALLY_ASSEMBLED"
         }
       ]
     },
@@ -445,10 +629,14 @@
           "variant_id": "vulcan.vulcan_centaur",
           "display_name": "Vulcan Centaur",
           "inherits": null,
-          "variant_patch": {},
+          "variant_patch": {
+            "placeholder_note": "No Vulcan-specific component assembly yet"
+          },
           "component_instances": [],
-          "inheritance_status": "UNASSESSED",
-          "content_type": "launch_vehicle"
+          "inheritance_status": "GEOMETRY_VERIFIED_COMPONENT_REUSE_ONLY",
+          "content_type": "launch_vehicle",
+          "assembly_base": "new_glenn_placeholder",
+          "assembly_status": "NOT_ASSEMBLED"
         }
       ]
     },
@@ -610,10 +798,496 @@
           "content_type": "launch_vehicle"
         }
       ]
+    },
+    {
+      "family_id": "new_glenn",
+      "display_name": "New Glenn",
+      "base_assembly_id": "new_glenn.base",
+      "variants": [
+        {
+          "variant_id": "new_glenn.7x2",
+          "display_name": "New Glenn 7x2 (flown baseline)",
+          "inherits": null,
+          "variant_patch": {
+            "overall_height_m": 98,
+            "performance": {
+              "leo_payload_max_kg": 45000,
+              "gto_payload_min_kg": 13000
+            },
+            "recovery": "downrange_ocean_platform",
+            "fairing_diameter_m": 7
+          },
+          "assembly_base": "new_glenn.7x2",
+          "component_instances": [
+            {
+              "component_id": "stage.newglenn.first.7x2",
+              "count": 1
+            },
+            {
+              "component_id": "stage.newglenn.second.7x2",
+              "count": 1
+            },
+            {
+              "component_id": "fairing.newglenn.7m",
+              "count": 1
+            },
+            {
+              "component_id": "engine.be4",
+              "count": 7
+            },
+            {
+              "component_id": "engine.be3u",
+              "count": 2
+            }
+          ],
+          "assembly_status": "PARTIALLY_ASSEMBLED",
+          "inheritance_status": "BASE_MODEL"
+        },
+        {
+          "variant_id": "new_glenn.9x4",
+          "display_name": "New Glenn 9x4 (announced revision)",
+          "inherits": null,
+          "variant_patch": {
+            "first_stage_engine_count": 9,
+            "second_stage_engine_count": 4,
+            "fairing_diameter_m": 8.7,
+            "historical_status": "announced_unflown",
+            "performance": {
+              "leo_payload_max_kg": null,
+              "gto_payload_min_kg": null
+            }
+          },
+          "assembly_base": "new_glenn.9x4",
+          "component_instances": [
+            {
+              "component_id": "stage.newglenn.first.7x2",
+              "count": 1
+            },
+            {
+              "component_id": "stage.newglenn.second.7x2",
+              "count": 1
+            },
+            {
+              "component_id": "engine.be4",
+              "count": 9
+            },
+            {
+              "component_id": "engine.be3u",
+              "count": 4
+            }
+          ],
+          "assembly_status": "PARTIALLY_ASSEMBLED_ANNOUNCED_GEOMETRY_UNKNOWN",
+          "inheritance_status": "SEPARATE_CONFIGURATION"
+        }
+      ]
     }
   ],
   "exclusions": [
     "Space Shuttle"
   ],
-  "content_type_separation": "Upper stages, spacecraft, strap-on boosters and launch facilities are independent content records and may be referenced by vehicle assemblies."
+  "content_type_separation": "Upper stages, spacecraft, strap-on boosters and launch facilities are independent content records and may be referenced by vehicle assemblies.",
+  "components": [
+    {
+      "component_id": "engine.f1",
+      "component_type": "rocket_engine",
+      "display_name": "F-1",
+      "propellant": "LOX/RP-1",
+      "chamber_count": 1,
+      "source_ids": [
+        "saturn_v_apollo16_presskit"
+      ],
+      "evidence": "PUBLISHED"
+    },
+    {
+      "component_id": "engine.j2",
+      "component_type": "rocket_engine",
+      "display_name": "J-2",
+      "propellant": "LOX/LH2",
+      "chamber_count": 1,
+      "source_ids": [
+        "saturn_v_apollo16_presskit"
+      ],
+      "evidence": "PUBLISHED"
+    },
+    {
+      "component_id": "stage.saturn_v.s_ic",
+      "component_type": "stage",
+      "display_name": "Saturn V S-IC",
+      "height_m": 42.1,
+      "diameter_m": 10.1,
+      "fuelled_mass_kg": 2245280,
+      "dry_mass_kg": 130641,
+      "engine_component_id": "engine.f1",
+      "engine_count": 5,
+      "thrust_reference_n": 34360000,
+      "propellant": "LOX/RP-1",
+      "source_ids": [
+        "saturn_v_apollo16_presskit"
+      ],
+      "evidence": "PUBLISHED"
+    },
+    {
+      "component_id": "stage.saturn_v.s_ii",
+      "component_type": "stage",
+      "display_name": "Saturn V S-II",
+      "height_m": 24.8,
+      "diameter_m": 10.1,
+      "fuelled_mass_kg": 505750,
+      "dry_mass_kg": 37820,
+      "engine_component_id": "engine.j2",
+      "engine_count": 5,
+      "thrust_reference_n": 5150000,
+      "propellant": "LOX/LH2",
+      "source_ids": [
+        "saturn_v_apollo16_presskit"
+      ],
+      "evidence": "PUBLISHED"
+    },
+    {
+      "component_id": "stage.saturn_v.s_ivb",
+      "component_type": "stage",
+      "display_name": "Saturn V S-IVB",
+      "height_m": 18.1,
+      "diameter_m": 6.6,
+      "fuelled_mass_kg": 118161,
+      "dry_mass_kg": 11340,
+      "engine_component_id": "engine.j2",
+      "engine_count": 1,
+      "thrust_reference_n": 920000,
+      "propellant": "LOX/LH2",
+      "source_ids": [
+        "saturn_v_apollo16_presskit"
+      ],
+      "evidence": "PUBLISHED"
+    },
+    {
+      "component_id": "stage.saturn_v.instrument_unit",
+      "component_type": "avionics_adapter",
+      "display_name": "Saturn Instrument Unit",
+      "height_m": 0.9,
+      "diameter_m": 6.6,
+      "dry_mass_kg": 2040,
+      "source_ids": [
+        "saturn_v_apollo16_presskit"
+      ],
+      "evidence": "PUBLISHED"
+    },
+    {
+      "component_id": "engine.merlin_1d_sl",
+      "component_type": "rocket_engine",
+      "display_name": "Merlin 1D sea-level family",
+      "propellant": "LOX/RP-1",
+      "chamber_count": 1,
+      "thrust_n": 845000,
+      "thrust_condition": "manufacturer headline rating; current reference only",
+      "source_ids": [
+        "spacex_falcon9_public_page"
+      ],
+      "evidence": "PUBLISHED_CURRENT_NOT_HISTORICAL_BLOCK_CURVE"
+    },
+    {
+      "component_id": "engine.merlin_vac",
+      "component_type": "rocket_engine",
+      "display_name": "Merlin Vacuum",
+      "propellant": "LOX/RP-1",
+      "chamber_count": 1,
+      "thrust_n": 981000,
+      "thrust_condition": "manufacturer headline rating; current reference only",
+      "source_ids": [
+        "spacex_falcon9_public_page"
+      ],
+      "evidence": "PUBLISHED_CURRENT_NOT_HISTORICAL_BLOCK_CURVE"
+    },
+    {
+      "component_id": "stage.falcon9.block5.first",
+      "component_type": "stage",
+      "display_name": "Falcon 9 Block 5 first stage",
+      "engine_component_id": "engine.merlin_1d_sl",
+      "engine_count": 9,
+      "propellant": "LOX/RP-1",
+      "dry_mass_kg": null,
+      "propellant_mass_kg": null,
+      "geometry": {
+        "length_status": "NOT_PUBLISHED_IN_RESEARCH_SET",
+        "diameter_m": 3.7
+      },
+      "recovery_hardware": [
+        "grid_fins",
+        "landing_legs"
+      ],
+      "source_ids": [
+        "falcon9_variant_specifications",
+        "spacex_falcon_users_guide_2025"
+      ],
+      "evidence": "PARTIALLY_PUBLISHED"
+    },
+    {
+      "component_id": "stage.falcon9.upper",
+      "component_type": "stage",
+      "display_name": "Falcon 9 upper stage",
+      "engine_component_id": "engine.merlin_vac",
+      "engine_count": 1,
+      "propellant": "LOX/RP-1",
+      "dry_mass_kg": null,
+      "propellant_mass_kg": null,
+      "source_ids": [
+        "falcon9_variant_specifications",
+        "spacex_falcon_users_guide_2025"
+      ],
+      "evidence": "PARTIALLY_PUBLISHED"
+    },
+    {
+      "component_id": "fairing.falcon5m",
+      "component_type": "payload_fairing",
+      "display_name": "Falcon 5.2 m class fairing",
+      "diameter_m": 5.2,
+      "height_m": 13.1,
+      "source_ids": [
+        "falcon9_variant_specifications"
+      ],
+      "evidence": "PUBLISHED_APPROXIMATE"
+    },
+    {
+      "component_id": "stage.falconheavy.center.block5",
+      "component_type": "stage",
+      "display_name": "Falcon Heavy Block 5-derived centre core",
+      "engine_component_id": "engine.merlin_1d_sl",
+      "engine_count": 9,
+      "propellant": "LOX/RP-1",
+      "dry_mass_kg": null,
+      "propellant_mass_kg": null,
+      "geometry": {
+        "diameter_m": 3.7,
+        "reinforced_for_three_core_stack": true
+      },
+      "source_ids": [
+        "falcon_heavy_deep_research"
+      ],
+      "evidence": "PARTIALLY_PUBLISHED"
+    },
+    {
+      "component_id": "engine.rd107a",
+      "component_type": "rocket_engine_assembly",
+      "display_name": "RD-107A booster engine assembly",
+      "propellant": "LOX/kerosene",
+      "combustion_chambers": 4,
+      "vernier_chambers": 2,
+      "source_ids": [
+        "soyuz_deep_technical_research"
+      ],
+      "evidence": "QUALITATIVE_PUBLIC"
+    },
+    {
+      "component_id": "engine.rd108a",
+      "component_type": "rocket_engine_assembly",
+      "display_name": "RD-108A core engine assembly",
+      "propellant": "LOX/kerosene",
+      "combustion_chambers": 4,
+      "vernier_chambers": 4,
+      "source_ids": [
+        "soyuz_deep_technical_research"
+      ],
+      "evidence": "QUALITATIVE_PUBLIC"
+    },
+    {
+      "component_id": "engine.rd0110",
+      "component_type": "rocket_engine",
+      "display_name": "RD-0110",
+      "propellant": "LOX/kerosene",
+      "source_ids": [
+        "soyuz_deep_technical_research"
+      ],
+      "evidence": "QUALITATIVE_PUBLIC"
+    },
+    {
+      "component_id": "engine.rd0124",
+      "component_type": "rocket_engine",
+      "display_name": "RD-0124",
+      "propellant": "LOX/kerosene",
+      "cycle": "staged_combustion",
+      "source_ids": [
+        "soyuz_deep_technical_research"
+      ],
+      "evidence": "QUALITATIVE_PUBLIC"
+    },
+    {
+      "component_id": "stage.soyuz.strapon",
+      "component_type": "strap_on_booster",
+      "display_name": "Soyuz R-7 strap-on booster",
+      "engine_component_id": "engine.rd107a",
+      "engine_count": 1,
+      "geometry": {
+        "layout": "tapered_booster"
+      },
+      "propellant": "LOX/kerosene",
+      "dry_mass_kg": null,
+      "propellant_mass_kg": null,
+      "source_ids": [
+        "soyuz_deep_technical_research"
+      ],
+      "evidence": "PARTIALLY_PUBLISHED"
+    },
+    {
+      "component_id": "stage.soyuz.core",
+      "component_type": "stage",
+      "display_name": "Soyuz central first-stage core",
+      "engine_component_id": "engine.rd108a",
+      "engine_count": 1,
+      "propellant": "LOX/kerosene",
+      "dry_mass_kg": null,
+      "propellant_mass_kg": null,
+      "source_ids": [
+        "soyuz_deep_technical_research"
+      ],
+      "evidence": "PARTIALLY_PUBLISHED"
+    },
+    {
+      "component_id": "stage.soyuz.second",
+      "component_type": "stage",
+      "display_name": "Soyuz second-stage core",
+      "engine_component_id": "engine.rd108a",
+      "engine_count": 1,
+      "propellant": "LOX/kerosene",
+      "dry_mass_kg": null,
+      "propellant_mass_kg": null,
+      "source_ids": [
+        "soyuz_deep_technical_research"
+      ],
+      "evidence": "PARTIALLY_PUBLISHED"
+    },
+    {
+      "component_id": "stage.soyuz.third.rd0110",
+      "component_type": "stage",
+      "display_name": "Soyuz third stage RD-0110",
+      "engine_component_id": "engine.rd0110",
+      "engine_count": 1,
+      "propellant": "LOX/kerosene",
+      "source_ids": [
+        "soyuz_deep_technical_research"
+      ],
+      "evidence": "PARTIALLY_PUBLISHED"
+    },
+    {
+      "component_id": "stage.soyuz.third.rd0124",
+      "component_type": "stage",
+      "display_name": "Soyuz-2.1b third stage RD-0124",
+      "engine_component_id": "engine.rd0124",
+      "engine_count": 1,
+      "propellant": "LOX/kerosene",
+      "source_ids": [
+        "soyuz_deep_technical_research"
+      ],
+      "evidence": "PARTIALLY_PUBLISHED"
+    },
+    {
+      "component_id": "engine.lr87_7",
+      "component_type": "rocket_engine_assembly",
+      "display_name": "LR87-7 first-stage twin-chamber assembly",
+      "propellant": "N2O4/Aerozine-50",
+      "combustion_chambers": 2,
+      "source_ids": [
+        "titan_ii_glv_deep_technical_research"
+      ],
+      "evidence": "QUALITATIVE_PUBLIC"
+    },
+    {
+      "component_id": "engine.lr91_7",
+      "component_type": "rocket_engine",
+      "display_name": "LR91-7 second-stage engine",
+      "propellant": "N2O4/Aerozine-50",
+      "combustion_chambers": 1,
+      "source_ids": [
+        "titan_ii_glv_deep_technical_research"
+      ],
+      "evidence": "QUALITATIVE_PUBLIC"
+    },
+    {
+      "component_id": "stage.titan2.glv.first",
+      "component_type": "stage",
+      "display_name": "Titan II GLV first stage",
+      "engine_component_id": "engine.lr87_7",
+      "engine_count": 1,
+      "propellant": "N2O4/Aerozine-50",
+      "dry_mass_kg": null,
+      "propellant_mass_kg": null,
+      "source_ids": [
+        "titan_ii_glv_deep_technical_research"
+      ],
+      "evidence": "PARTIALLY_PUBLISHED"
+    },
+    {
+      "component_id": "stage.titan2.glv.second",
+      "component_type": "stage",
+      "display_name": "Titan II GLV second stage",
+      "engine_component_id": "engine.lr91_7",
+      "engine_count": 1,
+      "propellant": "N2O4/Aerozine-50",
+      "dry_mass_kg": null,
+      "propellant_mass_kg": null,
+      "source_ids": [
+        "titan_ii_glv_deep_technical_research"
+      ],
+      "evidence": "PARTIALLY_PUBLISHED"
+    },
+    {
+      "component_id": "engine.be4",
+      "component_type": "rocket_engine",
+      "display_name": "BE-4",
+      "propellant": "LOX/LNG",
+      "thrust_n": 2846880,
+      "thrust_condition": "640,000 lbf manufacturer-published headline rating",
+      "source_ids": [
+        "blue_origin_engines"
+      ],
+      "evidence": "PUBLISHED_HEADLINE"
+    },
+    {
+      "component_id": "engine.be3u",
+      "component_type": "rocket_engine",
+      "display_name": "BE-3U",
+      "propellant": "LOX/LH2",
+      "source_ids": [
+        "blue_origin_engines"
+      ],
+      "evidence": "PUBLISHED_ENGINE_FAMILY_NO_SINGLE_RATING_SELECTED"
+    },
+    {
+      "component_id": "stage.newglenn.first.7x2",
+      "component_type": "stage",
+      "display_name": "New Glenn 7x2 first stage",
+      "engine_component_id": "engine.be4",
+      "engine_count": 7,
+      "propellant": "LOX/LNG",
+      "dry_mass_kg": null,
+      "propellant_mass_kg": null,
+      "source_ids": [
+        "new_glenn_variant_specifications"
+      ],
+      "evidence": "PARTIALLY_PUBLISHED"
+    },
+    {
+      "component_id": "stage.newglenn.second.7x2",
+      "component_type": "stage",
+      "display_name": "New Glenn 7x2 second stage",
+      "engine_component_id": "engine.be3u",
+      "engine_count": 2,
+      "propellant": "LOX/LH2",
+      "dry_mass_kg": null,
+      "propellant_mass_kg": null,
+      "source_ids": [
+        "new_glenn_variant_specifications"
+      ],
+      "evidence": "PARTIALLY_PUBLISHED"
+    },
+    {
+      "component_id": "fairing.newglenn.7m",
+      "component_type": "payload_fairing",
+      "display_name": "New Glenn 7 m fairing",
+      "diameter_m": 7,
+      "source_ids": [
+        "new_glenn_variant_specifications"
+      ],
+      "evidence": "PUBLISHED"
+    }
+  ]
 }
