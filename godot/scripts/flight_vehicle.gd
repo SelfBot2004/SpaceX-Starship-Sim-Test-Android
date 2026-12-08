@@ -48,7 +48,7 @@ var current_thrust_n := 0.0
 var dry_mass_kg := 120000.0
 var propellant_remaining_kg := 450000.0
 var initial_propellant_kg := 450000.0
-var atmosphere_settings := {"sea_level_density_kg_m3":1.225,"scale_height_m":8500.0,"gravity_m_s2":9.81,"wind_speed_m_s":0.0,"wind_direction_degrees":0.0}
+var atmosphere_settings := {"sea_level_density_kg_m3":1.225,"sea_level_pressure_pa":101325.0,"scale_height_m":8500.0,"gravity_m_s2":9.81,"wind_speed_m_s":0.0,"wind_direction_degrees":0.0}
 var autopilot_phase := "IDLE"
 var autopilot_target_altitude_m := 6000.0
 var flight_plan_type := "SUBORBITAL"
@@ -1174,7 +1174,9 @@ func _current_specific_impulse_s(altitude_m: float) -> float:
 		return active_stage_isp_vacuum_s
 	if active_stage_isp_vacuum_s <= 0.0:
 		return active_stage_isp_sea_level_s
-	return lerpf(active_stage_isp_sea_level_s,active_stage_isp_vacuum_s,clampf(altitude_m/50000.0,0.0,1.0))
+	var ambient_pressure := FlightModel.atmospheric_pressure(altitude_m,float(atmosphere_settings.get("sea_level_pressure_pa",101325.0)),float(atmosphere_settings.get("scale_height_m",8500.0)))
+	var pressure_fraction := clampf(ambient_pressure/float(atmosphere_settings.get("sea_level_pressure_pa",101325.0)),0.0,1.0)
+	return lerpf(active_stage_isp_vacuum_s,active_stage_isp_sea_level_s,pressure_fraction)
 
 
 func _jettison_active_variant_stage_mass() -> void:
