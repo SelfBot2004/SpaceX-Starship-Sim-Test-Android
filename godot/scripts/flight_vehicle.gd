@@ -1137,6 +1137,12 @@ func _update_variant_flight(delta: float, gravity: float, thrust_per_engine: flo
 				if get_altitude_m() >= autopilot_target_altitude_m:
 					shutdown_all_engines()
 					autopilot_phase = "BOOSTBACK"
+			"BOOSTER_COAST":
+				throttle_command = 0.0
+			"FLIP":
+				throttle_command = 0.0
+				if global_basis.y.angle_to(Vector3.DOWN) <= deg_to_rad(4.0):
+					autopilot_phase = "BOOSTBACK"
 			"BOOSTBACK":
 				for i in range(engine_running.size()): engine_running[i] = true
 				autopilot_hold_timer_s += delta
