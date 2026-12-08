@@ -1,4 +1,4 @@
-# Development Plan — Starship Flight Sandbox
+# Development Plan — Asterion Launch Simulator
 
 **Revision:** 1.0  
 **Date:** 7 December 2026  
