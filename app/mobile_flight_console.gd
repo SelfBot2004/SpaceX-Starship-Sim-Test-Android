@@ -414,18 +414,6 @@ func _refresh_context_action() -> void:
 	elif active == null:
 		main_action_button.text = "FLIGHT COMPLETE"
 		main_action_button.disabled = true
-	elif active.propellant_mass_kg <= 0.0001 and simulator.stack.active_stage_index + 1 >= simulator.stack.stages.size():
-		main_action_button.text = "OUT OF PROPELLANT"
-		main_action_button.disabled = true
-	elif active.active_engine_count() <= 0 and simulator.stack.active_stage_index + 1 >= simulator.stack.stages.size():
-		main_action_button.text = "NO WORKING ENGINES"
-		main_action_button.disabled = true
-	elif simulator.stack.active_stage_index + 1 < simulator.stack.stages.size() and (active.propellant_mass_kg <= 0.0001 or active.active_engine_count() <= 0):
-		main_action_button.text = "SEPARATE STAGE"
-		main_action_button.disabled = false
-	elif not active.engines_ignited:
-		main_action_button.text = "IGNITE ENGINES"
-		main_action_button.disabled = false
 	elif simulator.entry_guidance_active:
 		if simulator.vehicle.position_m.y <= 80.0 and simulator.has_feature("base.feature.tower_catch"):
 			main_action_button.text = "ATTEMPT SHIP CATCH"
@@ -433,8 +421,17 @@ func _refresh_context_action() -> void:
 		else:
 			main_action_button.text = "ENTRY GUIDANCE ACTIVE"
 			main_action_button.disabled = true
-	elif simulator.stack.active_stage_index + 1 < simulator.stack.stages.size() and simulator.vehicle.position_m.y > 50000.0:
+	elif active.propellant_mass_kg <= 0.0001 and simulator.stack.active_stage_index + 1 >= simulator.stack.stages.size():
+		main_action_button.text = "OUT OF PROPELLANT"
+		main_action_button.disabled = true
+	elif active.active_engine_count() <= 0 and simulator.stack.active_stage_index + 1 >= simulator.stack.stages.size():
+		main_action_button.text = "NO WORKING ENGINES"
+		main_action_button.disabled = true
+	elif simulator.stack.active_stage_index + 1 < simulator.stack.stages.size() and (active.propellant_mass_kg <= 0.0001 or active.active_engine_count() <= 0 or simulator.vehicle.position_m.y > 50000.0):
 		main_action_button.text = "SEPARATE STAGE"
+		main_action_button.disabled = false
+	elif not active.engines_ignited:
+		main_action_button.text = "IGNITE ENGINES"
 		main_action_button.disabled = false
 	elif simulator.booster_body != null and not simulator.booster_recovery_active and not simulator.booster_caught:
 		main_action_button.text = "START BOOSTER RETURN"
@@ -458,18 +455,19 @@ func _on_context_action() -> void:
 	var active = simulator.stack.active_stage()
 	if active == null or simulator.ship_caught:
 		return
+	if simulator.entry_guidance_active:
+		if simulator.vehicle.position_m.y <= 80.0 and simulator.has_feature("base.feature.tower_catch"):
+			_on_ship_tower_catch()
+		_refresh_context_action()
+		return
 	if active.propellant_mass_kg <= 0.0001 and simulator.stack.active_stage_index + 1 >= simulator.stack.stages.size():
 		return
 	elif active.active_engine_count() <= 0 and simulator.stack.active_stage_index + 1 >= simulator.stack.stages.size():
 		return
-	elif simulator.stack.active_stage_index + 1 < simulator.stack.stages.size() and (active.propellant_mass_kg <= 0.0001 or active.active_engine_count() <= 0):
+	elif simulator.stack.active_stage_index + 1 < simulator.stack.stages.size() and (active.propellant_mass_kg <= 0.0001 or active.active_engine_count() <= 0 or simulator.vehicle.position_m.y > 50000.0):
 		_on_separate()
 	elif not active.engines_ignited:
 		_on_ignite()
-	elif simulator.entry_guidance_active and simulator.vehicle.position_m.y <= 80.0 and simulator.has_feature("base.feature.tower_catch"):
-		_on_ship_tower_catch()
-	elif simulator.stack.active_stage_index + 1 < simulator.stack.stages.size() and simulator.vehicle.position_m.y > 50000.0:
-		_on_separate()
 	elif simulator.booster_body != null and not simulator.booster_recovery_active and not simulator.booster_caught:
 		_on_booster_return()
 	elif simulator.vehicle.position_m.y >= 100000.0 and simulator.stack.active_stage_index == simulator.stack.stages.size() - 1 and not simulator.entry_guidance_active and not simulator.orbital_guidance_active and not simulator.landing_guidance_active and not autopilot_enabled:
