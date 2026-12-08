@@ -27,10 +27,10 @@ S-I with eight H-1; S-IV six RL10.
 
 ## Primary research documents
 
-- [Technical dossier](https://github.com/SelfBot2004/Rocket-launch-game-research-data/blob/main/requested_vehicles/saturn/technical_dossier.md)
-- [Variant comparison](https://github.com/SelfBot2004/Rocket-launch-game-research-data/blob/main/requested_vehicles/saturn/variant_comparison.md)
-- [Variant specifications](https://github.com/SelfBot2004/Rocket-launch-game-research-data/blob/main/requested_vehicles/saturn/variant_specifications.md)
-- [Deep technical research](https://github.com/SelfBot2004/Rocket-launch-game-research-data/blob/main/requested_vehicles/saturn/deep_technical_research.md)
+- [Technical dossier](https://github.com/SelfBot2004/Rocket-launch-game-research-data/blob/main/requested_vehicles/saturn-v/technical_dossier.md)
+- [Variant comparison](https://github.com/SelfBot2004/Rocket-launch-game-research-data/blob/main/requested_vehicles/saturn-v/variant_comparison.md)
+- [Variant specifications](https://github.com/SelfBot2004/Rocket-launch-game-research-data/blob/main/requested_vehicles/saturn-v/variant_specifications.md)
+- [Deep technical research](https://github.com/SelfBot2004/Rocket-launch-game-research-data/blob/main/requested_vehicles/saturn-v/deep_technical_research.md)
 
 ## Known research gaps
 
