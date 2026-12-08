@@ -438,10 +438,20 @@
           "specific_impulse_vacuum_s": 430,
           "nominal_powered_flight_s": 389,
           "source_vehicle": "Apollo 11 SA-506",
-          "jettison_dry_mass_kg": 39430.2,
+          "jettison_dry_mass_kg": 36250.2,
           "separation_jettison_mass_kg": 43436,
-          "expected_residual_propellant_kg": 3521.800000000003,
-          "mass_data_source": "AS-506 Apollo 11 postflight evaluation report, Tables 20-1 and 20-9"
+          "expected_residual_propellant_kg": 7185.8,
+          "mass_data_source": "AS-506 Apollo 11 postflight evaluation report, Tables 20-1 and 20-9",
+          "separation_components": [
+            {
+              "id": "S-II_AFT_INTERSTAGE",
+              "event": "S_II_SECOND_PLANE_SEPARATION",
+              "t_plus_s": 192.3,
+              "dry_mass_kg": 3180,
+              "propellant_kg": 484,
+              "source": "AS-506 Table 20-9"
+            }
+          ]
         },
         {
           "id": "S-IVB",
