@@ -416,9 +416,10 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 		if not booster_caught:
 			booster_body.step(dt, booster_throttle, booster_pitch, Vector2.ZERO, -1.0, 0.0, 0.0)
 	sample["autopilot_active"] = (autopilot.mode != AutopilotModel.Mode.OFF or landing_guidance_active or orbital_guidance_active or entry_guidance_active) and not manual_override
-	sample["manual_control_active"] = bool(manual_input.get("throttle_active", false)) or bool(manual_input.get("pitch_trim_active", false)) or absf(manual_roll_command) > 0.0001
+	sample["manual_control_active"] = bool(manual_input.get("throttle_active", false)) or bool(manual_input.get("pitch_trim_active", false)) or bool(manual_input.get("gimbal_active", false)) or absf(manual_roll_command) > 0.0001
 	sample["manual_throttle_active"] = bool(manual_input.get("throttle_active", false))
 	sample["manual_pitch_trim_active"] = bool(manual_input.get("pitch_trim_active", false))
+	sample["manual_gimbal_active"] = bool(manual_input.get("gimbal_active", false))
 	sample["manual_pitch_trim_rad"] = float(manual_input.get("pitch_trim_rad", 0.0))
 	sample["guidance_manual_mixing"] = "AXIS_PRIORITY_WITH_PITCH_TRIM"
 	sample["landing_guidance_active"] = landing_guidance_active
