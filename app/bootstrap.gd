@@ -34,6 +34,8 @@ var simulation_paused := false
 var time_warp_levels: Array[float] = [1.0, 2.0, 5.0, 10.0]
 var time_warp_index := 0
 var fixed_step_accumulator := 0.0
+const FIXED_SIMULATION_STEP_S := 1.0 / 60.0
+const MAX_SIMULATION_STEPS_PER_FRAME := 20
 var last_sample: Dictionary = {}
 var test_scenario_registry = TestScenarioRegistryModel.new()
 var test_scenario_input: OptionButton
@@ -61,14 +63,18 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if simulator == null or simulation_paused:
 		return
-	fixed_step_accumulator += minf(delta, 0.1) * time_warp_levels[time_warp_index]
-	while fixed_step_accumulator >= 1.0 / 60.0:
+	var requested_simulation_time := minf(delta, 0.1) * time_warp_levels[time_warp_index]
+	var maximum_backlog := FIXED_SIMULATION_STEP_S * float(MAX_SIMULATION_STEPS_PER_FRAME)
+	fixed_step_accumulator = minf(fixed_step_accumulator + requested_simulation_time, maximum_backlog)
+	var steps_this_frame := 0
+	while fixed_step_accumulator >= FIXED_SIMULATION_STEP_S and steps_this_frame < MAX_SIMULATION_STEPS_PER_FRAME:
 		var sample: Dictionary
 		if autopilot_enabled:
-			sample = simulator.step(1.0 / 60.0)
+			sample = simulator.step(FIXED_SIMULATION_STEP_S)
 		else:
-			sample = simulator.step(1.0 / 60.0, throttle_control.value, deg_to_rad(pitch_control.value), roll_control.value if simulator.has_feature("base.feature.axial_roll") else 0.0)
-		fixed_step_accumulator -= 1.0 / 60.0
+			sample = simulator.step(FIXED_SIMULATION_STEP_S, throttle_control.value, deg_to_rad(pitch_control.value), roll_control.value if simulator.has_feature("base.feature.axial_roll") else 0.0)
+		fixed_step_accumulator -= FIXED_SIMULATION_STEP_S
+		steps_this_frame += 1
 		last_sample = sample
 		_update_telemetry(sample)
 		if autopilot_enabled and not simulator.plan_running:
