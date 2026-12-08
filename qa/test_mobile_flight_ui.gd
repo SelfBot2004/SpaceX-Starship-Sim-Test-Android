@@ -34,6 +34,16 @@ func _run() -> void:
 	root.call("_refresh_context_action")
 	if action != null and action.text != "SEPARATE STAGE":
 		failures.append("Contextual action did not expose stage separation at ascent altitude")
+	var dock := root.get_node_or_null("FlightControls") as Control
+	if dock == null:
+		failures.append("Bottom flight-control dock is missing")
+	else:
+		var dock_rect := dock.get_global_rect()
+		var viewport_size := root.get_viewport_rect().size
+		if dock_rect.size.y < 300.0:
+			failures.append("Bottom dock is too short for its touch controls")
+		if dock_rect.position.y + dock_rect.size.y > viewport_size.y - 20.0:
+			failures.append("Bottom dock overlaps the reserved Android navigation margin")
 	var joystick := root.get_node_or_null("FlightControls/FlightControlLayout/ThumbControls/SteeringColumn/SteeringJoystick")
 	if joystick == null or not joystick.has_signal("steering_changed"):
 		failures.append("Two-axis steering joystick or signal is missing")
