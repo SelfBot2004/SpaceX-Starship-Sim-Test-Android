@@ -46,3 +46,18 @@ Build an Android-first, Starship/Super Heavy flight sandbox. The current approve
 - Keep a 10-test physical Galaxy A15 acceptance suite. CI/emulator/build success is not physical-device validation.
 - Never mark blocked or unimplemented gameplay scenarios as passing. No fabricated flight, device, performance or upload results.
 - Keep signing keys and credentials out of Git; release signing must use secure secrets.
+
+
+## Mandatory AI handover and development logging
+
+Before any work, every AI agent must read `docs/AI_HANDOVER.md` and `docs/AI_INSTRUCTIONS.md`, then refresh the actual branch HEAD and latest CI status. These files define the required project-memory workflow.
+
+Every agent that changes code, data, research or tests MUST:
+- append a dated entry to `docs/DEVELOPMENT_LOG.md`;
+- record every executed test/build/CI outcome, including failures and cancellations, in `docs/QA_TEST_REGISTER.md`;
+- update `docs/VEHICLE_COMPLETION_MATRIX.md` for affected vehicles/subsystems;
+- refresh `docs/AI_HANDOVER.md` with the exact current commit, verified state, unresolved blockers and next concrete action;
+- preserve historical failures and distinguish implemented from automated-tested, device-tested and released;
+- leave a checkpoint before stopping or handing off.
+
+This is mandatory even when work is incomplete or a test fails. Never claim the logs were updated unless the GitHub commit confirms it. If logging cannot be committed, disclose that and provide the exact pending changes. The repository documents, not chat history, are the durable project memory.
