@@ -24,7 +24,7 @@ func _run() -> void:
 			var loading_seen := false
 			for frame in range(120):
 				await process_frame
-				if current_scene != null and current_scene.get_node_or_null("LoadingStatus") is Label:
+				if current_scene != null and current_scene.find_child("LoadingStatus", true, false) is Label:
 					loading_seen = true
 				if current_scene != null and current_scene.get_node_or_null("FlightView") is Control:
 					break
@@ -36,6 +36,7 @@ func _run() -> void:
 			_check(flight_root != null and flight_root.get_node_or_null("FlightControls/FlightControlLayout/ThumbControls") is HBoxContainer, "Left/right thumb controls are laid out side by side")
 			_check(flight_root != null and flight_root.get_node_or_null("AdvancedPanel") is PanelContainer, "Advanced flight controls are available")
 		_check(Engine.get_main_loop() == self, "SceneTree is active")
+	_check(load("res://qa/run_flight_campaign.gd") is Script, "Forty-flight campaign runner parses as a Godot script")
 	if current_scene != null:
 		current_scene.queue_free()
 		await process_frame
