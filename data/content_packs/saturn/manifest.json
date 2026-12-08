@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "pack_id": "saturn",
+  "version": "0.1.0",
+  "display_name": "Saturn V Apollo 16 reference configuration",
+  "dependencies": [
+    "base"
+  ],
+  "conflicts": [],
+  "rockets": [
+    {
+      "id": "saturn.apollo16_reference",
+      "display_name": "Saturn V — Apollo 16 (catalogue assembly required)",
+      "catalog_only": true,
+      "compatible_launchpads": [
+        "saturn.kennedy_lc39a"
+      ],
+      "default_features": [],
+      "stages": [
+        {
+          "stage_id": "stage.saturn_v.s_ic",
+          "display_name": "S-IC",
+          "dry_mass_kg": 130641,
+          "propellant_mass_kg": 2114639,
+          "thrust_n": 38881905.13899203,
+          "specific_impulse_s": 304.1,
+          "engine_count": 5
+        },
+        {
+          "stage_id": "stage.saturn_v.s_ii",
+          "display_name": "S-II",
+          "dry_mass_kg": 37820,
+          "propellant_mass_kg": 467930,
+          "thrust_n": 5150000,
+          "specific_impulse_s": 421,
+          "engine_count": 5
+        },
+        {
+          "stage_id": "stage.saturn_v.s_ivb",
+          "display_name": "S-IVB + Instrument Unit",
+          "dry_mass_kg": 13380,
+          "propellant_mass_kg": 106821,
+          "thrust_n": 920000,
+          "specific_impulse_s": 421,
+          "engine_count": 1
+        }
+      ]
+    }
+  ],
+  "launchpads": [
+    {
+      "id": "saturn.kennedy_lc39a",
+      "display_name": "Kennedy Space Center — Launch Complex 39A",
+      "spawn_position_m": [
+        0,
+        0
+      ],
+      "tower_id": "saturn.kennedy_fixed_service_structure",
+      "compatible_rocket_ids": [
+        "saturn.apollo16_reference"
+      ]
+    }
+  ],
+  "features": [],
+  "mission_profiles": [
+    {
+      "id": "saturn.apollo16_lunar_mission",
+      "display_name": "Apollo 16 — Lunar landing mission",
+      "features": [],
+      "compatible_rocket_ids": [
+        "saturn.apollo16_reference"
+      ],
+      "compatible_launchpads": [
+        "saturn.kennedy_lc39a"
+      ]
+    }
+  ]
+}
