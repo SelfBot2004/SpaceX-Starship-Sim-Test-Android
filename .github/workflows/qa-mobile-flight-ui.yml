@@ -62,3 +62,16 @@ jobs:
           godot --headless --path . --script res://qa/test_guidance_environment_integration.gd
           godot --headless --path . --script res://qa/test_test_scenario_registry.gd
           godot --headless --path . --script res://qa/test_content_registry.gd
+
+  mission-end-to-end:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: barichello/godot-ci:4.4.1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Import Godot project
+        run: godot --headless --editor --path . --quit
+      - name: Run full mission end-to-end regression
+        run: godot --headless --path . --script res://qa/test_mission_end_to_end.gd
