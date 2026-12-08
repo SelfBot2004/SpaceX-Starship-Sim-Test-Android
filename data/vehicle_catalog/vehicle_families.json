@@ -97,16 +97,6 @@
               "component_id": "stage.saturn_v.instrument_unit",
               "count": 1,
               "placement": {}
-            },
-            {
-              "component_id": "engine.f1",
-              "count": 5,
-              "placement": {}
-            },
-            {
-              "component_id": "engine.j2",
-              "count": 6,
-              "placement": {}
             }
           ],
           "inheritance_status": "GEOMETRY_VERIFIED_COMPONENT_REUSE_ONLY",
@@ -166,16 +156,6 @@
               "component_id": "fairing.falcon5m",
               "count": 1,
               "placement": {}
-            },
-            {
-              "component_id": "engine.merlin_1d_sl",
-              "count": 9,
-              "placement": {}
-            },
-            {
-              "component_id": "engine.merlin_vac",
-              "count": 1,
-              "placement": {}
             }
           ],
           "inheritance_status": "GEOMETRY_VERIFIED_COMPONENT_REUSE_ONLY",
@@ -213,16 +193,6 @@
               "component_id": "stage.falcon9.upper",
               "count": 1,
               "placement": "upper_stage"
-            },
-            {
-              "component_id": "engine.merlin_1d_sl",
-              "count": 27,
-              "placement": {}
-            },
-            {
-              "component_id": "engine.merlin_vac",
-              "count": 1,
-              "placement": {}
             },
             {
               "component_id": "fairing.falcon5m",
@@ -334,16 +304,6 @@
               "component_id": "stage.titan2.glv.second",
               "count": 1,
               "placement": {}
-            },
-            {
-              "component_id": "engine.lr87_7",
-              "count": 1,
-              "placement": {}
-            },
-            {
-              "component_id": "engine.lr91_7",
-              "count": 1,
-              "placement": {}
             }
           ],
           "inheritance_status": "GEOMETRY_VERIFIED_COMPONENT_REUSE_ONLY",
@@ -440,11 +400,11 @@
         },
         {
           "variant_id": "r7.soyuz",
-          "display_name": "Soyuz",
+          "display_name": "Soyuz-2.1a",
           "inherits": null,
           "variant_patch": {
-            "variant_label": "Soyuz-2.1b third-stage change",
-            "third_stage_engine": "RD-0124",
+            "variant_label": "Soyuz-2.1a",
+            "third_stage_engine": "RD-0110",
             "digital_guidance": true,
             "propellant": "LOX/kerosene"
           },
@@ -471,6 +431,39 @@
             }
           ],
           "inheritance_status": "GEOMETRY_VERIFIED_COMPONENT_REUSE_ONLY",
+          "content_type": "launch_vehicle",
+          "assembly_base": "soyuz_2_1b_reference",
+          "assembly_status": "PARTIALLY_ASSEMBLED"
+        },
+        {
+          "variant_id": "r7.soyuz_2_1b",
+          "display_name": "Soyuz-2.1b",
+          "inherits": null,
+          "variant_patch": {
+            "variant_label": "Soyuz-2.1b",
+            "third_stage_engine": "RD-0124",
+            "digital_guidance": true,
+            "propellant": "LOX/kerosene"
+          },
+          "component_instances": [
+            {
+              "component_id": "stage.soyuz.strapon",
+              "count": 4
+            },
+            {
+              "component_id": "stage.soyuz.core",
+              "count": 1
+            },
+            {
+              "component_id": "stage.soyuz.second",
+              "count": 1
+            },
+            {
+              "component_id": "stage.soyuz.third.rd0124",
+              "count": 1
+            }
+          ],
+          "inheritance_status": "BASE_MODEL",
           "content_type": "launch_vehicle",
           "assembly_base": "soyuz_2_1b_reference",
           "assembly_status": "PARTIALLY_ASSEMBLED"
@@ -629,13 +622,11 @@
           "variant_id": "vulcan.vulcan_centaur",
           "display_name": "Vulcan Centaur",
           "inherits": null,
-          "variant_patch": {
-            "placeholder_note": "No Vulcan-specific component assembly yet"
-          },
+          "variant_patch": {},
           "component_instances": [],
-          "inheritance_status": "GEOMETRY_VERIFIED_COMPONENT_REUSE_ONLY",
+          "inheritance_status": "UNASSESSED",
           "content_type": "launch_vehicle",
-          "assembly_base": "new_glenn_placeholder",
+          "assembly_base": null,
           "assembly_status": "NOT_ASSEMBLED"
         }
       ]
@@ -830,14 +821,6 @@
             {
               "component_id": "fairing.newglenn.7m",
               "count": 1
-            },
-            {
-              "component_id": "engine.be4",
-              "count": 7
-            },
-            {
-              "component_id": "engine.be3u",
-              "count": 2
             }
           ],
           "assembly_status": "PARTIALLY_ASSEMBLED",
@@ -868,12 +851,8 @@
               "count": 1
             },
             {
-              "component_id": "engine.be4",
-              "count": 9
-            },
-            {
-              "component_id": "engine.be3u",
-              "count": 4
+              "component_id": "fairing.newglenn.7m",
+              "count": 1
             }
           ],
           "assembly_status": "PARTIALLY_ASSEMBLED_ANNOUNCED_GEOMETRY_UNKNOWN",
