@@ -19,8 +19,10 @@ var dry_mass_kg := 100000.0
 var propellant_kg := 100000.0
 var thrust_vacuum_n := 2000000.0
 var thrust_sea_level_n := 0.0
+var last_effective_thrust_n := 0.0
 var specific_impulse_s := 330.0
 var specific_impulse_sea_level_s := 0.0
+var last_effective_specific_impulse_s := 330.0
 var drag_coefficient := 0.35
 var lift_slope_per_rad := 1.2
 var maximum_lift_coefficient := 1.5
@@ -93,6 +95,8 @@ func step(delta_time_s: float, throttle: float, pitch_command_rad: float, wind_m
 	if specific_impulse_sea_level_s > 0.0:
 		effective_isp = lerpf(specific_impulse_s, specific_impulse_sea_level_s, atmospheric_pressure_ratio)
 	var available_thrust := effective_thrust * command
+	last_effective_specific_impulse_s = effective_isp
+	var delivered_thrust := available_thrust
 	var thrust_angle := attitude_rad + clampf(thrust_gimbal_rad, -deg_to_rad(15.0), deg_to_rad(15.0))
 	thrust_direction_rad = thrust_angle
 	var thrust_force := Vector2(sin(thrust_angle), cos(thrust_angle)) * available_thrust
@@ -101,10 +105,14 @@ func step(delta_time_s: float, throttle: float, pitch_command_rad: float, wind_m
 	var available_feed := propellant_kg if feed_limit_kg < 0.0 else minf(propellant_kg, maxf(0.0, feed_limit_kg))
 	var actual_flow := minf(mass_flow, available_feed / dt)
 	if mass_flow > 0.0 and actual_flow < mass_flow:
-		thrust_force *= actual_flow / mass_flow
+		var feed_fraction := actual_flow / mass_flow
+		thrust_force *= feed_fraction
+		delivered_thrust *= feed_fraction
 	if propellant_kg <= 0.0:
 		thrust_force = Vector2.ZERO
+		delivered_thrust = 0.0
 		actual_flow = 0.0
+	last_effective_thrust_n = delivered_thrust
 	propellant_burn(actual_flow * dt)
 	thrust_torque_nm = body_length_m * 0.5 * thrust_force.length() * sin(clampf(thrust_gimbal_rad, -deg_to_rad(15.0), deg_to_rad(15.0)))
 	var local_radius := FlightModelRef.EARTH_RADIUS_M + maxf(0.0, position_m.y)
@@ -156,6 +164,8 @@ func telemetry() -> Dictionary:
 		"horizontal_speed_m_s": velocity_m_s.x,
 		"attitude_rad": attitude_rad,
 		"thrust_direction_rad": thrust_direction_rad,
+		"effective_thrust_n": last_effective_thrust_n,
+		"effective_specific_impulse_s": last_effective_specific_impulse_s,
 		"position_m": [position_m.x, position_m.y],
 		"velocity_mps": [velocity_m_s.x, velocity_m_s.y],
 		"acceleration_mps2": [acceleration_m_s2.x, acceleration_m_s2.y],
@@ -194,8 +204,10 @@ func to_dict() -> Dictionary:
 		"propellant_kg": propellant_kg,
 		"thrust_vacuum_n": thrust_vacuum_n,
 		"thrust_sea_level_n": thrust_sea_level_n,
+		"last_effective_thrust_n": last_effective_thrust_n,
 		"specific_impulse_s": specific_impulse_s,
 		"specific_impulse_sea_level_s": specific_impulse_sea_level_s,
+		"last_effective_specific_impulse_s": last_effective_specific_impulse_s,
 		"drag_coefficient": drag_coefficient,
 		"lift_slope_per_rad": lift_slope_per_rad,
 		"maximum_lift_coefficient": maximum_lift_coefficient,
@@ -235,8 +247,10 @@ func from_dict(data: Dictionary) -> bool:
 	propellant_kg = maxf(0.0, float(data.get("propellant_kg", 0.0)))
 	thrust_vacuum_n = maxf(0.0, float(data.get("thrust_vacuum_n", 0.0)))
 	thrust_sea_level_n = maxf(0.0, float(data.get("thrust_sea_level_n", 0.0)))
+	last_effective_thrust_n = maxf(0.0, float(data.get("last_effective_thrust_n", 0.0)))
 	specific_impulse_s = maxf(1.0, float(data.get("specific_impulse_s", 330.0)))
 	specific_impulse_sea_level_s = maxf(0.0, float(data.get("specific_impulse_sea_level_s", 0.0)))
+	last_effective_specific_impulse_s = maxf(0.0, float(data.get("last_effective_specific_impulse_s", specific_impulse_s)))
 	drag_coefficient = maxf(0.0, float(data.get("drag_coefficient", 0.35)))
 	lift_slope_per_rad = float(data.get("lift_slope_per_rad", 1.2))
 	maximum_lift_coefficient = maxf(0.0, float(data.get("maximum_lift_coefficient", 1.5)))
