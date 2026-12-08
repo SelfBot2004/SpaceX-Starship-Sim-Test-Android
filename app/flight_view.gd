@@ -148,17 +148,17 @@ func _draw_saturn_v_assembly(center: Vector2, attitude: float, sim_time: float, 
 			draw_rect(Rect2(-stage_width * 0.5, cursor_y + stage_height * 0.88, stage_width, stage_height * 0.12), Color(0.22, 0.24, 0.26))
 			if stage.stage_id == "stage.saturn_v.s_ivb":
 				draw_rect(Rect2(-stage_width * 0.5, cursor_y + stage_height * 0.72, stage_width, stage_height * 0.035), Color(0.12, 0.14, 0.16))
-			if stage == active_stage and stage.engines_ignited and stage.throttle > 0.0:
-				var engine_count := maxi(1, stage.engine_count)
-				for engine_index in range(engine_count):
-					var engine_x := 0.0
-					if engine_count == 5:
-						var engine_positions := [-0.24, -0.12, 0.0, 0.12, 0.24]
-						engine_x = float(engine_positions[engine_index]) * stage_width
+			var engine_count := maxi(1, stage.engine_count)
+			var engine_positions := [Vector2(-0.22, 0.0), Vector2(0.0, 0.18), Vector2(0.22, 0.0), Vector2(0.0, -0.18), Vector2.ZERO] if engine_count == 5 else [Vector2.ZERO]
+			for engine_index in range(engine_count):
+				var engine_offset: Vector2 = engine_positions[engine_index] if engine_count == 5 else Vector2.ZERO
+				var engine_x := engine_offset.x * stage_width
+				var nozzle_y := cursor_y + stage_height + engine_offset.y * stage_width * 0.08
+				draw_circle(Vector2(engine_x, nozzle_y), stage_width * 0.025, Color(0.10, 0.11, 0.12))
+				if stage == active_stage and stage.engines_ignited and stage.throttle > 0.0:
 					var flame_length := (3.0 + 2.0 * absf(sin(sim_time * 26.0 + float(engine_index) * 1.7))) * stage.throttle
 					var flame_width := stage_width * 0.055
-					draw_colored_polygon(PackedVector2Array([Vector2(engine_x - flame_width, cursor_y + stage_height), Vector2(engine_x + flame_width, cursor_y + stage_height), Vector2(engine_x, cursor_y + stage_height + flame_length)]), Color(1.0, 0.53 + 0.18 * sin(sim_time * 22.0 + engine_index), 0.12, 0.92))
-					draw_circle(Vector2(engine_x, cursor_y + stage_height), stage_width * 0.025, Color(0.10, 0.11, 0.12))
+					draw_colored_polygon(PackedVector2Array([Vector2(engine_x - flame_width, nozzle_y), Vector2(engine_x + flame_width, nozzle_y), Vector2(engine_x, nozzle_y + flame_length)]), Color(1.0, 0.53 + 0.18 * sin(sim_time * 22.0 + engine_index), 0.12, 0.92))
 		cursor_y += stage_height
 		draw_rect(Rect2(-stage_width * 0.5, cursor_y - 0.12, stage_width, 0.12), Color(0.12, 0.14, 0.16))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
