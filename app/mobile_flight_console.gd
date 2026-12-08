@@ -398,6 +398,23 @@ func _process(delta: float) -> void:
 			throttle_readout.text = "%d%%" % roundi(throttle_control.value * 100.0)
 	super._process(delta)
 	_refresh_context_action()
+	_sync_throttle_readout()
+
+func _sync_throttle_readout() -> void:
+	if simulator == null or throttle_readout == null:
+		return
+	if simulator.ship_caught:
+		throttle_readout.text = "0%"
+		return
+	var active = simulator.stack.active_stage()
+	if active == null:
+		throttle_readout.text = "0%"
+		return
+	var guidance_owns_throttle := autopilot_enabled or simulator.plan_running or simulator.entry_guidance_active or simulator.landing_guidance_active or simulator.orbital_guidance_active
+	if guidance_owns_throttle:
+		throttle_readout.text = "%d%% AUTO" % roundi(active.throttle * 100.0)
+	else:
+		throttle_readout.text = "%d%%" % roundi(throttle_control.value * 100.0)
 
 func _on_joystick_changed(value: Vector2) -> void:
 	pitch_control.value = clampf(-value.y * 85.0, -85.0, 85.0)
