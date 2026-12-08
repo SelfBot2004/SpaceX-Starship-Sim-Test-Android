@@ -2,32 +2,37 @@
 
 This is the durable register of executed test/build/CI/device results. **Append results; never delete a failure after a later fix.** Link to raw GitHub Actions runs and commits wherever possible.
 
-## Latest verified checkpoint
+## Latest observed checkpoint — 2026-12-08 23:11 UTC
 
 | Field | Value |
 |---|---|
 | Branch | `development` |
-| Commit | `20c2bdfe9e399505b5d92a74621b9d4e69c6dde8` |
-| Latest observed workflow | Android and QA Foundation #1045 |
-| Run ID | `48178459007` |
-| Result | **FAILED** |
-| Run URL | https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48178459007 |
-| Previous run | #1044, ID `48178451146`, cancelled |
-| Physical Galaxy A15 test | Not established by this checkpoint |
-| Release build | Not established by this checkpoint |
+| Last source-code commit in current history | `20c2bdfe9e399505b5d92a74621b9d4e69c6dde8` |
+| Current documentation HEAD before this refresh | `902036af64f9140c3c52d9283be3323b9e2ae726` |
+| Latest observed workflow | Android and QA Foundation #1052 |
+| Run ID | `48184064070` |
+| Result at observation | **IN PROGRESS** |
+| Run URL | https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48184064070 |
+| Previous source validation | #1045, ID `48178459007`, **FAILED** |
+| Physical Galaxy A15 test | Not established |
+| Successful APK artifact | Not established |
 
-Refresh this table whenever a newer run exists. Do not infer a failure cause from the overall conclusion; inspect the job, step and raw logs.
+Runs #1046–#1051 were cancelled as successive documentation commits were pushed. These are not test passes or source-code regressions. This documentation refresh itself will trigger a new workflow run; always query GitHub for the actual latest state before relying on this snapshot.
 
-## Known historical result
+## Detailed historical result — Android and QA Foundation #1045
 
-### 2026-12-08 — Android and QA Foundation #1045
 - Commit: `20c2bdfe9e399505b5d92a74621b9d4e69c6dde8`
 - Run ID: `48178459007`
 - Result: **FAILED**
 - Run: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48178459007
-- Scope: repository Android/QA workflow.
-- Exact failed job, step, assertion and diagnostic excerpt: **not yet transcribed into this register; next agent must inspect the run and append the precise details.**
-- Do not describe this run as passing, or claim a subsequent fix, unless a later run proves it.
+- Failed job: `validate-and-export`, job ID `147874689314`.
+- Steps 1–24 completed successfully, including project verification/import, startup smoke test, sprite import/manifest, simulation contracts, flight model, integrated flight execution, family-bound profiles, staging, engine cluster/gimbal, orbital mechanics/guidance, landing guidance, booster recovery guidance, dual catch towers, modular content registry, shared vehicle/variant tests, aerodynamic model and entry guidance.
+- Step 25, `Run end-to-end mission test`, **FAILED**. The exact failing assertion was: `Default mission completes ship return and safe touchdown`.
+- Diagnostic report: `active_stage=starship`; altitude `156326.953125 m`; speed `7580.74267578125 m/s`; maximum altitude `195000.125 m`; simulation time `6763.20000000707 s`; `landed=false`; `booster_separated=true`; `booster_recovery_seen=true`; `booster_catch_seen=false`; `entry_guidance_seen=true`; `orbital_guidance_seen=true`; `plan_running=true`.
+- This proves the tested mission did not complete safe Ship touchdown and did not observe a booster catch. It does **not** by itself identify the root cause.
+- Step 26, `Export Android debug APK`, was **SKIPPED** because the end-to-end mission step failed.
+- Artifact upload step found no APK or checksum files; no APK artifact was produced.
+- Next action: inspect the current source/test/flight-plan integration and reproduce the assertion; fix the root cause without weakening the acceptance test, then rerun the focused test and full workflow.
 
 ## Test evidence rules
 
