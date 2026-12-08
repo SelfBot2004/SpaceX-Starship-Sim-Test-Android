@@ -46,6 +46,7 @@ var current_step_index := 0
 var plan_running := false
 var plan_error := ""
 var manual_override := false
+var autopilot_enabled := true
 var booster_separated := false
 var telemetry_history: Array[Dictionary] = []
 var max_history_samples := 1800
@@ -166,13 +167,13 @@ func separate_stage(separation_impulse_m_s: float = 2.0) -> bool:
 	var lower = stack.active_stage()
 	if lower == null or stack.active_stage_index + 1 >= stack.stages.size():
 		return false
-	var booster_mass := lower.total_mass_kg()
+	var booster_mass: float = float(lower.total_mass_kg())
 	var ship_mass := 0.0
 	for index in range(stack.active_stage_index + 1, stack.stages.size()):
 		ship_mass += stack.stages[index].total_mass_kg()
 	if booster_mass <= 0.0 or ship_mass <= 0.0:
 		return false
-	var combined_mass := booster_mass + ship_mass
+	var combined_mass: float = booster_mass + ship_mass
 	var pre_separation_velocity := vehicle.velocity_m_s
 	var relative_impulse := maxf(0.0, separation_impulse_m_s)
 	var separation_direction := Vector2(-sin(vehicle.attitude_rad), -cos(vehicle.attitude_rad))
@@ -338,11 +339,15 @@ func attempt_booster_tower_catch(tower_id: String = "") -> Dictionary:
 func set_manual_override(enabled: bool) -> void:
 	manual_override = enabled
 
+func set_autopilot_enabled(enabled: bool) -> void:
+	autopilot_enabled = enabled
+	stack.events.append({"event": "AUTOPILOT_ENABLED" if enabled else "AUTOPILOT_DISABLED"})
+
 func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: float = 0.0, manual_roll_command: float = 0.0, manual_input: Dictionary = {}) -> Dictionary:
 	var dt := clampf(delta_time_s, 0.0, 0.1)
 	var throttle := clampf(manual_throttle, 0.0, 1.0)
 	var pitch := manual_pitch_rad
-	if entry_guidance_active and not manual_override:
+	if autopilot_enabled and entry_guidance_active and not manual_override:
 		var entry_command: Dictionary = entry_guidance.compute(vehicle.position_m.y, vehicle.velocity_m_s, vehicle.attitude_rad)
 		pitch = float(entry_command.target_attitude_rad)
 		vehicle.attitude_rate_limit_rad_s = float(entry_command.attitude_rate_limit_rad_s)
@@ -356,15 +361,15 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 			stack.events.append({"event": "SHIP_TOUCHDOWN", "horizontal_speed_m_s": vehicle.velocity_m_s.x, "vertical_speed_m_s": vehicle.velocity_m_s.y})
 			disengage_entry_guidance()
 			disengage_landing_guidance()
-	elif orbital_guidance_active and not manual_override:
+	elif autopilot_enabled and orbital_guidance_active and not manual_override:
 		var orbital_command: Dictionary = orbital_guidance.compute(vehicle.position_m.y, vehicle.velocity_m_s.x, vehicle.velocity_m_s.y, vehicle.total_mass_kg(), vehicle.thrust_vacuum_n)
 		throttle = float(orbital_command.throttle)
 		pitch = float(orbital_command.pitch_rad)
-	elif landing_guidance_active and not manual_override:
+	elif autopilot_enabled and landing_guidance_active and not manual_override:
 		var landing_command: Dictionary = landing_guidance.compute(vehicle.position_m.y, vehicle.velocity_m_s.y, vehicle.total_mass_kg(), vehicle.thrust_vacuum_n, dt, vehicle.velocity_m_s.x)
 		throttle = float(landing_command.throttle)
 		pitch = float(landing_command.pitch_rad)
-	elif autopilot.mode != AutopilotModel.Mode.OFF:
+	elif autopilot_enabled and autopilot.mode != AutopilotModel.Mode.OFF:
 		var commands: Dictionary = autopilot.compute_commands(vehicle.telemetry(), dt, manual_override)
 		if commands.active:
 			throttle = float(commands.throttle)
@@ -383,8 +388,8 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 		_sync_active_stage_controls(throttle)
 	var before_propellant := vehicle.propellant_kg
 	var active_feed = stack.active_stage()
-	var feed_limit := active_feed.propellant_mass_kg if active_feed != null else 0.0
-	var gimbal_command := active_feed.gimbal_angle_rad() if active_feed != null else 0.0
+	var feed_limit: float = float(active_feed.propellant_mass_kg) if active_feed != null else 0.0
+	var gimbal_command: float = float(active_feed.gimbal_angle_rad()) if active_feed != null else 0.0
 	var sample: Dictionary
 	if ship_caught:
 		sample = vehicle.telemetry()
@@ -401,7 +406,7 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 	if booster_body != null:
 		var booster_throttle := 0.0
 		var booster_pitch := booster_body.attitude_rad
-		if booster_recovery_active and not manual_override:
+		if autopilot_enabled and booster_recovery_active and not manual_override:
 			var booster_command: Dictionary = booster_recovery.compute(booster_body.position_m, booster_body.velocity_m_s, booster_body.total_mass_kg(), booster_body.thrust_vacuum_n)
 			booster_throttle = float(booster_command.throttle)
 			booster_pitch = float(booster_command.pitch_rad)
@@ -415,7 +420,8 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 				sample["booster_catch_reasons"] = catch_result.get("reasons", [])
 		if not booster_caught:
 			booster_body.step(dt, booster_throttle, booster_pitch, Vector2.ZERO, -1.0, 0.0, 0.0)
-	sample["autopilot_active"] = (autopilot.mode != AutopilotModel.Mode.OFF or landing_guidance_active or orbital_guidance_active or entry_guidance_active) and not manual_override
+	sample["autopilot_active"] = autopilot_enabled and (autopilot.mode != AutopilotModel.Mode.OFF or landing_guidance_active or orbital_guidance_active or entry_guidance_active or booster_recovery_active) and not manual_override
+	sample["autopilot_enabled"] = autopilot_enabled
 	sample["manual_control_active"] = bool(manual_input.get("throttle_active", false)) or bool(manual_input.get("pitch_trim_active", false)) or bool(manual_input.get("gimbal_active", false)) or absf(manual_roll_command) > 0.0001
 	sample["manual_throttle_active"] = bool(manual_input.get("throttle_active", false))
 	sample["manual_pitch_trim_active"] = bool(manual_input.get("pitch_trim_active", false))
@@ -665,6 +671,7 @@ func to_dict() -> Dictionary:
 		"plan_running": plan_running,
 		"plan_error": plan_error,
 		"manual_override": manual_override,
+		"autopilot_enabled": autopilot_enabled,
 		"autopilot_mode": int(autopilot.mode),
 		"autopilot_target_altitude_m": autopilot.target_altitude_m,
 		"autopilot_target_pitch_rad": autopilot.target_pitch_rad,
