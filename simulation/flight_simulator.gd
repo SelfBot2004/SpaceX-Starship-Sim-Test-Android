@@ -296,8 +296,13 @@ func disengage_booster_recovery() -> void:
 func set_booster_catch_tower(tower_id: String) -> bool:
 	if not catch_towers.supports(tower_id, "super_heavy"):
 		return false
+	var tower: Dictionary = catch_towers.towers[tower_id]
 	selected_booster_tower_id = tower_id
-	booster_recovery.target_downrange_m = float(catch_towers.towers[tower_id]["target_downrange_m"])
+	booster_recovery.target_downrange_m = float(tower.get("target_downrange_m", 0.0))
+	booster_recovery.catch_altitude_m = float(tower.get("catch_altitude_m", 50.0))
+	booster_recovery.catch_radius_m = float(tower.get("max_horizontal_error_m", 8.0))
+	booster_recovery.catch_height_tolerance_m = float(tower.get("max_vertical_error_m", 7.0))
+	booster_recovery.catch_speed_m_s = float(tower.get("max_speed_m_s", 2.0))
 	return true
 
 func set_ship_catch_tower(tower_id: String) -> bool:
@@ -358,7 +363,9 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 		if bool(entry_command.deorbit_burn_required):
 			throttle = float(entry_command.throttle)
 		if bool(entry_command.landing_burn_required):
-			var ship_catch_target_m := 50.0 if has_feature("base.feature.tower_catch") else 0.0
+			var ship_catch_target_m := 0.0
+			if has_feature("base.feature.tower_catch") and catch_towers.towers.has(selected_ship_tower_id):
+				ship_catch_target_m = float(catch_towers.towers[selected_ship_tower_id].get("catch_altitude_m", 50.0))
 			var entry_landing_command: Dictionary = landing_guidance.compute(vehicle.position_m.y, vehicle.velocity_m_s.y, vehicle.total_mass_kg(), vehicle.thrust_vacuum_n, dt, vehicle.velocity_m_s.x, ship_catch_target_m)
 			throttle = float(entry_landing_command.throttle)
 			pitch = float(entry_landing_command.pitch_rad)
@@ -735,6 +742,8 @@ func from_dict(data: Dictionary) -> bool:
 		selected_booster_tower_id = CatchTowerRegistryModel.TOWER_2
 	if not catch_towers.towers.has(selected_ship_tower_id):
 		selected_ship_tower_id = CatchTowerRegistryModel.TOWER_2
+	set_booster_catch_tower(selected_booster_tower_id)
+	set_ship_catch_tower(selected_ship_tower_id)
 	booster_caught = bool(data.get("booster_caught", false))
 	ship_caught = bool(data.get("ship_caught", false))
 	selected_rocket_id = str(data.get("selected_rocket_id", "base.starship_super_heavy"))
