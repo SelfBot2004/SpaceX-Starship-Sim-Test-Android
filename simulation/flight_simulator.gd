@@ -352,6 +352,8 @@ func set_ship_catch_tower(tower_id: String) -> bool:
 func attempt_ship_tower_catch(tower_id: String = "") -> Dictionary:
 	if not has_feature("base.feature.tower_catch"):
 		return {"accepted": false, "reasons": ["TOWER_CATCH_FEATURE_DISABLED"]}
+	if ship_caught:
+		return {"accepted": false, "reasons": ["SHIP_ALREADY_CAUGHT"]}
 	var target_tower := tower_id if not tower_id.is_empty() else selected_ship_tower_id
 	var result: Dictionary = catch_towers.evaluate_catch(target_tower, "ship", vehicle.position_m, vehicle.velocity_m_s, vehicle.attitude_rad)
 	if bool(result.get("accepted", false)) and not ship_caught:
@@ -376,6 +378,8 @@ func attempt_ship_tower_catch(tower_id: String = "") -> Dictionary:
 func attempt_booster_tower_catch(tower_id: String = "") -> Dictionary:
 	if not has_feature("base.feature.tower_catch"):
 		return {"accepted": false, "reasons": ["TOWER_CATCH_FEATURE_DISABLED"]}
+	if booster_caught:
+		return {"accepted": false, "reasons": ["BOOSTER_ALREADY_CAUGHT"]}
 	var target_tower := tower_id if not tower_id.is_empty() else selected_booster_tower_id
 	if booster_body == null:
 		return {"accepted": false, "tower_id": target_tower, "reasons": ["BOOSTER_NOT_SEPARATED"]}
