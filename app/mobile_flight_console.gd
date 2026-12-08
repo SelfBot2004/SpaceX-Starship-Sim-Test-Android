@@ -418,7 +418,13 @@ func _refresh_context_action() -> void:
 		if simulator.vehicle.position_m.y <= 80.0 and simulator.has_feature("base.feature.tower_catch"):
 			main_action_button.text = "ATTEMPT SHIP CATCH"
 			main_action_button.disabled = false
-		elif not active.engines_ignited and active.propellant_mass_kg > 0.0001 and active.active_engine_count() > 0:
+		elif active.propellant_mass_kg <= 0.0001:
+			main_action_button.text = "NO PROPELLANT — ENTRY BURN UNAVAILABLE"
+			main_action_button.disabled = true
+		elif active.active_engine_count() <= 0:
+			main_action_button.text = "NO WORKING ENGINES — ENTRY BURN UNAVAILABLE"
+			main_action_button.disabled = true
+		elif not active.engines_ignited:
 			var entry_command: Dictionary = simulator.entry_guidance_command_preview()
 			if bool(entry_command.get("deorbit_burn_required", false)):
 				main_action_button.text = "IGNITE DEORBIT BURN"
