@@ -150,12 +150,13 @@ func _run() -> void:
 	mixed_stack.stages = [mixed_stage]
 	mixed_control_sim.configure_stage_stack(mixed_stack)
 	var mixed_plan = FlightPlanModel.new()
-	mixed_plan.steps = [{"id": "guided_ascent", "action": "AUTOPILOT_GRAVITY_TURN", "target_altitude_m": 80000.0, "target_pitch_rad": deg_to_rad(65.0), "max_throttle": 0.8, "gravity_turn_exponent": 1.4, "enabled": true}]
+	mixed_plan.steps = [{"id": "guided_ascent", "action": "AUTOPILOT_GRAVITY_TURN", "target_altitude_m": 80000.0, "target_pitch_rad": deg_to_rad(65.0), "max_throttle": 0.8, "gravity_turn_exponent": 1.4, "max_pitch_rate_rad_s": 0.12, "enabled": true}]
 	_check(mixed_control_sim.start_plan(mixed_plan), "Guided ascent plan starts before manual inputs")
 	_check(is_equal_approx(mixed_control_sim.autopilot.target_altitude_m, 80000.0), "Autopilot altitude target is loaded from the selected flight-plan step")
 	_check(is_equal_approx(mixed_control_sim.autopilot.target_pitch_rad, deg_to_rad(65.0)), "Autopilot pitch target is loaded from flight-plan data")
 	_check(is_equal_approx(mixed_control_sim.autopilot.max_throttle, 0.8), "Autopilot throttle limit is loaded from flight-plan data")
 	_check(is_equal_approx(mixed_control_sim.autopilot.gravity_turn_exponent, 1.4), "Gravity-turn shaping exponent is loaded from flight-plan data")
+	_check(is_equal_approx(mixed_control_sim.autopilot.max_pitch_rate_rad_s, 0.12), "Autopilot attitude-rate limit is loaded from flight-plan data")
 	var mixed_sample: Dictionary = mixed_control_sim.step(1.0 / 60.0, 0.0, 0.0, 0.0, {
 		"throttle_active": true,
 		"throttle": 0.35,
@@ -178,11 +179,13 @@ func _run() -> void:
 		"flip_start_altitude_m": 3200.0,
 		"landing_burn_altitude_m": 1100.0,
 		"deorbit_speed_fraction": 0.92,
+		"target_vertical_speed_m_s": -2.3,
 		"enabled": true
 	}]
 	_check(phase_binding_sim.start_plan(phase_binding_plan), "Flight plan accepts a configured entry sequence")
 	_check(phase_binding_sim.entry_guidance_active, "Flight-plan entry action engages the entry controller")
 	_check(is_equal_approx(phase_binding_sim.entry_guidance.entry_interface_altitude_m, 115000.0), "Entry plan parameters reach the active simulator guidance")
+	_check(is_equal_approx(phase_binding_sim.landing_guidance.target_vertical_speed_m_s, -2.3), "Entry plan also configures its terminal landing controller")
 	var orbital_binding_sim = Simulator.new()
 	var orbital_binding_plan = FlightPlanModel.new()
 	orbital_binding_plan.steps = [{"id": "configured_orbit", "action": "ORBITAL_INSERTION", "target_altitude_m": 240000.0, "velocity_gain": 0.06, "enabled": true}]
