@@ -49,17 +49,21 @@ func _run() -> void:
 		run_index = index
 		var category := str(schedule[index])
 		var seed := DEFAULT_SEED + index * 7919
-		var result := _execute_run(category, seed)
+		var result: Dictionary = await _execute_run(category, seed)
 		results.append(result)
-		if str(result.status) != "PASS":
-			failures.append(result)
-			print("SHORT_QA_FAILURE run=%d category=%s seed=%d status=%s" % [index + 1, category, seed, str(result.status)])
+		if str(result.get("status", "")) != "PASS":
+			print("SHORT_QA_FAILURE run=%d category=%s seed=%d status=%s" % [index + 1, category, seed, str(result.get("status", ""))])
+			var replay_statuses: Array[String] = []
 			for replay_index in range(2):
-				var replay := _execute_run(category, seed)
+				var replay := await _execute_run(category, seed)
 				replay["replay"] = replay_index + 1
 				results.append(replay)
-				if str(replay.status) == "PASS":
-					print("SHORT_QA_INTERMITTENT run=%d replay=%d" % [index + 1, replay_index + 1])
+				replay_statuses.append(str(replay.get("status", "")))
+			result["replay_statuses"] = replay_statuses
+			result["classification"] = "REPRODUCIBLE" if replay_statuses.all(func(value: String) -> bool: return value != "PASS") else "INTERMITTENT"
+			failures.append(result)
+			if result["classification"] == "INTERMITTENT":
+				print("SHORT_QA_INTERMITTENT run=%d seed=%d" % [index + 1, seed])
 			if stop_on_critical and str(result.get("severity", "")) == "CRITICAL":
 				break
 	var passed := 0
