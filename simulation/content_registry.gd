@@ -4,6 +4,7 @@ extends RefCounted
 ## Invalid packs are isolated and skipped without preventing other packs from loading.
 
 const API_VERSION := 1
+const VehicleCatalogModel = preload("res://simulation/vehicle_catalog.gd")
 const BASE_PACK_PATH := "res://data/content_packs/base/manifest.json"
 const MODS_DIRECTORY := "user://mods"
 
@@ -14,6 +15,7 @@ var features: Dictionary = {}
 var mission_profiles: Dictionary = {}
 var disabled_packs: Array[Dictionary] = []
 var load_errors: Array[String] = []
+var vehicle_catalog = VehicleCatalogModel.new()
 
 func load_all(include_user_mods: bool = true) -> Dictionary:
 	packs.clear()
@@ -24,9 +26,11 @@ func load_all(include_user_mods: bool = true) -> Dictionary:
 	disabled_packs.clear()
 	load_errors.clear()
 	_load_pack_file(BASE_PACK_PATH, true)
+	if not vehicle_catalog.load_from_file():
+		load_errors.append("Vehicle catalog: " + vehicle_catalog.load_error)
 	if include_user_mods:
 		_load_user_mods()
-	return {"loaded_packs": packs.keys(), "disabled_packs": disabled_packs.duplicate(true), "errors": load_errors.duplicate()}
+	return {"loaded_packs": packs.keys(), "loaded_vehicle_families": vehicle_catalog.family_ids(), "disabled_packs": disabled_packs.duplicate(true), "errors": load_errors.duplicate()}
 
 func _load_user_mods() -> void:
 	var directory := DirAccess.open(MODS_DIRECTORY)
