@@ -1,4 +1,4 @@
-name: Asterion Rapid QA (15s / 30s / 45s / 2m)
+name: Asterion Rapid QA (parallel 15s / 30s / 45s / 2m)
 on:
   push:
     branches:
@@ -35,7 +35,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: rapid-qa-ledger-${{ github.sha }}
-          path: artifacts/rapid-qa-ledger.jsonl
+          name: rapid-qa-evidence-${{ github.sha }}
+          path: artifacts/
           if-no-files-found: warn
           retention-days: 30
