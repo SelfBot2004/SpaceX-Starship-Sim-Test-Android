@@ -23,6 +23,8 @@ func _run() -> void:
 	if action != null and action.text != "ENGAGE AUTOPILOT":
 		failures.append("Contextual action offered stage separation prematurely on the launch pad")
 	var simulator = root.get("simulator")
+	var throttle_control := root.get("throttle_control") as HSlider
+	throttle_control.value = 0.2
 	root.call("_on_toggle_autopilot")
 	root.call("_process", 1.0 / 60.0)
 	if not bool(root.get("autopilot_enabled")) or simulator.autopilot.mode == 0:
@@ -30,6 +32,8 @@ func _run() -> void:
 	root.call("_on_manual_control_changed", 0.5)
 	if not simulator.manual_override or simulator.autopilot.mode != 0:
 		failures.append("Manual thumb input did not suspend standalone autopilot")
+	if not is_equal_approx(throttle_control.value, simulator.stack.active_stage().throttle):
+		failures.append("Manual joystick takeover did not preserve the autopilot's current engine throttle")
 	simulator.vehicle.position_m.y = 60000.0
 	var booster_stage = simulator.stack.active_stage()
 	booster_stage.engines_ignited = false
@@ -62,7 +66,6 @@ func _run() -> void:
 		failures.append("Context action failed to hand off to the Starship upper stage")
 	elif upper_stage.engines_ignited:
 		failures.append("Normal staging unexpectedly ignited the upper stage")
-	var throttle_control := root.get("throttle_control") as HSlider
 	if throttle_control == null or not is_equal_approx(throttle_control.value, 0.0):
 		failures.append("Throttle command was not reset for an unignited upper stage")
 	if action != null and action.text != "IGNITE ENGINES":
