@@ -116,7 +116,7 @@ func _build_flight_dock() -> void:
 	steering_column.alignment = BoxContainer.ALIGNMENT_CENTER
 	thumb_row.add_child(steering_column)
 	var steering_label := Label.new()
-	steering_label.text = "STEERING  /  LEFT THUMB"
+	steering_label.text = "PITCH + ROLL  /  LEFT THUMB"
 	steering_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	steering_label.add_theme_font_size_override("font_size", 10)
 	steering_column.add_child(steering_label)
@@ -496,6 +496,7 @@ func _on_reset() -> void:
 	_refresh_context_action()
 
 func _on_ignite() -> void:
+	throttle_direction = 0.0
 	super._on_ignite()
 	var active = simulator.stack.active_stage()
 	if active != null and active.engines_ignited:
@@ -516,7 +517,11 @@ func _on_separate() -> void:
 
 func _on_load_test_scenario() -> void:
 	super._on_load_test_scenario()
-	throttle_readout.text = "%d%%" % roundi(throttle_control.value * 100.0)
+	throttle_direction = 0.0
+	var active = simulator.stack.active_stage()
+	var restored_throttle := active.throttle if active != null else 0.0
+	throttle_control.value = restored_throttle
+	throttle_readout.text = "%d%%" % roundi(restored_throttle * 100.0)
 	_refresh_context_action()
 
 func _on_load_flight() -> void:
