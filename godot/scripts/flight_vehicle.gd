@@ -1763,11 +1763,12 @@ func start_planned_flight(plan: Dictionary) -> void:
 	var requested_variant := str(plan.get("vehicle_variant_id", "starship_v3_solo_bellyflop_test"))
 	if requested_variant != selected_variant_id:
 		_apply_variant_configuration(requested_variant, true)
-	selected_flight_type = str(plan.get("flight_type", "STARSHIP_HOP" if selected_variant_id == "starship_v3_solo_bellyflop_test" else "ORBITAL_INSERTION"))
+	var default_flight_type := "ORBITAL_INSERTION" if str(plan.get("type", "SUBORBITAL")) == "ORBITAL" else ("STARSHIP_HOP" if selected_variant_id == "starship_v3_solo_bellyflop_test" else "ORBITAL_INSERTION")
+	selected_flight_type = str(plan.get("flight_type", default_flight_type))
 	selected_autopilot_mode = str(plan.get("autopilot_mode", "STARSHIP_FULL" if selected_variant_id == "starship_v3_solo_bellyflop_test" else "ASCENT_AND_STAGING"))
 	flight_plan_type = "ORBITAL" if selected_flight_type.contains("ORBITAL") or selected_flight_type.contains("LUNAR") or selected_flight_type.contains("FREGAT") or selected_flight_type.contains("MULTI_PLANE") else "SUBORBITAL"
 	flight_plan_inclination_degrees = clampf(float(plan.get("inclination_degrees",28.5)),0.0,90.0)
-	var maximum_target_altitude := 200000.0 if flight_plan_type == "ORBITAL" else 50000.0
+	var maximum_target_altitude := 200000.0 if flight_plan_type == "ORBITAL" else 120000.0
 	autopilot_target_altitude_m = clampf(float(plan.get("target_altitude_m",6000.0)),80000.0 if flight_plan_type == "ORBITAL" else 6000.0,maximum_target_altitude)
 	if selected_variant_id == "starship_v3_solo_bellyflop_test":
 		config["propellant_mass_kg"] = 1200000.0 if flight_plan_type == "ORBITAL" else 450000.0
