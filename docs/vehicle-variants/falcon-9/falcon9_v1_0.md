@@ -1,31 +1,46 @@
-# Falcon 9 v1.0 — variant research record
+# Falcon 9 v1.0 — variant research baseline
 
-- Variant ID: `falcon9_v1_0`
-- Family: falcon-9
-- Evidence status: flown_historical
-- Published overall height: 54.9 m
-- Published overall diameter: 3.66 m
-- Published launch mass: 333000 kg
-- Research repository: [SelfBot2004/Rocket-launch-game-research-data](https://github.com/SelfBot2004/Rocket-launch-game-research-data/tree/main/requested_vehicles/falcon-9)
+- **Variant ID:** `falcon9_v1_0`
+- **Family:** falcon-9
+- **Evidence/status class:** `flown_historical`
+- **Overall height:** 54.9 m
+- **Maximum diameter:** 3.66 m
+- **Published launch mass:** 333000 kg
+- **Primary-stage engine count:** 9
+- **Primary-stage total thrust:** 5004000 N
+- **Runtime research source:** [SelfBot2004/Rocket-launch-game-research-data](https://github.com/SelfBot2004/Rocket-launch-game-research-data)
+- **Source folder:** [requested_vehicles/falcon-9](https://github.com/SelfBot2004/Rocket-launch-game-research-data/tree/main/requested_vehicles/falcon-9)
 
-## Variant-specific distinction
+## Variant-specific configuration
 
 Short first stage; expendable.
 
-## Variant-specific stage and module data
+## Stage and module data
 
-| Stage/module | Engine | Count | Thrust per engine (N) | Propellant | Stage order | Landing guidance |
-|---|---|---:|---:|---|---:|---|
-| first_stage | Merlin 1C | 9 | 556000 | LOX/RP-1 | 0 | NO |
-| second_stage | Merlin Vacuum | 1 | 490000 | LOX/RP-1 | 1 | NO |
+Masses and thrust are only shown where the research catalogue contains a value. “Unknown” means no value has been established for this exact configuration in the current data baseline.
 
-## Flight and guidance eligibility
+| Stage/module | Engine | Count | Thrust/engine (N) | Propellant | Wet mass (kg) | Dry mass (kg) | Usable propellant (kg) | Landing guidance | Stage guidance modes |
+|---|---|---:|---:|---|---:|---:|---:|---|---|
+| first_stage | Merlin 1C | 9 | 556000 | LOX/RP-1 | unknown | unknown | unknown | NO | ASCENT_GUIDANCE, STAGING |
+| second_stage | Merlin Vacuum | 1 | 490000 | LOX/RP-1 | unknown | unknown | unknown | NO | UPPER_STAGE_BURN, ORBITAL_INSERTION |
 
-- Flight types: ORBITAL_INSERTION
-- Autopilot modes: ASCENT_AND_STAGING, ORBITAL_INSERTION
-- Recovery-capable stages: none
+## Mission profiles and compatible autopilots
 
-## Primary research documents
+| Flight type | Trajectory | Mission class | Compatible autopilots |
+|---|---|---|---|
+| ORBITAL_INSERTION | ORBITAL | ASCENT | ASCENT_AND_STAGING, ORBITAL_INSERTION |
+
+## Simulation tuning and evidence
+
+- Evidence class: `GAME_TUNED_OR_UNKNOWN`
+- Runtime dry-mass proxy: 59940 kg
+- Runtime propellant proxy: 273060 kg
+- Runtime specific impulse: unknown s
+- Tuning note: Mass split is a temporary gameplay proxy, not a published property.
+
+Runtime fallback values are gameplay parameters only. They must not be cited as published engineering values. Stage separation must not discard mass unless a sourced stage mass and residual-propellant model are available.
+
+## Detailed source research
 
 - [Technical dossier](https://github.com/SelfBot2004/Rocket-launch-game-research-data/blob/main/requested_vehicles/falcon-9/technical_dossier.md)
 - [Variant comparison](https://github.com/SelfBot2004/Rocket-launch-game-research-data/blob/main/requested_vehicles/falcon-9/variant_comparison.md)
@@ -40,4 +55,11 @@ Short first stage; expendable.
 - mixture ratio and throttle envelope
 - detailed flight guidance and telemetry
 
-Unknown values remain null. Any runtime mass calibration is game-tuned, not a published stage mass or engine performance claim. Variant data must not be inherited from another block unless the source explicitly establishes common hardware.
+## Accuracy constraints
+
+- This file describes only `falcon9_v1_0`; do not substitute data from another revision.
+- Preserve source conditions for thrust, Isp, payload capacity, launch mass and dimensions.
+- Keep sea-level and vacuum engine ratings separate.
+- Keep optional stages and spacecraft buses distinct from standard stages.
+- Proposed and announced configurations must remain clearly labelled and must not inherit operational performance.
+- Unknown values remain null in runtime JSON until a source supports a value.
