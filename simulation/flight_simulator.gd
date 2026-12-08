@@ -288,6 +288,11 @@ func disengage_entry_guidance() -> void:
 	entry_guidance_active = false
 	vehicle.attitude_rate_limit_rad_s = 0.45
 
+func entry_guidance_command_preview() -> Dictionary:
+	if not entry_guidance_active:
+		return {}
+	return entry_guidance.compute(vehicle.position_m.y, vehicle.velocity_m_s, vehicle.attitude_rad)
+
 func engage_landing_guidance() -> void:
 	if not has_feature("base.feature.ship_landing"):
 		return
