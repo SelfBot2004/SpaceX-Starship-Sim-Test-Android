@@ -11,6 +11,15 @@ func _run() -> void:
 	var registry = Registry.new()
 	registry.load_all(false)
 	_check(registry.packs.has("base"), "Base content pack loads")
+	_check(registry.packs.has("saturn"), "Built-in Saturn V content pack loads after the base pack")
+	var test_pad: Dictionary = registry.launchpads["base.starbase_pad_1"]
+	var test_profile: Dictionary = registry.mission_profiles["base.profile.full_mission"]
+	var test_pack_versions: Dictionary = registry.pack_versions_for_definitions([test_pad, test_profile])
+	var saturn_pads: Array[String] = registry.launchpad_ids_for_rocket("saturn.apollo16_reference")
+	_check(saturn_pads.has("saturn.kennedy_lc39a"), "Saturn V reference rocket is paired with Kennedy LC-39A")
+	_check(registry.validate_configuration("saturn.apollo16_reference", "saturn.kennedy_lc39a", []).valid, "Apollo 16 Saturn V launch configuration validates")
+	var saturn_runtime: Dictionary = registry.resolve_vehicle_variant_runtime("saturn.saturn_v")
+	_check(bool(saturn_runtime.get("valid", false)) and saturn_runtime.get("runtime", {}).get("stages", []).size() == 4, "Saturn V catalogue assembly resolves all propulsion stages and Apollo payload")
 	_check(registry.rocket_ids().has("base.starship_super_heavy"), "Base Starship/Super Heavy rocket is registered")
 	var pads: Array[String] = registry.launchpad_ids_for_rocket("base.starship_super_heavy")
 	_check(pads.has("base.starbase_pad_1") and pads.has("base.starbase_pad_2"), "Both Starbase pads are compatible with the base rocket")
@@ -42,11 +51,11 @@ func _run() -> void:
 		}]
 	}
 	var catalog_simulator = Simulator.new()
-	_check(catalog_simulator.configure_catalog_content("test.complete_vehicle", synthetic_runtime, pad, str(profile.id), profile.features, pack_versions), "Simulator builds a real stage stack from a complete catalogue runtime report")
+	_check(catalog_simulator.configure_catalog_content("test.complete_vehicle", synthetic_runtime, test_pad, str(test_profile.id), test_profile.features, test_pack_versions), "Simulator builds a real stage stack from a complete catalogue runtime report")
 	_check(catalog_simulator.selected_vehicle_variant_id == "test.complete_vehicle" and catalog_simulator.stack.stages.size() == 1, "Catalogue vehicle identity and assembled stage persist in simulator state")
 	var catalog_restored = Simulator.new()
 	_check(catalog_restored.from_dict(catalog_simulator.to_dict()) and catalog_restored.selected_vehicle_variant_id == "test.complete_vehicle", "Catalogue vehicle variant identity survives save/load")
-	_check(not Simulator.new().configure_catalog_content("neutron.revision_c_2025", {"ready": false, "variant_id": "neutron.revision_c_2025", "stages": []}, pad, str(profile.id), profile.features, pack_versions), "Simulator rejects incomplete catalogue runtime reports");
+	_check(not Simulator.new().configure_catalog_content("neutron.revision_c_2025", {"ready": false, "variant_id": "neutron.revision_c_2025", "stages": []}, test_pad, str(test_profile.id), test_profile.features, test_pack_versions), "Simulator rejects incomplete catalogue runtime reports");
 
 	var bad_manifest: Dictionary = {"schema_version": 1, "api_version": 1, "pack_id": "unsafe", "scripts": ["res://evil.gd"], "rockets": [], "launchpads": [], "features": [], "mission_profiles": []}
 	_check(not registry._validate_manifest(bad_manifest).valid, "Executable scripts are rejected from content packs")
