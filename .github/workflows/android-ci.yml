@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - development
+      - qa/sub-3-minute-extreme-overhaul
   pull_request:
     branches:
       - main
