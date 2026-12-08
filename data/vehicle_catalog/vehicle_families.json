@@ -261,7 +261,11 @@
               "side_boosters_RTLS_centre_ASDS",
               "side_boosters_ASDS_centre_expendable",
               "mission_specific"
-            ]
+            ],
+            "performance": {
+              "leo_payload_max_kg_expendable": 63800,
+              "source_condition": "advertised maximum expendable envelope; not a reusable mission guarantee"
+            }
           },
           "component_instances": [
             {
