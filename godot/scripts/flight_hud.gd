@@ -864,7 +864,7 @@ func _update_plan_profile_summary() -> void:
 		telemetry_lines.append(line)
 	if not telemetry_lines.is_empty(): summary += "\nTELEMETRY: " + "  |  ".join(telemetry_lines)
 	var target_note := str(profile.get("target_altitude_note",template.get("target_altitude_note","")))
-	var target_altitude_value := profile.get("target_altitude_m",profile.get("simulation_default_target_altitude_m",null))
+	var target_altitude_value: Variant = profile.get("target_altitude_m",profile.get("simulation_default_target_altitude_m",null))
 	if target_altitude_value != null:
 		var target_label := "REFERENCE TARGET" if profile.get("target_altitude_m",null) != null else "SIM DEFAULT"
 		summary += "\n%s: %.1f km" % [target_label,float(target_altitude_value)/1000.0]
