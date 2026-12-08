@@ -13,7 +13,7 @@ var velocity_tolerance_m_s := 25.0
 var vertical_speed_tolerance_m_s := 15.0
 
 func configure(altitude_m: float) -> void:
-	target_altitude_m = maxf(80000.0, altitude_m)
+	target_altitude_m = clampf(altitude_m, 80000.0, 2000000.0)
 
 func configure_from_step(step: Dictionary) -> void:
 	configure(float(step.get("target_altitude_m", target_altitude_m)))
