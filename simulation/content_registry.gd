@@ -265,6 +265,13 @@ func _disable_pack(pack_id: String, reason: String) -> void:
 	disabled_packs.append({"pack_id": pack_id, "reason": reason})
 	load_errors.append("Disabled content pack %s: %s" % [pack_id, reason])
 
+func resolve_vehicle_variant_runtime(variant_id: String) -> Dictionary:
+	var assembly := vehicle_catalog.resolve_variant(variant_id)
+	if not bool(assembly.get("valid", false)):
+		return {"valid": false, "reason": str(assembly.get("reason", "Unknown vehicle variant"))}
+	var readiness := vehicle_catalog.runtime_readiness(variant_id)
+	return {"valid": bool(readiness.get("ready", false)), "assembly": assembly, "runtime": readiness, "reason": "" if bool(readiness.get("ready", false)) else "Vehicle variant is not runtime-ready: " + "; ".join(readiness.get("missing", []))}
+
 func rocket_ids() -> Array[String]:
 	var ids: Array[String] = []
 	for key in rockets.keys():
