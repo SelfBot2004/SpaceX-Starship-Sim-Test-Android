@@ -100,6 +100,22 @@ A standalone ARM64 Android debug APK has now been built and published by GitHub 
 
 The original Kotlin beta APK remains a separate title-screen/diagnostics build. The Godot test APK uses a distinct Android package ID and can be installed alongside it. This is not yet a merged Godot runtime inside the original Kotlin app.
 
+
+## Latest Android build with integrated planar demo
+
+A fresh standalone ARM64 debug APK was exported from feature-branch commit `f9a794d2ec42e3e759f84d4a29898d88e75b6482`. This source includes the Hangar entry point and first side-on planar demo integration.
+
+- Workflow: [Godot Android Flight Test APK — run #528](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47989751464)
+- Artifact: [starship-flight-test-android-arm64-beta](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47989751464/artifacts/16137085560)
+- Package: `com.selfbot.starshipflightsimulator.flighttest`
+- Version: `0.2.0-beta`, versionCode 2, target SDK 34
+- Uploaded artifact ZIP size: 26,814,038 bytes
+- Artifact ZIP SHA-256: `89117368b7ce15a74d8c8a4afad185f6a55452fd29ad7e436352af45c93758f8`
+- APK signature verification: passed (v1, v2 and v3 schemes)
+- Artifact expiry: 22 December 2026
+
+This APK predates the subsequent presentation-only altitude camera-follow adjustment and its additional regression assertion. It is not the latest branch build. No physical Galaxy A15 installation or performance test has been performed.
+
 ## Next engineering gates
 
 1. Complete and verify the standalone Godot Android ARM64 debug APK export.
