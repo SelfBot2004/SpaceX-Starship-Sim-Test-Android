@@ -2,7 +2,7 @@
   "schema_version": 1,
   "suite_id": "asterion_extreme_short_qa",
   "execution_mode": "adaptive_sequential",
-  "maximum_wall_seconds_per_run": 15,
+  "maximum_wall_seconds_per_run": "matches_selected_tier_duration",
   "tiers": {
     "15s": {"run_count": 32, "simulation_seconds_per_run": 15},
     "30s": {"run_count": 16, "simulation_seconds_per_run": 30},
