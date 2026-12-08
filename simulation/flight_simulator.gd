@@ -70,7 +70,7 @@ func _set_default_features() -> void:
 		enabled_features[feature_id] = true
 
 func configure_content(rocket_definition: Dictionary, launchpad_definition: Dictionary, profile_id: String, feature_ids: Array, pack_versions: Dictionary = {}) -> bool:
-	if vehicle.time_s > 0.0 or vehicle.powered or booster_separated:
+	if vehicle.simulation_time_s > 0.0 or vehicle.powered or booster_separated:
 		return false
 	var candidate_stack = StackModel.new()
 	var candidate_data := {
