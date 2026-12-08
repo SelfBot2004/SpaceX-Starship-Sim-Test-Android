@@ -1,0 +1,110 @@
+{
+  "schema_version": "1.0.0",
+  "id": "n1_flown_test_article_baseline",
+  "name": "N1 launch vehicle (flown test-article family)",
+  "family": "n1",
+  "vehicle_class": "three_stage_super_heavy_expendable",
+  "units": "SI",
+  "evidence_policy": "Published values retain source conditions; unknown values are null; planned and estimated configurations are never promoted to flown status.",
+  "source_research_repository": "SelfBot2004/Rocket-launch-game-research-data",
+  "source_research_path": "requested_vehicles/n1/",
+  "source_documents": [
+    "technical_dossier.md",
+    "variant_comparison.md",
+    "variant_specifications.md",
+    "deep_technical_research.md"
+  ],
+  "status": "flown_historical_test_programme",
+  "height_m": 60,
+  "base_diameter_m": 16.8,
+  "maximum_diameter_with_stabilisers_m": 22.3,
+  "launch_mass_kg": null,
+  "launch_mass_note": "Whole N1/L3 planned stack exceeded 2.7 million kg; do not assign that value to every flown N1 booster article.",
+  "stages": [
+    {
+      "id": "Block_A",
+      "engine": "NK-15",
+      "engine_count": 30,
+      "propellant": "LOX/kerosene",
+      "engine_cluster": "24_peripheral_plus_6_central",
+      "approximate_wet_mass_kg": 1900000,
+      "approximate_total_thrust_n": 45300000
+    },
+    {
+      "id": "Block_B",
+      "engine": "NK-15V_or_NK-43_family",
+      "engine_count": 8,
+      "propellant": "LOX/kerosene",
+      "approximate_wet_mass_kg": 540000
+    },
+    {
+      "id": "Block_V",
+      "engine": "NK-19_or_NK-39_family",
+      "engine_count": 4,
+      "propellant": "LOX/kerosene",
+      "approximate_wet_mass_kg": 185000
+    }
+  ],
+  "flight_control": {
+    "system": "KORD_engine_monitoring_and_shutdown",
+    "status": "historically_documented_approximation",
+    "paired_shutdown_logic": true
+  },
+  "flight_articles": [
+    {
+      "id": "3L",
+      "status": "flown_test_article"
+    },
+    {
+      "id": "5L",
+      "status": "flown_test_article"
+    },
+    {
+      "id": "6L",
+      "status": "flown_test_article"
+    },
+    {
+      "id": "7L",
+      "status": "flown_test_article"
+    }
+  ],
+  "planned_l3_architecture": {
+    "status": "planned_unflown_integrated_mission",
+    "additional_stages": [
+      {
+        "id": "Block_G",
+        "engine": "NK-19_family",
+        "engine_count": 4,
+        "propellant": "LOX/kerosene"
+      },
+      {
+        "id": "Block_D",
+        "engine": "RD-58_family",
+        "engine_count": 1,
+        "propellant": "LOX/kerosene"
+      }
+    ],
+    "spacecraft": [
+      "LOK_orbital_spacecraft",
+      "LK_lunar_lander"
+    ]
+  },
+  "recovery": {
+    "mode": "expendable"
+  },
+  "variant_rules": [
+    "Do not treat the later uprated 92–95 t LEO payload goal as achieved performance of early flown articles.",
+    "N1F/NK-33 uprated proposals are not flown N1 variants.",
+    "L3 lunar architecture is a planned unflown stack and must be separately selectable."
+  ],
+  "unknowns": [
+    "Article-specific engine revisions and propellant loads",
+    "Flight-specific stage masses and guidance details",
+    "Exact configuration differences between test articles"
+  ],
+  "source_urls": [
+    "https://www.nasa.gov/wp-content/uploads/static/history/SP-4408pt1.pdf",
+    "https://www.lpi.usra.edu/publications/books/sovietReach/index.pdf",
+    "https://www.nasa.gov/wp-content/uploads/static/history/monograph37.pdf"
+  ]
+}
