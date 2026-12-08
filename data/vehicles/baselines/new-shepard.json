@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0.0",
+  "id": "new_shepard_booster_capsule",
+  "name": "New Shepard booster and capsule system",
+  "family": "new_shepard",
+  "vehicle_class": "reusable_suborbital_system",
+  "units": "SI",
+  "evidence_policy": "Published values retain source conditions; unknown values are null; planned and estimated configurations are never promoted to flown status.",
+  "source_research_repository": "SelfBot2004/Rocket-launch-game-research-data",
+  "source_research_path": "requested_vehicles/new-shepard/",
+  "source_documents": [
+    "technical_dossier.md",
+    "variant_comparison.md",
+    "variant_specifications.md",
+    "deep_technical_research.md"
+  ],
+  "status": "flown_operational_suborbital_system",
+  "stacked_height_m": 18,
+  "diameter_m": null,
+  "diameter_note": "Published technical literature gives an approximate 3–3.6 m range; configuration dependent.",
+  "engine": {
+    "id": "BE-3PM",
+    "count": 1,
+    "propellant": "LOX/LH2",
+    "thrust_n": 489000,
+    "throttleable": true
+  },
+  "system_components": [
+    {
+      "id": "booster",
+      "role": "reusable_suborbital_booster",
+      "recovery": "powered_vertical_landing"
+    },
+    {
+      "id": "crew_capsule",
+      "role": "separating_capsule",
+      "crew_capacity": 6,
+      "recovery": "parachutes_and_terminal_landing_attenuation",
+      "abort_system": "independent_escape_motor"
+    },
+    {
+      "id": "payload_capsule",
+      "role": "uncrewed_experiment_carrier"
+    }
+  ],
+  "payload_interfaces": {
+    "single_locker_kg": 11.34,
+    "double_locker_kg": 22.68,
+    "full_stack_kg": 68
+  },
+  "mission_modes": [
+    "suborbital_crewed",
+    "suborbital_payload",
+    "capsule_abort_test"
+  ],
+  "orbital_payload_capacity_kg": null,
+  "recovery": {
+    "booster": "powered_vertical_landing",
+    "capsule": "parachute_descent"
+  },
+  "variant_rules": [
+    "Not an orbital launch vehicle; never expose orbital insertion or orbital payload capacity.",
+    "Booster and capsule become independent simulated vehicles after separation.",
+    "Do not substitute BE-3U data for BE-3PM."
+  ],
+  "unknowns": [
+    "Exact propellant load and dry mass",
+    "Tank dimensions and throttle schedule",
+    "Capsule mass and full abort envelope"
+  ],
+  "source_urls": [
+    "https://www.blueorigin.com/new-shepard/payloads",
+    "https://reference-global.com/article/10.2478/gsr-2021-0005",
+    "https://www.blueorigin.com/engines"
+  ]
+}
