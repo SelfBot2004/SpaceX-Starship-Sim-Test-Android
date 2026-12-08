@@ -2,11 +2,23 @@ extends RigidBody3D
 class_name FlightVehicle
 
 const FlightModel = preload("res://scripts/flight_model.gd")
+const VariantCatalog = preload("res://scripts/vehicle_variant_catalog.gd")
 const EARTH_RADIUS_M := 6371000.0
 const EARTH_CENTRE := Vector3(0.0,-6371000.0,0.0)
 const EARTH_MU := 3.986004418e14
 
 var config: Dictionary = {}
+var selected_variant_id := "starship_v3_solo_bellyflop_test"
+var variant_config: Dictionary = {}
+var selected_flight_type := "STARSHIP_HOP"
+var selected_autopilot_mode := "STARSHIP_FULL"
+var active_stage_id := "primary"
+var generic_visual_root: Node3D
+var starship_engine_running: Array[bool] = []
+var starship_engine_is_vacuum: Array[bool] = []
+var starship_engine_positions: Array[Vector3] = []
+var starship_nozzle_nodes: Array[Node3D] = []
+var starship_plume_nodes: Array[MeshInstance3D] = []
 var throttle_command := 0.0
 var pilot_throttle_override := false
 var pilot_throttle_command := 0.0
@@ -75,6 +87,9 @@ var external_raptor_loaded := false
 
 func _ready() -> void:
 	_load_configuration()
+	selected_variant_id = str(get_meta("selected_variant_id", "starship_v3_solo_bellyflop_test"))
+	if selected_variant_id != "starship_v3_solo_bellyflop_test":
+		_apply_variant_configuration(selected_variant_id, false)
 	dry_mass_kg = float(config.get("dry_mass_kg", 120000.0))
 	initial_propellant_kg = float(config.get("propellant_mass_kg", 450000.0))
 	propellant_remaining_kg = initial_propellant_kg
@@ -84,7 +99,13 @@ func _ready() -> void:
 	gravity_scale = 1.0
 	_build_textures()
 	_build_vehicle_visuals()
-	_load_external_visual_asset()
+	if selected_variant_id == "starship_v3_solo_bellyflop_test":
+		starship_engine_running = engine_running.duplicate()
+		starship_engine_is_vacuum = engine_is_vacuum.duplicate()
+		starship_engine_positions = engine_positions.duplicate()
+		starship_nozzle_nodes = nozzle_nodes.duplicate()
+		starship_plume_nodes = plume_nodes.duplicate()
+		_load_external_visual_asset()
 
 func _load_configuration() -> void:
 	var file := FileAccess.open("res://config/prototype_ship.json", FileAccess.READ)
@@ -198,6 +219,9 @@ func _load_external_visual_asset() -> void:
 
 
 func _build_vehicle_visuals() -> void:
+	if selected_variant_id != "starship_v3_solo_bellyflop_test":
+		_build_generic_vehicle_visuals()
+		return
 	body_visual_root = Node3D.new()
 	body_visual_root.name = "ProceduralBodyFallback"
 	var hull_material := StandardMaterial3D.new()
@@ -658,6 +682,271 @@ func _build_vehicle_visuals() -> void:
 	add_child(body_visual_root)
 
 
+func _build_generic_vehicle_visuals() -> void:
+	engine_running.clear()
+	engine_is_vacuum.clear()
+	engine_positions.clear()
+	nozzle_nodes.clear()
+	plume_nodes.clear()
+	flap_pivots.clear()
+	flap_base_angles.clear()
+	rcs_plume_nodes.clear()
+	var dimensions: Dictionary = variant_config.get("dimensions_m", {})
+	var height := maxf(float(dimensions.get("height", 30.0)), 4.0)
+	var diameter := maxf(float(dimensions.get("diameter", 3.0)), 0.8)
+	var count := maxi(int(variant_config.get("primary_stage_engine_count", 1)), 1)
+	var stages: Array = variant_config.get("stages", [])
+	generic_visual_root = Node3D.new()
+	generic_visual_root.name = "VariantVehicleVisual"
+	add_child(generic_visual_root)
+	var hull_material := StandardMaterial3D.new()
+	hull_material.albedo_color = Color(0.70,0.73,0.76)
+	hull_material.metallic = 0.42
+	hull_material.roughness = 0.34
+	var seam_material := StandardMaterial3D.new()
+	seam_material.albedo_color = Color(0.22,0.25,0.28)
+	seam_material.metallic = 0.65
+	var stage_count := maxi(stages.size(), 1)
+	for i in range(stage_count):
+		var stage_height := height / float(stage_count)
+		var stage_diameter := diameter * (1.0 - float(i) * 0.035)
+		var body := MeshInstance3D.new()
+		var mesh := CylinderMesh.new()
+		mesh.top_radius = stage_diameter * 0.5
+		mesh.bottom_radius = stage_diameter * 0.5
+		mesh.height = stage_height
+		mesh.radial_segments = 32
+		body.mesh = mesh
+		body.position.y = stage_height * (float(i) + 0.5)
+		body.material_override = hull_material
+		generic_visual_root.add_child(body)
+		var seam := MeshInstance3D.new()
+		var seam_mesh := TorusMesh.new()
+		seam_mesh.inner_radius = stage_diameter * 0.49
+		seam_mesh.outer_radius = stage_diameter * 0.505
+		seam.mesh = seam_mesh
+		seam.rotation.x = PI * 0.5
+		seam.position.y = stage_height * float(i + 1)
+		seam.material_override = seam_material
+		generic_visual_root.add_child(seam)
+	var fairing := MeshInstance3D.new()
+	var fairing_mesh := CylinderMesh.new()
+	fairing_mesh.top_radius = 0.0
+	fairing_mesh.bottom_radius = diameter * 0.5
+	fairing_mesh.height = minf(height * 0.12, diameter * 1.8)
+	fairing_mesh.radial_segments = 32
+	fairing.mesh = fairing_mesh
+	fairing.position.y = height - fairing_mesh.height * 0.5
+	fairing.material_override = hull_material
+	generic_visual_root.add_child(fairing)
+	var plume_material := StandardMaterial3D.new()
+	plume_material.albedo_color = Color(1.0,0.43,0.12,0.82)
+	plume_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	plume_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	plume_material.emission_enabled = true
+	plume_material.emission = Color(1.0,0.28,0.06)
+	for i in range(count):
+		var angle := TAU * float(i) / float(count)
+		var radius := diameter * (0.08 if count == 1 else 0.30)
+		var p := Vector3(cos(angle) * radius, 0.4, sin(angle) * radius)
+		engine_positions.append(p)
+		engine_running.append(true)
+		engine_is_vacuum.append(false)
+		var nozzle := Node3D.new()
+		nozzle.position = p
+		nozzle.name = "VariantEngine_%02d" % i
+		generic_visual_root.add_child(nozzle)
+		var bell := MeshInstance3D.new()
+		var bell_mesh := CylinderMesh.new()
+		bell_mesh.top_radius = diameter * 0.045
+		bell_mesh.bottom_radius = diameter * 0.075
+		bell_mesh.height = diameter * 0.28
+		bell.mesh = bell_mesh
+		bell.position.y = -diameter * 0.12
+		bell.material_override = seam_material
+		nozzle.add_child(bell)
+		var plume := MeshInstance3D.new()
+		var plume_mesh := CylinderMesh.new()
+		plume_mesh.top_radius = diameter * 0.045
+		plume_mesh.bottom_radius = diameter * 0.22
+		plume_mesh.height = diameter * 1.5
+		plume.mesh = plume_mesh
+		plume.position.y = -diameter * 0.95
+		plume.material_override = plume_material
+		plume.visible = false
+		nozzle.add_child(plume)
+		nozzle_nodes.append(nozzle)
+		plume_nodes.append(plume)
+	var collision := get_node_or_null("CollisionShape3D") as CollisionShape3D
+	if collision != null:
+		var shape := CapsuleShape3D.new()
+		shape.radius = diameter * 0.5
+		shape.height = height
+		collision.shape = shape
+		collision.position.y = height * 0.5
+	for pin_name in ["CatchPinCollisionLeft","CatchPinCollisionRight"]:
+		var pin := get_node_or_null(pin_name) as CollisionShape3D
+		if pin != null:
+			pin.disabled = true
+
+
+func _apply_variant_configuration(identifier: String, rebuild_visuals: bool = true) -> bool:
+	if identifier == "starship_v3_solo_bellyflop_test":
+		selected_variant_id = identifier
+		var file := FileAccess.open("res://config/prototype_ship.json", FileAccess.READ)
+		if file != null:
+			var parsed: Variant = JSON.parse_string(file.get_as_text())
+			if parsed is Dictionary:
+				config = parsed
+		variant_config = {}
+		selected_flight_type = "STARSHIP_HOP"
+		selected_autopilot_mode = "STARSHIP_FULL"
+		if rebuild_visuals and generic_visual_root != null:
+			generic_visual_root.queue_free()
+			generic_visual_root = null
+			if body_visual_root != null: body_visual_root.visible = true
+			for node in starship_nozzle_nodes: node.visible = true
+			engine_running = starship_engine_running.duplicate()
+			engine_is_vacuum = starship_engine_is_vacuum.duplicate()
+			engine_positions = starship_engine_positions.duplicate()
+			nozzle_nodes = starship_nozzle_nodes.duplicate()
+			plume_nodes = starship_plume_nodes.duplicate()
+			var collision := get_node_or_null("CollisionShape3D") as CollisionShape3D
+			if collision != null:
+				var shape := CapsuleShape3D.new()
+				shape.radius = 4.5
+				shape.height = 52.1
+				collision.shape = shape
+				collision.position.y = 3.55
+			for pin_name in ["CatchPinCollisionLeft","CatchPinCollisionRight"]:
+				var pin := get_node_or_null(pin_name) as CollisionShape3D
+				if pin != null: pin.disabled = false
+		return true
+	var next_config := VariantCatalog.load_variant(identifier)
+	if next_config.is_empty():
+		push_warning("Unknown vehicle variant: " + identifier)
+		return false
+	var was_starship := selected_variant_id == "starship_v3_solo_bellyflop_test"
+	selected_variant_id = identifier
+	variant_config = next_config
+	var tuning: Dictionary = next_config.get("simulation_tuning", {})
+	var published_mass := float(next_config.get("published_launch_mass_kg", 0.0))
+	var dry := float(tuning.get("dry_mass_kg", 0.0))
+	var propellant := float(tuning.get("propellant_mass_kg", 0.0))
+	if dry <= 0.0 or propellant <= 0.0:
+		var fallback_mass := published_mass if published_mass > 0.0 else 100000.0
+		dry = fallback_mass * 0.18
+		propellant = fallback_mass * 0.82
+	var stages: Array = next_config.get("stages", [])
+	var first_stage: Dictionary = stages[0] if not stages.is_empty() else {}
+	var engine_count := maxi(int(first_stage.get("engine_count", 1)), 1)
+	var thrust_each := float(tuning.get("thrust_per_engine_n", first_stage.get("thrust_each_n", 0.0)))
+	var dimensions: Dictionary = next_config.get("dimensions_m", {})
+	var diameter := maxf(float(dimensions.get("diameter", 3.0)), 0.8)
+	var height := maxf(float(dimensions.get("height", 30.0)), 4.0)
+	config = {
+		"config_id": identifier,
+		"display_name": str(next_config.get("name", identifier)),
+		"dry_mass_kg": dry,
+		"propellant_mass_kg": propellant,
+		"specific_impulse_s": float(tuning.get("specific_impulse_s", 300.0)),
+		"engines": {"count":engine_count,"thrust_per_engine_n":thrust_each,"gimbal_limit_degrees":6.0,"positions_m":[]},
+		"aerodynamics": {"drag_coefficient":0.42,"reference_area_m2":PI*diameter*diameter*0.25,"broadside_drag_coefficient":1.05,"broadside_area_m2":height*diameter,"flap_area_m2":0.0},
+		"attitude_control": {"maximum_torque_nm":maxf(dry*diameter*120.0,100000.0),"manual_rate_damping":maxf(dry*diameter*20.0,10000.0)}
+	}
+	for i in range(engine_count):
+		var angle := TAU * float(i) / float(engine_count)
+		config.engines.positions_m.append({"x":cos(angle)*diameter*0.30,"z":sin(angle)*diameter*0.30,"type":"SEA_LEVEL"})
+	dry_mass_kg = dry
+	initial_propellant_kg = propellant
+	propellant_remaining_kg = propellant
+	mass = dry + propellant
+	rcs_available = false
+	if rebuild_visuals:
+		if was_starship:
+			if body_visual_root != null: body_visual_root.visible = false
+			for node in starship_nozzle_nodes:
+				node.visible = false
+		if generic_visual_root != null:
+			generic_visual_root.queue_free()
+			generic_visual_root = null
+		_build_generic_vehicle_visuals()
+	return true
+
+
+func _has_stage_landing_guidance(stage_id: String = "") -> bool:
+	for stage in variant_config.get("stages", []):
+		if (stage_id.is_empty() or str(stage.get("id", "")) == stage_id) and bool(stage.get("landing_guidance", false)):
+			return true
+	return false
+
+
+func _variant_landing_allowed() -> bool:
+	return selected_autopilot_mode in ["BOOSTER_RECOVERY","MULTI_CORE_RECOVERY","EXPERIMENTAL_BOOSTER_RECOVERY"] and _has_stage_landing_guidance()
+
+
+func _update_variant_flight(delta: float, gravity: float, thrust_per_engine: float) -> void:
+	if selected_autopilot_mode == "CAPSULE_PARACHUTE" or selected_autopilot_mode == "CAPSULE_ABORT":
+		shutdown_all_engines()
+		autopilot_phase = "PARACHUTE_DESCENT"
+		linear_damp = 0.45
+		var target_descent := -6.0
+		var correction := clampf((target_descent-linear_velocity.y)*0.8,-gravity,gravity*1.5)
+		apply_central_force(Vector3.UP * mass * correction)
+		if get_altitude_m() <= 1.0 and absf(linear_velocity.y) <= 2.0:
+			autopilot_phase = "LANDED"
+			touchdown_detected = true
+		return
+	if selected_autopilot_mode in ["BOOSTER_RECOVERY","MULTI_CORE_RECOVERY","EXPERIMENTAL_BOOSTER_RECOVERY"] and _variant_landing_allowed():
+		match autopilot_phase:
+			"ASCENT":
+				var target_speed := minf(sqrt(2.0*gravity*maxf(autopilot_target_altitude_m-get_altitude_m(),0.0)),65.0)
+				throttle_command = FlightModel.vertical_controller_throttle(mass,gravity,clampf((target_speed-linear_velocity.y)*0.25,-0.5,1.5),float(get_running_engine_count())*thrust_per_engine)
+				if get_altitude_m() >= autopilot_target_altitude_m:
+					shutdown_all_engines()
+					autopilot_phase = "BOOSTBACK"
+			"BOOSTBACK":
+				autopilot_phase = "ENTRY"
+				for i in range(engine_running.size()): engine_running[i] = true
+				throttle_command = 0.45
+			"ENTRY":
+				shutdown_all_engines()
+				if get_altitude_m() <= 800.0:
+					autopilot_phase = "LANDING"
+					for i in range(engine_running.size()): engine_running[i] = true
+			"LANDING":
+				var target_v := FlightModel.landing_descent_speed(get_altitude_m(),5.0,0.8,70.0)
+				var accel := clampf((target_v-linear_velocity.y)*0.8,-2.0,7.0)
+				throttle_command = FlightModel.vertical_controller_throttle(mass,gravity,accel,float(get_running_engine_count())*thrust_per_engine)
+			"LANDED":
+				throttle_command = 0.0
+			_:
+				throttle_command = 0.0
+		return
+	if flight_plan_type == "ORBITAL":
+		_update_orbital_flight(delta,gravity,thrust_per_engine)
+		return
+	match autopilot_phase:
+		"ASCENT":
+			var remaining := maxf(autopilot_target_altitude_m-get_altitude_m(),0.0)
+			var target_speed := minf(sqrt(2.0*gravity*remaining),80.0)
+			var accel := clampf((target_speed-linear_velocity.y)*0.22,-0.4,1.8)
+			throttle_command = FlightModel.vertical_controller_throttle(mass,gravity,accel,float(get_running_engine_count())*thrust_per_engine)
+			if get_altitude_m() >= autopilot_target_altitude_m or propellant_remaining_kg <= initial_propellant_kg*0.05:
+				shutdown_all_engines()
+				autopilot_phase = "MECO"
+				autopilot_hold_timer_s = 0.0
+		"MECO":
+			throttle_command = 0.0
+			autopilot_hold_timer_s += delta
+			if autopilot_hold_timer_s >= 2.0:
+				autopilot_phase = "COAST_COMPLETE"
+		"COAST_COMPLETE","LANDED":
+			throttle_command = 0.0
+		_:
+			throttle_command = 0.0
+
+
 func _make_revolved_profile(profile: Array[Vector2], segments: int) -> ArrayMesh:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -837,7 +1126,10 @@ func _physics_process(delta: float) -> void:
 
 	# Guidance runs before aerodynamics so flap and thrust-vector commands affect this physics step.
 	if control_mode == "AUTOPILOT":
-		_update_automated_flight(delta,gravity,float(engines.get("thrust_per_engine_n",0.0)))
+		if selected_variant_id == "starship_v3_solo_bellyflop_test":
+			_update_automated_flight(delta,gravity,float(engines.get("thrust_per_engine_n",0.0)))
+		else:
+			_update_variant_flight(delta,gravity,float(engines.get("thrust_per_engine_n",0.0)))
 
 	aerodynamic_drag_n = 0.0
 	if air_speed > 0.05:
@@ -1204,6 +1496,10 @@ func get_persistent_state() -> Dictionary:
 		"initial_propellant_kg":initial_propellant_kg,
 		"propellant_remaining_kg":propellant_remaining_kg,
 		"engine_running":engine_running.duplicate(),
+		"selected_variant_id":selected_variant_id,
+		"selected_flight_type":selected_flight_type,
+		"selected_autopilot_mode":selected_autopilot_mode,
+		"active_stage_id":active_stage_id,
 		"control_mode":control_mode,
 		"autopilot_phase":autopilot_phase,
 		"flight_plan_type":flight_plan_type,
@@ -1241,6 +1537,11 @@ func apply_persistent_state(state: Dictionary) -> void:
 	# Freeze the rigid body while restoring its transform and velocities so the
 	# next physics tick cannot overwrite a partially restored World snapshot.
 	freeze = true
+	var saved_variant := str(state.get("selected_variant_id", selected_variant_id))
+	if saved_variant != selected_variant_id: _apply_variant_configuration(saved_variant, true)
+	selected_flight_type = str(state.get("selected_flight_type", selected_flight_type))
+	selected_autopilot_mode = str(state.get("selected_autopilot_mode", selected_autopilot_mode))
+	active_stage_id = str(state.get("active_stage_id", active_stage_id))
 	flight_plan_type = str(state.get("flight_plan_type","SUBORBITAL"))
 	dry_mass_kg = float(state.get("dry_mass_kg",dry_mass_kg))
 	initial_propellant_kg = float(state.get("initial_propellant_kg",initial_propellant_kg))
@@ -1370,15 +1671,19 @@ func shutdown_all_engines() -> void:
 	current_thrust_n = 0.0
 
 func start_planned_flight(plan: Dictionary) -> void:
-	flight_plan_type = "ORBITAL" if str(plan.get("type","SUBORBITAL")) == "ORBITAL" else "SUBORBITAL"
+	var requested_variant := str(plan.get("vehicle_variant_id", "starship_v3_solo_bellyflop_test"))
+	if requested_variant != selected_variant_id:
+		_apply_variant_configuration(requested_variant, true)
+	selected_flight_type = str(plan.get("flight_type", "STARSHIP_HOP" if selected_variant_id == "starship_v3_solo_bellyflop_test" else "ORBITAL_INSERTION"))
+	selected_autopilot_mode = str(plan.get("autopilot_mode", "STARSHIP_FULL" if selected_variant_id == "starship_v3_solo_bellyflop_test" else "ASCENT_AND_STAGING"))
+	flight_plan_type = "ORBITAL" if selected_flight_type.contains("ORBITAL") or selected_flight_type.contains("LUNAR") or selected_flight_type.contains("FREGAT") or selected_flight_type.contains("MULTI_PLANE") else "SUBORBITAL"
 	flight_plan_inclination_degrees = clampf(float(plan.get("inclination_degrees",28.5)),0.0,90.0)
 	var maximum_target_altitude := 200000.0 if flight_plan_type == "ORBITAL" else 50000.0
 	autopilot_target_altitude_m = clampf(float(plan.get("target_altitude_m",6000.0)),80000.0 if flight_plan_type == "ORBITAL" else 6000.0,maximum_target_altitude)
-	# Publicly reported Starship propellant capacity is around 1,200 t; the older
-	# suborbital test intentionally keeps its smaller 450 t gameplay load.
-	config["propellant_mass_kg"] = 1200000.0 if flight_plan_type == "ORBITAL" else 450000.0
-	initial_propellant_kg = float(config["propellant_mass_kg"])
-	propellant_remaining_kg = initial_propellant_kg
+	if selected_variant_id == "starship_v3_solo_bellyflop_test":
+		config["propellant_mass_kg"] = 1200000.0 if flight_plan_type == "ORBITAL" else 450000.0
+		initial_propellant_kg = float(config["propellant_mass_kg"])
+		propellant_remaining_kg = initial_propellant_kg
 	start_automated_test_flight()
 
 
@@ -1409,6 +1714,13 @@ func start_automated_test_flight() -> void:
 	touchdown_detected = false
 	for i in range(engine_running.size()):
 		engine_running[i] = flight_plan_type == "ORBITAL" or not engine_is_vacuum[i]
+	if selected_variant_id != "starship_v3_solo_bellyflop_test":
+		if selected_autopilot_mode in ["CAPSULE_PARACHUTE","CAPSULE_ABORT"]:
+			for i in range(engine_running.size()): engine_running[i] = false
+		elif selected_autopilot_mode in ["BOOSTER_RECOVERY","MULTI_CORE_RECOVERY","EXPERIMENTAL_BOOSTER_RECOVERY"] and not _variant_landing_allowed():
+			control_mode = "MANUAL"
+			autopilot_phase = "GUIDANCE_UNAVAILABLE"
+			push_warning("Selected variant has no landing-capable stage for this autopilot mode.")
 
 func request_reentry() -> void:
 	if flight_plan_type != "ORBITAL" or autopilot_phase not in ["ORBITAL_COAST","ORBIT_COMPLETE"]:
@@ -1427,6 +1739,9 @@ func request_reentry() -> void:
 func request_automated_landing() -> void:
 	if autopilot_phase == "CAUGHT":
 		return
+	if selected_variant_id != "starship_v3_solo_bellyflop_test" and not _variant_landing_allowed():
+		push_warning("Landing guidance is unavailable for the selected vehicle/stage.")
+		return
 	if get_altitude_m() < 0.25 and absf(linear_velocity.y) < 0.5:
 		autopilot_phase = "LANDED"
 		touchdown_detected = true
@@ -1438,6 +1753,13 @@ func request_automated_landing() -> void:
 		engine_running[i] = not engine_is_vacuum[i] and i != engine_out_index
 
 func _update_autopilot_touchdown() -> void:
+	if selected_variant_id != "starship_v3_solo_bellyflop_test":
+		if control_mode == "AUTOPILOT" and autopilot_phase == "LANDING" and _variant_landing_allowed() and get_altitude_m() <= 1.0 and absf(linear_velocity.y) <= 1.5:
+			global_position.y = 25.0
+			shutdown_all_engines()
+			autopilot_phase = "LANDED"
+			touchdown_detected = true
+		return
 	if control_mode != "AUTOPILOT" or autopilot_phase != "LANDING" or not catch_arms_ready:
 		return
 	# The Ship origin is 17 m below its catch-pin plane; the tower contact pads sit at 75 m.
@@ -1524,6 +1846,11 @@ func telemetry() -> Dictionary:
 		"external_model_loaded":external_model_loaded,
 		"external_raptor_loaded":external_raptor_loaded,
 		"flight_plan_type":flight_plan_type,"flight_plan_target_altitude_m":autopilot_target_altitude_m,
+		"vehicle_variant_id":selected_variant_id,"vehicle_name":str(variant_config.get("name",config.get("display_name","Starship V3"))),
+		"variant_status":str(variant_config.get("variant_status","flown_reference")),
+		"flight_type":selected_flight_type,"autopilot_mode":selected_autopilot_mode,
+		"landing_guidance_enabled":selected_variant_id == "starship_v3_solo_bellyflop_test" or _variant_landing_allowed(),
+		"active_stage_id":active_stage_id,
 		"orbital_target_speed_m_s":orbital_target_speed_m_s,"orbital_coast_elapsed_s":orbital_coast_elapsed_s,
 		"orbital_period_s":orbital_period_s,"orbital_insertion_complete":orbital_insertion_complete,
 		"pilot_throttle_override":pilot_throttle_override,"pilot_throttle_command":pilot_throttle_command,
