@@ -41,7 +41,7 @@ func _draw() -> void:
 		for point in points:
 			draw_circle(point, 3.5, Color("#E7EBEF"))
 		draw_string(ThemeDB.fallback_font, Vector2(points[0].x + 5.0, bottom - 8.0), "PAD", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("#E7EBEF"))
-		draw_string(ThemeDB.fallback_font, Vector2(points[highest_index].x - 28.0, top + 12.0), "APOGEE", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("#E7EBEF"))
+		draw_string(ThemeDB.fallback_font, Vector2(points[highest_index].x - 28.0, top + 12.0), "TARGET", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("#E7EBEF"))
 		draw_string(ThemeDB.fallback_font, Vector2(points[points.size() - 1].x - 64.0, bottom - 8.0), "RECOVERY", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("#E7EBEF"))
 	else:
 		draw_string(ThemeDB.fallback_font, Vector2(left + 8.0, top + 18.0), "NO TRAJECTORY DATA", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("#E7EBEF"))
