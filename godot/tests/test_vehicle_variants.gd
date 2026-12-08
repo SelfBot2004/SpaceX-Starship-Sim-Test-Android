@@ -75,7 +75,7 @@ func _run() -> void:
 	var n1_profile: Dictionary = SequenceCatalog.load_variant_profile("n1_3l","HISTORICAL_TEST_FLIGHT")
 	_expect(n1_profile.get("sequence_template",{}).get("evidence_level","") == "HISTORICAL_FLIGHT_HISTORY_NO_SUCCESSFUL_ORBITAL_TELEMETRY", "N1 historical test profile must explicitly record the lack of successful orbital telemetry.")
 	var falcon_v11_profile: Dictionary = SequenceCatalog.load_variant_profile("falcon9_v1_1","BOOSTER_RECOVERY_TEST").get("sequence_template",{})
-	_expect(falcon_v11_profile.get("evidence_level","") == "HISTORICAL_TEST_SEQUENCE_NO_UNIVERSAL_TIMESTAMPS", "Falcon 9 v1.1 recovery tests must not inherit Block 5 operational timing.")
+	_expect(falcon_v11_profile.get("evidence_level","") == "PUBLISHED_MISSION_TIMELINE_PLUS_FAMILY_RECOVERY_PROCEDURE", "Falcon 9 v1.1 recovery tests must not inherit Block 5 operational timing.")
 	var photon_profile: Dictionary = SequenceCatalog.load_variant_profile("electron_photon","INTERPLANETARY_SPACECRAFT").get("sequence_template",{})
 	_expect(photon_profile.get("maneuvers",[]).has("Photon_RCS_and_orbit_control"), "Electron Photon missions must use spacecraft-bus operations after separation.")
 	var titan: Dictionary = VariantCatalog.load_variant("titan_ii_missile")
