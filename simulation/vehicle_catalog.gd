@@ -329,6 +329,17 @@ func runtime_readiness(variant_id: String) -> Dictionary:
 		var host_index := int(stage_index_by_component[host_id])
 		runtime_stages[host_index]["dry_mass_kg"] = float(runtime_stages[host_index]["dry_mass_kg"]) + float(attached_mass) * count
 		runtime_stages[host_index].set("attached_component_ids", runtime_stages[host_index].get("attached_component_ids", []) + [component_id])
+		var attached_height := float(component.get("height_m", 0.0))
+		var attached_diameter := float(component.get("diameter_m", 0.0))
+		if attached_height > 0.0 and attached_diameter > 0.0:
+			var attached_dimensions: Array = runtime_stages[host_index].get("attached_component_dimensions", [])
+			attached_dimensions.append({
+				"component_id": component_id,
+				"height_m": attached_height,
+				"diameter_m": attached_diameter,
+				"position": str(component.get("stack_attachment_position", "unspecified"))
+			})
+			runtime_stages[host_index]["attached_component_dimensions"] = attached_dimensions
 	if runtime_stages.is_empty():
 		missing.append("No complete propulsion stage components are available")
 	return {
