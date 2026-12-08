@@ -292,6 +292,7 @@ func engage_landing_guidance() -> void:
 	landing_guidance.reset()
 	landing_guidance_active = true
 	orbital_guidance_active = false
+	entry_guidance_active = false
 	autopilot.disengage()
 
 func disengage_landing_guidance() -> void:
@@ -304,6 +305,7 @@ func engage_orbital_guidance(target_altitude_m: float) -> void:
 	stack.events.append({"event": "ORBITAL_GUIDANCE_ENGAGED", "target_altitude_m": target_altitude_m})
 	orbital_guidance_active = true
 	landing_guidance_active = false
+	entry_guidance_active = false
 	autopilot.disengage()
 
 func engage_booster_recovery(target_downrange_m: float = 0.0) -> bool:
@@ -599,7 +601,9 @@ func _apply_current_step() -> void:
 		"ENTRY_SEQUENCE":
 			engage_entry_guidance()
 		"BOOSTER_RECOVERY":
-			engage_booster_recovery(float(item.get("target_downrange_m", 0.0)))
+			if engage_booster_recovery(float(item.get("target_downrange_m", 0.0))):
+				return
+			_fail_current_plan_step(action, "No detached booster is available for recovery")
 		"BOOSTER_RECOVERY_START":
 			if engage_booster_recovery(float(item.get("target_downrange_m", 0.0))):
 				_advance_event_step()
