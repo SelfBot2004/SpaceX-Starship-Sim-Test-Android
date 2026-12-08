@@ -6,6 +6,7 @@ extends RefCounted
 const API_VERSION := 1
 const VehicleCatalogModel = preload("res://simulation/vehicle_catalog.gd")
 const BASE_PACK_PATH := "res://data/content_packs/base/manifest.json"
+const SATURN_PACK_PATH := "res://data/content_packs/saturn/manifest.json"
 const MODS_DIRECTORY := "user://mods"
 
 var packs: Dictionary = {}
@@ -26,6 +27,7 @@ func load_all(include_user_mods: bool = true) -> Dictionary:
 	disabled_packs.clear()
 	load_errors.clear()
 	_load_pack_file(BASE_PACK_PATH, true)
+	_load_pack_file(SATURN_PACK_PATH, false)
 	if not vehicle_catalog.load_from_file():
 		load_errors.append("Vehicle catalog: " + vehicle_catalog.load_error)
 	elif not vehicle_catalog.load_stack_presets():
