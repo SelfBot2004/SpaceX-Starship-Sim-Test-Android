@@ -39,7 +39,7 @@ Build an Android-first, Starship/Super Heavy flight sandbox. The current approve
 
 ## Android and QA requirements
 - Keep an installable Android application structure in the repository from the start.
-- Android package ID is `com.selfbot2004.starshipflightsandbox`; debug builds target arm64-v8a.
+- Android package ID is `com.selfbot2004.asterionlaunchsimulator`; debug builds target arm64-v8a.
 - Local structured diagnostics and QA evidence must work offline. Cloudflare upload is optional and must not block gameplay.
 - The 15-specialist review council is an evidence-based AI review layer, not a claim of human testing.
 - Target 40–80 complete automated flight runs; unit tests do not count as flights.
