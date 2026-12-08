@@ -599,8 +599,12 @@ func _on_booster_return() -> void:
 	simulator.set_manual_override(false)
 	if simulator.engage_booster_recovery(0.0):
 		status_label.text = "BOOSTER RETURN GUIDANCE ACTIVE — EXPERIMENTAL"
-	else:
+	elif simulator.booster_body == null:
 		status_label.text = "NO DETACHED BOOSTER AVAILABLE"
+	elif simulator.booster_caught:
+		status_label.text = "BOOSTER ALREADY CAUGHT"
+	else:
+		status_label.text = "BOOSTER RETURN UNAVAILABLE — NO PROPULSION"
 
 func _on_booster_tower_catch() -> void:
 	if not simulator.has_feature("base.feature.tower_catch"):
