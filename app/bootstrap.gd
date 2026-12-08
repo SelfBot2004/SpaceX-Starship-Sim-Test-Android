@@ -77,6 +77,7 @@ func _process(delta: float) -> void:
 		steps_this_frame += 1
 		last_sample = sample
 		_update_telemetry(sample)
+		var event_codes: Array = sample.get("event_codes", [])
 		if autopilot_enabled and not simulator.plan_running and simulator.autopilot.mode == FlightAutopilot.Mode.OFF:
 			autopilot_enabled = false
 			if not simulator.plan_error.is_empty():
@@ -87,7 +88,7 @@ func _process(delta: float) -> void:
 				status_label.text = "FLIGHT PLAN STOPPED"
 		if simulator.booster_catch_ready:
 			status_label.text = "SUPER HEAVY CAUGHT AT %s" % ("PAD 1 / TOWER 1" if simulator.selected_booster_tower_id == "tower_1_pad_1" else "PAD 2 / TOWER 2")
-		elif (sample.get("event_codes", []) as Array).has("BOOSTER_RECOVERY_ABORTED_NO_THRUST"):
+		elif event_codes.has("BOOSTER_RECOVERY_ABORTED_NO_THRUST"):
 			status_label.text = "BOOSTER RETURN ABORTED — PROPULSION UNAVAILABLE"
 	if flight_view != null:
 		flight_view.queue_redraw()
