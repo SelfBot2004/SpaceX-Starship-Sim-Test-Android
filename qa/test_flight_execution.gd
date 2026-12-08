@@ -110,6 +110,8 @@ func _run() -> void:
 	_check(saturn_sim.separate_stage(2.0), "Saturn V S-IVB separates from the Apollo spacecraft payload")
 	_check(saturn_sim.stack.active_stage().stage_role == "payload" and saturn_sim.stack.active_stage().engine_count == 0, "Apollo spacecraft becomes the active non-propulsive payload after S-IVB separation")
 	_check(is_equal_approx(saturn_sim.vehicle.total_mass_kg(), 52794.97672141), "Post-separation vehicle mass is the Apollo 16 spacecraft launch mass")
+	var saturn_payload_sample: Dictionary = saturn_sim.step(1.0 / 60.0, 1.0, 0.0)
+	_check(not saturn_sim.vehicle.powered and float(saturn_payload_sample.get("effective_thrust_n", 0.0)) == 0.0, "Non-propulsive Apollo payload cannot be accidentally ignited by manual throttle input")
 
 	var saturn_multistage_snapshot: Dictionary = saturn_sim.to_dict()
 	var saturn_restore = Simulator.new()
