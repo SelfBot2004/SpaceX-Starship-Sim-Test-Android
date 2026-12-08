@@ -49,7 +49,7 @@ func export_json(path: String) -> Error:
  var file := FileAccess.open(path,FileAccess.WRITE)
  if file == null:
   return FileAccess.get_open_error()
- file.store_string(JSON.stringify({"schema_version":1,"session_id":session_id,"scenario_id":scenario_id,"summary":summary(),"events":events,"samples":samples},"\\t"))
+ file.store_string(JSON.stringify({"schema_version":1,"session_id":session_id,"scenario_id":scenario_id,"summary":summary(),"events":events,"samples":samples},"\t"))
  var result := file.get_error()
  file.close()
  return result
