@@ -23,7 +23,7 @@ func _default_vehicle_config() -> Dictionary:
 		"config_id": "asterion_planar_test_vehicle",
 		"display_name": "Asterion Planar Test Vehicle",
 		"dry_mass_kg": 1000.0,
-		"propellant_mass_kg": 100.0,
+		"propellant_mass_kg": 300.0,
 		"specific_impulse_s": 300.0,
 		"dimensions_m": {"height": 20.0, "diameter": 2.0},
 		"engines": {"count": 6, "thrust_per_engine_n": 3000.0},
@@ -40,14 +40,14 @@ func _open_planar_demo() -> void:
 	_open_planar_demo_with_config(vehicle_config)
 
 func _launch_planned_flight(plan: Dictionary, automated: bool) -> void:
-	if automated:
-		return
 	var launch_config := vehicle_config.duplicate(true)
 	var engines: Dictionary = launch_config.get("engines", {}).duplicate(true)
 	engines["count"] = int(plan.get("engine_count", engines.get("count", 6)))
 	launch_config["engines"] = engines
 	launch_config["propellant_mass_kg"] = float(plan.get("propellant_mass_kg", launch_config.get("propellant_mass_kg", 100.0)))
 	_open_planar_demo_with_config(launch_config)
+	if automated and planar_demo != null:
+		planar_demo.call("start_automated_profile", float(plan.get("target_altitude_m", 180.0)))
 
 func _open_planar_demo_with_config(config: Dictionary) -> void:
 	if planar_demo != null:
