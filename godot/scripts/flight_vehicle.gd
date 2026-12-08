@@ -1818,7 +1818,7 @@ func start_planned_flight(plan: Dictionary) -> void:
 		if not _apply_variant_configuration(requested_variant, true):
 			push_warning("Flight plan rejected: unknown vehicle variant " + requested_variant)
 			return
-	var default_flight_type := "STARSHIP_HOP" if selected_variant_id == "starship_v3_solo_bellyflop_test" else (str(variant_config.get("flight_types", ["ORBITAL_INSERTION"])[0]))
+	var default_flight_type := ("ORBITAL_INSERTION" if str(plan.get("type", "SUBORBITAL")) == "ORBITAL" else "STARSHIP_HOP") if selected_variant_id == "starship_v3_solo_bellyflop_test" else str(variant_config.get("flight_types", ["ORBITAL_INSERTION"])[0])
 	selected_flight_type = str(plan.get("flight_type", default_flight_type))
 	if selected_variant_id != "starship_v3_solo_bellyflop_test":
 		var supported_flights: Array = variant_config.get("flight_types", [])
