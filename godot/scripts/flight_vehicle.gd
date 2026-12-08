@@ -1411,7 +1411,8 @@ func _physics_process(delta: float) -> void:
 
 	if control_mode == "AUTOPILOT" and autopilot_phase not in ["IDLE","LANDED","CAUGHT","GUIDANCE_UNAVAILABLE"]:
 		mission_elapsed_s += delta
-		_advance_profile_events()
+		if selected_variant_id != "starship_v3_solo_bellyflop_test":
+			_advance_profile_events()
 
 	# Guidance runs before aerodynamics so flap and thrust-vector commands affect this physics step.
 	if control_mode == "AUTOPILOT":
