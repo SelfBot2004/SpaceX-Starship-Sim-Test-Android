@@ -1,0 +1,4239 @@
+{
+  "schema_version": "1.0.0",
+  "catalog_id": "asterion_variant_specific_vehicle_catalog",
+  "research_repository": "SelfBot2004/Rocket-launch-game-research-data",
+  "units": "SI",
+  "variants": [
+    {
+      "id": "saturn_i_block_i",
+      "name": "Saturn I Block I",
+      "family": "saturn",
+      "variant_status": "flown_historical",
+      "dimensions_m": {
+        "height": 53,
+        "diameter": 6.6
+      },
+      "published_launch_mass_kg": 516000,
+      "stages": [
+        {
+          "id": "first_stage",
+          "role": "first_stage",
+          "engine": "H-1",
+          "engine_count": 8,
+          "thrust_each_n": 834000,
+          "propellant": "LOX/kerosene",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "id": "upper_stage",
+          "role": "upper_stage",
+          "engine": "J-2",
+          "engine_count": 1,
+          "thrust_each_n": null,
+          "propellant": "variant-specific",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "flight_types": [
+        "ORBITAL_INSERTION"
+      ],
+      "autopilot_modes": [
+        "ASCENT_AND_STAGING",
+        "ORBITAL_INSERTION"
+      ],
+      "stage_guidance": [
+        {
+          "stage_id": "first_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "stage_id": "upper_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "recovery_capable_stages": [],
+      "simulation_tuning": {
+        "dry_mass_kg": 92880,
+        "propellant_mass_kg": 423120,
+        "thrust_per_engine_n": 834000,
+        "specific_impulse_s": null,
+        "evidence_class": "GAME_TUNED_OR_UNKNOWN",
+        "note": "Mass split is a temporary gameplay proxy, not a published property."
+      },
+      "research": {
+        "repository": "SelfBot2004/Rocket-launch-game-research-data",
+        "family_folder": "requested_vehicles/saturn",
+        "source_documents": [
+          "technical_dossier.md",
+          "variant_comparison.md",
+          "variant_specifications.md",
+          "deep_technical_research.md"
+        ],
+        "variant_specific_notes": "S-I with eight H-1; S-IV six RL10.",
+        "known_gaps": [
+          "stage wet/dry mass",
+          "usable propellant",
+          "engine Isp and thrust maps",
+          "mixture ratio and throttle envelope",
+          "detailed flight guidance and telemetry"
+        ]
+      }
+    },
+    {
+      "id": "saturn_i_block_ii",
+      "name": "Saturn I Block II",
+      "family": "saturn",
+      "variant_status": "flown_historical",
+      "dimensions_m": {
+        "height": 58,
+        "diameter": 6.6
+      },
+      "published_launch_mass_kg": 550000,
+      "stages": [
+        {
+          "id": "first_stage",
+          "role": "first_stage",
+          "engine": "H-1",
+          "engine_count": 8,
+          "thrust_each_n": 834000,
+          "propellant": "LOX/kerosene",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "id": "upper_stage",
+          "role": "upper_stage",
+          "engine": "J-2",
+          "engine_count": 1,
+          "thrust_each_n": null,
+          "propellant": "variant-specific",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "flight_types": [
+        "ORBITAL_INSERTION"
+      ],
+      "autopilot_modes": [
+        "ASCENT_AND_STAGING",
+        "ORBITAL_INSERTION"
+      ],
+      "stage_guidance": [
+        {
+          "stage_id": "first_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "stage_id": "upper_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "recovery_capable_stages": [],
+      "simulation_tuning": {
+        "dry_mass_kg": 99000,
+        "propellant_mass_kg": 451000,
+        "thrust_per_engine_n": 834000,
+        "specific_impulse_s": null,
+        "evidence_class": "GAME_TUNED_OR_UNKNOWN",
+        "note": "Mass split is a temporary gameplay proxy, not a published property."
+      },
+      "research": {
+        "repository": "SelfBot2004/Rocket-launch-game-research-data",
+        "family_folder": "requested_vehicles/saturn",
+        "source_documents": [
+          "technical_dossier.md",
+          "variant_comparison.md",
+          "variant_specifications.md",
+          "deep_technical_research.md"
+        ],
+        "variant_specific_notes": "S-I Block II with S-IVB/J-2 upper stage.",
+        "known_gaps": [
+          "stage wet/dry mass",
+          "usable propellant",
+          "engine Isp and thrust maps",
+          "mixture ratio and throttle envelope",
+          "detailed flight guidance and telemetry"
+        ]
+      }
+    },
+    {
+      "id": "saturn_ib",
+      "name": "Saturn IB",
+      "family": "saturn",
+      "variant_status": "flown_historical",
+      "dimensions_m": {
+        "height": 68.6,
+        "diameter": 6.6
+      },
+      "published_launch_mass_kg": 580000,
+      "stages": [
+        {
+          "id": "first_stage",
+          "role": "first_stage",
+          "engine": "H-1",
+          "engine_count": 8,
+          "thrust_each_n": 890000,
+          "propellant": "LOX/kerosene",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "id": "upper_stage",
+          "role": "upper_stage",
+          "engine": "J-2",
+          "engine_count": 1,
+          "thrust_each_n": null,
+          "propellant": "variant-specific",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "flight_types": [
+        "ORBITAL_INSERTION"
+      ],
+      "autopilot_modes": [
+        "ASCENT_AND_STAGING",
+        "ORBITAL_INSERTION",
+        "UPPER_STAGE_RESTART"
+      ],
+      "stage_guidance": [
+        {
+          "stage_id": "first_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "stage_id": "upper_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "recovery_capable_stages": [],
+      "simulation_tuning": {
+        "dry_mass_kg": 104400,
+        "propellant_mass_kg": 475600,
+        "thrust_per_engine_n": 890000,
+        "specific_impulse_s": null,
+        "evidence_class": "GAME_TUNED_OR_UNKNOWN",
+        "note": "Mass split is a temporary gameplay proxy, not a published property."
+      },
+      "research": {
+        "repository": "SelfBot2004/Rocket-launch-game-research-data",
+        "family_folder": "requested_vehicles/saturn",
+        "source_documents": [
+          "technical_dossier.md",
+          "variant_comparison.md",
+          "variant_specifications.md",
+          "deep_technical_research.md"
+        ],
+        "variant_specific_notes": "S-IB and S-IVB; Apollo Earth orbit and Skylab.",
+        "known_gaps": [
+          "stage wet/dry mass",
+          "usable propellant",
+          "engine Isp and thrust maps",
+          "mixture ratio and throttle envelope",
+          "detailed flight guidance and telemetry"
+        ]
+      }
+    },
+    {
+      "id": "saturn_v_apollo",
+      "name": "Saturn V Apollo",
+      "family": "saturn",
+      "variant_status": "flown_historical",
+      "dimensions_m": {
+        "height": 110.6,
+        "diameter": 10.1
+      },
+      "published_launch_mass_kg": 2825000,
+      "stages": [
+        {
+          "id": "first_stage",
+          "role": "first_stage",
+          "engine": "F-1",
+          "engine_count": 5,
+          "thrust_each_n": 6872000,
+          "propellant": "LOX/kerosene",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "id": "upper_stage",
+          "role": "upper_stage",
+          "engine": "J-2",
+          "engine_count": 1,
+          "thrust_each_n": null,
+          "propellant": "variant-specific",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "flight_types": [
+        "ORBITAL_INSERTION",
+        "LUNAR_INJECTION"
+      ],
+      "autopilot_modes": [
+        "ASCENT_AND_STAGING",
+        "ORBITAL_INSERTION",
+        "UPPER_STAGE_RESTART"
+      ],
+      "stage_guidance": [
+        {
+          "stage_id": "first_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "stage_id": "upper_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "recovery_capable_stages": [],
+      "simulation_tuning": {
+        "dry_mass_kg": 508500,
+        "propellant_mass_kg": 2316500,
+        "thrust_per_engine_n": 6872000,
+        "specific_impulse_s": null,
+        "evidence_class": "GAME_TUNED_OR_UNKNOWN",
+        "note": "Mass split is a temporary gameplay proxy, not a published property."
+      },
+      "research": {
+        "repository": "SelfBot2004/Rocket-launch-game-research-data",
+        "family_folder": "requested_vehicles/saturn",
+        "source_documents": [
+          "technical_dossier.md",
+          "variant_comparison.md",
+          "variant_specifications.md",
+          "deep_technical_research.md"
+        ],
+        "variant_specific_notes": "S-IC 5 F-1, S-II 5 J-2, S-IVB restartable J-2.",
+        "known_gaps": [
+          "stage wet/dry mass",
+          "usable propellant",
+          "engine Isp and thrust maps",
+          "mixture ratio and throttle envelope",
+          "detailed flight guidance and telemetry"
+        ]
+      }
+    },
+    {
+      "id": "falcon9_v1_0",
+      "name": "Falcon 9 v1.0",
+      "family": "falcon-9",
+      "variant_status": "flown_historical",
+      "dimensions_m": {
+        "height": 54.9,
+        "diameter": 3.66
+      },
+      "published_launch_mass_kg": 333000,
+      "stages": [
+        {
+          "id": "first_stage",
+          "role": "first_stage",
+          "engine": "Merlin 1C",
+          "engine_count": 9,
+          "thrust_each_n": 556000,
+          "propellant": "LOX/kerosene",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "id": "upper_stage",
+          "role": "upper_stage",
+          "engine": "Merlin Vacuum",
+          "engine_count": 1,
+          "thrust_each_n": null,
+          "propellant": "variant-specific",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "flight_types": [
+        "ORBITAL_INSERTION"
+      ],
+      "autopilot_modes": [
+        "ASCENT_AND_STAGING",
+        "ORBITAL_INSERTION"
+      ],
+      "stage_guidance": [
+        {
+          "stage_id": "first_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "stage_id": "upper_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "recovery_capable_stages": [],
+      "simulation_tuning": {
+        "dry_mass_kg": 59940,
+        "propellant_mass_kg": 273060,
+        "thrust_per_engine_n": 556000,
+        "specific_impulse_s": null,
+        "evidence_class": "GAME_TUNED_OR_UNKNOWN",
+        "note": "Mass split is a temporary gameplay proxy, not a published property."
+      },
+      "research": {
+        "repository": "SelfBot2004/Rocket-launch-game-research-data",
+        "family_folder": "requested_vehicles/falcon-9",
+        "source_documents": [
+          "technical_dossier.md",
+          "variant_comparison.md",
+          "variant_specifications.md",
+          "deep_technical_research.md"
+        ],
+        "variant_specific_notes": "Short first stage; expendable.",
+        "known_gaps": [
+          "stage wet/dry mass",
+          "usable propellant",
+          "engine Isp and thrust maps",
+          "mixture ratio and throttle envelope",
+          "detailed flight guidance and telemetry"
+        ]
+      }
+    },
+    {
+      "id": "falcon9_v1_1",
+      "name": "Falcon 9 v1.1",
+      "family": "falcon-9",
+      "variant_status": "flown_historical",
+      "dimensions_m": {
+        "height": 68.4,
+        "diameter": 3.66
+      },
+      "published_launch_mass_kg": 506000,
+      "stages": [
+        {
+          "id": "first_stage",
+          "role": "recoverable_booster",
+          "engine": "Merlin 1D",
+          "engine_count": 9,
+          "thrust_each_n": 650000,
+          "propellant": "LOX/kerosene",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": true,
+          "guidance": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "id": "upper_stage",
+          "role": "upper_stage",
+          "engine": "Merlin Vacuum",
+          "engine_count": 1,
+          "thrust_each_n": null,
+          "propellant": "variant-specific",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "flight_types": [
+        "ORBITAL_INSERTION",
+        "BOOSTER_RECOVERY_TEST"
+      ],
+      "autopilot_modes": [
+        "ASCENT_AND_STAGING",
+        "ORBITAL_INSERTION",
+        "BOOSTER_RECOVERY"
+      ],
+      "stage_guidance": [
+        {
+          "stage_id": "first_stage",
+          "landing_guidance": true,
+          "enabled_modes": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "stage_id": "upper_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "recovery_capable_stages": [
+        "first_stage"
+      ],
+      "simulation_tuning": {
+        "dry_mass_kg": 91080,
+        "propellant_mass_kg": 414920,
+        "thrust_per_engine_n": 650000,
+        "specific_impulse_s": null,
+        "evidence_class": "GAME_TUNED_OR_UNKNOWN",
+        "note": "Mass split is a temporary gameplay proxy, not a published property."
+      },
+      "research": {
+        "repository": "SelfBot2004/Rocket-launch-game-research-data",
+        "family_folder": "requested_vehicles/falcon-9",
+        "source_documents": [
+          "technical_dossier.md",
+          "variant_comparison.md",
+          "variant_specifications.md",
+          "deep_technical_research.md"
+        ],
+        "variant_specific_notes": "Stretched tanks, octaweb, early return tests.",
+        "known_gaps": [
+          "stage wet/dry mass",
+          "usable propellant",
+          "engine Isp and thrust maps",
+          "mixture ratio and throttle envelope",
+          "detailed flight guidance and telemetry"
+        ]
+      }
+    },
+    {
+      "id": "falcon9_full_thrust",
+      "name": "Falcon 9 Full Thrust / v1.2",
+      "family": "falcon-9",
+      "variant_status": "flown_historical",
+      "dimensions_m": {
+        "height": 70,
+        "diameter": 3.66
+      },
+      "published_launch_mass_kg": 549000,
+      "stages": [
+        {
+          "id": "first_stage",
+          "role": "recoverable_booster",
+          "engine": "Merlin 1D upgraded",
+          "engine_count": 9,
+          "thrust_each_n": 775000,
+          "propellant": "LOX/kerosene",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": true,
+          "guidance": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "id": "upper_stage",
+          "role": "upper_stage",
+          "engine": "Merlin Vacuum",
+          "engine_count": 1,
+          "thrust_each_n": null,
+          "propellant": "variant-specific",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "flight_types": [
+        "ORBITAL_INSERTION",
+        "BOOSTER_RECOVERY"
+      ],
+      "autopilot_modes": [
+        "ASCENT_AND_STAGING",
+        "ORBITAL_INSERTION",
+        "BOOSTER_RECOVERY"
+      ],
+      "stage_guidance": [
+        {
+          "stage_id": "first_stage",
+          "landing_guidance": true,
+          "enabled_modes": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "stage_id": "upper_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "recovery_capable_stages": [
+        "first_stage"
+      ],
+      "simulation_tuning": {
+        "dry_mass_kg": 98820,
+        "propellant_mass_kg": 450180,
+        "thrust_per_engine_n": 775000,
+        "specific_impulse_s": null,
+        "evidence_class": "GAME_TUNED_OR_UNKNOWN",
+        "note": "Mass split is a temporary gameplay proxy, not a published property."
+      },
+      "research": {
+        "repository": "SelfBot2004/Rocket-launch-game-research-data",
+        "family_folder": "requested_vehicles/falcon-9",
+        "source_documents": [
+          "technical_dossier.md",
+          "variant_comparison.md",
+          "variant_specifications.md",
+          "deep_technical_research.md"
+        ],
+        "variant_specific_notes": "Densified propellant and landing hardware.",
+        "known_gaps": [
+          "stage wet/dry mass",
+          "usable propellant",
+          "engine Isp and thrust maps",
+          "mixture ratio and throttle envelope",
+          "detailed flight guidance and telemetry"
+        ]
+      }
+    },
+    {
+      "id": "falcon9_block3",
+      "name": "Falcon 9 Block 3",
+      "family": "falcon-9",
+      "variant_status": "flown_historical",
+      "dimensions_m": {
+        "height": 70,
+        "diameter": 3.66
+      },
+      "published_launch_mass_kg": 549000,
+      "stages": [
+        {
+          "id": "first_stage",
+          "role": "recoverable_booster",
+          "engine": "Merlin 1D Block 3",
+          "engine_count": 9,
+          "thrust_each_n": 775000,
+          "propellant": "LOX/kerosene",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": true,
+          "guidance": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "id": "upper_stage",
+          "role": "upper_stage",
+          "engine": "Merlin Vacuum",
+          "engine_count": 1,
+          "thrust_each_n": null,
+          "propellant": "variant-specific",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "flight_types": [
+        "ORBITAL_INSERTION",
+        "BOOSTER_RECOVERY"
+      ],
+      "autopilot_modes": [
+        "ASCENT_AND_STAGING",
+        "ORBITAL_INSERTION",
+        "BOOSTER_RECOVERY"
+      ],
+      "stage_guidance": [
+        {
+          "stage_id": "first_stage",
+          "landing_guidance": true,
+          "enabled_modes": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "stage_id": "upper_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "recovery_capable_stages": [
+        "first_stage"
+      ],
+      "simulation_tuning": {
+        "dry_mass_kg": 98820,
+        "propellant_mass_kg": 450180,
+        "thrust_per_engine_n": 775000,
+        "specific_impulse_s": null,
+        "evidence_class": "GAME_TUNED_OR_UNKNOWN",
+        "note": "Mass split is a temporary gameplay proxy, not a published property."
+      },
+      "research": {
+        "repository": "SelfBot2004/Rocket-launch-game-research-data",
+        "family_folder": "requested_vehicles/falcon-9",
+        "source_documents": [
+          "technical_dossier.md",
+          "variant_comparison.md",
+          "variant_specifications.md",
+          "deep_technical_research.md"
+        ],
+        "variant_specific_notes": "Intermediate engine/structure/recovery revision.",
+        "known_gaps": [
+          "stage wet/dry mass",
+          "usable propellant",
+          "engine Isp and thrust maps",
+          "mixture ratio and throttle envelope",
+          "detailed flight guidance and telemetry"
+        ]
+      }
+    },
+    {
+      "id": "falcon9_block4",
+      "name": "Falcon 9 Block 4",
+      "family": "falcon-9",
+      "variant_status": "flown_historical",
+      "dimensions_m": {
+        "height": 70,
+        "diameter": 3.66
+      },
+      "published_launch_mass_kg": 549000,
+      "stages": [
+        {
+          "id": "first_stage",
+          "role": "recoverable_booster",
+          "engine": "Merlin 1D Block 4",
+          "engine_count": 9,
+          "thrust_each_n": 845000,
+          "propellant": "LOX/kerosene",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": true,
+          "guidance": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "id": "upper_stage",
+          "role": "upper_stage",
+          "engine": "Merlin Vacuum",
+          "engine_count": 1,
+          "thrust_each_n": null,
+          "propellant": "variant-specific",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "flight_types": [
+        "ORBITAL_INSERTION",
+        "BOOSTER_RECOVERY"
+      ],
+      "autopilot_modes": [
+        "ASCENT_AND_STAGING",
+        "ORBITAL_INSERTION",
+        "BOOSTER_RECOVERY"
+      ],
+      "stage_guidance": [
+        {
+          "stage_id": "first_stage",
+          "landing_guidance": true,
+          "enabled_modes": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "stage_id": "upper_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "recovery_capable_stages": [
+        "first_stage"
+      ],
+      "simulation_tuning": {
+        "dry_mass_kg": 98820,
+        "propellant_mass_kg": 450180,
+        "thrust_per_engine_n": 845000,
+        "specific_impulse_s": null,
+        "evidence_class": "GAME_TUNED_OR_UNKNOWN",
+        "note": "Mass split is a temporary gameplay proxy, not a published property."
+      },
+      "research": {
+        "repository": "SelfBot2004/Rocket-launch-game-research-data",
+        "family_folder": "requested_vehicles/falcon-9",
+        "source_documents": [
+          "technical_dossier.md",
+          "variant_comparison.md",
+          "variant_specifications.md",
+          "deep_technical_research.md"
+        ],
+        "variant_specific_notes": "Transitional engine/turnaround revision.",
+        "known_gaps": [
+          "stage wet/dry mass",
+          "usable propellant",
+          "engine Isp and thrust maps",
+          "mixture ratio and throttle envelope",
+          "detailed flight guidance and telemetry"
+        ]
+      }
+    },
+    {
+      "id": "falcon9_block5",
+      "name": "Falcon 9 Block 5",
+      "family": "falcon-9",
+      "variant_status": "flown_operational_reference",
+      "dimensions_m": {
+        "height": 70,
+        "diameter": 3.7
+      },
+      "published_launch_mass_kg": 549054,
+      "stages": [
+        {
+          "id": "first_stage",
+          "role": "recoverable_booster",
+          "engine": "Merlin 1D+",
+          "engine_count": 9,
+          "thrust_each_n": 845000,
+          "propellant": "LOX/kerosene",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": true,
+          "guidance": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "id": "upper_stage",
+          "role": "upper_stage",
+          "engine": "Merlin Vacuum",
+          "engine_count": 1,
+          "thrust_each_n": null,
+          "propellant": "variant-specific",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "flight_types": [
+        "ORBITAL_INSERTION",
+        "BOOSTER_RECOVERY",
+        "EXPENDABLE_ORBITAL"
+      ],
+      "autopilot_modes": [
+        "ASCENT_AND_STAGING",
+        "ORBITAL_INSERTION",
+        "BOOSTER_RECOVERY"
+      ],
+      "stage_guidance": [
+        {
+          "stage_id": "first_stage",
+          "landing_guidance": true,
+          "enabled_modes": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "stage_id": "upper_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "recovery_capable_stages": [
+        "first_stage"
+      ],
+      "simulation_tuning": {
+        "dry_mass_kg": 98830,
+        "propellant_mass_kg": 450224,
+        "thrust_per_engine_n": 845000,
+        "specific_impulse_s": null,
+        "evidence_class": "GAME_TUNED_OR_UNKNOWN",
+        "note": "Mass split is a temporary gameplay proxy, not a published property."
+      },
+      "research": {
+        "repository": "SelfBot2004/Rocket-launch-game-research-data",
+        "family_folder": "requested_vehicles/falcon-9",
+        "source_documents": [
+          "technical_dossier.md",
+          "variant_comparison.md",
+          "variant_specifications.md",
+          "deep_technical_research.md"
+        ],
+        "variant_specific_notes": "Modern structure, TPS, grid fins and legs.",
+        "known_gaps": [
+          "stage wet/dry mass",
+          "usable propellant",
+          "engine Isp and thrust maps",
+          "mixture ratio and throttle envelope",
+          "detailed flight guidance and telemetry"
+        ]
+      }
+    },
+    {
+      "id": "falcon_heavy_demo_2018",
+      "name": "Falcon Heavy 2018 Demonstration",
+      "family": "falcon-heavy",
+      "variant_status": "flown_historical",
+      "dimensions_m": {
+        "height": 70,
+        "diameter": 12.2
+      },
+      "published_launch_mass_kg": 1420788,
+      "stages": [
+        {
+          "id": "three_core_first_stage",
+          "role": "recoverable_booster",
+          "engine": "Merlin 1D Block 3",
+          "engine_count": 27,
+          "thrust_each_n": 650000,
+          "propellant": "LOX/kerosene",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": true,
+          "guidance": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "id": "upper_stage",
+          "role": "upper_stage",
+          "engine": "Merlin Vacuum",
+          "engine_count": 1,
+          "thrust_each_n": null,
+          "propellant": "variant-specific",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "flight_types": [
+        "ORBITAL_INSERTION",
+        "SIDE_BOOSTER_RECOVERY"
+      ],
+      "autopilot_modes": [
+        "ASCENT_AND_STAGING",
+        "ORBITAL_INSERTION",
+        "MULTI_CORE_RECOVERY"
+      ],
+      "stage_guidance": [
+        {
+          "stage_id": "three_core_first_stage",
+          "landing_guidance": true,
+          "enabled_modes": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "stage_id": "upper_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "recovery_capable_stages": [
+        "first_stage"
+      ],
+      "simulation_tuning": {
+        "dry_mass_kg": 255742,
+        "propellant_mass_kg": 1165046,
+        "thrust_per_engine_n": 650000,
+        "specific_impulse_s": null,
+        "evidence_class": "GAME_TUNED_OR_UNKNOWN",
+        "note": "Mass split is a temporary gameplay proxy, not a published property."
+      },
+      "research": {
+        "repository": "SelfBot2004/Rocket-launch-game-research-data",
+        "family_folder": "requested_vehicles/falcon-heavy",
+        "source_documents": [
+          "technical_dossier.md",
+          "variant_comparison.md",
+          "variant_specifications.md",
+          "deep_technical_research.md"
+        ],
+        "variant_specific_notes": "Three cores; side boosters and centre core are independent.",
+        "known_gaps": [
+          "stage wet/dry mass",
+          "usable propellant",
+          "engine Isp and thrust maps",
+          "mixture ratio and throttle envelope",
+          "detailed flight guidance and telemetry"
+        ]
+      }
+    },
+    {
+      "id": "falcon_heavy_block5",
+      "name": "Falcon Heavy Block 5-derived",
+      "family": "falcon-heavy",
+      "variant_status": "flown_operational_reference",
+      "dimensions_m": {
+        "height": 70,
+        "diameter": 12.2
+      },
+      "published_launch_mass_kg": 1420788,
+      "stages": [
+        {
+          "id": "three_core_first_stage",
+          "role": "recoverable_booster",
+          "engine": "Merlin 1D+",
+          "engine_count": 27,
+          "thrust_each_n": 845000,
+          "propellant": "LOX/kerosene",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": true,
+          "guidance": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "id": "upper_stage",
+          "role": "upper_stage",
+          "engine": "Merlin Vacuum",
+          "engine_count": 1,
+          "thrust_each_n": null,
+          "propellant": "variant-specific",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "flight_types": [
+        "ORBITAL_INSERTION",
+        "SIDE_BOOSTER_RECOVERY",
+        "CENTRE_CORE_RECOVERY",
+        "FULLY_EXPENDABLE"
+      ],
+      "autopilot_modes": [
+        "ASCENT_AND_STAGING",
+        "ORBITAL_INSERTION",
+        "MULTI_CORE_RECOVERY"
+      ],
+      "stage_guidance": [
+        {
+          "stage_id": "three_core_first_stage",
+          "landing_guidance": true,
+          "enabled_modes": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "stage_id": "upper_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "recovery_capable_stages": [
+        "first_stage"
+      ],
+      "simulation_tuning": {
+        "dry_mass_kg": 255742,
+        "propellant_mass_kg": 1165046,
+        "thrust_per_engine_n": 845000,
+        "specific_impulse_s": null,
+        "evidence_class": "GAME_TUNED_OR_UNKNOWN",
+        "note": "Mass split is a temporary gameplay proxy, not a published property."
+      },
+      "research": {
+        "repository": "SelfBot2004/Rocket-launch-game-research-data",
+        "family_folder": "requested_vehicles/falcon-heavy",
+        "source_documents": [
+          "technical_dossier.md",
+          "variant_comparison.md",
+          "variant_specifications.md",
+          "deep_technical_research.md"
+        ],
+        "variant_specific_notes": "Three independent Block 5-derived cores.",
+        "known_gaps": [
+          "stage wet/dry mass",
+          "usable propellant",
+          "engine Isp and thrust maps",
+          "mixture ratio and throttle envelope",
+          "detailed flight guidance and telemetry"
+        ]
+      }
+    },
+    {
+      "id": "titan_ii_missile",
+      "name": "Titan II Missile",
+      "family": "titan-ii",
+      "variant_status": "flown_historical",
+      "dimensions_m": {
+        "height": 31.4,
+        "diameter": 3
+      },
+      "published_launch_mass_kg": 108000,
+      "stages": [
+        {
+          "id": "first_stage",
+          "role": "first_stage",
+          "engine": "LR87-AJ-5",
+          "engine_count": 2,
+          "thrust_each_n": 890000,
+          "propellant": "Aerozine-50/N2O4",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "id": "upper_stage",
+          "role": "upper_stage",
+          "engine": "variant-specific upper stage",
+          "engine_count": 1,
+          "thrust_each_n": null,
+          "propellant": "variant-specific",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "flight_types": [
+        "BALLISTIC_TEST"
+      ],
+      "autopilot_modes": [
+        "ASCENT_AND_STAGING",
+        "BALLISTIC_GUIDANCE"
+      ],
+      "stage_guidance": [
+        {
+          "stage_id": "first_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "stage_id": "upper_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "recovery_capable_stages": [],
+      "simulation_tuning": {
+        "dry_mass_kg": 19440,
+        "propellant_mass_kg": 88560,
+        "thrust_per_engine_n": 890000,
+        "specific_impulse_s": null,
+        "evidence_class": "GAME_TUNED_OR_UNKNOWN",
+        "note": "Mass split is a temporary gameplay proxy, not a published property."
+      },
+      "research": {
+        "repository": "SelfBot2004/Rocket-launch-game-research-data",
+        "family_folder": "requested_vehicles/titan-ii-glv-gemini",
+        "source_documents": [
+          "technical_dossier.md",
+          "variant_comparison.md",
+          "variant_specifications.md",
+          "deep_technical_research.md"
+        ],
+        "variant_specific_notes": "Ballistic missile; not orbital.",
+        "known_gaps": [
+          "stage wet/dry mass",
+          "usable propellant",
+          "engine Isp and thrust maps",
+          "mixture ratio and throttle envelope",
+          "detailed flight guidance and telemetry"
+        ]
+      }
+    },
+    {
+      "id": "titan_ii_glv",
+      "name": "Titan II GLV / Gemini",
+      "family": "titan-ii",
+      "variant_status": "flown_historical",
+      "dimensions_m": {
+        "height": 27.4,
+        "diameter": 3
+      },
+      "published_launch_mass_kg": 150000,
+      "stages": [
+        {
+          "id": "first_stage",
+          "role": "first_stage",
+          "engine": "LR87-AJ-7",
+          "engine_count": 2,
+          "thrust_each_n": 956300,
+          "propellant": "Aerozine-50/N2O4",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "id": "upper_stage",
+          "role": "upper_stage",
+          "engine": "variant-specific upper stage",
+          "engine_count": 1,
+          "thrust_each_n": null,
+          "propellant": "variant-specific",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "flight_types": [
+        "CREWED_ORBITAL_INSERTION"
+      ],
+      "autopilot_modes": [
+        "ASCENT_AND_STAGING",
+        "ORBITAL_INSERTION",
+        "CREWED_LAUNCH_MONITORING"
+      ],
+      "stage_guidance": [
+        {
+          "stage_id": "first_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "stage_id": "upper_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "recovery_capable_stages": [],
+      "simulation_tuning": {
+        "dry_mass_kg": 27000,
+        "propellant_mass_kg": 123000,
+        "thrust_per_engine_n": 956300,
+        "specific_impulse_s": null,
+        "evidence_class": "GAME_TUNED_OR_UNKNOWN",
+        "note": "Mass split is a temporary gameplay proxy, not a published property."
+      },
+      "research": {
+        "repository": "SelfBot2004/Rocket-launch-game-research-data",
+        "family_folder": "requested_vehicles/titan-ii-glv-gemini",
+        "source_documents": [
+          "technical_dossier.md",
+          "variant_comparison.md",
+          "variant_specifications.md",
+          "deep_technical_research.md"
+        ],
+        "variant_specific_notes": "Crew-rated orbital derivative with redundant systems.",
+        "known_gaps": [
+          "stage wet/dry mass",
+          "usable propellant",
+          "engine Isp and thrust maps",
+          "mixture ratio and throttle envelope",
+          "detailed flight guidance and telemetry"
+        ]
+      }
+    },
+    {
+      "id": "soyuz_u",
+      "name": "Soyuz-U",
+      "family": "soyuz",
+      "variant_status": "flown_historical",
+      "dimensions_m": {
+        "height": 46.2,
+        "diameter": 10.3
+      },
+      "published_launch_mass_kg": 313000,
+      "stages": [
+        {
+          "id": "first_stage",
+          "role": "first_stage",
+          "engine": "RD-117/RD-118",
+          "engine_count": 5,
+          "thrust_each_n": 1018000,
+          "propellant": "LOX/kerosene",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "id": "upper_stage",
+          "role": "upper_stage",
+          "engine": "RD-0110 / RD-0124",
+          "engine_count": 1,
+          "thrust_each_n": null,
+          "propellant": "variant-specific",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "flight_types": [
+        "ORBITAL_INSERTION"
+      ],
+      "autopilot_modes": [
+        "ASCENT_AND_STAGING",
+        "ORBITAL_INSERTION"
+      ],
+      "stage_guidance": [
+        {
+          "stage_id": "first_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "stage_id": "upper_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "recovery_capable_stages": [],
+      "simulation_tuning": {
+        "dry_mass_kg": 56340,
+        "propellant_mass_kg": 256660,
+        "thrust_per_engine_n": 1018000,
+        "specific_impulse_s": null,
+        "evidence_class": "GAME_TUNED_OR_UNKNOWN",
+        "note": "Mass split is a temporary gameplay proxy, not a published property."
+      },
+      "research": {
+        "repository": "SelfBot2004/Rocket-launch-game-research-data",
+        "family_folder": "requested_vehicles/soyuz",
+        "source_documents": [
+          "technical_dossier.md",
+          "variant_comparison.md",
+          "variant_specifications.md",
+          "deep_technical_research.md"
+        ],
+        "variant_specific_notes": "Four strap-ons plus central core; RD-0110 third stage.",
+        "known_gaps": [
+          "stage wet/dry mass",
+          "usable propellant",
+          "engine Isp and thrust maps",
+          "mixture ratio and throttle envelope",
+          "detailed flight guidance and telemetry"
+        ]
+      }
+    },
+    {
+      "id": "soyuz_u2",
+      "name": "Soyuz-U2",
+      "family": "soyuz",
+      "variant_status": "flown_historical",
+      "dimensions_m": {
+        "height": 46.2,
+        "diameter": 10.3
+      },
+      "published_launch_mass_kg": 313000,
+      "stages": [
+        {
+          "id": "first_stage",
+          "role": "first_stage",
+          "engine": "RD-117PF/RD-118",
+          "engine_count": 5,
+          "thrust_each_n": 1018000,
+          "propellant": "LOX/kerosene",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "id": "upper_stage",
+          "role": "upper_stage",
+          "engine": "RD-0110 / RD-0124",
+          "engine_count": 1,
+          "thrust_each_n": null,
+          "propellant": "variant-specific",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "flight_types": [
+        "ORBITAL_INSERTION"
+      ],
+      "autopilot_modes": [
+        "ASCENT_AND_STAGING",
+        "ORBITAL_INSERTION"
+      ],
+      "stage_guidance": [
+        {
+          "stage_id": "first_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "stage_id": "upper_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "recovery_capable_stages": [],
+      "simulation_tuning": {
+        "dry_mass_kg": 56340,
+        "propellant_mass_kg": 256660,
+        "thrust_per_engine_n": 1018000,
+        "specific_impulse_s": null,
+        "evidence_class": "GAME_TUNED_OR_UNKNOWN",
+        "note": "Mass split is a temporary gameplay proxy, not a published property."
+      },
+      "research": {
+        "repository": "SelfBot2004/Rocket-launch-game-research-data",
+        "family_folder": "requested_vehicles/soyuz",
+        "source_documents": [
+          "technical_dossier.md",
+          "variant_comparison.md",
+          "variant_specifications.md",
+          "deep_technical_research.md"
+        ],
+        "variant_specific_notes": "High-energy synthetic first-stage propellant blend.",
+        "known_gaps": [
+          "stage wet/dry mass",
+          "usable propellant",
+          "engine Isp and thrust maps",
+          "mixture ratio and throttle envelope",
+          "detailed flight guidance and telemetry"
+        ]
+      }
+    },
+    {
+      "id": "soyuz_fg",
+      "name": "Soyuz-FG",
+      "family": "soyuz",
+      "variant_status": "flown_historical",
+      "dimensions_m": {
+        "height": 46.3,
+        "diameter": 10.3
+      },
+      "published_launch_mass_kg": 312000,
+      "stages": [
+        {
+          "id": "first_stage",
+          "role": "first_stage",
+          "engine": "RD-107A/RD-108A",
+          "engine_count": 5,
+          "thrust_each_n": 1018000,
+          "propellant": "LOX/kerosene",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "id": "upper_stage",
+          "role": "upper_stage",
+          "engine": "RD-0110 / RD-0124",
+          "engine_count": 1,
+          "thrust_each_n": null,
+          "propellant": "variant-specific",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "flight_types": [
+        "CREWED_ORBITAL_INSERTION"
+      ],
+      "autopilot_modes": [
+        "ASCENT_AND_STAGING",
+        "ORBITAL_INSERTION",
+        "CREWED_LAUNCH_MONITORING"
+      ],
+      "stage_guidance": [
+        {
+          "stage_id": "first_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "stage_id": "upper_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "recovery_capable_stages": [],
+      "simulation_tuning": {
+        "dry_mass_kg": 56160,
+        "propellant_mass_kg": 255840,
+        "thrust_per_engine_n": 1018000,
+        "specific_impulse_s": null,
+        "evidence_class": "GAME_TUNED_OR_UNKNOWN",
+        "note": "Mass split is a temporary gameplay proxy, not a published property."
+      },
+      "research": {
+        "repository": "SelfBot2004/Rocket-launch-game-research-data",
+        "family_folder": "requested_vehicles/soyuz",
+        "source_documents": [
+          "technical_dossier.md",
+          "variant_comparison.md",
+          "variant_specifications.md",
+          "deep_technical_research.md"
+        ],
+        "variant_specific_notes": "Crew-launch derivative with modified injection system.",
+        "known_gaps": [
+          "stage wet/dry mass",
+          "usable propellant",
+          "engine Isp and thrust maps",
+          "mixture ratio and throttle envelope",
+          "detailed flight guidance and telemetry"
+        ]
+      }
+    },
+    {
+      "id": "soyuz_2_1a",
+      "name": "Soyuz-2.1a",
+      "family": "soyuz",
+      "variant_status": "flown_operational_reference",
+      "dimensions_m": {
+        "height": 46.3,
+        "diameter": 10.3
+      },
+      "published_launch_mass_kg": 313000,
+      "stages": [
+        {
+          "id": "first_stage",
+          "role": "first_stage",
+          "engine": "RD-107A/RD-108A",
+          "engine_count": 5,
+          "thrust_each_n": 1018000,
+          "propellant": "LOX/kerosene",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "id": "upper_stage",
+          "role": "upper_stage",
+          "engine": "RD-0110 / RD-0124",
+          "engine_count": 1,
+          "thrust_each_n": null,
+          "propellant": "variant-specific",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "flight_types": [
+        "ORBITAL_INSERTION",
+        "FREGAT_TRANSFER"
+      ],
+      "autopilot_modes": [
+        "ASCENT_AND_STAGING",
+        "ORBITAL_INSERTION",
+        "UPPER_STAGE_RESTART"
+      ],
+      "stage_guidance": [
+        {
+          "stage_id": "first_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "stage_id": "upper_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "recovery_capable_stages": [],
+      "simulation_tuning": {
+        "dry_mass_kg": 56340,
+        "propellant_mass_kg": 256660,
+        "thrust_per_engine_n": 1018000,
+        "specific_impulse_s": null,
+        "evidence_class": "GAME_TUNED_OR_UNKNOWN",
+        "note": "Mass split is a temporary gameplay proxy, not a published property."
+      },
+      "research": {
+        "repository": "SelfBot2004/Rocket-launch-game-research-data",
+        "family_folder": "requested_vehicles/soyuz",
+        "source_documents": [
+          "technical_dossier.md",
+          "variant_comparison.md",
+          "variant_specifications.md",
+          "deep_technical_research.md"
+        ],
+        "variant_specific_notes": "Digital flight control; RD-0110 third stage.",
+        "known_gaps": [
+          "stage wet/dry mass",
+          "usable propellant",
+          "engine Isp and thrust maps",
+          "mixture ratio and throttle envelope",
+          "detailed flight guidance and telemetry"
+        ]
+      }
+    },
+    {
+      "id": "soyuz_2_1b",
+      "name": "Soyuz-2.1b",
+      "family": "soyuz",
+      "variant_status": "flown_operational_reference",
+      "dimensions_m": {
+        "height": 46.3,
+        "diameter": 10.3
+      },
+      "published_launch_mass_kg": 313000,
+      "stages": [
+        {
+          "id": "first_stage",
+          "role": "first_stage",
+          "engine": "RD-107A/RD-108A",
+          "engine_count": 5,
+          "thrust_each_n": 1018000,
+          "propellant": "LOX/kerosene",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "id": "upper_stage",
+          "role": "upper_stage",
+          "engine": "RD-0110 / RD-0124",
+          "engine_count": 1,
+          "thrust_each_n": null,
+          "propellant": "variant-specific",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "flight_types": [
+        "ORBITAL_INSERTION",
+        "FREGAT_TRANSFER"
+      ],
+      "autopilot_modes": [
+        "ASCENT_AND_STAGING",
+        "ORBITAL_INSERTION",
+        "UPPER_STAGE_RESTART"
+      ],
+      "stage_guidance": [
+        {
+          "stage_id": "first_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "stage_id": "upper_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "recovery_capable_stages": [],
+      "simulation_tuning": {
+        "dry_mass_kg": 56340,
+        "propellant_mass_kg": 256660,
+        "thrust_per_engine_n": 1018000,
+        "specific_impulse_s": null,
+        "evidence_class": "GAME_TUNED_OR_UNKNOWN",
+        "note": "Mass split is a temporary gameplay proxy, not a published property."
+      },
+      "research": {
+        "repository": "SelfBot2004/Rocket-launch-game-research-data",
+        "family_folder": "requested_vehicles/soyuz",
+        "source_documents": [
+          "technical_dossier.md",
+          "variant_comparison.md",
+          "variant_specifications.md",
+          "deep_technical_research.md"
+        ],
+        "variant_specific_notes": "RD-0124 replaces RD-0110.",
+        "known_gaps": [
+          "stage wet/dry mass",
+          "usable propellant",
+          "engine Isp and thrust maps",
+          "mixture ratio and throttle envelope",
+          "detailed flight guidance and telemetry"
+        ]
+      }
+    },
+    {
+      "id": "soyuz_2_1v",
+      "name": "Soyuz-2.1v",
+      "family": "soyuz",
+      "variant_status": "flown_historical",
+      "dimensions_m": {
+        "height": 44,
+        "diameter": 2.95
+      },
+      "published_launch_mass_kg": 157000,
+      "stages": [
+        {
+          "id": "first_stage",
+          "role": "first_stage",
+          "engine": "NK-33",
+          "engine_count": 1,
+          "thrust_each_n": 1680000,
+          "propellant": "LOX/kerosene",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "id": "upper_stage",
+          "role": "upper_stage",
+          "engine": "RD-0110 / RD-0124",
+          "engine_count": 1,
+          "thrust_each_n": null,
+          "propellant": "variant-specific",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "flight_types": [
+        "ORBITAL_INSERTION"
+      ],
+      "autopilot_modes": [
+        "ASCENT_AND_STAGING",
+        "ORBITAL_INSERTION"
+      ],
+      "stage_guidance": [
+        {
+          "stage_id": "first_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "stage_id": "upper_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "recovery_capable_stages": [],
+      "simulation_tuning": {
+        "dry_mass_kg": 28260,
+        "propellant_mass_kg": 128740,
+        "thrust_per_engine_n": 1680000,
+        "specific_impulse_s": null,
+        "evidence_class": "GAME_TUNED_OR_UNKNOWN",
+        "note": "Mass split is a temporary gameplay proxy, not a published property."
+      },
+      "research": {
+        "repository": "SelfBot2004/Rocket-launch-game-research-data",
+        "family_folder": "requested_vehicles/soyuz",
+        "source_documents": [
+          "technical_dossier.md",
+          "variant_comparison.md",
+          "variant_specifications.md",
+          "deep_technical_research.md"
+        ],
+        "variant_specific_notes": "No four strap-on boosters; NK-33 core.",
+        "known_gaps": [
+          "stage wet/dry mass",
+          "usable propellant",
+          "engine Isp and thrust maps",
+          "mixture ratio and throttle envelope",
+          "detailed flight guidance and telemetry"
+        ]
+      }
+    },
+    {
+      "id": "soyuz_st_a",
+      "name": "Soyuz-ST-A",
+      "family": "soyuz",
+      "variant_status": "flown_historical",
+      "dimensions_m": {
+        "height": 46.3,
+        "diameter": 10.3
+      },
+      "published_launch_mass_kg": 313000,
+      "stages": [
+        {
+          "id": "first_stage",
+          "role": "first_stage",
+          "engine": "RD-107A/RD-108A",
+          "engine_count": 5,
+          "thrust_each_n": 1018000,
+          "propellant": "LOX/kerosene",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "id": "upper_stage",
+          "role": "upper_stage",
+          "engine": "RD-0110 / RD-0124",
+          "engine_count": 1,
+          "thrust_each_n": null,
+          "propellant": "variant-specific",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "flight_types": [
+        "ORBITAL_INSERTION",
+        "FREGAT_TRANSFER"
+      ],
+      "autopilot_modes": [
+        "ASCENT_AND_STAGING",
+        "ORBITAL_INSERTION",
+        "UPPER_STAGE_RESTART"
+      ],
+      "stage_guidance": [
+        {
+          "stage_id": "first_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "stage_id": "upper_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "recovery_capable_stages": [],
+      "simulation_tuning": {
+        "dry_mass_kg": 56340,
+        "propellant_mass_kg": 256660,
+        "thrust_per_engine_n": 1018000,
+        "specific_impulse_s": null,
+        "evidence_class": "GAME_TUNED_OR_UNKNOWN",
+        "note": "Mass split is a temporary gameplay proxy, not a published property."
+      },
+      "research": {
+        "repository": "SelfBot2004/Rocket-launch-game-research-data",
+        "family_folder": "requested_vehicles/soyuz",
+        "source_documents": [
+          "technical_dossier.md",
+          "variant_comparison.md",
+          "variant_specifications.md",
+          "deep_technical_research.md"
+        ],
+        "variant_specific_notes": "Kourou adaptation of Soyuz-2.1a.",
+        "known_gaps": [
+          "stage wet/dry mass",
+          "usable propellant",
+          "engine Isp and thrust maps",
+          "mixture ratio and throttle envelope",
+          "detailed flight guidance and telemetry"
+        ]
+      }
+    },
+    {
+      "id": "soyuz_st_b",
+      "name": "Soyuz-ST-B",
+      "family": "soyuz",
+      "variant_status": "flown_historical",
+      "dimensions_m": {
+        "height": 46.3,
+        "diameter": 10.3
+      },
+      "published_launch_mass_kg": 313000,
+      "stages": [
+        {
+          "id": "first_stage",
+          "role": "first_stage",
+          "engine": "RD-107A/RD-108A",
+          "engine_count": 5,
+          "thrust_each_n": 1018000,
+          "propellant": "LOX/kerosene",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "id": "upper_stage",
+          "role": "upper_stage",
+          "engine": "RD-0110 / RD-0124",
+          "engine_count": 1,
+          "thrust_each_n": null,
+          "propellant": "variant-specific",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "flight_types": [
+        "ORBITAL_INSERTION",
+        "FREGAT_TRANSFER"
+      ],
+      "autopilot_modes": [
+        "ASCENT_AND_STAGING",
+        "ORBITAL_INSERTION",
+        "UPPER_STAGE_RESTART"
+      ],
+      "stage_guidance": [
+        {
+          "stage_id": "first_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "stage_id": "upper_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "recovery_capable_stages": [],
+      "simulation_tuning": {
+        "dry_mass_kg": 56340,
+        "propellant_mass_kg": 256660,
+        "thrust_per_engine_n": 1018000,
+        "specific_impulse_s": null,
+        "evidence_class": "GAME_TUNED_OR_UNKNOWN",
+        "note": "Mass split is a temporary gameplay proxy, not a published property."
+      },
+      "research": {
+        "repository": "SelfBot2004/Rocket-launch-game-research-data",
+        "family_folder": "requested_vehicles/soyuz",
+        "source_documents": [
+          "technical_dossier.md",
+          "variant_comparison.md",
+          "variant_specifications.md",
+          "deep_technical_research.md"
+        ],
+        "variant_specific_notes": "Kourou adaptation of Soyuz-2.1b; RD-0124.",
+        "known_gaps": [
+          "stage wet/dry mass",
+          "usable propellant",
+          "engine Isp and thrust maps",
+          "mixture ratio and throttle envelope",
+          "detailed flight guidance and telemetry"
+        ]
+      }
+    },
+    {
+      "id": "n1_3l",
+      "name": "N1 flight article 3L",
+      "family": "n1",
+      "variant_status": "flown_test_article",
+      "dimensions_m": {
+        "height": 60,
+        "diameter": 16.8
+      },
+      "published_launch_mass_kg": 2800000,
+      "stages": [
+        {
+          "id": "first_stage",
+          "role": "first_stage",
+          "engine": "NK-15",
+          "engine_count": 30,
+          "thrust_each_n": 1510000,
+          "propellant": "LOX/kerosene",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "id": "upper_stage",
+          "role": "upper_stage",
+          "engine": "variant-specific upper stage",
+          "engine_count": 1,
+          "thrust_each_n": null,
+          "propellant": "variant-specific",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "flight_types": [
+        "ORBITAL_INSERTION"
+      ],
+      "autopilot_modes": [
+        "ASCENT_AND_STAGING",
+        "KORD_ENGINE_MONITORING"
+      ],
+      "stage_guidance": [
+        {
+          "stage_id": "first_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "stage_id": "upper_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "recovery_capable_stages": [],
+      "simulation_tuning": {
+        "dry_mass_kg": 504000,
+        "propellant_mass_kg": 2296000,
+        "thrust_per_engine_n": 1510000,
+        "specific_impulse_s": null,
+        "evidence_class": "GAME_TUNED_OR_UNKNOWN",
+        "note": "Mass split is a temporary gameplay proxy, not a published property."
+      },
+      "research": {
+        "repository": "SelfBot2004/Rocket-launch-game-research-data",
+        "family_folder": "requested_vehicles/n1",
+        "source_documents": [
+          "technical_dossier.md",
+          "variant_comparison.md",
+          "variant_specifications.md",
+          "deep_technical_research.md"
+        ],
+        "variant_specific_notes": "3L flight article; Block A 30-engine cluster.",
+        "known_gaps": [
+          "stage wet/dry mass",
+          "usable propellant",
+          "engine Isp and thrust maps",
+          "mixture ratio and throttle envelope",
+          "detailed flight guidance and telemetry"
+        ]
+      }
+    },
+    {
+      "id": "n1_5l",
+      "name": "N1 flight article 5L",
+      "family": "n1",
+      "variant_status": "flown_test_article",
+      "dimensions_m": {
+        "height": 60,
+        "diameter": 16.8
+      },
+      "published_launch_mass_kg": 2800000,
+      "stages": [
+        {
+          "id": "first_stage",
+          "role": "first_stage",
+          "engine": "NK-15",
+          "engine_count": 30,
+          "thrust_each_n": 1510000,
+          "propellant": "LOX/kerosene",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "id": "upper_stage",
+          "role": "upper_stage",
+          "engine": "variant-specific upper stage",
+          "engine_count": 1,
+          "thrust_each_n": null,
+          "propellant": "variant-specific",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "flight_types": [
+        "ORBITAL_INSERTION"
+      ],
+      "autopilot_modes": [
+        "ASCENT_AND_STAGING",
+        "KORD_ENGINE_MONITORING"
+      ],
+      "stage_guidance": [
+        {
+          "stage_id": "first_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "stage_id": "upper_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "recovery_capable_stages": [],
+      "simulation_tuning": {
+        "dry_mass_kg": 504000,
+        "propellant_mass_kg": 2296000,
+        "thrust_per_engine_n": 1510000,
+        "specific_impulse_s": null,
+        "evidence_class": "GAME_TUNED_OR_UNKNOWN",
+        "note": "Mass split is a temporary gameplay proxy, not a published property."
+      },
+      "research": {
+        "repository": "SelfBot2004/Rocket-launch-game-research-data",
+        "family_folder": "requested_vehicles/n1",
+        "source_documents": [
+          "technical_dossier.md",
+          "variant_comparison.md",
+          "variant_specifications.md",
+          "deep_technical_research.md"
+        ],
+        "variant_specific_notes": "5L article; distinct flight history.",
+        "known_gaps": [
+          "stage wet/dry mass",
+          "usable propellant",
+          "engine Isp and thrust maps",
+          "mixture ratio and throttle envelope",
+          "detailed flight guidance and telemetry"
+        ]
+      }
+    },
+    {
+      "id": "n1_6l",
+      "name": "N1 flight article 6L",
+      "family": "n1",
+      "variant_status": "flown_test_article",
+      "dimensions_m": {
+        "height": 60,
+        "diameter": 16.8
+      },
+      "published_launch_mass_kg": 2800000,
+      "stages": [
+        {
+          "id": "first_stage",
+          "role": "first_stage",
+          "engine": "NK-15",
+          "engine_count": 30,
+          "thrust_each_n": 1510000,
+          "propellant": "LOX/kerosene",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "id": "upper_stage",
+          "role": "upper_stage",
+          "engine": "variant-specific upper stage",
+          "engine_count": 1,
+          "thrust_each_n": null,
+          "propellant": "variant-specific",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "flight_types": [
+        "ORBITAL_INSERTION"
+      ],
+      "autopilot_modes": [
+        "ASCENT_AND_STAGING",
+        "KORD_ENGINE_MONITORING"
+      ],
+      "stage_guidance": [
+        {
+          "stage_id": "first_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "stage_id": "upper_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "recovery_capable_stages": [],
+      "simulation_tuning": {
+        "dry_mass_kg": 504000,
+        "propellant_mass_kg": 2296000,
+        "thrust_per_engine_n": 1510000,
+        "specific_impulse_s": null,
+        "evidence_class": "GAME_TUNED_OR_UNKNOWN",
+        "note": "Mass split is a temporary gameplay proxy, not a published property."
+      },
+      "research": {
+        "repository": "SelfBot2004/Rocket-launch-game-research-data",
+        "family_folder": "requested_vehicles/n1",
+        "source_documents": [
+          "technical_dossier.md",
+          "variant_comparison.md",
+          "variant_specifications.md",
+          "deep_technical_research.md"
+        ],
+        "variant_specific_notes": "6L article; serial deltas require archival confirmation.",
+        "known_gaps": [
+          "stage wet/dry mass",
+          "usable propellant",
+          "engine Isp and thrust maps",
+          "mixture ratio and throttle envelope",
+          "detailed flight guidance and telemetry"
+        ]
+      }
+    },
+    {
+      "id": "n1_7l",
+      "name": "N1 flight article 7L",
+      "family": "n1",
+      "variant_status": "flown_test_article",
+      "dimensions_m": {
+        "height": 60,
+        "diameter": 16.8
+      },
+      "published_launch_mass_kg": 2800000,
+      "stages": [
+        {
+          "id": "first_stage",
+          "role": "first_stage",
+          "engine": "NK-15",
+          "engine_count": 30,
+          "thrust_each_n": 1510000,
+          "propellant": "LOX/kerosene",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "id": "upper_stage",
+          "role": "upper_stage",
+          "engine": "variant-specific upper stage",
+          "engine_count": 1,
+          "thrust_each_n": null,
+          "propellant": "variant-specific",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "flight_types": [
+        "ORBITAL_INSERTION"
+      ],
+      "autopilot_modes": [
+        "ASCENT_AND_STAGING",
+        "KORD_ENGINE_MONITORING"
+      ],
+      "stage_guidance": [
+        {
+          "stage_id": "first_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "stage_id": "upper_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "recovery_capable_stages": [],
+      "simulation_tuning": {
+        "dry_mass_kg": 504000,
+        "propellant_mass_kg": 2296000,
+        "thrust_per_engine_n": 1510000,
+        "specific_impulse_s": null,
+        "evidence_class": "GAME_TUNED_OR_UNKNOWN",
+        "note": "Mass split is a temporary gameplay proxy, not a published property."
+      },
+      "research": {
+        "repository": "SelfBot2004/Rocket-launch-game-research-data",
+        "family_folder": "requested_vehicles/n1",
+        "source_documents": [
+          "technical_dossier.md",
+          "variant_comparison.md",
+          "variant_specifications.md",
+          "deep_technical_research.md"
+        ],
+        "variant_specific_notes": "7L article; serial deltas require archival confirmation.",
+        "known_gaps": [
+          "stage wet/dry mass",
+          "usable propellant",
+          "engine Isp and thrust maps",
+          "mixture ratio and throttle envelope",
+          "detailed flight guidance and telemetry"
+        ]
+      }
+    },
+    {
+      "id": "n1_l3_planned",
+      "name": "N1-L3 planned lunar stack",
+      "family": "n1",
+      "variant_status": "planned_unflown",
+      "dimensions_m": {
+        "height": null,
+        "diameter": 16.8
+      },
+      "published_launch_mass_kg": null,
+      "stages": [
+        {
+          "id": "first_stage",
+          "role": "first_stage",
+          "engine": "NK-15/NK-15V/NK-21/NK-19/RD-58",
+          "engine_count": 30,
+          "thrust_each_n": 1510000,
+          "propellant": "LOX/kerosene",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "id": "upper_stage",
+          "role": "upper_stage",
+          "engine": "variant-specific upper stage",
+          "engine_count": 1,
+          "thrust_each_n": null,
+          "propellant": "variant-specific",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "flight_types": [
+        "LUNAR_INJECTION"
+      ],
+      "autopilot_modes": [
+        "ASCENT_AND_STAGING",
+        "ORBITAL_INSERTION",
+        "UPPER_STAGE_RESTART"
+      ],
+      "stage_guidance": [
+        {
+          "stage_id": "first_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "stage_id": "upper_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "recovery_capable_stages": [],
+      "simulation_tuning": {
+        "dry_mass_kg": null,
+        "propellant_mass_kg": null,
+        "thrust_per_engine_n": 1510000,
+        "specific_impulse_s": null,
+        "evidence_class": "GAME_TUNED_OR_UNKNOWN",
+        "note": "Mass split is a temporary gameplay proxy, not a published property."
+      },
+      "research": {
+        "repository": "SelfBot2004/Rocket-launch-game-research-data",
+        "family_folder": "requested_vehicles/n1",
+        "source_documents": [
+          "technical_dossier.md",
+          "variant_comparison.md",
+          "variant_specifications.md",
+          "deep_technical_research.md"
+        ],
+        "variant_specific_notes": "Unflown L3 stack; LOK/LK are separate spacecraft.",
+        "known_gaps": [
+          "stage wet/dry mass",
+          "usable propellant",
+          "engine Isp and thrust maps",
+          "mixture ratio and throttle envelope",
+          "detailed flight guidance and telemetry"
+        ]
+      }
+    },
+    {
+      "id": "n1f_proposed",
+      "name": "N1F proposed upgraded launcher",
+      "family": "n1",
+      "variant_status": "proposed_unflown",
+      "dimensions_m": {
+        "height": null,
+        "diameter": 16.8
+      },
+      "published_launch_mass_kg": null,
+      "stages": [
+        {
+          "id": "first_stage",
+          "role": "first_stage",
+          "engine": "NK-33/NK-43/NK-39",
+          "engine_count": 30,
+          "thrust_each_n": 1630000,
+          "propellant": "LOX/kerosene",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "id": "upper_stage",
+          "role": "upper_stage",
+          "engine": "variant-specific upper stage",
+          "engine_count": 1,
+          "thrust_each_n": null,
+          "propellant": "variant-specific",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "flight_types": [
+        "ORBITAL_INSERTION",
+        "LUNAR_INJECTION"
+      ],
+      "autopilot_modes": [
+        "ASCENT_AND_STAGING",
+        "ORBITAL_INSERTION"
+      ],
+      "stage_guidance": [
+        {
+          "stage_id": "first_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "stage_id": "upper_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "recovery_capable_stages": [],
+      "simulation_tuning": {
+        "dry_mass_kg": null,
+        "propellant_mass_kg": null,
+        "thrust_per_engine_n": 1630000,
+        "specific_impulse_s": null,
+        "evidence_class": "GAME_TUNED_OR_UNKNOWN",
+        "note": "Mass split is a temporary gameplay proxy, not a published property."
+      },
+      "research": {
+        "repository": "SelfBot2004/Rocket-launch-game-research-data",
+        "family_folder": "requested_vehicles/n1",
+        "source_documents": [
+          "technical_dossier.md",
+          "variant_comparison.md",
+          "variant_specifications.md",
+          "deep_technical_research.md"
+        ],
+        "variant_specific_notes": "Proposed unflown upgrade; design estimates only.",
+        "known_gaps": [
+          "stage wet/dry mass",
+          "usable propellant",
+          "engine Isp and thrust maps",
+          "mixture ratio and throttle envelope",
+          "detailed flight guidance and telemetry"
+        ]
+      }
+    },
+    {
+      "id": "new_glenn_7x2",
+      "name": "New Glenn 7x2",
+      "family": "new-glenn",
+      "variant_status": "flown_reference_configuration",
+      "dimensions_m": {
+        "height": 98,
+        "diameter": 7
+      },
+      "published_launch_mass_kg": null,
+      "stages": [
+        {
+          "id": "first_stage",
+          "role": "recoverable_booster",
+          "engine": "BE-4",
+          "engine_count": 7,
+          "thrust_each_n": 2846000,
+          "propellant": "LOX/LNG",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": true,
+          "guidance": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "id": "upper_stage",
+          "role": "upper_stage",
+          "engine": "variant-specific upper stage",
+          "engine_count": 1,
+          "thrust_each_n": null,
+          "propellant": "variant-specific",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "flight_types": [
+        "ORBITAL_INSERTION",
+        "BOOSTER_RECOVERY"
+      ],
+      "autopilot_modes": [
+        "ASCENT_AND_STAGING",
+        "ORBITAL_INSERTION",
+        "BOOSTER_RECOVERY"
+      ],
+      "stage_guidance": [
+        {
+          "stage_id": "first_stage",
+          "landing_guidance": true,
+          "enabled_modes": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "stage_id": "upper_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "recovery_capable_stages": [
+        "first_stage"
+      ],
+      "simulation_tuning": {
+        "dry_mass_kg": null,
+        "propellant_mass_kg": null,
+        "thrust_per_engine_n": 2846000,
+        "specific_impulse_s": null,
+        "evidence_class": "GAME_TUNED_OR_UNKNOWN",
+        "note": "Mass split is a temporary gameplay proxy, not a published property."
+      },
+      "research": {
+        "repository": "SelfBot2004/Rocket-launch-game-research-data",
+        "family_folder": "requested_vehicles/new-glenn",
+        "source_documents": [
+          "technical_dossier.md",
+          "variant_comparison.md",
+          "variant_specifications.md",
+          "deep_technical_research.md"
+        ],
+        "variant_specific_notes": "7 BE-4 first stage, 2 BE-3U upper; ocean platform recovery.",
+        "known_gaps": [
+          "stage wet/dry mass",
+          "usable propellant",
+          "engine Isp and thrust maps",
+          "mixture ratio and throttle envelope",
+          "detailed flight guidance and telemetry"
+        ]
+      }
+    },
+    {
+      "id": "new_glenn_9x4",
+      "name": "New Glenn announced 9x4",
+      "family": "new-glenn",
+      "variant_status": "announced_future_configuration",
+      "dimensions_m": {
+        "height": null,
+        "diameter": 8.7
+      },
+      "published_launch_mass_kg": null,
+      "stages": [
+        {
+          "id": "first_stage",
+          "role": "recoverable_booster",
+          "engine": "BE-4",
+          "engine_count": 9,
+          "thrust_each_n": 2846000,
+          "propellant": "LOX/LNG",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": true,
+          "guidance": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "id": "upper_stage",
+          "role": "upper_stage",
+          "engine": "variant-specific upper stage",
+          "engine_count": 1,
+          "thrust_each_n": null,
+          "propellant": "variant-specific",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "flight_types": [
+        "ORBITAL_INSERTION",
+        "BOOSTER_RECOVERY_DESIGN"
+      ],
+      "autopilot_modes": [
+        "ASCENT_AND_STAGING",
+        "ORBITAL_INSERTION",
+        "BOOSTER_RECOVERY"
+      ],
+      "stage_guidance": [
+        {
+          "stage_id": "first_stage",
+          "landing_guidance": true,
+          "enabled_modes": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "stage_id": "upper_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "recovery_capable_stages": [
+        "first_stage"
+      ],
+      "simulation_tuning": {
+        "dry_mass_kg": null,
+        "propellant_mass_kg": null,
+        "thrust_per_engine_n": 2846000,
+        "specific_impulse_s": null,
+        "evidence_class": "GAME_TUNED_OR_UNKNOWN",
+        "note": "Mass split is a temporary gameplay proxy, not a published property."
+      },
+      "research": {
+        "repository": "SelfBot2004/Rocket-launch-game-research-data",
+        "family_folder": "requested_vehicles/new-glenn",
+        "source_documents": [
+          "technical_dossier.md",
+          "variant_comparison.md",
+          "variant_specifications.md",
+          "deep_technical_research.md"
+        ],
+        "variant_specific_notes": "Announced 9x4; do not inherit 7x2 payload/mass data.",
+        "known_gaps": [
+          "stage wet/dry mass",
+          "usable propellant",
+          "engine Isp and thrust maps",
+          "mixture ratio and throttle envelope",
+          "detailed flight guidance and telemetry"
+        ]
+      }
+    },
+    {
+      "id": "new_shepard_development",
+      "name": "New Shepard early development/test",
+      "family": "new-shepard",
+      "variant_status": "flown_historical",
+      "dimensions_m": {
+        "height": 18,
+        "diameter": 3.5
+      },
+      "published_launch_mass_kg": null,
+      "stages": [
+        {
+          "id": "first_stage",
+          "role": "recoverable_booster",
+          "engine": "BE-3PM",
+          "engine_count": 1,
+          "thrust_each_n": 489000,
+          "propellant": "LOX/LH2",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": true,
+          "guidance": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "id": "upper_stage",
+          "role": "upper_stage",
+          "engine": "variant-specific upper stage",
+          "engine_count": 1,
+          "thrust_each_n": null,
+          "propellant": "variant-specific",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "flight_types": [
+        "SUBORBITAL_TEST",
+        "CAPSULE_ABORT_TEST"
+      ],
+      "autopilot_modes": [
+        "ASCENT_AND_STAGING",
+        "BOOSTER_RECOVERY",
+        "CAPSULE_PARACHUTE"
+      ],
+      "stage_guidance": [
+        {
+          "stage_id": "first_stage",
+          "landing_guidance": true,
+          "enabled_modes": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "stage_id": "upper_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "recovery_capable_stages": [
+        "first_stage"
+      ],
+      "simulation_tuning": {
+        "dry_mass_kg": null,
+        "propellant_mass_kg": null,
+        "thrust_per_engine_n": 489000,
+        "specific_impulse_s": null,
+        "evidence_class": "GAME_TUNED_OR_UNKNOWN",
+        "note": "Mass split is a temporary gameplay proxy, not a published property."
+      },
+      "research": {
+        "repository": "SelfBot2004/Rocket-launch-game-research-data",
+        "family_folder": "requested_vehicles/new-shepard",
+        "source_documents": [
+          "technical_dossier.md",
+          "variant_comparison.md",
+          "variant_specifications.md",
+          "deep_technical_research.md"
+        ],
+        "variant_specific_notes": "Development booster/capsule; no invented serial blocks.",
+        "known_gaps": [
+          "stage wet/dry mass",
+          "usable propellant",
+          "engine Isp and thrust maps",
+          "mixture ratio and throttle envelope",
+          "detailed flight guidance and telemetry"
+        ]
+      }
+    },
+    {
+      "id": "new_shepard_crew",
+      "name": "New Shepard crew system",
+      "family": "new-shepard",
+      "variant_status": "flown_operational_reference",
+      "dimensions_m": {
+        "height": 18,
+        "diameter": 3.5
+      },
+      "published_launch_mass_kg": null,
+      "stages": [
+        {
+          "id": "first_stage",
+          "role": "recoverable_booster",
+          "engine": "BE-3PM",
+          "engine_count": 1,
+          "thrust_each_n": 489000,
+          "propellant": "LOX/LH2",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": true,
+          "guidance": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "id": "upper_stage",
+          "role": "upper_stage",
+          "engine": "variant-specific upper stage",
+          "engine_count": 1,
+          "thrust_each_n": null,
+          "propellant": "variant-specific",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "flight_types": [
+        "CREWED_SUBORBITAL",
+        "CAPSULE_ABORT_TEST"
+      ],
+      "autopilot_modes": [
+        "ASCENT_AND_STAGING",
+        "BOOSTER_RECOVERY",
+        "CAPSULE_PARACHUTE",
+        "CAPSULE_ABORT"
+      ],
+      "stage_guidance": [
+        {
+          "stage_id": "first_stage",
+          "landing_guidance": true,
+          "enabled_modes": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "stage_id": "upper_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "recovery_capable_stages": [
+        "first_stage"
+      ],
+      "simulation_tuning": {
+        "dry_mass_kg": null,
+        "propellant_mass_kg": null,
+        "thrust_per_engine_n": 489000,
+        "specific_impulse_s": null,
+        "evidence_class": "GAME_TUNED_OR_UNKNOWN",
+        "note": "Mass split is a temporary gameplay proxy, not a published property."
+      },
+      "research": {
+        "repository": "SelfBot2004/Rocket-launch-game-research-data",
+        "family_folder": "requested_vehicles/new-shepard",
+        "source_documents": [
+          "technical_dossier.md",
+          "variant_comparison.md",
+          "variant_specifications.md",
+          "deep_technical_research.md"
+        ],
+        "variant_specific_notes": "Crew capsule up to six; powered booster landing and capsule parachutes.",
+        "known_gaps": [
+          "stage wet/dry mass",
+          "usable propellant",
+          "engine Isp and thrust maps",
+          "mixture ratio and throttle envelope",
+          "detailed flight guidance and telemetry"
+        ]
+      }
+    },
+    {
+      "id": "new_shepard_payload",
+      "name": "New Shepard payload system",
+      "family": "new-shepard",
+      "variant_status": "flown_operational_reference",
+      "dimensions_m": {
+        "height": 18,
+        "diameter": 3.5
+      },
+      "published_launch_mass_kg": null,
+      "stages": [
+        {
+          "id": "first_stage",
+          "role": "recoverable_booster",
+          "engine": "BE-3PM",
+          "engine_count": 1,
+          "thrust_each_n": 489000,
+          "propellant": "LOX/LH2",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": true,
+          "guidance": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "id": "upper_stage",
+          "role": "upper_stage",
+          "engine": "variant-specific upper stage",
+          "engine_count": 1,
+          "thrust_each_n": null,
+          "propellant": "variant-specific",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "flight_types": [
+        "PAYLOAD_SUBORBITAL",
+        "CAPSULE_ABORT_TEST"
+      ],
+      "autopilot_modes": [
+        "ASCENT_AND_STAGING",
+        "BOOSTER_RECOVERY",
+        "CAPSULE_PARACHUTE"
+      ],
+      "stage_guidance": [
+        {
+          "stage_id": "first_stage",
+          "landing_guidance": true,
+          "enabled_modes": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "stage_id": "upper_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "recovery_capable_stages": [
+        "first_stage"
+      ],
+      "simulation_tuning": {
+        "dry_mass_kg": null,
+        "propellant_mass_kg": null,
+        "thrust_per_engine_n": 489000,
+        "specific_impulse_s": null,
+        "evidence_class": "GAME_TUNED_OR_UNKNOWN",
+        "note": "Mass split is a temporary gameplay proxy, not a published property."
+      },
+      "research": {
+        "repository": "SelfBot2004/Rocket-launch-game-research-data",
+        "family_folder": "requested_vehicles/new-shepard",
+        "source_documents": [
+          "technical_dossier.md",
+          "variant_comparison.md",
+          "variant_specifications.md",
+          "deep_technical_research.md"
+        ],
+        "variant_specific_notes": "Payload locker capsule; locker mass is not total vehicle capacity.",
+        "known_gaps": [
+          "stage wet/dry mass",
+          "usable propellant",
+          "engine Isp and thrust maps",
+          "mixture ratio and throttle envelope",
+          "detailed flight guidance and telemetry"
+        ]
+      }
+    },
+    {
+      "id": "neutron_revision_a_2021",
+      "name": "Neutron Revision A 2021",
+      "family": "neutron",
+      "variant_status": "historical_concept",
+      "dimensions_m": {
+        "height": 40,
+        "diameter": 5
+      },
+      "published_launch_mass_kg": null,
+      "stages": [
+        {
+          "id": "first_stage",
+          "role": "recoverable_booster",
+          "engine": "Archimedes",
+          "engine_count": 7,
+          "thrust_each_n": null,
+          "propellant": "LOX/methane",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": true,
+          "guidance": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "id": "upper_stage",
+          "role": "upper_stage",
+          "engine": "variant-specific upper stage",
+          "engine_count": 1,
+          "thrust_each_n": null,
+          "propellant": "variant-specific",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "flight_types": [
+        "ORBITAL_DESIGN_TARGET"
+      ],
+      "autopilot_modes": [
+        "ASCENT_AND_STAGING",
+        "ORBITAL_INSERTION",
+        "BOOSTER_RECOVERY"
+      ],
+      "stage_guidance": [
+        {
+          "stage_id": "first_stage",
+          "landing_guidance": true,
+          "enabled_modes": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "stage_id": "upper_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "recovery_capable_stages": [
+        "first_stage"
+      ],
+      "simulation_tuning": {
+        "dry_mass_kg": null,
+        "propellant_mass_kg": null,
+        "thrust_per_engine_n": null,
+        "specific_impulse_s": null,
+        "evidence_class": "GAME_TUNED_OR_UNKNOWN",
+        "note": "Mass split is a temporary gameplay proxy, not a published property."
+      },
+      "research": {
+        "repository": "SelfBot2004/Rocket-launch-game-research-data",
+        "family_folder": "requested_vehicles/neutron",
+        "source_documents": [
+          "technical_dossier.md",
+          "variant_comparison.md",
+          "variant_specifications.md",
+          "deep_technical_research.md"
+        ],
+        "variant_specific_notes": "Seven-engine concept; early body/fairing.",
+        "known_gaps": [
+          "stage wet/dry mass",
+          "usable propellant",
+          "engine Isp and thrust maps",
+          "mixture ratio and throttle envelope",
+          "detailed flight guidance and telemetry"
+        ]
+      }
+    },
+    {
+      "id": "neutron_revision_b_2022",
+      "name": "Neutron Revision B 2022",
+      "family": "neutron",
+      "variant_status": "development_concept",
+      "dimensions_m": {
+        "height": 42,
+        "diameter": 7
+      },
+      "published_launch_mass_kg": null,
+      "stages": [
+        {
+          "id": "first_stage",
+          "role": "recoverable_booster",
+          "engine": "Archimedes",
+          "engine_count": 9,
+          "thrust_each_n": null,
+          "propellant": "LOX/methane",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": true,
+          "guidance": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "id": "upper_stage",
+          "role": "upper_stage",
+          "engine": "variant-specific upper stage",
+          "engine_count": 1,
+          "thrust_each_n": null,
+          "propellant": "variant-specific",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "flight_types": [
+        "ORBITAL_DESIGN_TARGET"
+      ],
+      "autopilot_modes": [
+        "ASCENT_AND_STAGING",
+        "ORBITAL_INSERTION",
+        "BOOSTER_RECOVERY"
+      ],
+      "stage_guidance": [
+        {
+          "stage_id": "first_stage",
+          "landing_guidance": true,
+          "enabled_modes": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "stage_id": "upper_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "recovery_capable_stages": [
+        "first_stage"
+      ],
+      "simulation_tuning": {
+        "dry_mass_kg": null,
+        "propellant_mass_kg": null,
+        "thrust_per_engine_n": null,
+        "specific_impulse_s": null,
+        "evidence_class": "GAME_TUNED_OR_UNKNOWN",
+        "note": "Mass split is a temporary gameplay proxy, not a published property."
+      },
+      "research": {
+        "repository": "SelfBot2004/Rocket-launch-game-research-data",
+        "family_folder": "requested_vehicles/neutron",
+        "source_documents": [
+          "technical_dossier.md",
+          "variant_comparison.md",
+          "variant_specifications.md",
+          "deep_technical_research.md"
+        ],
+        "variant_specific_notes": "2022 redesign; wider body, nine engines, revised hinged fairing.",
+        "known_gaps": [
+          "stage wet/dry mass",
+          "usable propellant",
+          "engine Isp and thrust maps",
+          "mixture ratio and throttle envelope",
+          "detailed flight guidance and telemetry"
+        ]
+      }
+    },
+    {
+      "id": "neutron_revision_c_2025",
+      "name": "Neutron Revision C 2025 PUG",
+      "family": "neutron",
+      "variant_status": "development_design_not_flight_validated",
+      "dimensions_m": {
+        "height": 43,
+        "diameter": 7
+      },
+      "published_launch_mass_kg": 480000,
+      "stages": [
+        {
+          "id": "first_stage",
+          "role": "recoverable_booster",
+          "engine": "Archimedes",
+          "engine_count": 9,
+          "thrust_each_n": null,
+          "propellant": "LOX/methane",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": true,
+          "guidance": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "id": "upper_stage",
+          "role": "upper_stage",
+          "engine": "variant-specific upper stage",
+          "engine_count": 1,
+          "thrust_each_n": null,
+          "propellant": "variant-specific",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "flight_types": [
+        "ORBITAL_REUSABLE_TARGET",
+        "ORBITAL_EXPENDABLE_TARGET"
+      ],
+      "autopilot_modes": [
+        "ASCENT_AND_STAGING",
+        "ORBITAL_INSERTION",
+        "BOOSTER_RECOVERY"
+      ],
+      "stage_guidance": [
+        {
+          "stage_id": "first_stage",
+          "landing_guidance": true,
+          "enabled_modes": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "stage_id": "upper_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "recovery_capable_stages": [
+        "first_stage"
+      ],
+      "simulation_tuning": {
+        "dry_mass_kg": 86400,
+        "propellant_mass_kg": 393600,
+        "thrust_per_engine_n": null,
+        "specific_impulse_s": null,
+        "evidence_class": "GAME_TUNED_OR_UNKNOWN",
+        "note": "Mass split is a temporary gameplay proxy, not a published property."
+      },
+      "research": {
+        "repository": "SelfBot2004/Rocket-launch-game-research-data",
+        "family_folder": "requested_vehicles/neutron",
+        "source_documents": [
+          "technical_dossier.md",
+          "variant_comparison.md",
+          "variant_specifications.md",
+          "deep_technical_research.md"
+        ],
+        "variant_specific_notes": "2025 PUG: 7 m body, 5.5 m fairing, 13 t reusable/15 t expendable LEO target.",
+        "known_gaps": [
+          "stage wet/dry mass",
+          "usable propellant",
+          "engine Isp and thrust maps",
+          "mixture ratio and throttle envelope",
+          "detailed flight guidance and telemetry"
+        ]
+      }
+    },
+    {
+      "id": "electron_standard",
+      "name": "Electron standard orbital",
+      "family": "electron",
+      "variant_status": "flown_operational_reference",
+      "dimensions_m": {
+        "height": 18,
+        "diameter": 1.2
+      },
+      "published_launch_mass_kg": 13000,
+      "stages": [
+        {
+          "id": "first_stage",
+          "role": "first_stage",
+          "engine": "Rutherford sea-level",
+          "engine_count": 9,
+          "thrust_each_n": 21100,
+          "propellant": "LOX/RP-1",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "id": "upper_stage",
+          "role": "upper_stage",
+          "engine": "Rutherford Vacuum",
+          "engine_count": 1,
+          "thrust_each_n": null,
+          "propellant": "variant-specific",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "flight_types": [
+        "ORBITAL_INSERTION"
+      ],
+      "autopilot_modes": [
+        "ASCENT_AND_STAGING",
+        "ORBITAL_INSERTION"
+      ],
+      "stage_guidance": [
+        {
+          "stage_id": "first_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "stage_id": "upper_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "recovery_capable_stages": [],
+      "simulation_tuning": {
+        "dry_mass_kg": 2340,
+        "propellant_mass_kg": 10660,
+        "thrust_per_engine_n": 21100,
+        "specific_impulse_s": null,
+        "evidence_class": "GAME_TUNED_OR_UNKNOWN",
+        "note": "Mass split is a temporary gameplay proxy, not a published property."
+      },
+      "research": {
+        "repository": "SelfBot2004/Rocket-launch-game-research-data",
+        "family_folder": "requested_vehicles/electron",
+        "source_documents": [
+          "technical_dossier.md",
+          "variant_comparison.md",
+          "variant_specifications.md",
+          "deep_technical_research.md"
+        ],
+        "variant_specific_notes": "Two-stage carbon-composite rocket; electric-pump Rutherford.",
+        "known_gaps": [
+          "stage wet/dry mass",
+          "usable propellant",
+          "engine Isp and thrust maps",
+          "mixture ratio and throttle envelope",
+          "detailed flight guidance and telemetry"
+        ]
+      }
+    },
+    {
+      "id": "electron_kick_stage",
+      "name": "Electron with Kick Stage",
+      "family": "electron",
+      "variant_status": "flown_operational_reference",
+      "dimensions_m": {
+        "height": 18,
+        "diameter": 1.2
+      },
+      "published_launch_mass_kg": 13000,
+      "stages": [
+        {
+          "id": "first_stage",
+          "role": "first_stage",
+          "engine": "Rutherford sea-level",
+          "engine_count": 9,
+          "thrust_each_n": 21100,
+          "propellant": "LOX/RP-1",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "id": "upper_stage",
+          "role": "upper_stage",
+          "engine": "Rutherford Vacuum",
+          "engine_count": 1,
+          "thrust_each_n": null,
+          "propellant": "variant-specific",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "flight_types": [
+        "ORBITAL_INSERTION",
+        "MULTI_PLANE_DEPLOYMENT"
+      ],
+      "autopilot_modes": [
+        "ASCENT_AND_STAGING",
+        "ORBITAL_INSERTION",
+        "UPPER_STAGE_RESTART",
+        "KICK_STAGE_MANOEUVRE"
+      ],
+      "stage_guidance": [
+        {
+          "stage_id": "first_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "stage_id": "upper_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "recovery_capable_stages": [],
+      "simulation_tuning": {
+        "dry_mass_kg": 2340,
+        "propellant_mass_kg": 10660,
+        "thrust_per_engine_n": 21100,
+        "specific_impulse_s": null,
+        "evidence_class": "GAME_TUNED_OR_UNKNOWN",
+        "note": "Mass split is a temporary gameplay proxy, not a published property."
+      },
+      "research": {
+        "repository": "SelfBot2004/Rocket-launch-game-research-data",
+        "family_folder": "requested_vehicles/electron",
+        "source_documents": [
+          "technical_dossier.md",
+          "variant_comparison.md",
+          "variant_specifications.md",
+          "deep_technical_research.md"
+        ],
+        "variant_specific_notes": "Optional Curie Kick Stage; separate restartable transfer stage.",
+        "known_gaps": [
+          "stage wet/dry mass",
+          "usable propellant",
+          "engine Isp and thrust maps",
+          "mixture ratio and throttle envelope",
+          "detailed flight guidance and telemetry"
+        ]
+      }
+    },
+    {
+      "id": "electron_photon",
+      "name": "Electron with Photon spacecraft",
+      "family": "electron",
+      "variant_status": "flown_operational_reference",
+      "dimensions_m": {
+        "height": 18,
+        "diameter": 1.2
+      },
+      "published_launch_mass_kg": 13000,
+      "stages": [
+        {
+          "id": "first_stage",
+          "role": "first_stage",
+          "engine": "Rutherford sea-level",
+          "engine_count": 9,
+          "thrust_each_n": 21100,
+          "propellant": "LOX/RP-1",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "id": "upper_stage",
+          "role": "upper_stage",
+          "engine": "Rutherford Vacuum",
+          "engine_count": 1,
+          "thrust_each_n": null,
+          "propellant": "variant-specific",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "flight_types": [
+        "ORBITAL_INSERTION",
+        "HOSTED_PAYLOAD",
+        "INTERPLANETARY_SPACECRAFT"
+      ],
+      "autopilot_modes": [
+        "ASCENT_AND_STAGING",
+        "ORBITAL_INSERTION",
+        "PHOTON_SPACECRAFT_OPERATIONS"
+      ],
+      "stage_guidance": [
+        {
+          "stage_id": "first_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "stage_id": "upper_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "recovery_capable_stages": [],
+      "simulation_tuning": {
+        "dry_mass_kg": 2340,
+        "propellant_mass_kg": 10660,
+        "thrust_per_engine_n": 21100,
+        "specific_impulse_s": null,
+        "evidence_class": "GAME_TUNED_OR_UNKNOWN",
+        "note": "Mass split is a temporary gameplay proxy, not a published property."
+      },
+      "research": {
+        "repository": "SelfBot2004/Rocket-launch-game-research-data",
+        "family_folder": "requested_vehicles/electron",
+        "source_documents": [
+          "technical_dossier.md",
+          "variant_comparison.md",
+          "variant_specifications.md",
+          "deep_technical_research.md"
+        ],
+        "variant_specific_notes": "Photon is a spacecraft bus, not an extra rocket stage.",
+        "known_gaps": [
+          "stage wet/dry mass",
+          "usable propellant",
+          "engine Isp and thrust maps",
+          "mixture ratio and throttle envelope",
+          "detailed flight guidance and telemetry"
+        ]
+      }
+    },
+    {
+      "id": "electron_recovery",
+      "name": "Electron selected recovery mission",
+      "family": "electron",
+      "variant_status": "flown_historical",
+      "dimensions_m": {
+        "height": 18,
+        "diameter": 1.2
+      },
+      "published_launch_mass_kg": 13000,
+      "stages": [
+        {
+          "id": "first_stage",
+          "role": "recoverable_booster",
+          "engine": "Rutherford sea-level",
+          "engine_count": 9,
+          "thrust_each_n": 21100,
+          "propellant": "LOX/RP-1",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": true,
+          "guidance": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "id": "upper_stage",
+          "role": "upper_stage",
+          "engine": "Rutherford Vacuum",
+          "engine_count": 1,
+          "thrust_each_n": null,
+          "propellant": "variant-specific",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "flight_types": [
+        "ORBITAL_INSERTION",
+        "EXPERIMENTAL_BOOSTER_RECOVERY"
+      ],
+      "autopilot_modes": [
+        "ASCENT_AND_STAGING",
+        "ORBITAL_INSERTION",
+        "EXPERIMENTAL_BOOSTER_RECOVERY"
+      ],
+      "stage_guidance": [
+        {
+          "stage_id": "first_stage",
+          "landing_guidance": true,
+          "enabled_modes": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "stage_id": "upper_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "recovery_capable_stages": [
+        "first_stage"
+      ],
+      "simulation_tuning": {
+        "dry_mass_kg": 2340,
+        "propellant_mass_kg": 10660,
+        "thrust_per_engine_n": 21100,
+        "specific_impulse_s": null,
+        "evidence_class": "GAME_TUNED_OR_UNKNOWN",
+        "note": "Mass split is a temporary gameplay proxy, not a published property."
+      },
+      "research": {
+        "repository": "SelfBot2004/Rocket-launch-game-research-data",
+        "family_folder": "requested_vehicles/electron",
+        "source_documents": [
+          "technical_dossier.md",
+          "variant_comparison.md",
+          "variant_specifications.md",
+          "deep_technical_research.md"
+        ],
+        "variant_specific_notes": "Selected recovery-capable missions only; not universal helicopter catch.",
+        "known_gaps": [
+          "stage wet/dry mass",
+          "usable propellant",
+          "engine Isp and thrust maps",
+          "mixture ratio and throttle envelope",
+          "detailed flight guidance and telemetry"
+        ]
+      }
+    },
+    {
+      "id": "haste",
+      "name": "HASTE suborbital derivative",
+      "family": "electron",
+      "variant_status": "flown_operational_reference",
+      "dimensions_m": {
+        "height": 18,
+        "diameter": 1.2
+      },
+      "published_launch_mass_kg": null,
+      "stages": [
+        {
+          "id": "first_stage",
+          "role": "first_stage",
+          "engine": "Rutherford sea-level",
+          "engine_count": 9,
+          "thrust_each_n": 21100,
+          "propellant": "LOX/RP-1",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "id": "upper_stage",
+          "role": "upper_stage",
+          "engine": "Rutherford Vacuum",
+          "engine_count": 1,
+          "thrust_each_n": null,
+          "propellant": "variant-specific",
+          "wet_mass_kg": null,
+          "dry_mass_kg": null,
+          "usable_propellant_kg": null,
+          "landing_guidance": false,
+          "guidance": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "flight_types": [
+        "HYPERSONIC_SUBORBITAL_TEST"
+      ],
+      "autopilot_modes": [
+        "ASCENT_AND_STAGING",
+        "SUBORBITAL_TEST_GUIDANCE"
+      ],
+      "stage_guidance": [
+        {
+          "stage_id": "first_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "ASCENT_GUIDANCE",
+            "STAGING"
+          ]
+        },
+        {
+          "stage_id": "upper_stage",
+          "landing_guidance": false,
+          "enabled_modes": [
+            "UPPER_STAGE_BURN",
+            "ORBITAL_INSERTION"
+          ]
+        }
+      ],
+      "recovery_capable_stages": [],
+      "simulation_tuning": {
+        "dry_mass_kg": null,
+        "propellant_mass_kg": null,
+        "thrust_per_engine_n": 21100,
+        "specific_impulse_s": null,
+        "evidence_class": "GAME_TUNED_OR_UNKNOWN",
+        "note": "Mass split is a temporary gameplay proxy, not a published property."
+      },
+      "research": {
+        "repository": "SelfBot2004/Rocket-launch-game-research-data",
+        "family_folder": "requested_vehicles/electron",
+        "source_documents": [
+          "technical_dossier.md",
+          "variant_comparison.md",
+          "variant_specifications.md",
+          "deep_technical_research.md"
+        ],
+        "variant_specific_notes": "Suborbital hypersonic test; no orbital insertion.",
+        "known_gaps": [
+          "stage wet/dry mass",
+          "usable propellant",
+          "engine Isp and thrust maps",
+          "mixture ratio and throttle envelope",
+          "detailed flight guidance and telemetry"
+        ]
+      }
+    }
+  ],
+  "flight_type_definitions": [
+    {
+      "id": "ORBITAL_INSERTION",
+      "label": "Orbital insertion"
+    },
+    {
+      "id": "LUNAR_INJECTION",
+      "label": "Lunar injection"
+    },
+    {
+      "id": "SUBORBITAL_TEST",
+      "label": "Suborbital test"
+    },
+    {
+      "id": "CREWED_SUBORBITAL",
+      "label": "Crewed suborbital"
+    },
+    {
+      "id": "PAYLOAD_SUBORBITAL",
+      "label": "Payload suborbital"
+    },
+    {
+      "id": "HYPERSONIC_SUBORBITAL_TEST",
+      "label": "Hypersonic suborbital test"
+    },
+    {
+      "id": "BALLISTIC_TEST",
+      "label": "Ballistic test"
+    },
+    {
+      "id": "CREWED_ORBITAL_INSERTION",
+      "label": "Crewed orbital insertion"
+    },
+    {
+      "id": "FREGAT_TRANSFER",
+      "label": "Fregat transfer"
+    },
+    {
+      "id": "BOOSTER_RECOVERY",
+      "label": "Booster recovery"
+    },
+    {
+      "id": "BOOSTER_RECOVERY_TEST",
+      "label": "Booster recovery test"
+    },
+    {
+      "id": "SIDE_BOOSTER_RECOVERY",
+      "label": "Side booster recovery"
+    },
+    {
+      "id": "CENTRE_CORE_RECOVERY",
+      "label": "Centre core recovery"
+    },
+    {
+      "id": "FULLY_EXPENDABLE",
+      "label": "Fully expendable"
+    },
+    {
+      "id": "CAPSULE_ABORT_TEST",
+      "label": "Capsule abort test"
+    },
+    {
+      "id": "ORBITAL_DESIGN_TARGET",
+      "label": "Orbital design target"
+    },
+    {
+      "id": "ORBITAL_REUSABLE_TARGET",
+      "label": "Reusable orbital design target"
+    },
+    {
+      "id": "ORBITAL_EXPENDABLE_TARGET",
+      "label": "Expendable orbital design target"
+    },
+    {
+      "id": "MULTI_PLANE_DEPLOYMENT",
+      "label": "Multi-plane deployment"
+    },
+    {
+      "id": "HOSTED_PAYLOAD",
+      "label": "Hosted payload"
+    },
+    {
+      "id": "INTERPLANETARY_SPACECRAFT",
+      "label": "Interplanetary spacecraft"
+    },
+    {
+      "id": "EXPERIMENTAL_BOOSTER_RECOVERY",
+      "label": "Experimental booster recovery"
+    }
+  ],
+  "autopilot_mode_definitions": [
+    {
+      "id": "ASCENT_AND_STAGING",
+      "label": "Ascent + staging",
+      "landing_guidance": false
+    },
+    {
+      "id": "ORBITAL_INSERTION",
+      "label": "Orbital insertion",
+      "landing_guidance": false
+    },
+    {
+      "id": "UPPER_STAGE_RESTART",
+      "label": "Upper-stage restart",
+      "landing_guidance": false
+    },
+    {
+      "id": "BOOSTER_RECOVERY",
+      "label": "Booster return + landing",
+      "landing_guidance": true
+    },
+    {
+      "id": "MULTI_CORE_RECOVERY",
+      "label": "Independent multi-core recovery",
+      "landing_guidance": true
+    },
+    {
+      "id": "CAPSULE_PARACHUTE",
+      "label": "Capsule parachute descent",
+      "landing_guidance": false
+    },
+    {
+      "id": "CAPSULE_ABORT",
+      "label": "Capsule abort",
+      "landing_guidance": false
+    },
+    {
+      "id": "BALLISTIC_GUIDANCE",
+      "label": "Ballistic guidance",
+      "landing_guidance": false
+    },
+    {
+      "id": "KORD_ENGINE_MONITORING",
+      "label": "KORD engine monitoring",
+      "landing_guidance": false
+    },
+    {
+      "id": "CREWED_LAUNCH_MONITORING",
+      "label": "Crew launch monitoring",
+      "landing_guidance": false
+    },
+    {
+      "id": "SUBORBITAL_TEST_GUIDANCE",
+      "label": "Suborbital test guidance",
+      "landing_guidance": false
+    },
+    {
+      "id": "KICK_STAGE_MANOEUVRE",
+      "label": "Kick Stage manoeuvre",
+      "landing_guidance": false
+    },
+    {
+      "id": "PHOTON_SPACECRAFT_OPERATIONS",
+      "label": "Photon spacecraft operations",
+      "landing_guidance": false
+    },
+    {
+      "id": "EXPERIMENTAL_BOOSTER_RECOVERY",
+      "label": "Experimental booster recovery",
+      "landing_guidance": true
+    },
+    {
+      "id": "STARSHIP_FULL",
+      "label": "Starship belly-flop / flip / landing",
+      "landing_guidance": true
+    }
+  ]
+}
