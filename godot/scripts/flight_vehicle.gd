@@ -1019,9 +1019,13 @@ func _execute_profile_event(event: Dictionary) -> void:
 			for i in range(engine_running.size()): engine_running[i] = true
 			autopilot_phase = "LANDING"
 		"CAPSULE_LANDED":
-			shutdown_all_engines()
-			autopilot_phase = "LANDED"
-			touchdown_detected = true
+			if selected_variant_id.begins_with("new_shepard_"):
+				capsule_landed = true
+				capsule_return_active = false
+			else:
+				shutdown_all_engines()
+				autopilot_phase = "LANDED"
+				touchdown_detected = true
 		"BOOSTER_CAPTURE", "SHIP_CAPTURE", "HELICOPTER_CAPTURE":
 			pass
 		"BOOSTBACK_CUTOFF":
@@ -1050,13 +1054,7 @@ func _execute_profile_event(event: Dictionary) -> void:
 			else:
 				shutdown_all_engines()
 				autopilot_phase = "PARACHUTE_DESCENT"
-		"CAPSULE_LANDED":
-			if selected_variant_id.begins_with("new_shepard_"):
-				capsule_landed = true
-				capsule_return_active = false
-			else:
-				autopilot_phase = "LANDED"
-				touchdown_detected = true
+
 		"ORBIT_INSERTION":
 			orbital_insertion_complete = true
 		"LUNAR_INJECTION":
