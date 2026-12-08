@@ -794,7 +794,12 @@ func _refresh_plan_autopilot_options() -> void:
 			elif suborbital_flight and mode_id in ["ASCENT_AND_STAGING","SUBORBITAL_TEST_GUIDANCE"]:
 				filtered.append(mode_id)
 			elif not recovery_flight and not capsule_flight and not ballistic_flight and not suborbital_flight:
-				filtered.append(mode_id)
+				if flight_id == "ORBITAL_REUSABLE_TARGET" and mode_id == "BOOSTER_RECOVERY_DESIGN":
+					filtered.append(mode_id)
+				elif flight_id == "ORBITAL_EXPENDABLE_TARGET" and mode_id != "BOOSTER_RECOVERY_DESIGN" and mode_id not in ["BOOSTER_RECOVERY","MULTI_CORE_RECOVERY","EXPERIMENTAL_BOOSTER_RECOVERY","CAPSULE_PARACHUTE","CAPSULE_ABORT"]:
+					filtered.append(mode_id)
+				elif flight_id not in ["ORBITAL_REUSABLE_TARGET","ORBITAL_EXPENDABLE_TARGET"] and mode_id not in ["BOOSTER_RECOVERY","MULTI_CORE_RECOVERY","EXPERIMENTAL_BOOSTER_RECOVERY","BOOSTER_RECOVERY_DESIGN","CAPSULE_PARACHUTE","CAPSULE_ABORT"]:
+					filtered.append(mode_id)
 		available = filtered
 	plan_autopilot_selector.clear()
 	plan_autopilot_ids.clear()
