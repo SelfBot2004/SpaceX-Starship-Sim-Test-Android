@@ -533,6 +533,111 @@
         "nasa_oig",
         "nasa_hls_2026"
       ]
+    },
+    {
+      "id": "saturn_v_apollo_11",
+      "name": "Saturn V — Apollo 11 configuration",
+      "family": "saturn_v",
+      "role": "launch_vehicle",
+      "historical_status": "flown",
+      "playability": "recommended",
+      "dimensions": {
+        "height_m": {
+          "value": 85.6,
+          "unit": "m",
+          "evidence_class": "DOCUMENTED",
+          "source_ids": [
+            "nasa_apollo_11_presskit"
+          ]
+        },
+        "diameter_m": {
+          "value": 10.1,
+          "unit": "m",
+          "evidence_class": "DOCUMENTED",
+          "source_ids": [
+            "nasa_apollo_11_presskit"
+          ]
+        }
+      },
+      "propulsion": {
+        "engine_family": "f1",
+        "engine_count": 5,
+        "arrangement": "five_engine_first_stage_cluster",
+        "source_ids": [
+          "nasa_apollo_11_presskit"
+        ]
+      },
+      "stage_stack": [
+        {
+          "stage_id": "s_ic",
+          "name": "S-IC first stage",
+          "sequence": 1,
+          "height_m": 42.1,
+          "diameter_m": 10.1,
+          "fueled_mass_kg": 2278225,
+          "dry_mass_kg": 130975,
+          "engine_family": "f1",
+          "engine_count": 5,
+          "propellants": [
+            "LOX",
+            "RP-1"
+          ],
+          "source_ids": [
+            "nasa_apollo_11_presskit"
+          ]
+        },
+        {
+          "stage_id": "s_ii",
+          "name": "S-II second stage",
+          "sequence": 2,
+          "height_m": 24.8,
+          "diameter_m": 10.1,
+          "fueled_mass_kg": 480436,
+          "dry_mass_kg": 36251,
+          "engine_family": "j2",
+          "engine_count": 5,
+          "propellants": [
+            "LOX",
+            "LH2"
+          ],
+          "source_ids": [
+            "nasa_apollo_11_presskit"
+          ]
+        },
+        {
+          "stage_id": "s_ivb",
+          "name": "S-IVB third stage",
+          "sequence": 3,
+          "height_m": 17.8,
+          "diameter_m": 6.6,
+          "fueled_mass_kg": 118170,
+          "dry_mass_kg": 11340,
+          "engine_family": "j2",
+          "engine_count": 1,
+          "propellants": [
+            "LOX",
+            "LH2"
+          ],
+          "restart_capability": "mission_profile_controlled",
+          "source_ids": [
+            "nasa_apollo_11_presskit"
+          ]
+        }
+      ],
+      "guidance": {
+        "instrument_unit": "apollo_inertial_guidance",
+        "source_ids": [
+          "nasa_apollo_11_presskit"
+        ]
+      },
+      "recovery_modes": [
+        "expendable_stage_disposal",
+        "orbital_third_stage_disposal"
+      ],
+      "source_ids": [
+        "nasa_apollo_11_presskit"
+      ],
+      "notes": "Apollo 11 nominal configuration. Stage dimensions and masses are converted from the Apollo 11 Press Kit; small differences may exist due to rounding and launch-specific configuration. Do not treat this record as every Saturn V mission configuration."
     }
   ]
 }
