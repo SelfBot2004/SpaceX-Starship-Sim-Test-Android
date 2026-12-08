@@ -6,6 +6,7 @@ const FlightAutopilot = preload("res://simulation/autopilot.gd")
 const FlightPlanModel = preload("res://simulation/flight_plan.gd")
 const FlightViewScript = preload("res://app/flight_view.gd")
 const ContentRegistryModel = preload("res://simulation/content_registry.gd")
+const TestScenarioRegistryModel = preload("res://simulation/test_scenario_registry.gd")
 
 var simulator
 var content_registry = ContentRegistryModel.new()
@@ -34,6 +35,9 @@ var time_warp_levels: Array[float] = [1.0, 2.0, 5.0, 10.0]
 var time_warp_index := 0
 var fixed_step_accumulator := 0.0
 var last_sample: Dictionary = {}
+var test_scenario_registry = TestScenarioRegistryModel.new()
+var test_scenario_input: OptionButton
+var active_test_scenario_id := ""
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED and is_node_ready():
@@ -193,11 +197,30 @@ func _build_playable_console() -> void:
 	time_warp_button = _add_button(primary_actions, "TIME 1X", _on_cycle_time_warp)
 	pause_button = _add_button(primary_actions, "PAUSE", _on_toggle_pause)
 
+	var test_scenario_row := HFlowContainer.new()
+	test_scenario_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	controls.add_child(test_scenario_row)
+	var test_scenario_label := Label.new()
+	test_scenario_label.text = "QA TEST SCENARIOS"
+	test_scenario_row.add_child(test_scenario_label)
+	test_scenario_input = OptionButton.new()
+	test_scenario_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for scenario in test_scenario_registry.scenario_list():
+		test_scenario_input.add_item(str(scenario.get("title", scenario.get("id", "Scenario"))))
+		test_scenario_input.set_item_metadata(test_scenario_input.item_count - 1, str(scenario.get("id", "")))
+	test_scenario_input.item_selected.connect(_on_test_scenario_selected)
+	if test_scenario_input.item_count > 0:
+		test_scenario_input.select(0)
+	test_scenario_row.add_child(test_scenario_input)
+	_add_button(test_scenario_row, "LOAD SCENARIO", _on_load_test_scenario)
+	_add_button(test_scenario_row, "RESET SCENARIO", _on_reset_test_scenario)
+
 	var recovery_actions := HFlowContainer.new()
 	recovery_actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	controls.add_child(recovery_actions)
 	_add_button(recovery_actions, "SHIP ENTRY", _on_ship_entry)
 	_add_button(recovery_actions, "BOOSTER RETURN", _on_booster_return)
+	_add_button(recovery_actions, "ATTEMPT BOOSTER CATCH", _on_booster_tower_catch)
 	_add_button(recovery_actions, "ENGINE OUT", _on_engine_out)
 	_add_button(recovery_actions, "SAVE FLIGHT", _on_save_flight)
 	_add_button(recovery_actions, "LOAD FLIGHT", _on_load_flight)
@@ -567,6 +590,80 @@ func _on_booster_return() -> void:
 		status_label.text = "BOOSTER RETURN GUIDANCE ACTIVE — EXPERIMENTAL"
 	else:
 		status_label.text = "NO DETACHED BOOSTER AVAILABLE"
+
+func _on_booster_tower_catch() -> void:
+	if not simulator.has_feature("base.feature.tower_catch"):
+		status_label.text = "TOWER CATCH NOT INCLUDED IN THIS LOADOUT"
+		return
+	var result: Dictionary = simulator.attempt_booster_tower_catch()
+	if bool(result.get("accepted", false)):
+		status_label.text = "SUPER HEAVY CAUGHT AT %s" % ("PAD 1 / TOWER 1" if simulator.selected_booster_tower_id == "tower_1_pad_1" else "PAD 2 / TOWER 2")
+	else:
+		status_label.text = "BOOSTER CATCH REJECTED — %s" % str(result.get("reasons", []))
+
+func _on_test_scenario_selected(_index: int) -> void:
+	if test_scenario_input == null or test_scenario_input.selected < 0:
+		return
+	var scenario_id := str(test_scenario_input.get_item_metadata(test_scenario_input.selected))
+	var definition: Dictionary = test_scenario_registry.get_scenario(scenario_id)
+	status_label.text = "QA SCENARIO SELECTED — %s — PRESS LOAD SCENARIO" % str(definition.get("title", scenario_id))
+
+func _on_load_test_scenario() -> void:
+	if test_scenario_input == null or test_scenario_input.selected < 0:
+		status_label.text = "SELECT A QA SCENARIO FIRST"
+		return
+	var scenario_id := str(test_scenario_input.get_item_metadata(test_scenario_input.selected))
+	_apply_test_scenario(scenario_id)
+
+func _on_reset_test_scenario() -> void:
+	if active_test_scenario_id.is_empty():
+		status_label.text = "NO ACTIVE QA SCENARIO TO RESET"
+		return
+	_apply_test_scenario(active_test_scenario_id)
+
+func _apply_test_scenario(scenario_id: String) -> void:
+	var snapshot: Dictionary = test_scenario_registry.build_snapshot(scenario_id)
+	if snapshot.is_empty() or not test_scenario_registry.validate_snapshot(snapshot):
+		status_label.text = "QA SCENARIO COULD NOT BE BUILT OR VALIDATED"
+		return
+	var restored = FlightSimulator.new()
+	if not restored.from_dict(snapshot.state):
+		status_label.text = "QA SCENARIO STATE COULD NOT BE RESTORED"
+		return
+	simulator = restored
+	flight_view.set("simulator", simulator)
+	active_test_scenario_id = scenario_id
+	autopilot_enabled = simulator.plan_running or simulator.autopilot.mode != FlightAutopilot.Mode.OFF or simulator.entry_guidance_active or simulator.orbital_guidance_active or simulator.landing_guidance_active or simulator.booster_recovery_active
+	fixed_step_accumulator = 0.0
+	time_warp_index = 0
+	simulation_paused = false
+	if throttle_control != null:
+		throttle_control.set_block_signals(true)
+		throttle_control.value = 0.0
+		throttle_control.set_block_signals(false)
+	if pitch_control != null:
+		pitch_control.set_block_signals(true)
+		pitch_control.value = rad_to_deg(simulator.vehicle.attitude_rad)
+		pitch_control.set_block_signals(false)
+	if gimbal_control != null:
+		gimbal_control.set_block_signals(true)
+		gimbal_control.value = 0.0
+		gimbal_control.set_block_signals(false)
+	if roll_control != null:
+		roll_control.set_block_signals(true)
+		roll_control.value = 0.0
+		roll_control.set_block_signals(false)
+	if time_warp_button != null:
+		time_warp_button.text = "TIME 1X"
+	if pause_button != null:
+		pause_button.text = "PAUSE"
+	if engine_button != null:
+		var active_stage = simulator.stack.active_stage()
+		engine_button.text = "ENGINES LIVE" if active_stage != null and active_stage.engines_ignited else "IGNITE"
+	_sync_tower_selection_controls()
+	last_sample = simulator.vehicle.telemetry()
+	_update_telemetry(last_sample)
+	status_label.text = "QA SCENARIO LOADED — %s — RESET RETURNS TO THIS STATE" % str(snapshot.get("title", scenario_id))
 
 func _on_ship_tower_catch() -> void:
 	if not simulator.has_feature("base.feature.tower_catch"):
