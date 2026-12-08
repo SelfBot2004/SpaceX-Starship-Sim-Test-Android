@@ -903,8 +903,21 @@ func update_telemetry(data:Dictionary) -> void:
 	if int(data.get("world_slot",0)) > 0:
 		phase_text += "  /  WORLD %d · %s" % [int(data.get("world_slot",0)),str(data.get("world_name",""))]
 	phase_text += "  /  KENNEDY" if str(data.get("launch_site_id","STARBASE")) == "KENNEDY" else "  /  STARBASE"
-	phase_text += "  /  V3 EXTERIOR" if bool(data.get("external_model_loaded",false)) else "  /  PROCEDURAL FALLBACK"
-	phase_text += "  /  RAPTOR 3 MESH" if bool(data.get("external_raptor_loaded",false)) else "  /  PROCEDURAL RAPTORS"
+	var family := str(data.get("vehicle_family","starship"))
+	if family == "starship":
+		phase_text += "  /  V3 EXTERIOR" if bool(data.get("external_model_loaded",false)) else "  /  PROCEDURAL FALLBACK"
+		phase_text += "  /  RAPTOR 3 MESH" if bool(data.get("external_raptor_loaded",false)) else "  /  PROCEDURAL RAPTORS"
+	else:
+		phase_text += "  /  " + str(data.get("vehicle_variant_name",data.get("vehicle_variant_id","VEHICLE")))
+		phase_text += "  /  STAGE " + str(data.get("active_stage_id",""))
+	if family == "saturn":
+		phase_text += "  /  LVDC " + str(data.get("saturn_guidance_mode",""))
+		if bool(data.get("mach_1_reached",false)): phase_text += "  /  MACH 1"
+		if bool(data.get("max_q_reached",false)): phase_text += "  /  MAX-Q"
+	if bool(data.get("capsule_separated",false)):
+		phase_text += "  /  CAPSULE SEPARATED"
+		if bool(data.get("capsule_parachute_deployed",false)): phase_text += " / CAPSULE PARACHUTE"
+		if bool(data.get("capsule_landed",false)): phase_text += " / CAPSULE LANDED"
 	if str(data.get("flight_plan_type","SUBORBITAL")) == "ORBITAL":
 		phase_text += "  /  ORBITAL %.0f km" % (float(data.get("altitude_m",0.0))/1000.0)
 		if bool(data.get("orbital_insertion_complete",false)):
