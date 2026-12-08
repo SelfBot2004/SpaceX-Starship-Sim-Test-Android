@@ -91,20 +91,22 @@ func _run() -> void:
 
 func _build_schedule(categories: Array, requested_runs: int) -> Array[String]:
 	var schedule: Array[String] = []
-	for category_variant in categories:
-		var category: Dictionary = category_variant
-		for count in range(int(category.get("runs", 0))):
-			schedule.append(str(category.get("id", "unspecified")))
+	var round_index := 0
 	while schedule.size() < requested_runs:
+		for category_variant in categories:
+			var category: Dictionary = category_variant
+			if round_index < int(category.get("runs", 0)) and schedule.size() < requested_runs:
+				schedule.append(str(category.get("id", "unspecified")))
+		round_index += 1
+	if schedule.is_empty():
 		schedule.append("seeded_random_regression")
-	if schedule.size() > requested_runs:
-		schedule.resize(requested_runs)
 	return schedule
 
 func _execute_run(category: String, seed: int) -> Dictionary:
 	var started := Time.get_ticks_msec()
 	rng.seed = seed
 	var issues: Array[String] = []
+	var critical_failure := false
 	var sim = Simulator.new()
 	var scene_instance: Node
 	if category in ["startup_scene", "ui_controls_smoke", "flight_view_camera_presence"]:
@@ -125,7 +127,9 @@ func _execute_run(category: String, seed: int) -> Dictionary:
 				_check(scene_instance.get_node_or_null("FlightControls") != null, "Flight controls remain reachable", issues)
 			else:
 				_check(scene_instance.get_node_or_null("FlightView") != null, "Flight visualisation host exists", issues)
-				_check(get_root().content_scale_size.x < get_root().content_scale_size.y, "Logical viewport is portrait", issues)
+				var viewport_width := int(ProjectSettings.get_setting("display/window/size/viewport_width", 720))
+				var viewport_height := int(ProjectSettings.get_setting("display/window/size/viewport_height", 1280))
+				_check(viewport_width < viewport_height, "Logical viewport is portrait", issues)
 		var elapsed_scene := Time.get_ticks_msec() - started
 		if elapsed_scene > 15000:
 			issues.append("Scene smoke exceeded 15 second wall-clock budget")
@@ -162,12 +166,14 @@ func _execute_run(category: String, seed: int) -> Dictionary:
 			roll = sin(float(step_index) * 0.02)
 		if step_index == 0:
 			sim.ignite_active_stage(throttle)
+		await create_timer(1.0 / 60.0).timeout
 		var sample: Dictionary = sim.step(1.0 / 60.0, throttle, pitch, roll)
 		var altitude := float(sample.get("altitude_m", NAN))
 		var mass := float(sample.get("mass_kg", NAN))
 		var propellant := float(sample.get("propellant_kg", NAN))
 		if not is_finite(altitude) or not is_finite(mass) or not is_finite(propellant):
 			issues.append("Non-finite telemetry at simulation step %d" % step_index)
+			critical_failure = true
 			break
 		if mass < sim.vehicle.dry_mass_kg - 0.01:
 			issues.append("Vehicle mass fell below dry mass")
@@ -187,7 +193,7 @@ func _execute_run(category: String, seed: int) -> Dictionary:
 		"simulated_seconds": duration_s,
 		"steps": steps,
 		"status": "PASS" if issues.is_empty() else "FAIL",
-		"severity": "CRITICAL" if issues.has("Non-finite telemetry at simulation step %d" % maxi(0, steps - 1)) else "HIGH" if not issues.is_empty() else "NONE",
+		"severity": "CRITICAL" if critical_failure else "HIGH" if not issues.is_empty() else "NONE",
 		"issues": issues,
 		"wall_time_ms": elapsed
 	}
