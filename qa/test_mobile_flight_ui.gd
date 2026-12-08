@@ -23,6 +23,13 @@ func _run() -> void:
 	if action != null and action.text != "ENGAGE AUTOPILOT":
 		failures.append("Contextual action offered stage separation prematurely on the launch pad")
 	var simulator = root.get("simulator")
+	root.call("_on_toggle_autopilot")
+	root.call("_process", 1.0 / 60.0)
+	if not bool(root.get("autopilot_enabled")) or simulator.autopilot.mode == 0:
+		failures.append("Standalone autopilot disengaged immediately after its first simulation step")
+	root.call("_on_manual_control_changed", 0.5)
+	if not simulator.manual_override or simulator.autopilot.mode != 0:
+		failures.append("Manual thumb input did not suspend standalone autopilot")
 	simulator.vehicle.position_m.y = 60000.0
 	root.call("_refresh_context_action")
 	if action != null and action.text != "SEPARATE STAGE":
