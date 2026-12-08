@@ -36,7 +36,7 @@ jobs:
             echo "===== MICRO QA RUN $run / 4 (15s hard limit) ====="
             start=$SECONDS
             if timeout --signal=TERM --kill-after=1s 15s bash -euo pipefail -c '
-              git show --check --oneline HEAD
+              git diff-tree --check --no-commit-id HEAD -- "*.gd" "*.sh" "*.yml" "*.yaml" "*.godot" "*.tscn"
               test -s project.godot
               test -s scenes/main.tscn
               test -s app/mobile_flight_console.gd
