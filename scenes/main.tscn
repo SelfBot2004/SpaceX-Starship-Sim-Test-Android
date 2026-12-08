@@ -1,8 +1,8 @@
 [gd_scene load_steps=2 format=3]
 
-[ext_resource type="Script" path="res://app/mobile_flight_console.gd" id="1"]
+[ext_resource type="Script" path="res://app/main_menu.gd" id="1"]
 
-[node name="Application" type="Control"]
+[node name="MainMenu" type="Control"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -17,29 +17,3 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 color = Color(0.018, 0.025, 0.04, 1)
-
-[node name="Center" type="CenterContainer" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-
-[node name="Content" type="VBoxContainer" parent="Center"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="Title" type="Label" parent="Center/Content"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 32
-text = "ASTERION LAUNCH SIMULATOR"
-horizontal_alignment = 1
-
-[node name="Status" type="Label" parent="Center/Content"]
-layout_mode = 2
-text = "2D ROCKET FLIGHT TESTBED"
-horizontal_alignment = 1
-
-[node name="Build" type="Label" parent="Center/Content"]
-layout_mode = 2
-text = "BUILD 0.2.0  /  INITIALISING"
-horizontal_alignment = 1
