@@ -676,7 +676,7 @@ func _build_plan_flight_window() -> void:
 	plan_autopilot_selector = OptionButton.new()
 	stack.add_child(plan_autopilot_selector)
 	plan_profile_summary = Label.new()
-	plan_profile_summary.custom_minimum_size.y = 96.0
+	plan_profile_summary.custom_minimum_size.y = 156.0
 	plan_profile_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	plan_profile_summary.add_theme_color_override("font_color",Color(0.76,0.82,0.86))
 	stack.add_child(plan_profile_summary)
@@ -813,7 +813,9 @@ func _on_plan_flight_type_changed() -> void:
 	var vehicle_id := plan_vehicle_ids[plan_vehicle_selector.selected] if plan_vehicle_ids.size() > plan_vehicle_selector.selected else "starship_v3_solo_bellyflop_test"
 	var flight_id := plan_flight_type_ids[plan_type_selector.selected]
 	var profile := FlightSequenceCatalog.load_variant_profile(vehicle_id,flight_id)
-	var profile_altitude := float(profile.get("target_altitude_m",0.0))
+	var profile_altitude := 0.0
+	var raw_profile_altitude: Variant = profile.get("target_altitude_m",null)
+	if typeof(raw_profile_altitude) == TYPE_FLOAT or typeof(raw_profile_altitude) == TYPE_INT: profile_altitude = float(raw_profile_altitude)
 	plan_altitude_slider.value = clampf(profile_altitude,plan_altitude_slider.min_value,plan_altitude_slider.max_value) if profile_altitude > 0.0 else (150000.0 if orbital else 6000.0)
 
 
@@ -847,6 +849,29 @@ func _update_plan_profile_summary() -> void:
 		var manoeuvre_names := PackedStringArray()
 		for manoeuvre in manoeuvres.slice(0,4): manoeuvre_names.append(str(manoeuvre).replace("_"," "))
 		summary += "\nVEHICLE-SPECIFIC: " + ", ".join(manoeuvre_names)
+	var telemetry: Array = template.get("telemetry_samples",[])
+	var telemetry_lines := PackedStringArray()
+	for sample in telemetry:
+		if telemetry_lines.size() >= 2: break
+		if sample.get("altitude_m",null) == null: continue
+		var time_text := ""
+		if sample.get("t_plus_s",null) != null:
+			var sample_time := int(sample.get("t_plus_s",0))
+			time_text = "T+%02d:%02d " % [int(sample_time/60),sample_time%60]
+		var line := time_text + "%.1f km" % (float(sample.get("altitude_m",0.0))/1000.0)
+		if sample.get("space_fixed_velocity_m_s",null) != null: line += " / %.2f km/s" % (float(sample.get("space_fixed_velocity_m_s",0.0))/1000.0)
+		if sample.get("dynamic_pressure_pa",null) != null: line += " / Q %.1f kPa" % (float(sample.get("dynamic_pressure_pa",0.0))/1000.0)
+		telemetry_lines.append(line)
+	if not telemetry_lines.is_empty(): summary += "\nTELEMETRY: " + "  |  ".join(telemetry_lines)
+	var mass_points: Array = template.get("mass_checkpoints",[])
+	if not mass_points.is_empty():
+		var ignition_mass := float(mass_points[0].get("total_vehicle_mass_kg",0.0))/1000.0
+		var separation_mass := 0.0
+		for mass_point in mass_points:
+			if str(mass_point.get("event","")).contains("S_IC_S_II_SEPARATION"):
+				separation_mass = float(mass_point.get("post_separation_upper_stack_mass_kg",0.0))/1000.0
+				break
+		if separation_mass > 0.0: summary += "\nMASS: %.1f t at ignition → %.1f t after S-IC separation" % [ignition_mass,separation_mass]
 	plan_profile_summary.text = summary
 
 
