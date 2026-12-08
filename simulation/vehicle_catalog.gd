@@ -210,7 +210,7 @@ func runtime_readiness(variant_id: String) -> Dictionary:
 		var component_id := str(instance.get("component_id", ""))
 		var component: Dictionary = components.get(component_id, {})
 		var component_type := str(component.get("component_type", "")).to_lower()
-		if not ["stage", "spacecraft_stage", "booster"].has(component_type):
+		if not ["stage", "spacecraft_stage", "booster", "booster_stage", "reusable_booster", "strap_on_booster", "orbital_transfer_stage"].has(component_type):
 			continue
 		var count := int(instance.get("count", 0))
 		var dry_mass: Variant = component.get("dry_mass_kg", null)
