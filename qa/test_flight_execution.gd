@@ -160,6 +160,7 @@ func _run() -> void:
 	plan_sim.step(1.0 / 60.0)
 	_check(not plan_sim.plan_running, "Plan advances through altitude trigger to terminal cutoff")
 	_check(not plan_sim.stack.active_stage().engines_ignited, "Plan cutoff shuts down active-stage engines")
+	_check(is_equal_approx(plan_sim.stack.active_stage().throttle, 0.0) and is_equal_approx(plan_sim.vehicle.last_throttle_command, 0.0), "Plan cutoff clears both stage throttle and achieved-throttle telemetry")
 	var idle_plan_sim := Simulator.new()
 	idle_plan_sim.flight_plan.steps = [{"id": "idle_vertical", "action": "AUTOPILOT_VERTICAL", "target_altitude_m": 0.0, "enabled": true}, {"id": "idle_cutoff", "action": "CUTOFF", "enabled": true}]
 	idle_plan_sim.vehicle.position_m.y = 1000.0
@@ -195,6 +196,7 @@ func _run() -> void:
 	var restored_guidance_sim := Simulator.new()
 	_check(restored_guidance_sim.from_dict(guidance_snapshot_sim.to_dict()), "Autopilot controller state restores with flight snapshot")
 	_check(is_equal_approx(restored_guidance_sim.autopilot.previous_throttle, 0.75) and is_equal_approx(restored_guidance_sim.autopilot.integral_error, 0.2), "Autopilot throttle slew and integral state survive save/load")
+	_check(restored_guidance_sim.vehicle.powered and is_equal_approx(restored_guidance_sim.vehicle.last_throttle_command, 0.75), "Restored engine ignition and achieved throttle agree with the active stage")
 	_check(restored_guidance_sim.flight_recorder.events.size() == 1 and restored_guidance_sim.flight_recorder.events[0].event == "FLIGHT_SNAPSHOT_LOADED", "Loading a snapshot starts a clean telemetry session with an explicit marker")
 	var inconsistent_snapshot: Dictionary = guidance_snapshot_sim.to_dict()
 	inconsistent_snapshot["booster_separated"] = true
