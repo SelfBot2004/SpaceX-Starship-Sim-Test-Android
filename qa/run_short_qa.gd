@@ -60,7 +60,11 @@ func _run() -> void:
 				results.append(replay)
 				replay_statuses.append(str(replay.get("status", "")))
 			result["replay_statuses"] = replay_statuses
-			result["classification"] = "REPRODUCIBLE" if replay_statuses.all(func(value: String) -> bool: return value != "PASS") else "INTERMITTENT"
+			var replay_failures := 0
+			for replay_status in replay_statuses:
+				if replay_status != "PASS":
+					replay_failures += 1
+			result["classification"] = "REPRODUCIBLE" if replay_failures == replay_statuses.size() else "INTERMITTENT"
 			failures.append(result)
 			if result["classification"] == "INTERMITTENT":
 				print("SHORT_QA_INTERMITTENT run=%d seed=%d" % [index + 1, seed])
