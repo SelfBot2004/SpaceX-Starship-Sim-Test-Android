@@ -1131,7 +1131,16 @@ func _update_variant_flight(delta: float, gravity: float, thrust_per_engine: flo
 				throttle_command = 0.42
 				var horizontal_error := Vector3(target_position.x-global_position.x,0.0,target_position.z-global_position.z)
 				apply_central_force(horizontal_error.normalized() * mass * minf(horizontal_error.length()*0.02,2.0) if horizontal_error.length() > 1.0 else Vector3.ZERO)
-				if autopilot_hold_timer_s >= 2.5:
+				var boostback_cutoff := _profile_event_time("BOOSTBACK_CUTOFF")
+				if (boostback_cutoff >= 0.0 and mission_elapsed_s >= boostback_cutoff) or (boostback_cutoff < 0.0 and autopilot_hold_timer_s >= 2.5):
+					shutdown_all_engines()
+					autopilot_phase = "ENTRY"
+					autopilot_hold_timer_s = 0.0
+			"ENTRY_BURN":
+				for i in range(engine_running.size()): engine_running[i] = true
+				autopilot_hold_timer_s += delta
+				throttle_command = 0.72
+				if autopilot_hold_timer_s >= 11.0:
 					shutdown_all_engines()
 					autopilot_phase = "ENTRY"
 					autopilot_hold_timer_s = 0.0
