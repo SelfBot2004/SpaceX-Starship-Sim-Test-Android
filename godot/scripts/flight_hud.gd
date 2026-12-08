@@ -28,6 +28,7 @@ var roll_slider: HSlider
 var mode_selector: OptionButton
 var engine_buttons: Array[Button] = []
 var autopilot_status_label: Label
+var advanced_telemetry_label: Label
 var advanced_panel: PanelContainer
 var advanced_toggle_button: Button
 var atmosphere_window: Window
@@ -237,6 +238,10 @@ func _build_advanced_panel(root: Control) -> void:
 
 	autopilot_status_label = _make_label("AUTOPILOT / STANDBY", 11, COLOR_MUTED)
 	controls.add_child(autopilot_status_label)
+	controls.add_child(_make_label("ENGINEERING TELEMETRY", 11, COLOR_MUTED))
+	advanced_telemetry_label = _make_label("THRUST  0.00 MN   MASS  0 t\nFUEL  0 kg   AIR  0.000 kg/m³\nGRAVITY  9.81 m/s²", 11, COLOR_TEXT)
+	advanced_telemetry_label.name = "AdvancedTelemetryValues"
+	controls.add_child(advanced_telemetry_label)
 	var environment_button := Button.new()
 	environment_button.text = "ENVIRONMENT SETTINGS"
 	environment_button.custom_minimum_size.y = 48.0
@@ -424,10 +429,17 @@ func update_telemetry(data: Dictionary) -> void:
 	var throttle := float(data.get("throttle", 0.0))
 	var fuel_fraction := float(data.get("fuel_fraction", 0.0))
 	var engines := int(data.get("engines", 0))
+	var thrust_mn := float(data.get("thrust_n", 0.0)) / 1000000.0
+	var fuel_kg := float(data.get("fuel_kg", 0.0))
+	var mass_tonnes := float(data.get("mass_kg", 0.0)) / 1000.0
+	var air_density := float(data.get("air_density_kg_m3", 0.0))
+	var gravity := float(data.get("gravity_m_s2", 9.81))
 	telemetry_label.text = "ALT  %.0f m  SPD  %.1f m/s  V/S  %+.1f m/s\nFUEL  %.0f%%  THR  %.0f%%  ENG  %d / %d" % [
 		altitude, speed, vertical_speed, fuel_fraction * 100.0, throttle * 100.0,
 		engines, engine_buttons.size()
 	]
+	if advanced_telemetry_label != null:
+		advanced_telemetry_label.text = "THRUST  %.2f MN   MASS  %.0f t\nFUEL  %.0f kg   AIR  %.3f kg/m³\nGRAVITY  %.2f m/s²" % [thrust_mn, mass_tonnes, fuel_kg, air_density, gravity]
 	throttle_slider.set_value_no_signal(throttle)
 	throttle_readout_label.text = "%d%%" % roundi(throttle * 100.0)
 
