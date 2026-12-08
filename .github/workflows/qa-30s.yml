@@ -1,6 +1,13 @@
 name: Asterion Dedicated 30s QA
 on:
-  # Automatic code-push coverage is provided by qa-rapid.yml; keep this suite manual.
+  push:
+    branches:
+      - feature/mobile-two-thumb-flight-ui
+    paths:
+      - "qa/**"
+      - "scenes/**"
+      - "project.godot"
+      - ".github/workflows/qa-30s.yml"
   workflow_dispatch:
 permissions:
   contents: read
