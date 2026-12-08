@@ -104,20 +104,20 @@ A standalone ARM64 Android debug APK has now been built and published by GitHub 
 The original Kotlin beta APK remains a separate title-screen/diagnostics build. The Godot test APK uses a distinct Android package ID and can be installed alongside it. This is not yet a merged Godot runtime inside the original Kotlin app.
 
 
-## Latest Android build with planar flight controls and mission planner
+## Latest Android build with native 2D Asterion entry point
 
-A fresh standalone ARM64 debug APK was exported from feature-branch commit `97cdd78c1693396b1002cbf95fb744d0059b28b5`. This source includes the Hangar entry point, side-on planar demo, manual pitch control, presentation-only camera tracking, and shared mission-plan stage/phase/trajectory data.
+A fresh standalone ARM64 debug APK was exported from feature-branch commit `6b4322ec11c935d044008ec2181a38d8b148c987`. This source includes the native 2D main scene, Asterion navigation, side-on planar flight demo, vehicle configuration handoff, manual pitch/throttle controls, presentation-only camera tracking, and shared mission-plan stage/phase/trajectory data.
 
-- Workflow: [Godot Android Flight Test APK — run #539](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47990357632)
-- Artifact: [starship-flight-test-android-arm64-beta](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47990357632/artifacts/16137335595)
+- Workflow: [Godot Android Flight Test APK — run #546](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47990736872)
+- Artifact: [starship-flight-test-android-arm64-beta](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/47990736872/artifacts/16137070932)
 - Package: `com.selfbot.starshipflightsimulator.flighttest`
 - Version: `0.2.0-beta`, versionCode 2, target SDK 34
-- Uploaded artifact ZIP size: 26,818,467 bytes
-- Artifact ZIP SHA-256: `1448cea9364127fa4f38e49c37f3095c2fa680fe829edba6c116b56c1f1b0090`
+- Uploaded artifact ZIP size: 26,824,785 bytes
+- Artifact ZIP SHA-256: `844bd621da1aecff4569388fdee723489fea2cd7107fc0297be670d704b64d0d`
 - APK signature verification: passed (v1, v2 and v3 schemes)
 - Artifact expiry: 22 December 2026
 
-This is a CI-built standalone APK, not yet installed or manually tested on the Galaxy A15. The project still starts in the legacy 3D app shell, with the planar demo opened from Hangar; the final 2D/2.5D runtime replacement is not complete.
+This is a CI-built standalone APK. It has not yet been installed or manually tested on the Galaxy A15. The default startup is now the native 2D application shell; the legacy 3D prototype remains separate and is not loaded by the default scene.
 
 ## Next engineering gates
 
