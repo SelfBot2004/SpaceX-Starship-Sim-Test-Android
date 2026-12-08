@@ -1,6 +1,8 @@
 extends CanvasLayer
 class_name FlightHud
 
+const VehicleVariantCatalog = preload("res://scripts/vehicle_variant_catalog.gd")
+
 signal throttle_changed(value: float)
 signal attitude_changed(pitch: float,yaw: float,roll: float)
 signal control_mode_changed(mode: String)
@@ -758,13 +760,13 @@ func _refresh_variant_plan_options() -> void:
 	for flight_type in flight_types:
 		var flight_id := str(flight_type)
 		plan_flight_type_ids.append(flight_id)
-		plan_type_selector.add_item(VehicleVariantCatalog.display_label(vehicle_catalog, flight_id, "flight"))
+		plan_type_selector.add_item(VehicleVariantCatalog.display_label(flight_id, "flight"))
 	plan_autopilot_selector.clear()
 	plan_autopilot_ids.clear()
 	for mode in autopilots:
 		var mode_id := str(mode)
 		plan_autopilot_ids.append(mode_id)
-		plan_autopilot_selector.add_item(VehicleVariantCatalog.display_label(vehicle_catalog, mode_id, "autopilot"))
+		plan_autopilot_selector.add_item(VehicleVariantCatalog.display_label(mode_id, "autopilot"))
 	if plan_type_selector.item_count > 0: plan_type_selector.select(0)
 	if plan_autopilot_selector.item_count > 0: plan_autopilot_selector.select(0)
 	_on_plan_flight_type_changed()
