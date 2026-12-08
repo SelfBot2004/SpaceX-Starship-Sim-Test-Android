@@ -830,6 +830,10 @@ func from_dict(data: Dictionary) -> bool:
 	booster_separated = saved_booster_separated
 	catch_towers = restored_towers
 	flight_environment = restored_environment
+	landing_guidance = LandingGuidanceModel.new()
+	orbital_guidance = OrbitalGuidanceModel.new()
+	booster_recovery = BoosterRecoveryModel.new()
+	entry_guidance = EntryGuidanceModel.new()
 	selected_booster_tower_id = restored_booster_tower_id
 	selected_ship_tower_id = restored_ship_tower_id
 	set_booster_catch_tower(selected_booster_tower_id)
@@ -860,6 +864,12 @@ func from_dict(data: Dictionary) -> bool:
 	autopilot.integral_error = clampf(float(data.get("autopilot_integral_error", 0.0)), -0.8, 0.8)
 	autopilot.previous_error = clampf(float(data.get("autopilot_previous_error", 0.0)), -2.0, 2.0)
 	autopilot.previous_throttle = clampf(float(data.get("autopilot_previous_throttle", 0.0)), 0.0, 1.0)
+	autopilot.last_guidance_mode = AutopilotModel.Mode.keys()[autopilot.mode]
+	orbital_guidance.target_altitude_m = maxf(0.0, float(data.get("orbital_target_altitude_m", 200000.0)))
+	entry_guidance.phase = clampi(int(data.get("entry_guidance_phase", 0)), 0, EntryGuidanceModel.Phase.size() - 1)
+	booster_recovery.phase = clampi(int(data.get("booster_recovery_phase", 0)), 0, BoosterRecoveryModel.Phase.size() - 1)
+	booster_recovery.target_downrange_m = float(data.get("booster_recovery_target_downrange_m", booster_recovery.target_downrange_m))
+	landing_guidance.last_velocity_error = float(data.get("landing_last_velocity_error", 0.0))
 	landing_guidance_active = bool(data.get("landing_guidance_active", false))
 	orbital_guidance_active = bool(data.get("orbital_guidance_active", false))
 	booster_recovery_active = saved_booster_recovery_active
