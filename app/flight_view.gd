@@ -48,7 +48,7 @@ func _draw() -> void:
 	_draw_environment_sprites(w, h, horizon_y, downrange, altitude)
 	var craft_center := Vector2(w * 0.5, h * 0.53)
 	if simulator != null:
-		var is_saturn_v: bool := simulator.selected_vehicle_variant_id == "saturn.saturn_v"
+		var is_saturn_v: bool = simulator.selected_vehicle_variant_id == "saturn.saturn_v"
 		if is_saturn_v:
 			ship_sprite_layer.visible = false
 			booster_sprite_layer.visible = false
@@ -95,7 +95,7 @@ func _draw_kennedy_lc39a(w: float, ground_y: float, visual_scale: float) -> void
 		draw_line(Vector2(tower_x - tower_width * 0.65, level_y), Vector2(tower_x + tower_width * 0.65, level_y), Color(0.52, 0.57, 0.59), 2.0 * visual_scale)
 		draw_line(Vector2(tower_x - tower_width * 0.5, level_y), Vector2(tower_x + tower_width * 0.5, level_y - tower_height / 8.0), Color(0.43, 0.48, 0.50), 1.2 * visual_scale)
 	for arm_y in [0.28, 0.47, 0.66, 0.84]:
-		var arm_y_position: float := ground_y - tower_height * arm_y
+		var arm_y_position: float = ground_y - tower_height * arm_y
 		draw_rect(Rect2(tower_x - tower_width * 0.9 - w * 0.18, arm_y_position - 3.0 * visual_scale, w * 0.18, 6.0 * visual_scale), Color(0.48, 0.53, 0.55))
 	draw_rect(Rect2(w * 0.5 - 95.0 * visual_scale, ground_y - 4.0 * visual_scale, 190.0 * visual_scale, 4.0 * visual_scale), Color(0.12, 0.15, 0.17))
 	_draw_hud_text(Vector2(w * 0.69, ground_y + 14.0), "LC-39A", 10, Color(0.76, 0.83, 0.86))
@@ -156,7 +156,7 @@ func _draw_saturn_v_assembly(center: Vector2, attitude: float, sim_time: float, 
 				var nozzle_y := cursor_y + stage_height + engine_offset.y * stage_width * 0.08
 				draw_circle(Vector2(engine_x, nozzle_y), stage_width * 0.025, Color(0.10, 0.11, 0.12))
 				if stage == active_stage and stage.engines_ignited and stage.throttle > 0.0:
-					var flame_length: float := (3.0 + 2.0 * absf(sin(sim_time * 26.0 + float(engine_index) * 1.7))) * stage.throttle
+					var flame_length: float = (3.0 + 2.0 * absf(sin(sim_time * 26.0 + float(engine_index) * 1.7))) * stage.throttle
 					var flame_width := stage_width * 0.055
 					draw_colored_polygon(PackedVector2Array([Vector2(engine_x - flame_width, nozzle_y), Vector2(engine_x + flame_width, nozzle_y), Vector2(engine_x, nozzle_y + flame_length)]), Color(1.0, 0.53 + 0.18 * sin(sim_time * 22.0 + engine_index), 0.12, 0.92))
 		cursor_y += stage_height
