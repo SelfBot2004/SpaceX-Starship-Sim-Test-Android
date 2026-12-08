@@ -5,14 +5,14 @@
 - Dual Starbase tower catch test: `test_catch_tower_registry.gd` validates Pad 1 and Pad 2 against Ship and Super Heavy catch envelopes, rejection conditions, manual capture and snapshot persistence.
 - Modular content test: `test_content_registry.gd` validates base pack loading, rocket/pad compatibility, feature dependencies, script rejection, simulator loadout configuration, save/load provenance and feature gating.
 - Sprite import test: `test_sprite_assets.gd` checks the dual-tower atlas alongside vehicle materials and sprite sheets.
-- Mobile two-thumb console smoke test: `test_mobile_flight_ui.gd` checks the primary action and thumb-target dimensions, bottom-dock/navigation clearance, standalone autopilot persistence, throttle-continuous manual takeover and guidance disengagement, normal and hot-stage handoffs, explicit deorbit/landing ignition, engine-off staging/catch actions, independent booster return after ship catch, and exhausted-propellant messaging.
+- Mobile two-thumb console smoke test: `test_mobile_flight_ui.gd` checks the primary action and thumb-target dimensions, bottom-dock/navigation clearance, camera framing modes, standalone autopilot persistence, throttle-continuous manual takeover and guidance disengagement, normal and hot-stage handoffs, explicit deorbit/landing ignition, engine-off staging/catch actions, independent booster return after ship catch, return-to-menu warning and exhausted-propellant messaging.
 - Flight execution regressions cover explicit engine ignition, propellant-depletion cutoff, valid JSON recorder exports, flight-plan start guards, independent ship/booster guidance, throttle telemetry, transactional snapshot restoration and manual-override save/load state.
 - Vehicle-stack restoration rejects contradictory detached/attached stages, unarmed upper-stage ignition, non-zero pre-separation hot-stage throttle and orphaned upper-stage throttle commands.
 - Catch/recovery regressions verify caught-state freeze, explicit terminal phase, repeated-catch rejection, ship-plan shutdown without stopping booster return, and booster-recovery abort when propulsion is depleted.
 - Bounded 60 Hz simulation catch-up: no more than 20 physics steps are processed per rendered frame to limit mobile catch-up spirals.
 - Structured local diagnostics through the `Diagnostics` autoload.
 - 15-specialist evidence-based review council in `review_council.json`.
-- 40–80 full-flight campaign target and scenario dimensions in `flight_campaign_matrix.json`.
+- 40-flight deterministic campaign runner (`run_flight_campaign.gd`) and scenario/environment dimensions in `flight_campaign_matrix.json`.
 - Versioned QA run report schema in `run_report.schema.json`.
 - Ten-test physical-device acceptance suite in `DEVICE_ACCEPTANCE.md`.
 - Optional Cloudflare D1/R2 schema and API contract in `cloudflare/`.
@@ -23,7 +23,7 @@ The 15 reviewers are specialist AI-review personas, not 15 real human testers. E
 ## Automated flight farm
 The campaign target is 40–80 complete simulated flights. Unit tests do not count. Every counted run must execute a complete objective or record a legitimate failure outcome. Each run stores build SHA, simulation-model version, scenario, seed, vehicle configuration, telemetry, event journal, elapsed time, outcome and evidence paths.
 
-An integrated simulation runner, default multi-step flight plan, and end-to-end mission regression test are now present. The automated campaign target remains **BLOCKED pending execution and validation**: CI must first run the tests, then a seeded 40–80-flight campaign runner must produce complete per-flight evidence. A single mission regression test does not count as 40–80 campaign flights. Do not fabricate results or mark the campaign complete until those runs execute.
+The integrated runner executes 40 complete-mission attempts across seven deterministic atmosphere profiles. `.github/workflows/qa-flight-campaign.yml` splits them into five parallel batches of eight, each with a ten-minute job limit. Each run writes a telemetry export and a schema-shaped report; each batch writes a summary. The recorded seed is a reproducibility identifier, not a stochastic physics input. The campaign status is **IMPLEMENTED — NOT RUN** until the workflow is dispatched and artifacts are reviewed. A run is PASS only after ascent, staging, orbital insertion, entry guidance and safe ship touchdown, with independent booster recovery guidance started. The runner does not claim physical booster contact or a complete booster catch.
 
 ## Device QA
 Use `DEVICE_ACCEPTANCE.md` for the 10-test Galaxy A15 acceptance suite. Record exact APK SHA, device/Android version, results, frame-time, memory, temperature and logs. CI jobs are bounded to ten minutes each. CI, emulator and APK export are not device validation.
