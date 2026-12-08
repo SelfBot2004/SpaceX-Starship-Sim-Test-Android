@@ -1,0 +1,77 @@
+name: Asterion Dedicated 30s QA
+on:
+  push:
+    branches:
+      - feature/mobile-two-thumb-flight-ui
+    paths:
+      - ".github/workflows/qa-30s.yml"
+      - "app/**"
+      - "simulation/**"
+      - "data/**"
+      - "scenes/**"
+      - "qa/**"
+      - "project.godot"
+      - "assets/**"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: asterion-30s-qa-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  qa-30s:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    container:
+      image: barichello/godot-ci:4.4.1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Configure Git safe directory
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Run bounded 30-second import and startup smoke
+        shell: bash
+        run: |
+          set -uo pipefail
+          mkdir -p artifacts
+          ledger="artifacts/qa-30s-ledger.txt"
+          started=$SECONDS
+          status=0
+          echo "Asterion dedicated QA: 30-second total execution budget" | tee "$ledger"
+
+          remaining=$((30 - (SECONDS - started)))
+          if (( remaining <= 0 )); then
+            echo "FAIL: no budget remains before import" | tee -a "$ledger"
+            exit 1
+          fi
+          echo "STEP: Godot project import (remaining budget: ${remaining}s)" | tee -a "$ledger"
+          timeout --signal=TERM --kill-after=2s "${remaining}s" godot --headless --editor --path . --quit >>"$ledger" 2>&1
+          status=$?
+          if (( status != 0 )); then
+            echo "FAIL: project import (exit ${status})" | tee -a "$ledger"
+            exit "$status"
+          fi
+
+          remaining=$((30 - (SECONDS - started)))
+          if (( remaining <= 0 )); then
+            echo "FAIL: import consumed the full 30-second budget; startup smoke not run" | tee -a "$ledger"
+            exit 124
+          fi
+          echo "STEP: startup smoke (remaining budget: ${remaining}s)" | tee -a "$ledger"
+          timeout --signal=TERM --kill-after=2s "${remaining}s" godot --headless --path . --script res://qa/run_headless_smoke.gd >>"$ledger" 2>&1
+          status=$?
+          if (( status != 0 )); then
+            echo "FAIL: startup smoke (exit ${status})" | tee -a "$ledger"
+            exit "$status"
+          fi
+
+          elapsed=$((SECONDS - started))
+          echo "PASS: import and startup smoke completed in ${elapsed}s (30s maximum)" | tee -a "$ledger"
+      - name: Upload 30-second QA log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: asterion-30s-qa-${{ github.sha }}
+          path: artifacts/qa-30s-ledger.txt
+          if-no-files-found: warn
+          retention-days: 30
