@@ -8,6 +8,7 @@ on:
       - "app/mobile_joystick.gd"
       - "scenes/main.tscn"
       - "qa/test_mobile_flight_ui.gd"
+      - "docs/MOBILE_FLIGHT_UI.md"
       - ".github/workflows/qa-mobile-flight-ui.yml"
   workflow_dispatch:
 permissions:
