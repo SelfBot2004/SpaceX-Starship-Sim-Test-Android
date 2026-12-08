@@ -26,6 +26,9 @@ func _run() -> void:
 	var saturn_simulator = Simulator.new()
 	_check(saturn_simulator.configure_catalog_content("saturn.saturn_v", saturn_runtime.get("runtime", {}), saturn_pad, str(saturn_profile.id), saturn_profile.features, saturn_pack_versions), "Saturn V configures its researched assembly at Kennedy LC-39A")
 	_check(saturn_simulator.selected_launchpad_id == "saturn.kennedy_lc39a" and saturn_simulator.stack.stages.size() == 4, "Saturn V live stack retains its Kennedy launch site and Apollo payload")
+	_check(is_equal_approx(saturn_simulator.stack.stages[0].height_m, 42.1) and saturn_simulator.stack.stages[2].attached_component_dimensions.size() == 1, "Saturn V visual geometry survives conversion into VehicleStage runtime objects")
+	var saturn_restored = Simulator.new()
+	_check(saturn_restored.from_dict(saturn_simulator.to_dict()) and is_equal_approx(saturn_restored.stack.stages[0].height_m, 42.1), "Saturn V geometry metadata persists across flight snapshots")
 
 	_check(registry.rocket_ids().has("base.starship_super_heavy"), "Base Starship/Super Heavy rocket is registered")
 	var pads: Array[String] = registry.launchpad_ids_for_rocket("base.starship_super_heavy")
