@@ -30,6 +30,7 @@ var selected_ship_tower_id := CatchTowerRegistryModel.TOWER_2
 var booster_caught := false
 var ship_caught := false
 var selected_rocket_id := "base.starship_super_heavy"
+var selected_vehicle_variant_id := ""
 var selected_launchpad_id := "base.starbase_pad_2"
 var selected_mission_profile_id := "base.profile.full_mission"
 var selected_content_pack_versions: Dictionary = {}
@@ -113,6 +114,38 @@ func configure_content(rocket_definition: Dictionary, launchpad_definition: Dict
 		selected_booster_tower_id = tower_id
 	last_recorded_stack_event_index = 0
 	_sync_vehicle_from_stack()
+	return true
+
+func configure_catalog_content(variant_id: String, runtime_report: Dictionary, launchpad_definition: Dictionary, profile_id: String, feature_ids: Array, pack_versions: Dictionary = {}) -> bool:
+	if not bool(runtime_report.get("ready", false)) or str(runtime_report.get("variant_id", "")) != variant_id:
+		return false
+	var stages: Array = runtime_report.get("stages", [])
+	if stages.is_empty():
+		return false
+	var rocket_definition := {
+		"id": "catalog." + variant_id,
+		"display_name": variant_id,
+		"stages": [],
+		"compatible_launchpads": [str(launchpad_definition.get("id", ""))]
+	}
+	for stage_data in stages:
+		if not stage_data is Dictionary:
+			return false
+		rocket_definition["stages"].append({
+			"stage_id": str(stage_data.get("stage_id", "")),
+			"display_name": str(stage_data.get("display_name", "")),
+			"dry_mass_kg": float(stage_data.get("dry_mass_kg", 0.0)),
+			"propellant_mass_kg": float(stage_data.get("propellant_mass_kg", 0.0)),
+			"thrust_n": float(stage_data.get("thrust_n", 0.0)),
+			"specific_impulse_s": float(stage_data.get("specific_impulse_s", 0.0)),
+			"engine_count": int(stage_data.get("engine_count", 0)),
+			"attached": true,
+			"engines_ignited": false,
+			"throttle": 0.0
+		})
+	if not configure_content(rocket_definition, launchpad_definition, profile_id, feature_ids, pack_versions):
+		return false
+	selected_vehicle_variant_id = variant_id
 	return true
 
 func has_feature(feature_id: String) -> bool:
@@ -688,6 +721,7 @@ func to_dict() -> Dictionary:
 		"booster_caught": booster_caught,
 		"ship_caught": ship_caught,
 		"selected_rocket_id": selected_rocket_id,
+		"selected_vehicle_variant_id": selected_vehicle_variant_id,
 		"selected_launchpad_id": selected_launchpad_id,
 		"selected_mission_profile_id": selected_mission_profile_id,
 		"selected_content_pack_versions": selected_content_pack_versions.duplicate(true),
@@ -743,6 +777,7 @@ func from_dict(data: Dictionary) -> bool:
 	booster_caught = bool(data.get("booster_caught", false))
 	ship_caught = bool(data.get("ship_caught", false))
 	selected_rocket_id = str(data.get("selected_rocket_id", "base.starship_super_heavy"))
+	selected_vehicle_variant_id = str(data.get("selected_vehicle_variant_id", ""))
 	selected_launchpad_id = str(data.get("selected_launchpad_id", "base.starbase_pad_2"))
 	selected_mission_profile_id = str(data.get("selected_mission_profile_id", "base.profile.full_mission"))
 	selected_content_pack_versions = data.get("selected_content_pack_versions", {}).duplicate(true) if data.get("selected_content_pack_versions", {}) is Dictionary else {}
