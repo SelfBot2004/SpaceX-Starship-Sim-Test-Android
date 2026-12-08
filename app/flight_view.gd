@@ -58,12 +58,15 @@ func _draw() -> void:
 			ship_sprite_layer.visible = true
 			booster_sprite_layer.visible = true
 			var active_stage = simulator.stack.active_stage()
-			var is_booster: bool = active_stage != null and active_stage.stage_id == "super_heavy"
+			var is_booster: bool = active_stage != null and (active_stage.stage_role == "booster" or active_stage.stage_id == "super_heavy")
 			var active_throttle: float = float(active_stage.throttle) if active_stage != null else 0.5
-			ship_sprite_layer.configure(craft_center, attitude, axial_roll, is_booster, simulator.vehicle.powered, simulator.vehicle.propellant_kg, active_throttle, camera_scale, sim_time)
+			var active_variant_id := str(simulator.selected_booster_variant_id if is_booster else simulator.selected_ship_variant_id)
+			if active_variant_id.is_empty():
+				active_variant_id = str(simulator.selected_vehicle_variant_id)
+			ship_sprite_layer.configure(craft_center, attitude, axial_roll, is_booster, simulator.vehicle.powered, simulator.vehicle.propellant_kg, active_throttle, camera_scale, sim_time, active_variant_id)
 			if simulator.booster_body != null:
 				var separation := Vector2(-w * 0.19, clampf((simulator.vehicle.position_m.y - simulator.booster_body.position_m.y) * 0.0008, -h * 0.2, h * 0.2))
-				booster_sprite_layer.configure(craft_center + separation, simulator.booster_body.attitude_rad, simulator.booster_body.axial_roll_rad, true, simulator.booster_body.powered, simulator.booster_body.propellant_kg, 0.5, camera_scale, sim_time)
+				booster_sprite_layer.configure(craft_center + separation, simulator.booster_body.attitude_rad, simulator.booster_body.axial_roll_rad, true, simulator.booster_body.powered, simulator.booster_body.propellant_kg, 0.5, camera_scale, sim_time, str(simulator.selected_booster_variant_id))
 			else:
 				booster_sprite_layer.visible = false
 		if speed > 80.0:
