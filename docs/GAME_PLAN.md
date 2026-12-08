@@ -1,19 +1,35 @@
-# Starship Flight Simulator — Master Game Plan
+# Asterion — Master Game Plan
 
 **Document type:** Living game design and technical specification  
-**Project name:** Starship Flight Simulator  
+**Project name:** Asterion  
 **Target platform:** Android, initially Samsung Galaxy A15 5G  
-**Engine direction:** Godot 4; renderer selection pending Galaxy A15 5G benchmarking (Mobile/Vulkan vs Compatibility/OpenGL ES)  
+**Engine direction:** Godot 4; 2D simulation with selective 2.5D presentation  
 **Status:** Design specification; features below are planned unless explicitly marked as prototype work  
-**Last consolidated:** 5 December 2026 (controls, accelerated operations, audiovisual identity and cinematography update)
+**Last consolidated:** 8 December 2026 (authoritative 2D/2.5D architecture decision)
 
 This is the canonical reference for the project's design. Update this file when decisions change. Keep the distinction between confirmed requirements, proposed features, research-backed behaviour and implemented/tested functionality.
 
+## Binding architecture decision — 8 December 2026
+
+**Asterion is a 2D / 2.5D game. This is a confirmed, non-negotiable product direction.** Any older text in this living document that describes the finished game as fully 3D is superseded by this decision. Detailed 3D vehicle, environment or camera research may still inform visual reference and physical reasoning, but does not require a 3D runtime.
+
+- Authoritative flight simulation is independent of rendering, cameras, sprites and scene transforms.
+- Local flight begins with a planar simulation state and fixed-step integration. More degrees of freedom may be added only as explicit logical state with dedicated validation.
+- Visual axial roll, parallax, camera motion, perspective, sprite deformation and 2.5D depth are presentation-only; they cannot change trajectory or physics.
+- Rocket, launch-site and recovery presentation uses layered sprites, vector artwork, parallax, lighting and authored perspective.
+- Orbital and planetary state uses logical coordinates and numerical propagation, presented through 2D maps, plots and carefully composed 2.5D scenes.
+- The existing Godot 3D rigid-body prototype is experimental reference material. Reuse only calculations, data, tests or UI concepts that pass review; do not extend its 3D coupling as the target architecture.
+- Menu-driven vehicle configuration is required; literal drag-and-drop construction is not.
+- The pre-launch Flight Planner must eventually describe the full mission and every stage, with launch/destination selection, planned phases, trajectory, resources, constraints, facility assignments and readiness checks.
+
+See [ASTERION_2D_25D_ARCHITECTURE.md](ASTERION_2D_25D_ARCHITECTURE.md) for the authoritative technical boundary and [GODOT_PROTOTYPE_STATUS.md](GODOT_PROTOTYPE_STATUS.md) for the separation between experimental 3D work and the new planar implementation.
+
+
 ## 1. Project vision
 
-Build a fully 3D, sandbox-first Starship flight simulator centred on flying, landing, catching, reusing and operating Starship and Super Heavy. The experience should combine the freedom of a spaceflight sandbox with the handling and systems depth of a flight simulator, while remaining usable on a mid-range Android phone.
+Build a 2D / 2.5D, sandbox-first rocket flight simulator centred on designing, launching, flying, landing, catching, reusing and operating a range of launch vehicles. The experience should combine the freedom of a spaceflight sandbox with the systems depth of a flight simulator, while remaining usable on a mid-range Android phone.
 
-The game is not a career, tycoon or management progression game. Players should be free to spawn vehicles, configure missions, fly, fail, recover, repair, refuel, restack and fly again. The Earth environment and later the wider Solar System should be explorable in 3D.
+The game is not a career, tycoon or management progression game. Players should be free to spawn vehicles, configure missions, fly, fail, recover, repair, refuel, restack and fly again. Launch sites and flight scenes use authored 2D artwork with selective 2.5D depth; orbital and planetary operations use logical coordinates, maps and trajectory views rather than a mandatory fully 3D world.
 
 The defining gameplay loop is:
 
