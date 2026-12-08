@@ -212,7 +212,9 @@
           "inheritance_status": "BASE_MODEL",
           "content_type": "launch_vehicle"
         }
-      ]
+      ],
+      "engine_restart_capable": true,
+      "max_engine_restarts": 1
     },
     {
       "family_id": "falcon",
@@ -1803,7 +1805,6 @@
       "thrust_vacuum_n": 1023090.971509915,
       "thrust_source": "NASA Saturn V engine systems; J-2 230,000 lbf vacuum nominal reference",
       "restart_capable": true,
-      "max_restarts": 1,
       "restart_reference": "S-IVB mission profile supports a later restart after the initial Earth-orbit burn"
     },
     {
