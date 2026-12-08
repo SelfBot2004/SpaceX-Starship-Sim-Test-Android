@@ -25,6 +25,36 @@ func _run() -> void:
 	orbital_body.thrust_vacuum_n = 0.0
 	orbital_body.step(1.0, 0.0, 0.0)
 	_check(absf(orbital_body.velocity_m_s.y) < 0.01, "Circular velocity balances radial gravity in curved-Earth model")
+
+	var sea_level_thrust_body := FlightBodyModel.new()
+	var vacuum_thrust_body := FlightBodyModel.new()
+	for propulsion_body in [sea_level_thrust_body, vacuum_thrust_body]:
+		propulsion_body.powered = true
+		propulsion_body.dry_mass_kg = 100.0
+		propulsion_body.propellant_kg = 100.0
+		propulsion_body.thrust_sea_level_n = 2000.0
+		propulsion_body.thrust_vacuum_n = 4000.0
+		propulsion_body.specific_impulse_s = 300.0
+	sea_level_thrust_body.position_m = Vector2.ZERO
+	vacuum_thrust_body.position_m = Vector2(0.0, 100000.0)
+	sea_level_thrust_body.step(0.1, 1.0, 0.0)
+	vacuum_thrust_body.step(0.1, 1.0, 0.0)
+	_check(vacuum_thrust_body.acceleration_m_s2.y > sea_level_thrust_body.acceleration_m_s2.y, "Stage thrust transitions from sea-level to vacuum reference as atmospheric pressure falls")
+	var sea_level_isp_body := FlightBodyModel.new()
+	var vacuum_isp_body := FlightBodyModel.new()
+	for isp_body in [sea_level_isp_body, vacuum_isp_body]:
+		isp_body.powered = true
+		isp_body.dry_mass_kg = 100.0
+		isp_body.propellant_kg = 100.0
+		isp_body.thrust_sea_level_n = 2000.0
+		isp_body.thrust_vacuum_n = 2000.0
+		isp_body.specific_impulse_s = 300.0
+		isp_body.specific_impulse_sea_level_s = 200.0
+	sea_level_isp_body.position_m = Vector2.ZERO
+	vacuum_isp_body.position_m = Vector2(0.0, 100000.0)
+	sea_level_isp_body.step(0.1, 1.0, 0.0)
+	vacuum_isp_body.step(0.1, 1.0, 0.0)
+	_check(sea_level_isp_body.propellant_kg < vacuum_isp_body.propellant_kg, "Propellant mass flow uses the lower sea-level specific impulse and higher vacuum specific impulse")
 	var roll_body := FlightBodyModel.new()
 	var no_roll_body := FlightBodyModel.new()
 	roll_body.powered = false
