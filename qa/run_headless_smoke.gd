@@ -12,11 +12,12 @@ func _run() -> void:
 	if scene_resource is PackedScene:
 		var instance := scene_resource.instantiate()
 		root.add_child(instance)
+		current_scene = instance
 		await process_frame
 		_check(instance is Control, "Application root is a Control")
-		_check(instance.get_node_or_null("MenuCenter/AsterionEmblem") is TextureRect, "Branded Asterion emblem is present")
-		_check(instance.get_node_or_null("MenuCenter/ProductTitle") is Label, "Product title is present")
-		var start_button := instance.get_node_or_null("MenuCenter/StartFlight") as Button
+		_check(instance.get_node_or_null("MenuCenter/MenuContent/AsterionEmblem") is TextureRect, "Branded Asterion emblem is present")
+		_check(instance.get_node_or_null("MenuCenter/MenuContent/ProductTitle") is Label, "Product title is present")
+		var start_button := instance.get_node_or_null("MenuCenter/MenuContent/StartFlight") as Button
 		_check(start_button != null, "Start Flight action is present")
 		if start_button != null:
 			start_button.pressed.emit()
