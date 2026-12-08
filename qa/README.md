@@ -5,8 +5,10 @@
 - Dual Starbase tower catch test: `test_catch_tower_registry.gd` validates Pad 1 and Pad 2 against Ship and Super Heavy catch envelopes, rejection conditions, manual capture and snapshot persistence.
 - Modular content test: `test_content_registry.gd` validates base pack loading, rocket/pad compatibility, feature dependencies, script rejection, simulator loadout configuration, save/load provenance and feature gating.
 - Sprite import test: `test_sprite_assets.gd` checks the dual-tower atlas alongside vehicle materials and sprite sheets.
-- Mobile two-thumb console smoke test: `test_mobile_flight_ui.gd` checks the real control hierarchy, bottom-dock sizing, standalone autopilot persistence, manual override, normal stage handoff, explicit upper-stage ignition, independent booster return, ship entry and ship tower catch.
-- Flight execution regressions cover explicit engine ignition, propellant-depletion cutoff, flight-plan start guards, independent ship/booster guidance, throttle telemetry and autopilot save/load state.
+- Mobile two-thumb console smoke test: `test_mobile_flight_ui.gd` checks the primary action and thumb-target dimensions, bottom-dock/navigation clearance, standalone autopilot persistence, throttle-continuous manual takeover and guidance disengagement, normal and hot-stage handoffs, explicit deorbit/landing ignition, engine-off staging/catch actions, independent booster return after ship catch, and exhausted-propellant messaging.
+- Flight execution regressions cover explicit engine ignition, propellant-depletion cutoff, valid JSON recorder exports, flight-plan start guards, independent ship/booster guidance, throttle telemetry, transactional snapshot restoration and manual-override save/load state.
+- Vehicle-stack restoration rejects contradictory detached/attached stages, unarmed upper-stage ignition, non-zero pre-separation hot-stage throttle and orphaned upper-stage throttle commands.
+- Catch/recovery regressions verify caught-state freeze, explicit terminal phase, repeated-catch rejection, ship-plan shutdown without stopping booster return, and booster-recovery abort when propulsion is depleted.
 - Bounded 60 Hz simulation catch-up: no more than 20 physics steps are processed per rendered frame to limit mobile catch-up spirals.
 - Structured local diagnostics through the `Diagnostics` autoload.
 - 15-specialist evidence-based review council in `review_council.json`.
