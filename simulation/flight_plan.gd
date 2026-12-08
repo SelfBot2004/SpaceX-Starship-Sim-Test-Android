@@ -106,7 +106,7 @@ func save_to_file(path: String) -> Error:
 func load_from_file(path: String) -> bool:
 	if not FileAccess.file_exists(path):
 		return false
-	var parsed := JSON.parse_string(FileAccess.get_file_as_string(path))
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 	return parsed is Dictionary and from_dict(parsed)
 
 func _valid_step(step: Dictionary) -> bool:
