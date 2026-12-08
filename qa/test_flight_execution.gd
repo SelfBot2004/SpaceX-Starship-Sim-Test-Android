@@ -213,10 +213,8 @@ func _run() -> void:
 	_check((engine_out_sample.get("event_codes", []) as Array).has("ENGINE_FAILURE"), "Engine failure is recorded in the telemetry event stream")
 	var plan_sim = Simulator.new()
 	var executable_plan = FlightPlanModel.new()
-	executable_plan.steps = [
-		{"id": "vertical", "action": "AUTOPILOT_VERTICAL", "target_altitude_m": 0.0, "enabled": true},
-		{"id": "cutoff", "action": "CUTOFF", "enabled": true}
-	]
+	executable_plan.steps.append({"id": "vertical", "action": "AUTOPILOT_VERTICAL", "target_altitude_m": 0.0, "enabled": true})
+	executable_plan.steps.append({"id": "cutoff", "action": "CUTOFF", "enabled": true})
 	_check(plan_sim.start_plan(executable_plan), "Simulator accepts an executable flight plan")
 	plan_sim.step(1.0 / 60.0)
 	_check(not plan_sim.plan_running, "Plan advances through altitude trigger to terminal cutoff")
@@ -232,7 +230,7 @@ func _run() -> void:
 	mixed_stack.stages = [mixed_stage]
 	mixed_control_sim.configure_stage_stack(mixed_stack)
 	var mixed_plan = FlightPlanModel.new()
-	mixed_plan.steps = [{"id": "guided_ascent", "action": "AUTOPILOT_GRAVITY_TURN", "target_altitude_m": 80000.0, "target_pitch_rad": deg_to_rad(65.0), "max_throttle": 0.8, "gravity_turn_exponent": 1.4, "max_pitch_rate_rad_s": 0.12, "enabled": true}]
+	mixed_plan.steps.append({"id": "guided_ascent", "action": "AUTOPILOT_GRAVITY_TURN", "target_altitude_m": 80000.0, "target_pitch_rad": deg_to_rad(65.0), "max_throttle": 0.8, "gravity_turn_exponent": 1.4, "max_pitch_rate_rad_s": 0.12, "enabled": true})
 	_check(mixed_control_sim.start_plan(mixed_plan), "Guided ascent plan starts before manual inputs")
 	_check(is_equal_approx(mixed_control_sim.autopilot.target_altitude_m, 80000.0), "Autopilot altitude target is loaded from the selected flight-plan step")
 	_check(is_equal_approx(mixed_control_sim.autopilot.target_pitch_rad, deg_to_rad(65.0)), "Autopilot pitch target is loaded from flight-plan data")
@@ -285,7 +283,7 @@ func _run() -> void:
 	_check(restored_disabled_sim.from_dict(disabled_snapshot) and not restored_disabled_sim.autopilot_enabled, "Autopilot on/off state survives flight save and restore")
 	var phase_binding_sim = Simulator.new()
 	var phase_binding_plan = FlightPlanModel.new()
-	phase_binding_plan.steps = [{
+	phase_binding_plan.steps.append({
 		"id": "configured_entry",
 		"action": "ENTRY_SEQUENCE",
 		"entry_interface_altitude_m": 115000.0,
@@ -294,38 +292,36 @@ func _run() -> void:
 		"deorbit_speed_fraction": 0.92,
 		"target_vertical_speed_m_s": -2.3,
 		"enabled": true
-	}]
+	})
 	_check(phase_binding_sim.start_plan(phase_binding_plan), "Flight plan accepts a configured entry sequence")
 	_check(phase_binding_sim.entry_guidance_active, "Flight-plan entry action engages the entry controller")
 	_check(is_equal_approx(phase_binding_sim.entry_guidance.entry_interface_altitude_m, 115000.0), "Entry plan parameters reach the active simulator guidance")
 	_check(is_equal_approx(phase_binding_sim.landing_guidance.target_vertical_speed_m_s, -2.3), "Entry plan also configures its terminal landing controller")
 	var orbital_binding_sim = Simulator.new()
 	var orbital_binding_plan = FlightPlanModel.new()
-	orbital_binding_plan.steps = [{"id": "configured_orbit", "action": "ORBITAL_INSERTION", "target_altitude_m": 240000.0, "velocity_gain": 0.06, "enabled": true}]
+	orbital_binding_plan.steps.append({"id": "configured_orbit", "action": "ORBITAL_INSERTION", "target_altitude_m": 240000.0, "velocity_gain": 0.06, "enabled": true})
 	_check(orbital_binding_sim.start_plan(orbital_binding_plan), "Flight plan accepts a configured orbital insertion")
 	_check(orbital_binding_sim.orbital_guidance_active, "Flight-plan orbital action engages orbital guidance")
 	_check(is_equal_approx(orbital_binding_sim.orbital_guidance.target_altitude_m, 240000.0), "Orbital target altitude reaches the active simulator guidance")
 	_check(is_equal_approx(orbital_binding_sim.orbital_guidance.velocity_gain, 0.06), "Orbital controller gain reaches the active simulator guidance")
 	var landing_binding_sim = Simulator.new()
 	var landing_binding_plan = FlightPlanModel.new()
-	landing_binding_plan.steps = [{"id": "configured_landing", "action": "LANDING_BURN", "target_vertical_speed_m_s": -2.4, "maximum_sink_speed_m_s": 30.0, "enabled": true}]
+	landing_binding_plan.steps.append({"id": "configured_landing", "action": "LANDING_BURN", "target_vertical_speed_m_s": -2.4, "maximum_sink_speed_m_s": 30.0, "enabled": true})
 	_check(landing_binding_sim.start_plan(landing_binding_plan), "Flight plan accepts a configured powered landing")
 	_check(landing_binding_sim.landing_guidance_active, "Flight-plan landing action engages powered-descent guidance")
 	_check(is_equal_approx(landing_binding_sim.landing_guidance.target_vertical_speed_m_s, -2.4), "Landing target sink rate reaches the active simulator guidance")
 	var recovery_binding_sim = Simulator.new()
 	_check(recovery_binding_sim.separate_stage(2.0), "Recovery profile test creates a detached booster")
 	var recovery_binding_plan = FlightPlanModel.new()
-	recovery_binding_plan.steps = [
-		{"id": "configured_recovery", "action": "BOOSTER_RECOVERY_START", "target_downrange_m": 25.0, "catch_altitude_m": 35.0, "catch_radius_m": 9.0, "enabled": true},
-		{"id": "continue_ship", "action": "AUTOPILOT_VERTICAL", "target_altitude_m": 50000.0, "enabled": true}
-	]
+	recovery_binding_plan.steps.append({"id": "configured_recovery", "action": "BOOSTER_RECOVERY_START", "target_downrange_m": 25.0, "catch_altitude_m": 35.0, "catch_radius_m": 9.0, "enabled": true})
+	recovery_binding_plan.steps.append({"id": "continue_ship", "action": "AUTOPILOT_VERTICAL", "target_altitude_m": 50000.0, "enabled": true})
 	_check(recovery_binding_sim.start_plan(recovery_binding_plan), "Flight plan accepts a configured booster recovery sequence")
 	_check(recovery_binding_sim.booster_recovery_active, "Flight-plan recovery action engages booster guidance")
 	_check(is_equal_approx(recovery_binding_sim.booster_recovery.target_downrange_m, 25.0), "Booster target downrange reaches the active recovery controller")
 	_check(is_equal_approx(recovery_binding_sim.booster_recovery.catch_radius_m, 9.0), "Booster catch envelope reaches the active recovery controller")
 	var coast_sim = Simulator.new()
 	var coast_plan = FlightPlanModel.new()
-	coast_plan.steps = [{"id": "test_coast", "action": "COAST", "duration_s": 5.0, "time_scale": 10.0, "enabled": true}]
+	coast_plan.steps.append({"id": "test_coast", "action": "COAST", "duration_s": 5.0, "time_scale": 10.0, "enabled": true})
 	_check(coast_sim.start_plan(coast_plan), "Coast-only plan starts")
 	for coast_tick in range(5):
 		coast_sim.step(0.1)
@@ -381,7 +377,7 @@ func _run() -> void:
 	single_stage_stack.stages = [StageModel.new()]
 	failed_plan_sim.configure_stage_stack(single_stage_stack)
 	var impossible_plan := FlightPlanModel.new()
-	impossible_plan.steps = [{"id": "recover_missing_booster", "action": "BOOSTER_RECOVERY_START", "enabled": true}]
+	impossible_plan.steps.append({"id": "recover_missing_booster", "action": "BOOSTER_RECOVERY_START", "enabled": true})
 	_check(not failed_plan_sim.start_plan(impossible_plan), "Flight plan stops when a required booster is unavailable")
 	_check(not failed_plan_sim.plan_error.is_empty(), "Flight plan exposes a useful execution failure reason")
 	if failures.is_empty():
