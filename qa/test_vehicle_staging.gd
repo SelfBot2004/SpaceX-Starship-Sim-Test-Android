@@ -36,7 +36,7 @@ func _run() -> void:
 	restart_stage.attached_component_dimensions.append({"component_id": "test_instrument_unit", "height_m": 1.0, "diameter_m": 5.0, "position": "above"})
 	restart_stage.engine_restart_capable = true
 	restart_stage.max_engine_restarts = 1
-	restart_stack.stages = [restart_stage]
+	restart_stack.stages.append(restart_stage)
 	_check(restart_stack.ignite_active_stage(1.0), "Restart-capable upper stage accepts its initial ignition")
 	_check(restart_stack.shutdown_active_stage(), "Upper-stage engine shutdown is recorded")
 	_check(not restart_stack.active_stage().engines_ignited and restart_stack.active_stage().throttle == 0.0, "Shutdown removes thrust without discarding remaining propellant")
@@ -54,7 +54,7 @@ func _run() -> void:
 	non_restart_stage.stage_id = "non_restartable_test"
 	non_restart_stage.engine_count = 1
 	non_restart_stage.propellant_mass_kg = 100.0
-	non_restart_stack.stages = [non_restart_stage]
+	non_restart_stack.stages.append(non_restart_stage)
 	_check(non_restart_stack.ignite_active_stage(), "Non-restartable stage can perform its initial ignition")
 	_check(non_restart_stack.shutdown_active_stage(), "Non-restartable stage can shut down")
 	_check(not non_restart_stack.restart_active_stage(), "Non-restartable engine rejects an attempted restart")
@@ -66,7 +66,7 @@ func _run() -> void:
 	manual_cutoff_stage.propellant_mass_kg = 10000.0
 	manual_cutoff_stage.thrust_n = 100000.0
 	manual_cutoff_stage.engine_count = 1
-	manual_cutoff_stack.stages = [manual_cutoff_stage]
+	manual_cutoff_stack.stages.append(manual_cutoff_stage)
 	manual_cutoff_sim.configure_stage_stack(manual_cutoff_stack)
 	manual_cutoff_sim.step(0.1, 1.0, 0.0)
 	_check(manual_cutoff_sim.stack.active_stage().engine_ignition_count == 1 and manual_cutoff_sim.vehicle.powered, "Manual throttle can perform a stage's first ignition")
@@ -85,7 +85,7 @@ func _run() -> void:
 	manual_restart_stage.engine_count = 1
 	manual_restart_stage.engine_restart_capable = true
 	manual_restart_stage.max_engine_restarts = 1
-	manual_restart_stack.stages = [manual_restart_stage]
+	manual_restart_stack.stages.append(manual_restart_stage)
 	manual_restart_sim.configure_stage_stack(manual_restart_stack)
 	manual_restart_sim.step(0.1, 1.0, 0.0)
 	manual_restart_sim.shutdown_active_stage()
