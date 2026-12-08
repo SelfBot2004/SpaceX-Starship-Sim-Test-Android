@@ -2,6 +2,7 @@ extends CanvasLayer
 class_name FlightHud
 
 const VehicleVariantCatalog = preload("res://scripts/vehicle_variant_catalog.gd")
+const FlightSequenceCatalog = preload("res://scripts/flight_sequence_catalog.gd")
 
 signal throttle_changed(value: float)
 signal attitude_changed(pitch: float,yaw: float,roll: float)
@@ -50,6 +51,7 @@ var plan_flight_window: Window
 var plan_type_selector: OptionButton
 var plan_vehicle_selector: OptionButton
 var plan_autopilot_selector: OptionButton
+var plan_profile_summary: Label
 var vehicle_catalog: Dictionary = {}
 var plan_vehicle_ids: Array[String] = []
 var plan_flight_type_ids: Array[String] = []
@@ -673,6 +675,11 @@ func _build_plan_flight_window() -> void:
 	stack.add_child(mode_label)
 	plan_autopilot_selector = OptionButton.new()
 	stack.add_child(plan_autopilot_selector)
+	plan_profile_summary = Label.new()
+	plan_profile_summary.custom_minimum_size.y = 96.0
+	plan_profile_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	plan_profile_summary.add_theme_color_override("font_color",Color(0.76,0.82,0.86))
+	stack.add_child(plan_profile_summary)
 	var site_label := Label.new()
 	site_label.text = "LAUNCH / RECOVERY SITE"
 	stack.add_child(site_label)
@@ -764,6 +771,7 @@ func _refresh_variant_plan_options() -> void:
 	if plan_type_selector.item_count > 0: plan_type_selector.select(0)
 	_refresh_plan_autopilot_options()
 	_on_plan_flight_type_changed()
+	_update_plan_profile_summary()
 
 
 func _refresh_plan_autopilot_options() -> void:
@@ -788,6 +796,7 @@ func _refresh_plan_autopilot_options() -> void:
 		plan_autopilot_ids.append(mode_id)
 		plan_autopilot_selector.add_item(VehicleVariantCatalog.display_label(mode_id, "autopilot"))
 	if plan_autopilot_selector.item_count > 0: plan_autopilot_selector.select(0)
+	_update_plan_profile_summary()
 
 
 func _is_orbital_flight_type(identifier: String) -> bool:
@@ -797,10 +806,40 @@ func _is_orbital_flight_type(identifier: String) -> bool:
 func _on_plan_flight_type_changed() -> void:
 	if plan_type_selector == null or plan_flight_type_ids.size() <= plan_type_selector.selected: return
 	_refresh_plan_autopilot_options()
+	_update_plan_profile_summary()
 	var orbital := _is_orbital_flight_type(plan_flight_type_ids[plan_type_selector.selected])
 	plan_altitude_slider.min_value = 80000.0 if orbital else 6000.0
 	plan_altitude_slider.max_value = 200000.0 if orbital else 120000.0
 	plan_altitude_slider.value = 150000.0 if orbital else 6000.0
+
+
+func _update_plan_profile_summary() -> void:
+	if plan_profile_summary == null or plan_type_selector == null: return
+	var vehicle_id := plan_vehicle_ids[plan_vehicle_selector.selected] if plan_vehicle_ids.size() > plan_vehicle_selector.selected else "starship_v3_solo_bellyflop_test"
+	var flight_id := plan_flight_type_ids[plan_type_selector.selected] if plan_flight_type_ids.size() > plan_type_selector.selected else "STARSHIP_HOP"
+	var profile := FlightSequenceCatalog.load_variant_profile(vehicle_id,flight_id)
+	var template: Dictionary = profile.get("sequence_template",{})
+	if template.is_empty():
+		plan_profile_summary.text = "NO RESEARCHED SEQUENCE PROFILE / AUTOPILOT WILL USE GENERAL GUIDANCE"
+		return
+	var events: Array = template.get("events",[])
+	var event_lines: Array[String] = []
+	for event in events:
+		if event_lines.size() >= 5: break
+		var label := str(event.get("event","FLIGHT EVENT")).replace("_"," ")
+		if event.has("t_plus_s") and event.get("t_plus_s") != null:
+			var seconds := int(event.get("t_plus_s",0))
+			label = "T+%02d:%02d  %s" % [int(seconds/60),seconds%60,label]
+		event_lines.append(label)
+	var reference := str(template.get("reference_mission","Family procedure profile"))
+	var quality := str(profile.get("evidence_level","PROCEDURE_ONLY")).replace("_"," ")
+	var manoeuvres: Array = template.get("maneuvers",[])
+	var summary := "REFERENCE: %s  |  EVIDENCE: %s\n" % [reference,quality]
+	summary += "STAGES: %s\n" % ", ".join(profile.get("stage_sequence",[]))
+	summary += "SEQUENCE: %s" % "  →  ".join(event_lines)
+	if manoeuvres.size() > 0:
+		summary += "\nVEHICLE-SPECIFIC: " + ", ".join(manoeuvres.slice(0,4)).replace("_"," ")
+	plan_profile_summary.text = summary
 
 
 func _open_plan_flight() -> void:
