@@ -102,7 +102,7 @@ func _run() -> void:
 	_check(saturn_sim.separate_stage(2.0), "Saturn V S-II separates through the shared stage-separation model")
 	_check(saturn_sim.stack.active_stage().stage_id == "stage.saturn_v.s_ivb" and saturn_sim.detached_stage_bodies.size() == 2, "Saturn V activates S-IVB and retains both discarded lower stages")
 	_check(saturn_sim.ignite_active_stage(1.0), "Saturn V S-IVB can ignite after second-stage separation")
-	var saturn_sic_debris: FlightBodyModel = saturn_sim.detached_stage_bodies[0].get("body")
+	var saturn_sic_debris = saturn_sim.detached_stage_bodies[0].get("body")
 	var saturn_sic_debris_time_before := saturn_sic_debris.simulation_time_s
 	var saturn_sivb_sample: Dictionary = saturn_sim.step(1.0 / 60.0, 1.0, 0.0)
 	_check(saturn_sic_debris.simulation_time_s > saturn_sic_debris_time_before, "Previously detached Saturn V S-IC continues independent ballistic simulation after S-II separation")
