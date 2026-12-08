@@ -29,7 +29,7 @@ func _draw() -> void:
 	var w := size.x
 	var h := size.y
 	draw_texture_rect(SKY_BACKGROUND, Rect2(Vector2.ZERO, size), false)
-	var sim_time := simulator.vehicle.simulation_time_s if simulator != null else 0.0
+	var sim_time: float = float(simulator.vehicle.simulation_time_s) if simulator != null else 0.0
 	_draw_world_sprites(w, h, sim_time)
 	var altitude := 0.0
 	var attitude := 0.0
@@ -49,8 +49,8 @@ func _draw() -> void:
 	var craft_center := Vector2(w * 0.5, h * 0.53)
 	if simulator != null:
 		var active_stage = simulator.stack.active_stage()
-		var is_booster := active_stage != null and active_stage.stage_id == "super_heavy"
-		var active_throttle := active_stage.throttle if active_stage != null else 0.5
+		var is_booster: bool = active_stage != null and active_stage.stage_id == "super_heavy"
+		var active_throttle: float = float(active_stage.throttle) if active_stage != null else 0.5
 		ship_sprite_layer.configure(craft_center, attitude, axial_roll, is_booster, simulator.vehicle.powered, simulator.vehicle.propellant_kg, active_throttle, camera_scale, sim_time)
 		if simulator.booster_body != null:
 			var separation := Vector2(-w * 0.19, clampf((simulator.vehicle.position_m.y - simulator.booster_body.position_m.y) * 0.0008, -h * 0.2, h * 0.2))
