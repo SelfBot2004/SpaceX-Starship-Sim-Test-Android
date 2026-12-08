@@ -89,6 +89,13 @@ func _run() -> void:
 	var saturn_runtime: Dictionary = saturn_catalog.runtime_readiness("saturn.saturn_v")
 	var saturn_sim = Simulator.new()
 	_check(bool(saturn_runtime.get("ready", false)) and saturn_sim.configure_catalog_content("saturn.saturn_v", saturn_runtime, {"id": "saturn_test_pad", "spawn_position_m": [0.0, 0.0]}, "saturn.profile.apollo16_reference", [], {}), "Saturn V catalogue assembly configures the live flight simulator")
+	_check(saturn_sim.flight_plan.plan_id == "saturn.apollo16_lunar_mission", "Saturn V Apollo 16 profile loads the dedicated lunar-injection plan")
+	var apollo_actions: Array[String] = []
+	for apollo_step in saturn_sim.flight_plan.steps:
+		apollo_actions.append(str(apollo_step.get("action", "")))
+	_check(apollo_actions.has("SHUTDOWN_ACTIVE_STAGE") and apollo_actions.has("COAST") and apollo_actions.has("RESTART_ACTIVE_STAGE"), "Apollo mission includes S-IVB first cutoff, parking-orbit coast and TLI restart")
+	var apollo_tli_step: Dictionary = saturn_sim.flight_plan.steps.filter(func(item): return str(item.get("id", "")) == "trans_lunar_injection")[0]
+	_check(is_equal_approx(float(apollo_tli_step.get("target_horizontal_speed_m_s", 0.0)), 10850.0), "Apollo TLI profile uses its explicit prograde injection velocity target")
 	_check(saturn_sim.stack.stages.size() == 3 and saturn_sim.stack.stages[0].engine_count == 5 and saturn_sim.stack.stages[1].engine_count == 5 and saturn_sim.stack.stages[2].engine_count == 1, "Live Saturn V simulator stack preserves S-IC/S-II/S-IVB stage and engine order")
 	_check(is_equal_approx(saturn_sim.stack.total_mass_kg(), 2932280.97672141), "Live Saturn V launch mass includes all three fuelled stages, Instrument Unit and Apollo 16 spacecraft payload")
 	_check(saturn_sim.ignite_active_stage(1.0), "Saturn V S-IC can ignite through the shared simulator")
