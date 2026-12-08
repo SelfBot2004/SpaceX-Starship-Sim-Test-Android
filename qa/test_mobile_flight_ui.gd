@@ -31,9 +31,13 @@ func _run() -> void:
 	if not simulator.manual_override or simulator.autopilot.mode != 0:
 		failures.append("Manual thumb input did not suspend standalone autopilot")
 	simulator.vehicle.position_m.y = 60000.0
+	var booster_stage = simulator.stack.active_stage()
+	booster_stage.engines_ignited = false
+	booster_stage.throttle = 0.0
+	simulator.vehicle.powered = false
 	root.call("_refresh_context_action")
 	if action != null and action.text != "SEPARATE STAGE":
-		failures.append("Contextual action did not expose stage separation at ascent altitude")
+		failures.append("Contextual action did not expose stage separation at ascent altitude with engines cut off")
 	var dock := root.get_node_or_null("FlightControls") as Control
 	if dock == null:
 		failures.append("Bottom flight-control dock is missing")
@@ -52,7 +56,7 @@ func _run() -> void:
 		var pitch_control := root.get("pitch_control") as HSlider
 		if pitch_control == null or pitch_control.value <= 0.0:
 			failures.append("Upward joystick movement did not command positive pitch")
-	root.call("_on_separate")
+	root.call("_on_context_action")
 	var upper_stage = simulator.stack.active_stage()
 	if upper_stage == null or upper_stage.stage_id != "starship":
 		failures.append("Context action failed to hand off to the Starship upper stage")
@@ -74,6 +78,10 @@ func _run() -> void:
 	if action != null and action.text != "ENGAGE SHIP ENTRY":
 		failures.append("Context action did not expose ship entry at entry-interface altitude")
 	root.call("_on_ship_entry")
+	var entry_stage = simulator.stack.active_stage()
+	entry_stage.engines_ignited = false
+	entry_stage.throttle = 0.0
+	simulator.vehicle.powered = false
 	simulator.vehicle.position_m.y = 80.0
 	root.call("_refresh_context_action")
 	if action != null and action.text != "ATTEMPT SHIP CATCH":
@@ -82,7 +90,9 @@ func _run() -> void:
 	simulator.vehicle.velocity_m_s = Vector2.ZERO
 	root.call("_on_context_action")
 	if not simulator.ship_caught:
-		failures.append("Context action failed to accept a valid ship tower catch")
+		failures.append("Context action failed to accept a valid ship tower catch with ship engines shut down")
+	if entry_stage.engines_ignited:
+		failures.append("Entry catch action incorrectly re-ignited the ship engines")
 	if not simulator.booster_recovery_active:
 		failures.append("Ship catch or guidance handoff incorrectly stopped independent booster recovery")
 	if root.get_node("AdvancedPanel").visible:
