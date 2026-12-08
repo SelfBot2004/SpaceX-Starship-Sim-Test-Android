@@ -46,6 +46,12 @@ var throttle_auto_button: Button
 var time_warp_window: Window
 var plan_flight_window: Window
 var plan_type_selector: OptionButton
+var plan_vehicle_selector: OptionButton
+var plan_autopilot_selector: OptionButton
+var vehicle_catalog: Dictionary = {}
+var plan_vehicle_ids: Array[String] = []
+var plan_flight_type_ids: Array[String] = []
+var plan_autopilot_ids: Array[String] = []
 var launch_site_selector: OptionButton
 var plan_altitude_slider: HSlider
 var plan_inclination_slider: HSlider
@@ -635,9 +641,9 @@ func _open_time_warp() -> void:
 
 func _build_plan_flight_window() -> void:
 	plan_flight_window = Window.new()
-	plan_flight_window.title = "FLIGHT PLAN"
-	plan_flight_window.size = Vector2i(520,450)
-	plan_flight_window.min_size = Vector2i(460,360)
+	plan_flight_window.title = "FLIGHT PLANNER"
+	plan_flight_window.size = Vector2i(560,620)
+	plan_flight_window.min_size = Vector2i(500,540)
 	add_child(plan_flight_window)
 	var margin := MarginContainer.new()
 	margin.add_theme_constant_override("margin_left",18)
@@ -646,19 +652,25 @@ func _build_plan_flight_window() -> void:
 	margin.add_theme_constant_override("margin_bottom",16)
 	plan_flight_window.add_child(margin)
 	var stack := VBoxContainer.new()
-	stack.add_theme_constant_override("separation",10)
+	stack.add_theme_constant_override("separation",8)
 	margin.add_child(stack)
+	var vehicle_label := Label.new()
+	vehicle_label.text = "ROCKET / EXACT VARIANT"
+	stack.add_child(vehicle_label)
+	plan_vehicle_selector = OptionButton.new()
+	plan_vehicle_selector.item_selected.connect(func(_i:int): _refresh_variant_plan_options())
+	stack.add_child(plan_vehicle_selector)
 	var kind_label := Label.new()
-	kind_label.text = "AUTOPILOT TRAJECTORY"
+	kind_label.text = "FLIGHT TYPE"
 	stack.add_child(kind_label)
 	plan_type_selector = OptionButton.new()
-	plan_type_selector.add_item("SUBORBITAL TEST / RETURN TO TOWER")
-	plan_type_selector.add_item("ORBITAL INSERTION / COAST")
-	plan_type_selector.item_selected.connect(func(i:int):
-		plan_altitude_slider.min_value = 80000.0 if i == 1 else 6000.0
-		plan_altitude_slider.max_value = 200000.0 if i == 1 else 50000.0
-		plan_altitude_slider.value = 150000.0 if i == 1 else 6000.0)
+	plan_type_selector.item_selected.connect(func(_i:int): _on_plan_flight_type_changed())
 	stack.add_child(plan_type_selector)
+	var mode_label := Label.new()
+	mode_label.text = "AUTOPILOT / GUIDANCE MODE"
+	stack.add_child(mode_label)
+	plan_autopilot_selector = OptionButton.new()
+	stack.add_child(plan_autopilot_selector)
 	var site_label := Label.new()
 	site_label.text = "LAUNCH / RECOVERY SITE"
 	stack.add_child(site_label)
@@ -671,7 +683,7 @@ func _build_plan_flight_window() -> void:
 	stack.add_child(altitude_label)
 	plan_altitude_slider = HSlider.new()
 	plan_altitude_slider.min_value = 6000.0
-	plan_altitude_slider.max_value = 50000.0
+	plan_altitude_slider.max_value = 120000.0
 	plan_altitude_slider.step = 1000.0
 	plan_altitude_slider.value = 6000.0
 	plan_altitude_slider.value_changed.connect(func(v:float): altitude_label.text = "TARGET ALTITUDE: %.0f km" % (v/1000.0))
@@ -687,20 +699,87 @@ func _build_plan_flight_window() -> void:
 	plan_inclination_slider.value_changed.connect(func(v:float): inclination_label.text = "ORBITAL INCLINATION: %.1f°" % v)
 	stack.add_child(plan_inclination_slider)
 	var hint := Label.new()
-	hint.text = "Orbital mode uses an experimental Earth-centred gravity and tangential insertion model. It is not a validated launch vehicle trajectory."
+	hint.text = "Guidance options are filtered by the selected variant. Expendable stages are not assigned landing guidance. Research values and game-tuned calibration remain separate."
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	stack.add_child(hint)
 	var start := Button.new()
 	start.text = "APPLY PLAN + LAUNCH"
 	start.custom_minimum_size.y = 48
 	start.pressed.connect(func():
-		flight_plan_requested.emit({"type":"ORBITAL" if plan_type_selector.selected == 1 else "SUBORBITAL","target_altitude_m":plan_altitude_slider.value,"inclination_degrees":plan_inclination_slider.value,"launch_site_id":"KENNEDY" if launch_site_selector.selected == 1 else "STARBASE"})
+		var variant_id := plan_vehicle_ids[plan_vehicle_selector.selected] if plan_vehicle_ids.size() > plan_vehicle_selector.selected else "starship_v3_solo_bellyflop_test"
+		var flight_type := plan_flight_type_ids[plan_type_selector.selected] if plan_flight_type_ids.size() > plan_type_selector.selected else "STARSHIP_HOP"
+		var autopilot_mode := plan_autopilot_ids[plan_autopilot_selector.selected] if plan_autopilot_ids.size() > plan_autopilot_selector.selected else "STARSHIP_FULL"
+		flight_plan_requested.emit({"vehicle_variant_id":variant_id,"flight_type":flight_type,"autopilot_mode":autopilot_mode,"type":"ORBITAL" if _is_orbital_flight_type(flight_type) else "SUBORBITAL","target_altitude_m":plan_altitude_slider.value,"inclination_degrees":plan_inclination_slider.value,"launch_site_id":"KENNEDY" if launch_site_selector.selected == 1 else "STARBASE"})
 		plan_flight_window.hide())
 	stack.add_child(start)
 	var close := Button.new()
 	close.text = "CANCEL"
 	close.pressed.connect(plan_flight_window.hide)
 	stack.add_child(close)
+	_populate_plan_vehicle_selector()
+	_refresh_variant_plan_options()
+
+
+func set_vehicle_catalog(catalog: Dictionary) -> void:
+	vehicle_catalog = catalog
+	if plan_vehicle_selector != null:
+		_populate_plan_vehicle_selector()
+		_refresh_variant_plan_options()
+
+
+func _populate_plan_vehicle_selector() -> void:
+	if plan_vehicle_selector == null: return
+	plan_vehicle_selector.clear()
+	plan_vehicle_ids.clear()
+	plan_vehicle_ids.append("starship_v3_solo_bellyflop_test")
+	plan_vehicle_selector.add_item("Starship V3 — current test configuration")
+	for variant in vehicle_catalog.get("variants", []):
+		plan_vehicle_ids.append(str(variant.get("id", "")))
+		plan_vehicle_selector.add_item("%s  ·  %s" % [str(variant.get("name", variant.get("id", ""))), str(variant.get("status", ""))])
+	plan_vehicle_selector.select(0)
+
+
+func _refresh_variant_plan_options() -> void:
+	if plan_type_selector == null or plan_autopilot_selector == null: return
+	var id := plan_vehicle_ids[plan_vehicle_selector.selected] if plan_vehicle_ids.size() > plan_vehicle_selector.selected else "starship_v3_solo_bellyflop_test"
+	var flight_types: Array = []
+	var autopilots: Array = []
+	if id == "starship_v3_solo_bellyflop_test":
+		flight_types = ["STARSHIP_HOP","ORBITAL_INSERTION"]
+		autopilots = ["STARSHIP_FULL","ORBITAL_INSERTION"]
+	else:
+		for variant in vehicle_catalog.get("variants", []):
+			if str(variant.get("id", "")) == id:
+				flight_types = variant.get("flight_types", [])
+				autopilots = variant.get("autopilot_modes", [])
+				break
+	plan_type_selector.clear()
+	plan_flight_type_ids.clear()
+	for flight_type in flight_types:
+		var flight_id := str(flight_type)
+		plan_flight_type_ids.append(flight_id)
+		plan_type_selector.add_item(VehicleVariantCatalog.display_label(vehicle_catalog, flight_id, "flight"))
+	plan_autopilot_selector.clear()
+	plan_autopilot_ids.clear()
+	for mode in autopilots:
+		var mode_id := str(mode)
+		plan_autopilot_ids.append(mode_id)
+		plan_autopilot_selector.add_item(VehicleVariantCatalog.display_label(vehicle_catalog, mode_id, "autopilot"))
+	if plan_type_selector.item_count > 0: plan_type_selector.select(0)
+	if plan_autopilot_selector.item_count > 0: plan_autopilot_selector.select(0)
+	_on_plan_flight_type_changed()
+
+
+func _is_orbital_flight_type(identifier: String) -> bool:
+	return identifier.contains("ORBITAL") or identifier.contains("LUNAR") or identifier.contains("FREGAT") or identifier.contains("MULTI_PLANE") or identifier.contains("INTERPLANETARY") or identifier.contains("HOSTED")
+
+
+func _on_plan_flight_type_changed() -> void:
+	if plan_type_selector == null or plan_flight_type_ids.size() <= plan_type_selector.selected: return
+	var orbital := _is_orbital_flight_type(plan_flight_type_ids[plan_type_selector.selected])
+	plan_altitude_slider.min_value = 80000.0 if orbital else 6000.0
+	plan_altitude_slider.max_value = 200000.0 if orbital else 120000.0
+	plan_altitude_slider.value = 150000.0 if orbital else 6000.0
 
 
 func _open_plan_flight() -> void:
