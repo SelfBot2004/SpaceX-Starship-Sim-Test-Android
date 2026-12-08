@@ -85,6 +85,9 @@ jobs:
       - name: Run booster recovery guidance tests
         run: godot --headless --path . --script res://qa/test_booster_recovery_guidance.gd
 
+      - name: Run deterministic QA scenario registry tests
+        run: godot --headless --path . --script res://qa/test_test_scenario_registry.gd
+
       - name: Run dual catch tower tests
         run: godot --headless --path . --script res://qa/test_catch_tower_registry.gd
 
