@@ -71,7 +71,7 @@ func _run() -> void:
 	manual_cutoff_sim.step(0.1, 1.0, 0.0)
 	_check(manual_cutoff_sim.stack.active_stage().engine_ignition_count == 1 and manual_cutoff_sim.vehicle.powered, "Manual throttle can perform a stage's first ignition")
 	_check(manual_cutoff_sim.shutdown_active_stage(), "Manual throttle test stage accepts engine cutoff")
-	var propellant_after_cutoff := manual_cutoff_sim.stack.active_stage().propellant_mass_kg
+	var propellant_after_cutoff: float = manual_cutoff_sim.stack.active_stage().propellant_mass_kg
 	manual_cutoff_sim.step(0.1, 1.0, 0.0)
 	_check(not manual_cutoff_sim.vehicle.powered and manual_cutoff_sim.stack.active_stage().engine_ignition_count == 1, "Manual throttle cannot bypass a non-restartable engine's ignition limit")
 	_check(is_equal_approx(manual_cutoff_sim.stack.active_stage().propellant_mass_kg, propellant_after_cutoff), "Rejected manual relight does not consume propellant")
