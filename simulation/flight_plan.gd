@@ -138,4 +138,34 @@ func _valid_step(step: Dictionary) -> bool:
 		var turn_exponent := float(step.get("gravity_turn_exponent", 1.0))
 		if not is_finite(turn_exponent) or turn_exponent < 0.25 or turn_exponent > 4.0:
 			return false
+	var guidance_ranges := {
+		"entry_interface_altitude_m": Vector2(70000.0, 130000.0),
+		"flip_start_altitude_m": Vector2(1000.0, 10000.0),
+		"landing_burn_altitude_m": Vector2(500.0, 5000.0),
+		"target_bellyflop_aoa_rad": Vector2(deg_to_rad(20.0), deg_to_rad(80.0)),
+		"flip_rate_limit_rad_s": Vector2(0.1, 3.0),
+		"deorbit_speed_fraction": Vector2(0.8, 1.0),
+		"target_vertical_speed_m_s": Vector2(-10.0, -0.1),
+		"maximum_sink_speed_m_s": Vector2(5.0, 120.0),
+		"braking_acceleration_m_s2": Vector2(2.0, 30.0),
+		"proportional_gain": Vector2(0.05, 2.0),
+		"derivative_gain": Vector2(0.0, 1.0),
+		"horizontal_gain": Vector2(0.0, 0.5),
+		"maximum_lateral_acceleration_m_s2": Vector2(0.5, 20.0),
+		"velocity_gain": Vector2(0.001, 0.2),
+		"altitude_gain": Vector2(0.000001, 0.0001),
+		"vertical_velocity_gain": Vector2(0.01, 1.0),
+		"velocity_tolerance_m_s": Vector2(1.0, 200.0),
+		"vertical_speed_tolerance_m_s": Vector2(1.0, 100.0),
+		"catch_altitude_m": Vector2(10.0, 100.0),
+		"catch_radius_m": Vector2(1.0, 50.0),
+		"catch_speed_m_s": Vector2(0.2, 5.0)
+	}
+	for guidance_key in guidance_ranges:
+		if not step.has(guidance_key):
+			continue
+		var guidance_value := float(step[guidance_key])
+		var guidance_range: Vector2 = guidance_ranges[guidance_key]
+		if not is_finite(guidance_value) or guidance_value < guidance_range.x or guidance_value > guidance_range.y:
+			return false
 	return true
