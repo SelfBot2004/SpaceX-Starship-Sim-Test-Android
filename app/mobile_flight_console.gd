@@ -582,7 +582,7 @@ func _on_throttle_manual_control_changed(_value: float) -> void:
 func _suspend_ship_guidance_for_manual_input(preserve_current_throttle: bool) -> void:
 	if simulator == null:
 		return
-	var guidance_active := autopilot_enabled or simulator.plan_running or simulator.entry_guidance_active or simulator.landing_guidance_active or simulator.orbital_guidance_active
+	var guidance_active: bool = bool(autopilot_enabled) or bool(simulator.plan_running) or bool(simulator.entry_guidance_active) or bool(simulator.landing_guidance_active) or bool(simulator.orbital_guidance_active)
 	if not guidance_active:
 		return
 	if preserve_current_throttle and is_zero_approx(throttle_direction):
