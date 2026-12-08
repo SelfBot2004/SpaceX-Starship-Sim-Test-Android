@@ -7,7 +7,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	print("QA_SMOKE_START")
-	var scene_resource := load("res://scenes/main.tscn")
+	var scene_resource: PackedScene = load("res://scenes/main.tscn") as PackedScene
 	_check(scene_resource is PackedScene, "Main scene loads as PackedScene")
 	if scene_resource is PackedScene:
 		var instance: Node = scene_resource.instantiate()
