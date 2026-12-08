@@ -77,7 +77,7 @@ func _process(delta: float) -> void:
 		steps_this_frame += 1
 		last_sample = sample
 		_update_telemetry(sample)
-		if autopilot_enabled and not simulator.plan_running:
+		if autopilot_enabled and not simulator.plan_running and simulator.autopilot.mode == FlightAutopilot.Mode.OFF:
 			autopilot_enabled = false
 			if not simulator.plan_error.is_empty():
 				status_label.text = "FLIGHT PLAN FAILED — %s" % simulator.plan_error
@@ -641,7 +641,7 @@ func _apply_test_scenario(scenario_id: String) -> void:
 	simulator = restored
 	flight_view.set("simulator", simulator)
 	active_test_scenario_id = scenario_id
-	autopilot_enabled = simulator.plan_running or simulator.autopilot.mode != FlightAutopilot.Mode.OFF or simulator.entry_guidance_active or simulator.orbital_guidance_active or simulator.landing_guidance_active or simulator.booster_recovery_active
+	autopilot_enabled = simulator.plan_running or simulator.autopilot.mode != FlightAutopilot.Mode.OFF
 	fixed_step_accumulator = 0.0
 	time_warp_index = 0
 	simulation_paused = false
