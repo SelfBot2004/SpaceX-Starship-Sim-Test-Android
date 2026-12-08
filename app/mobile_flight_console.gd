@@ -467,13 +467,9 @@ func _refresh_context_action() -> void:
 	elif not active.engines_ignited:
 		main_action_button.text = "IGNITE ENGINES"
 		main_action_button.disabled = false
-	elif simulator.booster_body != null and not simulator.booster_recovery_active and not simulator.booster_caught:
-		if simulator.booster_body.powered and simulator.booster_body.propellant_kg > 0.0001:
-			main_action_button.text = "START BOOSTER RETURN"
-			main_action_button.disabled = false
-		else:
-			main_action_button.text = "BOOSTER RETURN UNAVAILABLE"
-			main_action_button.disabled = true
+	elif simulator.booster_body != null and not simulator.booster_recovery_active and not simulator.booster_caught and simulator.booster_body.powered and simulator.booster_body.propellant_kg > 0.0001:
+		main_action_button.text = "START BOOSTER RETURN"
+		main_action_button.disabled = false
 	elif autopilot_enabled or simulator.plan_running or simulator.landing_guidance_active or simulator.orbital_guidance_active:
 		main_action_button.text = "GUIDANCE ACTIVE"
 		main_action_button.disabled = true
