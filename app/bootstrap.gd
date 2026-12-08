@@ -375,13 +375,13 @@ func _apply_selected_configuration() -> bool:
 	return true
 
 func _on_rocket_selected(_index: int) -> void:
-	_clear_manual_inputs()
+	_on_clear_manual_inputs()
 	_populate_launchpad_selector()
 	_populate_mission_profile_selector()
 	_apply_selected_configuration()
 
 func _on_launchpad_selected(_index: int) -> void:
-	_clear_manual_inputs()
+	_on_clear_manual_inputs()
 	_populate_mission_profile_selector()
 	_apply_selected_configuration()
 
@@ -461,7 +461,7 @@ func _on_start_flight_plan() -> void:
 	if not simulator.has_feature("base.feature.flight_plan"):
 		status_label.text = "FLIGHT PLANS NOT INCLUDED IN THIS LOADOUT"
 		return
-	var plan := simulator.flight_plan
+	var plan = simulator.flight_plan
 	if simulator.start_plan(plan):
 		autopilot_enabled = true
 		flight_plan_active_ui = true
@@ -531,7 +531,7 @@ func _on_manual_roll_changed(_value: float) -> void:
 	if simulator != null and (autopilot_enabled or simulator.plan_running or simulator.booster_recovery_active):
 		status_label.text = "MANUAL ROLL INPUT — OTHER GUIDANCE CHANNELS RETAINED"
 
-func _on_clear_manual_inputs() -> void:
+func _on_on_clear_manual_inputs() -> void:
 	manual_control_inputs.clear()
 	throttle_control.value = 0.0
 	pitch_control.value = 0.0
