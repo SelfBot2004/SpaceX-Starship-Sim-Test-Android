@@ -141,6 +141,23 @@ func _run() -> void:
 		failures.append("Entry catch action incorrectly re-ignited the ship engines")
 	if not simulator.booster_recovery_active:
 		failures.append("Ship catch or guidance handoff incorrectly stopped independent booster recovery")
+	if action != null and action.text != "SHIP CAUGHT — BOOSTER RETURN ACTIVE":
+		failures.append("Main action did not retain independent booster recovery after ship catch")
+	var post_catch_simulator = load("res://simulation/flight_simulator.gd").new()
+	if not post_catch_simulator.ignite_active_stage(1.0) or not post_catch_simulator.separate_stage():
+		failures.append("Post-catch booster recovery test could not create a detached booster")
+	post_catch_simulator.vehicle.position_m = Vector2(0.0, 50.0)
+	post_catch_simulator.vehicle.velocity_m_s = Vector2.ZERO
+	post_catch_simulator.attempt_ship_tower_catch()
+	root.set("simulator", post_catch_simulator)
+	root.get_node("FlightView").set("simulator", post_catch_simulator)
+	root.set("autopilot_enabled", false)
+	root.call("_refresh_context_action")
+	if action != null and action.text != "START BOOSTER RETURN":
+		failures.append("Main action did not offer booster return after the ship was caught first")
+	root.call("_on_context_action")
+	if not post_catch_simulator.booster_recovery_active:
+		failures.append("Main contextual action could not start booster recovery after ship catch")
 	if root.get_node("AdvancedPanel").visible:
 		failures.append("Advanced panel should be hidden during normal flight")
 	var hot_simulator = load("res://simulation/flight_simulator.gd").new()
