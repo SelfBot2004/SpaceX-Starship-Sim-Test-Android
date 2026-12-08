@@ -119,6 +119,8 @@ func _run() -> void:
 	root.call("_on_context_action")
 	if not simulator.ship_caught:
 		failures.append("Context action failed to accept a valid ship tower catch with ship engines shut down")
+	if simulator.entry_guidance_active or simulator.landing_guidance_active or simulator.orbital_guidance_active or simulator.plan_running or simulator.autopilot.mode != 0:
+		failures.append("Accepted ship catch did not terminate ship guidance and its flight plan")
 	if entry_stage.engines_ignited:
 		failures.append("Entry catch action incorrectly re-ignited the ship engines")
 	if not simulator.booster_recovery_active:
