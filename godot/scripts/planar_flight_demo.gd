@@ -5,6 +5,7 @@ signal exit_requested
 
 const StateScript = preload("res://scripts/planar_flight_state.gd")
 const FlightModel = preload("res://scripts/planar_flight_model.gd")
+const AutopilotScript = preload("res://scripts/planar_vertical_autopilot.gd")
 
 const FIXED_STEP := 1.0 / 60.0
 const MAX_STEPS_PER_FRAME := 8
@@ -27,13 +28,17 @@ var throttle_slider: HSlider
 var attitude_slider: HSlider
 var launch_button: Button
 var reset_button: Button
+var auto_button: Button
+var autopilot: PlanarVerticalAutopilot
+var autopilot_active := false
 var camera_offset := Vector2(0.0, 0.0)
 
 func _ready() -> void:
 	flight_state = StateScript.new()
 	flight_state.dry_mass_kg = 1000.0
 	flight_state.propellant_mass_kg = 100.0
-	flight_state.mass_kg = 1100.0
+	flight_state.mass_kg = 1300.0
+	autopilot = AutopilotScript.new()
 	_build_controls()
 	queue_redraw()
 
@@ -51,6 +56,27 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 func _simulation_step(dt: float) -> void:
+	if autopilot_active and autopilot != null:
+		var guidance := autopilot.update(flight_state, vehicle_thrust_n, 9.81, dt)
+		throttle = float(guidance.get("throttle", 0.0))
+		attitude_command = float(guidance.get("attitude_command", 0.0))
+		if throttle_slider != null:
+			throttle_slider.set_value_no_signal(throttle)
+		if attitude_slider != null:
+			attitude_slider.set_value_no_signal(attitude_command)
+		if str(guidance.get("phase", "")) == PlanarVerticalAutopilot.PHASE_LANDED:
+			flight_state.position_m.y = 0.0
+			flight_state.velocity_m_s.y = 0.0
+			engine_enabled = false
+			autopilot_active = false
+			launch_button.text = "IGNITE / LIFTOFF"
+			auto_button.text = "AUTO PROFILE"
+			elapsed_s += dt
+			return
+		if str(guidance.get("phase", "")) == PlanarVerticalAutopilot.PHASE_ABORTED:
+			engine_enabled = false
+			autopilot_active = false
+			auto_button.text = "AUTO PROFILE"
 	if engine_enabled and flight_state.propellant_mass_kg > 0.0:
 		var commands := {
 			"gravity_m_s2": 9.81,
@@ -143,10 +169,18 @@ func _build_controls() -> void:
 	column.add_child(note)
 
 func _on_throttle_changed(value: float) -> void:
+	_manual_override_autopilot()
 	throttle = clampf(value, 0.0, 1.0)
 
 func _on_attitude_changed(value: float) -> void:
+	_manual_override_autopilot()
 	attitude_command = clampf(value, -1.0, 1.0)
+
+func _manual_override_autopilot() -> void:
+	if autopilot_active:
+		autopilot_active = false
+		autopilot.reset()
+		auto_button.text = "AUTO PROFILE"
 
 func _toggle_engine() -> void:
 	engine_enabled = not engine_enabled
@@ -154,6 +188,9 @@ func _toggle_engine() -> void:
 
 func _reset_flight() -> void:
 	engine_enabled = false
+	autopilot_active = false
+	autopilot.reset()
+	auto_button.text = "AUTO PROFILE"
 	launch_button.text = "IGNITE / LIFTOFF"
 	flight_state.reset()
 	accumulator = 0.0
@@ -169,13 +206,15 @@ func _reset_flight() -> void:
 func _update_telemetry() -> void:
 	if telemetry_label == null:
 		return
-	telemetry_label.text = "ALT %6.1f m  |  VERT %5.1f m/s\nMASS %7.1f kg  |  PROP %6.1f kg\nT+ %5.1f s  |  %s" % [
+	var guidance_status := autopilot.phase if autopilot_active else "MANUAL"
+	telemetry_label.text = "ALT %6.1f m  |  VERT %5.1f m/s\nMASS %7.1f kg  |  PROP %6.1f kg\nT+ %5.1f s  |  %s  |  %s" % [
 		flight_state.position_m.y,
 		flight_state.velocity_m_s.y,
 		flight_state.mass_kg,
 		flight_state.propellant_mass_kg,
 		elapsed_s,
-		"ENGINE ON" if engine_enabled else "ENGINE OFF"
+		"ENGINE ON" if engine_enabled else "ENGINE OFF",
+		guidance_status
 	]
 
 func _world_to_screen(world_position: Vector2) -> Vector2:
@@ -239,6 +278,9 @@ func configure_vehicle(config: Dictionary) -> void:
 	vehicle_drag_coefficient = maxf(float(aerodynamics.get("drag_coefficient", 0.35)), 0.0)
 	vehicle_reference_area_m2 = maxf(float(aerodynamics.get("reference_area_m2", 8.0)), 0.0)
 	engine_enabled = false
+	autopilot_active = false
+	autopilot.reset()
+	auto_button.text = "AUTO PROFILE"
 	elapsed_s = 0.0
 	accumulator = 0.0
 	history.clear()
@@ -257,3 +299,15 @@ func get_telemetry() -> Dictionary:
 		"attitude_rad": flight_state.attitude_rad,
 		"elapsed_s": elapsed_s
 	}
+
+
+func start_automated_profile(target_altitude_m: float = 180.0) -> bool:
+	_reset_flight()
+	if not autopilot.start(target_altitude_m, 3.0):
+		return false
+	autopilot_active = true
+	engine_enabled = true
+	launch_button.text = "ENGINE CONTROLLED BY AUTO"
+	auto_button.text = "AUTO ACTIVE"
+	_update_telemetry()
+	return true
