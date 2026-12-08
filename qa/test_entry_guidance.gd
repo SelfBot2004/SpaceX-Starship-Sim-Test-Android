@@ -9,6 +9,17 @@ func _initialize() -> void:
 func _run() -> void:
 	var guidance = Guidance.new()
 	guidance.reset()
+	guidance.configure_from_step({
+		"entry_interface_altitude_m": 110000.0,
+		"flip_start_altitude_m": 3000.0,
+		"landing_burn_altitude_m": 900.0,
+		"target_bellyflop_aoa_rad": deg_to_rad(50.0),
+		"deorbit_speed_fraction": 0.9
+	})
+	_check(is_equal_approx(guidance.entry_interface_altitude_m, 110000.0), "Entry interface altitude is configured from flight-plan data")
+	_check(is_equal_approx(guidance.flip_start_altitude_m, 3000.0), "Flip initiation altitude is configured from flight-plan data")
+	_check(is_equal_approx(guidance.landing_burn_altitude_m, 900.0), "Landing-burn transition altitude is configured from flight-plan data")
+	_check(is_equal_approx(guidance.deorbit_speed_fraction, 0.9), "Deorbit speed target fraction is configured from flight-plan data")
 	var deorbit: Dictionary = guidance.compute(200000.0, Vector2(7800.0, 0.0), 0.0)
 	_check(str(deorbit.phase) == "DEORBIT", "Orbital return begins with a deorbit phase")
 	_check(bool(deorbit.deorbit_burn_required) and float(deorbit.throttle) == 1.0, "Deorbit phase commands a retrograde burn")
