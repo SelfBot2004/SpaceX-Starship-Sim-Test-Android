@@ -37,6 +37,8 @@ func _run() -> void:
 	_check(float(saturn_runtime_stages[2].get("dry_mass_kg", 0.0)) == 13380.0 and saturn_runtime_stages[2].get("attached_component_ids", []).has("stage.saturn_v.instrument_unit"), "Saturn Instrument Unit dry mass is included in the attached S-IVB stack")
 	_check(int(saturn_runtime_stages[0].get("engine_count", 0)) == 5 and int(saturn_runtime_stages[1].get("engine_count", 0)) == 5 and int(saturn_runtime_stages[2].get("engine_count", 0)) == 1, "Saturn V runtime preserves the five-five-one F-1/J-2 engine sequence")
 	_check(str(saturn_runtime_stages[0].get("thrust_reference_condition", "")) == "sea_level" and str(saturn_runtime_stages[1].get("thrust_reference_condition", "")) == "vacuum" and str(saturn_runtime_stages[2].get("thrust_reference_condition", "")) == "vacuum", "Saturn V stage thrust references retain their sea-level and vacuum conditions")
+	_check(float(saturn_runtime_stages[0].get("thrust_sea_level_n", 0.0)) == 34360000.0 and float(saturn_runtime_stages[0].get("thrust_vacuum_n", 0.0)) > 38000000.0, "Saturn V S-IC retains its published sea-level thrust and NASA F-1 vacuum thrust reference")
+	_check(float(saturn_runtime_stages[0].get("specific_impulse_sea_level_s", 0.0)) == 265.4 and float(saturn_runtime_stages[0].get("specific_impulse_s", 0.0)) == 304.1, "Saturn V F-1 runtime carries separate sea-level and vacuum specific impulse values")
 	var falcon_heavy: Dictionary = catalog.resolve_variant("falcon.falcon_heavy")
 	_check(bool(falcon_heavy.get("valid", false)), "Falcon Heavy assembly resolves")
 	var fh_instances: Array = falcon_heavy.get("component_instances", [])
