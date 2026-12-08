@@ -780,6 +780,9 @@ func from_dict(data: Dictionary) -> bool:
 	var environment_data: Variant = data.get("flight_environment", {})
 	if environment_data is Dictionary and not environment_data.is_empty() and not restored_environment.from_dict(environment_data):
 		return false
+	var history_data: Variant = data.get("telemetry_history", [])
+	if not history_data is Array:
+		return false
 
 	var saved_booster_separated := bool(data.get("booster_separated", restored_booster != null))
 	var saved_booster_caught := bool(data.get("booster_caught", false))
@@ -911,7 +914,7 @@ func from_dict(data: Dictionary) -> bool:
 		vehicle.thrust_vacuum_n = active.available_thrust_n()
 		vehicle.specific_impulse_s = maxf(1.0, active.specific_impulse_s)
 	telemetry_history.clear()
-	var history: Array = data.get("telemetry_history", [])
+	var history: Array = history_data
 	var history_start := maxi(0, history.size() - max_history_samples)
 	for sample in history.slice(history_start):
 		if sample is Dictionary:
