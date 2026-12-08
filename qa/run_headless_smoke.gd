@@ -21,10 +21,16 @@ func _run() -> void:
 		_check(start_button != null, "Start Flight action is present")
 		if start_button != null:
 			start_button.pressed.emit()
-			await process_frame
-			await process_frame
+			var loading_seen := false
+			for frame in range(120):
+				await process_frame
+				if current_scene != null and current_scene.get_node_or_null("LoadingStatus") is Label:
+					loading_seen = true
+				if current_scene != null and current_scene.get_node_or_null("FlightView") is Control:
+					break
 			var flight_root := current_scene
-			_check(flight_root != null and flight_root.get_node_or_null("FlightView") is Control, "Start Flight opens the playable flight console")
+			_check(loading_seen, "Start Flight displays the branded asynchronous loading screen")
+			_check(flight_root != null and flight_root.get_node_or_null("FlightView") is Control, "Loading screen opens the playable flight console")
 			_check(flight_root != null and flight_root.get_node_or_null("TelemetryPanel") is PanelContainer, "Flight telemetry panel is present")
 			_check(flight_root != null and flight_root.get_node_or_null("FlightControls") is PanelContainer, "Two-thumb flight controls are present")
 			_check(flight_root != null and flight_root.get_node_or_null("FlightControls/FlightControlLayout/ThumbControls") is HBoxContainer, "Left/right thumb controls are laid out side by side")
