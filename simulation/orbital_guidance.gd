@@ -15,6 +15,14 @@ var vertical_speed_tolerance_m_s := 15.0
 func configure(altitude_m: float) -> void:
 	target_altitude_m = maxf(80000.0, altitude_m)
 
+func configure_from_step(step: Dictionary) -> void:
+	configure(float(step.get("target_altitude_m", target_altitude_m)))
+	velocity_gain = clampf(float(step.get("velocity_gain", velocity_gain)), 0.001, 0.2)
+	altitude_gain = clampf(float(step.get("altitude_gain", altitude_gain)), 0.000001, 0.0001)
+	vertical_velocity_gain = clampf(float(step.get("vertical_velocity_gain", vertical_velocity_gain)), 0.01, 1.0)
+	velocity_tolerance_m_s = clampf(float(step.get("velocity_tolerance_m_s", velocity_tolerance_m_s)), 1.0, 200.0)
+	vertical_speed_tolerance_m_s = clampf(float(step.get("vertical_speed_tolerance_m_s", vertical_speed_tolerance_m_s)), 1.0, 100.0)
+
 func compute(altitude_m: float, horizontal_speed_m_s: float, vertical_speed_m_s: float, mass_kg: float, thrust_n: float) -> Dictionary:
 	var radius := OrbitModelRef.EARTH_RADIUS_M + maxf(0.0, altitude_m)
 	var target_speed := OrbitModelRef.circular_velocity_m_s(radius)
