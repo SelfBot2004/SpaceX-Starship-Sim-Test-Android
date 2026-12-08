@@ -10,7 +10,7 @@ A test is only PASS when its evidence is attached to the exact APK SHA. Emulator
 |---:|---|---|
 | 1 | Install, first launch, app identity and clean startup | APK SHA, Android version, launch result, startup log |
 | 2 | Cold/warm launch, background/resume and interruption recovery | lifecycle event log, state integrity |
-| 3 | Touch controls, camera gestures, safe areas and readability | screen recording/screenshots, input event log |
+| 3 | Two-thumb touch controls (simultaneous joystick + throttle), contextual actions, safe areas and readability | screen recording/screenshots, input event log; repeat in gesture and three-button navigation modes |
 | 4 | Nominal Starship ascent and powered flight | complete telemetry, phase events, fuel/mass trace |
 | 5 | Engine-out and degraded-control response | failure injection, attitude/control telemetry, outcome |
 | 6 | Full-stack launch, hot staging and stage handoff | staging event journal, separation state and mass continuity |
