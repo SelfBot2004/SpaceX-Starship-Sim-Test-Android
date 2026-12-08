@@ -42,7 +42,7 @@
   },
   "mission_modes": [
     "fully_expendable",
-    "side_cores_RT​​LS_centre_ASDS",
+    "side_cores_RTLS_centre_ASDS",
     "side_cores_ASDS_centre_expendable",
     "mission_specific_mixed_recovery"
   ],
