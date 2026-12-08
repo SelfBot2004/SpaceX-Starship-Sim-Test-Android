@@ -114,10 +114,11 @@ Do not delete the existing prototype until the replacement planar path has equiv
 The first planar implementation now includes:
 
 - `PlanarFlightState` and `PlanarFlightModel`, independent of scene transforms.
-- A side-on `Node2D` flight demo with throttle, ignition/cutoff, reset, telemetry, trajectory trace and presentation-only altitude tracking.
+- A side-on `Node2D` flight demo with throttle, pitch, ignition/cutoff, reset, telemetry, trajectory trace and presentation-only two-axis camera tracking.
+- A basic deterministic vertical autopilot for ascent, altitude hold and powered descent, with manual throttle/pitch override. It is validated only for the generic vertical test profile.
 - A Hangar entry point that opens the planar demo while freezing the legacy 3D vehicle; returning restores the Hangar.
 - A shared mission-plan structure containing stage records, ordered mission phases and trajectory waypoints.
 - A trajectory view that reads those waypoints from the same plan data used by the planner UI. The current waypoints are authored commanded-profile points and are explicitly marked as not numerically propagated.
-- Headless tests for planar forces, propellant cutoff, repeatability, visual-roll isolation, camera/presentation isolation, powered ascent, reset, stage/phase plan data and trajectory provenance.
+- Headless tests for planar forces, propellant cutoff, repeatability, visual-roll isolation, camera/presentation isolation, powered ascent, manual pitch response, vertical autopilot touchdown/repeatability, reset, stage/phase plan data and trajectory provenance.
 
 The current plan still supports only one integrated test vehicle, one prototype pad, a local vertical test range and one stage. Orbital destinations and additional launch sites are visibly marked unavailable rather than offered as working mission choices. The current trajectory is schematic, not an orbital or numerically propagated prediction. The project now starts in a native Node2D application shell. The former 3D main scene is retained as a separately testable legacy reference and is not loaded by the default 2D application. The planar flight scene is still an early demonstrator rather than a complete replacement for all planned vehicle, orbital, recovery and mission systems.
