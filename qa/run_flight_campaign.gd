@@ -61,10 +61,15 @@ func _run_campaign() -> void:
 			run_index, outcome, str(report.get("environment_profile", "")), int(report.get("ticks", 0))
 		])
 
+	var campaign_status := "PASS"
+	if int(counts.INVALID) > 0 or int(counts.BLOCKED) > 0:
+		campaign_status = "INCOMPLETE"
+	elif int(counts.FAIL) > 0 or int(counts.ABORTED) > 0:
+		campaign_status = "COMPLETED_WITH_FLIGHT_FAILURES"
 	var summary := {
 		"schema_version": 1,
 		"campaign_id": "asterion_v1_deterministic_full_mission",
-		"campaign_status": "COMPLETE" if int(counts.INVALID) == 0 and int(counts.BLOCKED) == 0 else "INCOMPLETE",
+		"campaign_status": campaign_status,
 		"objective": "Complete ship ascent, stage separation, orbital insertion, entry guidance and safe ship touchdown while independently starting booster recovery guidance. Physical tower contact is not required or claimed.",
 		"build_sha": OS.get_environment("GITHUB_SHA") if not OS.get_environment("GITHUB_SHA").is_empty() else "local-unverified",
 		"app_version": APP_VERSION,
@@ -84,7 +89,7 @@ func _run_campaign() -> void:
 		quit(2)
 		return
 	print("ASTERION_CAMPAIGN_SUMMARY=" + JSON.stringify(summary))
-	if summary.campaign_status == "COMPLETE":
+	if summary.campaign_status == "PASS":
 		print("ASTERION_CAMPAIGN_COMPLETE")
 		quit(0)
 	else:
