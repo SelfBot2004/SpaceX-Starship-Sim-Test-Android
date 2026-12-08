@@ -855,8 +855,8 @@ func _apply_variant_configuration(identifier: String, rebuild_visuals: bool = tr
 	var total_thrust := _number_or(next_config.get("primary_stage_total_thrust_n", null), 0.0)
 	var thrust_each := total_thrust / float(engine_count) if total_thrust > 0.0 else _number_or(tuning.get("thrust_per_engine_n", first_stage.get("thrust_each_n", null)), 0.0)
 	var dimensions: Dictionary = next_config.get("dimensions_m", {})
-	var diameter := maxf(float(dimensions.get("diameter", 3.0)), 0.8)
-	var height := maxf(float(dimensions.get("height", 30.0)), 4.0)
+	var diameter := maxf(_number_or(dimensions.get("diameter", null), 3.0), 0.8)
+	var height := maxf(_number_or(dimensions.get("height", null), 30.0), 4.0)
 	config = {
 		"config_id": identifier,
 		"display_name": str(next_config.get("name", identifier)),
@@ -933,7 +933,7 @@ func _configure_variant_stage(order: int, rebuild_visuals: bool = true) -> void:
 	var names: Array[String] = []
 	for stage in modules:
 		count += int(stage.get("engine_count", 0))
-		thrust_total += float(stage.get("thrust_each_n", 0.0)) * float(stage.get("engine_count", 0))
+		thrust_total += _number_or(stage.get("thrust_each_n", null), 0.0) * _number_or(stage.get("engine_count", null), 0.0)
 		names.append(str(stage.get("id", "stage")))
 	if count <= 0: return
 	active_stage_order = order
@@ -947,7 +947,7 @@ func _configure_variant_stage(order: int, rebuild_visuals: bool = true) -> void:
 		engine_running.append(false)
 		engine_is_vacuum.append(false)
 		var angle := TAU * float(i) / float(count)
-		engine_positions.append(Vector3(cos(angle)*float(variant_config.dimensions_m.get("diameter",3.0))*0.3,0.0,sin(angle)*float(variant_config.dimensions_m.get("diameter",3.0))*0.3))
+		engine_positions.append(Vector3(cos(angle)*_number_or(variant_config.dimensions_m.get("diameter", null),3.0)*0.3,0.0,sin(angle)*float(variant_config.dimensions_m.get("diameter",3.0))*0.3))
 	if rebuild_visuals and generic_visual_root != null:
 		generic_visual_root.queue_free()
 		generic_visual_root = null
