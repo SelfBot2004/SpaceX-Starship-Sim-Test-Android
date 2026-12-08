@@ -22,7 +22,7 @@ except Exception:
 entry = {"tier": tier, "status": status, "duration_seconds": int(elapsed),
          "commit": commit, "detail": detail, "recorded_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
 with open(path, "a", encoding="utf-8") as f:
-    f.write(json.dumps(entry, separators=(",", ":")) + "\\n")
+    f.write(json.dumps(entry, separators=(",", ":")) + "\n")
 print(json.dumps(entry))
 PY
 }
