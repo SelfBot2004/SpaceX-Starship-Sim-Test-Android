@@ -16,7 +16,7 @@ func _run() -> void:
 	for node_path in ["FlightView", "TelemetryPanel", "FlightControls", "AdvancedPanel"]:
 		if root.get_node_or_null(node_path) == null:
 			failures.append("Missing expected UI node: %s" % node_path)
-	var viewport_size := root.get_viewport_rect().size
+	var viewport_size: Vector2 = root.get_viewport_rect().size
 	var camera_button := root.get_node_or_null("FlightControls/FlightControlLayout/UtilityRow/CameraMode") as Button
 	if camera_button == null:
 		failures.append("Camera framing selector is missing from the flight utility row")
@@ -116,7 +116,7 @@ func _run() -> void:
 	entry_stage.engines_ignited = false
 	entry_stage.throttle = 0.0
 	simulator.vehicle.powered = false
-	var entry_propellant_before := entry_stage.propellant_mass_kg
+	var entry_propellant_before: float = entry_stage.propellant_mass_kg
 	entry_stage.propellant_mass_kg = 0.0
 	root.call("_refresh_context_action")
 	if action != null and action.text != "NO PROPELLANT — ENTRY BURN UNAVAILABLE":
