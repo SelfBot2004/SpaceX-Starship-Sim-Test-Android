@@ -17,6 +17,7 @@ var guidance_button: Button
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		throttle_direction = 0.0
+		fixed_step_accumulator = 0.0
 		if joystick != null:
 			joystick.call("_reset_stick", true)
 		if pitch_control != null:
@@ -581,6 +582,8 @@ func _suspend_ship_guidance_for_manual_input(preserve_current_throttle: bool) ->
 	status_label.text = "MANUAL OVERRIDE — SHIP GUIDANCE SUSPENDED"
 
 func _on_toggle_pause() -> void:
+	if not simulation_paused:
+		fixed_step_accumulator = 0.0
 	super._on_toggle_pause()
 	throttle_direction = 0.0
 
