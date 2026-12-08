@@ -58,7 +58,7 @@ jobs:
         run: godot --headless --path . --script res://qa/test_flight_model.gd
 
       - name: Run integrated flight execution tests
-        run: godot --headless --path . --script res://qa/test_flight_execution.gd
+        run: timeout 180s godot --headless --path . --script res://qa/test_flight_execution.gd
 
       - name: Run family-bound flight profile tests
         run: godot --headless --path . --script res://qa/test_flight_profile_catalog.gd
