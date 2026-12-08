@@ -164,6 +164,9 @@ func ignite_active_stage(throttle_command: float = 1.0) -> bool:
 	var success: bool = stack.ignite_active_stage(throttle_command)
 	if success:
 		_sync_vehicle_from_stack()
+		if autopilot.mode != AutopilotModel.Mode.OFF:
+			var active = stack.active_stage()
+			autopilot.previous_throttle = active.throttle if active != null else 0.0
 	return success
 
 func command_active_stage_gimbal(angle_rad: float) -> bool:
