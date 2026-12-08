@@ -37,8 +37,8 @@ func _run() -> void:
 	_check(simulator.ship_caught, "Ship catch outcome is persisted in simulator state")
 	_check(not bool(simulator.attempt_ship_tower_catch().get("accepted", true)), "Repeated ship catch attempts are rejected explicitly")
 	_check(simulator.vehicle.flight_phase == "CAUGHT", "Captured ship reports an explicit CAUGHT flight phase")
-	var captured_ship_position := simulator.vehicle.position_m
-	var captured_ship_time := simulator.vehicle.simulation_time_s
+	var captured_ship_position: Vector2 = simulator.vehicle.position_m
+	var captured_ship_time: float = simulator.vehicle.simulation_time_s
 	simulator.step(1.0 / 60.0)
 	_check(simulator.vehicle.position_m.is_equal_approx(captured_ship_position), "Captured ship remains held at the tower")
 	_check(simulator.vehicle.simulation_time_s > captured_ship_time, "Mission clock continues while the ship is held at the tower")
