@@ -357,6 +357,7 @@ func attempt_ship_tower_catch(tower_id: String = "") -> Dictionary:
 	if bool(result.get("accepted", false)) and not ship_caught:
 		stop_plan()
 		ship_caught = true
+		vehicle.flight_phase = "CAUGHT"
 		vehicle.powered = false
 		vehicle.last_throttle_command = 0.0
 		vehicle.last_gimbal_command_rad = 0.0
@@ -381,6 +382,7 @@ func attempt_booster_tower_catch(tower_id: String = "") -> Dictionary:
 	var result: Dictionary = catch_towers.evaluate_catch(target_tower, "super_heavy", booster_body.position_m, booster_body.velocity_m_s, booster_body.attitude_rad)
 	if bool(result.get("accepted", false)) and not booster_caught:
 		booster_caught = true
+		booster_body.flight_phase = "CAUGHT"
 		booster_catch_ready = true
 		booster_recovery_active = false
 		booster_body.powered = false
@@ -941,6 +943,7 @@ func from_dict(data: Dictionary) -> bool:
 	elif landing_guidance_active:
 		autopilot.disengage()
 	if ship_caught:
+		vehicle.flight_phase = "CAUGHT"
 		plan_running = false
 		entry_guidance_active = false
 		landing_guidance_active = false
@@ -959,6 +962,7 @@ func from_dict(data: Dictionary) -> bool:
 		vehicle.angular_acceleration_rad_s2 = 0.0
 		vehicle.axial_roll_rate_rad_s = 0.0
 	if booster_caught:
+		booster_body.flight_phase = "CAUGHT"
 		booster_recovery_active = false
 		booster_manual_override = false
 		booster_catch_ready = true
