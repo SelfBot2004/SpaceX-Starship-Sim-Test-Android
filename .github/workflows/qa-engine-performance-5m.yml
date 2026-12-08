@@ -1,18 +1,7 @@
 name: Asterion Engine Performance QA (5 minutes)
 # Run the bounded benchmark against the latest feature-branch revision.
 on:
-  push:
-    branches:
-      - feature/mobile-two-thumb-flight-ui
-    paths:
-      - "app/**"
-      - "simulation/**"
-      - "scenes/**"
-      - "qa/test_engine_performance.gd"
-      - "qa/run_engine_performance_5m.sh"
-      - "project.godot"
-      - "assets/**"
-      - ".github/workflows/qa-engine-performance-5m.yml"
+  # Automatic code-push coverage is provided by qa-rapid.yml; keep this suite manual.
   workflow_dispatch:
 permissions:
   contents: read
