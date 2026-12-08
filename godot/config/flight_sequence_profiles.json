@@ -988,8 +988,8 @@
         "max_q",
         "capsule_separation",
         "coast_above_Karman_line",
-        "booster_powered_landing",
-        "capsule_parachutes",
+        "booster_reorientation_and_powered_landing",
+        "capsule_drogue_and_main_parachutes",
         "capsule_touchdown"
       ],
       "events": [
@@ -1023,7 +1023,8 @@
           "event": "CAPSULE_TOUCHDOWN",
           "action": "CAPSULE_LANDED"
         }
-      ]
+      ],
+      "nominal_target_altitude_m": 100000
     },
     "NEW_SHEPARD_ABORT": {
       "family": "new-shepard",
@@ -1367,6 +1368,54 @@
         {
           "event": "DESIGN_UPPER_STAGE_INSERTION",
           "action": "DESIGN_UPPER_STAGE_INSERTION"
+        }
+      ]
+    },
+    "NEW_SHEPARD_BOOSTER_RECOVERY": {
+      "family": "new-shepard",
+      "reference_mission": "New Shepard reusable booster return procedure",
+      "evidence_level": "OFFICIAL_VEHICLE_PROCEDURE_WITH_UNTIMED_PHASES",
+      "timing_basis": "No universal booster recovery event timestamps assigned; state/altitude driven",
+      "sources": [
+        "https://www.blueorigin.com/new-shepard/experience"
+      ],
+      "nominal_target_altitude_m": 100000,
+      "maneuvers": [
+        "vertical_suborbital_ascent",
+        "booster_cutoff",
+        "ballistic_coast_to_apogee",
+        "booster_reorientation",
+        "BE3PM_engine_relit",
+        "vertical_powered_landing"
+      ],
+      "events": [
+        {
+          "event": "LIFTOFF",
+          "action": "LIFTOFF"
+        },
+        {
+          "event": "BOOSTER_CUTOFF",
+          "action": "BOOSTER_CUTOFF"
+        },
+        {
+          "event": "BOOSTER_COAST_TO_APOGEE",
+          "action": "BOOSTER_COAST_TO_APOGEE"
+        },
+        {
+          "event": "BOOSTER_REORIENTATION",
+          "action": "BOOSTER_REORIENTATION"
+        },
+        {
+          "event": "ENGINE_RELIGHT",
+          "action": "ENGINE_RELIGHT"
+        },
+        {
+          "event": "POWERED_LANDING",
+          "action": "POWERED_LANDING"
+        },
+        {
+          "event": "BOOSTER_TOUCHDOWN",
+          "action": "BOOSTER_TOUCHDOWN"
         }
       ]
     }
@@ -3154,6 +3203,81 @@
         "https://rocketlabcorp.com/launch/electron/"
       ],
       "target_altitude_m": null
+    },
+    "new_shepard_development:BOOSTER_RECOVERY": {
+      "vehicle_variant_id": "new_shepard_development",
+      "flight_type_id": "BOOSTER_RECOVERY",
+      "sequence_template_id": "NEW_SHEPARD_BOOSTER_RECOVERY",
+      "evidence_level": "OFFICIAL_VEHICLE_PROCEDURE_WITH_UNTIMED_PHASES",
+      "variant_status": "flown_historical",
+      "stage_sequence": [
+        "booster"
+      ],
+      "recovery_capable_stages": [
+        "booster"
+      ],
+      "maneuvers": [
+        "vertical_suborbital_ascent",
+        "booster_cutoff",
+        "ballistic_coast_to_apogee",
+        "booster_reorientation",
+        "BE3PM_engine_relit",
+        "vertical_powered_landing"
+      ],
+      "profile_sources": [
+        "https://www.blueorigin.com/new-shepard/experience"
+      ],
+      "target_altitude_m": 100000
+    },
+    "new_shepard_crew:BOOSTER_RECOVERY": {
+      "vehicle_variant_id": "new_shepard_crew",
+      "flight_type_id": "BOOSTER_RECOVERY",
+      "sequence_template_id": "NEW_SHEPARD_BOOSTER_RECOVERY",
+      "evidence_level": "OFFICIAL_VEHICLE_PROCEDURE_WITH_UNTIMED_PHASES",
+      "variant_status": "flown_operational_reference",
+      "stage_sequence": [
+        "booster"
+      ],
+      "recovery_capable_stages": [
+        "booster"
+      ],
+      "maneuvers": [
+        "vertical_suborbital_ascent",
+        "booster_cutoff",
+        "ballistic_coast_to_apogee",
+        "booster_reorientation",
+        "BE3PM_engine_relit",
+        "vertical_powered_landing"
+      ],
+      "profile_sources": [
+        "https://www.blueorigin.com/new-shepard/experience"
+      ],
+      "target_altitude_m": 100000
+    },
+    "new_shepard_payload:BOOSTER_RECOVERY": {
+      "vehicle_variant_id": "new_shepard_payload",
+      "flight_type_id": "BOOSTER_RECOVERY",
+      "sequence_template_id": "NEW_SHEPARD_BOOSTER_RECOVERY",
+      "evidence_level": "OFFICIAL_VEHICLE_PROCEDURE_WITH_UNTIMED_PHASES",
+      "variant_status": "flown_operational_reference",
+      "stage_sequence": [
+        "booster"
+      ],
+      "recovery_capable_stages": [
+        "booster"
+      ],
+      "maneuvers": [
+        "vertical_suborbital_ascent",
+        "booster_cutoff",
+        "ballistic_coast_to_apogee",
+        "booster_reorientation",
+        "BE3PM_engine_relit",
+        "vertical_powered_landing"
+      ],
+      "profile_sources": [
+        "https://www.blueorigin.com/new-shepard/experience"
+      ],
+      "target_altitude_m": 100000
     }
   }
 }
