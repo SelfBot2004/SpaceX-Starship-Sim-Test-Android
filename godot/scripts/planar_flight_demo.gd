@@ -1,6 +1,8 @@
 extends Node2D
 class_name PlanarFlightDemo
 
+signal exit_requested
+
 const StateScript = preload("res://scripts/planar_flight_state.gd")
 const FlightModel = preload("res://scripts/planar_flight_model.gd")
 
