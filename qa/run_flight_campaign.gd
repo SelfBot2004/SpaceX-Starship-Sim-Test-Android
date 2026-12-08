@@ -92,6 +92,7 @@ func _run_campaign() -> void:
 
 func _run_one_flight(run_index: int, max_ticks: int, output_dir: String) -> Dictionary:
 	var started_ms := Time.get_ticks_msec()
+	var started_at := Time.get_datetime_string_from_system(true)
 	var seed_value := 20261208 + run_index
 	seed(seed_value)
 	var profile_id: String = ENVIRONMENT_PROFILES[run_index % ENVIRONMENT_PROFILES.size()]
@@ -135,7 +136,7 @@ func _run_one_flight(run_index: int, max_ticks: int, output_dir: String) -> Dict
 				failure_reason = simulator.plan_error
 				break
 			if simulator.vehicle.propellant_kg <= 0.0 and simulator.vehicle.position_m.y > 0.5:
-				failure_reason = "SHIP_PROPellant_DEPLETED_BEFORE_TOUCHDOWN"
+				failure_reason = "SHIP_PROPELLANT_DEPLETED_BEFORE_TOUCHDOWN"
 				break
 			if simulator.ship_caught:
 				ship_landed = true
@@ -192,7 +193,7 @@ func _run_one_flight(run_index: int, max_ticks: int, output_dir: String) -> Dict
 		"seed": seed_value,
 		"status": status,
 		"failure_reason": failure_reason,
-		"started_at": Time.get_datetime_string_from_system(true),
+		"started_at": started_at,
 		"duration_seconds": float(Time.get_ticks_msec() - started_ms) / 1000.0,
 		"ticks": ticks,
 		"vehicle_config": {
