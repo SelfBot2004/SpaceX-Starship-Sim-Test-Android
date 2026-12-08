@@ -694,6 +694,101 @@
           "component_instances": [],
           "inheritance_status": "UNASSESSED",
           "content_type": "booster"
+        },
+        {
+          "variant_id": "starship.ship_v1",
+          "display_name": "Starship V1 / Block 1 Ship",
+          "inherits": null,
+          "variant_patch": {
+            "historical_status": "flown",
+            "role": "ship"
+          },
+          "component_instances": [
+            {
+              "component_id": "stage.starship.v1.ship",
+              "count": 1
+            }
+          ],
+          "assembly_base": "starship.ship_v1",
+          "assembly_status": "PARTIALLY_ASSEMBLED",
+          "inheritance_status": "BASE_MODEL",
+          "content_type": "spacecraft_stage"
+        },
+        {
+          "variant_id": "starship.booster_v1",
+          "display_name": "Super Heavy V1 / Block 1",
+          "inherits": null,
+          "variant_patch": {
+            "historical_status": "flown",
+            "role": "booster"
+          },
+          "component_instances": [
+            {
+              "component_id": "stage.starship.v1.booster",
+              "count": 1
+            }
+          ],
+          "assembly_base": "starship.booster_v1",
+          "assembly_status": "PARTIALLY_ASSEMBLED",
+          "inheritance_status": "BASE_MODEL",
+          "content_type": "booster"
+        },
+        {
+          "variant_id": "starship.ship_v2",
+          "display_name": "Starship V2 / Block 2 Ship",
+          "inherits": null,
+          "variant_patch": {
+            "historical_status": "flown",
+            "role": "ship"
+          },
+          "component_instances": [
+            {
+              "component_id": "stage.starship.v2.ship",
+              "count": 1
+            }
+          ],
+          "assembly_base": "starship.ship_v2",
+          "assembly_status": "PARTIALLY_ASSEMBLED",
+          "inheritance_status": "BASE_MODEL",
+          "content_type": "spacecraft_stage"
+        },
+        {
+          "variant_id": "starship.ship_v3",
+          "display_name": "Starship V3 / Block 3 Ship",
+          "inherits": null,
+          "variant_patch": {
+            "historical_status": "flown",
+            "role": "ship"
+          },
+          "component_instances": [
+            {
+              "component_id": "stage.starship.v3.ship",
+              "count": 1
+            }
+          ],
+          "assembly_base": "starship.ship_v3",
+          "assembly_status": "PARTIALLY_ASSEMBLED",
+          "inheritance_status": "BASE_MODEL",
+          "content_type": "spacecraft_stage"
+        },
+        {
+          "variant_id": "starship.booster_v3",
+          "display_name": "Super Heavy V3 / Block 3",
+          "inherits": null,
+          "variant_patch": {
+            "historical_status": "flown",
+            "role": "booster"
+          },
+          "component_instances": [
+            {
+              "component_id": "stage.starship.v3.booster",
+              "count": 1
+            }
+          ],
+          "assembly_base": "starship.booster_v3",
+          "assembly_status": "PARTIALLY_ASSEMBLED",
+          "inheritance_status": "BASE_MODEL",
+          "content_type": "booster"
         }
       ]
     },
@@ -800,13 +895,15 @@
           "display_name": "New Glenn 7x2 (flown baseline)",
           "inherits": null,
           "variant_patch": {
-            "overall_height_m": 98,
+            "overall_height_m": null,
             "performance": {
               "leo_payload_max_kg": 45000,
               "gto_payload_min_kg": 13000
             },
             "recovery": "downrange_ocean_platform",
-            "fairing_diameter_m": 7
+            "fairing_diameter_m": 7,
+            "overall_height_min_m": 98,
+            "height_qualifier": "greater_than_98m"
           },
           "assembly_base": "new_glenn.7x2",
           "component_instances": [
@@ -838,20 +935,18 @@
             "performance": {
               "leo_payload_max_kg": null,
               "gto_payload_min_kg": null
-            }
+            },
+            "overall_height_m": null,
+            "overall_height_status": "NOT_PUBLISHED_FOR_9X4"
           },
           "assembly_base": "new_glenn.9x4",
           "component_instances": [
             {
-              "component_id": "stage.newglenn.first.7x2",
+              "component_id": "stage.newglenn.first.9x4",
               "count": 1
             },
             {
-              "component_id": "stage.newglenn.second.7x2",
-              "count": 1
-            },
-            {
-              "component_id": "fairing.newglenn.7m",
+              "component_id": "stage.newglenn.second.9x4",
               "count": 1
             }
           ],
@@ -1267,6 +1362,186 @@
         "new_glenn_variant_specifications"
       ],
       "evidence": "PUBLISHED"
+    },
+    {
+      "component_id": "stage.newglenn.first.9x4",
+      "component_type": "stage",
+      "display_name": "New Glenn 9x4 first stage",
+      "engine_component_id": "engine.be4",
+      "engine_count": 9,
+      "propellant": "LOX/LNG",
+      "dry_mass_kg": null,
+      "propellant_mass_kg": null,
+      "geometry": {
+        "dimensions_status": "NOT_PUBLISHED"
+      },
+      "source_ids": [
+        "new_glenn_variant_specifications"
+      ],
+      "evidence": "ANNOUNCED_CONFIGURATION"
+    },
+    {
+      "component_id": "stage.newglenn.second.9x4",
+      "component_type": "stage",
+      "display_name": "New Glenn 9x4 second stage",
+      "engine_component_id": "engine.be3u",
+      "engine_count": 4,
+      "propellant": "LOX/LH2",
+      "dry_mass_kg": null,
+      "propellant_mass_kg": null,
+      "geometry": {
+        "dimensions_status": "NOT_PUBLISHED"
+      },
+      "source_ids": [
+        "new_glenn_variant_specifications"
+      ],
+      "evidence": "ANNOUNCED_CONFIGURATION"
+    },
+    {
+      "component_id": "engine.raptor.pre_v3",
+      "component_type": "rocket_engine",
+      "display_name": "Raptor pre-V3",
+      "propellant": "LOX/CH4",
+      "thrust_sea_level_n": 2255529.5,
+      "thrust_vacuum_n": 2530115.7,
+      "evidence": "DOCUMENTED_HEADLINE_RATINGS",
+      "unknowns": [
+        "full thrust-vs-throttle map",
+        "transient thrust curves",
+        "engine-specific restart limits"
+      ],
+      "source_ids": [
+        "spacex_updates"
+      ]
+    },
+    {
+      "component_id": "engine.raptor3",
+      "component_type": "rocket_engine",
+      "display_name": "Raptor 3",
+      "propellant": "LOX/CH4",
+      "thrust_sea_level_n": 2451662.5,
+      "thrust_vacuum_n": 2696828.75,
+      "evidence": "PRIMARY_PUBLISHED_HEADLINE_RATINGS",
+      "unknowns": [
+        "full thrust curve",
+        "specific impulse curve",
+        "throttle response",
+        "start transient profile",
+        "restart envelope by flight condition"
+      ],
+      "source_ids": [
+        "spacex_updates"
+      ]
+    },
+    {
+      "component_id": "stage.starship.v1.ship",
+      "component_type": "spacecraft_stage",
+      "display_name": "Starship V1 / Block 1 Ship",
+      "height_m": 50.3,
+      "diameter_m": 9,
+      "engine_component_id": "engine.raptor.pre_v3",
+      "engine_count": 6,
+      "sea_level_engine_count": 3,
+      "vacuum_engine_count": 3,
+      "dry_mass_kg": null,
+      "propellant_mass_kg": null,
+      "hardware": {
+        "flap_generation": "V1",
+        "tank_generation": "V1",
+        "hot_stage_interface": "separate_ring"
+      },
+      "source_ids": [
+        "starship_vehicle_catalog"
+      ],
+      "evidence": "DIMENSIONS_DOCUMENTED_MASS_UNKNOWN"
+    },
+    {
+      "component_id": "stage.starship.v1.booster",
+      "component_type": "booster_stage",
+      "display_name": "Super Heavy V1 / Block 1",
+      "height_m": 69,
+      "diameter_m": 9,
+      "engine_component_id": "engine.raptor.pre_v3",
+      "engine_count": 33,
+      "dry_mass_kg": null,
+      "propellant_mass_kg": null,
+      "hardware": {
+        "grid_fin_count": 4,
+        "hot_stage_interface": "separate_ring"
+      },
+      "height_note": "Research catalogue separately gives ~71 m including ring; 69 m without ring",
+      "source_ids": [
+        "starship_vehicle_catalog"
+      ],
+      "evidence": "HEIGHT_ESTIMATED_DIAMETER_DOCUMENTED"
+    },
+    {
+      "component_id": "stage.starship.v2.ship",
+      "component_type": "spacecraft_stage",
+      "display_name": "Starship V2 / Block 2 Ship",
+      "height_m": 52.1,
+      "diameter_m": 9,
+      "engine_component_id": "engine.raptor.pre_v3",
+      "engine_count": 6,
+      "sea_level_engine_count": 3,
+      "vacuum_engine_count": 3,
+      "dry_mass_kg": null,
+      "propellant_mass_kg": null,
+      "hardware": {
+        "flap_generation": "V2_forward_flaps_repositioned",
+        "tank_generation": "V2",
+        "aft_systems": "revised"
+      },
+      "source_ids": [
+        "starship_vehicle_catalog"
+      ],
+      "evidence": "DIMENSIONS_DOCUMENTED_MASS_UNKNOWN"
+    },
+    {
+      "component_id": "stage.starship.v3.ship",
+      "component_type": "spacecraft_stage",
+      "display_name": "Starship V3 / Block 3 Ship",
+      "height_m": 52.1,
+      "diameter_m": 9,
+      "engine_component_id": "engine.raptor3",
+      "engine_count": 6,
+      "sea_level_engine_count": 3,
+      "vacuum_engine_count": 3,
+      "dry_mass_kg": null,
+      "propellant_mass_kg": null,
+      "hardware": {
+        "flap_count": 4,
+        "aft_flap_actuation": "one_actuator_three_motors_per_flap",
+        "r_c_s": "improved",
+        "docking_drogues": 4,
+        "propellant_transfer_connections": true,
+        "hot_stage_interface": "integrated"
+      },
+      "source_ids": [
+        "starship_vehicle_catalog"
+      ],
+      "evidence": "DIMENSIONS_DOCUMENTED_MASS_UNKNOWN"
+    },
+    {
+      "component_id": "stage.starship.v3.booster",
+      "component_type": "booster_stage",
+      "display_name": "Super Heavy V3 / Block 3",
+      "height_m": 72.3,
+      "diameter_m": 9,
+      "engine_component_id": "engine.raptor3",
+      "engine_count": 33,
+      "dry_mass_kg": null,
+      "propellant_mass_kg": null,
+      "hardware": {
+        "grid_fin_count": 3,
+        "grid_fin_actuation": "protected_inside_fuel_tank",
+        "hot_stage_interface": "integrated",
+        "catch_hardpoint": "revised"
+      },
+      "source_ids": [
+        "starship_vehicle_catalog"
+      ],
+      "evidence": "DIMENSIONS_DOCUMENTED_MASS_UNKNOWN"
     }
   ]
 }
