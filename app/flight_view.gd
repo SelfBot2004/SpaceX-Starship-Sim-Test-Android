@@ -50,7 +50,10 @@ func _draw() -> void:
 		selected_pad_x = w * 0.35
 	var environment_shift := w * 0.5 - selected_pad_x
 	_draw_environment_sprites(w, h, horizon_y, downrange, altitude, environment_shift)
-	var craft_center := Vector2(w * 0.5, h * 0.53)
+	var control_dock_height := clampf(h * 0.255, 310.0, 326.0)
+	var control_dock_top := h - control_dock_height - 30.0
+	var craft_center_y := maxf(h * 0.35, minf(h * 0.53, control_dock_top - 90.0))
+	var craft_center := Vector2(w * 0.5, craft_center_y)
 	if simulator != null:
 		var active_stage = simulator.stack.active_stage()
 		var is_booster := active_stage != null and active_stage.stage_id == "super_heavy"
