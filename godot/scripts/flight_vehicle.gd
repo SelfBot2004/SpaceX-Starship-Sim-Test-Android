@@ -1244,7 +1244,7 @@ func _update_variant_flight(delta: float, gravity: float, thrust_per_engine: flo
 				throttle_command = FlightModel.vertical_controller_throttle(mass,gravity,clampf((target_speed-linear_velocity.y)*0.25,-0.5,1.5),float(get_running_engine_count())*thrust_per_engine)
 				if get_altitude_m() >= autopilot_target_altitude_m:
 					shutdown_all_engines()
-					autopilot_phase = "FLIP" if _profile_has_action("BOOSTER_FLIP") else "BOOSTBACK"
+					autopilot_phase = ("BOOSTER_COAST" if _profile_has_timed_event("BOOSTER_FLIP") else ("FLIP" if _profile_has_action("BOOSTER_FLIP") else "BOOSTBACK"))
 			"BOOSTER_COAST":
 				throttle_command = 0.0
 			"FLIP":
