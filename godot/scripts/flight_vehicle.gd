@@ -74,6 +74,13 @@ var mission_elapsed_s := 0.0
 var next_sequence_event_index := 0
 var pending_stage_ignition_t_plus_s := -1.0
 var pending_stage_transition: Dictionary = {}
+var active_stage_mass_accounting := false
+var active_stage_dry_mass_kg := 0.0
+var active_stage_propellant_remaining_kg := 0.0
+var active_stage_thrust_sea_level_n := 0.0
+var active_stage_thrust_vacuum_n := 0.0
+var active_stage_isp_sea_level_s := -1.0
+var active_stage_isp_vacuum_s := -1.0
 var touchdown_detected := false
 var max_q_pa := 0.0
 var mach_number := 0.0
@@ -1036,16 +1043,50 @@ func _configure_variant_stage(order: int, rebuild_visuals: bool = true) -> void:
 			modules.append(stage)
 	var count := 0
 	var thrust_total := 0.0
+	var thrust_sl_total := 0.0
+	var thrust_vac_total := 0.0
+	var isp_sl_weighted := 0.0
+	var isp_vac_weighted := 0.0
+	var isp_sl_weight := 0.0
+	var isp_vac_weight := 0.0
+	var stage_dry_total := 0.0
+	var stage_propellant_total := 0.0
+	var all_stage_mass_data := not modules.is_empty()
 	var names: Array[String] = []
 	for stage in modules:
-		count += int(stage.get("engine_count", 0))
-		thrust_total += _number_or(stage.get("thrust_each_n", null), 0.0) * _number_or(stage.get("engine_count", null), 0.0)
+		var engine_count := int(stage.get("engine_count", 0))
+		count += engine_count
+		var base_thrust := _number_or(stage.get("thrust_each_n", null), 0.0)
+		thrust_total += base_thrust * engine_count
+		thrust_sl_total += _number_or(stage.get("thrust_sea_level_n", null),base_thrust) * engine_count
+		thrust_vac_total += _number_or(stage.get("thrust_vacuum_n", null),base_thrust) * engine_count
+		var isp_sl := _number_or(stage.get("specific_impulse_sea_level_s",null),_number_or(stage.get("specific_impulse_s",null),-1.0))
+		var isp_vac := _number_or(stage.get("specific_impulse_vacuum_s",null),_number_or(stage.get("specific_impulse_s",null),-1.0))
+		if isp_sl > 0.0:
+			isp_sl_weighted += isp_sl * engine_count
+			isp_sl_weight += engine_count
+		if isp_vac > 0.0:
+			isp_vac_weighted += isp_vac * engine_count
+			isp_vac_weight += engine_count
+		if stage.get("dry_mass_kg",null) == null or stage.get("usable_propellant_kg",null) == null:
+			all_stage_mass_data = false
+		else:
+			stage_dry_total += _number_or(stage.get("dry_mass_kg",null),0.0)
+			stage_propellant_total += _number_or(stage.get("usable_propellant_kg",null),0.0)
 		names.append(str(stage.get("id", "stage")))
 	if count <= 0: return
+	active_stage_mass_accounting = all_stage_mass_data and stage_dry_total > 0.0 and stage_propellant_total > 0.0
+	active_stage_dry_mass_kg = stage_dry_total if active_stage_mass_accounting else 0.0
+	active_stage_propellant_remaining_kg = stage_propellant_total if active_stage_mass_accounting else 0.0
+	active_stage_thrust_sea_level_n = thrust_sl_total / float(count) if thrust_sl_total > 0.0 else 0.0
+	active_stage_thrust_vacuum_n = thrust_vac_total / float(count) if thrust_vac_total > 0.0 else 0.0
+	active_stage_isp_sea_level_s = isp_sl_weighted / isp_sl_weight if isp_sl_weight > 0.0 else -1.0
+	active_stage_isp_vacuum_s = isp_vac_weighted / isp_vac_weight if isp_vac_weight > 0.0 else -1.0
 	active_stage_order = order
 	active_stage_id = "+".join(names)
 	config.engines.count = count
 	config.engines.thrust_per_engine_n = thrust_total / float(count) if thrust_total > 0.0 else 0.0
+	if active_stage_isp_vacuum_s > 0.0: config["specific_impulse_s"] = active_stage_isp_vacuum_s
 	engine_running.clear()
 	engine_is_vacuum.clear()
 	engine_positions.clear()
@@ -1064,6 +1105,38 @@ func _configure_variant_stage(order: int, rebuild_visuals: bool = true) -> void:
 		generic_visual_root.queue_free()
 		generic_visual_root = null
 		_build_generic_vehicle_visuals()
+
+
+
+func _current_thrust_per_engine_n(altitude_m: float) -> float:
+	if active_stage_thrust_vacuum_n <= 0.0:
+		return float(config.get("engines",{}).get("thrust_per_engine_n",0.0))
+	if active_stage_thrust_sea_level_n <= 0.0:
+		return active_stage_thrust_vacuum_n
+	return lerpf(active_stage_thrust_sea_level_n,active_stage_thrust_vacuum_n,clampf(altitude_m/50000.0,0.0,1.0))
+
+
+func _current_specific_impulse_s(altitude_m: float) -> float:
+	if active_stage_isp_vacuum_s <= 0.0 and active_stage_isp_sea_level_s <= 0.0:
+		return float(config.get("specific_impulse_s",350.0))
+	if active_stage_isp_sea_level_s <= 0.0:
+		return active_stage_isp_vacuum_s
+	if active_stage_isp_vacuum_s <= 0.0:
+		return active_stage_isp_sea_level_s
+	return lerpf(active_stage_isp_sea_level_s,active_stage_isp_vacuum_s,clampf(altitude_m/50000.0,0.0,1.0))
+
+
+func _jettison_active_variant_stage_mass() -> void:
+	if not active_stage_mass_accounting: return
+	var jettison_dry := active_stage_dry_mass_kg
+	var jettison_propellant := active_stage_propellant_remaining_kg
+	dry_mass_kg = maxf(dry_mass_kg-jettison_dry,1.0)
+	propellant_remaining_kg = maxf(propellant_remaining_kg-jettison_propellant,0.0)
+	mass = dry_mass_kg+propellant_remaining_kg
+	last_flight_event_detail += ";jettison_dry_kg=%.2f;jettison_residual_propellant_kg=%.2f" % [jettison_dry,jettison_propellant]
+	active_stage_mass_accounting = false
+	active_stage_dry_mass_kg = 0.0
+	active_stage_propellant_remaining_kg = 0.0
 
 
 func _next_variant_stage_order() -> int:
@@ -1106,6 +1179,7 @@ func _update_variant_flight(delta: float, gravity: float, thrust_per_engine: flo
 		if autopilot_hold_timer_s >= 1.0 and ignition_ready:
 			var next_order := _next_variant_stage_order()
 			if next_order >= 0:
+				_jettison_active_variant_stage_mass()
 				_configure_variant_stage(next_order)
 				for i in range(engine_running.size()): engine_running[i] = true
 			autopilot_phase = pending_stage_resume_phase if not pending_stage_resume_phase.is_empty() else "ASCENT"
@@ -1450,6 +1524,7 @@ func _physics_process(delta: float) -> void:
 	var air_velocity := linear_velocity - wind
 	var air_speed := air_velocity.length()
 	var density := FlightModel.air_density(altitude,float(atmosphere_settings.sea_level_density_kg_m3),float(atmosphere_settings.scale_height_m))
+	var thrust_per_engine := _current_thrust_per_engine_n(altitude)
 	dynamic_pressure_pa = 0.5 * density * air_speed * air_speed
 	max_q_pa = maxf(max_q_pa,dynamic_pressure_pa)
 	var local_temperature := maxf(216.65,288.15 - 0.0065 * minf(altitude,11000.0))
@@ -1466,7 +1541,7 @@ func _physics_process(delta: float) -> void:
 		if selected_variant_id == "starship_v3_solo_bellyflop_test":
 			_update_automated_flight(delta,gravity,float(engines.get("thrust_per_engine_n",0.0)))
 		else:
-			_update_variant_flight(delta,gravity,float(engines.get("thrust_per_engine_n",0.0)))
+			_update_variant_flight(delta,gravity,thrust_per_engine)
 
 	aerodynamic_drag_n = 0.0
 	if air_speed > 0.05:
@@ -1493,11 +1568,14 @@ func _physics_process(delta: float) -> void:
 
 	# Engine thrust and propellant flow use the live engine roster.
 	var running := get_running_engine_count()
-	var per_engine := float(engines.get("thrust_per_engine_n",0.0)) * throttle_command
+	var per_engine := (float(engines.get("thrust_per_engine_n",0.0)) if selected_variant_id == "starship_v3_solo_bellyflop_test" else thrust_per_engine) * throttle_command
 	var requested_thrust := float(running) * per_engine
-	var isp := float(config.get("specific_impulse_s",350.0))
+	var isp := float(config.get("specific_impulse_s",350.0)) if selected_variant_id == "starship_v3_solo_bellyflop_test" else _current_specific_impulse_s(altitude)
 	var flow := FlightModel.mass_flow_rate(requested_thrust,isp)
-	var burn := minf(flow * delta,propellant_remaining_kg)
+	var burn_limit := propellant_remaining_kg
+	if active_stage_mass_accounting:
+		burn_limit = minf(burn_limit,active_stage_propellant_remaining_kg)
+	var burn := minf(flow * delta,burn_limit)
 	var fraction := burn / maxf(flow * delta,0.000001) if flow > 0.0 else 1.0
 	current_thrust_n = requested_thrust * fraction
 	var gimbal_limit := deg_to_rad(float(engines.get("gimbal_limit_degrees",8.0)))
@@ -1514,6 +1592,8 @@ func _physics_process(delta: float) -> void:
 			nozzle_nodes[i].rotation.x = gimbal_pitch
 			nozzle_nodes[i].rotation.z = -gimbal_yaw
 	propellant_remaining_kg = maxf(propellant_remaining_kg - burn,0.0)
+	if active_stage_mass_accounting:
+		active_stage_propellant_remaining_kg = maxf(active_stage_propellant_remaining_kg - burn,0.0)
 	mass = dry_mass_kg + propellant_remaining_kg
 	if propellant_remaining_kg <= 0.0:
 		shutdown_all_engines()
