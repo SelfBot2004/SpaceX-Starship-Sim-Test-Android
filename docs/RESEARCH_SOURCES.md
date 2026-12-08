@@ -272,3 +272,10 @@ These references inform original camera behaviour, shot composition, lighting, b
 - Post Magazine, **Director's Chair: Alfonso Cuarón — Gravity**. Long-take camera choreography and virtual lighting/camera systems. https://www.postmagazine.com/publications/2013/november-1-2013/directors-chair-alfonso-cuaron-gravity/
 
 **Research boundary:** The design document translates public production discussions into original game requirements. It does not claim to reproduce confidential SpaceX production methods or any cited film's protected creative expression. All third-party media remains excluded unless separately licensed and recorded at asset level.
+
+
+## Starship stage mass modelling (V1–V3)
+
+- Herberhold et al., *Comparison of SpaceX’s Starship with winged heavy-lift launcher options for Europe* (2026), New Space Economy mirror of the research paper. Its comparative model gives V1 estimates of 311 t Super Heavy dry mass / 3,300 t propellant and 118 t Starship dry mass / 1,200 t propellant; the V2 model gives 319 t / 3,650 t for Super Heavy and 126 t / 1,500 t for Starship. These are research-model estimates, not SpaceX-certified stage mass figures. Source: https://newspaceeconomy.ca/wp-content/uploads/2026/03/s12567-025-00625-8.pdf
+- StarshipV3.com, specifications updated 23 November 2026, reports 3,650 t Super Heavy and 1,600 t Starship propellant capacities, plus current V3 stage dimensions and engine counts. It is a secondary compilation, not a SpaceX publication. Source: https://www.starshipv3.com/specs
+- V3 dry-mass inputs are explicitly provisional extrapolations: the Ship value scales the V2 research-model dry/propellant ratio to the V3 propellant capacity; the Booster retains the V2 research-model dry-mass estimate pending a V3-specific published or measured mass. The runtime catalogue exposes these as estimates and must not label them as manufacturer-published values. The estimates should be replaced when a stronger V3 mass budget becomes available.
