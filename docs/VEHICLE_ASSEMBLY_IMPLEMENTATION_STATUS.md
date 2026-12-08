@@ -2,7 +2,7 @@
 
 ## Runtime architecture
 
-The vehicle catalogue is loaded by `ContentRegistry` at startup. `VehicleCatalog` resolves a selected variant into an immutable copy containing its base assembly ID, component-instance list, configuration patch and assembly status. Stage components reference engine component definitions. Repeated physical components are represented by one component ID with an instance count and optional placement metadata.
+The vehicle catalogue is loaded by `ContentRegistry` at startup. `VehicleCatalog` resolves a selected variant into an immutable copy containing its base assembly ID, component-instance list, configuration patch and assembly status. Stage components reference engine component definitions. Repeated physical components are represented by one component ID with an instance count and optional placement metadata. `runtime_readiness()` now checks that every propulsion stage has evidenced dry mass, propellant mass, thrust, specific impulse and engine count before allowing runtime assembly. `ContentRegistry.resolve_vehicle_variant_runtime()` exposes that report, and `FlightSimulator.configure_catalog_content()` can build a live `VehicleStack` from a complete report; variant identity is persisted in flight snapshots.
 
 The current catalogue contains 24 families, 81 indexed variants and 89 reusable component definitions. Space Shuttle remains excluded.
 
@@ -39,7 +39,7 @@ The catalogue is now a research-backed assembly foundation, not a complete high-
 4. Add actual vehicle-specific 2D/2.5D visual assemblies and hook them to the flight planner selection.
 5. Complete all remaining indexed families and upper-stage/spacecraft/facility records.
 6. Add family-by-family automated flight profiles and QA; only mark a vehicle complete after simulation and visual tests pass.
-7. Integrate Neutron's dated fairing mechanism and first-stage recovery state machine; the catalogue entry is a data foundation, not yet a playable vehicle.
+7. Integrate Neutron's dated fairing mechanism and first-stage recovery state machine. Published stage thrust, throttle floor, restart capability, gimbal/control architecture and the October 2026 schedule update are now encoded. Neutron remains blocked from runtime assembly until stage dry masses, propellant loads and specific-impulse data are supported by sources; the new readiness gate prevents placeholder values from silently entering simulation.
 
 ## Provenance
 
