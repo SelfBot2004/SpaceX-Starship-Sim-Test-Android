@@ -89,7 +89,9 @@ func _resolve_variant(variant_id: String, resolving: Array[String]) -> Dictionar
 		"variant_id": variant_id,
 		"display_name": str(variant.get("display_name", variant_id)),
 		"assembly": {},
-		"component_instances": []
+		"component_instances": [],
+		"assembly_base_id": str(variant.get("assembly_base", "")),
+		"assembly_status": str(variant.get("assembly_status", "NOT_ASSEMBLED"))
 	}
 	if not parent_id.is_empty():
 		var next_resolving := resolving.duplicate()
@@ -99,6 +101,10 @@ func _resolve_variant(variant_id: String, resolving: Array[String]) -> Dictionar
 			return parent_result
 		resolved["assembly"] = parent_result.get("assembly", {}).duplicate(true)
 		resolved["component_instances"] = parent_result.get("component_instances", []).duplicate(true)
+		if str(resolved.get("assembly_base_id", "")).is_empty():
+			resolved["assembly_base_id"] = str(parent_result.get("assembly_base_id", ""))
+		if str(resolved.get("assembly_status", "NOT_ASSEMBLED")) == "NOT_ASSEMBLED":
+			resolved["assembly_status"] = str(parent_result.get("assembly_status", "NOT_ASSEMBLED"))
 	var patch: Variant = variant.get("variant_patch", {})
 	if not patch is Dictionary:
 		return {"valid": false, "reason": "Variant patch must be an object: " + variant_id}
