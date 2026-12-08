@@ -42,6 +42,9 @@ func _test_saturn_v_three_stage_profile() -> void:
 	_expect(vehicle.selected_flight_type == "ORBITAL_INSERTION", "Saturn V test must use its Apollo orbital-insertion profile.")
 	_expect(vehicle.active_flight_sequence_profile.get("sequence_template_id", "") == "SATURN_V_APOLLO11", "Saturn V must load the Apollo 11 / AS-506 sequence template.")
 	_expect(vehicle.active_flight_sequence_template.get("stage_transitions", []).size() == 2, "Apollo 11 profile must define both powered stage transitions.")
+	_expect(vehicle.active_flight_sequence_template.get("events", []).size() >= 30, "Apollo 11 profile must retain the detailed source-backed ascent and restart event sequence.")
+	var first_transition: Dictionary = vehicle.active_flight_sequence_template.get("stage_transitions", [])[0]
+	_expect(float(first_transition.get("t_plus_s", 0.0)) < float(first_transition.get("ignition_t_plus_s", 0.0)), "S-II ignition must follow S-IC separation in the Apollo 11 sequence.")
 	_expect(vehicle._variant_stage_orders().size() == 3, "Saturn V must expose exactly three powered stages.")
 	_expect(vehicle._variant_stage_orders()[0] == 0 and vehicle._variant_stage_orders()[1] == 1 and vehicle._variant_stage_orders()[2] == 2, "Saturn V stages must remain in S-IC, S-II, S-IVB order.")
 	_expect(vehicle.active_stage_id == "S-IC", "Saturn V must begin on S-IC.")
