@@ -396,8 +396,8 @@
           "stage_order": 0,
           "role": "first_stage",
           "parallel_first_stage": true,
-          "wet_mass_kg": 2278246.6,
-          "dry_mass_kg": 130974.8,
+          "wet_mass_kg": 2278688,
+          "dry_mass_kg": 130422,
           "usable_propellant_kg": 2147271.81,
           "landing_guidance": false,
           "guidance_modes": [
@@ -409,7 +409,11 @@
           "specific_impulse_sea_level_s": 265.4,
           "specific_impulse_vacuum_s": 304.1,
           "nominal_powered_flight_s": 161.63,
-          "source_vehicle": "Apollo 11 SA-506"
+          "source_vehicle": "Apollo 11 SA-506",
+          "jettison_dry_mass_kg": 131775,
+          "separation_jettison_mass_kg": 164381,
+          "expected_residual_propellant_kg": 32606,
+          "mass_data_source": "AS-506 Apollo 11 postflight evaluation report, Tables 20-1 and 20-9"
         },
         {
           "id": "S-II",
@@ -420,7 +424,7 @@
           "stage_order": 1,
           "role": "upper_stage",
           "parallel_first_stage": false,
-          "wet_mass_kg": 480431.88,
+          "wet_mass_kg": 479964,
           "dry_mass_kg": 36250.2,
           "usable_propellant_kg": 444177.15,
           "landing_guidance": false,
@@ -431,9 +435,13 @@
           "thrust_sea_level_n": 1023090.97,
           "thrust_vacuum_n": 1023090.97,
           "specific_impulse_sea_level_s": null,
-          "specific_impulse_vacuum_s": 421,
+          "specific_impulse_vacuum_s": 430,
           "nominal_powered_flight_s": 389,
-          "source_vehicle": "Apollo 11 SA-506"
+          "source_vehicle": "Apollo 11 SA-506",
+          "jettison_dry_mass_kg": 43260.2,
+          "separation_jettison_mass_kg": 95759,
+          "expected_residual_propellant_kg": 52498.8,
+          "mass_data_source": "AS-506 Apollo 11 postflight evaluation report, Tables 20-1 and 20-9"
         },
         {
           "id": "S-IVB",
@@ -444,8 +452,8 @@
           "stage_order": 2,
           "role": "upper_stage",
           "parallel_first_stage": false,
-          "wet_mass_kg": 118171.25,
-          "dry_mass_kg": 11339.81,
+          "wet_mass_kg": 119119,
+          "dry_mass_kg": 11250,
           "usable_propellant_kg": 106831.44,
           "landing_guidance": false,
           "guidance_modes": [
@@ -458,7 +466,11 @@
           "specific_impulse_sea_level_s": null,
           "specific_impulse_vacuum_s": 421,
           "nominal_powered_flight_s": 144,
-          "source_vehicle": "Apollo 11 SA-506"
+          "source_vehicle": "Apollo 11 SA-506",
+          "jettison_dry_mass_kg": 11250,
+          "separation_jettison_mass_kg": null,
+          "expected_residual_propellant_kg": null,
+          "mass_data_source": "AS-506 Apollo 11 postflight evaluation report, Tables 20-1 and 20-9"
         }
       ],
       "flight_types": [
@@ -510,12 +522,12 @@
       ],
       "recovery_capable_stages": [],
       "simulation_tuning": {
-        "dry_mass_kg": 242939.54,
+        "dry_mass_kg": 240035,
         "propellant_mass_kg": 2698280.4,
         "thrust_per_engine_n": 6872000,
         "specific_impulse_s": 421,
-        "evidence_class": "APOLLO_11_PRESS_KIT_AND_POSTFLIGHT_MASS_TELEMETRY",
-        "note": "Apollo 11 SA-506-specific stage fueled/dry/propellant masses from the Apollo 11 Press Kit; actual launch mass from the AS-506 postflight evaluation. Stage F-1 and J-2 thrust/Isp use NASA engine characteristic data. Full-stack dry/propellant proxies close to the Apollo 11 ignition mass. Aerodynamics and guidance remain calibrated separately.",
+        "evidence_class": "AS506_APOLLO11_POSTFLIGHT_MASS_AND_TRAJECTORY_DATA",
+        "note": "Full-stack dry and propellant masses close to the AS-506 actual ignition mass. Stage dry weights and stage separation masses use AS-506 postflight evaluation Tables 20-1 and 20-9; engine thrust/Isp uses F-1/J-2 published performance. Runtime stage fuel burn is tracked per stage and stage dry/interstage mass is discarded at separation. Aerodynamics and guidance control are calibrated separately.",
         "actual_ignition_mass_kg": 2938315,
         "planned_ignition_mass_kg": 2941221
       },
