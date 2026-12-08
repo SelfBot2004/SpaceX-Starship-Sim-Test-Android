@@ -12,6 +12,7 @@ var advanced_panel: PanelContainer
 var throttle_direction := 0.0
 var camera_mode_index := 0
 var camera_mode_label: Label
+var guidance_button: Button
 
 func _build_playable_console() -> void:
 	var old_center := get_node_or_null("Center")
@@ -167,7 +168,7 @@ func _build_flight_dock() -> void:
 	utility_row.add_theme_constant_override("separation", 6)
 	layout.add_child(utility_row)
 	pause_button = _utility_button(utility_row, "PAUSE", _on_toggle_pause)
-	var autopilot_button := _utility_button(utility_row, "GUIDANCE", _on_toggle_autopilot)
+	guidance_button = _utility_button(utility_row, "GUIDANCE", _on_toggle_autopilot)
 	time_warp_button = _utility_button(utility_row, "TIME 1X", _on_cycle_time_warp)
 	var more_button := _utility_button(utility_row, "MORE", _toggle_advanced_panel)
 	more_button.custom_minimum_size.x = 74
@@ -358,7 +359,7 @@ func _layout_mobile_ui() -> void:
 	if hud != null:
 		hud.position = Vector2(side, top)
 		hud.size = Vector2(viewport_size.x - side * 2.0, 92.0)
-	var dock_height := clampf(viewport_size.y * 0.255, 270.0, 306.0)
+	var dock_height := clampf(viewport_size.y * 0.255, 310.0, 326.0)
 	if dock != null:
 		dock.offset_left = side
 		dock.offset_top = -dock_height - bottom
@@ -389,38 +390,58 @@ func _refresh_context_action() -> void:
 	if main_action_button == null or simulator == null:
 		return
 	var active = simulator.stack.active_stage()
-	if active == null:
+	if simulator.ship_caught:
+		main_action_button.text = "SHIP CAUGHT"
+		main_action_button.disabled = true
+	elif active == null:
 		main_action_button.text = "FLIGHT COMPLETE"
 		main_action_button.disabled = true
 	elif not active.engines_ignited:
 		main_action_button.text = "IGNITE ENGINES"
 		main_action_button.disabled = false
-	elif simulator.entry_guidance_active and simulator.vehicle.position_m.y < 1800.0 and not simulator.ship_caught:
-		main_action_button.text = "ATTEMPT SHIP CATCH"
-		main_action_button.disabled = false
+	elif simulator.entry_guidance_active:
+		if simulator.vehicle.position_m.y <= 80.0 and simulator.has_feature("base.feature.tower_catch"):
+			main_action_button.text = "ATTEMPT SHIP CATCH"
+			main_action_button.disabled = false
+		else:
+			main_action_button.text = "ENTRY GUIDANCE ACTIVE"
+			main_action_button.disabled = true
 	elif simulator.stack.active_stage_index + 1 < simulator.stack.stages.size() and simulator.vehicle.position_m.y > 50000.0:
 		main_action_button.text = "SEPARATE STAGE"
 		main_action_button.disabled = false
-	elif autopilot_enabled or simulator.entry_guidance_active or simulator.landing_guidance_active or simulator.orbital_guidance_active:
+	elif simulator.booster_body != null and not simulator.booster_recovery_active and not simulator.booster_caught:
+		main_action_button.text = "START BOOSTER RETURN"
+		main_action_button.disabled = false
+	elif autopilot_enabled or simulator.plan_running or simulator.landing_guidance_active or simulator.orbital_guidance_active:
 		main_action_button.text = "GUIDANCE ACTIVE"
 		main_action_button.disabled = true
+	elif simulator.vehicle.position_m.y >= 100000.0 and simulator.stack.active_stage_index == simulator.stack.stages.size() - 1:
+		main_action_button.text = "ENGAGE SHIP ENTRY"
+		main_action_button.disabled = false
 	else:
 		main_action_button.text = "ENGAGE AUTOPILOT"
 		main_action_button.disabled = false
+	if guidance_button != null:
+		var guidance_active := autopilot_enabled or simulator.plan_running or simulator.entry_guidance_active or simulator.landing_guidance_active or simulator.orbital_guidance_active
+		guidance_button.text = "GUIDANCE ON" if guidance_active else "GUIDANCE OFF"
 
 func _on_context_action() -> void:
 	if simulator == null:
 		return
 	var active = simulator.stack.active_stage()
-	if active == null:
+	if active == null or simulator.ship_caught:
 		return
 	if not active.engines_ignited:
 		_on_ignite()
-	elif simulator.entry_guidance_active and simulator.vehicle.position_m.y < 1800.0 and not simulator.ship_caught:
+	elif simulator.entry_guidance_active and simulator.vehicle.position_m.y <= 80.0 and simulator.has_feature("base.feature.tower_catch"):
 		_on_ship_tower_catch()
 	elif simulator.stack.active_stage_index + 1 < simulator.stack.stages.size() and simulator.vehicle.position_m.y > 50000.0:
 		_on_separate()
-	elif not autopilot_enabled and not simulator.entry_guidance_active and not simulator.landing_guidance_active and not simulator.orbital_guidance_active:
+	elif simulator.booster_body != null and not simulator.booster_recovery_active and not simulator.booster_caught:
+		_on_booster_return()
+	elif simulator.vehicle.position_m.y >= 100000.0 and simulator.stack.active_stage_index == simulator.stack.stages.size() - 1 and not simulator.entry_guidance_active and not simulator.orbital_guidance_active and not simulator.landing_guidance_active and not autopilot_enabled:
+		_on_ship_entry()
+	elif not autopilot_enabled and not simulator.plan_running and not simulator.entry_guidance_active and not simulator.landing_guidance_active and not simulator.orbital_guidance_active:
 		_on_toggle_autopilot()
 	_refresh_context_action()
 
@@ -429,6 +450,32 @@ func _toggle_advanced_panel() -> void:
 		advanced_panel.visible = not advanced_panel.visible
 		if advanced_panel.visible:
 			throttle_direction = 0.0
+
+func _on_toggle_autopilot() -> void:
+	if simulator == null or not simulator.has_feature("base.feature.autopilot"):
+		status_label.text = "AUTOPILOT NOT INCLUDED IN THIS LOADOUT"
+		return
+	var guidance_active := autopilot_enabled or simulator.plan_running or simulator.entry_guidance_active or simulator.landing_guidance_active or simulator.orbital_guidance_active
+	if guidance_active:
+		simulator.stop_plan()
+		simulator.set_manual_override(false)
+		autopilot_enabled = false
+		status_label.text = "SHIP GUIDANCE DISENGAGED — MANUAL FLIGHT CONTROL"
+	else:
+		simulator.set_manual_override(false)
+		autopilot_enabled = true
+		simulator.autopilot.engage(FlightAutopilot.Mode.GRAVITY_TURN, 80000.0)
+		status_label.text = "GRAVITY TURN AUTOPILOT ENGAGED"
+	_refresh_context_action()
+
+func _on_manual_control_changed(_value: float) -> void:
+	if simulator == null:
+		return
+	if autopilot_enabled or simulator.plan_running or simulator.entry_guidance_active or simulator.landing_guidance_active or simulator.orbital_guidance_active:
+		autopilot_enabled = false
+		simulator.stop_plan()
+		simulator.set_manual_override(true)
+		status_label.text = "MANUAL OVERRIDE — SHIP GUIDANCE SUSPENDED"
 
 func _on_toggle_pause() -> void:
 	super._on_toggle_pause()
@@ -452,7 +499,14 @@ func _on_ignite() -> void:
 	_refresh_context_action()
 
 func _on_separate() -> void:
+	var previous_stage_index := simulator.stack.active_stage_index if simulator != null else -1
 	super._on_separate()
+	if simulator != null and simulator.stack.active_stage_index > previous_stage_index:
+		var new_active = simulator.stack.active_stage()
+		if new_active != null and not new_active.engines_ignited:
+			throttle_direction = 0.0
+			throttle_control.value = 0.0
+			throttle_readout.text = "0%"
 	_refresh_context_action()
 
 func _on_load_test_scenario() -> void:
@@ -462,5 +516,10 @@ func _on_load_test_scenario() -> void:
 
 func _on_load_flight() -> void:
 	super._on_load_flight()
-	throttle_readout.text = "%d%%" % roundi(throttle_control.value * 100.0)
+	throttle_direction = 0.0
+	var active = simulator.stack.active_stage()
+	var restored_throttle := active.throttle if active != null else 0.0
+	throttle_control.value = restored_throttle
+	throttle_readout.text = "%d%%" % roundi(restored_throttle * 100.0)
+	autopilot_enabled = simulator.plan_running or simulator.autopilot.mode != FlightAutopilot.Mode.OFF or simulator.entry_guidance_active or simulator.landing_guidance_active or simulator.orbital_guidance_active
 	_refresh_context_action()
