@@ -2361,7 +2361,7 @@
       "engine_count": 6,
       "sea_level_engine_count": 3,
       "vacuum_engine_count": 3,
-      "dry_mass_kg": 134400,
+      "dry_mass_kg": 80130,
       "propellant_mass_kg": 1600000,
       "hardware": {
         "flap_count": 4,
@@ -2378,8 +2378,8 @@
       "engine_restart_capable": true,
       "max_engine_restarts": 4,
       "restart_limit_basis": "Simulator mission-cycle allowance; not a manufacturer-published engine-life limit",
-      "mass_evidence": "EXTRAPOLATED_RESEARCH_ESTIMATE",
-      "mass_estimate_basis": "1,600 t V3 propellant capacity from StarshipV3.com; dry mass extrapolated from DLR V2 ship dry/propellant ratio (126/1,500), not a SpaceX-published mass"
+      "mass_evidence": "RECONCILED_RESEARCH_ESTIMATE",
+      "mass_estimate_basis": "V3 full-stack mass 5,533 t published by SpaceX in its 5 June 2026 prospectus; 1,600 t Ship propellant from StarshipV3.com; remaining dry mass 283 t split using DLR V2 stage dry-mass ratio 319:126. Not a manufacturer-published stage dry mass."
     },
     {
       "component_id": "stage.starship.v3.booster",
@@ -2389,7 +2389,7 @@
       "diameter_m": 9,
       "engine_component_id": "engine.raptor3",
       "engine_count": 33,
-      "dry_mass_kg": 319000,
+      "dry_mass_kg": 202870,
       "propellant_mass_kg": 3650000,
       "hardware": {
         "grid_fin_count": 3,
@@ -2404,8 +2404,8 @@
       "engine_restart_capable": true,
       "max_engine_restarts": 3,
       "restart_limit_basis": "Simulator mission-cycle allowance; not a manufacturer-published engine-life limit",
-      "mass_evidence": "EXTRAPOLATED_RESEARCH_ESTIMATE",
-      "mass_estimate_basis": "3,650 t V3 booster propellant capacity from StarshipV3.com; 319 t dry mass carried forward from DLR V2 booster model as a provisional estimate, not a SpaceX-published mass"
+      "mass_evidence": "RECONCILED_RESEARCH_ESTIMATE",
+      "mass_estimate_basis": "V3 full-stack mass 5,533 t published by SpaceX in its 5 June 2026 prospectus; 3,650 t Booster propellant from StarshipV3.com; remaining dry mass 283 t split using DLR V2 stage dry-mass ratio 319:126. Not a manufacturer-published stage dry mass."
     },
     {
       "component_id": "engine.h1",
