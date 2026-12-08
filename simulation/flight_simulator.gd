@@ -353,8 +353,11 @@ func attempt_ship_tower_catch(tower_id: String = "") -> Dictionary:
 	var target_tower := tower_id if not tower_id.is_empty() else selected_ship_tower_id
 	var result: Dictionary = catch_towers.evaluate_catch(target_tower, "ship", vehicle.position_m, vehicle.velocity_m_s, vehicle.attitude_rad)
 	if bool(result.get("accepted", false)) and not ship_caught:
+		stop_plan()
 		ship_caught = true
 		vehicle.powered = false
+		vehicle.last_throttle_command = 0.0
+		vehicle.last_gimbal_command_rad = 0.0
 		vehicle.velocity_m_s = Vector2.ZERO
 		var caught_stage = stack.active_stage()
 		if caught_stage != null:
