@@ -182,6 +182,10 @@ func _run() -> void:
 		failures.append("Main contextual action could not start booster recovery after ship catch")
 	if root.get_node("AdvancedPanel").visible:
 		failures.append("Advanced panel should be hidden during normal flight")
+	if root.get_node_or_null("ReturnToMenuConfirmation") is not ConfirmationDialog:
+		failures.append("Return-to-menu confirmation dialog is missing")
+	elif not str(root.get_node("ReturnToMenuConfirmation").dialog_text).contains("Unsaved flight progress"):
+		failures.append("Return-to-menu dialog does not warn about losing unsaved flight progress")
 	var hot_simulator = load("res://simulation/flight_simulator.gd").new()
 	if not hot_simulator.ignite_active_stage(1.0) or not hot_simulator.arm_hot_staging():
 		failures.append("Hot-staging setup could not pre-ignite the upper stage")
