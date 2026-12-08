@@ -111,4 +111,13 @@ Do not delete the existing prototype until the replacement planar path has equiv
 
 ## 11. Current first-slice implementation
 
-The first planar model slice introduces PlanarFlightState and PlanarFlightModel. It is a small, headless-testable foundation, not a completed replacement for the current 3D prototype. The existing 3D app shell and flight scene remain intact until the planar path is validated and incrementally integrated.
+The first planar implementation now includes:
+
+- `PlanarFlightState` and `PlanarFlightModel`, independent of scene transforms.
+- A side-on `Node2D` flight demo with throttle, ignition/cutoff, reset, telemetry, trajectory trace and presentation-only altitude tracking.
+- A Hangar entry point that opens the planar demo while freezing the legacy 3D vehicle; returning restores the Hangar.
+- A shared mission-plan structure containing stage records, ordered mission phases and trajectory waypoints.
+- A trajectory view that reads those waypoints from the same plan data used by the planner UI. The current waypoints are authored commanded-profile points and are explicitly marked as not numerically propagated.
+- Headless tests for planar forces, propellant cutoff, repeatability, visual-roll isolation, camera/presentation isolation, powered ascent, reset, stage/phase plan data and trajectory provenance.
+
+The current plan still supports only one integrated test vehicle, one prototype pad, a local vertical test range and one stage. Orbital destinations and additional launch sites are visibly marked unavailable rather than offered as working mission choices. The current trajectory is schematic, not an orbital or numerically propagated prediction. The existing 3D main scene remains the configured startup scene until the planar runtime has sufficient feature coverage and validation to replace it.
