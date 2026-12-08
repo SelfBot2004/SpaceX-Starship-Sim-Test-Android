@@ -163,7 +163,7 @@ func _add_attitude_control(parent: HBoxContainer, label_text: String) -> HSlider
 	slider.min_value = -1.0
 	slider.max_value = 1.0
 	slider.step = 0.01
-	slider.custom_minimum_size.y = 42.0
+	slider.custom_minimum_size.y = 48.0
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.value_changed.connect(_emit_attitude)
 	group.add_child(slider)
