@@ -100,6 +100,48 @@
         "spacex_updates"
       ],
       "notes": "Use explicit provisional game parameters only when creating a sandbox configuration; do not claim them as real specifications."
+    },
+    {
+      "id": "f1",
+      "name": "Rocketdyne F-1",
+      "generation": "saturn_v_first_stage",
+      "public_performance": {
+        "sea_level_thrust_n": 6672000
+      },
+      "propellants": [
+        "LOX",
+        "RP-1"
+      ],
+      "unknowns": [
+        "complete thrust-time curve",
+        "throttle envelope",
+        "startup transient details"
+      ],
+      "source_ids": [
+        "nasa_apollo_11_presskit"
+      ],
+      "notes": "Nominal published thrust per engine; Saturn V S-IC used five F-1 engines. Do not infer unprovided throttle or transient maps."
+    },
+    {
+      "id": "j2",
+      "name": "Rocketdyne J-2",
+      "generation": "saturn_v_upper_stages",
+      "public_performance": {
+        "vacuum_thrust_n": 1112000
+      },
+      "propellants": [
+        "LOX",
+        "LH2"
+      ],
+      "unknowns": [
+        "complete thrust-time curve",
+        "stage-specific throttle profile",
+        "restart transient envelope"
+      ],
+      "source_ids": [
+        "nasa_apollo_11_presskit"
+      ],
+      "notes": "Apollo-era J-2 engine used on S-II and S-IVB. Nominal figure is a source-reported representative value, not a full performance map."
     }
   ],
   "engine_state_machine": [
