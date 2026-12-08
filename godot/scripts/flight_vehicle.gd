@@ -1227,7 +1227,7 @@ func _apply_attitude_stability(delta: float, control: Dictionary) -> void:
 		rcs_demand = clampf(absf(pitch_command)+absf(yaw_command)+absf(roll_command)+angular_velocity.length()*0.08,0.0,1.0)
 		apply_torque((global_basis.x * pitch_command + global_basis.z * yaw_command + global_basis.y * roll_command) * float(control.get("maximum_torque_nm",65000000.0))
 			+ (-angular_velocity * float(control.get("manual_rate_damping",12000000.0))))
-	elif control_mode == "AUTOPILOT" and autopilot_phase in ["ASCENT","ASCENT_ENGINE_OUT","BELLYFLOP","FLIP","LANDING","ORBITAL_TURN","ORBITAL_INSERTION","ORBITAL_COAST","ORBIT_COMPLETE","REENTRY"]:
+	elif control_mode == "AUTOPILOT" and autopilot_phase in ["ASCENT","ASCENT_ENGINE_OUT","BELLYFLOP","FLIP","LANDING","BOOSTBACK","ENTRY","PARACHUTE_DESCENT","MECO","COAST_COMPLETE","ORBITAL_TURN","ORBITAL_INSERTION","ORBITAL_COAST","ORBIT_COMPLETE","REENTRY"]:
 		var target_basis := Basis.IDENTITY
 		if autopilot_phase in ["BELLYFLOP","REENTRY"]:
 			var radial_up := _orbital_radial_up() if flight_plan_type == "ORBITAL" else Vector3.UP
