@@ -14,12 +14,13 @@ var gravity_turn_exponent := 1.0
 var integral_error := 0.0
 var previous_error := 0.0
 
-func engage(new_mode: Mode, altitude_target_m: float = 100000.0, pitch_target_rad: float = 1.483529864, throttle_limit: float = 1.0, turn_exponent: float = 1.0) -> void:
+func engage(new_mode: Mode, altitude_target_m: float = 100000.0, pitch_target_rad: float = 1.483529864, throttle_limit: float = 1.0, turn_exponent: float = 1.0, pitch_rate_limit_rad_s: float = 0.08) -> void:
 	mode = new_mode
 	target_altitude_m = maxf(0.0, altitude_target_m)
 	target_pitch_rad = clampf(pitch_target_rad, -PI, PI)
 	max_throttle = clampf(throttle_limit, 0.0, 1.0)
 	gravity_turn_exponent = clampf(turn_exponent, 0.25, 4.0)
+	max_pitch_rate_rad_s = clampf(pitch_rate_limit_rad_s, 0.01, 0.5)
 	integral_error = 0.0
 	previous_error = 0.0
 
@@ -29,7 +30,8 @@ func configure_from_step(new_mode: Mode, step: Dictionary) -> void:
 		float(step.get("target_altitude_m", target_altitude_m)),
 		float(step.get("target_pitch_rad", deg_to_rad(85.0))),
 		float(step.get("max_throttle", 1.0)),
-		float(step.get("gravity_turn_exponent", 1.0))
+		float(step.get("gravity_turn_exponent", 1.0)),
+		float(step.get("max_pitch_rate_rad_s", 0.08))
 	)
 
 
