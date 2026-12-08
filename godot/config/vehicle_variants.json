@@ -410,9 +410,9 @@
           "specific_impulse_vacuum_s": 304.1,
           "nominal_powered_flight_s": 161.63,
           "source_vehicle": "Apollo 11 SA-506",
-          "jettison_dry_mass_kg": 131775,
+          "jettison_dry_mass_kg": 131036,
           "separation_jettison_mass_kg": 164381,
-          "expected_residual_propellant_kg": 32606,
+          "expected_residual_propellant_kg": 33262,
           "mass_data_source": "AS-506 Apollo 11 postflight evaluation report, Tables 20-1 and 20-9"
         },
         {
@@ -438,9 +438,9 @@
           "specific_impulse_vacuum_s": 430,
           "nominal_powered_flight_s": 389,
           "source_vehicle": "Apollo 11 SA-506",
-          "jettison_dry_mass_kg": 43260.2,
-          "separation_jettison_mass_kg": 95759,
-          "expected_residual_propellant_kg": 52498.8,
+          "jettison_dry_mass_kg": 39430.2,
+          "separation_jettison_mass_kg": 43436,
+          "expected_residual_propellant_kg": 3521.800000000003,
           "mass_data_source": "AS-506 Apollo 11 postflight evaluation report, Tables 20-1 and 20-9"
         },
         {
