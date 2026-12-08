@@ -971,7 +971,19 @@ func _update_variant_flight(delta: float, gravity: float, thrust_per_engine: flo
 			autopilot_phase = pending_stage_resume_phase if not pending_stage_resume_phase.is_empty() else "ASCENT"
 			pending_stage_resume_phase = ""
 		return
-	if selected_autopilot_mode == "CAPSULE_PARACHUTE" or selected_autopilot_mode == "CAPSULE_ABORT":
+	if selected_autopilot_mode == "CAPSULE_ABORT" and autopilot_phase != "PARACHUTE_DESCENT":
+		shutdown_all_engines()
+		autopilot_phase = "CAPSULE_ABORT"
+		linear_damp = 0.05
+		if autopilot_hold_timer_s < 1.5:
+			apply_central_force(Vector3.UP * mass * (gravity + 28.0))
+			autopilot_hold_timer_s += delta
+		else:
+			autopilot_phase = "PARACHUTE_DESCENT"
+			linear_velocity.y = maxf(linear_velocity.y, -8.0)
+			autopilot_hold_timer_s = 0.0
+		return
+	if selected_autopilot_mode == "CAPSULE_PARACHUTE" or autopilot_phase == "PARACHUTE_DESCENT":
 		shutdown_all_engines()
 		autopilot_phase = "PARACHUTE_DESCENT"
 		linear_damp = 0.45
@@ -991,12 +1003,18 @@ func _update_variant_flight(delta: float, gravity: float, thrust_per_engine: flo
 					shutdown_all_engines()
 					autopilot_phase = "BOOSTBACK"
 			"BOOSTBACK":
-				autopilot_phase = "ENTRY"
 				for i in range(engine_running.size()): engine_running[i] = true
-				throttle_command = 0.45
+				autopilot_hold_timer_s += delta
+				throttle_command = 0.42
+				var horizontal_error := Vector3(target_position.x-global_position.x,0.0,target_position.z-global_position.z)
+				apply_central_force(horizontal_error.normalized() * mass * minf(horizontal_error.length()*0.02,2.0) if horizontal_error.length() > 1.0 else Vector3.ZERO)
+				if autopilot_hold_timer_s >= 2.5:
+					shutdown_all_engines()
+					autopilot_phase = "ENTRY"
+					autopilot_hold_timer_s = 0.0
 			"ENTRY":
-				shutdown_all_engines()
-				if get_altitude_m() <= 800.0:
+				throttle_command = 0.0
+				if get_altitude_m() <= 2500.0:
 					autopilot_phase = "LANDING"
 					for i in range(engine_running.size()): engine_running[i] = true
 			"LANDING":
@@ -1821,7 +1839,7 @@ func start_automated_test_flight() -> void:
 		if selected_autopilot_mode in ["CAPSULE_PARACHUTE","CAPSULE_ABORT"]:
 			for i in range(engine_running.size()): engine_running[i] = false
 			global_position.y = maxf(global_position.y, 5025.0)
-			linear_velocity = Vector3(0.0,-35.0,0.0)
+			linear_velocity = Vector3(0.0,-20.0 if selected_autopilot_mode == "CAPSULE_ABORT" else -35.0,0.0)
 		elif selected_autopilot_mode in ["BOOSTER_RECOVERY","MULTI_CORE_RECOVERY","EXPERIMENTAL_BOOSTER_RECOVERY"] and not _variant_landing_allowed():
 			control_mode = "MANUAL"
 			autopilot_phase = "GUIDANCE_UNAVAILABLE"
