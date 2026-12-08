@@ -775,32 +775,12 @@ func _refresh_plan_autopilot_options() -> void:
 		available = ["STARSHIP_FULL","ORBITAL_INSERTION"] if _is_orbital_flight_type(flight_id) else ["STARSHIP_FULL"]
 	else:
 		for variant in vehicle_catalog.get("variants", []):
-			if str(variant.get("id", "")) == selected_variant:
-				available = variant.get("autopilot_modes", [])
-				break
-		var recovery_flight := flight_id in ["BOOSTER_RECOVERY","BOOSTER_RECOVERY_TEST","SIDE_BOOSTER_RECOVERY","CENTRE_CORE_RECOVERY","EXPERIMENTAL_BOOSTER_RECOVERY","BOOSTER_RECOVERY_DESIGN"]
-		var capsule_flight := flight_id in ["CREWED_SUBORBITAL","PAYLOAD_SUBORBITAL","CAPSULE_ABORT_TEST"]
-		var ballistic_flight := flight_id == "BALLISTIC_TEST"
-		var suborbital_flight := flight_id in ["SUBORBITAL_TEST","HYPERSONIC_SUBORBITAL_TEST"]
-		var filtered: Array = []
-		for mode in available:
-			var mode_id := str(mode)
-			if recovery_flight and mode_id in ["ASCENT_AND_STAGING","BOOSTER_RECOVERY","MULTI_CORE_RECOVERY","EXPERIMENTAL_BOOSTER_RECOVERY","BOOSTER_RECOVERY_DESIGN"]:
-				filtered.append(mode_id)
-			elif capsule_flight and mode_id in ["ASCENT_AND_STAGING","BOOSTER_RECOVERY","CAPSULE_PARACHUTE","CAPSULE_ABORT"]:
-				filtered.append(mode_id)
-			elif ballistic_flight and mode_id in ["ASCENT_AND_STAGING","BALLISTIC_GUIDANCE"]:
-				filtered.append(mode_id)
-			elif suborbital_flight and mode_id in ["ASCENT_AND_STAGING","SUBORBITAL_TEST_GUIDANCE"]:
-				filtered.append(mode_id)
-			elif not recovery_flight and not capsule_flight and not ballistic_flight and not suborbital_flight:
-				if flight_id == "ORBITAL_REUSABLE_TARGET" and mode_id == "BOOSTER_RECOVERY_DESIGN":
-					filtered.append(mode_id)
-				elif flight_id == "ORBITAL_EXPENDABLE_TARGET" and mode_id != "BOOSTER_RECOVERY_DESIGN" and mode_id not in ["BOOSTER_RECOVERY","MULTI_CORE_RECOVERY","EXPERIMENTAL_BOOSTER_RECOVERY","CAPSULE_PARACHUTE","CAPSULE_ABORT"]:
-					filtered.append(mode_id)
-				elif flight_id not in ["ORBITAL_REUSABLE_TARGET","ORBITAL_EXPENDABLE_TARGET"] and mode_id not in ["BOOSTER_RECOVERY","MULTI_CORE_RECOVERY","EXPERIMENTAL_BOOSTER_RECOVERY","BOOSTER_RECOVERY_DESIGN","CAPSULE_PARACHUTE","CAPSULE_ABORT"]:
-					filtered.append(mode_id)
-		available = filtered
+			if str(variant.get("id", "")) != selected_variant: continue
+			for profile in variant.get("flight_profiles", []):
+				if str(profile.get("flight_type_id", "")) == flight_id:
+					available = profile.get("autopilot_modes", [])
+					break
+			break
 	plan_autopilot_selector.clear()
 	plan_autopilot_ids.clear()
 	for mode in available:
