@@ -64,7 +64,7 @@ func _draw() -> void:
 			if active_variant_id.is_empty():
 				active_variant_id = str(simulator.selected_vehicle_variant_id)
 			var active_engine_count: int = int(active_stage.engine_count) if active_stage != null else 6
-			ship_sprite_layer.configure(craft_center, attitude, axial_roll, is_booster, simulator.vehicle.powered, simulator.vehicle.propellant_kg, active_throttle, camera_scale, sim_time, active_variant_id, active_engine_count)
+			ship_sprite_layer.configure(craft_center, attitude, axial_roll, is_booster, simulator.vehicle.powered, simulator.vehicle.propellant_kg, active_throttle, camera_scale, sim_time, active_variant_id, active_engine_count, str(simulator.selected_hot_stage_interface))
 			if simulator.booster_body != null:
 				var separation := Vector2(-w * 0.19, clampf((simulator.vehicle.position_m.y - simulator.booster_body.position_m.y) * 0.0008, -h * 0.2, h * 0.2))
 				var detached_booster_engine_count := 33
