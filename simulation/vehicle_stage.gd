@@ -18,6 +18,9 @@ var specific_impulse_sea_level_s := 0.0
 var engine_count := 1
 var attached := true
 var engines_ignited := false
+var engine_restart_capable := false
+var engine_restart_count := 0
+var max_engine_restarts := 0
 var throttle := 0.0
 var failed_engine_indices: Array[int] = []
 var maximum_gimbal_angle_rad := deg_to_rad(5.0)
@@ -69,7 +72,9 @@ func to_dict() -> Dictionary:
 		"thrust_n": thrust_n, "thrust_sea_level_n": thrust_sea_level_n, "thrust_vacuum_n": thrust_vacuum_n,
 		"specific_impulse_s": specific_impulse_s, "specific_impulse_sea_level_s": specific_impulse_sea_level_s,
 		"engine_count": engine_count, "attached": attached,
-		"engines_ignited": engines_ignited, "throttle": throttle,
+		"engines_ignited": engines_ignited, "engine_restart_capable": engine_restart_capable,
+		"engine_restart_count": engine_restart_count, "max_engine_restarts": max_engine_restarts,
+		"throttle": throttle,
 		"failed_engine_indices": failed_engine_indices.duplicate(),
 		"maximum_gimbal_angle_rad": maximum_gimbal_angle_rad,
 		"gimbal_command_rad": gimbal_command_rad
@@ -98,6 +103,9 @@ static func from_dict(data: Dictionary) -> VehicleStage:
 	stage.engine_count = maxi(0, int(data.get("engine_count", 0)))
 	stage.attached = bool(data.get("attached", true))
 	stage.engines_ignited = bool(data.get("engines_ignited", false))
+	stage.engine_restart_capable = bool(data.get("engine_restart_capable", false))
+	stage.engine_restart_count = maxi(0, int(data.get("engine_restart_count", 0)))
+	stage.max_engine_restarts = maxi(0, int(data.get("max_engine_restarts", 0)))
 	stage.throttle = clampf(float(data.get("throttle", 0.0)), 0.0, 1.0)
 	stage.maximum_gimbal_angle_rad = clampf(float(data.get("maximum_gimbal_angle_rad", deg_to_rad(5.0))), 0.0, deg_to_rad(15.0))
 	stage.gimbal_command_rad = clampf(float(data.get("gimbal_command_rad", 0.0)), -stage.maximum_gimbal_angle_rad, stage.maximum_gimbal_angle_rad)
