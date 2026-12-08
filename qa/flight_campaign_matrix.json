@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "campaign_id": "starship_v1_flight_campaign",
+  "campaign_id": "asterion_v1_deterministic_full_mission",
   "target_completed_flights_min": 40,
   "target_completed_flights_max": 80,
   "unit_tests_do_not_count_as_flights": true,
@@ -127,5 +127,24 @@
     "A crash, missing telemetry or invalid initial state is INVALID, not a passed flight.",
     "Repeat runs use identical seeds/configuration for regression comparison.",
     "Cloud upload is optional; local evidence must survive network failure."
-  ]
+  ],
+  "runner": {
+    "script": "qa/run_flight_campaign.gd",
+    "workflow": ".github/workflows/qa-flight-campaign.yml",
+    "implemented": true,
+    "execution_status": "NOT_RUN",
+    "batch_size": 8,
+    "batch_count": 5,
+    "environment_profiles": [
+      "earth_standard",
+      "earth_hot_low_density",
+      "earth_cold_high_density",
+      "earth_high_pressure",
+      "earth_low_pressure",
+      "earth_crosswind",
+      "earth_turbulent"
+    ],
+    "mission_objective": "Ship touchdown after ascent, stage separation, orbital insertion and entry guidance, with independent booster recovery guidance started; no physical tower catch is claimed.",
+    "seed_semantics": "Recorded deterministic run identifier; the current physics model has no stochastic inputs."
+  }
 }
