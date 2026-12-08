@@ -776,22 +776,66 @@ func from_dict(data: Dictionary) -> bool:
 		restored_booster = FlightBody.new()
 		if not restored_booster.from_dict(booster_data):
 			return false
-	stack = restored_stack
+	var restored_environment := FlightEnvironmentModel.new()
 	var environment_data: Variant = data.get("flight_environment", {})
-	if environment_data is Dictionary and not environment_data.is_empty():
-		if not flight_environment.from_dict(environment_data):
-			return false
+	if environment_data is Dictionary and not environment_data.is_empty() and not restored_environment.from_dict(environment_data):
+		return false
+
+	var saved_booster_separated := bool(data.get("booster_separated", restored_booster != null))
+	var saved_booster_caught := bool(data.get("booster_caught", false))
+	var saved_ship_caught := bool(data.get("ship_caught", false))
+	var saved_booster_recovery_active := bool(data.get("booster_recovery_active", false))
+	var saved_plan_running := bool(data.get("plan_running", false))
+	var saved_manual_override := bool(data.get("manual_override", false))
+	var saved_step_index := int(data.get("current_step_index", 0))
+	if saved_booster_separated != (restored_booster != null):
+		return false
+	if saved_booster_caught and not saved_booster_separated:
+		return false
+	if saved_booster_recovery_active and (restored_booster == null or saved_booster_caught):
+		return false
+	if saved_ship_caught and restored_stack.active_stage() == null:
+		return false
+	if saved_plan_running and (saved_step_index < 0 or saved_step_index >= restored_plan.steps.size()):
+		return false
+
+	var attached_dry_mass := 0.0
+	var attached_propellant := 0.0
+	for stage in restored_stack.stages:
+		if stage.attached:
+			attached_dry_mass += stage.dry_mass_kg
+			attached_propellant += stage.propellant_mass_kg
+	var expected_dry_mass := maxf(1.0, attached_dry_mass)
+	var dry_mass_tolerance := maxf(0.1, expected_dry_mass * 0.000001)
+	var propellant_tolerance := maxf(0.1, attached_propellant * 0.000001)
+	if absf(restored_vehicle.dry_mass_kg - expected_dry_mass) > dry_mass_tolerance:
+		return false
+	if absf(restored_vehicle.propellant_kg - attached_propellant) > propellant_tolerance:
+		return false
+
+	var restored_ship_tower_id := str(data.get("selected_ship_tower_id", CatchTowerRegistryModel.TOWER_2))
+	var restored_booster_tower_id := str(data.get("selected_booster_tower_id", CatchTowerRegistryModel.TOWER_2))
+	if not restored_towers.supports(restored_ship_tower_id, "ship"):
+		restored_ship_tower_id = CatchTowerRegistryModel.TOWER_2
+	if not restored_towers.supports(restored_booster_tower_id, "super_heavy"):
+		restored_booster_tower_id = CatchTowerRegistryModel.TOWER_2
+	if not restored_towers.supports(restored_ship_tower_id, "ship") or not restored_towers.supports(restored_booster_tower_id, "super_heavy"):
+		return false
+
+	# All data has been validated. Commit the restored state only after this point.
+	stack = restored_stack
+	vehicle = restored_vehicle
+	flight_plan = restored_plan
+	booster_body = restored_booster
+	booster_separated = saved_booster_separated
 	catch_towers = restored_towers
-	selected_booster_tower_id = str(data.get("selected_booster_tower_id", CatchTowerRegistryModel.TOWER_2))
-	selected_ship_tower_id = str(data.get("selected_ship_tower_id", CatchTowerRegistryModel.TOWER_2))
-	if not catch_towers.towers.has(selected_booster_tower_id):
-		selected_booster_tower_id = CatchTowerRegistryModel.TOWER_2
-	if not catch_towers.towers.has(selected_ship_tower_id):
-		selected_ship_tower_id = CatchTowerRegistryModel.TOWER_2
+	flight_environment = restored_environment
+	selected_booster_tower_id = restored_booster_tower_id
+	selected_ship_tower_id = restored_ship_tower_id
 	set_booster_catch_tower(selected_booster_tower_id)
 	set_ship_catch_tower(selected_ship_tower_id)
-	booster_caught = bool(data.get("booster_caught", false))
-	ship_caught = bool(data.get("ship_caught", false))
+	booster_caught = saved_booster_caught
+	ship_caught = saved_ship_caught
 	selected_rocket_id = str(data.get("selected_rocket_id", "base.starship_super_heavy"))
 	selected_launchpad_id = str(data.get("selected_launchpad_id", "base.starbase_pad_2"))
 	selected_mission_profile_id = str(data.get("selected_mission_profile_id", "base.profile.full_mission"))
@@ -804,14 +848,12 @@ func from_dict(data: Dictionary) -> bool:
 				enabled_features[str(feature_id)] = true
 	else:
 		_set_default_features()
-	vehicle = restored_vehicle
-	flight_plan = restored_plan
-	booster_body = restored_booster
-	booster_separated = bool(data.get("booster_separated", booster_body != null))
-	current_step_index = clampi(int(data.get("current_step_index", 0)), 0, maxi(0, flight_plan.steps.size()))
-	plan_running = bool(data.get("plan_running", false))
+	current_step_index = clampi(saved_step_index, 0, flight_plan.steps.size())
+	plan_running = saved_plan_running and not saved_manual_override
 	plan_error = str(data.get("plan_error", ""))
-	manual_override = bool(data.get("manual_override", false))
+	if saved_plan_running and saved_manual_override:
+		plan_error = "Saved flight plan was stopped because manual override was active"
+	manual_override = saved_manual_override
 	booster_manual_override = bool(data.get("booster_manual_override", false))
 	autopilot.mode = clampi(int(data.get("autopilot_mode", 0)), 0, AutopilotModel.Mode.size() - 1)
 	autopilot.target_altitude_m = maxf(0.0, float(data.get("autopilot_target_altitude_m", 100000.0)))
@@ -820,14 +862,44 @@ func from_dict(data: Dictionary) -> bool:
 	autopilot.previous_throttle = clampf(float(data.get("autopilot_previous_throttle", 0.0)), 0.0, 1.0)
 	landing_guidance_active = bool(data.get("landing_guidance_active", false))
 	orbital_guidance_active = bool(data.get("orbital_guidance_active", false))
-	booster_recovery_active = bool(data.get("booster_recovery_active", false))
+	booster_recovery_active = saved_booster_recovery_active
 	booster_catch_ready = bool(data.get("booster_catch_ready", false))
 	entry_guidance_active = bool(data.get("entry_guidance_active", false))
-	orbital_guidance.target_altitude_m = maxf(0.0, float(data.get("orbital_target_altitude_m", 200000.0)))
-	entry_guidance.phase = clampi(int(data.get("entry_guidance_phase", 0)), 0, EntryGuidanceModel.Phase.size() - 1)
-	booster_recovery.phase = clampi(int(data.get("booster_recovery_phase", 0)), 0, BoosterRecoveryModel.Phase.size() - 1)
-	booster_recovery.target_downrange_m = float(data.get("booster_recovery_target_downrange_m", 0.0))
-	landing_guidance.last_velocity_error = float(data.get("landing_last_velocity_error", 0.0))
+	if entry_guidance_active:
+		landing_guidance_active = false
+		orbital_guidance_active = false
+		autopilot.disengage()
+	elif orbital_guidance_active:
+		landing_guidance_active = false
+		autopilot.disengage()
+	elif landing_guidance_active:
+		autopilot.disengage()
+	if ship_caught:
+		plan_running = false
+		entry_guidance_active = false
+		landing_guidance_active = false
+		orbital_guidance_active = false
+		autopilot.disengage()
+		var captured_stage = stack.active_stage()
+		if captured_stage != null:
+			captured_stage.engines_ignited = false
+			captured_stage.throttle = 0.0
+		vehicle.powered = false
+		vehicle.velocity_m_s = Vector2.ZERO
+	if booster_caught:
+		booster_recovery_active = false
+		booster_manual_override = false
+		booster_catch_ready = true
+		booster_body.powered = false
+		booster_body.velocity_m_s = Vector2.ZERO
+	var active = stack.active_stage()
+	if not ship_caught and active != null:
+		if active.engines_ignited and active.propellant_mass_kg <= 0.0001:
+			active.engines_ignited = false
+			active.throttle = 0.0
+		vehicle.powered = active.engines_ignited
+		vehicle.thrust_vacuum_n = active.available_thrust_n()
+		vehicle.specific_impulse_s = maxf(1.0, active.specific_impulse_s)
 	telemetry_history.clear()
 	var history: Array = data.get("telemetry_history", [])
 	var history_start := maxi(0, history.size() - max_history_samples)
