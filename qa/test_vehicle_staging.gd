@@ -24,6 +24,12 @@ func _run() -> void:
 	var restored = Stack.new()
 	_check(restored.from_dict(stack.to_dict()), "Stack configuration round-trips")
 	_check(restored.active_stage().stage_id == "starship", "Active stage survives round-trip")
+	var malformed_stack_data: Dictionary = stack.to_dict()
+	var malformed_stages: Array = malformed_stack_data.get("stages", []).duplicate(true)
+	malformed_stages[0]["attached"] = true
+	malformed_stack_data["stages"] = malformed_stages
+	var malformed_stack := Stack.new()
+	_check(not malformed_stack.from_dict(malformed_stack_data), "Stack restore rejects a detached-stage/active-index contradiction")
 	if failures.is_empty():
 		print("VEHICLE_STAGING_TESTS_PASS")
 		quit(0)
