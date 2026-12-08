@@ -382,7 +382,8 @@ func _layout_mobile_ui() -> void:
 		return
 	var side := 12.0 if viewport_size.x >= 600.0 else 8.0
 	var top := 28.0
-	var bottom := 30.0
+	# Reserve a wider Android gesture/navigation inset beneath the thumb dock.
+	var bottom := 52.0
 	var hud := get_node_or_null("TelemetryPanel") as PanelContainer
 	var dock := get_node_or_null("FlightControls") as PanelContainer
 	var hud_height := 110.0 if viewport_size.x < 600.0 else 92.0
