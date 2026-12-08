@@ -142,8 +142,12 @@ func _run() -> void:
 	mixed_stack.stages = [mixed_stage]
 	mixed_control_sim.configure_stage_stack(mixed_stack)
 	var mixed_plan = FlightPlanModel.new()
-	mixed_plan.steps = [{"id": "guided_ascent", "action": "AUTOPILOT_GRAVITY_TURN", "target_altitude_m": 80000.0, "enabled": true}]
+	mixed_plan.steps = [{"id": "guided_ascent", "action": "AUTOPILOT_GRAVITY_TURN", "target_altitude_m": 80000.0, "target_pitch_rad": deg_to_rad(65.0), "max_throttle": 0.8, "gravity_turn_exponent": 1.4, "enabled": true}]
 	_check(mixed_control_sim.start_plan(mixed_plan), "Guided ascent plan starts before manual inputs")
+	_check(is_equal_approx(mixed_control_sim.autopilot.target_altitude_m, 80000.0), "Autopilot altitude target is loaded from the selected flight-plan step")
+	_check(is_equal_approx(mixed_control_sim.autopilot.target_pitch_rad, deg_to_rad(65.0)), "Autopilot pitch target is loaded from flight-plan data")
+	_check(is_equal_approx(mixed_control_sim.autopilot.max_throttle, 0.8), "Autopilot throttle limit is loaded from flight-plan data")
+	_check(is_equal_approx(mixed_control_sim.autopilot.gravity_turn_exponent, 1.4), "Gravity-turn shaping exponent is loaded from flight-plan data")
 	var mixed_sample: Dictionary = mixed_control_sim.step(1.0 / 60.0, 0.0, 0.0, 0.0, {
 		"throttle_active": true,
 		"throttle": 0.35,
@@ -156,6 +160,11 @@ func _run() -> void:
 	_check(float(mixed_sample.get("control_commands", {}).get("pitch_rad", 0.0)) > 0.1, "Manual pitch trim is added to the autopilot attitude command")
 	_check(mixed_control_sim.plan_running, "Manual inputs do not cancel or pause the active flight plan")
 	_check(mixed_control_sim.current_step_index == 0, "Manual inputs do not advance or skip the current flight-plan objective")
+	var standalone_ap_sim = Simulator.new()
+	standalone_ap_sim.autopilot.engage(Autopilot.Mode.GRAVITY_TURN, 60000.0)
+	var standalone_ap_sample: Dictionary = standalone_ap_sim.step(1.0 / 60.0)
+	_check(bool(standalone_ap_sample.get("autopilot_active", false)), "Standalone autopilot runs without a flight-plan wrapper")
+	_check(not standalone_ap_sim.plan_running, "Standalone autopilot does not require a flight plan to remain engaged")
 	var controller = Autopilot.new()
 	controller.engage(Autopilot.Mode.GRAVITY_TURN, 80000.0)
 	var command: Dictionary = controller.compute_commands({"altitude_m": 40000.0, "attitude_rad": 0.0, "vertical_speed_m_s": 100.0}, 1.0)
@@ -184,6 +193,8 @@ func _run() -> void:
 	_check(not plan.add_step({"id": "unknown_action", "action": "UNSUPPORTED_ACTION"}), "Unsupported flight plan action rejected")
 	_check(not plan.add_step({"id": "liftoff", "action": "CUTOFF"}), "Duplicate flight plan step ID rejected")
 	_check(not plan.add_step({"id": "bad_throttle", "action": "IGNITE_ACTIVE_STAGE", "throttle": 1.5}), "Out-of-range flight plan throttle rejected")
+	_check(not plan.add_step({"id": "bad_pitch_target", "action": "AUTOPILOT_GRAVITY_TURN", "target_pitch_rad": 9.0}), "Out-of-range autopilot pitch target rejected")
+	_check(not plan.add_step({"id": "bad_turn_shape", "action": "AUTOPILOT_GRAVITY_TURN", "gravity_turn_exponent": 9.0}), "Out-of-range gravity-turn shaping rejected")
 	var duplicate_plan_data: Dictionary = plan.to_dict()
 	var duplicate_steps: Array = duplicate_plan_data.get("steps", []).duplicate(true)
 	duplicate_steps.append(duplicate_steps[0].duplicate(true))
