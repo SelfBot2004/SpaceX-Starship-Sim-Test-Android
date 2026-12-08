@@ -567,7 +567,7 @@ func _sync_active_stage_controls(throttle: float) -> void:
 	if active == null:
 		vehicle.powered = false
 		return
-	var can_thrust := active.engine_count > 0 and active.propellant_mass_kg > 0.0 and active.available_thrust_n() > 0.0
+	var can_thrust: bool = active.engine_count > 0 and active.propellant_mass_kg > 0.0 and active.available_thrust_n() > 0.0
 	active.throttle = clampf(throttle, 0.0, 1.0) if can_thrust else 0.0
 	vehicle.thrust_vacuum_n = active.available_thrust_n()
 	vehicle.thrust_sea_level_n = active.available_thrust_sea_level_n()
