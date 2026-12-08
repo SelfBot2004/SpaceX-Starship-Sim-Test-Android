@@ -155,6 +155,11 @@ func _run() -> void:
 	plan_sim.step(1.0 / 60.0)
 	_check(not plan_sim.plan_running, "Plan advances through altitude trigger to terminal cutoff")
 	_check(not plan_sim.stack.active_stage().engines_ignited, "Plan cutoff shuts down active-stage engines")
+	var idle_plan_sim := Simulator.new()
+	idle_plan_sim.flight_plan.steps = [{"id": "idle_vertical", "action": "AUTOPILOT_VERTICAL", "target_altitude_m": 0.0, "enabled": true}, {"id": "idle_cutoff", "action": "CUTOFF", "enabled": true}]
+	idle_plan_sim.vehicle.position_m.y = 1000.0
+	idle_plan_sim.step(1.0 / 60.0)
+	_check(not idle_plan_sim.plan_running and idle_plan_sim.current_step_index == 0 and idle_plan_sim.autopilot.mode == Autopilot.Mode.OFF, "Inactive saved plan does not advance or engage guidance during manual flight")
 	var unignited_plan_sim = Simulator.new()
 	var unignited_plan := FlightPlanModel.new()
 	unignited_plan.steps = [{"id": "vertical_without_ignition", "action": "AUTOPILOT_VERTICAL", "target_altitude_m": 1000.0, "enabled": true}]
