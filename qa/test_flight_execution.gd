@@ -133,7 +133,7 @@ func _run() -> void:
 	test_stage.propellant_mass_kg = 100000.0
 	test_stage.thrust_n = 2000000.0
 	test_stage.specific_impulse_s = 330.0
-	test_stack.stages = [test_stage]
+	test_stack.stages.append(test_stage)
 	test_stack.active_stage_index = 0
 	sim.configure_stage_stack(test_stack)
 	sim.vehicle.position_m = Vector2(0.0, 0.0)
@@ -222,7 +222,7 @@ func _run() -> void:
 	mixed_stage.propellant_mass_kg = 10000.0
 	mixed_stage.thrust_n = 500000.0
 	mixed_stage.specific_impulse_s = 300.0
-	mixed_stack.stages = [mixed_stage]
+	mixed_stack.stages.append(mixed_stage)
 	mixed_control_sim.configure_stage_stack(mixed_stack)
 	var mixed_plan = FlightPlanModel.new()
 	mixed_plan.steps = [{"id": "guided_ascent", "action": "AUTOPILOT_GRAVITY_TURN", "target_altitude_m": 80000.0, "target_pitch_rad": deg_to_rad(65.0), "max_throttle": 0.8, "gravity_turn_exponent": 1.4, "max_pitch_rate_rad_s": 0.12, "enabled": true}]
@@ -363,7 +363,7 @@ func _run() -> void:
 	_check(not malformed_plan_restore.from_dict(malformed_plan_data), "Flight plan loader rejects malformed step collections")
 	var failed_plan_sim := Simulator.new()
 	var single_stage_stack := StackModel.new()
-	single_stage_stack.stages = [StageModel.new()]
+	single_stage_stack.stages.append(StageModel.new())
 	failed_plan_sim.configure_stage_stack(single_stage_stack)
 	var impossible_plan := FlightPlanModel.new()
 	impossible_plan.steps = [{"id": "recover_missing_booster", "action": "BOOSTER_RECOVERY_START", "enabled": true}]
