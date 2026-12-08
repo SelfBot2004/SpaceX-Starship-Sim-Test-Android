@@ -82,7 +82,29 @@ func _run() -> void:
 	entry_stage.engines_ignited = false
 	entry_stage.throttle = 0.0
 	simulator.vehicle.powered = false
+	simulator.vehicle.velocity_m_s = Vector2(7800.0, 0.0)
+	root.call("_refresh_context_action")
+	if action != null and action.text != "IGNITE DEORBIT BURN":
+		failures.append("Entry guidance did not request explicit ignition when a deorbit burn is required")
+	root.call("_on_context_action")
+	if not entry_stage.engines_ignited or not simulator.entry_guidance_active:
+		failures.append("Deorbit ignition did not start engines while preserving entry guidance")
+	entry_stage.engines_ignited = false
+	entry_stage.throttle = 0.0
+	simulator.vehicle.powered = false
+	simulator.vehicle.position_m.y = 1000.0
+	simulator.vehicle.velocity_m_s = Vector2(0.0, -100.0)
+	root.call("_refresh_context_action")
+	if action != null and action.text != "IGNITE LANDING BURN":
+		failures.append("Entry guidance did not request explicit ignition for the landing burn")
+	root.call("_on_context_action")
+	if not entry_stage.engines_ignited or not simulator.entry_guidance_active:
+		failures.append("Landing-burn ignition did not preserve entry guidance")
+	entry_stage.engines_ignited = false
+	entry_stage.throttle = 0.0
+	simulator.vehicle.powered = false
 	simulator.vehicle.position_m.y = 80.0
+	simulator.vehicle.velocity_m_s = Vector2.ZERO
 	root.call("_refresh_context_action")
 	if action != null and action.text != "ATTEMPT SHIP CATCH":
 		failures.append("Ship catch action did not appear near the tower catch envelope")
