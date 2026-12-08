@@ -29,6 +29,14 @@ func _run() -> void:
 	var saturn_v: Dictionary = catalog.resolve_variant("saturn.saturn_v")
 	_check(bool(saturn_v.get("valid", false)) and str(saturn_v.get("assembly_base_id", "")) == "saturn_v.apollo16_reference", "Saturn V resolves its research-backed Apollo 16 assembly")
 	_check(int(saturn_v.get("component_instances", []).size()) == 4, "Saturn V assembly reuses its three stages and instrument unit as component instances")
+	var saturn_v_runtime: Dictionary = catalog.runtime_readiness("saturn.saturn_v")
+	_check(bool(saturn_v_runtime.get("ready", false)), "Saturn V published stage data resolves into a runtime-ready three-stage vehicle")
+	_check(saturn_v_runtime.get("stages", []).size() == 3, "Saturn V runtime contains S-IC, S-II and S-IVB in stage order")
+	var saturn_runtime_stages: Array = saturn_v_runtime.get("stages", [])
+	_check(float(saturn_runtime_stages[0].get("propellant_mass_kg", 0.0)) == 2114639.0 and float(saturn_runtime_stages[1].get("propellant_mass_kg", 0.0)) == 467930.0 and float(saturn_runtime_stages[2].get("propellant_mass_kg", 0.0)) == 106821.0, "Saturn V propellant loads derive exactly from published fuelled mass minus dry mass")
+	_check(float(saturn_runtime_stages[2].get("dry_mass_kg", 0.0)) == 13380.0 and saturn_runtime_stages[2].get("attached_component_ids", []).has("stage.saturn_v.instrument_unit"), "Saturn Instrument Unit dry mass is included in the attached S-IVB stack")
+	_check(int(saturn_runtime_stages[0].get("engine_count", 0)) == 5 and int(saturn_runtime_stages[1].get("engine_count", 0)) == 5 and int(saturn_runtime_stages[2].get("engine_count", 0)) == 1, "Saturn V runtime preserves the five-five-one F-1/J-2 engine sequence")
+	_check(str(saturn_runtime_stages[0].get("thrust_reference_condition", "")) == "sea_level" and str(saturn_runtime_stages[1].get("thrust_reference_condition", "")) == "vacuum" and str(saturn_runtime_stages[2].get("thrust_reference_condition", "")) == "vacuum", "Saturn V stage thrust references retain their sea-level and vacuum conditions")
 	var falcon_heavy: Dictionary = catalog.resolve_variant("falcon.falcon_heavy")
 	_check(bool(falcon_heavy.get("valid", false)), "Falcon Heavy assembly resolves")
 	var fh_instances: Array = falcon_heavy.get("component_instances", [])
@@ -89,8 +97,8 @@ func _run() -> void:
 	var runtime_test_data := {
 		"schema_version": 1,
 		"components": [
-			{"component_id": "engine.test", "component_type": "rocket_engine", "thrust_sea_level_n": 100000.0},
-			{"component_id": "stage.test", "component_type": "stage", "display_name": "Test Stage", "dry_mass_kg": 1000.0, "propellant_mass_kg": 5000.0, "specific_impulse_s": 300.0, "engine_count": 1, "engine_component_id": "engine.test"}
+			{"component_id": "engine.test", "component_type": "rocket_engine", "thrust_sea_level_n": 100000.0, "specific_impulse_s": 300.0},
+			{"component_id": "stage.test", "component_type": "stage", "display_name": "Test Stage", "dry_mass_kg": 1000.0, "fuelled_mass_kg": 6000.0, "thrust_reference_n": 100000.0, "thrust_reference_condition": "sea_level", "engine_count": 1, "engine_component_id": "engine.test"}
 		],
 		"families": [{"family_id": "runtime_test", "variants": [{"variant_id": "runtime_test.vehicle", "display_name": "Runtime Test Vehicle", "inherits": null, "variant_patch": {}, "component_instances": [{"component_id": "stage.test", "count": 2}]}]}]
 	}
@@ -100,6 +108,7 @@ func _run() -> void:
 	_check(bool(runtime_report.get("ready", false)), "Complete physical stage data passes runtime readiness")
 	_check(float(runtime_report.get("stages", [])[0].get("dry_mass_kg", 0.0)) == 2000.0 and float(runtime_report.get("stages", [])[0].get("propellant_mass_kg", 0.0)) == 10000.0, "Repeated component instances scale physical stage mass without duplicating definitions")
 	_check(float(runtime_report.get("stages", [])[0].get("thrust_n", 0.0)) == 200000.0, "Runtime stage thrust is derived from the engine rating and engine count")
+	_check(runtime_report.get("stages", [])[0].get("derived_fields", []).has("propellant_mass_kg=fuelled_mass_kg-dry_mass_kg"), "Runtime report identifies derived propellant mass rather than presenting it as a directly published field")
 
 	var sample_data := {
 		"schema_version": 1,
