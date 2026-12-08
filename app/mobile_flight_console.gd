@@ -450,6 +450,10 @@ func _on_reset() -> void:
 
 func _on_ignite() -> void:
 	super._on_ignite()
+	var active = simulator.stack.active_stage()
+	if active != null and active.engines_ignited:
+		throttle_control.value = 1.0
+		throttle_readout.text = "100%"
 	_refresh_context_action()
 
 func _on_separate() -> void:
