@@ -35,6 +35,8 @@ jobs:
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --editor --path godot --quit
       - name: Run planar 2D flight-model regression tests
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_planar_flight_model.gd
+      - name: Run side-on planar flight scene tests
+        run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_planar_flight_scene.gd
       - name: Run flight-model regression tests
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://tests/test_flight_model.gd
       - name: Run main-scene and powered-vehicle smoke test
