@@ -19,13 +19,13 @@ func _run() -> void:
 	_check(catalog.stack_presets.size() == 3, "Three generation-specific Starship stack pairings are registered")
 	var mixed_generation_stack: Dictionary = catalog.resolve_stack_preset("starship.v2_ship.v1_booster")
 	_check(bool(mixed_generation_stack.get("valid", false)) and str(mixed_generation_stack.get("historical_status", "")) == "flown_mixed_generation_pairing", "V2 Ship plus V1 Booster is represented as an explicit historical mixed-generation pairing")
-	_check(catalog.family_ids().size() == 23, "Catalog contains all 20 researched and planned vehicle families")
+	_check(catalog.family_ids().size() == 24, "Catalog contains 24 indexed vehicle families")
 	var total_variants := 0
 	for family_id in catalog.family_ids():
 		total_variants += catalog.variant_ids_for_family(family_id).size()
-	_check(total_variants == 78, "Catalog contains all 68 indexed vehicle variants")
+	_check(total_variants == 81, "Catalog contains 81 indexed vehicle variants")
 	_check(not catalog.family_ids().has("space_shuttle"), "Space Shuttle remains excluded")
-	_check(catalog.components.size() >= 80, "Research-backed shared component library is loaded")
+	_check(catalog.components.size() >= 89, "Research-backed shared component library is loaded")
 	var saturn_v: Dictionary = catalog.resolve_variant("saturn.saturn_v")
 	_check(bool(saturn_v.get("valid", false)) and str(saturn_v.get("assembly_base_id", "")) == "saturn_v.apollo16_reference", "Saturn V resolves its research-backed Apollo 16 assembly")
 	_check(int(saturn_v.get("component_instances", []).size()) == 4, "Saturn V assembly reuses its three stages and instrument unit as component instances")
@@ -63,6 +63,17 @@ func _run() -> void:
 	var new_shepard: Dictionary = catalog.resolve_variant("new_shepard.new_shepard_reusable")
 	_check(bool(new_shepard.get("valid", false)) and str(new_shepard.get("assembly", {}).get("vehicle_class", "")) == "reusable_suborbital", "New Shepard is classified as a reusable suborbital system, not an orbital launcher")
 	_check(int(new_shepard.get("component_instances", []).size()) == 3, "New Shepard assembly keeps booster, capsule and abort propulsion separate")
+	var neutron_2021: Dictionary = catalog.resolve_variant("neutron.revision_a_2021")
+	_check(bool(neutron_2021.get("valid", false)), "Neutron 2021 concept resolves as a dated design revision")
+	_check(int(catalog.components["stage.neutron.first.2021"].get("engine_count", 0)) == 7, "Neutron 2021 preserves the early seven-engine concept")
+	var neutron_2022: Dictionary = catalog.resolve_variant("neutron.revision_b_2022")
+	_check(bool(neutron_2022.get("valid", false)) and int(catalog.components["stage.neutron.first.2022"].get("engine_count", 0)) == 9, "Neutron 2022 redesign uses its nine-engine first-stage cluster")
+	var neutron_2025: Dictionary = catalog.resolve_variant("neutron.revision_c_2025")
+	_check(bool(neutron_2025.get("valid", false)), "Neutron 2025 Payload User's Guide baseline resolves")
+	_check(float(neutron_2025.get("assembly", {}).get("overall", {}).get("height_m", 0.0)) == 43.0 and float(neutron_2025.get("assembly", {}).get("overall", {}).get("diameter_m", 0.0)) == 7.0, "Neutron 2025 published height and body diameter are retained")
+	_check(int(catalog.components["stage.neutron.first.2025"].get("engine_count", 0)) == 9 and int(catalog.components["stage.neutron.second"].get("engine_count", 0)) == 1, "Neutron 2025 uses nine sea-level engines and one vacuum upper-stage engine")
+	_check(float(neutron_2025.get("assembly", {}).get("performance", {}).get("leo_payload_kg_reusable", 0.0)) == 13000.0 and float(neutron_2025.get("assembly", {}).get("performance", {}).get("leo_payload_kg_expendable", 0.0)) == 15000.0, "Neutron reusable and expendable LEO design targets remain distinct")
+	_check(str(catalog.components["fairing.neutron.hungry_hippo"].get("architecture", "")).contains("not jettisoned"), "Neutron Hungry Hippo fairing is modelled as retained with the first stage")
 	var sample_data := {
 		"schema_version": 1,
 		"components": [
