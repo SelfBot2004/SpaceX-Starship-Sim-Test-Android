@@ -104,6 +104,8 @@ func step(delta_time_s: float, throttle: float, pitch_command_rad: float, wind_m
 		thrust_force = Vector2.ZERO
 		actual_flow = 0.0
 	propellant_burn(actual_flow * dt)
+	if propellant_kg <= 0.0001:
+		powered = false
 	thrust_torque_nm = body_length_m * 0.5 * thrust_force.length() * sinf(clampf(thrust_gimbal_rad, -deg_to_rad(15.0), deg_to_rad(15.0)))
 	var local_radius := FlightModelRef.EARTH_RADIUS_M + maxf(0.0, position_m.y)
 	var gravity := FlightModelRef.EARTH_MU / (local_radius * local_radius)
