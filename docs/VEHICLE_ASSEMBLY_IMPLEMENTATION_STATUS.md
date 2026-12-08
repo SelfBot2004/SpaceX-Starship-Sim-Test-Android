@@ -1,0 +1,44 @@
+# Vehicle assembly implementation status
+
+## Runtime architecture
+
+The vehicle catalogue is loaded by `ContentRegistry` at startup. `VehicleCatalog` resolves a selected variant into an immutable copy containing its base assembly ID, component-instance list, configuration patch and assembly status. Stage components reference engine component definitions. Repeated physical components are represented by one component ID with an instance count and optional placement metadata.
+
+The current catalogue contains 20 families, 68 indexed variants and 60 reusable component definitions. Space Shuttle remains excluded.
+
+## First research-backed assembly batch
+
+| Family / configuration | Assembly work | Evidence boundary |
+|---|---|---|
+| Saturn V / Apollo 16 reference | S-IC, S-II, S-IVB, Instrument Unit; F-1 and J-2 engine definitions | Published stage dimensions, masses and stage thrust from the Apollo 16 press kit |
+| Saturn I Block I / Block II | Separate S-I revisions and S-IV / S-IVB six-RL10 upper stages | Stage masses and detailed dimensions remain null |
+| Saturn IB | Purpose-built S-IB and one-J-2 S-IVB | Does not borrow Saturn V S-IC/S-II geometry |
+| Falcon 9 v1.0–Block 5 | Separate first-stage model definitions for historical block geometry; engine generation and recovery hardware are variant-specific | No invented historic stage masses or tank dimensions; Block 5 public headline figures are clearly labelled as current reference data |
+| Falcon Heavy Block 5-derived | Two shared Falcon-derived side booster instances, one distinct reinforced centre core, one shared upper stage | Three-core coupling, attachment loads and recovery choices remain mission-level work |
+| Soyuz-2.1a / 2.1b | Four identical radial strap-on instances, central core, second stage, distinct RD-0110 / RD-0124 third stages | Engine chamber layout and staging architecture documented; full mass breakdown remains null |
+| Soyuz-2.1v | Separate no-strap-on NK-33 first-stage layout | Not treated as a standard four-booster R-7 stack |
+| Titan II / Gemini Titan II GLV | Separate missile and GLV assemblies; LR87 twin-chamber and LR91 single-chamber engine assemblies | Exact stage masses, dimensions and engine curves remain unpopulated |
+| New Glenn 7x2 / 9x4 | Separate stage engine-count configurations and fairing definitions | 7x2 flown baseline distinguished from announced/unflown 9x4; unpublished stage mass and geometry remain null |
+| Starship V1 / V2 / V3 and Super Heavy V1 / V3 | Generation-specific ship/booster components and Raptor generation references | Existing research evidence classes preserved; unknown masses and engine maps remain unknown |
+
+## Geometry reuse decisions
+
+- Falcon Heavy's two side boosters reuse the same Falcon 9 Block 5-derived first-stage component definition. The centre core is a distinct component because its structural role and configuration differ.
+- Soyuz uses four instances of the same strap-on booster component, with radial placement and Korolev-cross separation metadata.
+- Falcon 9 and Falcon Heavy reference the same upper-stage component where the researched configuration permits it.
+- Saturn S-II and S-IVB reference the same J-2 engine definition, but retain separate stage/tank assemblies.
+- Starship generations remain distinct where flap, tank, aft-system or engine-generation changes are documented. Matching outer diameter alone is not enough to collapse distinct assemblies.
+
+## Not yet production-complete
+
+The catalogue is now a research-backed assembly foundation, not a complete high-fidelity vehicle pack. The following work remains:
+1. Finish geometry dimensions and component placements from primary drawings/manuals.
+2. Add stage dry/usable/residual propellant masses and engine curves only where source evidence supports them.
+3. Implement coupled three-core Falcon Heavy flight dynamics and multi-body Soyuz strap-on separation.
+4. Add actual vehicle-specific 2D/2.5D visual assemblies and hook them to the flight planner selection.
+5. Complete all remaining indexed families and upper-stage/spacecraft/facility records.
+6. Add family-by-family automated flight profiles and QA; only mark a vehicle complete after simulation and visual tests pass.
+
+## Provenance
+
+See `assembly_sources.json`. Source IDs are stored on individual component records. Unknown values remain null, and provisional or estimated values retain their evidence labels.
