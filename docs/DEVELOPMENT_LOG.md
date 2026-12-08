@@ -24,6 +24,21 @@ Chronological project record. **Append new entries; do not erase or rewrite hist
 - User requirement recorded: recovery architecture must support vehicle-accurate parachutes for applicable capsules/vehicles as well as non-parachute recovery modes.
 - No gameplay/source-code implementation or test fix was performed as part of this documentation baseline. This entry records documentation work only.
 
+## 2026-12-08 — User-approved scope reconciliation from cross-chat audit
+
+- Starting branch: development; starting HEAD: 188b3ca898c078fb831debf6ddff537d6bfc5a78.
+- User explicitly resolved four scope conflicts: retain four persistent Earth-based Worlds; keep the full researched launch-location catalogue and release sites in phases; retain strict 2D camera/rendering and a separate 2D orbital map; require advanced dynamic weather in V1.
+- Four Worlds are independent persistent Earth-based sandbox saves, not career/replay modes or four different planets.
+- Starbase is the initial playable launch location; the full catalogue remains in project data for phased releases.
+- Strict 2D supersedes the earlier 360-degree free orbital camera idea. Advanced dynamic weather is promoted into V1; full CFD, real-time fluid oceans and volumetric 3D clouds remain out of scope.
+- Added Android portrait-only 720×1280 / ARM64 requirement while preserving the 30 FPS acceptance floor and 60 FPS optimisation target.
+- Added vehicle technical dossier/provenance requirements, historical telemetry digitisation, variant/profile count audit, shared live/planner physics, vehicle-appropriate mission coverage, four-World persistence, menu/Hangar/Launch Sites/Flight Plans/Settings tracking, Asterion colour identity, three-minute regression sweep and five-minute performance soak.
+- Ten vehicle families are a priority research set, not a cap on the catalogue. Historical figures of 41 variants and 67 profiles are audit targets, not verified counts.
+- Updated AGENTS.md, DEVELOPMENT_PLAN.md, AI_HANDOVER.md, AI_INSTRUCTIONS.md, QA_TEST_REGISTER.md and VEHICLE_COMPLETION_MATRIX.md in one documentation-only commit.
+- Latest pre-update CI run #1058 (ID 48184394359) on starting HEAD 188b3ca898c078fb831debf6ddff537d6bfc5a78 FAILED again on Default mission completes ship return and safe touchdown; telemetry matches #1045. Android APK export produced no artifact. This update does not change gameplay code.
+- Tests run as part of this documentation update: none. CI #1058 is evidence from the starting HEAD, not a test of this documentation commit. Refresh the next workflow run separately.
+- Next action: diagnose the repeated end-to-end mission failure without weakening the assertion; then implement the new V1 requirements in small tested slices, maintaining coordinated Starship/Super Heavy and Saturn V progress.
+
 ## Entry template
 
 ### YYYY-MM-DD — Short task title

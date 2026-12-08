@@ -2,22 +2,46 @@
 
 This is the durable register of executed test/build/CI/device results. **Append results; never delete a failure after a later fix.** Link to raw GitHub Actions runs and commits wherever possible.
 
-## Latest observed checkpoint — 2026-12-08 23:11 UTC
+## Latest observed checkpoint before scope update — 2026-12-08 23:13 UTC
 
 | Field | Value |
 |---|---|
 | Branch | `development` |
 | Last source-code commit in current history | `20c2bdfe9e399505b5d92a74621b9d4e69c6dde8` |
-| Current documentation HEAD before this refresh | `902036af64f9140c3c52d9283be3323b9e2ae726` |
-| Latest observed workflow | Android and QA Foundation #1052 |
-| Run ID | `48184064070` |
-| Result at observation | **IN PROGRESS** |
-| Run URL | https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48184064070 |
+| Current documentation HEAD before this refresh | `188b3ca898c078fb831debf6ddff537d6bfc5a78` |
+| Latest observed workflow | Android and QA Foundation #1058 |
+| Run ID | `48184394359` |
+| Result at observation | **FAILED** |
+| Run URL | https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48184394359 |
 | Previous source validation | #1045, ID `48178459007`, **FAILED** |
 | Physical Galaxy A15 test | Not established |
 | Successful APK artifact | Not established |
 
-Runs #1046–#1051 were cancelled as successive documentation commits were pushed. These are not test passes or source-code regressions. This documentation refresh itself will trigger a new workflow run; always query GitHub for the actual latest state before relying on this snapshot.
+Runs #1046–#1057 were cancelled/superseded during successive documentation commits. These are not test passes or source-code regressions. Run #1058 on HEAD failed at the end-to-end mission assertion (details below). This documentation refresh may trigger another workflow run; always query GitHub for the actual latest state before relying on this snapshot.
+
+## 2026-12-08 — Android and QA Foundation #1058 — FAIL
+
+- Branch: development
+- Commit SHA: 188b3ca898c078fb831debf6ddff537d6bfc5a78
+- Workflow: Android and QA Foundation
+- Run ID: 48184394359
+- Run URL: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48184394359
+- Job: validate-and-export, job ID 147895515874
+- Result: FAILED at Run end-to-end mission test.
+- Exact failing assertion: Default mission completes ship return and safe touchdown.
+- Diagnostic report: active stage starship; altitude 156326.953125 m; speed 7580.74267578125 m/s; maximum altitude 195000.125 m; simulation time 6763.20000000707 s; landed=false; booster_separated=true; booster_recovery_seen=true; booster_catch_seen=false; entry_guidance_seen=true; orbital_guidance_seen=true; plan_running=true.
+- The report matches the earlier #1045 end-to-end failure. Root cause remains unproven; do not infer a diagnosis from matching telemetry alone.
+- Android APK artifact upload found no build/android/*.apk or checksum files. No APK artifact was produced.
+- This is a failure on the documentation-only starting HEAD, not evidence that the newly reconciled scope has been implemented or tested.
+- Follow-up: inspect the end-to-end mission test, default plan, simulator, Ship entry/landing and booster recovery/catch integration; reproduce and fix the root cause without weakening acceptance criteria.
+
+## Documentation-only scope reconciliation — 2026-12-08
+
+- Starting branch/commit: development / 188b3ca898c078fb831debf6ddff537d6bfc5a78.
+- Updated product requirements: four persistent Earth-based Worlds; full launch-location catalogue with phased releases; strict 2D camera/rendering and 2D orbital map; advanced dynamic weather in V1; portrait-only 720×1280 ARM64 Android target; vehicle data provenance and telemetry digitisation; supplementary three-minute regression and five-minute performance checks.
+- Tests/builds executed for this documentation update: none. Do not count pre-existing #1058 as validation of this commit.
+- No simulation source, test code or APK was changed/created by this documentation-only update.
+- Check the next workflow run for the resulting commit separately and append its actual outcome here.
 
 ## Detailed historical result — Android and QA Foundation #1045
 

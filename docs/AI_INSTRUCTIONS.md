@@ -82,7 +82,7 @@ Do not fabricate missing details. Mark unknown values as unknown and return late
 
 ## 4. Engineering and project constraints
 
-- Follow `docs/DEVELOPMENT_PLAN.md`; current approved scope is Android-first Godot 4.x and 2D simulation with 2.5D visual presentation.
+- Follow docs/DEVELOPMENT_PLAN.md; current approved scope is Android-first Godot 4.x, strict 2D simulation/rendering and a separate 2D orbital/trajectory map. No 2.5D/3D camera, scene or physics.
 - Use SI units internally and fixed-step simulation.
 - Keep physics, rendering, UI and content data separated.
 - Preserve deterministic regression tests.
@@ -95,6 +95,21 @@ Do not fabricate missing details. Mark unknown values as unknown and return late
 - Keep unsupported vehicle families reference-only until their dynamics and runtime behaviour are implemented and tested.
 - Never weaken tests, suppress failures or alter expected values solely to obtain a green CI run.
 - Follow all code-reuse/licence restrictions in `AGENTS.md`.
+
+## 4A. Approved product scope additions
+
+- V1 includes four independently persistent Earth-based sandbox Worlds. They are not four different planets, a career mode or a replay system.
+- Keep the full researched launch-location catalogue and release locations in phases; Starbase is the initial playable site.
+- Advanced dynamic weather is a V1 requirement. Implement a bounded 2D time-varying weather/atmosphere model with wind/gusts, visibility and atmospheric conditions, moving cloud/weather layers, and launch/recovery constraints. Weather must influence relevant physics, not just visuals. Full CFD, real-time ocean fluid simulation and volumetric 3D clouds are not implied.
+- Android is portrait-only at 720×1280, ARM64. Keep stable 30 FPS as the acceptance floor and 60 FPS as the optimisation target.
+- Ten families are priority research targets (Saturn V, Falcon 9, Falcon Heavy, Titan II GLV, Soyuz, N1, New Glenn, New Shepard, Neutron and Electron), not a limit on the full vehicle catalogue.
+- Audit reported totals of 41 variants and 67 mission profiles before treating them as facts. Reconcile research files, schemas and runtime registry.
+- Build sourced technical dossiers for every variant. Classify each numerical value as confirmed, independently documented, observed, derived, game-tuned or unknown. Preserve source URLs/dates and raw research.
+- Digitise historical telemetry only from traceable source data; preserve units, timestamps, transformations and gaps.
+- Flight planner and live simulation must use compatible physics/guidance models and account for stage and propellant feasibility. Model engine ignition/shutdown/throttle/gimbal/restart/engine-out/fuel/reliability separately.
+- Four-World save/load includes World state, vehicle designs, scenarios and telemetry/history. Track loading/main menu, Vehicle Hangar, Launch Sites, Flight Plans and Settings.
+- Preserve Asterion colours graphite #10151B, titanium #E7EBEF and industrial grey #65717D; no company logos or implied endorsement.
+- Add a three-minute core regression sweep and five-minute performance soak as supplementary tests. They do not replace full CI, the 40–80 complete-flight campaign or ten physical Galaxy A15 tests.
 
 ## 5. Vehicle development and recovery rules
 

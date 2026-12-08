@@ -62,3 +62,33 @@ Record the source, evidence class, canopy/landing geometry and operating envelop
 ## Update rule
 
 Every AI changing vehicle data or shared vehicle systems must update this matrix, cite the relevant source/test evidence and leave unsupported entries explicitly unknown or reference-only.
+
+## Product scope and subsystem acceptance matrix — approved 2026-12-08
+
+These are requirements, not implementation claims. Keep status PLANNED/NOT STARTED until inspected code and executed acceptance evidence justify promotion.
+
+| System / requirement | Approved scope | Current evidence status | Acceptance gate |
+|---|---|---|---|
+| Four persistent Worlds | Four independent persistent Earth-based sandbox saves; no career/replay mode implied | PLANNED / not verified by this scope update | Create, save, close, reload and independently verify all four World states without cross-contamination |
+| Launch-location catalogue | Retain full researched catalogue; phased playable releases; Starbase first | Catalogue/selection foundations documented; completeness and phased availability not verified | Audit each location against source data, location infrastructure and runtime availability |
+| 2D camera/rendering | Strict 2D sprite presentation, 2D camera modes and separate 2D orbital/trajectory map | 2D foundations documented; full presentation acceptance not established | Verify no 3D scene/physics/camera path; test pan/zoom/follow/cinematic 2D modes and map |
+| Advanced dynamic weather | V1 requirement; changing 2D wind/gusts, atmosphere/visibility, moving cloud/weather layers, launch/recovery constraints | NOT VERIFIED / implementation status to inspect | Deterministic weather profiles affect aerodynamics, trajectory, launch constraints and recovery; measure mobile performance |
+| Vehicle technical dossiers | Dimensions, mass, propellant, engine, thrust/ISP, staging, performance, mission/recovery and historical/failure data per variant | Research archive exists; completeness/provenance coverage not verified | Schema/source audit with evidence class and no unsupported numerical values |
+| Historical telemetry | Digitise reliable source time-series; preserve units, timestamps and transformations | NOT VERIFIED | Traceable source, reproducible conversion and explicit gaps/uncertainty |
+| Variant/profile counts | Audit prior claims of 41 variants and 67 profiles against data and runtime registry | UNVERIFIED; figures are not accepted as current counts | Automated inventory reconciles source records, valid schemas and selectable runtime entries |
+| Mission planner/live model | Same physics/guidance assumptions, stage compatibility and propellant feasibility | NOT VERIFIED | Profile-specific regression compares planned and executed trajectories/constraints |
+| Engine/failure systems | Ignition/shutdown/throttle/gimbal/restart/engine-out/fuel/reliability as distinct states | Partial foundations documented; full coverage unverified | Per-family engine-state and failure-injection tests |
+| Four-World persistence | Persist World state, vehicle designs, scenarios and flight telemetry/history independently | NOT VERIFIED | Save/load, migration, corruption recovery and isolation tests for each World |
+| UI flow | Loading/main menu, Vehicle Hangar, Launch Sites, Flight Plans, Settings | NOT VERIFIED | Navigation, persistence, portrait layout, accessibility and low-memory tests |
+| Android target | Portrait-only 720×1280, ARM64, Galaxy A15; 30 FPS floor / 60 FPS optimisation goal | Android shell/export config documented; APK/device validation not established | Export, checksum, install, ten physical-device tests and sustained performance measurements |
+| Regression QA | Supplementary three-minute core regression sweep | NOT VERIFIED | Repeatable named tests covering launch, staging, guidance, orbit, entry, recovery, save/load and UI |
+| Performance QA | Supplementary five-minute performance soak | NOT VERIFIED | Record throughput, frame/physics p95/p99, memory growth, telemetry bounds and repeated loads |
+| Full-flight campaign | 40–80 complete automated flights with telemetry | NOT ESTABLISHED | Distinct complete mission runs with per-flight records; unit/integration tests excluded |
+
+## Research priority set
+
+The ten priority deep-research families are Saturn V, Falcon 9, Falcon Heavy, Titan II GLV, Soyuz, N1, New Glenn, New Shepard, Neutron and Electron. This is not the full catalogue. Keep the broader family catalogue intact. Audit claimed totals against actual data and runtime registration before publishing counts.
+
+## Development ordering reminder
+
+Starship/Super Heavy and Saturn V progress in coordinated tiered waves and must reach joint QA readiness. Saturn V remains the first historic test vehicle ahead of Neutron. The current end-to-end Starship mission failure remains a blocker; do not mark Ship touchdown or booster catch complete until the integrated acceptance test passes.

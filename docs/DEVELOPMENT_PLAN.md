@@ -589,3 +589,51 @@ A first-pass FlightProfileCatalog now defines mission phase templates by vehicle
 - [ ] Perform device validation on the Galaxy A15 for manual input, release-to-guidance, stage separation and the full Starship flight sequence.
 
 See `docs/AUTOPILOT_MANUAL_CONTROL_MIXING.md` for the control contract and channel precedence. CI/device validation remains outstanding; source changes are not evidence of a successful flight.
+
+## 13. User-approved scope reconciliation — 8 December 2026
+
+This section records explicit user decisions resolving conflicts found during a cross-chat audit. It is authoritative over contradictory earlier scope statements in this plan. Historical decisions remain visible for context; do not silently revert these resolutions.
+
+### V1 product requirements
+
+1. **Four persistent Worlds:** V1 must provide four independently persistent Earth-based sandbox Worlds/save states. Each retains its own state. This is not a career mode, replay system or a set of different planets.
+2. **Launch locations:** retain the full researched launch-location catalogue in project data and UI models. Release locations in phases. Starbase is the initial playable site; do not delete other researched locations because they are not in the first release.
+3. **Strict 2D presentation:** simulation, vehicle rendering, camera and orbital/trajectory map remain 2D. Use sprite-based vehicles and 2D camera modes. No 2.5D/3D scenes, 3D physics or 360-degree free camera. The earlier 360-degree orbital-camera idea is superseded by this explicit 2D decision.
+4. **Advanced dynamic weather:** weather is required in V1, not deferred. Implement a mobile-bounded, time-varying 2D weather model with wind/gust fields, atmospheric and visibility conditions, moving cloud/weather layers and launch/recovery constraints. Weather must affect relevant flight, aerodynamic and recovery calculations, not be visual-only. Full CFD, real-time ocean fluid simulation and volumetric 3D cloud rendering remain out of scope unless separately approved.
+
+### Vehicle research and data requirements
+
+- Maintain a complete vehicle/family/variant catalogue. Ten priority research families are Saturn V, Falcon 9, Falcon Heavy, Titan II GLV, Soyuz, N1, New Glenn, New Shepard, Neutron and Electron. This is a priority research set, not a cap on the catalogue.
+- For each variant, build a sourced technical dossier covering geometry/dimensions, dry and loaded mass, propellant, engine configuration, thrust, specific impulse, staging, performance, mission use, recovery and known failures/history where reliable public evidence exists.
+- Every numeric datum must carry provenance and evidence classification: manufacturer/agency confirmed, independently documented, observed, derived estimate, game-tuned or unknown. Preserve raw research and cite source dates/URLs.
+- Digitise historical flight telemetry time-series where reliable source material is available; preserve source units, timestamps, transformations and uncertainty. Do not fabricate missing samples.
+- Previously mentioned totals such as 41 variants and 67 mission profiles are audit targets only until reconciled against repository data, schema validation and actual runtime registration. Do not report them as verified counts without that audit.
+
+### Simulation, missions and controls
+
+- Maintain fixed-step, deterministic 2D physics in SI units. Keep visual axial roll separate from planar trajectory and aerodynamics.
+- Track engine ignition, shutdown, throttle, gimbal, restart limits, fuel consumption, engine-out behaviour and reliability as distinct systems.
+- Variant-specific flight plans and autopilot modes must be bound to compatible vehicle/stage configurations. Flight planning and live execution must share physics/guidance assumptions and account for stage state and propellant feasibility.
+- Manual flight must remain viable; autopilot and stability assistance must be fully toggleable, with live manual/automatic handoff.
+- Mission coverage must be vehicle-appropriate: launch/ascent, staging, orbit insertion, restart, rendezvous where applicable, translunar injection, entry, landing and recovery. Saturn V and Apollo spacecraft are separate systems; Saturn V is expendable and Apollo Command Module parachute recovery belongs to the spacecraft.
+- Model failures including engine-out/failed ignition, staging faults, guidance faults, propellant shortfall and recovery failures. Keep recovery modes vehicle-specific and parachute parameters sourced.
+
+### Persistence, interface and Android
+
+- Four World saves must persist independently. Save/load acceptance covers World state, vehicle configurations, mission/scenario state and flight telemetry/history.
+- Track the loading screen and main menu, Vehicle Hangar, Launch Sites, Flight Plans and Settings as explicit UI deliverables.
+- Android gameplay is portrait-only at 720×1280, ARM64. Retain the stable-30-FPS acceptance floor and 60-FPS optimisation goal on the Galaxy A15 class of device.
+- Preserve the Asterion monochrome industrial identity: graphite #10151B, titanium #E7EBEF and industrial grey #65717D. No SpaceX or other company logos, trademarks or implied endorsement. Preserve asset attribution and AI-use disclosure.
+
+### QA and release gates
+
+- Maintain the target of 40–80 complete automated flights with telemetry; unit and integration tests do not count as flights.
+- Maintain ten physical Galaxy A15 acceptance tests, separate from emulator/CI validation.
+- Add a three-minute focused regression sweep for core launch/staging/guidance/orbit/entry/recovery/save/UI paths and a five-minute performance soak for simulation throughput, p95/p99 frame/physics timing, memory growth, telemetry bounds and repeated scene loading. These supplement, not replace, full CI and device acceptance.
+- Release requires successful Android APK export, checksum, installation and physical-device acceptance. No test or release status may be inferred from code presence or documentation.
+
+### Delivery ordering and interpretation
+
+- Starship/Super Heavy and Saturn V remain coordinated, tiered development priorities and must reach joint QA readiness. Saturn V remains ahead of Neutron in historic-vehicle completion priority.
+- Four Worlds, strict 2D camera/rendering, phased location catalogue and advanced dynamic weather are approved requirements, not evidence of implementation. Mark them PLANNED/IN PROGRESS until code and acceptance tests prove them.
+- Keep non-V1 items from earlier scope exclusions (full 3D, non-Earth planets, full CFD/FEA, unrestricted hundreds-of-parts construction, multiplayer and career progression) out unless the user explicitly changes scope.

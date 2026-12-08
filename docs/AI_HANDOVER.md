@@ -7,11 +7,11 @@
 
 - Repository: `SelfBot2004/SpaceX-Starship-Sim-Test-Android`
 - Working branch: `development`
-- Last repository HEAD inspected immediately before this final handover update: `dc6dc15349027fcd69815b928afbf5edefae5a09`. This handover refresh is committed separately; refresh the branch HEAD before relying on this historical checkpoint.
+- Last repository HEAD inspected before this scope-reconciliation update: `188b3ca898c078fb831debf6ddff537d6bfc5a78`. This update will create a new documentation commit; refresh branch HEAD after it is committed.
 - Latest source-code commit currently identified: `20c2bdfe9e399505b5d92a74621b9d4e69c6dde8` (8 Dec 2026, 22:37 UTC).
 - Commits after the source-code commit are documentation-only handover/logging updates. No later simulation/vehicle source changes were found in the checked commit history.
-- Latest workflow observed at final refresh: [#1056](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48184338842), run ID `48184338842`, on documentation commit `dc6dc15349027fcd69815b928afbf5edefae5a09`; status was **in progress**. It does not validate any subsequent handover-only commit.
-- Runs #1052–#1055 were cancelled or superseded during successive documentation pushes. No completed CI result for the handover commit itself was observed at the final refresh.
+- Latest workflow observed before this update: [#1058](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48184394359), run ID `48184394359`, on commit `188b3ca898c078fb831debf6ddff537d6bfc5a78`; conclusion **FAILED**. The same end-to-end Ship touchdown assertion failed again; see QA register. This documentation commit is not yet tested.
+- Runs #1052–#1057 were cancelled/superseded during successive documentation pushes. Run #1058 is the latest observed completed run and failed on the same mission assertion. No APK artifact was produced.
 - Previous source validation [#1045](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48178459007) **FAILED** on source commit `20c2bdfe9e399505b5d92a74621b9d4e69c6dde8`.
 - No successful APK artifact or physical Galaxy A15 device validation has been established.
 - This documentation refresh creates another commit and may trigger CI asynchronously. No result for that new commit is recorded in this snapshot. **Refresh branch HEAD and latest workflow runs before continuing**; do not assume any pending/in-progress run above validates the current HEAD.
@@ -38,6 +38,26 @@ Workflow #1045, job `validate-and-export`:
 - Saturn V is an expendable launch vehicle, not a parachute-recovered vehicle. Apollo CM parachutes apply to the spacecraft payload/recovery phase, not the Saturn V rocket.
 - Preserve legal/free asset policy, attribution and AI-use disclosure. No SpaceX logo or implied endorsement.
 - Keep changes on `development` or an explicitly approved child branch. Do not merge to `main`, delete branches or rewrite history without explicit approval.
+
+
+## User-approved product scope reconciliation — 2026-12-08
+
+These decisions were explicitly confirmed by the user after auditing prior chats. They supersede conflicting earlier planning statements:
+
+- **Four persistent Worlds:** four independent persistent Earth-based sandbox saves in V1; no career or replay mode implied.
+- **Launch locations:** retain the full researched location catalogue and release sites in phases. Starbase is the initial playable location.
+- **Camera/rendering:** strict 2D simulation, sprite rendering, 2D camera and separate 2D orbital/trajectory map. No 2.5D/3D scene, 3D physics or 360-degree free camera.
+- **Weather:** advanced dynamic weather is a V1 requirement. Build a bounded 2D weather/atmosphere model (wind/gusts, changing atmospheric and visibility conditions, moving cloud/weather layers, launch/recovery constraints) that affects relevant flight physics. Full CFD, real-time fluid oceans and volumetric 3D clouds are not implied.
+- Android is portrait-only at 720×1280, ARM64; retain stable 30 FPS as the acceptance floor and 60 FPS as the optimisation target.
+- Ten priority research families: Saturn V, Falcon 9, Falcon Heavy, Titan II GLV, Soyuz, N1, New Glenn, New Shepard, Neutron and Electron. This is not the full catalogue limit.
+- Audit historical claims of 41 variants / 67 profiles against actual repository data and runtime registration before treating the counts as facts.
+- Vehicle dossiers must source dimensions, mass, propellant, engines, performance, staging, mission/recovery and historical data. Classify each datum by evidence quality; digitise reliable historical telemetry without inventing gaps.
+- Preserve variant-specific flight profiles, fully toggleable autopilot/manual handoff, engine state/failure modelling, shared physics for planner and live flight, and vehicle-appropriate mission phases.
+- Four-World persistence covers World state, vehicle designs, mission/scenario state and flight telemetry/history.
+- Track loading/main menu, Vehicle Hangar, Launch Sites, Flight Plans and Settings. Preserve Asterion colours graphite #10151B, titanium #E7EBEF and industrial grey #65717D; no company logos or implied endorsement.
+- Add a three-minute core regression sweep and five-minute performance soak as supplementary QA; keep the 40–80 full-flight campaign and ten physical Galaxy A15 tests as separate acceptance gates.
+
+The full reconciled specification is in docs/DEVELOPMENT_PLAN.md. All newly recorded requirements are scope only until implemented and evidenced; do not promote them to IMPLEMENTED or TESTED based on this documentation update.
 
 ## Current known development state
 
@@ -72,7 +92,8 @@ Treat these as documented/code/test evidence, not blanket proof of vehicle compl
 4. Run the focused failing test, related landing/recovery tests, then the full CI workflow. Record all run IDs, outcomes, exact logs and APK export result in `docs/QA_TEST_REGISTER.md`.
 5. Continue the next balanced Starship + Saturn V development wave. Validate Saturn V ascent, staging, orbit/restart and TLI while Starship mission/recovery is being repaired. Keep Neutron behind Saturn V in completion priority.
 6. Design/implement the shared data-driven recovery contract. Research exact parachute specifications from authoritative sources before setting vehicle-specific numerical values. Add dedicated recovery tests and then full mission tests.
-7. Update `docs/DEVELOPMENT_LOG.md`, `docs/QA_TEST_REGISTER.md`, `docs/VEHICLE_COMPLETION_MATRIX.md` and this handover after each meaningful wave and before stopping.
+7. Implement and validate four-World persistence, phased location catalogue, strict 2D presentation and advanced dynamic weather in small tested slices after the current mission failure is diagnosed. Add regression coverage for weather effects and independent World save/load.
+8. Update `docs/DEVELOPMENT_LOG.md`, `docs/QA_TEST_REGISTER.md`, `docs/VEHICLE_COMPLETION_MATRIX.md` and this handover after each meaningful wave and before stopping.
 
 ## Where to record work
 
