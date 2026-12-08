@@ -31,6 +31,10 @@ var reset_button: Button
 var auto_button: Button
 var autopilot: PlanarVerticalAutopilot
 var autopilot_active := false
+var flap_angles_rad := PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
+var flap_targets_rad := PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
+var plume_phase_s := 0.0
+var plume_flicker := 1.0
 var camera_offset := Vector2(0.0, 0.0)
 
 func _ready() -> void:
@@ -42,6 +46,31 @@ func _ready() -> void:
 	autopilot = AutopilotScript.new()
 	_build_controls()
 	queue_redraw()
+
+func _process(delta: float) -> void:
+	_update_vehicle_presentation(delta)
+
+func _update_vehicle_presentation(delta: float) -> void:
+	plume_phase_s += maxf(delta, 0.0)
+	var flicker_a := sin(plume_phase_s * 31.0)
+	var flicker_b := sin(plume_phase_s * 53.7 + 1.4)
+	var flicker_c := sin(plume_phase_s * 17.3 + 2.1)
+	plume_flicker = clampf(0.88 + flicker_a * 0.055 + flicker_b * 0.035 + flicker_c * 0.025, 0.72, 1.08)
+	var smoothing := 1.0 - exp(-7.5 * maxf(delta, 0.0))
+	for index in range(4):
+		flap_angles_rad[index] = lerpf(flap_angles_rad[index], flap_targets_rad[index], smoothing)
+	queue_redraw()
+
+func set_flap_commands(forward_left: float, forward_right: float, aft_left: float, aft_right: float) -> void:
+	var commands := [forward_left, forward_right, aft_left, aft_right]
+	for index in range(4):
+		flap_targets_rad[index] = clampf(float(commands[index]), -35.0, 35.0) * PI / 180.0
+
+func get_flap_angles_degrees() -> Array[float]:
+	var result: Array[float] = []
+	for angle in flap_angles_rad:
+		result.append(rad_to_deg(angle))
+	return result
 
 func _physics_process(delta: float) -> void:
 	accumulator += minf(delta, 0.25)
@@ -263,10 +292,18 @@ func _draw() -> void:
 	draw_line(Vector2(-8.0, -4.0), Vector2(8.0, -4.0), Color("#AAB6C0"), 1.0)
 	draw_line(Vector2(-8.0, 10.0), Vector2(8.0, 10.0), Color("#AAB6C0"), 1.0)
 	draw_rect(Rect2(-10.0, 18.0, 20.0, 10.0), Color("#65717D"))
+	_draw_flap(Vector2(-8.0, -20.0), flap_angles_rad[0], true, false)
+	_draw_flap(Vector2(8.0, -20.0), -flap_angles_rad[1], true, true)
+	_draw_flap(Vector2(-8.0, 19.0), flap_angles_rad[2], false, false)
+	_draw_flap(Vector2(8.0, 19.0), -flap_angles_rad[3], false, true)
 	if engine_enabled and throttle > 0.01 and flight_state.propellant_mass_kg > 0.0:
-		var plume_length := 16.0 + throttle * 34.0
-		var plume := PackedVector2Array([Vector2(-5.0, 29.0), Vector2(5.0, 29.0), Vector2(0.0, 29.0 + plume_length)])
-		draw_colored_polygon(plume, Color("#B7C6D2"))
+		var plume_length := (16.0 + throttle * 34.0) * plume_flicker
+		var plume_width := (3.5 + throttle * 3.0) * plume_flicker
+		var plume_outer := PackedVector2Array([Vector2(-plume_width, 29.0), Vector2(plume_width, 29.0), Vector2(0.0, 29.0 + plume_length)])
+		var plume_core := PackedVector2Array([Vector2(-plume_width * 0.48, 29.0), Vector2(plume_width * 0.48, 29.0), Vector2(0.0, 29.0 + plume_length * 0.76)])
+		draw_colored_polygon(plume_outer, Color(0.48, 0.66, 0.82, 0.30))
+		draw_colored_polygon(plume_core, Color(0.86, 0.91, 0.96, 0.88))
+		draw_line(Vector2(0.0, 30.0), Vector2(0.0, 29.0 + plume_length * 0.92), Color(1.0, 0.94, 0.82, 0.72), maxf(1.0, plume_width * 0.22))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	draw_string(ThemeDB.fallback_font, Vector2(24.0, size.y - 24.0), "SIDE-ON FLIGHT VIEW  /  SIMULATION STATE IS INDEPENDENT OF CAMERA", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 12, Color("#AAB6C0"))
 
@@ -326,3 +363,21 @@ func start_automated_profile(target_altitude_m: float = 180.0) -> bool:
 	auto_button.text = "AUTO ACTIVE"
 	_update_telemetry()
 	return true
+
+
+func _draw_flap(hinge: Vector2, angle: float, forward: bool, far_side: bool) -> void:
+	var chord := 15.0 if forward else 17.0
+	var span := 5.0 if far_side else 6.0
+	var tint := Color("#82919D") if far_side else Color("#B6C0C8")
+	draw_set_transform(hinge, angle, Vector2.ONE)
+	var direction := -1.0 if forward else 1.0
+	var panel := PackedVector2Array([
+		Vector2(0.0, -span * 0.5),
+		Vector2(direction * chord, -span * 0.5),
+		Vector2(direction * (chord + 2.0), span * 0.5),
+		Vector2(0.0, span * 0.5)
+	])
+	draw_colored_polygon(panel, tint)
+	draw_polyline(PackedVector2Array([Vector2.ZERO, Vector2(direction * chord, 0.0)]), Color("#65717D"), 1.0, true)
+	draw_circle(Vector2.ZERO, 1.8, Color("#D9E0E5"))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
