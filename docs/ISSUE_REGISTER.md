@@ -104,3 +104,11 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 
 - Startup smoke test failed because the new outer sample assignment referenced local `booster_throttle` outside the substep loop. Removed the duplicate; the in-loop sample assignment already exports throttle.
 - No vehicle QA ran. #27 and #29 remain OPEN and unverified after this compile fix.
+
+
+## #29 — Apollo 16 published timeline correction (CI pending)
+
+- NASA Apollo 16 timeline confirms orbit insertion at 716.21 s and S-IVB second ignition at 9,216.50 s. The earlier 9,217 s value was absolute mission elapsed time, not coast duration; corrected parking-orbit coast is 8,500.29 s.
+- S-IC/S-II separation target now uses 69,094 m and 2,784 m/s inertial horizontal speed with a minimum 129.5 s gravity-turn step. S-II partial insertion targets 6,980 m/s at 174,161 m. S-IVB circularisation targets 172,914 m; TLI target 10,840 m/s; post-TLI coast 4,796.68 s to CSM/LM ejection at 14,355.1 s.
+- The NASA event points are discrete published references; continuous trajectory data is not claimed. S-IC and S-II centre-engine cutoff scheduling remains a future fidelity task.
+- Issue remains OPEN until the complete executable mission passes CI.

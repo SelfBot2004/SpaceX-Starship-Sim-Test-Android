@@ -1,3 +1,16 @@
+## LATEST HANDOVER — 2026-12-09, Apollo 16 timeline and trajectory correction
+
+- Parent HEAD: [08a672f](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/08a672fabbaacffc36950af99c9030a8d67a0ddc), branch `development`.
+- The CI run on 08a672f is superseded by this more accurate NASA-timeline update; do not treat it as acceptance evidence. The previous #1098 run failed the startup smoke test because an out-of-scope booster throttle sample was referenced. That duplicate was removed in 08a672f.
+- #28 remains CLOSED: CI #1097 verified the SA-511 S-IC stage thrust/Isp runtime assertions and atmosphere interpolation.
+- #29 remains OPEN. The earlier 6,500 m/s S-II partial-insertion correction addressed altitude-only staging, but the NASA Apollo 16 timeline/propellant tables revealed that the prior mission profile also misread 9,217 s as coast duration. It is TLI ignition mission elapsed time. NASA records parking-orbit insertion at 716.21 s and S-IVB second ignition at 9,216.50 s: the actual parking-orbit coast is 8,500.29 s.
+- Apollo 16 reference points now digitised as discrete events (not continuous telemetry): S-IC/S-II separation command 163.5 s at 69,094 m / 2,375 m/s Earth-fixed; S-II/S-IVB separation 560.5 s at 174,161 m / 6,571 m/s Earth-fixed; parking-orbit insertion 716.21 s at 172,914 m; TLI ignition 9,216.50 s; TLI cutoff 9,558.42 s; TLI event 9,568.42 s; CSM/LM ejection from S-IVB 14,355.1 s.
+- Simulator horizontal velocity is inertial. The published Earth-fixed velocities are converted using approximately 409 m/s Earth rotation at Kennedy Space Center latitude: S-IC separation target 2,784 m/s; S-II separation target 6,980 m/s. TLI target is 10,840 m/s.
+- Apollo 16 plan now requires S-IC gravity-turn altitude, horizontal-speed and minimum-duration conditions; S-II partial insertion targets 6,980 m/s at 174,161 m; S-IVB circularises at 172,914 m; parking coast is 8,500.29 s; TLI targets 10,840 m/s; post-TLI coast 4,796.68 s reaches the published CSM/LM ejection event.
+- S-IC/S-II planned centre-engine cutoffs are published at 137.85 s and 461.77 s respectively but are not yet modelled as independent engine cutoffs. Add this as the next vehicle-fidelity task after the mission trajectory passes; do not claim it is implemented.
+- #27 remains OPEN. Focused booster guidance passed CI #1097, but integrated Starship end-to-end has not yet passed. New trace telemetry records throttle and dynamic braking/attitude values; ground-contact failure recording is gated on active recovery.
+- Next: run CI on the latest commit. Inspect Apollo 16 event/step trace first. If S-IC/S-II targets fail, use stage propellant and velocity telemetry to diagnose; do not relax target tolerances. Once Saturn mission passes, run the Starship integrated catch test.
+
 ## LATEST HANDOVER — 2026-12-09, CI #1098 telemetry compile correction
 
 - Parent HEAD: [abd5f2c](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/abd5f2c4d4f8ab6f8966b0e9f5cd1558245ea4e2), branch `development`.

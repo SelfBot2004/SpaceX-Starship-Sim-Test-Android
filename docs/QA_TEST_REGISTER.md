@@ -240,3 +240,11 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 - Run [#1098 / 48206207106](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48206207106): failed startup smoke test; `simulation/flight_simulator.gd` referenced substep-local `booster_throttle` outside its scope.
 - The in-loop sample assignment already exports throttle. Removed the out-of-scope duplicate; dynamic braking telemetry fields remain.
 - No project QA, Apollo mission or Starship end-to-end tests ran in this job. Rerun pending.
+
+
+## Apollo 16 timeline correction — validation pending
+
+- Added NASA Apollo 16 Timeline and Launch Vehicle Propellant Usage sources to the SA-511 reference dossier.
+- Corrected parking-orbit coast: 8,500.29 s from orbit insertion at 716.21 s to S-IVB second ignition at 9,216.50 s. The previously used 9,217 s was mission elapsed time, not coast duration.
+- Updated S-IC separation constraints (69,094 m, 2,784 m/s inertial target, minimum 129.5 s in gravity-turn step), S-II partial insertion (174,161 m / 6,980 m/s), parking orbit altitude (172,914 m), TLI target (10,840 m/s), and post-TLI coast to CSM/LM ejection (4,796.68 s).
+- Added test assertions for the published mission profile and final ejection time. CI pending; no claim of mission pass.

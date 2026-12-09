@@ -189,3 +189,11 @@ User requirement: every new AI session/context reset must read the live handover
 
 - CI [#1098 / 48206207106](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48206207106) failed at startup smoke test because sample export referenced the substep-local `booster_throttle` outside its scope. The in-loop sample already records commanded throttle; removed the invalid duplicate assignment.
 - No project QA or mission simulation ran in #1098. The S-II partial orbital insertion and expendable-stage ground-contact fixes in parent abd5f2c remain unverified pending a clean CI run.
+
+
+## 2026-12-09 — Apollo 16 NASA event timeline correction
+
+- NASA's Apollo 16 Timeline and Launch Vehicle Propellant Usage tables were added to the SA-511 reference dossier. The prior 9,217 s value was incorrectly treated as coast duration; it is the mission elapsed time of TLI ignition. Parking-orbit insertion is at 716.21 s and TLI ignition at 9,216.50 s, so the coast is 8,500.29 s.
+- Apollo 16 plan now uses published S-IC separation altitude/velocity/time constraints, S-II partial insertion target 6,980 m/s at 174,161 m, parking orbit insertion at 172,914 m, TLI target 10,840 m/s, and post-TLI coast 4,796.68 s to CSM/LM ejection at 14,355.1 s.
+- Velocity targets convert NASA Earth-fixed values to the simulator's inertial horizontal frame by adding approximately 409 m/s for Earth rotation at Kennedy Space Center latitude. Event points are discrete references, not a continuous telemetry reconstruction.
+- Added flight-plan validation for minimum step duration, combined altitude/speed/duration completion checks, and regression assertions for the published event targets. Centre-engine cutoff schedule (S-IC 137.85 s; S-II 461.77 s) remains a documented next fidelity task, not yet implemented.

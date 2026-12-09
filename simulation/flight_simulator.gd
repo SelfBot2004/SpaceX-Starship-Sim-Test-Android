@@ -939,7 +939,13 @@ func _advance_plan_if_complete() -> void:
 				_apply_current_step()
 		return
 	var target := float(item.get("target_altitude_m", -1.0))
-	if target >= 0.0 and vehicle.position_m.y >= target:
+	var minimum_duration := maxf(0.0, float(item.get("minimum_duration_s", 0.0)))
+	var elapsed_in_step := maxf(0.0, vehicle.simulation_time_s - current_step_started_at_s)
+	var target_horizontal_speed := float(item.get("target_horizontal_speed_m_s", -1.0))
+	var altitude_reached := target < 0.0 or vehicle.position_m.y >= target
+	var horizontal_speed_reached := target_horizontal_speed < 0.0 or absf(vehicle.velocity_m_s.x) >= target_horizontal_speed
+	var duration_reached := elapsed_in_step >= minimum_duration
+	if altitude_reached and horizontal_speed_reached and duration_reached:
 		current_step_index += 1
 		if current_step_index >= flight_plan.steps.size():
 			stop_plan()

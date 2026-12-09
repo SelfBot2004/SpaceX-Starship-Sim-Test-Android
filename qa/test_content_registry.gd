@@ -31,7 +31,32 @@ func _run() -> void:
 	_check(is_equal_approx(sic_runtime_stage.thrust_sea_level_n, 34356850.0), "S-IC runtime uses exact Apollo 16 liftoff thrust at sea level")
 	_check(is_equal_approx(sic_runtime_stage.thrust_vacuum_n, 40576160.0), "S-IC runtime uses the Apollo 16 center-engine-cutoff thrust endpoint separately")
 	_check(is_equal_approx(sic_runtime_stage.specific_impulse_sea_level_s, 265.4) and is_equal_approx(sic_runtime_stage.specific_impulse_s, 304.1), "F-1 runtime keeps sea-level and vacuum specific impulse conditions separate")
-	_check(str(saturn_simulator.flight_plan.steps[5].get("action", "")) == "ORBITAL_INSERTION" and is_equal_approx(float(saturn_simulator.flight_plan.steps[5].get("target_horizontal_speed_m_s", 0.0)), 6500.0) and not bool(saturn_simulator.flight_plan.steps[5].get("prograde_transfer", true)), "Apollo 16 S-II plan uses partial orbital insertion before S-IVB circularisation")
+	var s_ic_gravity_step: Dictionary = {}
+	var s_ii_partial_step: Dictionary = {}
+	var parking_orbit_step: Dictionary = {}
+	var parking_orbit_coast_step: Dictionary = {}
+	var tli_step: Dictionary = {}
+	var post_tli_coast_step: Dictionary = {}
+	for plan_step in saturn_simulator.flight_plan.steps:
+		match str(plan_step.get("id", "")):
+			"s_ic_gravity_turn":
+				s_ic_gravity_step = plan_step
+			"s_ii_ascent":
+				s_ii_partial_step = plan_step
+			"parking_orbit_insertion":
+				parking_orbit_step = plan_step
+			"parking_orbit_coast":
+				parking_orbit_coast_step = plan_step
+			"trans_lunar_injection":
+				tli_step = plan_step
+			"post_tli_coast_to_spacecraft_ejection":
+				post_tli_coast_step = plan_step
+	_check(is_equal_approx(float(s_ic_gravity_step.get("target_altitude_m", 0.0)), 69094.0) and is_equal_approx(float(s_ic_gravity_step.get("target_horizontal_speed_m_s", 0.0)), 2784.0) and is_equal_approx(float(s_ic_gravity_step.get("minimum_duration_s", 0.0)), 129.5), "Apollo 16 S-IC separation waits for published altitude, velocity and burn-time conditions")
+	_check(str(s_ii_partial_step.get("action", "")) == "ORBITAL_INSERTION" and is_equal_approx(float(s_ii_partial_step.get("target_altitude_m", 0.0)), 174161.0) and is_equal_approx(float(s_ii_partial_step.get("target_horizontal_speed_m_s", 0.0)), 6980.0) and not bool(s_ii_partial_step.get("prograde_transfer", true)), "Apollo 16 S-II plan uses partial orbital insertion before S-IVB circularisation")
+	_check(is_equal_approx(float(parking_orbit_step.get("target_altitude_m", 0.0)), 172914.0), "Apollo 16 parking orbit uses the published insertion altitude")
+	_check(is_equal_approx(float(parking_orbit_coast_step.get("duration_s", 0.0)), 8500.29), "Apollo 16 parking-orbit coast is measured from orbit insertion to TLI ignition")
+	_check(is_equal_approx(float(tli_step.get("target_horizontal_speed_m_s", 0.0)), 10840.0), "Apollo 16 TLI target reflects the published translunar injection velocity")
+	_check(is_equal_approx(float(post_tli_coast_step.get("duration_s", 0.0)), 4796.68), "Apollo 16 spacecraft ejection follows the published post-TLI mission timeline")
 	var sic_thrust_probe = FlightStateProbe.new()
 	sic_thrust_probe.dry_mass_kg = 100000.0
 	sic_thrust_probe.propellant_kg = 1000000.0
@@ -149,6 +174,7 @@ func _run() -> void:
 	print("SATURN_V_APOLLO16_MISSION_REPORT=" + JSON.stringify(saturn_mission_report))
 	_check(saw_sic_separation and saw_sii_separation and saw_sivb_separation, "Apollo 16 mission executes all three Saturn V stage separations")
 	_check(saw_parking_orbit_coast and completed_orbital_insertions >= 2, "Apollo 16 mission completes parking orbit insertion, coast and TLI")
+	_check(absf(saturn_mission_simulator.vehicle.simulation_time_s - 14355.1) < 30.0, "Apollo 16 mission reaches the published CSM/LM ejection time after TLI")
 	_check(not saw_super_heavy_ground_contact, "Expendable Saturn stages are not misclassified as Super Heavy recovery failures")
 	_check(saw_sivb_restart and saturn_mission_simulator.stack.stages[2].engine_restart_count == 1, "Apollo 16 mission performs one valid S-IVB restart for TLI")
 	_check(saturn_payload_active, "Apollo 16 mission separates the spacecraft payload from S-IVB")

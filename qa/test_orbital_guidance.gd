@@ -31,7 +31,7 @@ func _run() -> void:
 	var tli_complete = tli_guidance.compute(185000.0, 10850.0, 150.0, 120000.0, 920000.0)
 	_check(bool(tli_complete.complete), "TLI guidance completes on injection velocity without requiring a circular orbit")
 	var partial_guidance = Guidance.new()
-	partial_guidance.configure_from_step({"target_altitude_m": 185000.0, "target_horizontal_speed_m_s": 6500.0, "prograde_transfer": false})
+	partial_guidance.configure_from_step({"target_altitude_m": 174161.0, "target_horizontal_speed_m_s": 6980.0, "prograde_transfer": false})
 	var partial_command = partial_guidance.compute(185000.0, 1676.0, 799.0, 680000.0, 5150000.0)
 	_check(not partial_guidance.prograde_transfer, "S-II partial insertion selects altitude-hold mode rather than TLI mode")
 	_check(not is_equal_approx(float(partial_command.pitch_rad), PI * 0.5), "Partial orbital insertion retains radial and vertical control while building horizontal speed")

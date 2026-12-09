@@ -140,3 +140,10 @@ Starship/Super Heavy and Saturn V progress in coordinated tiered waves and must 
 ## 2026-12-09 — CI #1098 telemetry compile failure
 
 - CI #1098 did not pass startup smoke because booster throttle telemetry referenced a loop-local variable outside scope. Removed the invalid duplicate assignment. No vehicle tests ran; #27 and #29 remain unverified.
+
+
+## 2026-12-09 — Apollo 16 reference timeline corrected
+
+- Saturn V Apollo 16 plan now aligns to NASA-published event points: S-IC/S-II separation at 163.5 s; S-II/S-IVB separation around 560.5 s; parking orbit insertion at 716.21 s; TLI ignition at 9,216.50 s; CSM/LM ejection at 14,355.1 s.
+- Corrected the parking-orbit coast from the erroneous 9,217 s to 8,500.29 s. S-II partial insertion target is 6,980 m/s at 174,161 m; parking orbit altitude 172,914 m; TLI target 10,840 m/s.
+- Mission automation remains NOT VERIFIED pending CI. Planned centre-engine cutoff scheduling is still outstanding.

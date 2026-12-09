@@ -45,6 +45,22 @@
       "url": "https://www.nasa.gov/wp-content/uploads/2023/04/sp-4545.pdf#page=107",
       "accessed_date": "2026-12-09",
       "evidence_class": "NASA_PUBLISHED"
+    },
+    {
+      "source_id": "nasa_apollo16_timeline",
+      "title": "Apollo 16 Timeline",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_16i_Timeline.htm",
+      "pages": "mission elapsed event table, S-IC cutoff through CSM/LM ejection",
+      "notes": "Primary source for exact stage cutoff, ignition, coast, TLI and spacecraft ejection times."
+    },
+    {
+      "source_id": "nasa_apollo16_propellant_usage",
+      "title": "Launch Vehicle Propellant Usage",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_18-23c_Launch_Vehicle_Propellant_Use.htm",
+      "pages": "Apollo 16 columns, S-IC/S-II/S-IVB burn rows",
+      "notes": "Primary source for actual Apollo 16 stage burn durations and propellant consumption; times are referenced to Range Zero."
     }
   ],
   "stages": [
@@ -220,7 +236,98 @@
       "S-IVB restart and translunar injection",
       "spacecraft separation"
     ],
-    "numeric_telemetry_status": "not_digitised",
-    "note": "This is a phase sequence, not a digitised time history. Do not invent event timestamps or claim a validated trajectory from this dossier."
+    "numeric_telemetry_status": "NASA_PUBLISHED_EVENT_POINTS",
+    "note": "NASA-published event times are digitised as discrete event points, not a continuous telemetry reconstruction. The original 9,217 s value was TLI ignition mission elapsed time, not coast duration: orbit insertion was 716.21 s, making the coast to TLI ignition 8,500.29 s.",
+    "parking_orbit_altitude_m": 172914,
+    "parking_orbit_coast_s": 8500.29,
+    "tli_ignition_s": 9216.5,
+    "tli_cutoff_s": 9558.42,
+    "tli_event_s": 9568.42,
+    "tli_target_speed_m_s": 10840,
+    "spacecraft_ejection_s": 14355.1,
+    "velocity_reference_frame": "NASA timeline labels key velocities Earth-fixed. Simulator horizontal velocity is inertial; target conversions add approximately 409 m/s for Earth rotation at Kennedy Space Center latitude.",
+    "published_event_points": [
+      {
+        "event": "S-IC center engine cutoff command",
+        "mission_elapsed_s": 137.85
+      },
+      {
+        "event": "S-IC outboard engine cutoff",
+        "mission_elapsed_s": 161.78,
+        "altitude_m": 67371,
+        "earth_fixed_velocity_m_s": 2369
+      },
+      {
+        "event": "S-IC/S-II separation command",
+        "mission_elapsed_s": 163.5,
+        "altitude_m": 69094,
+        "earth_fixed_velocity_m_s": 2375,
+        "simulator_inertial_horizontal_speed_target_m_s": 2784
+      },
+      {
+        "event": "S-II ignition",
+        "mission_elapsed_s": 165.2
+      },
+      {
+        "event": "S-II center engine cutoff",
+        "mission_elapsed_s": 461.77
+      },
+      {
+        "event": "S-II outboard engine cutoff",
+        "mission_elapsed_s": 559.54,
+        "altitude_m": 174161,
+        "earth_fixed_velocity_m_s": 6571,
+        "simulator_inertial_horizontal_speed_target_m_s": 6980
+      },
+      {
+        "event": "S-II/S-IVB separation command",
+        "mission_elapsed_s": 560.5
+      },
+      {
+        "event": "S-IVB first burn ignition",
+        "mission_elapsed_s": 563.6
+      },
+      {
+        "event": "S-IVB first burn cutoff",
+        "mission_elapsed_s": 706.21,
+        "altitude_m": 172908,
+        "earth_fixed_velocity_m_s": 7400
+      },
+      {
+        "event": "Earth orbit insertion",
+        "mission_elapsed_s": 716.21,
+        "altitude_m": 172914,
+        "earth_fixed_velocity_m_s": 7402
+      },
+      {
+        "event": "S-IVB second burn ignition",
+        "mission_elapsed_s": 9216.5
+      },
+      {
+        "event": "S-IVB second burn cutoff",
+        "mission_elapsed_s": 9558.42,
+        "altitude_m": 305315,
+        "earth_fixed_velocity_m_s": 10441
+      },
+      {
+        "event": "Translunar injection",
+        "mission_elapsed_s": 9568.42,
+        "altitude_m": 319199,
+        "earth_fixed_velocity_m_s": 10433,
+        "simulator_inertial_horizontal_speed_target_m_s": 10840
+      },
+      {
+        "event": "CSM separated from S-IVB",
+        "mission_elapsed_s": 11099
+      },
+      {
+        "event": "CSM docked with LM/S-IVB",
+        "mission_elapsed_s": 12113.4
+      },
+      {
+        "event": "CSM/LM ejected from S-IVB",
+        "mission_elapsed_s": 14355.1
+      }
+    ]
   }
 }
