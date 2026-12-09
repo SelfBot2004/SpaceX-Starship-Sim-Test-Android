@@ -71,6 +71,7 @@
     {
       "id": "base.starbase_pad_1",
       "display_name": "Starbase — Pad 1 / Tower 1",
+      "latitude_deg": 25.9973,
       "site_id": "starbase",
       "tower_id": "tower_1_pad_1",
       "compatible_rocket_ids": [
@@ -93,6 +94,7 @@
     {
       "id": "base.starbase_pad_2",
       "display_name": "Starbase — Pad 2 / Tower 2",
+      "latitude_deg": 25.9973,
       "site_id": "starbase",
       "tower_id": "tower_2_pad_2",
       "compatible_rocket_ids": [
