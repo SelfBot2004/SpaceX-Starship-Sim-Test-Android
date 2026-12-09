@@ -421,3 +421,11 @@ User requirement: every new AI session/context reset must read the live handover
 - Root cause for CI #1154: the inertial launch velocity (~408.7m/s at Kennedy) was added without co-rotating atmospheric wind, creating a false crosswind at the pad and failing the powered-liftoff assertion. Added max-Q<100Pa and save/load metadata regressions.
 - CI #1155 / run48426033892 FAILED before project tests because the commit did not update docs/AI_HANDOVER.md; exact gate message: HANDOVER GATE FAILED: this commit/PR does not update docs/AI_HANDOVER.md. No test result for source commit9235c07. This checkpoint updates the required handover and records the gate failure.
 - No local tests, APK export or device tests were run.
+
+
+## 2026-12-09 — CI #1156 Apollo profile wiring diagnosis
+
+- CI #1156 / run48426720280 passed the mandatory handover gate and all focused suites through catch-tower registry, including flight execution with co-rotating launch atmosphere and vehicle staging/restart tests. It failed the Apollo16 mission assertions in modular content registry.
+- Mission report: S-II cutoff110491.73m /6757.74m/s horizontal /31.72m/s vertical; S-IVB first cutoff114875.76m /7524.30m/s horizontal /29.31m/s vertical; 8,500.29s coast decayed to ground; TLI began from ground. S-IVB restart event occurred, but final mission/payload separation did not.
+- Root cause for the apparently ineffective S-II altitude-gain change: the prior patch changed the S-II step in configure_saturn_v_earth_orbit_test(), not configure_saturn_v_apollo16_lunar_mission(). The Apollo16 builder still had0.0005. The separate Earth-orbit test profile is restored to0.0005; Apollo16 mission profile now receives0.0025. No propulsion values or event times changed.
+- The launch-frame/co-rotating atmosphere correction passed the focused flight-execution test in #1156. Apollo trajectory remains NOT VERIFIED.

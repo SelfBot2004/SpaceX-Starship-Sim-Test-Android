@@ -1,3 +1,16 @@
+## LATEST HANDOVER — 2026-12-09, Apollo S-II profile target applied to the correct mission
+
+- Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch development.
+- Current source checkpoint before this commit: [9235c07](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/9235c07eefc4c6a2cafe4ff122bd140027b9efce); documentation gate correction [5beda2d](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/5beda2dd072b3dc75e3f12170da9718a1ffe74e5).
+- CI #1156 / [48426720280](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48426720280) passed the handover gate, project import, simulation contracts, flight model, integrated flight execution (including launch rotation + co-rotating atmosphere and save/load tests), vehicle staging, engine/gimbal, orbital, landing, booster recovery and catch-tower focused suites. It failed in modular content registry's Apollo16 end-to-end mission assertions.
+- Exact report: S-IC/S-II separation and S-IVB restart occurred. S-II cutoff at110.492km /6757.74m/s horizontal /31.72m/s vertical; NASA event point174.161km /6571m/s Earth-fixed (inertial target6980). S-IVB first cutoff at114.876km /7524.30m/s horizontal /29.31m/s vertical; NASA point172.908km /7400m/s Earth-fixed. After 8,500.29s coast, state decayed to ground. TLI started from ground, S-IVB propellant75,022kg, no final S-IVB separation/payload separation.
+- Root cause of the ineffective S-II gain change: it was applied to the wrong FlightPlan builder. The first S-II step in flight_plan.gd belongs to the separate Saturn V Earth-orbit test profile; Apollo16 uses configure_saturn_v_apollo16_lunar_mission() later in the file, which still had altitude_gain0.0005. The Apollo16 plan is now set to0.0025, while the unrelated Earth-orbit test profile is restored to0.0005. This is a direct profile wiring fix, not a change to propulsion or cutoff timing.
+- Launch frame source changes from9235c07 now passed the focused flight-execution and vehicle-staging portions of CI #1156. Co-rotating atmosphere prevented the false pad crosswind. S-II mission trajectory and full Apollo remain unverified.
+- CI #1155 gate failure (missing handover) was corrected in [5beda2d](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/5beda2dd072b3dc75e3f12170da9718a1ffe74e5).
+- Open issues: #27 Super Heavy integrated catch; #29 Apollo16 mission. #28 S-IC thrust is closed/verified.
+- Next exact action: commit the correct Apollo16 profile change and updated handover/log/registers. Run CI. Inspect S-II event endpoint and S-IVB first-burn cutoff. If the trajectory still misses, inspect the controller's actual active parameters and radial/tangential acceleration trace before tuning again. Do not change NASA event times, source engine thrust, masses, propellant or acceptance tolerances.
+- No local Godot/APK/device test. No physical Galaxy A15 validation. No autonomous background execution.
+
 ## LATEST HANDOVER — 2026-12-09, co-rotating atmosphere implementation / CI handover-gate correction required
 
 - Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android

@@ -275,3 +275,9 @@ Starship/Super Heavy and Saturn V progress in coordinated tiered waves and must 
 - Source commit9235c07 adds launch-site rotation persistence and altitude-specific co-rotating atmosphere velocity for the active vehicle, detached stages and booster. This corrects the false launch crosswind identified by CI #1154. Regression assertions cover pad max-Q and save/load.
 - CI #1155 failed at the mandatory handover gate before any product tests; therefore the co-rotating frame fix is IMPLEMENTED / NOT AUTOMATED TESTED. Apollo S-II profile gain0.0025 is also awaiting integrated mission evidence.
 - Next gate: new CI must pass handover, import, focused flight execution, staging and content-registry/Apollo tests. No vehicle is promoted to AUTOMATED TESTED from code presence.
+
+
+## 2026-12-09 — Apollo16 S-II gain applied to correct mission profile (pending CI)
+
+- CI #1156 confirms the launch-frame/co-rotating atmosphere changes passed focused flight-execution tests, but Apollo16 trajectory still failed. Inspection found the prior S-II altitude-gain patch modified the Saturn V Earth-orbit test builder instead of the Apollo16 lunar-mission builder.
+- Apollo16 S-II now receives altitude_gain0.0025; the unrelated Earth-orbit test returns to0.0005. Source engine data, NASA event times and acceptance criteria are unchanged. NOT VERIFIED pending CI.

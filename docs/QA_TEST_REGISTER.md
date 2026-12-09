@@ -465,3 +465,12 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 - Run [CI #1155 / 48426033892](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48426033892), source commit9235c07eefc4c6a2cafe4ff122bd140027b9efce.
 - Failed at scripts/verify_ai_handover_gate.sh before project import or tests: HANDOVER GATE FAILED: this commit/PR does not update docs/AI_HANDOVER.md. This is a repository process/gate failure, not a gameplay test result. No project tests ran and no APK was produced.
 - The present documentation checkpoint updates AI_HANDOVER and the QA/development/vehicle/issue registers. A subsequent CI run is required to validate both the handover gate and the co-rotating atmosphere implementation.
+
+
+## 2026-12-09 — Android and QA Foundation #1156 — FAIL (Apollo16 trajectory)
+
+- Run [CI #1156 / 48426720280](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48426720280), documentation checkpoint5beda2dd072b3dc75e3f12170da9718a1ffe74e5.
+- Mandatory handover gate, import, simulation contracts, flight model, integrated flight execution, vehicle staging, engine/gimbal, orbital mechanics/guidance, landing, booster recovery guidance and catch-tower tests PASSED.
+- Modular content registry failed Apollo16 integrated mission. Report: S-II cutoff110491.73m /6757.74m/s horizontal /31.72m/s vertical; S-IVB first cutoff114875.76m /7524.30m/s horizontal /29.31m/s vertical; parking coast ended at ground; TLI began from ground; mission incomplete. S-IVB restart event was recorded.
+- Root cause found in test/plan review: altitude_gain0.0025 had been set on the Saturn V Earth-orbit test builder, while Apollo16 builder still used0.0005. Corrected the Apollo16 builder and restored the unrelated Earth-orbit test to0.0005. Await next CI; no full mission pass.
+- Android APK export did not run after the modular content registry failure. No APK or device test.

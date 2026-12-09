@@ -263,3 +263,10 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 - #1154 /48425447320: import and earlier focused suites passed; integrated flight execution failed powered liftoff. Root cause: inertial launch velocity was seeded but atmosphere remained stationary, creating a false ~409m/s crosswind at Kennedy.
 - Source fix9235c07 adds co-rotating atmospheric wind for active vehicle, detached stages and booster, plus launch-frame save/load. Regression checks initial max-Q<100Pa.
 - #1155 /48426033892 failed before project tests because the commit omitted docs/AI_HANDOVER.md. This checkpoint updates handover and all applicable registers. Await next CI; do not claim the source fix tested.
+
+
+## CI #1156 — Apollo16 profile wiring root cause and correction
+
+- [CI #1156 /48426720280](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48426720280) passed the handover gate and focused suites through catch-tower registry, including launch-frame/co-rotating-atmosphere flight-execution checks and vehicle staging.
+- Apollo report: S-II cutoff110.492km /6757.74m/s horizontal /31.72m/s vertical; S-IVB cutoff114.876km /7524.30m/s; parking coast decayed to ground; TLI began from ground. Mission incomplete.
+- Root cause: previous altitude_gain0.0025 edit targeted configure_saturn_v_earth_orbit_test(), not configure_saturn_v_apollo16_lunar_mission(). The Apollo16 plan still used0.0005. Corrected Apollo16 builder to0.0025 and restored Earth-orbit test builder to0.0005. Await CI.
