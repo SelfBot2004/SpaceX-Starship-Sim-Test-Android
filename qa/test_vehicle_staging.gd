@@ -53,6 +53,20 @@ func _run() -> void:
 	_check(restored_restart_stack.from_dict(restart_stack.to_dict()), "Upper-stage restart state survives stack save and restore")
 	_check(restored_restart_stack.active_stage().engine_ignition_count == 2 and restored_restart_stack.active_stage().engine_restart_count == 1, "Restored restart and total ignition counters remain exact")
 	_check(is_equal_approx(restored_restart_stack.active_stage().height_m, 20.0) and is_equal_approx(restored_restart_stack.active_stage().diameter_m, 5.0) and restored_restart_stack.active_stage().attached_component_dimensions.size() == 1, "Stage envelope and attached component geometry survive flight save and restore")
+	var cutoff_stage = StageModel.new()
+	cutoff_stage.stage_id = "saturn_s_ic_cutoff_test"
+	cutoff_stage.engine_count = 5
+	cutoff_stage.engines_ignited = true
+	_check(cutoff_stage.cutoff_engine(0), "Planned centre-engine cutoff is accepted independently of engine failure")
+	_check(cutoff_stage.active_engine_count() == 4 and cutoff_stage.failed_engine_indices.is_empty(), "Centre-engine cutoff leaves four active engines without recording a failure")
+	_check(not cutoff_stage.cutoff_engine(0) and not cutoff_stage.cutoff_engine(5), "Duplicate and out-of-range planned engine cutoffs are rejected")
+	var restored_cutoff_stage = StageModel.from_dict(cutoff_stage.to_dict())
+	_check(restored_cutoff_stage.cutoff_engine_indices == [0] and restored_cutoff_stage.active_engine_count() == 4, "Planned engine cutoff state survives stage save and restore")
+	var cutoff_stack = Stack.new()
+	cutoff_stack.stages.clear()
+	cutoff_stack.stages.append(cutoff_stage)
+	_check(cutoff_stack.cutoff_active_stage_engines([1, 2, 3, 4], "test.outboard_cutoff"), "Remaining engine group accepts a planned cutoff")
+	_check(cutoff_stack.active_stage().active_engine_count() == 0 and cutoff_stack.events[-1].event == "ENGINE_GROUP_CUTOFF", "Engine-group cutoff is journalled and removes thrust from all selected engines")
 	var cluster_stage = StageModel.new()
 	cluster_stage.engine_count = 6
 	cluster_stage.sea_level_engine_count = 3
@@ -115,6 +129,12 @@ func _run() -> void:
 	_check(saturn_actions.size() == 17, "Saturn V Apollo 16 plan contains the complete seventeen-step sequence")
 	_check(saturn_actions.count("IGNITE_ACTIVE_STAGE") == 3, "Saturn V plan ignites S-IC, S-II and S-IVB as separate stages")
 	_check(saturn_actions.count("STAGE_SEPARATION") == 3, "Saturn V plan separates S-IC, S-II and the spent S-IVB after spacecraft deployment")
+	var sic_cutoffs: Array = saturn_plan.steps[2].get("engine_cutoff_events", [])
+	_check(sic_cutoffs.size() == 2 and is_equal_approx(float(sic_cutoffs[0].get("mission_elapsed_s", 0.0)), 137.85) and sic_cutoffs[0].get("engine_indices", []) == [0], "Apollo 16 S-IC centre-engine cutoff is scheduled at the NASA timeline event")
+	_check(is_equal_approx(float(sic_cutoffs[1].get("mission_elapsed_s", 0.0)), 161.78) and sic_cutoffs[1].get("engine_indices", []) == [1, 2, 3, 4], "Apollo 16 S-IC outboard cutoff is scheduled before stage separation")
+	var sii_cutoffs: Array = saturn_plan.steps[5].get("engine_cutoff_events", [])
+	_check(sii_cutoffs.size() == 2 and is_equal_approx(float(sii_cutoffs[0].get("mission_elapsed_s", 0.0)), 461.77) and sii_cutoffs[0].get("engine_indices", []) == [0], "Apollo 16 S-II centre-engine cutoff is scheduled at the NASA timeline event")
+	_check(is_equal_approx(float(sii_cutoffs[1].get("mission_elapsed_s", 0.0)), 559.54) and sii_cutoffs[1].get("engine_indices", []) == [1, 2, 3, 4], "Apollo 16 S-II outboard cutoff is scheduled before stage separation")
 	_check(saturn_actions.has("SHUTDOWN_ACTIVE_STAGE") and saturn_actions.count("RESTART_ACTIVE_STAGE") == 1, "S-IVB parking-orbit cutoff and one TLI restart are explicitly sequenced")
 	_check(saturn_plan.steps[10].get("id", "") == "parking_orbit_coast" and is_equal_approx(float(saturn_plan.steps[10].get("duration_s", 0.0)), 8500.29), "Apollo 16 plan uses the corrected parking-orbit coast to TLI ignition")
 	_check(saturn_plan.steps[12].get("id", "") == "trans_lunar_injection" and is_equal_approx(float(saturn_plan.steps[12].get("target_horizontal_speed_m_s", 0.0)), 10840.0), "Apollo 16 TLI objective uses the NASA-aligned target speed")

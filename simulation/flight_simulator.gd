@@ -62,6 +62,7 @@ var entry_guidance = EntryGuidanceModel.new()
 var entry_guidance_active := false
 var current_step_index := 0
 var current_step_started_at_s := 0.0
+var processed_engine_cutoff_event_ids: Array[String] = []
 var plan_running := false
 var plan_error := ""
 var manual_override := false
@@ -118,6 +119,7 @@ func configure_content(rocket_definition: Dictionary, launchpad_definition: Dict
 	booster_catch_ready = false
 	plan_running = false
 	current_step_index = 0
+	processed_engine_cutoff_event_ids.clear()
 	manual_override = false
 	telemetry_history.clear()
 	last_recorded_stack_event_index = 0
@@ -398,6 +400,7 @@ func start_plan(plan: FlightPlan = null) -> bool:
 		return false
 	current_step_index = 0
 	current_step_started_at_s = vehicle.simulation_time_s
+	processed_engine_cutoff_event_ids.clear()
 	plan_running = true
 	plan_error = ""
 	manual_override = false
@@ -590,6 +593,7 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 	if active != null and active.attached:
 		active.propellant_mass_kg = maxf(0.0, active.propellant_mass_kg - burned)
 		_sync_attached_mass_only()
+	_process_timed_engine_cutoff_events()
 	_advance_plan_if_complete()
 	if landing_guidance_active and vehicle.position_m.y <= 0.5 and absf(vehicle.velocity_m_s.y) <= 2.0 and absf(vehicle.velocity_m_s.x) <= 2.0:
 		disengage_landing_guidance()
@@ -676,12 +680,14 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 	sample["active_stage"] = active.stage_id if active != null else "NONE"
 	sample["active_engine_count"] = active.active_engine_count() if active != null else 0
 	sample["active_engine_failures"] = active.failed_engine_indices.size() if active != null else 0
+	sample["active_engine_cutoffs"] = active.cutoff_engine_indices.size() if active != null else 0
 	sample["active_stage_gimbal_rad"] = active.gimbal_angle_rad() if active != null else 0.0
 	sample["engine_states"] = {
 		"stage_id": active.stage_id if active != null else "NONE",
 		"configured_engine_count": active.engine_count if active != null else 0,
 		"active_engine_count": active.active_engine_count() if active != null else 0,
 		"failed_engine_indices": active.failed_engine_indices.duplicate() if active != null else [],
+		"cutoff_engine_indices": active.cutoff_engine_indices.duplicate() if active != null else [],
 		"ignited": active.engines_ignited if active != null else false
 	}
 	sample["control_commands"] = {
@@ -895,6 +901,36 @@ func _fail_current_plan_step(action: String, reason: String) -> void:
 	entry_guidance_active = false
 	vehicle.attitude_rate_limit_rad_s = 0.45
 
+func _process_timed_engine_cutoff_events() -> void:
+	if not plan_running:
+		return
+	for step_index in range(mini(current_step_index + 1, flight_plan.steps.size())):
+		var plan_step: Dictionary = flight_plan.steps[step_index]
+		var scheduled_events: Variant = plan_step.get("engine_cutoff_events", [])
+		if not scheduled_events is Array:
+			continue
+		for scheduled_event in scheduled_events:
+			if not scheduled_event is Dictionary:
+				continue
+			var event_id := str(scheduled_event.get("event_id", ""))
+			if event_id.is_empty() or processed_engine_cutoff_event_ids.has(event_id):
+				continue
+			if vehicle.simulation_time_s + 0.0001 < float(scheduled_event.get("mission_elapsed_s", 0.0)):
+				continue
+			var active_stage = stack.active_stage()
+			var expected_stage_id := str(scheduled_event.get("stage_id", ""))
+			if active_stage == null or active_stage.stage_id != expected_stage_id:
+				_fail_current_plan_step("ENGINE_GROUP_CUTOFF", "Scheduled event %s expected active stage %s" % [event_id, expected_stage_id])
+				return
+			var source_indices: Variant = scheduled_event.get("engine_indices", [])
+			var engine_indices: Array[int] = []
+			for source_index in source_indices:
+				engine_indices.append(int(source_index))
+			if not stack.cutoff_active_stage_engines(engine_indices, event_id):
+				_fail_current_plan_step("ENGINE_GROUP_CUTOFF", "Scheduled engine cutoff was rejected: " + event_id)
+				return
+			processed_engine_cutoff_event_ids.append(event_id)
+
 func _advance_plan_if_complete() -> void:
 	if not plan_running:
 		return
@@ -975,6 +1011,7 @@ func to_dict() -> Dictionary:
 		"flight_plan": flight_plan.to_dict(),
 		"current_step_index": current_step_index,
 		"current_step_started_at_s": current_step_started_at_s,
+		"processed_engine_cutoff_event_ids": processed_engine_cutoff_event_ids.duplicate(),
 		"plan_running": plan_running,
 		"plan_error": plan_error,
 		"manual_override": manual_override,
@@ -1119,6 +1156,11 @@ func from_dict(data: Dictionary) -> bool:
 	booster_separated = bool(data.get("booster_separated", booster_body != null))
 	current_step_index = clampi(int(data.get("current_step_index", 0)), 0, maxi(0, flight_plan.steps.size()))
 	current_step_started_at_s = maxf(0.0, float(data.get("current_step_started_at_s", vehicle.simulation_time_s)))
+	processed_engine_cutoff_event_ids.clear()
+	var saved_cutoff_events: Variant = data.get("processed_engine_cutoff_event_ids", [])
+	if saved_cutoff_events is Array:
+		for saved_event_id in saved_cutoff_events:
+			processed_engine_cutoff_event_ids.append(str(saved_event_id))
 	plan_running = bool(data.get("plan_running", false))
 	plan_error = str(data.get("plan_error", ""))
 	manual_override = bool(data.get("manual_override", false))

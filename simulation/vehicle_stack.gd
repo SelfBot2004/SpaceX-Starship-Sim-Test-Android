@@ -69,6 +69,30 @@ func shutdown_active_stage() -> bool:
 	events.append({"event": "ENGINE_SHUTDOWN", "stage_id": stage.stage_id})
 	return true
 
+## Planned engine-group cutoffs change thrust/propellant flow without recording a failure.
+func cutoff_active_stage_engines(engine_indices: Array[int], event_id: String = "") -> bool:
+	var stage := active_stage()
+	if stage == null or not stage.attached or not stage.engines_ignited or engine_indices.is_empty():
+		return false
+	var unique_indices: Array[int] = []
+	for engine_index in engine_indices:
+		if engine_index < 0 or engine_index >= stage.engine_count:
+			return false
+		if unique_indices.has(engine_index) or stage.failed_engine_indices.has(engine_index) or stage.cutoff_engine_indices.has(engine_index):
+			return false
+		unique_indices.append(engine_index)
+	for engine_index in unique_indices:
+		if not stage.cutoff_engine(engine_index):
+			return false
+	events.append({
+		"event": "ENGINE_GROUP_CUTOFF",
+		"stage_id": stage.stage_id,
+		"engine_indices": unique_indices.duplicate(),
+		"active_engine_count": stage.active_engine_count(),
+		"event_id": event_id
+	})
+	return true
+
 func restart_active_stage(throttle_command: float = 1.0) -> bool:
 	var stage := active_stage()
 	if stage == null or not stage.attached or stage.engines_ignited:

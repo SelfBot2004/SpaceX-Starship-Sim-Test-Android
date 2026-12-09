@@ -26,11 +26,26 @@ var engine_restart_count := 0
 var max_engine_restarts := 0
 var throttle := 0.0
 var failed_engine_indices: Array[int] = []
+## Planned cutoffs are distinct from engine failures and persist with the stage.
+var cutoff_engine_indices: Array[int] = []
 var maximum_gimbal_angle_rad := deg_to_rad(5.0)
 var gimbal_command_rad := 0.0
 
 func active_engine_count() -> int:
-	return maxi(0, engine_count - failed_engine_indices.size())
+	var inactive_indices: Array[int] = failed_engine_indices.duplicate()
+	for engine_index in cutoff_engine_indices:
+		if not inactive_indices.has(engine_index):
+			inactive_indices.append(engine_index)
+	return maxi(0, engine_count - inactive_indices.size())
+
+func cutoff_engine(engine_index: int) -> bool:
+	if engine_index < 0 or engine_index >= engine_count:
+		return false
+	if failed_engine_indices.has(engine_index) or cutoff_engine_indices.has(engine_index):
+		return false
+	cutoff_engine_indices.append(engine_index)
+	cutoff_engine_indices.sort()
+	return true
 
 func available_thrust_n() -> float:
 	if engine_count <= 0:
@@ -81,6 +96,7 @@ func to_dict() -> Dictionary:
 		"engine_ignition_count": engine_ignition_count, "engine_restart_count": engine_restart_count, "max_engine_restarts": max_engine_restarts,
 		"throttle": throttle,
 		"failed_engine_indices": failed_engine_indices.duplicate(),
+		"cutoff_engine_indices": cutoff_engine_indices.duplicate(),
 		"maximum_gimbal_angle_rad": maximum_gimbal_angle_rad,
 		"gimbal_command_rad": gimbal_command_rad
 	}
@@ -120,4 +136,7 @@ static func from_dict(data: Dictionary) -> VehicleStage:
 	var failed: Array = data.get("failed_engine_indices", [])
 	for engine_index in failed:
 		stage.fail_engine(int(engine_index))
+	var cut_off: Array = data.get("cutoff_engine_indices", [])
+	for engine_index in cut_off:
+		stage.cutoff_engine(int(engine_index))
 	return stage

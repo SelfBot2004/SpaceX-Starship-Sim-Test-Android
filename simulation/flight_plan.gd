@@ -47,10 +47,16 @@ func configure_saturn_v_earth_orbit_test() -> void:
 	steps = [
 		{"id": "sic_ignition", "phase": "PRELAUNCH", "action": "IGNITE_ACTIVE_STAGE", "throttle": 1.0, "enabled": true},
 		{"id": "vertical_ascent", "phase": "S_IC_ASCENT", "action": "AUTOPILOT_VERTICAL", "target_altitude_m": 1500.0, "enabled": true},
-		{"id": "s_ic_gravity_turn", "phase": "S_IC_ASCENT", "action": "AUTOPILOT_GRAVITY_TURN", "target_altitude_m": 69094.0, "target_horizontal_speed_m_s": 2784.0, "minimum_duration_s": 129.5, "target_pitch_rad": 1.4835, "gravity_turn_exponent": 1.0, "enabled": true},
+		{"id": "s_ic_gravity_turn", "phase": "S_IC_ASCENT", "action": "AUTOPILOT_GRAVITY_TURN", "target_altitude_m": 69094.0, "target_horizontal_speed_m_s": 2784.0, "minimum_duration_s": 129.5, "target_pitch_rad": 1.4835, "gravity_turn_exponent": 1.0, "engine_cutoff_events": [
+			{"event_id": "apollo16.s_ic.center_engine_cutoff", "source_id": "nasa_apollo16_timeline", "mission_elapsed_s": 137.85, "stage_id": "stage.saturn_v.s_ic", "engine_indices": [0]},
+			{"event_id": "apollo16.s_ic.outboard_engine_cutoff", "source_id": "nasa_apollo16_timeline", "mission_elapsed_s": 161.78, "stage_id": "stage.saturn_v.s_ic", "engine_indices": [1, 2, 3, 4]}
+		], "enabled": true},
 		{"id": "s_ic_separation", "phase": "S_IC_SEPARATION", "action": "STAGE_SEPARATION", "separation_impulse_m_s": 2.0, "enabled": true},
 		{"id": "s_ii_ignition", "phase": "S_II_ASCENT", "action": "IGNITE_ACTIVE_STAGE", "throttle": 1.0, "enabled": true},
-		{"id": "s_ii_ascent", "phase": "S_II_ASCENT", "action": "ORBITAL_INSERTION", "target_altitude_m": 174161.0, "target_horizontal_speed_m_s": 6980.0, "prograde_transfer": false, "velocity_gain": 0.035, "altitude_gain": 0.0005, "vertical_velocity_gain": 0.08, "enabled": true},
+		{"id": "s_ii_ascent", "phase": "S_II_ASCENT", "action": "ORBITAL_INSERTION", "target_altitude_m": 174161.0, "target_horizontal_speed_m_s": 6980.0, "prograde_transfer": false, "velocity_gain": 0.035, "altitude_gain": 0.0005, "vertical_velocity_gain": 0.08, "engine_cutoff_events": [
+			{"event_id": "apollo16.s_ii.center_engine_cutoff", "source_id": "nasa_apollo16_timeline", "mission_elapsed_s": 461.77, "stage_id": "stage.saturn_v.s_ii", "engine_indices": [0]},
+			{"event_id": "apollo16.s_ii.outboard_engine_cutoff", "source_id": "nasa_apollo16_timeline", "mission_elapsed_s": 559.54, "stage_id": "stage.saturn_v.s_ii", "engine_indices": [1, 2, 3, 4]}
+		], "enabled": true},
 		{"id": "s_ii_separation", "phase": "S_II_SEPARATION", "action": "STAGE_SEPARATION", "separation_impulse_m_s": 2.0, "enabled": true},
 		{"id": "s_ivb_ignition", "phase": "S_IVB_INSERTION", "action": "IGNITE_ACTIVE_STAGE", "throttle": 1.0, "enabled": true},
 		{"id": "orbital_insertion", "phase": "S_IVB_INSERTION", "action": "ORBITAL_INSERTION", "target_altitude_m": 185000.0, "enabled": true},
@@ -155,6 +161,27 @@ func load_from_file(path: String) -> bool:
 	return parsed is Dictionary and from_dict(parsed)
 
 func _valid_step(step: Dictionary) -> bool:
+	var cutoff_events: Variant = step.get("engine_cutoff_events", [])
+	if not cutoff_events is Array or cutoff_events.size() > 16:
+		return false
+	var seen_cutoff_event_ids: Array[String] = []
+	for cutoff_event in cutoff_events:
+		if not cutoff_event is Dictionary:
+			return false
+		var cutoff_id := str(cutoff_event.get("event_id", ""))
+		var cutoff_stage_id := str(cutoff_event.get("stage_id", ""))
+		var cutoff_time := float(cutoff_event.get("mission_elapsed_s", -1.0))
+		var cutoff_indices: Variant = cutoff_event.get("engine_indices", [])
+		if cutoff_id.is_empty() or cutoff_stage_id.is_empty() or seen_cutoff_event_ids.has(cutoff_id):
+			return false
+		if not is_finite(cutoff_time) or cutoff_time < 0.0 or not cutoff_indices is Array or cutoff_indices.is_empty() or cutoff_indices.size() > 16:
+			return false
+		var seen_engine_indices: Array[int] = []
+		for engine_index in cutoff_indices:
+			if not (engine_index is int) or int(engine_index) < 0 or seen_engine_indices.has(int(engine_index)):
+				return false
+			seen_engine_indices.append(int(engine_index))
+		seen_cutoff_event_ids.append(cutoff_id)
 	var step_id := str(step.get("id", ""))
 	var action := str(step.get("action", ""))
 	var target_altitude := float(step.get("target_altitude_m", 0.0))
