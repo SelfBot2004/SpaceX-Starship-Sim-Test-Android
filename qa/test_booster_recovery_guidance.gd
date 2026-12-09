@@ -24,6 +24,8 @@ func _run() -> void:
 	_check(trajectory_budget.has("available_burn_window_s") and trajectory_budget.has("burn_window_feasible") and trajectory_budget.has("trajectory_lower_bound_feasible"), "Trajectory budget compares ideal burn duration with the ballistic time window without claiming catch success")
 	var turned_trajectory_budget = FuelBudget.evaluate_ballistic_terminal_budget(311000.0, 265000.0, 326.0, 29000000.0, 13, ballistic_forecast, Vector2(0.0, -1.0), 2.0, 0.0, 8.0, 2.0)
 	_check(is_equal_approx(float(turned_trajectory_budget.attitude_turn_time_s), 2.0) and bool(turned_trajectory_budget.attitude_turn_time_included), "Trajectory budget subtracts attitude-slew time from the remaining burn window")
+	var tower_budget = FuelBudget.evaluate_ballistic_terminal_budget(311000.0, 265000.0, 326.0, 29000000.0, 13, ballistic_forecast, Vector2(0.0, -1.0), 2.0, 0.0, 8.0, 2.0, 500.0)
+	_check(tower_budget.has("horizontal_braking_distance_m") and tower_budget.has("projected_downrange_braking_margin_m"), "Recovery budget reports tower-relative projected downrange and braking-distance margin")
 	var guidance = Guidance.new()
 	guidance.configure_from_step({"target_downrange_m": 100.0, "catch_altitude_m": 40.0, "catch_radius_m": 10.0, "catch_speed_m_s": 1.5, "braking_acceleration_m_s2": 18.0})
 	_check(is_equal_approx(guidance.target_downrange_m, 100.0), "Booster recovery target downrange is loaded from flight-plan data")

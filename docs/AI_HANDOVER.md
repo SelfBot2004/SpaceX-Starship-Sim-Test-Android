@@ -1,3 +1,12 @@
+## LATEST HANDOVER — 2026-12-09, tower-relative braking diagnostics
+
+- Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.
+- Starting HEAD: `9aa17a110de9372c2b9b472702dd12b2cc1524a9`.
+- Added a tower-relative projected braking diagnostic to the Super Heavy terminal-state budget: predicted no-thrust downrange error is compared with the controller's existing horizontal stopping-distance estimate. Output is labelled as a projected margin only; it does not gate or claim catch feasibility.
+- Boostback uses the current horizontal velocity correction and available acceleration for its stopping distance; entry/landing reuse the controller's horizontal braking-distance estimate. Existing attitude-slew burn-window estimate remains.
+- Automatic CI #1126 is in progress on 9aa17a1; #1125 on ec10e80 failed because the Apollo mission remained in S-IC step after timed cutoffs. Source fix in 9aa17a1 advances the plan when all current-step engine cutoffs are processed. No result yet.
+- No manual tests/build/APK/device QA. Issues #27/#29 OPEN.
+
 ## LATEST HANDOVER — 2026-12-09, Apollo timed cutoff step completion
 
 - Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.

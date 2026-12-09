@@ -94,7 +94,7 @@ static func evaluate(dry_mass_kg: float, propellant_kg: float, specific_impulse_
 
 ## Lower-bound fuel estimate to correct the no-thrust ballistic forecast's terminal velocity.
 ## It deliberately does not claim positional/catch feasibility or include powered trajectory optimisation.
-static func evaluate_ballistic_terminal_budget(dry_mass_kg: float, propellant_kg: float, specific_impulse_s: float, available_thrust_n: float, available_engine_count: int, forecast: Dictionary, target_velocity_m_s: Vector2, catch_speed_m_s: float, target_downrange_m: float, catch_radius_m: float, attitude_turn_time_s: float = 0.0) -> Dictionary:
+static func evaluate_ballistic_terminal_budget(dry_mass_kg: float, propellant_kg: float, specific_impulse_s: float, available_thrust_n: float, available_engine_count: int, forecast: Dictionary, target_velocity_m_s: Vector2, catch_speed_m_s: float, target_downrange_m: float, catch_radius_m: float, attitude_turn_time_s: float = 0.0, horizontal_braking_distance_m: float = 0.0) -> Dictionary:
 	if not bool(forecast.get("available", false)) or not bool(forecast.get("reached_catch_altitude", false)):
 		return {"status": "FORECAST_INCOMPLETE", "scope": "BALLISTIC_TERMINAL_VELOCITY_LOWER_BOUND", "feasible": false, "reason": str(forecast.get("reason", "CATCH_ALTITUDE_NOT_REACHED")), "model": str(forecast.get("model", "BALLISTIC_2D_NO_THRUST"))}
 	var velocity_data: Variant = forecast.get("predicted_velocity_m_s", [])
@@ -107,6 +107,9 @@ static func evaluate_ballistic_terminal_budget(dry_mass_kg: float, propellant_kg
 	var requested_delta_v := maxf(0.0, terminal_velocity_error.length() - catch_speed_m_s)
 	var budget := evaluate(dry_mass_kg, propellant_kg, specific_impulse_s, requested_delta_v, available_thrust_n, available_engine_count)
 	var downrange_error := predicted_position.x - target_downrange_m
+	if not is_finite(horizontal_braking_distance_m) or horizontal_braking_distance_m < 0.0:
+		return {"status": "UNAVAILABLE", "scope": "BALLISTIC_TERMINAL_VELOCITY_LOWER_BOUND", "feasible": false, "reason": "INVALID_BRAKING_DISTANCE", "model": str(forecast.get("model", "BALLISTIC_2D_NO_THRUST"))}
+	var projected_downrange_braking_margin_m := absf(downrange_error) - horizontal_braking_distance_m
 	var forecast_duration_s := maxf(0.0, float(forecast.get("forecast_duration_s", 0.0)))
 	var included_attitude_turn_time_s := maxf(0.0, attitude_turn_time_s)
 	var available_burn_window_s := maxf(0.0, forecast_duration_s - included_attitude_turn_time_s)
@@ -129,6 +132,8 @@ static func evaluate_ballistic_terminal_budget(dry_mass_kg: float, propellant_kg
 	budget["predicted_downrange_m"] = predicted_position.x
 	budget["target_downrange_m"] = target_downrange_m
 	budget["predicted_downrange_error_m"] = downrange_error
+	budget["horizontal_braking_distance_m"] = horizontal_braking_distance_m
+	budget["projected_downrange_braking_margin_m"] = projected_downrange_braking_margin_m
 	budget["within_catch_radius_without_thrust"] = absf(downrange_error) <= catch_radius_m
 	budget["forecast_duration_s"] = forecast_duration_s
 	budget["attitude_turn_time_s"] = included_attitude_turn_time_s
