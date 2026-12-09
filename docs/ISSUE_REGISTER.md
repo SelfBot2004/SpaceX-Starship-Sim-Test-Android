@@ -288,3 +288,9 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 
 - Commit [b41c1d8](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/b41c1d8216f3ae3e1d8ad81cb6a059d4ee2ee8db) raises Apollo16 S-II altitude_gain to0.02 and aligns OrbitalGuidance/FlightPlanModel max to0.02; radial speed remains capped250m/s. Earth-orbit test stays0.0005.
 - Prior CI #1158 with0.0025 reached141.35km, still below174.161km. New gain is a tuning hypothesis; await current CI. Keep #29 OPEN.
+
+
+## CI #1159 — simulator snapshot restore remains unresolved
+
+- #1159 /48428172689 passed standard flight-plan JSON round-trip checks but failed Apollo plan/vehicle, launch metadata, Saturn V stack and detached-stage restore assertions. The previous validator-only explanation is not confirmed.
+- Added component-specific restore diagnostics and independent FlightPlan.from_dict test. Next CI should identify whether stack, active body, plan, catch towers, booster or detached stage is rejecting the snapshot. #29 remains OPEN.

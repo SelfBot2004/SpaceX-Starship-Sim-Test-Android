@@ -1,3 +1,15 @@
+## LATEST HANDOVER — 2026-12-09, snapshot restore diagnostics
+
+- Repository https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch development.
+- Latest source checkpoint [b41c1d8](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/b41c1d8216f3ae3e1d8ad81cb6a059d4ee2ee8db).
+- CI #1159 / [48428172689](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48428172689) failed integrated flight execution on four snapshot restore assertions (Apollo plan/vehicle, launch metadata, Saturn V stack and detached stages). The new0.02 profile gain and max validation passed ordinary flight-plan round-trip checks; the exact restore branch is not yet identified. Do not assume the validator-only diagnosis was sufficient.
+- Added last_restore_error to FlightSimulator.from_dict with specific reasons for invalid stack, vehicle, plan, catch tower, booster and detached-stage snapshots. Added independent FlightPlan.from_dict regression and prints the simulator restore reason on failure. This is diagnostic instrumentation; no flight physics changed.
+- S-II Apollo16 gain0.02 is implemented in the correct Apollo mission builder; Earth-orbit test stays0.0005; controller and plan validator max0.02; desired radial speed cap250m/s. NOT AUTOMATED TESTED.
+- CI #1158 mission trace with gain0.0025: S-II cutoff141.354km /6736.63m/s horizontal /84.50m/s vertical; S-IVB cutoff151.317km /7506.53m/s horizontal /55.90m/s vertical; long coast decayed to ground. CI #1159 did not reach Apollo mission due snapshot restore failures.
+- Launch-frame/co-rotating atmosphere and focused flight execution passed in #1158. Restart regression/focused staging passed. Apollo16 still open #29; Super Heavy catch #27 open; #28 closed.
+- Next exact action: commit diagnostics + handover/log/register update; run CI and inspect APOLLO_SNAPSHOT_RESTORE_DIAGNOSTIC. If it says flight plan invalid, enumerate invalid plan step IDs and check the exact validator condition. If it identifies stack/body/tower, inspect that component's from_dict. Do not tune S-II gain again until snapshot restore passes and mission test runs.
+- No local Godot/APK/device tests; CI only. No autonomous background execution.
+
 ## LATEST HANDOVER — 2026-12-09, Apollo S-II gain0.02 committed / CI pending
 
 - Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch development.

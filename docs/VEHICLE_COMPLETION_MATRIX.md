@@ -296,3 +296,8 @@ Starship/Super Heavy and Saturn V progress in coordinated tiered waves and must 
 ## 2026-12-09 — Apollo S-II radial ascent retune committed (pending CI)
 
 - Apollo16-only altitude_gain0.02 is committed in b41c1d8; Earth-orbit test remains0.0005. Controller and plan validation maximums are aligned at0.02; radial command cap remains250m/s. No source vehicle data changed. NOT VERIFIED pending newest CI.
+
+
+## 2026-12-09 — snapshot restore diagnosis pending
+
+- CI #1159 failed simulator save/restore assertions although flight-plan JSON round-trip tests passed. Added last_restore_error diagnostics in FlightSimulator.from_dict to identify the component rejecting snapshot data, plus direct Apollo plan restore regression. NOT VERIFIED pending CI.

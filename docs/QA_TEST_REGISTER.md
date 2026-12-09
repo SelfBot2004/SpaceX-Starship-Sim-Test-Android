@@ -495,3 +495,10 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 
 - Source commit b41c1d8216f3ae3e1d8ad81cb6a059d4ee2ee8db: Apollo16 S-II gain0.02, controller and plan validator max0.02, radial speed cap250m/s, regression assertion updated. This is IMPLEMENTED / NOT AUTOMATED TESTED.
 - CI #1159 /48428172689 was IN PROGRESS at Initialize containers at last observation; it may be superseded by the documentation checkpoint. The newest run must validate current source.
+
+
+## 2026-12-09 — Android and QA Foundation #1159 — FAIL (snapshot restore)
+
+- Run [CI #1159 / 48428172689](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48428172689), source commitb41c1d8216f3ae3e1d8ad81cb6a059d4ee2ee8db.
+- Handover gate, import and earlier flight-plan/autopilot/entry/coast tests passed. Integrated flight execution failed four restore assertions: Apollo plan/vehicle snapshot, launch-site metadata, Saturn V three-stage stack snapshot, detached-stage/payload persistence.
+- Flight-plan JSON round-trip passed, and altitude_gain0.02 is within validator/controller max0.02; exact restore rejection was not identified. Added component-specific last_restore_error diagnostics and direct Apollo FlightPlan.from_dict regression. No Apollo mission report ran; no APK export.

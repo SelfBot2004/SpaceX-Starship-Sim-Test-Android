@@ -13,6 +13,7 @@ const BoosterRecoveryModel = preload("res://simulation/booster_recovery_guidance
 const EntryGuidanceModel = preload("res://simulation/entry_guidance.gd")
 const CatchTowerRegistryModel = preload("res://simulation/catch_tower_registry.gd")
 
+var last_restore_error := ""
 var vehicle := FlightBody.new()
 var booster_body: FlightBody
 var booster_full_thrust_vacuum_n := 0.0
@@ -1154,44 +1155,45 @@ func _detached_stage_bodies_to_dict() -> Array[Dictionary]:
 	return result
 
 func from_dict(data: Dictionary) -> bool:
+	last_restore_error = ""
 	if int(data.get("schema_version", 0)) != 1:
-		return false
+		return _restore_failure("Unsupported simulator snapshot schema version.")
 	var vehicle_data: Variant = data.get("vehicle", {})
 	var stack_data: Variant = data.get("stack", {})
 	var plan_data: Variant = data.get("flight_plan", {})
 	if not vehicle_data is Dictionary or not stack_data is Dictionary or not plan_data is Dictionary:
-		return false
+		return _restore_failure("Snapshot is missing vehicle, stack or flight-plan dictionaries.")
 	var restored_stack = StackModel.new()
 	if not restored_stack.from_dict(stack_data):
-		return false
+		return _restore_failure("Vehicle stack snapshot failed validation.")
 	var restored_vehicle = FlightBody.new()
 	if not restored_vehicle.from_dict(vehicle_data):
-		return false
+		return _restore_failure("Active vehicle body snapshot failed validation.")
 	var restored_plan = FlightPlanModel.new()
 	if not restored_plan.from_dict(plan_data):
-		return false
+		return _restore_failure("Flight plan snapshot failed validation.")
 	var restored_towers = CatchTowerRegistryModel.new()
 	var tower_data: Variant = data.get("catch_towers", {})
 	if tower_data is Dictionary and not tower_data.is_empty() and not restored_towers.from_dict(tower_data):
-		return false
+		return _restore_failure("Catch tower registry snapshot failed validation.")
 	var booster_data: Variant = data.get("booster_body", {})
 	var restored_booster: FlightBody = null
 	if booster_data is Dictionary and not booster_data.is_empty():
 		restored_booster = FlightBody.new()
 		if not restored_booster.from_dict(booster_data):
-			return false
+			return _restore_failure("Booster body snapshot failed validation.")
 	var restored_detached: Array[Dictionary] = []
 	var detached_data: Variant = data.get("detached_stage_bodies", [])
 	if detached_data is Array:
 		for detached_item in detached_data:
 			if not detached_item is Dictionary or not detached_item.get("body", {}) is Dictionary:
-				return false
+				return _restore_failure("Detached-stage snapshot entry is malformed.")
 			var detached_state: Dictionary = detached_item.get("body", {})
 			if detached_state.is_empty():
-				return false
+				return _restore_failure("Detached-stage body snapshot is empty.")
 			var detached_body := FlightBody.new()
 			if not detached_body.from_dict(detached_state):
-				return false
+				return _restore_failure("Detached-stage body snapshot failed validation.")
 			restored_detached.append({"stage_id": str(detached_item.get("stage_id", "detached_stage")), "body": detached_body})
 	if not restored_detached.is_empty():
 		restored_booster = restored_detached.back().get("body")
@@ -1290,3 +1292,8 @@ func from_dict(data: Dictionary) -> bool:
 			telemetry_history.append(sample.duplicate(true))
 	last_recorded_stack_event_index = stack.events.size()
 	return true
+
+
+func _restore_failure(reason: String) -> bool:
+	last_restore_error = reason
+	return false

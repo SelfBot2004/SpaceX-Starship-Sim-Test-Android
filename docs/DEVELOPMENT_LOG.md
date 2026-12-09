@@ -450,3 +450,10 @@ User requirement: every new AI session/context reset must read the live handover
 - Commit [b41c1d8](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/b41c1d8216f3ae3e1d8ad81cb6a059d4ee2ee8db) raises only Apollo16 S-II altitude_gain to0.02; Earth-orbit test remains0.0005. Orbital guidance and flight-plan validation maximums now both0.02. Desired radial-speed command remains capped250m/s. Test assertion updated.
 - CI #1158 showed gain0.0025 reached141.35km at S-II cutoff, still below174.161km. New gain is game-tuned and awaits CI; no propulsion values or event times changed.
 - CI #1159 /48428172689 was in progress at Initialize containers when this documentation checkpoint began; it may be superseded by the handover update. No result claimed.
+
+
+## 2026-12-09 — CI #1159 snapshot restore failure; diagnostic instrumentation
+
+- CI #1159 / run48428172689 passed handover gate and early focused tests but failed integrated flight execution on Apollo plan/vehicle snapshot, launch-frame metadata, Saturn V three-stage snapshot and detached-stage persistence assertions.
+- The ordinary FlightPlan JSON round-trip tests passed, and Apollo S-II gain0.02 is within both controller and plan-validator max0.02. Therefore the prior assumption that the validator bound alone caused the simulator restore failure is not established.
+- Added last_restore_error to FlightSimulator.from_dict with component-specific failure reasons and a direct FlightPlan.from_dict test. Next CI will identify the exact rejecting component. No flight physics changes in this diagnostic patch.
