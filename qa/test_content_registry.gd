@@ -26,6 +26,10 @@ func _run() -> void:
 	var saturn_simulator = Simulator.new()
 	_check(saturn_simulator.configure_catalog_content("saturn.saturn_v", saturn_runtime.get("runtime", {}), saturn_pad, str(saturn_profile.id), saturn_profile.features, saturn_pack_versions), "Saturn V configures its researched assembly at Kennedy LC-39A")
 	_check(saturn_simulator.selected_launchpad_id == "saturn.kennedy_lc39a" and saturn_simulator.stack.stages.size() == 4, "Saturn V live stack retains its Kennedy launch site and Apollo payload")
+	var sic_runtime_stage = saturn_simulator.stack.stages[0]
+	_check(is_equal_approx(sic_runtime_stage.thrust_sea_level_n, 34360000.0), "S-IC runtime uses Apollo 16 liftoff thrust at sea level")
+	_check(is_equal_approx(sic_runtime_stage.thrust_vacuum_n, 38881905.13899203), "S-IC runtime preserves five-engine F-1 vacuum thrust separately")
+	_check(is_equal_approx(sic_runtime_stage.specific_impulse_sea_level_s, 265.4) and is_equal_approx(sic_runtime_stage.specific_impulse_s, 304.1), "F-1 runtime keeps sea-level and vacuum specific impulse conditions separate")
 	_check(saturn_profile.features.has("base.feature.flight_plan") and saturn_profile.features.has("base.feature.orbital_guidance"), "Saturn V Apollo profile enables flight planning and orbital guidance")
 	_check(saturn_simulator.flight_plan.plan_id == "saturn.apollo16_lunar_mission" and saturn_simulator.flight_plan.steps.size() == 16, "Saturn V automatically loads the 16-step Apollo 16 parking-orbit and translunar-injection mission plan")
 	_check(str(saturn_simulator.flight_plan.steps[10].get("action", "")) == "COAST" and is_equal_approx(float(saturn_simulator.flight_plan.steps[10].get("duration_s", 0.0)), 9217.0) and is_equal_approx(float(saturn_simulator.flight_plan.steps[10].get("time_scale", 0.0)), 200.0), "Apollo 16 plan includes the researched S-IVB parking-orbit coast")
@@ -44,6 +48,88 @@ func _run() -> void:
 	_check(is_equal_approx(saturn_simulator.stack.stages[0].height_m, 42.1) and saturn_simulator.stack.stages[2].attached_component_dimensions.size() == 1, "Saturn V visual geometry survives conversion into VehicleStage runtime objects")
 	var saturn_restored = Simulator.new()
 	_check(saturn_restored.from_dict(saturn_simulator.to_dict()) and is_equal_approx(saturn_restored.stack.stages[0].height_m, 42.1), "Saturn V geometry metadata persists across flight snapshots")
+ 
+	var saturn_mission_simulator = Simulator.new()
+	_check(saturn_mission_simulator.configure_catalog_content("saturn.saturn_v", saturn_runtime.get("runtime", {}), saturn_pad, str(saturn_profile.id), saturn_profile.features, saturn_pack_versions), "Fresh Saturn V simulator loads the Apollo 16 mission profile")
+	_check(saturn_mission_simulator.start_plan(), "Apollo 16 end-to-end mission plan starts")
+	var saturn_mission_trace: Array[Dictionary] = []
+	var last_saturn_mission_step := -1
+	for tick in range(30000):
+		saturn_mission_simulator.step(0.1)
+		if saturn_mission_simulator.current_step_index != last_saturn_mission_step:
+			var active_saturn_stage = saturn_mission_simulator.stack.active_stage()
+			var step_id := ""
+			if saturn_mission_simulator.current_step_index < saturn_mission_simulator.flight_plan.steps.size():
+				step_id = str(saturn_mission_simulator.flight_plan.steps[saturn_mission_simulator.current_step_index].get("id", ""))
+			saturn_mission_trace.append({
+				"time_s": saturn_mission_simulator.vehicle.simulation_time_s,
+				"step_index": saturn_mission_simulator.current_step_index,
+				"step_id": step_id,
+				"altitude_m": saturn_mission_simulator.vehicle.position_m.y,
+				"horizontal_speed_m_s": saturn_mission_simulator.vehicle.velocity_m_s.x,
+				"vertical_speed_m_s": saturn_mission_simulator.vehicle.velocity_m_s.y,
+				"active_stage_id": active_saturn_stage.stage_id if active_saturn_stage != null else "NONE",
+				"active_stage_propellant_kg": active_saturn_stage.propellant_mass_kg if active_saturn_stage != null else 0.0
+			})
+			last_saturn_mission_step = saturn_mission_simulator.current_step_index
+		if not saturn_mission_simulator.plan_error.is_empty():
+			break
+		if not saturn_mission_simulator.plan_running:
+			break
+		var active_stage_for_fuel_check = saturn_mission_simulator.stack.active_stage()
+		if active_stage_for_fuel_check != null and active_stage_for_fuel_check.engines_ignited and active_stage_for_fuel_check.propellant_mass_kg <= 0.0:
+			break
+	var saturn_event_names: Array[String] = []
+	var saw_sic_separation := false
+	var saw_sii_separation := false
+	var saw_sivb_separation := false
+	var saw_sivb_restart := false
+	var saw_parking_orbit_coast := false
+	var completed_orbital_insertions := 0
+	for saturn_event in saturn_mission_simulator.stack.events:
+		var event_name := str(saturn_event.get("event", ""))
+		saturn_event_names.append(event_name)
+		if event_name == "STAGE_SEPARATION":
+			var separated_stage_id := str(saturn_event.get("separated_stage", ""))
+			saw_sic_separation = saw_sic_separation or separated_stage_id == "stage.saturn_v.s_ic"
+			saw_sii_separation = saw_sii_separation or separated_stage_id == "stage.saturn_v.s_ii"
+			saw_sivb_separation = saw_sivb_separation or separated_stage_id == "stage.saturn_v.s_ivb"
+		if event_name == "ENGINE_RESTART" and str(saturn_event.get("stage_id", "")) == "stage.saturn_v.s_ivb":
+			saw_sivb_restart = true
+		if event_name == "COAST_COMPLETE":
+			saw_parking_orbit_coast = true
+		if event_name == "ORBITAL_INSERTION_COMPLETE":
+			completed_orbital_insertions += 1
+	var final_saturn_stage = saturn_mission_simulator.stack.active_stage()
+	var saturn_payload_active := saturn_mission_simulator.stack.active_stage_index == 3 and final_saturn_stage != null and final_saturn_stage.stage_role == "payload"
+	var saturn_mission_complete := not saturn_mission_simulator.plan_running and saturn_mission_simulator.plan_error.is_empty() and saturn_mission_simulator.current_step_index == saturn_mission_simulator.flight_plan.steps.size() - 1
+	var saturn_mission_report := {
+		"mission_complete": saturn_mission_complete,
+		"current_step_index": saturn_mission_simulator.current_step_index,
+		"step_count": saturn_mission_simulator.flight_plan.steps.size(),
+		"plan_error": saturn_mission_simulator.plan_error,
+		"simulation_time_s": saturn_mission_simulator.vehicle.simulation_time_s,
+		"altitude_m": saturn_mission_simulator.vehicle.position_m.y,
+		"velocity_m_s": [saturn_mission_simulator.vehicle.velocity_m_s.x, saturn_mission_simulator.vehicle.velocity_m_s.y],
+		"active_stage_id": final_saturn_stage.stage_id if final_saturn_stage != null else "NONE",
+		"payload_active": saturn_payload_active,
+		"s_ivb_restart_count": saturn_mission_simulator.stack.stages[2].engine_restart_count,
+		"saw_sic_separation": saw_sic_separation,
+		"saw_sii_separation": saw_sii_separation,
+		"saw_sivb_separation": saw_sivb_separation,
+		"saw_sivb_restart": saw_sivb_restart,
+		"saw_parking_orbit_coast": saw_parking_orbit_coast,
+		"orbital_insertions_completed": completed_orbital_insertions,
+		"events": saturn_event_names,
+		"trace": saturn_mission_trace
+	}
+	print("SATURN_V_APOLLO16_MISSION_REPORT=" + JSON.stringify(saturn_mission_report))
+	_check(saw_sic_separation and saw_sii_separation and saw_sivb_separation, "Apollo 16 mission executes all three Saturn V stage separations")
+	_check(saw_parking_orbit_coast and completed_orbital_insertions >= 2, "Apollo 16 mission completes parking orbit insertion, coast and TLI")
+	_check(saw_sivb_restart and saturn_mission_simulator.stack.stages[2].engine_restart_count == 1, "Apollo 16 mission performs one valid S-IVB restart for TLI")
+	_check(saturn_payload_active, "Apollo 16 mission separates the spacecraft payload from S-IVB")
+	_check(saturn_mission_complete, "Apollo 16 Saturn V mission reaches its final cutoff with no plan error")
+
 
 	_check(registry.rocket_ids().has("base.starship_super_heavy"), "Base Starship/Super Heavy rocket is registered")
 	var pads: Array[String] = registry.launchpad_ids_for_rocket("base.starship_super_heavy")

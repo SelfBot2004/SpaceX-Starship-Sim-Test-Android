@@ -203,3 +203,10 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 
 - Run [#1093 / 48204356187](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48204356187), commit `2605817875400309ef1f514b998ab5d8fd2e3566`: handover gate PASSED; all checks through orbital guidance PASSED; booster recovery guidance test FAILED one assertion; subsequent checks skipped.
 - The failing input altitude (28 km) was above the controller's calculated landing threshold (~25.6 km). The test expected LANDING too early. Fixture corrected to 24 km; rerun pending. This run does not validate the integrated booster recovery.
+
+
+## 2026-12-09 — Saturn V runtime-condition and Apollo 16 executable mission tests added
+
+- S-IC runtime assertions now verify sea-level thrust 34.360 MN, vacuum thrust 38.881905 MN, sea-level Isp 265.4 s and vacuum Isp 304.1 s on the configured VehicleStage.
+- New full Apollo 16 mission execution test checks S-IC/S-II/S-IVB separation, parking orbit, 9,217 s coast, S-IVB restart, TLI, spacecraft payload separation and final cutoff. The test emits `SATURN_V_APOLLO16_MISSION_REPORT` containing stage-transition trace and failure reason.
+- Tests are added but NOT YET AUTOMATED TESTED. Issues #28 and #29 remain OPEN until the CI run passes.

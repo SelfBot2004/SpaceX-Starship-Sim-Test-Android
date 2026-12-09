@@ -1,3 +1,12 @@
+## LATEST HANDOVER — 2026-12-09, Saturn reference and mission execution checkpoint
+
+- Parent commit: [1b2c074](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/1b2c07459ca906b4ef001f94b0df3a46063ef967), branch `development`.
+- CI #1093 on 2605817 passed the handover gate and all checks through orbital guidance, then failed one new booster guidance test fixture. The fixture used 28 km while its own calculated braking threshold was about 25.6 km; corrected to 24 km in parent commit 1b2c074. CI #1093 did not reach end-to-end mission testing. New CI verification is pending.
+- #27 remains OPEN. The dynamic braking/attitude-alignment and explicit ground-contact changes are implemented, but not yet verified in a full Starship/Super Heavy mission. Do not change catch tolerances or fuel inventory to make the test pass.
+- #28 source reconciliation: NASA Apollo 16 Press Kit reports S-IC stage liftoff thrust 34,356,850 N. NASA F-1 characteristics separately report 1,522,000 lbf sea-level and 1,748,200 lbf vacuum thrust per engine, plus 265.4 s sea-level and 304.1 s vacuum Isp. The vehicle-family catalogue already carries separate S-IC sea-level 34.360 MN and vacuum 38.881905 MN values; 38.881905 MN is the five-engine vacuum rating, not liftoff thrust. The reference dossier had a mislabeled sea-level Isp and a false unresolved thrust discrepancy. This commit corrects the dossier and catalog-only manifest, and adds live-runtime assertions. #28 remains OPEN pending CI.
+- #29: the 16-step Apollo 16 plan previously had plan-shape and manual staging assertions but no complete executable mission test. This commit adds a full simulator run that must prove S-IC/S-II/S-IVB separations, parking orbit, 9,217 s coast, S-IVB restart, TLI, spacecraft payload separation and final cutoff. It is NOT YET TESTED; issue #29 remains OPEN.
+- Next: refresh branch HEAD and inspect CI once. If the Apollo mission test fails, use its `SATURN_V_APOLLO16_MISSION_REPORT` step-transition trace to fix the first failing phase. If #27 fails, use the new booster braking/ground-contact trace. Never mark either vehicle complete from plan definitions alone.
+
 ## LATEST CHECKPOINT — 2026-12-09, post-CI #1093
 
 - Current code commit: [2605817](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/2605817875400309ef1f514b998ab5d8fd2e3566), branch `development`.

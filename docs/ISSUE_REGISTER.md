@@ -55,3 +55,15 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 
 - CI #1093 failed one newly added focused guidance assertion because the test input was 28 km while the calculated braking threshold was ~25.6 km. The controller correctly remained in ENTRY for that state; the test fixture was corrected to 24 km.
 - No end-to-end test ran in #1093. Issue #27 remains OPEN and NOT FIXED.
+
+
+## #28 — F-1 reference conditions reconciled in source data; CI pending
+
+- NASA Apollo 16 Press Kit reports S-IC stage thrust 34,356,850 N at lift-off. NASA SP-4545 Appendix C reports per-engine F-1 sea-level/vacuum thrust 1,522,000 / 1,748,200 lbf and sea-level/vacuum Isp 265.4 / 304.1 s.
+- Vehicle-family catalogue runtime already uses separate fields: 34.360 MN sea-level (rounded stage value) and 38.881905 MN vacuum (five-engine vacuum rating). The 38.881905 MN value is not the liftoff value. The dossier's comparison was invalid and its sea-level Isp label was wrong.
+- Dossier and catalog-only manifest corrected; runtime regression assertions added. No vehicle-family runtime thrust values changed. Issue remains OPEN pending CI.
+
+## #29 — Apollo 16 full mission execution test added; CI pending
+
+- Added a real simulator execution test for all 16 plan steps and required events: S-IC/S-II/S-IVB separation, parking orbit, 9,217 s coast, S-IVB restart, TLI, payload separation and final cutoff.
+- Test emits `SATURN_V_APOLLO16_MISSION_REPORT` with step transitions and final vehicle state. Issue remains OPEN until this test passes.

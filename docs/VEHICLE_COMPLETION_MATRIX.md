@@ -110,3 +110,9 @@ Starship/Super Heavy and Saturn V progress in coordinated tiered waves and must 
 - CI #1092 confirms the integrated recovery still FAILED before the new correction: booster reached ground near x=-1.39 km with approximately 94 m/s horizontal speed and residual propellant, then slid after contact. The old 39.8 km final position was post-impact drift.
 - Recovery controller's fixed 5 km relight and missing attitude/stopping-distance planning are now identified as the primary control defects. Dynamic braking and explicit ground-contact handling have been implemented but await CI.
 - Super Heavy return/catch remains FAILED / NOT AUTOMATED TESTED. Tower catch envelope is unchanged. Do not promote recovery status until the integrated test passes.
+
+
+## 2026-12-09 — Saturn V validation scope update
+
+- S-IC thrust reference conditions have been reconciled: 34.360 MN sea-level stage thrust and 38.881905 MN five-engine vacuum thrust are separate runtime fields. F-1 Isp is 265.4 s sea level / 304.1 s vacuum. Runtime assertions added; CI pending.
+- Apollo 16 full executable mission test added for parking orbit, coast, S-IVB restart, TLI and spacecraft separation. Saturn V remains IN DEVELOPMENT / NOT DEVICE TESTED until the complete test passes.

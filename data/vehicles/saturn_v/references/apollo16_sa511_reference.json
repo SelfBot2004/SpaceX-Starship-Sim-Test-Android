@@ -36,6 +36,15 @@
       "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4206/ch1.htm",
       "accessed_date": "2026-12-09",
       "evidence_class": "NASA_PUBLISHED"
+    },
+    {
+      "source_id": "nasa_f1_engine_characteristics",
+      "publisher": "NASA",
+      "title": "Remembering the Giants: Apollo Rocket Propulsion Development (NASA Monographs in Aerospace History No. 45)",
+      "pages": "Appendix C, page 106 (PDF page 107)",
+      "url": "https://www.nasa.gov/wp-content/uploads/static/history/monograph45.pdf#page=107",
+      "accessed_date": "2026-12-09",
+      "evidence_class": "NASA_PUBLISHED"
     }
   ],
   "stages": [
@@ -63,15 +72,19 @@
       "derived_propellant_mass_kg": 2114639,
       "nominal_liftoff_thrust_n": 34356850,
       "thrust_context": "Apollo 16 press-kit nominal thrust at liftoff",
-      "specific_impulse_sea_level_s": 304.1,
+      "specific_impulse_sea_level_s": 265.4,
       "evidence_class": "NASA_PUBLISHED",
       "derived_fields": [
         "derived_propellant_mass_kg = fuelled_mass_kg - dry_mass_kg"
       ],
       "notes": [
         "Five-engine cluster; one centre engine fixed and four outboard engines gimballed, per page 138.",
-        "NASA press kit reports approximately 34 MN at launch; do not substitute a higher generic F-1 rating without matching the thrust reference condition."
-      ]
+        "NASA Apollo 16 Press Kit reports 34,356,850 N stage thrust at lift-off. The catalogue retains 34,360,000 N as the rounded sea-level stage value.",
+        "NASA F-1 Engine Characteristics lists 1,522,000 lbf sea-level and 1,748,200 lbf vacuum thrust per engine, plus 265.4 s sea-level and 304.1 s vacuum specific impulse. The 38.881905 MN runtime value is the five-engine vacuum rating, not the liftoff value."
+      ],
+      "specific_impulse_vacuum_s": 304.1,
+      "nominal_vacuum_thrust_n": 38881905.13899203,
+      "vacuum_thrust_context": "Five F-1 engines × 1,748,200 lbf vacuum thrust per engine, converted to SI; not the liftoff thrust."
     },
     {
       "stage_id": "stage.saturn_v.s_ii",
@@ -162,12 +175,31 @@
   ],
   "runtime_reconciliation": [
     {
-      "field": "S-IC thrust_n",
-      "current_runtime_value": 38881905.13899203,
+      "field": "S-IC sea-level thrust",
+      "current_runtime_value": 34360000,
       "nasa_apollo16_value": 34356850,
-      "delta_n": 4525055.13899203,
-      "status": "UNRESOLVED_RUNTIME_DISCREPANCY",
-      "action": "Do not overwrite the runtime value automatically. Determine whether it is a different thrust condition or an incorrect baseline, then reconcile with a source-specific thrust map and regression test."
+      "delta_n": 3150,
+      "status": "MATCH_WITH_ROUNDING",
+      "note": "Runtime catalogue value is 34.360 MN; Apollo 16 Press Kit gives 34.35685 MN at lift-off. Difference is 0.0092%."
+    },
+    {
+      "field": "S-IC vacuum thrust",
+      "current_runtime_value": 38881905.13899203,
+      "nasa_f1_derived_value": 38881905.13899203,
+      "status": "MATCH_DERIVED",
+      "note": "Five F-1 engines × 1,748,200 lbf vacuum rating × 4.4482216152605 N/lbf."
+    },
+    {
+      "field": "S-IC sea-level specific impulse",
+      "current_runtime_value": 265.4,
+      "nasa_f1_value": 265.4,
+      "status": "MATCH"
+    },
+    {
+      "field": "S-IC vacuum specific impulse",
+      "current_runtime_value": 304.1,
+      "nasa_f1_value": 304.1,
+      "status": "MATCH"
     },
     {
       "field": "S-IC dry_mass_kg",

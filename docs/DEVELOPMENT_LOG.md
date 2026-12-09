@@ -149,3 +149,13 @@ User requirement: every new AI session/context reset must read the live handover
 - Run [#1093 / 48204356187](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48204356187) on commit `2605817875400309ef1f514b998ab5d8fd2e3566` passed the handover gate and all earlier checks through orbital guidance. The new booster guidance test failed one assertion; all later test jobs were skipped.
 - The fixture supplied 28 km altitude while its own controller output calculated a landing start altitude near 25.6 km. It incorrectly expected LANDING while the test state was still above the computed threshold.
 - Corrected the fixture to 24 km. No recovery controller, vehicle parameter, fuel quantity, or acceptance threshold was changed in this correction. Full mission validation remains pending.
+
+
+## 2026-12-09 — Saturn V F-1 reference-condition reconciliation and executable Apollo 16 QA
+
+- NASA Apollo 16 Press Kit page 139 reports S-IC stage liftoff thrust 34,356,850 N. NASA SP-4545 Appendix C reports F-1 engine ratings of 1,522,000 lbf sea level / 1,748,200 lbf vacuum and 265.4 s sea-level / 304.1 s vacuum Isp.
+- The vehicle-family catalogue already stores separate S-IC stage values: 34.360 MN sea-level (rounded from the press-kit liftoff value) and 38.881905 MN vacuum (five F-1 vacuum ratings). The 38.881905 MN value was not a sea-level value. The Apollo16 reference dossier incorrectly compared it with the press-kit liftoff value and also mislabeled 304.1 s as sea-level Isp.
+- Corrected the Saturn catalog-only manifest to expose explicit sea-level/vacuum thrust and Isp fields; corrected the reference dossier and added the NASA F-1 source. Runtime physics values in the vehicle-family catalogue were not changed.
+- Added assertions against the actual configured VehicleStage for separate S-IC thrust/Isp conditions.
+- Added a full executable Apollo 16 mission test: three stage separations, parking-orbit insertion, 9,217 s coast, one S-IVB restart, TLI, spacecraft payload separation and final cutoff. CI will produce a `SATURN_V_APOLLO16_MISSION_REPORT` with step transitions if it fails.
+- #28 and #29 remain OPEN pending CI validation; no mission completion or device result is claimed.
