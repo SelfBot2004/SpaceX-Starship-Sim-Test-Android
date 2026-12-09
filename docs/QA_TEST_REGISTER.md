@@ -269,3 +269,15 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 - `SATURN_V_APOLLO16_MISSION_REPORT`: simulation t=157.2 s; active S-IC; propellant 0 kg; altitude 80,379.7 m; velocity [1,812.8, 1,252.7] m/s; current step 2; only ENGINE_IGNITION event; no S-IC/S-II/S-IVB separations, parking orbit, restart, TLI or payload separation.
 - The report establishes that the Apollo mission is blocked before first stage separation. Root cause needs source-level diagnosis of S-IC engine/cutoff and gravity-turn control. Do not increase propellant or force staging to satisfy the test.
 - The backlog documentation task itself ran no tests.
+
+
+## 2026-12-09 — Apollo 16 engine-group cutoff implementation checkpoint (NOT RUN)
+
+- Branch: `development`
+- Implementation commit: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/df8a71ff61139467ae5935f5f33a25e0d235a8dd
+- Change: implemented timed S-IC/S-II centre and outboard engine cutoffs with persisted per-engine cutoff state, plan-event validation, simulator scheduling and telemetry.
+- Regression additions: `qa/test_vehicle_staging.gd` checks cutoff semantics, event journalling, persistence, NASA event times and engine index groups.
+- Focused test command: NOT RUN (user requested development work that does not need testing).
+- Full CI / Godot import / APK export / Galaxy A15 device suite: NOT RUN by this session. A push may trigger repository Actions automatically; this record will be amended only after an observed run result.
+- Evidence source: `data/vehicles/saturn_v/references/apollo16_sa511_reference.json`, Apollo 16 Timeline event points (137.85 s, 161.78 s, 461.77 s, 559.54 s).
+- Status: IMPLEMENTED — NOT AUTOMATED TESTED.

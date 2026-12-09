@@ -164,3 +164,9 @@ Starship/Super Heavy and Saturn V progress in coordinated tiered waves and must 
 - Apollo 16 full mission remains FAILED / IN PROGRESS: at t=157.2 s S-IC propellant was 0 kg, altitude 80.38 km, velocity 1.813 km/s horizontal / 1.253 km/s vertical, still on plan step 2 with no stage separation. See CI #1102 and issue #29. S-IC cutoff/engine sequencing and gravity-turn feasibility require diagnosis.
 - Starship/Super Heavy integrated catch remains OPEN / NOT VERIFIED; CI #1102 failed before the Starship end-to-end job.
 - A sequenced development-only implementation backlog was added in `docs/DEVELOPMENT_BACKLOG.md`. Validation remains required in deferred batches; no vehicle status is promoted by the backlog.
+
+
+## 2026-12-09 — Apollo 16 engine-group sequencing implementation
+
+- Saturn V / Apollo 16 engine sequencing: **IMPLEMENTED — NOT AUTOMATED TESTED** in [df8a71f](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/df8a71ff61139467ae5935f5f33a25e0d235a8dd). Stage data distinguishes planned engine cutoffs from failures; cutoff state persists; timed events apply NASA-published S-IC/S-II centre and outboard cutoffs and journal each event. Stage separation remains independent. No full mission, orbit, TLI or spacecraft-separation acceptance is claimed.
+- Starship / Super Heavy: unchanged in this slice; integrated booster tower catch remains OPEN #27 and NOT PROVEN. Next implementation wave returns to recovery energy/fuel budget and terminal return logic.

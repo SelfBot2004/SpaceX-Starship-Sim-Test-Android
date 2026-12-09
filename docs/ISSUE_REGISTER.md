@@ -7,7 +7,7 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 | Issue | Status | Area | Current state / next action |
 |---|---|---|---|
 | [#27](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/issues/27) | OPEN — BLOCKED | Starship/Super Heavy recovery | Parser defect fixed in faf3dc2; CI #1088 now executes the mission but records booster at [39,759 m, 0 m], 0 kg propellant and no catch; root cause investigation is next. |
-| [#28](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/issues/28) | OPEN — RESEARCH | Saturn V SA-511 S-IC thrust | Reconcile runtime 38.881905 MN against NASA press-kit 34.357 MN at liftoff. Do not change runtime until conditions are resolved. |
+| [#28](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/issues/28) | CLOSED — VERIFIED | Saturn V SA-511 S-IC thrust | CI #1097 verified the reconciled 34.356850 MN lift-off and 40.576160 MN centre-cutoff stage endpoints plus Isp interpolation. |
 | [#29](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/issues/29) | OPEN — IN PROGRESS | Saturn V Apollo 16 mission | Validate stage assembly and plan QA, then execute ascent, parking orbit, S-IVB restart, TLI and payload separation. |
 
 ## Fixed historical defects (kept for audit)
@@ -128,3 +128,10 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 
 - CI [#1102 / 48208335689](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48208335689) reached the Apollo mission execution report but failed before stage separation. At t=157.2 s, active S-IC propellant was 0 kg, altitude 80,379.7 m, velocity 1,812.8 m/s horizontal / 1,252.7 m/s vertical, current plan step 2; event list contains only ENGINE_IGNITION.
 - Next: inspect S-IC engine-group control, centre-engine cutoff scheduling, gravity-turn step and fuel accounting. Implement source-backed cutoff/engine sequence without increasing propellant or forcing staging. #29 remains OPEN.
+
+
+## #29 — Apollo 16 timed engine-group cutoff implementation (not yet verified)
+
+- Implemented plan-scheduled S-IC and S-II centre/outboard engine cutoffs from the NASA Apollo 16 timeline: 137.85 s, 161.78 s, 461.77 s and 559.54 s.
+- Cutoff state is separate from engine failure, persisted in stage snapshots and recorded as `ENGINE_GROUP_CUTOFF` events. Stage separation remains an independent plan event.
+- Regression assertions were added but not executed in this session. Issue #29 remains OPEN until CI proves the implementation and the full Apollo 16 mission executes through spacecraft separation.

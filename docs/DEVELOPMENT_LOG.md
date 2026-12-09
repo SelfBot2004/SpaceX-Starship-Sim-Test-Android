@@ -217,3 +217,15 @@ User requirement: every new AI session/context reset must read the live handover
 - The backlog explicitly separates coding from deferred validation batches. It does not waive required tests, permit weakened assertions or allow implementation to be described as verified. GitHub Actions still runs automatically when triggered by pushes.
 - Current blocking evidence from CI #1102: Apollo 16 S-IC propellant reached zero at t=157.2 s, altitude 80,379.7 m, velocity 1,812.8 m/s horizontal / 1,252.7 m/s vertical; plan remains at step 2 with no S-IC separation. Next code task is S-IC engine/cutoff sequencing and transition diagnosis, not adding fuel.
 - This was a documentation-only task; no gameplay source, data or tests changed and no tests were run in this update.
+
+
+## 2026-12-09 — Apollo 16 timed engine-group cutoff implementation (development-only checkpoint)
+
+- Starting branch: `development`; starting HEAD: `426d3be7da7c99e06de48cb7a989eea977c16f76`.
+- Implementation commit: [df8a71f](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/df8a71ff61139467ae5935f5f33a25e0d235a8dd).
+- Implemented a separate planned engine-cutoff state in `VehicleStage`, distinct from engine failures. Cutoff indices persist through stage serialization and reduce active engine count/thrust/propellant flow.
+- Added atomic engine-group cutoff journalling to `VehicleStack`; validated per-plan timed cutoff events; simulator scheduling, processed-event persistence and telemetry fields.
+- Added NASA-timeline event schedules to the Apollo 16 ascent plan: S-IC centre cutoff 137.85 s, S-IC outboards 161.78 s, S-II centre cutoff 461.77 s and S-II outboards 559.54 s. Stage separations remain separate plan actions.
+- Added static regression assertions for cutoff semantics, invalid/duplicate index rejection, save/restore and schedule values.
+- Starship/Super Heavy source and recovery logic were not changed in this slice; OPEN #27 remains unproven. Next implementation slice returns to booster recovery to keep both active vehicle programmes balanced.
+- Tests/build/APK/device checks: NOT RUN by user request. No runtime correctness is claimed. Latest pre-change CI #1103 failed in modular content registry tests; it is not evidence about this commit.

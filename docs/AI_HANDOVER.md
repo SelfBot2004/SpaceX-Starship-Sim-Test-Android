@@ -1,5 +1,25 @@
 ## LATEST HANDOVER — 2026-12-09, Apollo 16 engine-group sequencing implementation
 
+- Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch: `development`. Never merge or push to `main`.
+- Code checkpoint: [df8a71f](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/df8a71ff61139467ae5935f5f33a25e0d235a8dd), parent `426d3be7da7c99e06de48cb7a989eea977c16f76`. The current branch ref must be refreshed before further work to capture any documentation-only checkpoint after this code commit.
+- User instruction: develop implementation that does not need runtime/device testing while AFK. Do not run Godot tests, APK export, installation or device QA in this session.
+- Latest CI before the code commit: #1103 / 48209766740 on parent HEAD; FAILED at “Run modular content registry tests”. This is prior-commit evidence, not validation of the new implementation. #27 OPEN (integrated Super Heavy catch unproven); #28 CLOSED (CI #1097 verified SA-511 thrust reconciliation); #29 OPEN (Apollo mission not validated).
+- Implemented:
+  - `simulation/vehicle_stage.gd`: planned cutoff indices are separate from failed engines, affect active engine count and persist.
+  - `simulation/vehicle_stack.gd`: validates/applies engine-group cutoff and journals `ENGINE_GROUP_CUTOFF`.
+  - `simulation/flight_plan.gd`: validates timed cutoff event IDs, stage IDs, mission times and engine indices; Apollo 16 plan contains S-IC/S-II centre and outboard schedules.
+  - `simulation/flight_simulator.gd`: processes due events against the active stage, persists processed IDs and exposes cutoff indices/count in telemetry.
+  - `qa/test_vehicle_staging.gd`: added assertions for cutoff semantics, invalid/duplicate indices, persistence and NASA schedule values. NOT RUN.
+  - Backlog, development log, QA register, vehicle matrix and issue register are being updated in the documentation checkpoint.
+- NASA event points in `data/vehicles/saturn_v/references/apollo16_sa511_reference.json`: S-IC centre cutoff 137.85 s; S-IC outboard cutoff 161.78 s; S-IC/S-II separation 163.5 s; S-II centre cutoff 461.77 s; S-II outboard cutoff 559.54 s; S-II/S-IVB separation 560.5 s. Discrete event points, not continuous telemetry reconstruction.
+- Tests/build/APK/device validation: NOT RUN by user request. Do not claim code works until focused staging and full mission tests run.
+- Known issue: prior CI #1103 failed in modular content registry tests. Inspect the complete workflow job log before diagnosing or changing it; do not assume it is related to cutoff implementation.
+- Next exact implementation task: return to OPEN #27 and develop physically constrained Super Heavy recovery energy/fuel budget and tower-relative terminal return logic using existing telemetry, without invented fuel or relaxed catch tolerances. Then update all records. Keep Starship and Saturn V moving in balanced waves; neither enters joint QA alone.
+- Repository map: `simulation/` owns physics/guidance/staging; `qa/` owns Godot tests; `data/vehicles/saturn_v/` contains SA-511 research; `data/content_packs/saturn/` supplies runtime stages; `docs/DEVELOPMENT_BACKLOG.md` is the queue; `docs/AI_HANDOVER.md` is the live job sheet; `.github/workflows/android-ci.yml` runs CI.
+- Ten-minute check-ins apply during an actively running session; autonomous background wake-ups after app/session closure cannot be guaranteed.
+
+## LATEST HANDOVER — 2026-12-09, Apollo 16 engine-group sequencing implementation
+
 - Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; working branch: `development`. Never merge or push to `main`.
 - Starting HEAD: `426d3be7da7c99e06de48cb7a989eea977c16f76`. Refresh the branch ref after this checkpoint to obtain its commit SHA.
 - User instruction: implement development work that does not need runtime/device testing while AFK. Do not run Godot tests, APK export, installation or device QA in this session.

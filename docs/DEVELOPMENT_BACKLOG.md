@@ -19,8 +19,8 @@
 **Priority:** P0 · **Status:** IN PROGRESS · **Issue:** [#29](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/issues/29)
 
 - [ ] Correct S-IC powered ascent and stage transition. Current CI #1102 reached t=157.2 s with S-IC propellant at zero, altitude 80,379.7 m and velocity 1,812.8 m/s horizontal / 1,252.7 m/s vertical, still at plan step 2. No S-IC separation event occurred.
-- [ ] Implement source-backed S-IC centre-engine cutoff scheduling (published nominal event ~137.85 s) separately from stage separation.
-- [ ] Implement source-backed S-II centre-engine cutoff scheduling (~461.77 s) and engine-group sequencing.
+- [x] Implement source-backed S-IC centre-engine and outboard-engine cutoff scheduling (137.85 s / 161.78 s) separately from stage separation — IMPLEMENTED, NOT AUTOMATED TESTED.
+- [x] Implement source-backed S-II centre-engine and outboard-engine cutoff scheduling (461.77 s / 559.54 s) and engine-group sequencing — IMPLEMENTED, NOT AUTOMATED TESTED.
 - [ ] Complete S-II insertion and S-IVB circularisation without staging on altitude alone.
 - [ ] Implement the S-IVB parking-orbit coast, restart, TLI burn, post-TLI coast and CSM/LM payload separation.
 - [ ] Preserve mission event timestamps and telemetry as discrete sourced reference points; do not fabricate continuous historical telemetry.
@@ -177,3 +177,10 @@ These are deliberately separate from implementation work. They must eventually r
 ## Current immediate next coding task
 
 Start with **Wave 1 / Task 1: Apollo 16 S-IC powered ascent and centre-engine cutoff**. The latest CI report shows S-IC propellant exhausted before the current gravity-turn step completed; the mission is blocked before S-IC/S-II separation. Inspect the current engine-group and plan-step code, implement the published cutoff/engine sequence as an explicit mission event, and retain the physical fuel/mass model. Do not simply increase propellant, force stage separation or change acceptance values.
+
+
+### 2026-12-09 implementation checkpoint — Apollo engine-group cutoff scheduling
+- Implemented distinct planned engine cutoffs (not engine failures), persisted cutoff-engine indices, stack event journalling, telemetry exposure and mission-plan scheduling for SA-511.
+- NASA Apollo 16 event points: S-IC centre cutoff 137.85 s, S-IC outboard cutoff 161.78 s; S-II centre cutoff 461.77 s, S-II outboard cutoff 559.54 s. Stage separation remains separately sequenced at 163.5 s and 560.5 s.
+- Regression assertions were added for cutoff semantics, persistence and schedule values. They have NOT been executed in this development-only session.
+- Next: continue Saturn V S-IC/S-II trajectory and engine sequencing work, then return to balanced Starship recovery implementation; run paired vehicle QA only after this implementation wave.
