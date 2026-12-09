@@ -287,3 +287,13 @@ User requirement: every new AI session/context reset must read the live handover
 - Recovery lower-bound budget now subtracts controller-estimated attitude turn time from the no-thrust ballistic descent window. Boostback uses the horizontal attitude target, entry uses flight-path alignment, and landing uses the powered braking vector.
 - Remaining model limitations: constant rate-limit turn estimate only; no attitude acceleration/transient, powered trajectory integration, grid-fin lift/wind, tower-relative positional steering or validated landing reserve. Advisory only, no controller/abort changes.
 - Added regression assertion in `qa/test_booster_recovery_guidance.gd`; NOT RUN. CI #1124 / 48214574155 was PENDING on 404e942 at log update.
+
+
+## 2026-12-09 — Orbital ascent radial-thrust feasibility correction
+
+- Source commit: [4f338cd](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/4f338cd1ea619e1079ae5c52717e05b071dfc2e4); regression commit: [c475b4e](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/c475b4e6663b14752bc9b1b5e79e4dbb5536c6ad).
+- In non-prograde orbital insertion, the controller now retains the raw radial acceleration request but clamps the applied radial thrust to zero when negative. Pitch and throttle are computed from the feasible tangential/radial command; negative radial demand therefore cannot command the powered vehicle below the local horizon. TLI prograde logic remains unchanged.
+- Added regression assertions for positive-radial orbit raising, upper-hemisphere pitch, high-vertical-speed S-II radial saturation, and separation of requested versus applied radial acceleration.
+- No mission schedule, historical event time, mission acceptance threshold, vehicle mass/fuel or catch tolerance was changed.
+- No manual tests, Godot import, build, APK export/install or device QA were run. CI #1133 / 48218460614 on the intermediate source commit was CANCELLED; CI #1134 / 48218495723 on the test commit was IN PROGRESS when checked. Automated validation remains pending.
+- Apollo 16 issue #29 remains OPEN / NOT VALIDATED; Super Heavy issue #27 remains OPEN / NOT FIXED. The controller correction is implemented but not yet proven to restore the historical S-II cutoff state.
