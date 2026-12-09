@@ -304,3 +304,11 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 - Focused test NOT RUN by user request. Full CI/Godot import/APK export/device suite NOT RUN by this session.
 - Automatic CI #1110 / 48212101426 observed IN PROGRESS on the implementation commit; #1107–#1109 were cancelled after subsequent pushes.
 - Status: IMPLEMENTED — NOT AUTOMATED TESTED; diagnostic only, not a recovery fix.
+
+
+## 2026-12-09 — Apollo 16 schedule placement correction (NOT RUN)
+
+- Commit: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/c43aa808096b9721e3e10cd07e482bfc72be9839
+- Static review found Apollo event cutoffs had been placed in the Saturn V Earth-orbit test plan. They are now attached to the Apollo 16 lunar plan; Earth-orbit test plan is restored without Apollo-specific event timestamps.
+- Focused and full tests NOT RUN by user request. CI #1112 / 48212488279 observed IN PROGRESS on this commit.
+- Status: SOURCE CORRECTED — NOT AUTOMATED TESTED.

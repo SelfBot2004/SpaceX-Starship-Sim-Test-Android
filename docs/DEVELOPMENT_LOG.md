@@ -253,3 +253,11 @@ User requirement: every new AI session/context reset must read the live handover
 - Added forecast and terminal-budget assertions in `qa/test_booster_recovery_guidance.gd`. Tests/build/APK/device checks NOT RUN by user request.
 - CI #1110 / 48212101426 was observed IN PROGRESS on code commit 7c4ab9b; #1107–#1109 were cancelled as later pushes superseded them. No test result is claimed.
 - Issue #27 remains OPEN / NOT FIXED; issue thread updated with the model boundary. Saturn V issue #29 remains OPEN / not mission-validated.
+
+
+## 2026-12-09 — Apollo 16 engine cutoff schedule placement correction
+
+- Starting HEAD: `3ca0c76ce3e684e48309a4f78459db46e07bafbe`.
+- Static review found the prior duplicate-anchor edit had placed the NASA Apollo 16 engine cutoff schedules in the separate Saturn V Earth-orbit test plan. Corrected in [c43aa80](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/c43aa808096b9721e3e10cd07e482bfc72be9839): removed Apollo-specific schedules from the Earth-orbit test plan and placed them in the Apollo 16 lunar mission plan.
+- Existing `qa/test_vehicle_staging.gd` assertions inspect the Apollo 16 plan's S-IC/S-II ascent steps, so the correction restores alignment between implementation and regression fixtures.
+- No tests/build/APK/device validation run. CI #1112 / 48212488279 observed IN PROGRESS on this correction commit; no result claimed.

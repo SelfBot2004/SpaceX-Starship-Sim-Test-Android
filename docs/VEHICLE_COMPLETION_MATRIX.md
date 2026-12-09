@@ -184,3 +184,8 @@ Starship/Super Heavy and Saturn V progress in coordinated tiered waves and must 
 - Starship / Super Heavy: **PARTIAL — IMPLEMENTED, NOT AUTOMATED TESTED**. Added bounded ballistic no-thrust forecast and advisory terminal-velocity propellant lower bound. Reports predicted downrange miss but explicitly does not claim positional control, powered trajectory feasibility or landing reserve. Issue #27 remains OPEN / NOT FIXED.
 - Saturn V / Apollo 16: timed S-IC/S-II centre and outboard cutoffs remain IMPLEMENTED — NOT AUTOMATED TESTED. Issue #29 remains OPEN.
 - Neither vehicle is ready for joint QA.
+
+
+## 2026-12-09 — Apollo 16 schedule placement correction
+
+- Apollo 16 timed engine cutoffs are now attached to the lunar mission plan rather than the separate Earth-orbit test plan in [c43aa80](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/c43aa808096b9721e3e10cd07e482bfc72be9839). Status remains IMPLEMENTED — NOT AUTOMATED TESTED.

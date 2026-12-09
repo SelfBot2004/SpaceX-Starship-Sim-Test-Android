@@ -149,3 +149,9 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 - [7c4ab9b](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/7c4ab9b977cec9a566ddafe5d05d7422b8562a47) adds a bounded 2D no-thrust descent forecast using atmosphere drag, gravity and local curvature, plus a terminal-velocity propellant lower bound using actual mass/propellant/Isp and available recovery-cluster thrust/count.
 - Reports predicted downrange miss and does not claim positional control. Excludes grid-fin lift, wind, attitude-dependent aerodynamics, powered trajectory optimisation and validated landing reserve.
 - Assertions added but NOT RUN. #27 remains OPEN / NOT FIXED. Continue towards trajectory-wide reserve and evidence-based ocean-divert feasibility; do not auto-abort until validated.
+
+
+## #29 — Apollo cutoff schedule placement correction
+
+- Static review identified and corrected a duplicate-anchor placement error in [c43aa80](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/c43aa808096b9721e3e10cd07e482bfc72be9839): the four Apollo 16 cutoff events now reside in the Apollo 16 lunar plan, not the separate Saturn V Earth-orbit test plan.
+- No test result exists. #29 remains OPEN pending focused staging and full mission execution.

@@ -1,3 +1,14 @@
+## LATEST HANDOVER — 2026-12-09, Apollo 16 event placement corrected
+
+- Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.
+- Source correction: [c43aa80](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/c43aa808096b9721e3e10cd07e482bfc72be9839), parent `3ca0c76ce3e684e48309a4f78459db46e07bafbe`.
+- Static review found the previous cutoff schedule had been attached to the separate Saturn V Earth-orbit test plan due to a duplicate string anchor. Corrected: Earth-orbit test plan no longer contains Apollo-specific engine events; Apollo 16 lunar mission now contains S-IC centre/outboard cutoffs at 137.85/161.78 s and S-II centre/outboard cutoffs at 461.77/559.54 s. Existing regression assertions target these Apollo plan steps.
+- No tests/build/APK/device checks run. Source correction remains NOT AUTOMATED TESTED.
+- Latest automatic CI #1112 / 48212488279 was IN PROGRESS on c43aa80; no result claimed.
+- Next Saturn task: make separation/ignition sequencing align with the remaining NASA event points without weakening orbital/velocity acceptance. Next Starship task: extend recovery budget/forecast and explicit divert feasibility. Keep both vehicle programmes active in parallel.
+- Prior Starship recovery diagnostics: [7c4ab9b](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/7c4ab9b977cec9a566ddafe5d05d7422b8562a47). Issue #27 OPEN / NOT FIXED; #29 OPEN / not mission-validated.
+- User requested development that does not need testing; no manual tests are to be run. No autonomous background work can be guaranteed after app/session closure.
+
 ## LATEST HANDOVER — 2026-12-09, Apollo 16 plan-target correction
 
 - Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.

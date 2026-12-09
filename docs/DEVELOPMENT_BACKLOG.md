@@ -198,3 +198,9 @@ Start with **Wave 1 / Task 1: Apollo 16 S-IC powered ascent and centre-engine cu
 - Added an advisory lower-bound propellant estimate to correct forecast terminal velocity, using actual dry mass, remaining propellant, Isp and available recovery-cluster thrust/count. Reports predicted downrange error and explicitly does not claim position is controlled.
 - Model omits lift/grid-fin control, wind, attitude-dependent drag, powered trajectory optimisation and a validated landing reserve. It is diagnostic only; no automatic abort/throttle/catch-tolerance change.
 - Regression assertions added but NOT RUN. Continue trajectory budget refinement and Saturn V implementation in parallel.
+
+
+### 2026-12-09 static-review correction — Apollo event schedule placement
+- Corrected the duplicate-anchor placement error: NASA Apollo 16 S-IC/S-II engine cutoff events now belong to `configure_saturn_v_apollo16_lunar_mission()`, not the separate Saturn V Earth-orbit test plan.
+- Existing staging regression assertions already target the Apollo 16 plan's steps 2 and 5. This correction aligns plan data with those assertions.
+- No tests or runtime checks were run; correction is NOT AUTOMATED TESTED.
