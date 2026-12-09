@@ -1,0 +1,224 @@
+{
+  "schema_version": 1,
+  "dossier_id": "saturn_v.apollo16_sa511",
+  "title": "Saturn V SA-511 — Apollo 16 launch vehicle reference baseline",
+  "vehicle": {
+    "family_id": "saturn",
+    "variant_id": "saturn.saturn_v",
+    "mission": "Apollo 16",
+    "serial": "SA-511",
+    "configuration_date": "1972-03-22"
+  },
+  "evidence_policy": {
+    "units": "SI",
+    "evidence_classes": [
+      "NASA_PUBLISHED",
+      "DERIVED_FROM_NASA_PUBLISHED",
+      "UNRESOLVED_RUNTIME_DISCREPANCY"
+    ],
+    "note": "NASA press-kit values are nominal Apollo configuration values and may vary slightly with pre-launch configuration. Press-kit dry and propellant masses exclude frost and miscellaneous small items; stage interfaces and Instrument Unit are separately accounted for below."
+  },
+  "sources": [
+    {
+      "source_id": "nasa_apollo16_press_kit_1972",
+      "publisher": "NASA",
+      "title": "Apollo 16 Press Kit",
+      "publication_date": "1972-03-22",
+      "pages": "138-139 (PDF page labels)",
+      "url": "https://science.nasa.gov/wp-content/uploads/2023/09/Apollo_16.pdf",
+      "accessed_date": "2026-12-09",
+      "evidence_class": "NASA_PUBLISHED"
+    },
+    {
+      "source_id": "nasa_saturn_v_history_sp4206_ch1",
+      "publisher": "NASA",
+      "title": "Stages to Saturn — Chapter 1",
+      "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4206/ch1.htm",
+      "accessed_date": "2026-12-09",
+      "evidence_class": "NASA_PUBLISHED"
+    }
+  ],
+  "stages": [
+    {
+      "stage_id": "stage.saturn_v.s_ic",
+      "name": "S-IC",
+      "height_m": 42.1,
+      "diameter_m": 10.1,
+      "engines": {
+        "type": "F-1",
+        "count": 5
+      },
+      "propellants": [
+        {
+          "name": "Liquid oxygen",
+          "volume_l": 1300900
+        },
+        {
+          "name": "RP-1 kerosene",
+          "volume_l": 802420
+        }
+      ],
+      "dry_mass_kg": 130641,
+      "fuelled_mass_kg": 2245280,
+      "derived_propellant_mass_kg": 2114639,
+      "nominal_liftoff_thrust_n": 34356850,
+      "thrust_context": "Apollo 16 press-kit nominal thrust at liftoff",
+      "specific_impulse_sea_level_s": 304.1,
+      "evidence_class": "NASA_PUBLISHED",
+      "derived_fields": [
+        "derived_propellant_mass_kg = fuelled_mass_kg - dry_mass_kg"
+      ],
+      "notes": [
+        "Five-engine cluster; one centre engine fixed and four outboard engines gimballed, per page 138.",
+        "NASA press kit reports approximately 34 MN at launch; do not substitute a higher generic F-1 rating without matching the thrust reference condition."
+      ]
+    },
+    {
+      "stage_id": "stage.saturn_v.s_ii",
+      "name": "S-II",
+      "height_m": 24.8,
+      "diameter_m": 10.1,
+      "engines": {
+        "type": "J-2",
+        "count": 5
+      },
+      "propellants": [
+        {
+          "name": "Liquid oxygen",
+          "volume_l": 340270
+        },
+        {
+          "name": "Liquid hydrogen",
+          "volume_l": 1033300
+        }
+      ],
+      "dry_mass_kg": 37820,
+      "fuelled_mass_kg": 505750,
+      "derived_propellant_mass_kg": 467930,
+      "nominal_thrust_n": 5150000,
+      "thrust_context": "Apollo 16 press-kit nominal stage thrust",
+      "evidence_class": "NASA_PUBLISHED",
+      "derived_fields": [
+        "derived_propellant_mass_kg = fuelled_mass_kg - dry_mass_kg"
+      ],
+      "notes": [
+        "Four outboard engines gimballed; centre engine fixed, per page 138.",
+        "Interstage dry mass of 4581 kg is separately listed in the press kit and is included in the current runtime S-II dry-mass aggregate."
+      ]
+    },
+    {
+      "stage_id": "stage.saturn_v.s_ivb",
+      "name": "S-IVB",
+      "height_m": 18.1,
+      "diameter_m": 6.6,
+      "engines": {
+        "type": "J-2",
+        "count": 1
+      },
+      "propellants": [
+        {
+          "name": "Liquid oxygen",
+          "volume_l": 77590
+        },
+        {
+          "name": "Liquid hydrogen",
+          "volume_l": 243000
+        }
+      ],
+      "dry_mass_kg": 11340,
+      "fuelled_mass_kg": 118161,
+      "derived_propellant_mass_kg": 106821,
+      "nominal_thrust_n": 920000,
+      "maximum_thrust_n": 1010000,
+      "thrust_context": "920 kN nominal specification in table; 1.01 MN maximum-thrust statement in narrative; retain separate context",
+      "restart_capable": true,
+      "evidence_class": "NASA_PUBLISHED",
+      "derived_fields": [
+        "derived_propellant_mass_kg = fuelled_mass_kg - dry_mass_kg"
+      ],
+      "notes": [
+        "S-IVB J-2 is restartable in Earth orbit, per page 138.",
+        "Interstage dry mass 3674 kg and Instrument Unit mass 2040 kg are separate press-kit items; current runtime aggregate combines them with S-IVB dry mass."
+      ]
+    }
+  ],
+  "instrument_unit": {
+    "diameter_m": 6.6,
+    "height_m": 0.9,
+    "mass_kg": 2040,
+    "evidence_class": "NASA_PUBLISHED"
+  },
+  "interstages": [
+    {
+      "between": "S-IC/S-II",
+      "mass_kg": 4581,
+      "evidence_class": "NASA_PUBLISHED"
+    },
+    {
+      "between": "S-II/S-IVB",
+      "mass_kg": 3674,
+      "evidence_class": "NASA_PUBLISHED"
+    }
+  ],
+  "runtime_reconciliation": [
+    {
+      "field": "S-IC thrust_n",
+      "current_runtime_value": 38881905.13899203,
+      "nasa_apollo16_value": 34356850,
+      "delta_n": 4525055.13899203,
+      "status": "UNRESOLVED_RUNTIME_DISCREPANCY",
+      "action": "Do not overwrite the runtime value automatically. Determine whether it is a different thrust condition or an incorrect baseline, then reconcile with a source-specific thrust map and regression test."
+    },
+    {
+      "field": "S-IC dry_mass_kg",
+      "current_runtime_value": 130641,
+      "source_component_value": 130641,
+      "status": "MATCH"
+    },
+    {
+      "field": "S-IC propellant_mass_kg",
+      "current_runtime_value": 2114639,
+      "source_derived_value": 2114639,
+      "status": "MATCH_DERIVED"
+    },
+    {
+      "field": "S-II dry_mass_kg",
+      "current_runtime_value": 42401,
+      "source_component_sum_kg": 42401,
+      "status": "MATCH_INCLUDES_INTERSTAGE",
+      "note": "37,820 kg stage dry mass + 4,581 kg S-IC/S-II interstage."
+    },
+    {
+      "field": "S-II propellant_mass_kg",
+      "current_runtime_value": 467930,
+      "source_derived_value": 467930,
+      "status": "MATCH_DERIVED"
+    },
+    {
+      "field": "S-IVB dry_mass_kg",
+      "current_runtime_value": 17054,
+      "source_component_sum_kg": 17054,
+      "status": "MATCH_INCLUDES_INTERSTAGE_AND_IU",
+      "note": "11,340 kg S-IVB dry + 3,674 kg interstage + 2,040 kg Instrument Unit."
+    },
+    {
+      "field": "S-IVB propellant_mass_kg",
+      "current_runtime_value": 106821,
+      "source_derived_value": 106821,
+      "status": "MATCH_DERIVED"
+    }
+  ],
+  "mission_sequence": {
+    "profile_id": "saturn.apollo16_lunar_mission",
+    "reference_sequence": [
+      "S-IC ascent and separation",
+      "S-II ascent and separation",
+      "S-IVB first burn to parking orbit",
+      "S-IVB cutoff and parking-orbit coast",
+      "S-IVB restart and translunar injection",
+      "spacecraft separation"
+    ],
+    "numeric_telemetry_status": "not_digitised",
+    "note": "This is a phase sequence, not a digitised time history. Do not invent event timestamps or claim a validated trajectory from this dossier."
+  }
+}
