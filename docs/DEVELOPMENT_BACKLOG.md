@@ -184,3 +184,10 @@ Start with **Wave 1 / Task 1: Apollo 16 S-IC powered ascent and centre-engine cu
 - NASA Apollo 16 event points: S-IC centre cutoff 137.85 s, S-IC outboard cutoff 161.78 s; S-II centre cutoff 461.77 s, S-II outboard cutoff 559.54 s. Stage separation remains separately sequenced at 163.5 s and 560.5 s.
 - Regression assertions were added for cutoff semantics, persistence and schedule values. They have NOT been executed in this development-only session.
 - Next: continue Saturn V S-IC/S-II trajectory and engine sequencing work, then return to balanced Starship recovery implementation; run paired vehicle QA only after this implementation wave.
+
+
+### 2026-12-09 implementation checkpoint — Super Heavy recovery fuel-budget diagnostics
+- Added an ideal rocket-equation budget helper using actual detached-booster dry mass, remaining propellant and specific impulse.
+- Recovery guidance now reports available delta-v, requested delta-v for the current guidance correction, estimated propellant for that correction and propellant margin. The simulator records this in booster telemetry.
+- Diagnostic scope is deliberately limited to the current correction. It is not a trajectory-wide reserve or catch-feasibility proof; it excludes full-coast gravity losses, aerodynamic assistance and engine transients. No control gating, extra fuel or catch-tolerance change was introduced.
+- Regression assertions were added but NOT RUN. Next: extend the advisory budget to trajectory-wide return feasibility, then design explicit evidence-based abort/divert decisions.

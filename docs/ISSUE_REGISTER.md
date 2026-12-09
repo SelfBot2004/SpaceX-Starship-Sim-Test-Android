@@ -135,3 +135,10 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 - Implemented plan-scheduled S-IC and S-II centre/outboard engine cutoffs from the NASA Apollo 16 timeline: 137.85 s, 161.78 s, 461.77 s and 559.54 s.
 - Cutoff state is separate from engine failure, persisted in stage snapshots and recorded as `ENGINE_GROUP_CUTOFF` events. Stage separation remains an independent plan event.
 - Regression assertions were added but not executed in this session. Issue #29 remains OPEN until CI proves the implementation and the full Apollo 16 mission executes through spacecraft separation.
+
+
+## #27 — Super Heavy recovery fuel-budget diagnostic implementation (NOT FIXED)
+
+- [46cef23](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/46cef236b4bed40d743274c7aaca537ad5f72d3a) adds an ideal rocket-equation diagnostic using actual detached-booster dry mass, propellant and Isp. The current guidance correction's delta-v and estimated propellant are exposed in telemetry.
+- This is advisory and current-correction-only; it does not yet account for the full return trajectory, coast gravity losses, drag assistance, engine transients or a landing reserve. It does not change recovery controls or prove a catch.
+- Regression assertions were added but NOT RUN. #27 remains OPEN / NOT FIXED. Next: implement a trajectory-wide feasibility estimate with explicit drag, attitude slew, engine availability and landing reserve, then develop abort/divert decisions.

@@ -281,3 +281,15 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 - Full CI / Godot import / APK export / Galaxy A15 device suite: NOT RUN by this session. A push may trigger repository Actions automatically; this record will be amended only after an observed run result.
 - Evidence source: `data/vehicles/saturn_v/references/apollo16_sa511_reference.json`, Apollo 16 Timeline event points (137.85 s, 161.78 s, 461.77 s, 559.54 s).
 - Status: IMPLEMENTED — NOT AUTOMATED TESTED.
+
+
+## 2026-12-09 — Super Heavy recovery fuel-budget diagnostics (NOT RUN)
+
+- Branch: `development`
+- Implementation commit: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/46cef236b4bed40d743274c7aaca537ad5f72d3a
+- Added ideal rocket-equation diagnostics based on detached booster dry mass, remaining propellant and Isp; wired through recovery guidance and simulator telemetry.
+- Budget scope: current commanded correction only. It is advisory and does not establish whole-trajectory return feasibility or reserve sufficiency.
+- Added assertions for feasible, insufficient-propellant and invalid-input cases. Focused test NOT RUN by user request.
+- No manual Godot tests, APK export, device checks or physical Galaxy A15 validation performed.
+- Automatic CI #1106 / 48211386780 was observed IN PROGRESS on the implementation commit; outcome not yet known. CI #1104 and #1105 were cancelled by later pushes.
+- Status: IMPLEMENTED — NOT AUTOMATED TESTED.

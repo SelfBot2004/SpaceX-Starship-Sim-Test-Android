@@ -170,3 +170,10 @@ Starship/Super Heavy and Saturn V progress in coordinated tiered waves and must 
 
 - Saturn V / Apollo 16 engine sequencing: **IMPLEMENTED — NOT AUTOMATED TESTED** in [df8a71f](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/df8a71ff61139467ae5935f5f33a25e0d235a8dd). Stage data distinguishes planned engine cutoffs from failures; cutoff state persists; timed events apply NASA-published S-IC/S-II centre and outboard cutoffs and journal each event. Stage separation remains independent. No full mission, orbit, TLI or spacecraft-separation acceptance is claimed.
 - Starship / Super Heavy: unchanged in this slice; integrated booster tower catch remains OPEN #27 and NOT PROVEN. Next implementation wave returns to recovery energy/fuel budget and terminal return logic.
+
+
+## 2026-12-09 — Super Heavy recovery budget implementation
+
+- Starship / Super Heavy recovery: **PARTIAL — IMPLEMENTED, NOT AUTOMATED TESTED**. Added ideal rocket-equation diagnostics for current correction delta-v and estimated propellant, using detached booster mass/propellant/Isp; surfaced in telemetry. It is advisory only and is not a whole-flight reserve model, catch feasibility result or recovery fix. Issue #27 remains OPEN / NOT FIXED.
+- Saturn V / Apollo 16 engine sequencing: remains **IMPLEMENTED — NOT AUTOMATED TESTED** from commit df8a71f. Timed engine cutoffs are distinct from stage separation.
+- Neither vehicle is ready for joint QA; paired acceptance remains deferred.

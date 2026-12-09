@@ -229,3 +229,15 @@ User requirement: every new AI session/context reset must read the live handover
 - Added static regression assertions for cutoff semantics, invalid/duplicate index rejection, save/restore and schedule values.
 - Starship/Super Heavy source and recovery logic were not changed in this slice; OPEN #27 remains unproven. Next implementation slice returns to booster recovery to keep both active vehicle programmes balanced.
 - Tests/build/APK/device checks: NOT RUN by user request. No runtime correctness is claimed. Latest pre-change CI #1103 failed in modular content registry tests; it is not evidence about this commit.
+
+
+## 2026-12-09 — Super Heavy recovery fuel-budget diagnostic implementation
+
+- Starting branch: `development`; starting HEAD: `18014fa4fa5364a34cb62f6dd0a388b2c234ed25`.
+- Implementation commit: [46cef23](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/46cef236b4bed40d743274c7aaca537ad5f72d3a).
+- Added `simulation/recovery_fuel_budget.gd`, a pure ideal rocket-equation diagnostic using dry mass, remaining propellant and specific impulse.
+- Integrated the diagnostic into booster recovery guidance and FlightSimulator telemetry. The current metric covers the current commanded velocity correction only; it is not a trajectory-wide return budget or a guarantee of catch feasibility.
+- Added advisory budget assertions to `qa/test_booster_recovery_guidance.gd`. No controller gating, fuel increase, catch-tolerance change or abort decision was added.
+- Tests/build/APK/device checks: NOT RUN by user request. CI #1106 / 48211386780 was observed IN PROGRESS on this code commit; no result is claimed. Earlier CI #1104 and #1105 were cancelled as later pushes superseded them.
+- Issue #27 remains OPEN / NOT FIXED; issue thread updated with the implementation boundary and next work.
+- Saturn V timed engine cutoffs from [df8a71f](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/df8a71ff61139467ae5935f5f33a25e0d235a8dd) remain IMPLEMENTED — NOT AUTOMATED TESTED. Both vehicle programmes remain active and are not ready for joint QA.

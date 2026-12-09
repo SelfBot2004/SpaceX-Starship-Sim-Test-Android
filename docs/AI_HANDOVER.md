@@ -1,5 +1,18 @@
 ## LATEST HANDOVER — 2026-12-09, Super Heavy recovery fuel-budget diagnostics
 
+- Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch: `development`; never merge or push to `main`.
+- Code checkpoint: [46cef23](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/46cef236b4bed40d743274c7aaca537ad5f72d3a), parent `18014fa4fa5364a34cb62f6dd0a388b2c234ed25`. Refresh the branch ref to capture the latest docs checkpoint.
+- User instruction: develop implementation that can proceed without runtime/device testing. No manual Godot tests, APK export, installation or device QA were run.
+- Starship/Super Heavy slice: added `simulation/recovery_fuel_budget.gd`, integrated into `simulation/booster_recovery_guidance.gd`, and exposed through `simulation/flight_simulator.gd` telemetry. It calculates ideal rocket-equation available delta-v and estimated propellant for the current requested correction using actual detached booster mass, propellant and Isp. This is advisory/current-correction-only, not a full mission reserve model and does not gate/alter recovery behaviour.
+- Saturn V slice remains in [df8a71f](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/df8a71ff61139467ae5935f5f33a25e0d235a8dd): timed S-IC/S-II centre and outboard engine cutoffs; separate from stage separation.
+- Regression assertions were added for both slices; NOT RUN. No automated-tested or device-tested status is claimed.
+- CI: #1106 / 48211386780 was observed IN PROGRESS on code commit 46cef23. #1104 and #1105 were cancelled after superseding pushes. Refresh Actions before further work; no result for #1106 is claimed here.
+- Issues: #27 OPEN / NOT FIXED; the implementation comment records the diagnostic boundary. #29 OPEN; Apollo mission still not executed through payload separation. #28 CLOSED after CI #1097.
+- Next exact implementation task: extend the advisory Super Heavy budget to a trajectory-wide return-feasibility estimate using explicit atmospheric drag, attitude slew, available engine cluster, burn duration and landing reserve. Keep it advisory until validated; then implement evidence-based catch wave-off/ocean-divert. Continue Saturn V mission implementation in parallel. Do not add fuel or relax catch tolerances to force success.
+- Active-session cadence: check in at least every 10 minutes while the session remains open; autonomous background wake-ups after app closure cannot be guaranteed.
+
+## LATEST HANDOVER — 2026-12-09, Super Heavy recovery fuel-budget diagnostics
+
 - Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.
 - Starting HEAD for this implementation slice: `18014fa4fa5364a34cb62f6dd0a388b2c234ed25`.
 - User instruction: implement work that can be developed without runtime/device testing. Do not run Godot tests, APK export, installation or device QA.
