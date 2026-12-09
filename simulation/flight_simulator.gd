@@ -4,6 +4,7 @@ extends RefCounted
 
 const StackModel = preload("res://simulation/vehicle_stack.gd")
 const FlightBody = preload("res://simulation/flight_state.gd")
+const FlightModelRef = preload("res://simulation/flight_model.gd")
 const AutopilotModel = preload("res://simulation/autopilot.gd")
 const FlightPlanModel = preload("res://simulation/flight_plan.gd")
 const LandingGuidanceModel = preload("res://simulation/landing_guidance.gd")

@@ -1,3 +1,14 @@
+## LATEST HANDOVER — 2026-12-09, launch frame + S-II profile corrections
+
+- Repository https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; do not merge to main.
+- Current branch has Earth rotation constant/helper, launch-state velocity seeding from launchpad latitude, Kennedy LC-39A28.6084°, Starbase Pads1/2 25.9973°. Added `FlightModelRef` preload in simulator after CI #1149 found missing identifier. Earlier helper functions in FlightModel preserved.
+- S-II profile altitude gain changed0.0005→0.0025 (max validated0.005; desired radial speed cap remains250m/s) to address S-II cutoff108.33km vs NASA174.161km. This is a hypothesis awaiting mission CI.
+- CI #1146 failed Vehicle Staging due untyped Array literal; explicit Array[int] fixtures now used and 60s timeout/progress markers are present. CI #1147/#1148 failed Apollo mission: S-IC separation63.47km /2320m/s horizontal /732m/s vertical; S-II cutoff108.33km /6333m/s; S-IVB cutoff112.80km /7038m/s. Coast decayed to ground. S-IVB restart works. Source endpoints: S-II174.161km /6571m/s Earth-fixed; S-IVB first cutoff172.908km /7400m/s Earth-fixed.
+- CI #1149 failed startup smoke because simulator lacked the FlightModelRef preload; fixed. CI #1152 was superseded by preload correction. Await next CI.
+- Next: validate compile and all QA. If passes, inspect S-II/S-IVB trajectory report against NASA endpoints. Require parking orbit apsides stable before coast; only then TLI target319.199km /10433m/s Earth-fixed (~10840m/s inertial) and ejection14355.1s.
+- Do not alter NASA event times, mass, thrust, propellant, or QA tolerances. Starship/Super Heavy paired wave remains queued until Saturn mission verified. Issues #29/#27 remain open.
+- No local Godot/APK/device tests; CI only. No autonomous background execution.
+
 ## LATEST HANDOVER — 2026-12-09, S-II radial profile correction pending CI
 
 - Repository https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; do not merge into main.

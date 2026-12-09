@@ -448,3 +448,8 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 
 - Updated S-II orbital-guidance altitude gain from0.0005 to0.0025 to preserve a higher radial climb rate through the fixed NASA cutoff window; desired radial speed remains capped at250m/s. Controller range and profile regression updated.
 - This addresses the observed S-II cutoff altitude shortfall; no performance pass claimed until integrated mission trace confirms the174.161km endpoint.
+
+
+## 2026-12-09 — CI #1149 startup compile failure
+
+- Run [CI #1149 / 48424553569](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48424553569), commit2b100f5ac8e997468d3e00745e991a90faed5683, failed startup smoke: `FlightModelRef` was not declared in `flight_simulator.gd`. Added the missing preload constant. No simulation tests ran; follow-up CI required.

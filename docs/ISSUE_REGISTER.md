@@ -245,3 +245,8 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 ## Apollo S-II trajectory shortfall — radial guidance profile
 
 - S-II altitude gain0.0005 yielded desired climb rate too low and cutoff at108.33km versus174.161km NASA event endpoint. Profile now uses0.0025 (validated max0.005; radial speed capped250m/s) with a regression assertion. Pending full CI verification; no pass claimed.
+
+
+## CI #1149 — missing FlightModel preload
+
+- Startup smoke failed because `flight_simulator.gd` referenced `FlightModelRef` without a preload declaration. Added `const FlightModelRef = preload("res://simulation/flight_model.gd")`. No simulation tests ran. Awaiting CI.

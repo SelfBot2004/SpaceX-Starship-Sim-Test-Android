@@ -402,3 +402,9 @@ User requirement: every new AI session/context reset must read the live handover
 - Mission trace showed S-II reaching only108.33km at cutoff versus the NASA Apollo16 endpoint174.161km. Root cause identified in guidance configuration: altitude error was converted to a desired radial speed with gain0.0005, yielding only ~55m/s desired climb rate at the beginning of S-II despite a high initial vertical velocity and a fixed NASA cutoff event. The controller then prioritised near-zero vertical speed too early, leaving the stage short of the sourced altitude.
 - Increased only the S-II mission's altitude-error gain to0.0025 and expanded the validated controller range to0.005. Desired radial speed remains capped at250m/s; engine thrust, masses, propellant, event times, and acceptance tolerances are unchanged. This is a trajectory-profile correction to be verified, not a claimed result.
 - Added profile regression assertion. Full mission CI must confirm S-II cutoff and S-IVB insertion endpoints before accepting the change.
+
+
+## 2026-12-09 — CI #1149 launch-frame compile correction
+
+- CI #1149 / run48424553569 failed startup smoke because the new launch-state initialisation referenced `FlightModelRef` without declaring the preload in `flight_simulator.gd`. The missing constant has now been added. No simulation tests ran in #1149.
+- The earlier FlightModel helper methods are preserved; the launch-site helper is additive. CI #1152 was superseded by this correction before completion.
