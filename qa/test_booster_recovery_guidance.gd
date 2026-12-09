@@ -19,6 +19,8 @@ func _run() -> void:
 	var ballistic_forecast = FuelBudget.forecast_ballistic_descent(Vector2(0.0, 1000.0), Vector2(0.0, -50.0), 120000.0, 0.6, 80.0, 30.0, 50.0, 16)
 	_check(bool(ballistic_forecast.get("available", false)) and ballistic_forecast.has("predicted_velocity_m_s"), "Recovery diagnostic produces a bounded ballistic descent forecast")
 	_check(bool(ballistic_forecast.get("reached_catch_altitude", false)), "Ballistic forecast reports whether the catch altitude is reached within its horizon")
+	var trajectory_budget = FuelBudget.evaluate_ballistic_terminal_budget(311000.0, 265000.0, 326.0, 29000000.0, 13, ballistic_forecast, Vector2(0.0, -1.0), 2.0, 0.0, 8.0)
+	_check(trajectory_budget.has("predicted_downrange_error_m") and trajectory_budget.has("position_controlled") and not bool(trajectory_budget.position_controlled), "Trajectory budget exposes ballistic position error without claiming powered catch feasibility")
 	var guidance = Guidance.new()
 	guidance.configure_from_step({"target_downrange_m": 100.0, "catch_altitude_m": 40.0, "catch_radius_m": 10.0, "catch_speed_m_s": 1.5, "braking_acceleration_m_s2": 18.0})
 	_check(is_equal_approx(guidance.target_downrange_m, 100.0), "Booster recovery target downrange is loaded from flight-plan data")

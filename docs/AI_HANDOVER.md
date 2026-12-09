@@ -1,3 +1,17 @@
+## LATEST HANDOVER — 2026-12-09, ballistic terminal-state recovery budget
+
+- Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.
+- Starting HEAD: `100b69d2a2ef5df62603d692f18d8d2bdf0c06c4`.
+- User instruction: develop without running tests/build/device validation.
+- Added a bounded 2D ballistic no-thrust forecast (16–64 integration segments, horizon capped at 180 s) using the existing atmosphere, drag, Earth gravity and local-curvature model. The forecast reports terminal position/velocity, drag/gravity delta-v and whether catch altitude is reached.
+- Added an advisory lower-bound fuel estimate for correcting the forecast terminal velocity, using actual dry mass, propellant, Isp and available engine-cluster thrust/count. It separately reports predicted downrange error and whether the no-thrust forecast would fall within the catch radius. It explicitly sets `position_controlled=false`; this is not a powered trajectory or catch-feasibility proof.
+- Simulator telemetry now contains `booster_ballistic_forecast` and `booster_trajectory_fuel_budget`. No control gate, throttle change, fuel change, catch tolerance change or abort behaviour added.
+- Regression assertions were added in `qa/test_booster_recovery_guidance.gd`; NOT RUN. Previous tests remain NOT RUN.
+- Issues #27 and #29 remain OPEN. Next work: use trajectory diagnostics to design a staged burn / landing reserve estimate and a distinct ocean-divert feasibility branch; no auto-abort until validated. Keep Saturn V mission implementation progressing in parallel.
+- Prior commits: [df8a71f](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/df8a71ff61139467ae5935f5f33a25e0d235a8dd), [46cef23](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/46cef236b4bed40d743274c7aaca537ad5f72d3a), [8d3e921](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/8d3e9215dcfa72bc2b8ce42ff897dc13675bfc4d), [100b69d](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/100b69d2a2ef5df62603d692f18d8d2bdf0c06c4).
+- Latest CI #1107 was in progress on e74c3e0; refresh after push. No test result is claimed.
+- Background work cannot continue after app/session closure unless the session remains active.
+
 ## LATEST HANDOVER — 2026-12-09, Super Heavy ballistic-descent forecast
 
 - Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.

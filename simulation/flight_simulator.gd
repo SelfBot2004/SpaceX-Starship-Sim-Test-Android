@@ -639,6 +639,7 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 			sample["booster_fuel_budget"] = booster_command.get("fuel_budget", {})
 			sample["booster_fuel_budget_status"] = str(booster_command.get("fuel_budget", {}).get("status", "UNAVAILABLE"))
 			sample["booster_ballistic_forecast"] = booster_command.get("ballistic_forecast", {})
+			sample["booster_trajectory_fuel_budget"] = booster_command.get("trajectory_fuel_budget", {})
 			if guidance_catch_ready:
 				var catch_result := attempt_booster_tower_catch()
 				booster_catch_ready = bool(catch_result.get("accepted", false))

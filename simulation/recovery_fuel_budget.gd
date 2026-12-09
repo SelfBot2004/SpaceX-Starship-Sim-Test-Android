@@ -10,6 +10,8 @@ const FlightModelRef = preload("res://simulation/flight_model.gd")
 static func forecast_ballistic_descent(position_m: Vector2, velocity_m_s: Vector2, mass_kg: float, drag_coefficient: float, reference_area_m2: float, duration_s: float, catch_altitude_m: float = 50.0, segments: int = 16) -> Dictionary:
 	if not is_finite(position_m.x) or not is_finite(position_m.y) or not is_finite(velocity_m_s.x) or not is_finite(velocity_m_s.y):
 		return {"available": false, "reason": "NON_FINITE_STATE"}
+	if not is_finite(mass_kg) or not is_finite(drag_coefficient) or not is_finite(reference_area_m2) or not is_finite(duration_s) or not is_finite(catch_altitude_m):
+		return {"available": false, "reason": "NON_FINITE_INPUT"}
 	if mass_kg <= 0.0 or drag_coefficient < 0.0 or reference_area_m2 <= 0.0 or duration_s <= 0.0 or catch_altitude_m < 0.0:
 		return {"available": false, "reason": "INVALID_FORECAST_INPUT"}
 	var forecast_position := position_m
@@ -17,7 +19,8 @@ static func forecast_ballistic_descent(position_m: Vector2, velocity_m_s: Vector
 	var drag_delta_v := Vector2.ZERO
 	var gravity_delta_v := Vector2.ZERO
 	var sample_count := clampi(segments, 8, 64)
-	var dt := duration_s / float(sample_count)
+	var forecast_horizon_s := minf(duration_s, 180.0)
+	var dt := forecast_horizon_s / float(sample_count)
 	var elapsed_s := 0.0
 	var reached_catch_altitude := forecast_position.y <= catch_altitude_m
 	for sample_index in range(sample_count):
@@ -57,6 +60,7 @@ static func forecast_ballistic_descent(position_m: Vector2, velocity_m_s: Vector
 		"drag_delta_v_m_s": [drag_delta_v.x, drag_delta_v.y],
 		"gravity_delta_v_m_s": [gravity_delta_v.x, gravity_delta_v.y],
 		"forecast_duration_s": elapsed_s,
+		"forecast_horizon_truncated": duration_s > forecast_horizon_s,
 		"segments_used": sample_count
 	}
 
@@ -87,6 +91,34 @@ static func evaluate(dry_mass_kg: float, propellant_kg: float, specific_impulse_
 		"feasible": feasible,
 		"model": "IDEAL_ROCKET_EQUATION"
 	}
+
+## Lower-bound fuel estimate to correct the no-thrust ballistic forecast's terminal velocity.
+## It deliberately does not claim positional/catch feasibility or include powered trajectory optimisation.
+static func evaluate_ballistic_terminal_budget(dry_mass_kg: float, propellant_kg: float, specific_impulse_s: float, available_thrust_n: float, available_engine_count: int, forecast: Dictionary, target_velocity_m_s: Vector2, catch_speed_m_s: float, target_downrange_m: float, catch_radius_m: float) -> Dictionary:
+	if not bool(forecast.get("available", false)) or not bool(forecast.get("reached_catch_altitude", false)):
+		return {"status": "FORECAST_INCOMPLETE", "scope": "BALLISTIC_TERMINAL_VELOCITY_LOWER_BOUND", "feasible": false, "reason": str(forecast.get("reason", "CATCH_ALTITUDE_NOT_REACHED")), "model": str(forecast.get("model", "BALLISTIC_2D_NO_THRUST"))}
+	var velocity_data: Variant = forecast.get("predicted_velocity_m_s", [])
+	var position_data: Variant = forecast.get("predicted_position_m", [])
+	if not velocity_data is Array or velocity_data.size() != 2 or not position_data is Array or position_data.size() != 2 or catch_speed_m_s < 0.0 or catch_radius_m <= 0.0:
+		return {"status": "UNAVAILABLE", "scope": "BALLISTIC_TERMINAL_VELOCITY_LOWER_BOUND", "feasible": false, "reason": "INVALID_TERMINAL_TARGET", "model": str(forecast.get("model", "BALLISTIC_2D_NO_THRUST"))}
+	var predicted_velocity := Vector2(float(velocity_data[0]), float(velocity_data[1]))
+	var predicted_position := Vector2(float(position_data[0]), float(position_data[1]))
+	var terminal_velocity_error := predicted_velocity - target_velocity_m_s
+	var requested_delta_v := maxf(0.0, terminal_velocity_error.length() - catch_speed_m_s)
+	var budget := evaluate(dry_mass_kg, propellant_kg, specific_impulse_s, requested_delta_v, available_thrust_n, available_engine_count)
+	var downrange_error := predicted_position.x - target_downrange_m
+	budget["scope"] = "BALLISTIC_TERMINAL_VELOCITY_LOWER_BOUND"
+	budget["status"] = "FEASIBLE_FOR_TERMINAL_VELOCITY_LOWER_BOUND" if bool(budget.get("feasible", false)) else ("INSUFFICIENT_PROPELLANT_FOR_TERMINAL_VELOCITY_LOWER_BOUND" if str(budget.get("status", "")) != "UNAVAILABLE" else "UNAVAILABLE")
+	budget["predicted_terminal_velocity_m_s"] = [predicted_velocity.x, predicted_velocity.y]
+	budget["target_terminal_velocity_m_s"] = [target_velocity_m_s.x, target_velocity_m_s.y]
+	budget["predicted_downrange_m"] = predicted_position.x
+	budget["target_downrange_m"] = target_downrange_m
+	budget["predicted_downrange_error_m"] = downrange_error
+	budget["within_catch_radius_without_thrust"] = absf(downrange_error) <= catch_radius_m
+	budget["position_controlled"] = false
+	budget["forecast_model"] = str(forecast.get("model", "BALLISTIC_2D_NO_THRUST"))
+	budget["forecast_horizon_truncated"] = bool(forecast.get("forecast_horizon_truncated", false))
+	return budget
 
 static func _unavailable(reason: String) -> Dictionary:
 	return {
