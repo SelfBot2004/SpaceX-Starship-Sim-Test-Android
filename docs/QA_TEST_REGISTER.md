@@ -333,3 +333,12 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 - This is a test-fixture update, NOT a test result. No manual tests/build/APK/device checks were run.
 - CI #1121 / 48214200701 was IN PROGRESS on the previous docs commit; automatic CI for 2b3fdb5 not yet observed.
 - CI #1113 modular content registry failure remains undiagnosed. CI #1118 compile error fixed in 837ff0b. Status remains NOT AUTOMATED TESTED.
+
+
+## 2026-12-09 — Super Heavy attitude-slew burn-window refinement (NOT RUN)
+
+- Implementation commit: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/404e942cf16af0ba831a8dd10fc0b74ee362382f
+- Added controller-derived attitude turn time to the ballistic terminal-state budget; available burn window is reduced by boostback/entry/landing attitude slew estimate.
+- Regression assertion added. Focused test NOT RUN by user request; no Godot/APK/device validation.
+- CI #1124 / 48214574155 PENDING on implementation commit at log update.
+- Status: PARTIAL IMPLEMENTATION — NOT AUTOMATED TESTED; issue #27 remains OPEN / NOT FIXED.

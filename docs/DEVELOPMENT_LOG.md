@@ -278,3 +278,12 @@ User requirement: every new AI session/context reset must read the live handover
 - Automatic CI #1120 on 837ff0b reached integrated flight execution; the sole reported failure was the old coast test expecting a 5-second mission coast with 200x scaling to advance 20 seconds.
 - The new simulator contract intentionally ends the coast at the configured event boundary while retaining 200 substeps and shortening the final substep dt. Updated `qa/test_flight_execution.gd` to assert 5.0 s completion without overshoot in [2b3fdb5](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/2b3fdb53a663cc4ce21a32815e401a2034f90e2e).
 - No manual test run. CI #1121 / 48214200701 was IN PROGRESS on the preceding docs checkpoint when this entry was written; the test-fixture commit awaits its own automatic CI.
+
+
+## 2026-12-09 — Super Heavy attitude-slew burn-window refinement
+
+- Starting HEAD: `9d3d6c613f3557f9b103c2565fe768310d836e4e`.
+- Implementation commit: [404e942](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/404e942cf16af0ba831a8dd10fc0b74ee362382f).
+- Recovery lower-bound budget now subtracts controller-estimated attitude turn time from the no-thrust ballistic descent window. Boostback uses the horizontal attitude target, entry uses flight-path alignment, and landing uses the powered braking vector.
+- Remaining model limitations: constant rate-limit turn estimate only; no attitude acceleration/transient, powered trajectory integration, grid-fin lift/wind, tower-relative positional steering or validated landing reserve. Advisory only, no controller/abort changes.
+- Added regression assertion in `qa/test_booster_recovery_guidance.gd`; NOT RUN. CI #1124 / 48214574155 was PENDING on 404e942 at log update.

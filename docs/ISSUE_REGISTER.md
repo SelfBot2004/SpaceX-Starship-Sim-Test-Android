@@ -167,3 +167,9 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 
 - CI #1120 failed only because the old accelerated-coast test expected the 5.0 s mission coast to advance 20.0 s. The new exact-event boundary intentionally stops at 5.0 s while preserving 200 substeps.
 - Regression expectation updated in [2b3fdb5](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/2b3fdb53a663cc4ce21a32815e401a2034f90e2e). No test has been run manually; await CI.
+
+
+## #27 — Attitude-slew burn-window refinement
+
+- [404e942](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/404e942cf16af0ba831a8dd10fc0b74ee362382f) subtracts controller-estimated attitude turn time from the no-thrust descent window, using phase-specific boostback, entry and landing attitude targets.
+- Does not model attitude acceleration/transients, powered trajectory, grid-fin lift/wind or tower-relative positional stopping. Advisory only. Regression assertion added but NOT RUN. #27 remains OPEN / NOT FIXED.

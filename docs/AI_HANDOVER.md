@@ -1,3 +1,15 @@
+## LATEST HANDOVER — 2026-12-09, Super Heavy attitude-slew budget
+
+- Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.
+- Latest source checkpoint: [404e942](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/404e942cf16af0ba831a8dd10fc0b74ee362382f), parent `9d3d6c613f3557f9b103c2565fe768310d836e4e`.
+- User instruction: development-only; do not run manual tests, Godot import, APK export/install or device QA.
+- Starship/Super Heavy: ideal rocket-equation budget uses actual detached mass/propellant, conservative lower sea-level/vacuum Isp, actual recovery cluster thrust/count and burn duration. Bounded no-thrust forecast uses existing atmosphere/drag, Earth gravity and local curvature. Terminal-velocity propellant lower bound reports downrange error and burn-window margin. Latest refinement subtracts controller-estimated attitude turn time for boostback horizontal attitude, entry flight-path alignment and landing braking vector.
+- Model is advisory only: constant attitude-rate estimate, no attitude acceleration/transients, powered trajectory, grid-fin lift/wind, positional steering or validated landing reserve. No auto-abort, fuel increase, throttle gate or catch tolerance relaxation. Issue #27 OPEN / NOT FIXED.
+- Saturn V Apollo 16: NASA-timed S-IC/S-II engine cutoffs and stage events implemented in lunar plan; coast exact-event timing retains 200 substeps and shortens final per-substep dt. Test fixture updated to expect exact event boundary. Issue #29 OPEN / mission not validated.
+- CI history: #1113 modular content registry failure unresolved; #1114/#1117 coast substep assertion failure addressed; #1118 compile error addressed; #1120 old coast expectation failure addressed by test fixture [2b3fdb5](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/2b3fdb53a663cc4ce21a32815e401a2034f90e2e); #1124 / 48214574155 PENDING on 404e942. No tests manually run.
+- Next: continue powered recovery/position budget and ocean-divert feasibility, and Saturn V S-II insertion/S-IVB orbit acceptance. Keep both programmes balanced; joint QA remains deferred.
+- No autonomous background work can be guaranteed after app/session closure.
+
 ## LATEST HANDOVER — 2026-12-09, recovery attitude-slew budget
 
 - Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.

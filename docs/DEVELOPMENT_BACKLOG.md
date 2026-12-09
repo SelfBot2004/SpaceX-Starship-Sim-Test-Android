@@ -215,3 +215,9 @@ Start with **Wave 1 / Task 1: Apollo 16 S-IC powered ascent and centre-engine cu
 ### 2026-12-09 — coast exact-event boundary correction
 - Updated the high-speed coast regression expectation: a 5.0 s coast at 200x now completes at the configured 5.0 s boundary, retaining 200 stable substeps with a shorter final per-substep dt. The prior test expected a 20 s overshoot and no longer represented the intended mission-time event contract.
 - Test fixture updated in [2b3fdb5](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/2b3fdb53a663cc4ce21a32815e401a2034f90e2e); NOT RUN manually.
+
+
+### 2026-12-09 — Super Heavy attitude-slew budget partial
+- Recovery terminal-state lower-bound budget now subtracts controller-estimated attitude turn time from the ballistic descent window. Boostback, entry and landing each use their commanded attitude target.
+- The full recovery-budget backlog item remains OPEN: attitude slew is included at constant rate-limit only; powered trajectory, attitude transients, tower-relative positional stopping and validated landing reserve remain outstanding.
+- Assertion added, NOT RUN. No recovery go/no-go or abort behaviour enabled.

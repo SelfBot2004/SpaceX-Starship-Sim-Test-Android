@@ -201,3 +201,8 @@ Starship/Super Heavy and Saturn V progress in coordinated tiered waves and must 
 ## 2026-12-09 — coast event-boundary regression update
 
 - Accelerated coast now intentionally stops at its configured event time while preserving 200 stable substeps. Updated the old 20-second overshoot expectation to the exact 5-second event boundary in [2b3fdb5](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/2b3fdb53a663cc4ce21a32815e401a2034f90e2e). NOT RUN; no QA pass claimed.
+
+
+## 2026-12-09 — Super Heavy attitude-slew budget refinement
+
+- Recovery advisory lower bound now includes controller-estimated attitude turn time in its burn window for boostback, entry and landing. Powered positional correction and attitude transients remain unmodelled; no catch proof. **PARTIAL / NOT AUTOMATED TESTED**.
