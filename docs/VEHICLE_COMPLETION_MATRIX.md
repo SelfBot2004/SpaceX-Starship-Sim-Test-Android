@@ -116,3 +116,9 @@ Starship/Super Heavy and Saturn V progress in coordinated tiered waves and must 
 
 - S-IC thrust reference conditions have been reconciled: 34.360 MN sea-level stage thrust and 38.881905 MN five-engine vacuum thrust are separate runtime fields. F-1 Isp is 265.4 s sea level / 304.1 s vacuum. Runtime assertions added; CI pending.
 - Apollo 16 full executable mission test added for parking orbit, coast, S-IVB restart, TLI and spacecraft separation. Saturn V remains IN DEVELOPMENT / NOT DEVICE TESTED until the complete test passes.
+
+
+## 2026-12-09 — CI #1094 harness status
+
+- All focused Starship/Super Heavy tests, including the new booster guidance regression, passed. The integrated test did not execute because its trace-sampling boolean lacked an explicit GDScript type. This is a harness failure, not a vehicle pass/fail result.
+- Explicit bool annotation committed; end-to-end validation pending. Saturn V reference-condition assertions and full Apollo 16 mission execution test are also pending CI.

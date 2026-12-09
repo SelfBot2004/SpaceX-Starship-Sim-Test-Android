@@ -210,3 +210,10 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 - S-IC runtime assertions now verify sea-level thrust 34.360 MN, vacuum thrust 38.881905 MN, sea-level Isp 265.4 s and vacuum Isp 304.1 s on the configured VehicleStage.
 - New full Apollo 16 mission execution test checks S-IC/S-II/S-IVB separation, parking orbit, 9,217 s coast, S-IVB restart, TLI, spacecraft payload separation and final cutoff. The test emits `SATURN_V_APOLLO16_MISSION_REPORT` containing stage-transition trace and failure reason.
 - Tests are added but NOT YET AUTOMATED TESTED. Issues #28 and #29 remain OPEN until the CI run passes.
+
+
+## CI #1094 — end-to-end test harness parse failure
+
+- Run [#1094 / 48204682634](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48204682634): handover gate PASSED; all focused tests through entry guidance PASSED, including booster recovery guidance.
+- End-to-end script failed to parse: `Cannot infer the type of "early_recovery_sample"`. The flight simulation did not run; Android APK export was skipped.
+- Corrected declaration to explicit `bool`. CI rerun pending. No integrated recovery result from this run.

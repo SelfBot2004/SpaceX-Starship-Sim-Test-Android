@@ -159,3 +159,10 @@ User requirement: every new AI session/context reset must read the live handover
 - Added assertions against the actual configured VehicleStage for separate S-IC thrust/Isp conditions.
 - Added a full executable Apollo 16 mission test: three stage separations, parking-orbit insertion, 9,217 s coast, one S-IVB restart, TLI, spacecraft payload separation and final cutoff. CI will produce a `SATURN_V_APOLLO16_MISSION_REPORT` with step transitions if it fails.
 - #28 and #29 remain OPEN pending CI validation; no mission completion or device result is claimed.
+
+
+## 2026-12-09 — CI #1094 test-harness parse correction
+
+- CI [#1094 / 48204682634](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48204682634) passed the handover gate and all focused tests, including the new booster recovery regression. It failed before executing the end-to-end mission because GDScript could not infer the type of `early_recovery_sample` in `qa/test_mission_end_to_end.gd`.
+- Added an explicit `bool` type annotation. This run provides no new booster trajectory evidence.
+- Parent commit a3cfd94 also adds S-IC reference-condition tests and a full Apollo 16 mission execution test; both await the next CI run.

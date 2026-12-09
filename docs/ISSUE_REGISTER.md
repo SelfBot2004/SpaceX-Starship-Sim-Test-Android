@@ -67,3 +67,10 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 
 - Added a real simulator execution test for all 16 plan steps and required events: S-IC/S-II/S-IVB separation, parking orbit, 9,217 s coast, S-IVB restart, TLI, payload separation and final cutoff.
 - Test emits `SATURN_V_APOLLO16_MISSION_REPORT` with step transitions and final vehicle state. Issue remains OPEN until this test passes.
+
+
+## CI #1094 — end-to-end harness parse issue
+
+- CI #1094 passed all focused tests, including booster recovery guidance, but the end-to-end script failed to parse because `early_recovery_sample` lacked an explicit type. No integrated flight ran.
+- Explicit bool type added in the current checkpoint. #27 remains OPEN / NOT FIXED pending an actual end-to-end run.
+- The Saturn V thrust reconciliation and full Apollo 16 mission test added in parent a3cfd94 also await CI.
