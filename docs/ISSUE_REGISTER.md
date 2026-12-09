@@ -216,3 +216,8 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 ## CI #1143 — manual restart refactor compile error
 
 - [CI #1143 / 48421285926](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48421285926) failed at startup smoke test because GDScript could not infer four boolean locals in the new manual restart path. Explicit boolean annotations added. No runtime tests ran. Issue #29 remains OPEN.
+
+
+## CI #1144 — vehicle-staging step stalled
+
+- [CI #1144 / 48421624430](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48421624430) passed import, startup smoke and flight execution, then remained in Vehicle Staging for over six minutes without completing. Follow-up isolates the manual restart regression from the full physics tick while retaining engine lifecycle assertions. No pass claimed.

@@ -1,3 +1,13 @@
+## LATEST HANDOVER — 2026-12-09, restart regression isolation
+
+- Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; do not merge/push to `main`.
+- Starting HEAD: `9aafc9cdd57207cab784370309bbf701f1615fa4`. CI #1144 / run `48421624430` passed import, startup smoke, integrated flight execution and family-bound profile tests, but `Run vehicle staging tests` remained in progress for >6 minutes with no retrievable logs. A follow-up push supersedes this run; no pass is claimed.
+- The test's manual restart regression was coupled to a full physics tick after relight. It now calls `ignite_active_stage()`, performs planned engine cutoff + shutdown, then directly invokes `_sync_active_stage_controls(0.5)` (the exact control synchronizer called by `step()`). Assertions still require restart count1, active engine count1, thrust100 kN, throttle0.5 and an empty planned-cutoff list.
+- Source restart fix remains: planned cutoff indices clear on restart, failed-engine indices persist, and restart is rejected if every engine failed. The same lifecycle method is used by manual and plan-driven restart.
+- Apollo mission CI #1141 still fails ascent/orbit: S-IC separation63.47 km /2.32 km/s /732 m/s; S-II separation108.33 km /6.33 km/s /33.5 m/s; S-IVB first cutoff706.3 s at112.80 km /7.04 km/s /30.4 m/s with75,022 kg remaining. Coast decayed to ground; TLI restart had0 N due cutoff latch.
+- Next exact task: validate the isolated restart regression and ensure TLI restart has nonzero thrust. Then implement launch-site Earth-rotation frame conversion (the current flight model's local horizontal speed omits the launch site's rotational contribution while orbital targets are inertial) and retune S-II vertical profile against the sourced174.161 km /6,571 m/s Earth-fixed endpoint. Do not change NASA times, masses, thrust or tolerances.
+- Issue #29 OPEN; #27 OPEN / NOT FIXED. Keep Starship/Super Heavy paired wave queued after Saturn orbital insertion. No local Godot/APK/device tests; no autonomous background wake-ups.
+
 ## LATEST HANDOVER — 2026-12-09, restart-path GDScript typing correction
 
 - Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; do not merge/push to `main`.

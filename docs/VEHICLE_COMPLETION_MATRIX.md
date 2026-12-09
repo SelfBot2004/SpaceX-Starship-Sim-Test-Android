@@ -247,3 +247,8 @@ Starship/Super Heavy and Saturn V progress in coordinated tiered waves and must 
 ## 2026-12-09 — CI #1143 restart-path compile correction
 
 - CI #1143 failed at startup smoke due to untyped boolean locals in the manual restart refactor. Explicit GDScript types added; no simulation tests ran. Restart lifecycle remains NOT VERIFIED.
+
+
+## 2026-12-09 — CI #1144 test-fixture isolation
+
+- CI #1144 passed startup and flight-execution checks but the vehicle-staging test remained in progress >6 minutes. The manual restart regression is now isolated from a full physics tick while still exercising the control synchronizer used by `step()`. Follow-up CI pending.

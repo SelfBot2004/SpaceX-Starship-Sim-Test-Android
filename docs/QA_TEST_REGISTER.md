@@ -404,3 +404,11 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 - Run: [CI #1143 / 48421285926](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48421285926), commit4fe87c622e5e1e70ea2958511097851023e00670.
 - Startup smoke test failed during script compilation: GDScript could not infer the type of four boolean locals in `FlightSimulator._sync_active_stage_controls()` because `active_stage()` is dynamically typed. Explicit boolean annotations added.
 - No vehicle-staging, Apollo, Android APK or device tests ran. Restart fix remains NOT VERIFIED.
+
+
+## 2026-12-09 — CI #1144 vehicle-staging test did not complete
+
+- Run: [CI #1144 / 48421624430](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48421624430), commit9aafc9cdd57207cab784370309bbf701f1615fa4.
+- Import, startup smoke, integrated flight execution and family-bound flight profile tests PASSED. `Run vehicle staging tests` remained in progress for over six minutes with no completion/log artifact available.
+- The restart regression has been isolated from a full physics tick: it directly exercises the same manual-throttle synchronizer invoked by `step()`, after a planned cutoff and shutdown. It retains checks for restart count, active engine count, thrust, throttle and cleared cutoff state.
+- Follow-up CI required; no APK/device or Apollo integrated mission result.

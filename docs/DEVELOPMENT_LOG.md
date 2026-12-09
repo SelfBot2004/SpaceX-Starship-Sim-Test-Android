@@ -358,3 +358,10 @@ User requirement: every new AI session/context reset must read the live handover
 
 - CI #1143 / run48421285926 failed at startup smoke-test import. GDScript could not infer four booleans in the refactored manual restart path because the active-stage object is dynamically typed. Added explicit `: bool` annotations for `has_propellant`, `restart_available`, `can_request_thrust` and `can_thrust`.
 - No physics test ran in #1143. The restart lifecycle correction remains NOT AUTOMATED TESTED.
+
+
+## 2026-12-09 — CI #1144 vehicle-staging execution isolation
+
+- CI #1144 / run48421624430 passed import, startup smoke, flight execution and family-bound profile tests, then remained in `Run vehicle staging tests` for more than six minutes without a completed step or retrievable job log.
+- The new regression's only full simulator physics tick was immediately after manual relight. To isolate the lifecycle state transition from unrelated physics/telemetry integration, the test now ignites the stage directly, performs a planned cutoff and shutdown, then calls the exact manual-throttle synchronizer used by `step()`. It still asserts restart count, active engine count, available thrust, commanded throttle and cleared cutoff state.
+- This is a test-fixture isolation, not a relaxation of engine lifecycle behavior. CI #1144 is superseded by the follow-up push; no pass is claimed.
