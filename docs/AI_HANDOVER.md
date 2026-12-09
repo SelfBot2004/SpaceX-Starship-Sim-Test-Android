@@ -1,3 +1,13 @@
+## LATEST HANDOVER — 2026-12-09, restart-path GDScript typing correction
+
+- Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; do not merge/push to `main`.
+- Starting HEAD: `4fe87c622e5e1e70ea2958511097851023e00670`. CI #1143 / run `48421285926` failed at startup smoke-test compile: GDScript could not infer four boolean locals in `FlightSimulator._sync_active_stage_controls()` because the active stage is dynamically typed. The follow-up adds explicit boolean annotations; no runtime tests ran in #1143.
+- Engine restart changes: `VehicleStack.restart_active_stage()` clears planned cutoff indices, preserves failed-engine indices, and records reactivated indices; manual throttle relight now calls the same lifecycle path as mission-plan relight. Restart is rejected if all engines genuinely failed. Vehicle-staging test covers planned cutoff followed by manual relight and restored thrust.
+- Apollo CI #1141 reached mission but ascent remained below parking orbit; S-IVB TLI restart logged but thrust0 because planned cutoff persisted. S-IC separation63.47 km /2.32 km/s /732 m/s; S-II separation108.33 km /6.33 km/s /33.5 m/s; S-IVB first cutoff706.3 s at112.80 km /7.04 km/s /30.4 m/s with75,022 kg remaining.
+- Next exact task: validate type correction in CI; confirm planned-cutoff restart restores active thrust in vehicle-staging and Apollo tests. Then correct the launch-frame/orbital velocity handling and S-II ascent trajectory. Review NASA Press Kit's velocity column as scalar total speed and the missing launch-site Earth-rotation contribution before changing the flight profile.
+- Do not change NASA event times, source thrust/mass/propellant or acceptance thresholds. Issue #29 OPEN; #27 OPEN / NOT FIXED. Keep Starship/Super Heavy paired development queued after Saturn trajectory.
+- No manual Godot/APK/device tests were run. No autonomous background work is guaranteed.
+
 ## LATEST HANDOVER — 2026-12-09, unified engine restart lifecycle
 
 - Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge/push to `main`.

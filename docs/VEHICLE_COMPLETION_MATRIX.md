@@ -242,3 +242,8 @@ Starship/Super Heavy and Saturn V progress in coordinated tiered waves and must 
 
 - Stack-level restart clears planned cutoff indices while preserving failed-engine state. Manual throttle restart now calls the same lifecycle path; restart eligibility is not blocked solely because planned cutoff has reduced available thrust to zero. Genuine all-engine failure remains non-restartable.
 - Regression added; implementation NOT VERIFIED pending CI. Apollo ascent/parking orbit remains FAILED.
+
+
+## 2026-12-09 — CI #1143 restart-path compile correction
+
+- CI #1143 failed at startup smoke due to untyped boolean locals in the manual restart refactor. Explicit GDScript types added; no simulation tests ran. Restart lifecycle remains NOT VERIFIED.

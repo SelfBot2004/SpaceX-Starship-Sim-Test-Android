@@ -397,3 +397,10 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 - Run: [CI #1142 / 48420585931](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48420585931), commit5b5882615777f008691ff17f6243f5dc43cfd7fa.
 - CI was still executing Vehicle Staging when code review identified that manual-throttle relight duplicated the restart code and bypassed `VehicleStack.restart_active_stage()`. A follow-up commit centralises manual and plan-driven restart through the same lifecycle path. The run is superseded/cancelled by the follow-up push; no pass is claimed.
 - New regression covers a planned engine-group cutoff followed by manual-throttle restart and checks thrust restoration. Validation pending next CI.
+
+
+## 2026-12-09 — Android and QA Foundation #1143 — FAIL (GDScript inference)
+
+- Run: [CI #1143 / 48421285926](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48421285926), commit4fe87c622e5e1e70ea2958511097851023e00670.
+- Startup smoke test failed during script compilation: GDScript could not infer the type of four boolean locals in `FlightSimulator._sync_active_stage_controls()` because `active_stage()` is dynamically typed. Explicit boolean annotations added.
+- No vehicle-staging, Apollo, Android APK or device tests ran. Restart fix remains NOT VERIFIED.

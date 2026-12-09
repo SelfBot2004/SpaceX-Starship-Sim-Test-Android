@@ -784,9 +784,9 @@ func _sync_active_stage_controls(throttle: float) -> void:
 	if active == null:
 		vehicle.powered = false
 		return
-	var has_propellant := active.engine_count > 0 and active.propellant_mass_kg > 0.0
-	var restart_available := not active.engines_ignited and active.engine_restart_capable and active.engine_restart_count < active.max_engine_restarts and active.failed_engine_indices.size() < active.engine_count
-	var can_request_thrust := has_propellant and (active.available_thrust_n() > 0.0 or restart_available)
+	var has_propellant: bool = active.engine_count > 0 and active.propellant_mass_kg > 0.0
+	var restart_available: bool = not active.engines_ignited and active.engine_restart_capable and active.engine_restart_count < active.max_engine_restarts and active.failed_engine_indices.size() < active.engine_count
+	var can_request_thrust: bool = has_propellant and (active.available_thrust_n() > 0.0 or restart_available)
 	var requested_throttle := clampf(throttle, 0.0, 1.0) if can_request_thrust else 0.0
 	if requested_throttle > 0.0 and not active.engines_ignited:
 		if active.engine_ignition_count == 0:
@@ -803,7 +803,7 @@ func _sync_active_stage_controls(throttle: float) -> void:
 	if active == null:
 		vehicle.powered = false
 		return
-	var can_thrust := active.engine_count > 0 and active.propellant_mass_kg > 0.0 and active.available_thrust_n() > 0.0
+	var can_thrust: bool = active.engine_count > 0 and active.propellant_mass_kg > 0.0 and active.available_thrust_n() > 0.0
 	active.throttle = requested_throttle if can_thrust and active.engines_ignited else 0.0
 	vehicle.thrust_vacuum_n = active.available_thrust_n()
 	vehicle.thrust_sea_level_n = active.available_thrust_sea_level_n()

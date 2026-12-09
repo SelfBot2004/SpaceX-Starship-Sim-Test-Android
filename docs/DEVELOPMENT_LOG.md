@@ -352,3 +352,9 @@ User requirement: every new AI session/context reset must read the live handover
 - Manual ignition/restart now calls the shared simulator lifecycle methods. Restart eligibility is checked independently of current available thrust so a restartable engine can relight after its planned cutoff; propellant and genuine engine failures remain hard constraints. The stack also rejects a restart when every engine has genuinely failed.
 - The vehicle-staging regression exercises the manual-throttle relight after a planned engine-group cutoff and verifies active engine count/thrust restoration. This is a separate path from Apollo's explicit `RESTART_ACTIVE_STAGE` plan action.
 - CI #1142 was still in the vehicle-staging step when this review found the bypass. Its outcome is recorded separately; this new correction is NOT AUTOMATED TESTED until the next CI.
+
+
+## 2026-12-09 — CI #1143 GDScript type-annotation correction
+
+- CI #1143 / run48421285926 failed at startup smoke-test import. GDScript could not infer four booleans in the refactored manual restart path because the active-stage object is dynamically typed. Added explicit `: bool` annotations for `has_propellant`, `restart_available`, `can_request_thrust` and `can_thrust`.
+- No physics test ran in #1143. The restart lifecycle correction remains NOT AUTOMATED TESTED.

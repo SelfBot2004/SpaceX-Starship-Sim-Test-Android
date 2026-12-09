@@ -211,3 +211,8 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 
 - [CI #1142 / 48420585931](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48420585931) was still running Vehicle Staging when review found `FlightSimulator._sync_active_stage_controls()` duplicated the manual restart logic rather than calling `VehicleStack.restart_active_stage()`. Thus manual relights could still leave planned cutoff indices latched. The run was superseded by a follow-up commit; no pass is claimed.
 - Unified manual/plan restart path and regression now added. Issue #29 remains OPEN.
+
+
+## CI #1143 — manual restart refactor compile error
+
+- [CI #1143 / 48421285926](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48421285926) failed at startup smoke test because GDScript could not infer four boolean locals in the new manual restart path. Explicit boolean annotations added. No runtime tests ran. Issue #29 remains OPEN.
