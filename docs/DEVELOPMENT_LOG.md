@@ -241,3 +241,15 @@ User requirement: every new AI session/context reset must read the live handover
 - Tests/build/APK/device checks: NOT RUN by user request. CI #1106 / 48211386780 was observed IN PROGRESS on this code commit; no result is claimed. Earlier CI #1104 and #1105 were cancelled as later pushes superseded them.
 - Issue #27 remains OPEN / NOT FIXED; issue thread updated with the implementation boundary and next work.
 - Saturn V timed engine cutoffs from [df8a71f](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/df8a71ff61139467ae5935f5f33a25e0d235a8dd) remain IMPLEMENTED — NOT AUTOMATED TESTED. Both vehicle programmes remain active and are not ready for joint QA.
+
+
+## 2026-12-09 — Super Heavy ballistic terminal-state budget
+
+- Starting branch: `development`; starting HEAD: `100b69d2a2ef5df62603d692f18d8d2bdf0c06c4`.
+- Implementation commit: [7c4ab9b](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/7c4ab9b977cec9a566ddafe5d05d7422b8562a47).
+- Added a bounded 2D ballistic no-thrust descent forecast using existing atmosphere density, drag, Earth gravity and local-curvature terms. It reports predicted catch-altitude position/velocity and separate drag/gravity delta-v contributions.
+- Added an advisory ideal-rocket-equation lower-bound estimate for terminal-velocity correction, with actual dry mass/propellant/Isp and recovery cluster thrust/count; includes predicted downrange error and estimated burn duration.
+- Scope is explicitly diagnostic: no lift/grid-fin forces, wind, attitude-dependent aerodynamics, powered trajectory optimisation, positional steering or validated landing reserve. No automatic control change or abort.
+- Added forecast and terminal-budget assertions in `qa/test_booster_recovery_guidance.gd`. Tests/build/APK/device checks NOT RUN by user request.
+- CI #1110 / 48212101426 was observed IN PROGRESS on code commit 7c4ab9b; #1107–#1109 were cancelled as later pushes superseded them. No test result is claimed.
+- Issue #27 remains OPEN / NOT FIXED; issue thread updated with the model boundary. Saturn V issue #29 remains OPEN / not mission-validated.

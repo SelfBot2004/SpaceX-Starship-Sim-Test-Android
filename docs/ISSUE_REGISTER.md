@@ -142,3 +142,10 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 - [46cef23](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/46cef236b4bed40d743274c7aaca537ad5f72d3a) adds an ideal rocket-equation diagnostic using actual detached-booster dry mass, propellant and Isp. The current guidance correction's delta-v and estimated propellant are exposed in telemetry.
 - This is advisory and current-correction-only; it does not yet account for the full return trajectory, coast gravity losses, drag assistance, engine transients or a landing reserve. It does not change recovery controls or prove a catch.
 - Regression assertions were added but NOT RUN. #27 remains OPEN / NOT FIXED. Next: implement a trajectory-wide feasibility estimate with explicit drag, attitude slew, engine availability and landing reserve, then develop abort/divert decisions.
+
+
+## #27 — Ballistic terminal-state recovery budget refinement (NOT FIXED)
+
+- [7c4ab9b](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/7c4ab9b977cec9a566ddafe5d05d7422b8562a47) adds a bounded 2D no-thrust descent forecast using atmosphere drag, gravity and local curvature, plus a terminal-velocity propellant lower bound using actual mass/propellant/Isp and available recovery-cluster thrust/count.
+- Reports predicted downrange miss and does not claim positional control. Excludes grid-fin lift, wind, attitude-dependent aerodynamics, powered trajectory optimisation and validated landing reserve.
+- Assertions added but NOT RUN. #27 remains OPEN / NOT FIXED. Continue towards trajectory-wide reserve and evidence-based ocean-divert feasibility; do not auto-abort until validated.

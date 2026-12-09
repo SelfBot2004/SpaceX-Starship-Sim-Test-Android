@@ -1,6 +1,20 @@
 ## LATEST HANDOVER — 2026-12-09, ballistic terminal-state recovery budget
 
 - Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.
+- Code checkpoint: [7c4ab9b](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/7c4ab9b977cec9a566ddafe5d05d7422b8562a47), parent `100b69d2a2ef5df62603d692f18d8d2bdf0c06c4`. Refresh branch ref for current docs checkpoint.
+- User instruction: development-only work; no manual tests, APK export, installation or device QA.
+- Starship/Super Heavy implementation: `RecoveryFuelBudget.forecast_ballistic_descent()` integrates a bounded 2D no-thrust forecast using existing atmosphere, drag, Earth gravity and local curvature. Guidance exposes predicted position/velocity at catch altitude and drag/gravity delta-v. `evaluate_ballistic_terminal_budget()` estimates ideal propellant for terminal velocity correction using actual mass, propellant, Isp and available engine cluster. Reports downrange error, but `position_controlled=false`.
+- Model boundary: diagnostic only; excludes lift/grid-fin steering, wind, attitude-dependent drag, powered trajectory optimisation, positional control and a validated landing reserve. No throttle gate, automatic abort, fuel changes or catch tolerance changes.
+- Regression assertions added to `qa/test_booster_recovery_guidance.gd`; NOT RUN. No verified result is claimed.
+- Saturn V: NASA-timed S-IC/S-II centre/outboard cutoffs implemented in [df8a71f](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/df8a71ff61139467ae5935f5f33a25e0d235a8dd); tests NOT RUN.
+- Issues #27 OPEN / NOT FIXED; #29 OPEN / Apollo mission not validated; #28 CLOSED after CI #1097.
+- CI #1110 / 48212101426 observed IN PROGRESS on code commit 7c4ab9b. Runs #1107–#1109 cancelled after later pushes. Refresh Actions before next task; no test result claimed.
+- Next: continue a trajectory-wide recovery reserve estimate with explicit limitations, then implement catch wave-off/ocean-divert feasibility only when supported by validated trajectory estimates. Keep Saturn V mission work progressing in parallel.
+- No background execution can be guaranteed after app/session closure.
+
+## LATEST HANDOVER — 2026-12-09, ballistic terminal-state recovery budget
+
+- Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.
 - Starting HEAD: `100b69d2a2ef5df62603d692f18d8d2bdf0c06c4`.
 - User instruction: develop without running tests/build/device validation.
 - Added a bounded 2D ballistic no-thrust forecast (16–64 integration segments, horizon capped at 180 s) using the existing atmosphere, drag, Earth gravity and local-curvature model. The forecast reports terminal position/velocity, drag/gravity delta-v and whether catch altitude is reached.

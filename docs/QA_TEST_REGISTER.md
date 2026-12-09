@@ -293,3 +293,14 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 - No manual Godot tests, APK export, device checks or physical Galaxy A15 validation performed.
 - Automatic CI #1106 / 48211386780 was observed IN PROGRESS on the implementation commit; outcome not yet known. CI #1104 and #1105 were cancelled by later pushes.
 - Status: IMPLEMENTED — NOT AUTOMATED TESTED.
+
+
+## 2026-12-09 — Super Heavy ballistic terminal-state forecast (NOT RUN)
+
+- Branch: `development`
+- Implementation commit: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/7c4ab9b977cec9a566ddafe5d05d7422b8562a47
+- Added bounded 2D ballistic no-thrust forecast with atmospheric drag, Earth gravity and local-curvature terms; added ideal terminal-velocity correction propellant lower bound using available recovery-cluster thrust/count.
+- Regression assertions added for forecast availability, catch-altitude reach and explicit non-claim of positional control.
+- Focused test NOT RUN by user request. Full CI/Godot import/APK export/device suite NOT RUN by this session.
+- Automatic CI #1110 / 48212101426 observed IN PROGRESS on the implementation commit; #1107–#1109 were cancelled after subsequent pushes.
+- Status: IMPLEMENTED — NOT AUTOMATED TESTED; diagnostic only, not a recovery fix.

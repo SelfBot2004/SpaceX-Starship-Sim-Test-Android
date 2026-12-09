@@ -177,3 +177,10 @@ Starship/Super Heavy and Saturn V progress in coordinated tiered waves and must 
 - Starship / Super Heavy recovery: **PARTIAL — IMPLEMENTED, NOT AUTOMATED TESTED**. Added ideal rocket-equation diagnostics for current correction delta-v and estimated propellant, using detached booster mass/propellant/Isp; surfaced in telemetry. It is advisory only and is not a whole-flight reserve model, catch feasibility result or recovery fix. Issue #27 remains OPEN / NOT FIXED.
 - Saturn V / Apollo 16 engine sequencing: remains **IMPLEMENTED — NOT AUTOMATED TESTED** from commit df8a71f. Timed engine cutoffs are distinct from stage separation.
 - Neither vehicle is ready for joint QA; paired acceptance remains deferred.
+
+
+## 2026-12-09 — Super Heavy terminal-state recovery diagnostics
+
+- Starship / Super Heavy: **PARTIAL — IMPLEMENTED, NOT AUTOMATED TESTED**. Added bounded ballistic no-thrust forecast and advisory terminal-velocity propellant lower bound. Reports predicted downrange miss but explicitly does not claim positional control, powered trajectory feasibility or landing reserve. Issue #27 remains OPEN / NOT FIXED.
+- Saturn V / Apollo 16: timed S-IC/S-II centre and outboard cutoffs remain IMPLEMENTED — NOT AUTOMATED TESTED. Issue #29 remains OPEN.
+- Neither vehicle is ready for joint QA.

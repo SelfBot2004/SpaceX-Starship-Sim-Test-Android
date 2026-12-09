@@ -191,3 +191,10 @@ Start with **Wave 1 / Task 1: Apollo 16 S-IC powered ascent and centre-engine cu
 - Recovery guidance now reports available delta-v, requested delta-v for the current guidance correction, estimated propellant for that correction and propellant margin. The simulator records this in booster telemetry.
 - Diagnostic scope is deliberately limited to the current correction. It is not a trajectory-wide reserve or catch-feasibility proof; it excludes full-coast gravity losses, aerodynamic assistance and engine transients. No control gating, extra fuel or catch-tolerance change was introduced.
 - Regression assertions were added but NOT RUN. Next: extend the advisory budget to trajectory-wide return feasibility, then design explicit evidence-based abort/divert decisions.
+
+
+### 2026-12-09 implementation checkpoint — ballistic terminal-state budget
+- Added a bounded 2D no-thrust descent forecast using the existing atmosphere, drag, Earth gravity and local-curvature model; reports predicted catch-altitude position/velocity and drag/gravity delta-v contributions.
+- Added an advisory lower-bound propellant estimate to correct forecast terminal velocity, using actual dry mass, remaining propellant, Isp and available recovery-cluster thrust/count. Reports predicted downrange error and explicitly does not claim position is controlled.
+- Model omits lift/grid-fin control, wind, attitude-dependent drag, powered trajectory optimisation and a validated landing reserve. It is diagnostic only; no automatic abort/throttle/catch-tolerance change.
+- Regression assertions added but NOT RUN. Continue trajectory budget refinement and Saturn V implementation in parallel.
