@@ -541,8 +541,11 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 		var coast_duration := maxf(0.0, float(coast_step.get("duration_s", 0.0)))
 		var coast_elapsed := maxf(0.0, vehicle.simulation_time_s - current_step_started_at_s)
 		var coast_remaining := maxf(0.0, coast_duration - coast_elapsed)
-		var final_step_limit := maxi(1, ceili(coast_remaining / maxf(0.001, dt)))
-		simulation_substeps = clampi(mini(coast_scale, final_step_limit), 1, 200)
+		simulation_substeps = coast_scale
+		# Preserve the configured stable substep count while shortening the final
+		# coast frame so accelerated time does not overshoot the sourced event.
+		if coast_remaining > 0.0 and simulation_substeps > 0:
+			dt = minf(dt, coast_remaining / float(simulation_substeps))
 	var throttle := clampf(manual_throttle, 0.0, 1.0)
 	var pitch := manual_pitch_rad
 	if autopilot_enabled and entry_guidance_active and not manual_override:

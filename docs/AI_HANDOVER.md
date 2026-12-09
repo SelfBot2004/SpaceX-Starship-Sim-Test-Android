@@ -1,3 +1,14 @@
+## LATEST HANDOVER — 2026-12-09, coast substep compatibility correction
+
+- Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.
+- Starting HEAD: `fb5fc4b844c6934f25d2fe938bc0fc4f584bab7a`.
+- Automatic CI #1114 failed in `Run integrated flight execution tests`; log identified one assertion: accelerated coast no longer used 200 stable substeps. The previous coast fix reduced the substep count for the final frame, breaking that established contract.
+- Corrective implementation: retain the configured 200 substeps and reduce the per-substep `dt` for the final coast frame to consume only the remaining mission time. This preserves the stable integration count while preventing event-time overshoot.
+- CI #1113 separately failed at modular content registry tests; not diagnosed in this development-only session. CI #1114 is not rerun manually. Tests/build/APK/device checks remain deferred by user request.
+- Apollo 16 plan event times remain attached only to the lunar mission plan; S-IC/S-II cutoffs and separation/ignition events are scheduled separately.
+- Next: record this correction, continue recovery diagnostics and Saturn V mission implementation. Do not claim tests pass until later paired QA.
+- Issues #27 and #29 remain OPEN.
+
 ## LATEST HANDOVER — 2026-12-09, recovery burn-window feasibility
 
 - Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.
