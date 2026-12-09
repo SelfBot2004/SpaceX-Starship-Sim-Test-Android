@@ -1,3 +1,12 @@
+## LATEST HANDOVER — 2026-12-09, CI #1101 staging assertions correction
+
+- Parent HEAD: [1b97849](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/1b978495b01d46d5f8380d4188b7b1b964d53916), branch `development`.
+- CI [#1101 / 48208043881](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48208043881): handover gate, JSON validation, project import and Flight Execution PASSED. Vehicle Staging then failed three stale Apollo plan assertions: expected 16 steps, 9,217 s coast and 10,850 m/s TLI. Current profile is 17 steps, 8,500.29 s parking coast and 10,840 m/s TLI. Updating those assertions and adding the post-TLI coast assertion. Later tests (content registry, Apollo full mission, Starship E2E, APK export) did not run in #1101.
+- #28 CLOSED after CI #1097 S-IC thrust/Isp and atmosphere-interpolation checks passed.
+- #29 OPEN. NASA-aligned Apollo 16 profile: S-IC separation conditions; S-II partial insertion 6,980 m/s at174,161m; parking orbit172,914m; parking coast8,500.29s; TLI10,840m/s; post-TLI coast4,796.68s to CSM/LM ejection14,355.1s. Reference dossier contains NASA timeline/propellant-use event points. Centre-engine cutoff schedule remains outstanding.
+- #27 OPEN. Focused booster recovery passed #1097; integrated Starship end-to-end still not reached. Recovery diagnostics and ground-contact gating are in place.
+- Next: run CI on staging assertion correction. If staging passes, inspect content registry and Apollo full-mission report, then Starship E2E. Do not weaken assertions.
+
 ## LATEST HANDOVER — 2026-12-09, CI #1100 stale assertion correction
 
 - Parent HEAD: [803d4f7](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/803d4f76ccdef07fba195b1ce42ce657a0d9ef6d), branch `development`.

@@ -117,3 +117,8 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 ## #29 — CI #1100 stale TLI target assertion
 
 - The NASA-aligned plan changed TLI target from 10,850 to 10,840 m/s. CI #1100 failed only because the existing flight-execution test still expected the old value; handover gate, JSON validation and project import passed. Updated the assertion and added explicit coast-duration checks. Full mission retest pending; issue remains OPEN.
+
+
+## #29 — CI #1101 staging assertions updated
+
+- CI #1101 passed through Flight Execution and failed three stale vehicle-staging expectations for the old 16-step / 9,217 s / 10,850 m/s profile. Updated to the NASA-aligned 17-step sequence, 8,500.29 s coast and 10,840 m/s TLI, plus post-TLI ejection-coast verification. Full mission remains unverified.

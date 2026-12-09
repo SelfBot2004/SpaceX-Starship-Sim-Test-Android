@@ -152,3 +152,8 @@ Starship/Super Heavy and Saturn V progress in coordinated tiered waves and must 
 ## 2026-12-09 — CI #1100 test expectation correction
 
 - CI #1100 passed the handover gate, JSON configuration validation and project import. One flight-execution assertion still expected the old 10,850 m/s TLI target; updated to NASA-aligned 10,840 m/s and added coast-duration checks. Full Apollo mission and Starship recovery remain NOT VERIFIED.
+
+
+## 2026-12-09 — CI #1101 staging test correction
+
+- Flight Execution passed in CI #1101. Vehicle Staging exposed three stale Apollo assertions; updated to 17 steps, 8,500.29 s coast and 10,840 m/s TLI, and added the post-TLI coast assertion. Apollo mission and Starship recovery remain NOT VERIFIED.

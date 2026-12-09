@@ -203,3 +203,9 @@ User requirement: every new AI session/context reset must read the live handover
 
 - CI [#1100 / 48207580904](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48207580904) passed the handover gate, JSON configuration validation and project import. Flight-execution test then failed one stale assertion expecting 10,850 m/s for Apollo TLI. The NASA-aligned plan now targets 10,840 m/s.
 - Updated the regression assertion to check 10,840 m/s and prograde mode; added explicit 8,500.29 s parking-orbit coast and 4,796.68 s post-TLI ejection-coast checks. Content-registry, Apollo full mission and Starship E2E tests did not run in #1100.
+
+
+## 2026-12-09 — CI #1101 Apollo staging assertions
+
+- CI [#1101 / 48208043881](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48208043881) passed handover gate, JSON validation, project import and Flight Execution. Vehicle Staging failed three stale expectations: 16 steps, 9,217 s parking coast and 10,850 m/s TLI.
+- Updated the expected sequence to 17 steps, 8,500.29 s coast and 10,840 m/s TLI; added a regression assertion for the 4,796.68 s post-TLI coast to CSM/LM ejection. Later suites did not run in #1101.

@@ -254,3 +254,9 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 
 - Run [#1100 / 48207580904](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48207580904): handover gate, JSON validation and Godot project import PASSED. Flight-execution test failed one outdated assertion expecting 10,850 m/s; plan target is now 10,840 m/s per NASA Apollo 16 event data.
 - Regression updated to check 10,840 m/s plus prograde-transfer mode, and to verify both corrected coast durations. No Saturn full-mission or Starship end-to-end QA ran in #1100.
+
+
+## CI #1101 — stale Apollo staging expectations
+
+- Run [#1101 / 48208043881](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48208043881): handover gate, JSON validation, project import and Flight Execution PASSED. Vehicle Staging failed three outdated assertions (16-step count, 9,217 s coast, 10,850 m/s TLI).
+- Updated expectations to 17 steps, 8,500.29 s and 10,840 m/s; added the post-TLI ejection-coast assertion. Content-registry, Apollo full mission and Starship E2E tests did not run in #1101.
