@@ -1,3 +1,16 @@
+## LATEST HANDOVER — 2026-12-09, Apollo 16 CI trajectory diagnosis
+
+- Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.
+- Starting HEAD: `9aa17a110de9372c2b9b472702dd12b2cc1524a9`.
+- Read the complete prior handover before continuing. This session did so.
+- Latest automatic CI run #1126 (run ID `48215016131`, commit `9aa17a1`) FAILED in the Apollo 16 integrated mission acceptance. The isolated flight-plan/staging checks and general flight execution checks passed before the integrated mission assertions.
+- Actual trace shows S-IC separation at about 161.8 s, S-II ignition at 165.2 s, S-II planned cutoff/separation at about 559.6 s, then S-IVB ignition at 563.6 s. At the S-II cutoff boundary the vehicle was only about 31.9 km altitude, horizontal speed 5.36 km/s and vertical speed -1.41 km/s; S-II propellant was nearly exhausted. The plan then entered S-IVB insertion at about 24.8 km and continued descending. This is a real ascent trajectory/vehicle-control failure, not a missing plan step or stale assertion.
+- Do NOT alter NASA event times, weaken altitude/speed acceptance, invent telemetry, or mark Apollo complete. The published SA-511 data dossier remains the reference source. The mission's current gravity-turn/orbital guidance does not reproduce the required ascent state at S-II cutoff.
+- Starship/Super Heavy recovery issue #27 remains OPEN / NOT FIXED. Saturn V issue #29 remains OPEN / NOT VALIDATED. No manual tests/build/APK/device QA were run by this session; CI was automatic.
+- Next coding task: inspect the actual Apollo end-to-end test and Saturn V runtime stage definitions/guidance parameters. Determine why the simulator produces a steep negative vertical velocity at S-II cutoff despite correct event timing. Use trace-backed physics diagnosis; correct control/vehicle model rather than changing historical milestones. Then resume paired Starship recovery development without modifying catch tolerances.
+- CI #1126 was a full pipeline failure; later downstream steps were skipped, so there is no Android APK artifact from this run.
+- No autonomous background work is guaranteed after app/session closure.
+
 ## LATEST HANDOVER — 2026-12-09, tower-relative braking diagnostics
 
 - Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.
