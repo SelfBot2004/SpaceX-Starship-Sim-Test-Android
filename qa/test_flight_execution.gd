@@ -210,7 +210,7 @@ func _run() -> void:
 	engine_out_sim.configure_stage_stack(engine_out_stack)
 	_check(engine_out_sim.fail_active_engine(0), "Simulator accepts an active engine failure")
 	_check(not engine_out_sim.fail_active_engine(0), "Simulator rejects a duplicate engine failure")
-	_check(is_equal_approx(engine_out_sim.vehicle.thrust_vacuum_n, 70000000.0 * 32.0 / 33.0), "Simulator applies engine-out thrust derating")
+	_check(is_equal_approx(engine_out_sim.vehicle.thrust_vacuum_n, 74580000.0 * 32.0 / 33.0), "Simulator applies engine-out thrust derating")
 	_check(engine_out_sim.command_active_stage_gimbal(deg_to_rad(7.0)), "Simulator accepts a gimbal command")
 	_check(is_equal_approx(engine_out_stack.active_stage().gimbal_angle_rad(), deg_to_rad(5.0)), "Simulator clamps gimbal command to stage limit")
 	engine_out_sim.ignite_active_stage(1.0)
