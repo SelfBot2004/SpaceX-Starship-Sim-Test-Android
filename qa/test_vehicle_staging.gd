@@ -3,6 +3,7 @@ extends SceneTree
 const Stack = preload("res://simulation/vehicle_stack.gd")
 const StageModel = preload("res://simulation/vehicle_stage.gd")
 const Simulator = preload("res://simulation/flight_simulator.gd")
+const FlightPlanModel = preload("res://simulation/flight_plan.gd")
 
 var failures: Array[String] = []
 
@@ -115,7 +116,7 @@ func _run() -> void:
 	_check(saturn_actions.count("IGNITE_ACTIVE_STAGE") == 3, "Saturn V plan ignites S-IC, S-II and S-IVB as separate stages")
 	_check(saturn_actions.count("STAGE_SEPARATION") == 3, "Saturn V plan separates S-IC, S-II and the spent S-IVB after spacecraft deployment")
 	_check(saturn_actions.has("SHUTDOWN_ACTIVE_STAGE") and saturn_actions.count("RESTART_ACTIVE_STAGE") == 1, "S-IVB parking-orbit cutoff and one TLI restart are explicitly sequenced")
-	_check(saturn_plan.steps[10].get("id", "") == "parking_orbit_coast" and is_equal_approx(float(saturn_plan.steps[10].get("duration_s", 0.0)), 9217.0), "Apollo 16 plan preserves the documented 2 h 33 min 37 s parking-orbit coast")
+	_check(saturn_plan.steps[10].get("id", "") == "parking_orbit_coast" and is_equal_approx(float(saturn_plan.steps[10].get("duration_s", 0.0)), 9217.0), "Apollo 16 plan preserves its configured 2 h 33 min 37 s parking-orbit coast")
 	_check(saturn_plan.steps[12].get("id", "") == "trans_lunar_injection" and is_equal_approx(float(saturn_plan.steps[12].get("target_horizontal_speed_m_s", 0.0)), 10850.0), "Apollo 16 TLI objective retains its configured target-speed parameter")
 	var restored_saturn_plan = FlightPlanModel.new()
 	_check(restored_saturn_plan.from_dict(saturn_plan.to_dict()), "Saturn V Apollo mission plan survives save and restore")
