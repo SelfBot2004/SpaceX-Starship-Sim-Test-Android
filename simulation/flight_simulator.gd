@@ -819,6 +819,8 @@ func _apply_current_step() -> void:
 		var waiting_action := str(item.get("action", ""))
 		if waiting_action == "IGNITE_ACTIVE_STAGE" or waiting_action == "RESTART_ACTIVE_STAGE":
 			autopilot.disengage()
+			manual_throttle = 0.0
+			manual_override = false
 			landing_guidance_active = false
 			orbital_guidance_active = false
 			entry_guidance_active = false

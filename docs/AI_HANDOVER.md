@@ -1,3 +1,13 @@
+## LATEST HANDOVER — 2026-12-09, Apollo 16 timed ignition interlock
+
+- Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.
+- Starting HEAD: `c83421e0f6fb555dea657a543f0687c0ed0862f2`.
+- Apollo 16 plan now has source-backed not-before times for S-IC/S-II separation, S-II/S-IVB ignition, S-IVB parking-orbit cutoff, TLI restart/cutoff and spacecraft ejection. Earth-orbit test plan is restored to untimed baseline.
+- Timed ignition/restart waiting now disables the prior autopilot, clears manual throttle/override and holds the active stage unpowered, preventing a stale manual throttle command from igniting the next stage before its event time. Disabled steps are skipped before timed wait evaluation.
+- Simulator coast acceleration shortens the final substep to reduce elapsed-time overshoot. Assertions added; NOT RUN.
+- No manual tests/build/APK/device checks. Latest Actions state needs refreshing.
+- Next: continue Apollo S-II insertion/S-IVB circularisation and Starship recovery development in balanced waves. Issues #27 and #29 remain OPEN.
+
 ## LATEST HANDOVER — 2026-12-09, Apollo 16 timed mission events
 
 - Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.
