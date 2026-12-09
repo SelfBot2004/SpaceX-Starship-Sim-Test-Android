@@ -20,6 +20,8 @@ func _run() -> void:
 	var booster_catch_seen := false
 	var booster_boostback_engine_count_seen := false
 	var booster_propellant_at_separation_kg := -1.0
+	var booster_separation_altitude_m := -1.0
+	var booster_separation_speed_m_s := -1.0
 	var maximum_altitude_m := 0.0
 	var last_sample: Dictionary = {}
 	var step_transition_log: Array[Dictionary] = []
@@ -36,8 +38,10 @@ func _run() -> void:
 		booster_recovery_seen = booster_recovery_seen or bool(sample.get("booster_recovery_active", false))
 		booster_catch_seen = booster_catch_seen or bool(sample.get("booster_catch_ready", false)) or bool(sample.get("booster_caught", false))
 		booster_boostback_engine_count_seen = booster_boostback_engine_count_seen or (str(sample.get("booster_recovery_phase", "")) == "BOOSTBACK" and int(sample.get("booster_active_engine_count", 0)) == 13)
-		if booster_propellant_at_separation_kg < 0.0 and float(sample.get("booster_propellant_at_separation_kg", -1.0)) >= 0.0:
-			booster_propellant_at_separation_kg = float(sample.get("booster_propellant_at_separation_kg", -1.0))
+		if booster_propellant_at_separation_kg < 0.0 and simulator.booster_separated and simulator.booster_body != null:
+			booster_propellant_at_separation_kg = simulator.booster_body.propellant_kg
+			booster_separation_altitude_m = simulator.booster_body.position_m.y
+			booster_separation_speed_m_s = simulator.booster_body.velocity_m_s.length()
 		maximum_altitude_m = maxf(maximum_altitude_m, float(sample.get("altitude_m", 0.0)))
 		if simulator.current_step_index != last_plan_step:
 			var active_step: Dictionary = flight_plan_step(simulator.flight_plan.steps, simulator.current_step_index)
@@ -62,6 +66,8 @@ func _run() -> void:
 	_check(booster_recovery_seen, "Mission starts autonomous booster return guidance")
 	_check(booster_boostback_engine_count_seen, "Super Heavy boostback uses the 13-engine inner cluster")
 	_check(landed, "Default mission completes ship return and safe touchdown")
+	_check(booster_separation_altitude_m >= 65000.0 and booster_separation_altitude_m <= 71000.0, "Super Heavy separates within the researched V1 RTLS altitude envelope")
+	_check(booster_separation_speed_m_s >= 1700.0 and booster_separation_speed_m_s <= 1900.0, "Super Heavy separation speed matches the researched V1 RTLS profile")
 	_check(booster_propellant_at_separation_kg >= 265000.0, "Super Heavy retains the researched 265 t return-fuel budget at separation")
 	_check(booster_catch_seen and simulator.booster_caught, "Default mission completes Super Heavy tower catch")
 	_check(mission_complete, "Default mission waits for both Ship touchdown and Super Heavy catch before completion")
@@ -94,6 +100,8 @@ func _run() -> void:
 		"booster_caught": simulator.booster_caught,
 		"booster_catch_tower_id": simulator.selected_booster_tower_id,
 		"booster_propellant_at_separation_kg": booster_propellant_at_separation_kg,
+		"booster_separation_altitude_m": booster_separation_altitude_m,
+		"booster_separation_speed_m_s": booster_separation_speed_m_s,
 		"booster_catch_ready": simulator.booster_catch_ready,
 		"plan_step_transition_log": step_transition_log,
 		"guidance_trace": guidance_trace,

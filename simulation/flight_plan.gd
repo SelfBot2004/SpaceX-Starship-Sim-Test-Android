@@ -30,7 +30,7 @@ func _init() -> void:
 	if steps.is_empty():
 		steps = [
 			{"id": "liftoff", "phase": "ASCENT", "action": "AUTOPILOT_VERTICAL", "target_altitude_m": 1500.0, "enabled": true},
-			{"id": "gravity_turn", "phase": "ASCENT", "action": "AUTOPILOT_GRAVITY_TURN", "target_altitude_m": 80000.0, "enabled": true},
+			{"id": "gravity_turn", "phase": "ASCENT", "action": "AUTOPILOT_GRAVITY_TURN", "target_altitude_m": 68000.0, "enabled": true},
 			{"id": "upper_stage_preignition", "phase": "STAGING", "action": "ARM_HOT_STAGING", "enabled": true},
 			{"id": "stage_separation", "phase": "STAGING", "action": "STAGE_SEPARATION", "separation_impulse_m_s": 2.0, "enabled": true},
 			{"id": "booster_return_start", "phase": "RECOVERY", "action": "BOOSTER_RECOVERY_START", "target_downrange_m": 0.0, "enabled": true},
