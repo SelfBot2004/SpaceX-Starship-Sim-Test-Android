@@ -260,3 +260,12 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 
 - Run [#1101 / 48208043881](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48208043881): handover gate, JSON validation, project import and Flight Execution PASSED. Vehicle Staging failed three outdated assertions (16-step count, 9,217 s coast, 10,850 m/s TLI).
 - Updated expectations to 17 steps, 8,500.29 s and 10,840 m/s; added the post-TLI ejection-coast assertion. Content-registry, Apollo full mission and Starship E2E tests did not run in #1101.
+
+
+## CI #1102 — Apollo 16 mission failure checkpoint
+
+- Run [#1102 / 48208335689](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48208335689) on starting commit `281f3964ea85d73efb6e9020f260df8fafb8cc71`.
+- Handover gate, JSON validation, project import and Flight Execution PASSED. Modular content registry / Apollo mission assertions FAILED; later Starship end-to-end and Android export did not execute.
+- `SATURN_V_APOLLO16_MISSION_REPORT`: simulation t=157.2 s; active S-IC; propellant 0 kg; altitude 80,379.7 m; velocity [1,812.8, 1,252.7] m/s; current step 2; only ENGINE_IGNITION event; no S-IC/S-II/S-IVB separations, parking orbit, restart, TLI or payload separation.
+- The report establishes that the Apollo mission is blocked before first stage separation. Root cause needs source-level diagnosis of S-IC engine/cutoff and gravity-turn control. Do not increase propellant or force staging to satisfy the test.
+- The backlog documentation task itself ran no tests.

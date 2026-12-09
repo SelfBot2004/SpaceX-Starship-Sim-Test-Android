@@ -209,3 +209,11 @@ User requirement: every new AI session/context reset must read the live handover
 
 - CI [#1101 / 48208043881](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48208043881) passed handover gate, JSON validation, project import and Flight Execution. Vehicle Staging failed three stale expectations: 16 steps, 9,217 s parking coast and 10,850 m/s TLI.
 - Updated the expected sequence to 17 steps, 8,500.29 s coast and 10,840 m/s TLI; added a regression assertion for the 4,796.68 s post-TLI coast to CSM/LM ejection. Later suites did not run in #1101.
+
+
+## 2026-12-09 — Sequenced development-only backlog
+
+- Added `docs/DEVELOPMENT_BACKLOG.md` with an ordered implementation queue covering the two active vehicle programmes, shared propulsion/planning/telemetry systems, four Worlds, dynamic weather, launch sites, vehicle Hangar, mission selection, 2D HUD/presentation, family catalogue and Android preparation.
+- The backlog explicitly separates coding from deferred validation batches. It does not waive required tests, permit weakened assertions or allow implementation to be described as verified. GitHub Actions still runs automatically when triggered by pushes.
+- Current blocking evidence from CI #1102: Apollo 16 S-IC propellant reached zero at t=157.2 s, altitude 80,379.7 m, velocity 1,812.8 m/s horizontal / 1,252.7 m/s vertical; plan remains at step 2 with no S-IC separation. Next code task is S-IC engine/cutoff sequencing and transition diagnosis, not adding fuel.
+- This was a documentation-only task; no gameplay source, data or tests changed and no tests were run in this update.

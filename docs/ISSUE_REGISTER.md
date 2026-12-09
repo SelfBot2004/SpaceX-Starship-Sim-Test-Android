@@ -122,3 +122,9 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 ## #29 — CI #1101 staging assertions updated
 
 - CI #1101 passed through Flight Execution and failed three stale vehicle-staging expectations for the old 16-step / 9,217 s / 10,850 m/s profile. Updated to the NASA-aligned 17-step sequence, 8,500.29 s coast and 10,840 m/s TLI, plus post-TLI ejection-coast verification. Full mission remains unverified.
+
+
+## #29 — CI #1102 Apollo 16 S-IC first-stage failure
+
+- CI [#1102 / 48208335689](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48208335689) reached the Apollo mission execution report but failed before stage separation. At t=157.2 s, active S-IC propellant was 0 kg, altitude 80,379.7 m, velocity 1,812.8 m/s horizontal / 1,252.7 m/s vertical, current plan step 2; event list contains only ENGINE_IGNITION.
+- Next: inspect S-IC engine-group control, centre-engine cutoff scheduling, gravity-turn step and fuel accounting. Implement source-backed cutoff/engine sequence without increasing propellant or forcing staging. #29 remains OPEN.
