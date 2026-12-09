@@ -139,7 +139,7 @@ func _run() -> void:
 	_check(is_equal_approx(float(saturn_plan.steps[11].get("not_before_mission_elapsed_s", 0.0)), 9216.5), "Apollo 16 S-IVB TLI restart observes the published mission elapsed event")
 	var tli_cutoff_events: Array = saturn_plan.steps[12].get("engine_cutoff_events", [])
 	_check(tli_cutoff_events.size() == 1 and is_equal_approx(float(tli_cutoff_events[0].get("mission_elapsed_s", 0.0)), 9558.42), "Apollo 16 S-IVB TLI cutoff uses the published mission elapsed event")
-	_check(is_equal_approx(float(saturn_plan.steps[15].get("not_before_mission_elapsed_s", 0.0)), 14355.1), "Apollo 16 spacecraft ejection observes the published mission elapsed event")
+	_check(is_equal_approx(float(saturn_plan.steps[14].get("not_before_mission_elapsed_s", 0.0)), 14355.1), "Apollo 16 spacecraft ejection observes the published mission elapsed event")
 	var sic_cutoffs: Array = saturn_plan.steps[2].get("engine_cutoff_events", [])
 	_check(sic_cutoffs.size() == 2 and is_equal_approx(float(sic_cutoffs[0].get("mission_elapsed_s", 0.0)), 137.85) and sic_cutoffs[0].get("engine_indices", []) == [0], "Apollo 16 S-IC centre-engine cutoff is scheduled at the NASA timeline event")
 	_check(is_equal_approx(float(sic_cutoffs[1].get("mission_elapsed_s", 0.0)), 161.78) and sic_cutoffs[1].get("engine_indices", []) == [1, 2, 3, 4], "Apollo 16 S-IC outboard cutoff is scheduled before stage separation")

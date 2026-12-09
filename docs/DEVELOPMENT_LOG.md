@@ -319,3 +319,11 @@ User requirement: every new AI session/context reset must read the live handover
 - NASA dossier records S-IVB first-burn cutoff706.21 s and Earth-orbit insertion716.21 s; the previous plan incorrectly used716.21 s as the cutoff and omitted the ten-second interval. S-II was ~949 m/s below its 6,980 m/s inertial target; S-IC separation was ~970 m/s below its 2,784 m/s target.
 - Current implementation: Apollo S-IC gravity-turn progression changed to square-root altitude shaping (0.5 exponent); autopilot reports desired pitch for regression visibility; parking-orbit tolerances tightened to2 m/s horizontal and vertical; S-IVB first-burn cutoff706.21 s, ten-second coast and TLI cutoff9558.42 s represented as explicit engine events. Mission QA now requires all three orbital insertion phases.
 - No NASA event time, source thrust/mass/propellant value, acceptance threshold or catch tolerance was weakened. New changes are NOT AUTOMATED TESTED until CI completes. Issue #29 remains OPEN; #27 remains OPEN / NOT FIXED.
+
+
+## 2026-12-09 — CI #1139 test-fixture correction
+
+- Commit a7670f985e59e951c4f7151f4fe874434c82ddda was compiled and imported successfully. New gravity-turn shaping assertions passed.
+- CI #1139 / run48419252060 failed one legacy flight-execution assertion because it still required a standalone `SHUTDOWN_ACTIVE_STAGE` action. The Apollo plan now represents first-burn and TLI cutoff as timed engine-group events on their insertion steps. Updated the assertion to check those explicit event records.
+- Static review also found the spacecraft ejection assertion still indexed the old 17-step plan; it now checks step14 in the 16-step plan.
+- No Apollo integrated mission test ran in #1139 because the earlier flight-execution test stopped the workflow. The new physics/timeline changes remain NOT AUTOMATED TESTED. Next CI must reach staging and modular content registry.

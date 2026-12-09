@@ -1,3 +1,13 @@
+## LATEST HANDOVER — 2026-12-09, CI #1139 fixture correction
+
+- Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; do not merge/push to `main`.
+- Current source checkpoint: `a7670f985e59e951c4f7151f4fe874434c82ddda`. CI #1139 / run `48419252060` imported/compiled the project and passed the new gravity-turn shaping assertions, but FAILED one legacy flight-execution assertion requiring `SHUTDOWN_ACTIVE_STAGE`. The Apollo plan now uses timed engine-cutoff events on the insertion steps. The spacecraft ejection test also used the old 17-step index.
+- Corrective test-only checkpoint updates the flight-execution assertion to validate the S-IVB timed first-burn/TLI cutoff events and updates the ejection event index to step14 in the 16-step plan. The integrated Apollo mission was NOT run in #1139 because the earlier flight-execution test failed.
+- Physics changes awaiting integrated validation: Apollo S-IC gravity-turn exponent0.5; parking-orbit horizontal/vertical tolerances2 m/s; S-IVB first-burn cutoff706.21 s, 10 s coast to716.21 s insertion and TLI cutoff9558.42 s. Earlier radial-priority correction passed its focused test in CI #1138.
+- Next exact task: inspect CI for this fixture correction. Ensure flight execution and vehicle staging pass; then inspect the Apollo mission report for S-IC separation state, S-II cutoff state, S-IVB parking orbit and TLI. Do not claim the mission is working until payload separation and final ejection complete.
+- No NASA event time, thrust, stage propellant or acceptance criterion may be changed to force a pass. Issue #29 OPEN; #27 OPEN / NOT FIXED. Keep both vehicle programmes moving in paired waves.
+- No local Godot tests/APK/device tests were run. No autonomous background work is guaranteed.
+
 ## LATEST HANDOVER — 2026-12-09, Apollo 16 orbit-coast and S-IC gravity-turn correction
 
 - Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.

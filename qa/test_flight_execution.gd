@@ -97,7 +97,7 @@ func _run() -> void:
 	var apollo_actions: Array[String] = []
 	for apollo_step in saturn_sim.flight_plan.steps:
 		apollo_actions.append(str(apollo_step.get("action", "")))
-	_check(apollo_actions.has("SHUTDOWN_ACTIVE_STAGE") and apollo_actions.has("COAST") and apollo_actions.has("RESTART_ACTIVE_STAGE"), "Apollo mission includes S-IVB first cutoff, parking-orbit coast and TLI restart")
+	_check(apollo_actions.has("COAST") and apollo_actions.has("RESTART_ACTIVE_STAGE") and saturn_sim.flight_plan.steps[8].get("engine_cutoff_events", []).size() == 1 and saturn_sim.flight_plan.steps[12].get("engine_cutoff_events", []).size() == 1, "Apollo mission includes timed S-IVB first/TLI cutoffs, parking-orbit coast and restart")
 	var apollo_tli_step: Dictionary = saturn_sim.flight_plan.steps.filter(func(item): return str(item.get("id", "")) == "trans_lunar_injection")[0]
 	_check(is_equal_approx(float(apollo_tli_step.get("target_horizontal_speed_m_s", 0.0)), 10840.0) and bool(apollo_tli_step.get("prograde_transfer", true)), "Apollo TLI profile uses its NASA-aligned prograde injection velocity target")
 	var parking_coast_step: Dictionary = saturn_sim.flight_plan.steps.filter(func(item): return str(item.get("id", "")) == "parking_orbit_coast")[0]

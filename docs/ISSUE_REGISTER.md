@@ -187,3 +187,9 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 - [CI #1138 / 48417926116](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48417926116) passed focused radial guidance but failed the integrated mission. S-II separation was169,230.9 m /6,031.2 m/s horizontal /+2.84 m/s vertical. S-IVB insertion completed at169,676.5 m /7,783.2 m/s horizontal /+1.63 m/s vertical with40,485.7 kg propellant; the osculating periapsis was below Earth and coast decayed to ground.
 - Dossier review confirms first-burn cutoff706.21 s, Earth-orbit insertion716.21 s and TLI cutoff9558.42 s. The previous plan placed cutoff at716.21 s and omitted the ten-second interval.
 - Next checkpoint advances Apollo S-IC gravity-turn shaping, tightens parking-orbit acceptance and makes the source-backed S-IVB events explicit. Issue #29 remains OPEN.
+
+
+## CI #1139 — test fixture mismatch
+
+- [CI #1139 / 48419252060](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48419252060) imported the project and passed the new gravity-turn progression assertions, then failed a stale flight-execution assertion that expected `SHUTDOWN_ACTIVE_STAGE`. The Apollo plan now uses explicit timed engine-cutoff events. The test also referenced the old ejection-step index.
+- Updated regression assertions now check the timed S-IVB first-burn/TLI cutoffs and the new spacecraft-ejection index. No integrated Apollo mission ran in #1139. Issue #29 remains OPEN.

@@ -220,3 +220,8 @@ Starship/Super Heavy and Saturn V progress in coordinated tiered waves and must 
 - S-IVB insertion passed the prior broad tolerance but the osculating periapsis was below Earth's surface; the long coast therefore decayed to ground.
 - S-II horizontal speed remained below its source-backed target and S-IC separation was also short of its documented inertial horizontal-speed target. Next wave changes the Apollo S-IC gravity-turn progression and tightens orbit-state acceptance.
 - NASA timeline corrections: S-IVB first-burn cutoff706.21 s, Earth-orbit insertion716.21 s, TLI cutoff9558.42 s. No vehicle completion status is promoted.
+
+
+## 2026-12-09 — CI #1139 fixture correction
+
+- CI #1139 did not reach Apollo integration; one old flight-execution assertion still expected a standalone S-IVB shutdown action. The timed-cutoff plan representation is now reflected in the test. The mission remains IN PROGRESS / NOT VERIFIED.

@@ -364,3 +364,11 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 - Derived osculating periapsis from the coast-start state is below Earth's surface. Prior25 m/s insertion tolerance was too loose. Dossier records first-burn cutoff706.21 s and orbit insertion716.21 s; previous plan used716.21 s as cutoff.
 - Android APK export skipped after the modular content registry mission assertion failed. No APK/device test.
 - New source/test checkpoint tightens parking-orbit acceptance, corrects S-IVB event timing, and advances S-IC gravity-turn shaping. NOT VERIFIED until next CI.
+
+
+## 2026-12-09 — Android and QA Foundation #1139 — FAIL (stale flight-plan assertion)
+
+- Commit: a7670f985e59e951c4f7151f4fe874434c82ddda; [CI #1139 / 48419252060](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48419252060).
+- Project import and earlier simulation tests passed. New gravity-turn progression assertions passed.
+- `Run integrated flight execution tests` failed one stale assertion expecting `SHUTDOWN_ACTIVE_STAGE` in the Apollo plan. S-IVB cutoff is now represented as a timed engine-cutoff event. Updated test to validate timed first-burn/TLI cutoff events and fixed the spacecraft-ejection index for the new 16-step plan.
+- No Apollo integrated mission test ran. No APK export/device QA. Changes remain NOT AUTOMATED TESTED pending a new full run.
