@@ -784,20 +784,26 @@ func _sync_active_stage_controls(throttle: float) -> void:
 	if active == null:
 		vehicle.powered = false
 		return
-	var can_thrust: bool = active.engine_count > 0 and active.propellant_mass_kg > 0.0 and active.available_thrust_n() > 0.0
-	var requested_throttle := clampf(throttle, 0.0, 1.0) if can_thrust else 0.0
+	var has_propellant := active.engine_count > 0 and active.propellant_mass_kg > 0.0
+	var restart_available := not active.engines_ignited and active.engine_restart_capable and active.engine_restart_count < active.max_engine_restarts and active.failed_engine_indices.size() < active.engine_count
+	var can_request_thrust := has_propellant and (active.available_thrust_n() > 0.0 or restart_available)
+	var requested_throttle := clampf(throttle, 0.0, 1.0) if can_request_thrust else 0.0
 	if requested_throttle > 0.0 and not active.engines_ignited:
 		if active.engine_ignition_count == 0:
-			active.engine_ignition_count = 1
-			active.engines_ignited = true
-			stack.events.append({"event": "ENGINE_IGNITION", "stage_id": active.stage_id, "source": "manual_throttle"})
-		elif active.engine_restart_capable and active.engine_restart_count < active.max_engine_restarts:
-			active.engine_restart_count += 1
-			active.engine_ignition_count += 1
-			active.engines_ignited = true
-			stack.events.append({"event": "ENGINE_RESTART", "stage_id": active.stage_id, "restart_count": active.engine_restart_count, "source": "manual_throttle"})
+			if not ignite_active_stage(requested_throttle):
+				requested_throttle = 0.0
+		elif restart_available:
+			# Route manual relights through the same lifecycle path as mission-plan
+			# restarts so planned engine cutoffs are cleared and failed engines persist.
+			if not restart_active_stage(requested_throttle):
+				requested_throttle = 0.0
 		else:
 			requested_throttle = 0.0
+	active = stack.active_stage()
+	if active == null:
+		vehicle.powered = false
+		return
+	var can_thrust := active.engine_count > 0 and active.propellant_mass_kg > 0.0 and active.available_thrust_n() > 0.0
 	active.throttle = requested_throttle if can_thrust and active.engines_ignited else 0.0
 	vehicle.thrust_vacuum_n = active.available_thrust_n()
 	vehicle.thrust_sea_level_n = active.available_thrust_sea_level_n()

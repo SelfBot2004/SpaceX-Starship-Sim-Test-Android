@@ -344,3 +344,11 @@ User requirement: every new AI session/context reset must read the live handover
 - At TLI restart, 75,022.3 kg remained, but the scheduled TLI cutoff failed: planned engine cutoffs are stored persistently in `cutoff_engine_indices`, and `VehicleStack.restart_active_stage()` did not clear them. The restart event was recorded, but active thrust remained0 N. This is a confirmed engine lifecycle defect.
 - Fix in this checkpoint: restart clears planned cutoff state, preserves failed-engine state, and journals the reactivated engine indices/active count. Added a regression using a planned engine-group cutoff followed by restart and verifies available thrust is restored.
 - S-IC/S-II trajectory still needs tuning against NASA event endpoints. No stage mass, thrust, propellant, event time or acceptance criterion is changed. New restart fix is NOT AUTOMATED TESTED until CI.
+
+
+## 2026-12-09 — Manual restart path centralised on stage lifecycle
+
+- While CI #1142 was running, code review found the manual-throttle relight path in `FlightSimulator._sync_active_stage_controls()` still duplicated restart logic and bypassed `VehicleStack.restart_active_stage()`. A planned cutoff therefore remained latched during a manual relight, despite the stack-level fix.
+- Manual ignition/restart now calls the shared simulator lifecycle methods. Restart eligibility is checked independently of current available thrust so a restartable engine can relight after its planned cutoff; propellant and genuine engine failures remain hard constraints. The stack also rejects a restart when every engine has genuinely failed.
+- The vehicle-staging regression exercises the manual-throttle relight after a planned engine-group cutoff and verifies active engine count/thrust restoration. This is a separate path from Apollo's explicit `RESTART_ACTIVE_STAGE` plan action.
+- CI #1142 was still in the vehicle-staging step when this review found the bypass. Its outcome is recorded separately; this new correction is NOT AUTOMATED TESTED until the next CI.

@@ -1,3 +1,14 @@
+## LATEST HANDOVER — 2026-12-09, unified engine restart lifecycle
+
+- Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge/push to `main`.
+- Starting HEAD: `5b5882615777f008691ff17f6243f5dc43cfd7fa`. CI #1142 / run `48420585931` was still executing Vehicle Staging when code review found the manual-throttle restart path bypassed the newly fixed `VehicleStack.restart_active_stage()`.
+- Stack-level restart fix clears planned cutoff indices, preserves failed-engine indices and journals reactivated engines. New follow-up routes manual relights through the same lifecycle method, permits restart eligibility despite zero available thrust caused solely by planned cutoff, and rejects restart when every engine has genuinely failed.
+- Vehicle-staging regression now tests manual throttle relight after planned engine-group cutoff and checks active thrust restoration. New code is NOT AUTOMATED TESTED until CI completes.
+- Apollo mission evidence from CI #1141: S-IC separation63.47 km /2.32 km/s /732 m/s; S-II separation108.33 km /6.33 km/s /33.5 m/s; S-IVB cutoff706.3 s at112.80 km /7.04 km/s /30.4 m/s with75,022 kg remaining. The coast decayed to ground; S-IVB TLI restart logged but thrust0 due persistent cutoff state. Separate ascent guidance tuning remains unresolved.
+- Next exact task: inspect CI for unified restart. Confirm the stage relight regression passes and Apollo TLI engine has nonzero available thrust after restart. Then diagnose ascent: the S-II stage needs to reach the NASA 174.161 km / 6,571 m/s Earth-fixed state by its cutoff; the current model reaches only108.33 km /6.33 km/s horizontal. Review the Apollo 16 Press Kit's velocity field as scalar total velocity, not an explicitly horizontal component, and validate the Earth's rotation frame conversion before further tuning.
+- Do not change NASA event times, source thrust/mass/propellant or acceptance thresholds. Issue #29 OPEN; #27 OPEN / NOT FIXED. Continue paired Starship/Super Heavy wave once Saturn trajectory is addressed.
+- No manual Godot/APK/device tests were run. No autonomous background work is guaranteed.
+
 ## LATEST HANDOVER — 2026-12-09, S-IVB relight state correction
 
 - Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge/push to `main`.

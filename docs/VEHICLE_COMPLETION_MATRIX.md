@@ -236,3 +236,9 @@ Starship/Super Heavy and Saturn V progress in coordinated tiered waves and must 
 
 - CI #1141 reached the Apollo mission. S-IC/S-II ascent remained below the source-backed endpoint state; S-IVB cutoff occurred at112.8 km /7.04 km/s, below parking orbit. The coast decayed to ground.
 - The TLI restart event was logged but active thrust was0 N because planned cutoff engine indices were not cleared on restart. A focused fix and regression now clear planned cutoffs while preserving engine failures. NOT VERIFIED.
+
+
+## 2026-12-09 — unified stage restart lifecycle
+
+- Stack-level restart clears planned cutoff indices while preserving failed-engine state. Manual throttle restart now calls the same lifecycle path; restart eligibility is not blocked solely because planned cutoff has reduced available thrust to zero. Genuine all-engine failure remains non-restartable.
+- Regression added; implementation NOT VERIFIED pending CI. Apollo ascent/parking orbit remains FAILED.

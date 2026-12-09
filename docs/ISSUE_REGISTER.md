@@ -205,3 +205,9 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 
 - [CI #1141 / 48419955984](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48419955984) reached the Apollo mission. At S-IVB TLI restart,75,022.3 kg propellant remained but available thrust was0 N; the TLI cutoff event was rejected. Code inspection confirmed planned cutoff indices persisted across `restart_active_stage()`. New fix clears those indices on restart while retaining failed-engine indices, with a regression.
 - Independent ascent issue remains: S-IC separation63.47 km /2.32 km/s; S-II separation108.33 km /6.33 km/s; S-IVB first cutoff112.80 km /7.04 km/s. The parking orbit was not achieved and the coast decayed to ground. Issue #29 remains OPEN.
+
+
+## CI #1142 — manual relight path also bypassed the restart fix
+
+- [CI #1142 / 48420585931](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48420585931) was still running Vehicle Staging when review found `FlightSimulator._sync_active_stage_controls()` duplicated the manual restart logic rather than calling `VehicleStack.restart_active_stage()`. Thus manual relights could still leave planned cutoff indices latched. The run was superseded by a follow-up commit; no pass is claimed.
+- Unified manual/plan restart path and regression now added. Issue #29 remains OPEN.

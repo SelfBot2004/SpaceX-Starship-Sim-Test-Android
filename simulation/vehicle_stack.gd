@@ -99,7 +99,7 @@ func restart_active_stage(throttle_command: float = 1.0) -> bool:
 		return false
 	if not stage.engine_restart_capable or stage.engine_restart_count >= stage.max_engine_restarts:
 		return false
-	if stage.engine_count <= 0 or stage.propellant_mass_kg <= 0.0:
+	if stage.engine_count <= 0 or stage.propellant_mass_kg <= 0.0 or stage.failed_engine_indices.size() >= stage.engine_count:
 		return false
 	# A planned engine-group cutoff is a commanded shutdown, not an engine failure.
 	# A restartable stage must restore those engines while preserving failed-engine

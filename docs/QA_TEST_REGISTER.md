@@ -390,3 +390,10 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 - S-IVB cutoff t=706.3 s /112,803.9 m /7,038.2 m/s horizontal /30.4 m/s vertical;75,022.3 kg propellant remained. The parking orbit decayed to ground during the8,500.29 s coast. At TLI restart, the stage retained propellant but available thrust was0 N and the scheduled TLI cutoff was rejected.
 - Root cause for zero TLI thrust: planned cutoff engine indices persisted across restart. Corrective stack change clears planned cutoffs on restart while retaining genuine failed-engine indices; regression added.
 - No full mission completion, APK export or device test. Mission remains FAILED/NOT VERIFIED.
+
+
+## 2026-12-09 — CI #1142 interrupted by manual restart-path correction
+
+- Run: [CI #1142 / 48420585931](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48420585931), commit5b5882615777f008691ff17f6243f5dc43cfd7fa.
+- CI was still executing Vehicle Staging when code review identified that manual-throttle relight duplicated the restart code and bypassed `VehicleStack.restart_active_stage()`. A follow-up commit centralises manual and plan-driven restart through the same lifecycle path. The run is superseded/cancelled by the follow-up push; no pass is claimed.
+- New regression covers a planned engine-group cutoff followed by manual-throttle restart and checks thrust restoration. Validation pending next CI.
