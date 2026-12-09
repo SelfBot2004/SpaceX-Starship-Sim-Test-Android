@@ -139,3 +139,20 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 - Physical Galaxy A15 validation: not run.
 - Follow-up: make the flight plan wait for actual booster catch, add an end-to-end catch assertion, diagnose booster trajectory/propellant use, and install the correct Godot export templates in CI.
 
+
+
+## 2026-12-09 — Android and QA Foundation #1083 — END-TO-END TEST SCRIPT PARSE FAILURE
+
+- Branch: `development`; source commit: `c2d8cd1f76dde5d5ab99889e39453882d4538ffc`.
+- Run: [#1083 / 48197270768](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48197270768).
+- Steps 4–24 passed, including project verification/import, startup, assets, simulation contracts, flight model, integrated execution, family profiles, staging, propulsion/gimbal, orbital mechanics/guidance, landing guidance, booster guidance, catch towers, content registry, shared vehicle components, aerodynamics and entry guidance.
+- Step 25 failed before executing the end-to-end mission: Godot parse error at `qa/test_mission_end_to_end.gd:65`, unable to infer the type of `booster_max_aero_deceleration`. APK export was skipped. This is a test-script compile failure, not a reproduced flight failure.
+- Follow-up code fix: [`faf3dc2`](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/faf3dc2cd787f615a2deb0d01cdaac49b0f22474) adds an explicit float type. Saturn V plan assertions were then added in `qa/test_vehicle_staging.gd` in `10b85d8`, and the missing FlightPlan preload was corrected in `f76f077`.
+- Run #1084 (`48198522494`) cancelled. Run #1085 (`48198627923`) queued on intermediate `10b85d8`, before the preload correction. No run has yet confirmed current HEAD `f76f077`; no tests are claimed passed for these changes.
+
+## 2026-12-09 — Saturn V Apollo 16 plan QA added — NOT YET VALIDATED
+
+- Added focused assertions to the existing vehicle-staging test for the Apollo 16 plan identity, sixteen-step sequence, three stage ignition commands, three separation events, S-IVB cutoff/restart, parking-orbit coast, TLI target-speed parameter and serialization round-trip.
+- This validates the authored mission-plan contract only. It does not prove stage mass/propulsion performance, actual parking orbit, TLI execution or Apollo spacecraft separation in simulation.
+- Code commits: `10b85d8` and correction `f76f077`.
+- Automated result: NOT RUN / NOT YET VALIDATED at this checkpoint.

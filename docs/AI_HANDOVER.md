@@ -35,6 +35,33 @@ Required safeguards:
 
 If an agent notices it is looping, it must acknowledge the loop, stop repeating calls immediately, and resume from the last verified repository state. The next action must add new evidence or make a concrete change. This rule overrides any tendency to keep checking, retrying or narrating without progress.
 
+
+## CURRENT SESSION CHECKPOINT — 2026-12-09 00:45 UTC
+
+**This checkpoint supersedes older session-state sections below.**
+
+- Repository: `SelfBot2004/SpaceX-Starship-Sim-Test-Android`
+- Branch: `development`
+- Exact HEAD: [`f76f07724c90e56d4cecb59922a094e0eaeb5028`](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/f76f07724c90e56d4cecb59922a094e0eaeb5028)
+- CI #1083: [run 48197270768](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48197270768) **FAILED** at Step 25, end-to-end mission test. The Godot parser error was `Cannot infer the type of "booster_max_aero_deceleration" variable` at `qa/test_mission_end_to_end.gd:65`. Steps 4–24, including booster recovery guidance, catch tower registry, vehicle catalogue, aerodynamic model and entry guidance tests, completed successfully. The end-to-end mission did not execute; no gameplay conclusion can be drawn from this failure.
+- Code fix [`faf3dc2`](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/faf3dc2cd787f615a2deb0d01cdaac49b0f22474) explicitly types the booster aerodynamic-deceleration telemetry value as `float`.
+- Saturn V background QA work [`10b85d8`](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/10b85d8a23abf31de93491cec244471b71f95d1b) adds assertions for the Apollo 16 flight-plan sequence, S-IC/S-II/S-IVB ignition order, three separation events, parking-orbit coast, single S-IVB restart, TLI target parameter and save/restore. Follow-up [`f76f077`](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/f76f07724c90e56d4cecb59922a094e0eaeb5028) adds the required FlightPlan preload and removes an unsupported wording claim from the test description.
+- CI #1084 [run 48198522494](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48198522494) was cancelled. CI #1085 [run 48198627923](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48198627923) was queued on parent commit `10b85d8`, before the preload correction in `f76f077`; it does **not** validate the current HEAD. No confirmed test execution exists yet for `f76f077`.
+- No APK export, complete booster catch, physical-device test or full Saturn V flight validation is established.
+
+### Work completed in this checkpoint
+
+1. Fixed the end-to-end test's static type inference error without changing its acceptance assertions.
+2. Added Saturn V Apollo 16 mission-plan regression coverage to the already-run vehicle staging QA entry point. This is plan/data contract coverage, not proof of a flown Saturn V mission.
+3. Preserved the existing recovery and vehicle acceptance requirements; no assertions were weakened.
+
+### Exact next actions
+
+1. Inspect the first CI run on or after this checkpoint commit once. Confirm whether the updated end-to-end script and Saturn V assertions parse and execute. Do not poll unchanged runs.
+2. If compilation succeeds, use the new end-to-end report to diagnose booster return trajectory, propellant use and actual tower-catch eligibility. Do not infer catch success from guidance unit tests.
+3. Continue Saturn V in a separate wave: verify the Apollo 16 stage/payload assembly and make the staged mission executable only after the stage graph and payload separation semantics are proven. Keep Saturn V ahead of Neutron.
+4. Repair the Godot 4.4.1 Android export-template installation only after the relevant gameplay acceptance steps pass; verify an actual APK artifact.
+
 ## CURRENT SESSION CHECKPOINT — 2026-12-08
 
 **This section supersedes the older repository snapshot, test-state and immediate-next-action sections below.** Historical entries remain for audit; refresh GitHub before relying on any older SHA or run.

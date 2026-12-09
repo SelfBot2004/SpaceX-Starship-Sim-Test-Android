@@ -93,3 +93,14 @@ Chronological project record. **Append new entries; do not erase or rewrite hist
 - No physical Galaxy A15 test was run.
 - Next action: diagnose booster propellant/thrust-vector/trajectory, make the default mission wait for a real tower catch, assert `booster_caught` in the end-to-end test, then repair CI export-template installation. Continue Saturn V in a balanced wave after this recovery gate.
 
+
+
+## 2026-12-09 — End-to-end test parser fix and Saturn V Apollo 16 plan QA
+
+- Starting HEAD: `c2d8cd1f76dde5d5ab99889e39453882d4538ffc`.
+- Code commits: [`faf3dc2`](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/faf3dc2cd787f615a2deb0d01cdaac49b0f22474) explicitly types the booster aerodynamic-deceleration telemetry value; [`10b85d8`](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/10b85d8a23abf31de93491cec244471b71f95d1b) adds Saturn V Apollo 16 mission-plan QA assertions; [`f76f077`](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/f76f07724c90e56d4cecb59922a094e0eaeb5028) adds the missing FlightPlan preload and clarifies the coast assertion.
+- CI #1083 (run `48197270768`) failed before the end-to-end mission executed: Godot could not infer the type of `booster_max_aero_deceleration` at line 65 of `qa/test_mission_end_to_end.gd`. Earlier steps 4–24 passed, including the booster guidance, tower registry, catalogue and aerodynamic tests.
+- CI #1084 (run `48198522494`) was cancelled. CI #1085 (run `48198627923`) was queued on intermediate commit `10b85d8`, before the preload correction; it is not validation of current HEAD `f76f077`.
+- Tests executed for commits `faf3dc2`, `10b85d8` and `f76f077`: none confirmed yet. The new Saturn V assertions are implemented but not yet automated-tested.
+- Scope: no simulation physics or mission acceptance criteria were changed; no APK or device test was produced.
+- Next: validate the latest commit in CI, then continue the Saturn V mission/assembly wave independently of the Starship booster recovery diagnosis.
