@@ -244,9 +244,36 @@
         "hot_stage_interface": "separate_ring"
       },
       "source_ids": [
-        "spacex_archive"
+        "spacex_archive",
+        "dlr_starship_v1_reusable_model"
       ],
-      "notes": "Use separate early and later ship sub-configurations where flight-specific changes matter."
+      "notes": "Use separate early and later ship sub-configurations where flight-specific changes matter. DLR V1 mass model: 1,200 t propellant and 118 t dry mass; values are research-model estimates.",
+      "mass_properties": {
+        "dry_mass_kg": {
+          "value": 118000,
+          "unit": "kg",
+          "evidence_class": "ESTIMATED",
+          "source_ids": [
+            "dlr_starship_v1_reusable_model"
+          ]
+        },
+        "propellant_mass_kg": {
+          "value": 1200000,
+          "unit": "kg",
+          "evidence_class": "ESTIMATED",
+          "source_ids": [
+            "dlr_starship_v1_reusable_model"
+          ]
+        },
+        "total_mass_kg": {
+          "value": 1318000,
+          "unit": "kg",
+          "evidence_class": "ESTIMATED",
+          "source_ids": [
+            "dlr_starship_v1_reusable_model"
+          ]
+        }
+      }
     },
     {
       "id": "v1_booster",
@@ -274,16 +301,55 @@
       },
       "propulsion": {
         "engine_family": "raptor_pre_v3",
-        "engine_count": 33
+        "engine_count": 33,
+        "thrust_sea_level_n": 70059000,
+        "thrust_vacuum_n": 74580000,
+        "specific_impulse_sea_level_s": 326,
+        "specific_impulse_vacuum_s": 347
       },
       "hardware": {
         "grid_fin_count": 4,
         "hot_stage_interface": "separate_ring"
       },
       "source_ids": [
-        "spacex_archive"
+        "spacex_archive",
+        "dlr_starship_v1_reusable_model"
       ],
-      "notes": "Approximate height includes hot-staging ring; about 69 m without it per project research."
+      "notes": "Approximate height includes hot-staging ring; about 69 m without it per project research. DLR V1 reusable model estimates 3,300 t propellant, 311 t dry mass and 265 t total booster return-fuel budget.",
+      "mass_properties": {
+        "dry_mass_kg": {
+          "value": 311000,
+          "unit": "kg",
+          "evidence_class": "ESTIMATED",
+          "source_ids": [
+            "dlr_starship_v1_reusable_model"
+          ]
+        },
+        "propellant_mass_kg": {
+          "value": 3300000,
+          "unit": "kg",
+          "evidence_class": "ESTIMATED",
+          "source_ids": [
+            "dlr_starship_v1_reusable_model"
+          ]
+        },
+        "total_mass_kg": {
+          "value": 3611000,
+          "unit": "kg",
+          "evidence_class": "ESTIMATED",
+          "source_ids": [
+            "dlr_starship_v1_reusable_model"
+          ]
+        },
+        "return_propellant_budget_kg": {
+          "value": 265000,
+          "unit": "kg",
+          "evidence_class": "ESTIMATED",
+          "source_ids": [
+            "dlr_starship_v1_reusable_model"
+          ]
+        }
+      }
     },
     {
       "id": "v1_early_ship_f1",

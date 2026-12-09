@@ -17,6 +17,7 @@ func _run() -> void:
 	var entry_guidance_seen := false
 	var booster_recovery_seen := false
 	var booster_catch_seen := false
+	var booster_propellant_at_separation_kg := -1.0
 	var maximum_altitude_m := 0.0
 	var last_sample: Dictionary = {}
 	var step_transition_log: Array[Dictionary] = []
@@ -53,6 +54,7 @@ func _run() -> void:
 	_check(entry_guidance_seen, "Mission executes deorbit and atmospheric entry guidance")
 	_check(booster_recovery_seen, "Mission starts autonomous booster return guidance")
 	_check(landed, "Default mission completes ship return and safe touchdown")
+	_check(booster_propellant_at_separation_kg >= 265000.0, "Super Heavy retains the researched 265 t return-fuel budget at separation")
 	_check(booster_catch_seen and simulator.booster_caught, "Default mission completes Super Heavy tower catch")
 	print("END_TO_END_MISSION_REPORT=" + JSON.stringify({
 		"landed": landed,
@@ -80,6 +82,7 @@ func _run() -> void:
 		"booster_velocity_m_s": [simulator.booster_body.velocity_m_s.x, simulator.booster_body.velocity_m_s.y] if simulator.booster_body != null else [],
 		"booster_caught": simulator.booster_caught,
 		"booster_catch_tower_id": simulator.selected_booster_tower_id,
+		"booster_propellant_at_separation_kg": booster_propellant_at_separation_kg,
 		"booster_catch_ready": simulator.booster_catch_ready,
 		"plan_step_transition_log": step_transition_log,
 		"guidance_trace": guidance_trace,

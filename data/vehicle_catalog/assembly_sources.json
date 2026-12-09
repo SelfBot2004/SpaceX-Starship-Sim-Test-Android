@@ -167,6 +167,12 @@
       "title": "Apollo 16 Mission Report",
       "url": "https://www.nasa.gov/wp-content/uploads/static/history/alsj/a16/A16_MissionReport.pdf",
       "notes": "Appendix A mass properties table records 116,393 lb CSM/LM spacecraft lift-off mass; converted to 52,794.98 kg for the launch payload reference."
+    },
+    "dlr_starship_v1_reusable_model": {
+      "title": "Comparison of SpaceX’s Starship with winged heavy-lift launcher options for Europe",
+      "publisher": "German Aerospace Center (DLR) / Springer",
+      "url": "https://elib.dlr.de/214509/1/s12567-025-00625-8.pdf",
+      "notes": "Section 2.4.1 and Table 3 model Starship V1 with 3,300 t Super Heavy propellant, 311 t booster dry mass, 1,200 t Ship propellant and 118 t Ship dry mass. The RTLS trajectory budgets 3,006 t for booster ascent and 265 t for booster return; model estimates, not manufacturer-certified mass properties. Section 2.4.1 reports V1 RTLS stage separation at 68 km and 1,826 m/s."
     }
   }
 }

@@ -14,6 +14,10 @@ const CatchTowerRegistryModel = preload("res://simulation/catch_tower_registry.g
 
 var vehicle := FlightBody.new()
 var booster_body: FlightBody
+var booster_full_thrust_vacuum_n := 0.0
+var booster_full_thrust_sea_level_n := 0.0
+var booster_total_engine_count := 0
+var booster_active_engine_count := 0
 ## All detached stage bodies remain in flight; booster_body aliases the newest one for recovery guidance.
 var detached_stage_bodies: Array[Dictionary] = []
 var stack = StackModel.new()
@@ -89,6 +93,10 @@ func configure_content(rocket_definition: Dictionary, launchpad_definition: Dict
 	vehicle = FlightBody.new()
 	vehicle.position_m = Vector2(float(spawn[0]), float(spawn[1]))
 	booster_body = null
+	booster_full_thrust_vacuum_n = 0.0
+	booster_full_thrust_sea_level_n = 0.0
+	booster_total_engine_count = 0
+	booster_active_engine_count = 0
 	detached_stage_bodies.clear()
 	booster_separated = false
 	booster_caught = false
@@ -312,6 +320,10 @@ func separate_stage(separation_impulse_m_s: float = 2.0) -> bool:
 	if booster_mass <= 0.0 or ship_mass <= 0.0:
 		return false
 	var combined_mass: float = booster_mass + ship_mass
+	booster_full_thrust_vacuum_n = lower.available_thrust_n()
+	booster_full_thrust_sea_level_n = lower.available_thrust_sea_level_n()
+	booster_total_engine_count = lower.engine_count
+	booster_active_engine_count = 0
 	var pre_separation_velocity := vehicle.velocity_m_s
 	var relative_impulse := maxf(0.0, separation_impulse_m_s)
 	var separation_direction := Vector2(-sin(vehicle.attitude_rad), -cos(vehicle.attitude_rad))
@@ -563,18 +575,34 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 	if booster_body != null:
 		var booster_throttle := 0.0
 		var booster_pitch := booster_body.attitude_rad
+		booster_active_engine_count = 0
 		if autopilot_enabled and booster_recovery_active and not manual_override:
-			var booster_command: Dictionary = booster_recovery.compute(booster_body.position_m, booster_body.velocity_m_s, booster_body.total_mass_kg(), booster_body.thrust_vacuum_n)
-			booster_throttle = float(booster_command.throttle)
+			var booster_altitude := maxf(0.0, booster_body.position_m.y)
+			var compute_engine_count := 13 if booster_altitude > 50000.0 or booster_altitude <= 5000.0 else 0
+			var compute_thrust_fraction := float(compute_engine_count) / float(maxi(1, booster_total_engine_count))
+			var compute_thrust := booster_full_thrust_vacuum_n * compute_thrust_fraction
+			var booster_command: Dictionary = booster_recovery.compute(booster_body.position_m, booster_body.velocity_m_s, booster_body.total_mass_kg(), compute_thrust)
 			booster_pitch = float(booster_command.pitch_rad)
+			var recovery_phase := str(booster_command.phase)
+			var requested_engine_count := 13 if recovery_phase == "BOOSTBACK" or recovery_phase == "LANDING" or recovery_phase == "TERMINAL" else 0
+			booster_active_engine_count = mini(requested_engine_count, maxi(0, booster_total_engine_count))
+			var active_thrust_fraction := float(booster_active_engine_count) / float(maxi(1, booster_total_engine_count))
+			booster_body.thrust_vacuum_n = booster_full_thrust_vacuum_n * active_thrust_fraction
+			booster_body.thrust_sea_level_n = booster_full_thrust_sea_level_n * active_thrust_fraction
+			booster_throttle = float(booster_command.throttle) if booster_active_engine_count > 0 else 0.0
 			var guidance_catch_ready := bool(booster_command.catch_ready)
 			booster_catch_ready = false
 			sample["booster_recovery_phase"] = booster_command.phase
+			sample["booster_active_engine_count"] = booster_active_engine_count
+			sample["booster_throttle_command"] = booster_throttle
 			if guidance_catch_ready:
 				var catch_result := attempt_booster_tower_catch()
 				booster_catch_ready = bool(catch_result.get("accepted", false))
 				sample["booster_catch_tower"] = selected_booster_tower_id
 				sample["booster_catch_reasons"] = catch_result.get("reasons", [])
+		else:
+			booster_body.thrust_vacuum_n = 0.0
+			booster_body.thrust_sea_level_n = 0.0
 		if not booster_caught:
 			for substep in range(simulation_substeps):
 				booster_body.step(dt, booster_throttle, booster_pitch, Vector2.ZERO, -1.0, 0.0, 0.0)
@@ -617,6 +645,7 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 	sample["stack_mass_kg"] = stack.total_mass_kg()
 	sample["booster_separated"] = booster_separated
 	sample["booster_recovery_active"] = booster_recovery_active
+	sample["booster_active_engine_count"] = booster_active_engine_count
 	sample["booster_catch_ready"] = booster_catch_ready
 	sample["booster_caught"] = booster_caught
 	sample["ship_caught"] = ship_caught
@@ -869,6 +898,10 @@ func to_dict() -> Dictionary:
 		"vehicle": vehicle.to_dict(),
 		"stack": stack.to_dict(),
 		"booster_body": booster_body.to_dict() if booster_body != null else {},
+		"booster_full_thrust_vacuum_n": booster_full_thrust_vacuum_n,
+		"booster_full_thrust_sea_level_n": booster_full_thrust_sea_level_n,
+		"booster_total_engine_count": booster_total_engine_count,
+		"booster_active_engine_count": booster_active_engine_count,
 		"detached_stage_bodies": _detached_stage_bodies_to_dict(),
 		"booster_separated": booster_separated,
 		"flight_plan": flight_plan.to_dict(),
@@ -1001,6 +1034,10 @@ func from_dict(data: Dictionary) -> bool:
 	vehicle = restored_vehicle
 	flight_plan = restored_plan
 	booster_body = restored_booster
+	booster_full_thrust_vacuum_n = float(data.get("booster_full_thrust_vacuum_n", booster_body.thrust_vacuum_n if booster_body != null else 0.0))
+	booster_full_thrust_sea_level_n = float(data.get("booster_full_thrust_sea_level_n", booster_body.thrust_sea_level_n if booster_body != null else 0.0))
+	booster_total_engine_count = int(data.get("booster_total_engine_count", 33 if booster_body != null else 0))
+	booster_active_engine_count = int(data.get("booster_active_engine_count", 0))
 	detached_stage_bodies = restored_detached
 	booster_separated = bool(data.get("booster_separated", booster_body != null))
 	current_step_index = clampi(int(data.get("current_step_index", 0)), 0, maxi(0, flight_plan.steps.size()))
