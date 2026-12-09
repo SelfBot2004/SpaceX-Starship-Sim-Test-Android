@@ -312,3 +312,15 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 - Static review found Apollo event cutoffs had been placed in the Saturn V Earth-orbit test plan. They are now attached to the Apollo 16 lunar plan; Earth-orbit test plan is restored without Apollo-specific event timestamps.
 - Focused and full tests NOT RUN by user request. CI #1112 / 48212488279 observed IN PROGRESS on this commit.
 - Status: SOURCE CORRECTED — NOT AUTOMATED TESTED.
+
+
+## 2026-12-09 — AFK implementation wave QA status
+
+- Manual Godot tests: NOT RUN by user request.
+- APK export/install/device QA: NOT RUN.
+- Automatic CI #1113: FAILED — modular content registry tests. Root cause not diagnosed in this development-only session.
+- Automatic CI #1114 and #1117: FAILED — integrated flight execution, assertion required 200 stable substeps during accelerated coast. Source correction in [761eee2](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/761eee294c101e3dee7490cbefa3179fe360f9fe) preserves 200 substeps and shortens per-substep dt on the final coast frame.
+- Automatic CI #1118: FAILED — GDScript parse error because `manual_throttle` is a step parameter and was assigned from `_apply_current_step()`. Source correction in [837ff0b](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/837ff0bd186bc74eca9f7fa74af9ab6799a58494) computes suppression inside `step()` instead.
+- Automatic CI #1119: CANCELLED after superseding push.
+- Automatic CI #1120 / 48214018283: IN PROGRESS on 837ff0b at log update; no result claimed.
+- Status of new Apollo and recovery features: IMPLEMENTED / PARTIAL — NOT AUTOMATED TESTED. Both vehicle programmes remain out of joint QA.

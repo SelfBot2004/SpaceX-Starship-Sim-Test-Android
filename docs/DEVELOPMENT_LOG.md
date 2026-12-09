@@ -261,3 +261,13 @@ User requirement: every new AI session/context reset must read the live handover
 - Static review found the prior duplicate-anchor edit had placed the NASA Apollo 16 engine cutoff schedules in the separate Saturn V Earth-orbit test plan. Corrected in [c43aa80](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/c43aa808096b9721e3e10cd07e482bfc72be9839): removed Apollo-specific schedules from the Earth-orbit test plan and placed them in the Apollo 16 lunar mission plan.
 - Existing `qa/test_vehicle_staging.gd` assertions inspect the Apollo 16 plan's S-IC/S-II ascent steps, so the correction restores alignment between implementation and regression fixtures.
 - No tests/build/APK/device validation run. CI #1112 / 48212488279 observed IN PROGRESS on this correction commit; no result claimed.
+
+
+## 2026-12-09 — AFK implementation wave checkpoint
+
+- Working branch: `development`; code checkpoint [837ff0b](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/837ff0bd186bc74eca9f7fa74af9ab6799a58494).
+- Saturn V: separate planned engine cutoffs from failures; schedule NASA Apollo 16 S-IC/S-II centre and outboard cutoffs; correct schedule placement to Apollo lunar plan; add mission elapsed interlocks for stage separation, ignition, S-IVB first cutoff/restart/TLI cutoff and spacecraft ejection; hold manual throttle at zero during delayed ignition; preserve 200 coast substeps while reducing final substep dt.
+- Starship/Super Heavy: add ideal rocket-equation budget from detached booster mass/propellant/Isp; include actual recovery-cluster thrust/count and estimated burn duration; add bounded 2D ballistic no-thrust forecast using atmosphere drag, gravity and curvature; add terminal-velocity lower-bound propellant estimate and burn-window margin. Diagnostic only, not a catch proof or abort controller.
+- Static review corrections: Apollo cutoff schedules were moved out of the Earth-orbit test plan into the Apollo 16 lunar plan; timed ignition interlock no longer assigns an out-of-scope function parameter.
+- Automatic CI evidence: #1113 failed at modular content registry tests (undiganosed); #1114/#1117 failed integrated flight execution on the 200-substep coast assertion (corrected in 761eee2); #1118 failed to compile because `manual_throttle` was not in scope (corrected in 837ff0b); #1120 / 48214018283 was IN PROGRESS on 837ff0b when this log was updated.
+- No manual tests, Godot runs, APK export, install or device QA performed in this session. User requested implementation-only work. Do not claim the code passes until the later paired QA batch.

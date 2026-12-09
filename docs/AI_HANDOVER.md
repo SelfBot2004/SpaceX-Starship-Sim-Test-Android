@@ -1,3 +1,25 @@
+## LATEST HANDOVER — 2026-12-09, AFK implementation checkpoint
+
+- Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; working branch: `development`; never merge or push to `main`.
+- Current code HEAD: [837ff0b](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/837ff0bd186bc74eca9f7fa74af9ab6799a58494). Parent: `d25c0d7efc4f0da6c1456fa36ab2afe81976e7fd`.
+- User instruction: while AFK, develop work that does not need manual testing. No manual Godot tests, APK export/install or device QA were run.
+- Saturn V / Apollo 16 implemented:
+  - Separate planned engine cutoffs from failures; persistent cutoff indices; stack event journalling and telemetry.
+  - NASA event times: S-IC centre 137.85 s, outboards 161.78 s, separation 163.5 s; S-II ignition 165.2 s, centre cutoff 461.77 s, outboards 559.54 s, separation 560.5 s; S-IVB ignition 563.6 s; parking-orbit cutoff 716.21 s; TLI restart 9216.5 s; TLI cutoff 9558.42 s; CSM/LM ejection 14355.1 s.
+  - These timed events are attached to `configure_saturn_v_apollo16_lunar_mission()` only. Earth-orbit test plan remains untimed.
+  - Simulator waits for not-before event times; delayed ignition/restart suppresses manual throttle and disengages prior guidance. Accelerated coast keeps 200 stable substeps and shortens per-substep dt on final frame.
+  - Regression assertions exist; NOT RUN.
+- Starship / Super Heavy implemented diagnostics:
+  - Rocket-equation current correction estimate from actual detached booster dry mass, remaining propellant and conservative lower sea-level/vacuum Isp.
+  - Actual recovery-cluster thrust/count and ideal burn-duration estimate.
+  - Bounded 2D ballistic no-thrust forecast using existing atmospheric density/drag, Earth gravity and local curvature; terminal velocity and downrange forecast.
+  - Terminal-velocity propellant lower bound and burn-window margin. It excludes attitude-turn time, powered positional correction, grid-fin lift/wind/attitude-dependent drag and validated landing reserve. It explicitly does not prove catch feasibility; no auto-abort, fuel increase or catch-radius change.
+  - Regression assertions exist; NOT RUN.
+- Automatic CI evidence: #1113 FAILED at modular content registry tests (undiganosed); #1114/#1117 FAILED at integrated flight execution due 200-substep coast assertion (source corrected in [761eee2](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/761eee294c101e3dee7490cbefa3179fe360f9fe)); #1118 FAILED GDScript parse due `manual_throttle` out of scope (corrected in [837ff0b](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/837ff0bd186bc74eca9f7fa74af9ab6799a58494)); #1119 CANCELLED; #1120 / 48214018283 IN PROGRESS on 837ff0b at last check. Do not claim CI passes.
+- Issues #27 OPEN / NOT FIXED; #29 OPEN / Apollo mission not validated; #28 CLOSED after CI #1097.
+- Next work: continue Starship attitude-slew/landing-reserve/divert feasibility design and Saturn V S-II insertion/S-IVB orbit acceptance. Keep both vehicles in balanced development waves; do not run one into joint QA alone.
+- Ten-minute check-ins apply only while session is active. Autonomous background work cannot be guaranteed after app/session closure.
+
 ## LATEST HANDOVER — 2026-12-09, timed ignition throttle-suppression correction
 
 - Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.

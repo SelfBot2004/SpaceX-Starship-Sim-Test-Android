@@ -155,3 +155,9 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 
 - Static review identified and corrected a duplicate-anchor placement error in [c43aa80](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/c43aa808096b9721e3e10cd07e482bfc72be9839): the four Apollo 16 cutoff events now reside in the Apollo 16 lunar plan, not the separate Saturn V Earth-orbit test plan.
 - No test result exists. #29 remains OPEN pending focused staging and full mission execution.
+
+
+## 2026-12-09 — CI and source-correction register
+
+- #27 remains OPEN / NOT FIXED. Added advisory terminal-state recovery budget and burn-window margin; no powered catch proof, attitude-turn budget or ocean-divert path yet.
+- #29 remains OPEN. Apollo 16 timed cutoff and mission event schedule implemented in lunar plan; automatic CI #1114/#1117 exposed coast substep regression, corrected in 761eee2; CI #1118 exposed timed-ignition compile error, corrected in 837ff0b. CI #1113 modular registry failure remains undiagnosed. No manual test run.

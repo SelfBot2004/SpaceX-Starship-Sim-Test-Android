@@ -189,3 +189,10 @@ Starship/Super Heavy and Saturn V progress in coordinated tiered waves and must 
 ## 2026-12-09 — Apollo 16 schedule placement correction
 
 - Apollo 16 timed engine cutoffs are now attached to the lunar mission plan rather than the separate Earth-orbit test plan in [c43aa80](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/c43aa808096b9721e3e10cd07e482bfc72be9839). Status remains IMPLEMENTED — NOT AUTOMATED TESTED.
+
+
+## 2026-12-09 — AFK implementation wave
+
+- Saturn V Apollo 16: timed S-IC/S-II engine cutoffs, mission-time stage separation/ignition/S-IVB cutoff/restart/spacecraft separation and coast final-substep timing implemented; **NOT AUTOMATED TESTED**.
+- Starship/Super Heavy: current-correction fuel estimate, ballistic no-thrust descent forecast, terminal-velocity propellant lower bound and burn-window margin implemented; **PARTIAL / NOT AUTOMATED TESTED**. Attitude turn time and powered positional correction remain unmodelled; no catch proof or divert controller.
+- CI #1113 unresolved modular registry failure; #1114/#1117 coast-substep failures addressed; #1118 compile error addressed; #1120 in progress. No manual QA.

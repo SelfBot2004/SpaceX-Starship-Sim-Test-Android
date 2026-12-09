@@ -204,3 +204,9 @@ Start with **Wave 1 / Task 1: Apollo 16 S-IC powered ascent and centre-engine cu
 - Corrected the duplicate-anchor placement error: NASA Apollo 16 S-IC/S-II engine cutoff events now belong to `configure_saturn_v_apollo16_lunar_mission()`, not the separate Saturn V Earth-orbit test plan.
 - Existing staging regression assertions already target the Apollo 16 plan's steps 2 and 5. This correction aligns plan data with those assertions.
 - No tests or runtime checks were run; correction is NOT AUTOMATED TESTED.
+
+
+### 2026-12-09 — AFK implementation wave status
+- Apollo 16 engine cutoff scheduling is implemented and attached to the Apollo 16 lunar plan only. Source-backed not-before mission events now cover S-IC/S-II separation, S-II/S-IVB ignition, S-IVB parking-orbit cutoff, TLI restart/cutoff and spacecraft ejection. Coast acceleration preserves 200 substeps while shortening the final per-substep dt. Status: IMPLEMENTED — NOT AUTOMATED TESTED.
+- Starship/Super Heavy recovery budget is partially implemented: actual dry mass/propellant/Isp, available 13-engine recovery thrust/count, ideal rocket-equation propellant, estimated burn duration, bounded ballistic no-thrust forecast with atmosphere drag/gravity, terminal-velocity lower bound and burn-window margin. Still excludes attitude turn time and powered positional correction; it does not prove catch feasibility or provide a safe divert. Keep the full backlog item unchecked.
+- Automatic CI #1113 modular content registry failure remains undiagnosed. CI #1114/#1117 coast-substep assertion failure was addressed by preserving 200 substeps and reducing final dt. CI #1118 compile error from assigning the step-function parameter `manual_throttle` inside `_apply_current_step` was addressed in [837ff0b](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/837ff0bd186bc74eca9f7fa74af9ab6799a58494). CI #1120 is in progress on 837ff0b. No manual tests run.
