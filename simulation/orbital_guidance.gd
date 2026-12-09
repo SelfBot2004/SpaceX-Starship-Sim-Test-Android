@@ -72,6 +72,27 @@ func compute(altitude_m: float, horizontal_speed_m_s: float, vertical_speed_m_s:
 		pitch = atan2(ax, ay)
 		throttle = clampf(required_acceleration / maximum_acceleration, 0.0, 1.0)
 		complete = absf(speed_error) <= velocity_tolerance_m_s and absf(vertical_speed_m_s) <= vertical_speed_tolerance_m_s and absf(altitude_error) <= 5000.0
+		# Keep the engine's requested radial component observable. A negative
+		# value means the controller is asking for downward thrust, which an
+		# ascent vehicle cannot deliver without rotating below the horizon.
+		var radial_thrust_acceleration_m_s2 := ay
+		var radial_thrust_fraction := ay / maximum_acceleration
+		var requires_retrograde_radial_thrust := ay < 0.0
+		return {
+			"active": true,
+			"throttle": throttle,
+			"pitch_rad": pitch,
+			"target_circular_speed_m_s": target_circular_speed,
+			"target_horizontal_speed_m_s": target_speed,
+			"horizontal_speed_error_m_s": speed_error,
+			"altitude_error_m": altitude_error,
+			"requested_horizontal_acceleration_m_s2": ax,
+			"requested_radial_thrust_acceleration_m_s2": radial_thrust_acceleration_m_s2,
+			"requested_radial_thrust_fraction": radial_thrust_fraction,
+			"effective_radial_gravity_m_s2": effective_radial_gravity,
+			"requires_retrograde_radial_thrust": requires_retrograde_radial_thrust,
+			"complete": complete
+		}
 	return {
 		"active": true,
 		"throttle": throttle,
