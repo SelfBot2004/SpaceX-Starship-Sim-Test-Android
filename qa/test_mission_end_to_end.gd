@@ -20,6 +20,7 @@ func _run() -> void:
 	var booster_catch_seen := false
 	var booster_boostback_engine_count_seen := false
 	var booster_generic_lift_disabled := false
+	var booster_drag_proxy_active := false
 	var booster_propellant_at_separation_kg := -1.0
 	var booster_separation_altitude_m := -1.0
 	var booster_separation_speed_m_s := -1.0
@@ -42,6 +43,7 @@ func _run() -> void:
 		if booster_propellant_at_separation_kg < 0.0 and simulator.booster_separated and simulator.booster_body != null:
 			booster_propellant_at_separation_kg = simulator.booster_propellant_at_separation_kg
 			booster_generic_lift_disabled = is_equal_approx(simulator.booster_body.lift_slope_per_rad, 0.0) and is_equal_approx(simulator.booster_body.maximum_lift_coefficient, 0.0)
+			booster_drag_proxy_active = is_equal_approx(simulator.booster_body.reference_area_m2, 80.0) and is_equal_approx(simulator.booster_body.drag_coefficient, 0.6)
 			booster_separation_altitude_m = simulator.booster_body.position_m.y
 			booster_separation_speed_m_s = simulator.booster_body.velocity_m_s.length()
 		maximum_altitude_m = maxf(maximum_altitude_m, float(sample.get("altitude_m", 0.0)))
@@ -68,10 +70,12 @@ func _run() -> void:
 	_check(booster_recovery_seen, "Mission starts autonomous booster return guidance")
 	_check(booster_boostback_engine_count_seen, "Super Heavy boostback uses the 13-engine inner cluster")
 	_check(booster_generic_lift_disabled, "Super Heavy does not use unmodelled generic lift in place of grid-fin forces")
+	_check(booster_drag_proxy_active, "Super Heavy uses the documented drag-only grid-fin entry proxy")
 	_check(landed, "Default mission completes ship return and safe touchdown")
 	_check(booster_separation_altitude_m >= 65000.0 and booster_separation_altitude_m <= 71000.0, "Super Heavy separates within the researched V1 RTLS altitude envelope")
 	_check(booster_separation_speed_m_s >= 1700.0 and booster_separation_speed_m_s <= 1900.0, "Super Heavy separation speed matches the researched V1 RTLS profile")
 	_check(booster_propellant_at_separation_kg >= 265000.0, "Super Heavy retains the researched 265 t return-fuel budget at separation")
+	_check(booster_max_aero_deceleration >= 50.0, "Super Heavy entry reaches the researched greater-than-50 m/s² aerodynamic deceleration envelope")
 	_check(booster_catch_seen and simulator.booster_caught, "Default mission completes Super Heavy tower catch")
 	_check(mission_complete, "Default mission waits for both Ship touchdown and Super Heavy catch before completion")
 	print("END_TO_END_MISSION_REPORT=" + JSON.stringify({
@@ -88,6 +92,8 @@ func _run() -> void:
 		"booster_catch_seen": booster_catch_seen,
 		"booster_boostback_engine_count_seen": booster_boostback_engine_count_seen,
 		"booster_generic_lift_disabled": booster_generic_lift_disabled,
+		"booster_drag_proxy_active": booster_drag_proxy_active,
+		"booster_max_aerodynamic_deceleration_m_s2": booster_max_aero_deceleration,
 		"maximum_altitude_m": maximum_altitude_m,
 		"plan_running": simulator.plan_running,
 		"plan_step": simulator.current_step_index,

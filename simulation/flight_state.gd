@@ -34,6 +34,7 @@ var powered := true
 var simulation_time_s := 0.0
 var flight_phase := "PAD"
 var max_q_pa := 0.0
+var max_aerodynamic_deceleration_m_s2 := 0.0
 var acceleration_m_s2 := Vector2.ZERO
 var angular_acceleration_rad_s2 := 0.0
 var body_length_m := 50.0
@@ -86,6 +87,8 @@ func step(delta_time_s: float, throttle: float, pitch_command_rad: float, wind_m
 	else:
 		angle_of_attack_rad = 0.0
 		lift_coefficient = 0.0
+	var aerodynamic_acceleration := (drag_force + lift_force).length() / total_mass_kg()
+	max_aerodynamic_deceleration_m_s2 = maxf(max_aerodynamic_deceleration_m_s2, aerodynamic_acceleration)
 	var atmospheric_pressure_ratio := clampf(density / FlightModelRef.SEA_LEVEL_DENSITY_KG_M3, 0.0, 1.0)
 	var reference_vacuum_thrust := thrust_vacuum_n if thrust_vacuum_n > 0.0 else thrust_sea_level_n
 	var effective_thrust := reference_vacuum_thrust
@@ -181,6 +184,7 @@ func telemetry() -> Dictionary:
 		"mass_kg": total_mass_kg(),
 		"dynamic_pressure_pa": 0.5 * FlightModelRef.atmospheric_density_kg_m3(maxf(0.0, position_m.y)) * velocity_m_s.length_squared(),
 		"max_dynamic_pressure_pa": max_q_pa,
+		"max_aerodynamic_deceleration_m_s2": max_aerodynamic_deceleration_m_s2,
 		"orbital_position_m": [orbital_position_m().x, orbital_position_m().y],
 		"orbital_velocity_mps": [orbital_velocity_m_s().x, orbital_velocity_m_s().y],
 		"orbital_specific_energy_j_kg": OrbitModelRef.specific_energy_j_kg(orbital_position_m(), orbital_velocity_m_s()),
@@ -219,6 +223,7 @@ func to_dict() -> Dictionary:
 		"simulation_time_s": simulation_time_s,
 		"flight_phase": flight_phase,
 		"max_q_pa": max_q_pa,
+		"max_aerodynamic_deceleration_m_s2": max_aerodynamic_deceleration_m_s2,
 		"acceleration_m_s2": [acceleration_m_s2.x, acceleration_m_s2.y],
 		"angular_acceleration_rad_s2": angular_acceleration_rad_s2,
 		"body_length_m": body_length_m,
@@ -262,6 +267,7 @@ func from_dict(data: Dictionary) -> bool:
 	simulation_time_s = maxf(0.0, float(data.get("simulation_time_s", 0.0)))
 	flight_phase = str(data.get("flight_phase", "PAD"))
 	max_q_pa = maxf(0.0, float(data.get("max_q_pa", 0.0)))
+	max_aerodynamic_deceleration_m_s2 = maxf(0.0, float(data.get("max_aerodynamic_deceleration_m_s2", 0.0)))
 	angular_acceleration_rad_s2 = float(data.get("angular_acceleration_rad_s2", 0.0))
 	body_length_m = maxf(1.0, float(data.get("body_length_m", 50.0)))
 	maximum_angular_acceleration_rad_s2 = maxf(0.01, float(data.get("maximum_angular_acceleration_rad_s2", 0.65)))

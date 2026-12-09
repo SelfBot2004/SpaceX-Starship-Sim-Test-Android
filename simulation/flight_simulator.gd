@@ -335,7 +335,10 @@ func separate_stage(separation_impulse_m_s: float = 2.0) -> bool:
 	detached.thrust_vacuum_n = lower.available_thrust_n()
 	detached.thrust_sea_level_n = lower.available_thrust_sea_level_n()
 	# Do not apply generic body lift as a substitute for Super Heavy grid fins.
-	# The booster uses drag-only entry until the dedicated grid-fin model is implemented.
+	# Effective drag-only grid-fin proxy, estimated to reproduce the DLR V1 RTLS peak-deceleration envelope.
+	# Lift and grid-fin steering remain disabled until dedicated control-surface forces are implemented.
+	detached.reference_area_m2 = 80.0
+	detached.drag_coefficient = 0.6
 	detached.lift_slope_per_rad = 0.0
 	detached.maximum_lift_coefficient = 0.0
 	detached.aerodynamic_moment_coefficient = 0.0
@@ -602,6 +605,7 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 			booster_catch_ready = false
 			sample["booster_recovery_phase"] = booster_command.phase
 			sample["booster_active_engine_count"] = booster_active_engine_count
+		sample["booster_max_aerodynamic_deceleration_m_s2"] = booster_body.max_aerodynamic_deceleration_m_s2
 			sample["booster_propellant_at_separation_kg"] = booster_propellant_at_separation_kg
 			sample["booster_throttle_command"] = booster_throttle
 			if guidance_catch_ready:
