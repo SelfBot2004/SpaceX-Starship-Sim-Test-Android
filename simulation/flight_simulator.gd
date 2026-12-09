@@ -616,7 +616,7 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 			var compute_engine_count := mini(13, maxi(0, booster_total_engine_count))
 			var compute_thrust_fraction := float(compute_engine_count) / float(maxi(1, booster_total_engine_count))
 			var compute_thrust := minf(booster_full_thrust_vacuum_n, booster_full_thrust_sea_level_n) * compute_thrust_fraction
-			var booster_command: Dictionary = booster_recovery.compute(booster_body.position_m, booster_body.velocity_m_s, booster_body.total_mass_kg(), compute_thrust, booster_body.attitude_rad, booster_body.attitude_rate_limit_rad_s)
+			var booster_command: Dictionary = booster_recovery.compute(booster_body.position_m, booster_body.velocity_m_s, booster_body.total_mass_kg(), compute_thrust, booster_body.attitude_rad, booster_body.attitude_rate_limit_rad_s, booster_body.dry_mass_kg, booster_body.propellant_kg, booster_body.specific_impulse_s)
 			booster_landing_start_altitude_m = float(booster_command.get("landing_start_altitude_m", 0.0))
 			booster_vertical_braking_distance_m = float(booster_command.get("vertical_braking_distance_m", 0.0))
 			booster_horizontal_braking_distance_m = float(booster_command.get("horizontal_braking_distance_m", 0.0))
@@ -636,6 +636,8 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 			sample["booster_max_aerodynamic_deceleration_m_s2"] = booster_body.max_aerodynamic_deceleration_m_s2
 			sample["booster_propellant_at_separation_kg"] = booster_propellant_at_separation_kg
 			sample["booster_throttle_command"] = booster_throttle
+			sample["booster_fuel_budget"] = booster_command.get("fuel_budget", {})
+			sample["booster_fuel_budget_status"] = str(booster_command.get("fuel_budget", {}).get("status", "UNAVAILABLE"))
 			if guidance_catch_ready:
 				var catch_result := attempt_booster_tower_catch()
 				booster_catch_ready = bool(catch_result.get("accepted", false))

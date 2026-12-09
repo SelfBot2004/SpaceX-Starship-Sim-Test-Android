@@ -18,6 +18,7 @@ var catch_speed_m_s := 2.0
 var braking_acceleration_m_s2 := 16.0
 
 const FlightModelRef = preload("res://simulation/flight_model.gd")
+const FuelBudgetRef = preload("res://simulation/recovery_fuel_budget.gd")
 const MINIMUM_LANDING_BURN_ALTITUDE_M := 5000.0
 const BRAKING_MARGIN_FACTOR := 1.25
 const LANDING_ATTITUDE_ALIGNMENT_LIMIT_RAD := deg_to_rad(20.0)
@@ -58,7 +59,7 @@ func reset(target_x_m: float = 0.0) -> void:
 	phase = Phase.BOOSTBACK
 
 
-func compute(position_m: Vector2, velocity_m_s: Vector2, mass_kg: float, thrust_n: float, attitude_rad: float = 0.0, attitude_rate_limit_rad_s: float = 0.45) -> Dictionary:
+func compute(position_m: Vector2, velocity_m_s: Vector2, mass_kg: float, thrust_n: float, attitude_rad: float = 0.0, attitude_rate_limit_rad_s: float = 0.45, dry_mass_kg: float = -1.0, propellant_kg: float = -1.0, specific_impulse_s: float = 0.0) -> Dictionary:
 	var altitude: float = maxf(0.0, position_m.y)
 	var horizontal_error: float = target_downrange_m - position_m.x
 	var radius: float = FlightModelRef.EARTH_RADIUS_M + altitude
@@ -81,6 +82,7 @@ func compute(position_m: Vector2, velocity_m_s: Vector2, mass_kg: float, thrust_
 		var requested_horizontal_acceleration: float = absf(horizontal_velocity_error) * boostback_velocity_gain
 		var boostback_throttle: float = clampf(requested_horizontal_acceleration / max_acceleration, 0.0, 1.0)
 		var boostback_pitch: float = -PI * 0.5 if horizontal_velocity_error < 0.0 else PI * 0.5
+		var boostback_fuel_budget: Dictionary = FuelBudgetRef.evaluate(dry_mass_kg, propellant_kg, specific_impulse_s, absf(horizontal_velocity_error))
 		return {
 			"phase": Phase.keys()[phase],
 			"throttle": boostback_throttle,
@@ -88,6 +90,7 @@ func compute(position_m: Vector2, velocity_m_s: Vector2, mass_kg: float, thrust_
 			"horizontal_error_m": horizontal_error,
 			"desired_horizontal_speed_m_s": desired_horizontal_speed,
 			"desired_vertical_speed_m_s": velocity_m_s.y,
+			"fuel_budget": boostback_fuel_budget,
 			"catch_ready": false,
 			"abort": false
 		}
@@ -122,6 +125,10 @@ func compute(position_m: Vector2, velocity_m_s: Vector2, mass_kg: float, thrust_
 	var braking_altitude_from_vertical: float = vertical_braking_distance * BRAKING_MARGIN_FACTOR + vertical_turn_distance + 1000.0
 	var braking_altitude_from_horizontal: float = horizontal_braking_distance * BRAKING_MARGIN_FACTOR + horizontal_turn_distance + 1000.0
 	var landing_start_altitude: float = maxf(MINIMUM_LANDING_BURN_ALTITUDE_M, maxf(braking_altitude_from_vertical, braking_altitude_from_horizontal))
+	# Diagnostic lower-bound estimate for the current horizontal/vertical correction.
+	# Aerodynamic assistance, engine transients and trajectory-wide gravity losses are not included.
+	var requested_recovery_delta_v_m_s := Vector2(horizontal_speed_to_brake, vertical_speed_to_brake + gravity * attitude_turn_time).length()
+	var landing_fuel_budget: Dictionary = FuelBudgetRef.evaluate(dry_mass_kg, propellant_kg, specific_impulse_s, requested_recovery_delta_v_m_s)
 
 	if altitude > landing_start_altitude:
 		phase = Phase.ENTRY
@@ -136,6 +143,7 @@ func compute(position_m: Vector2, velocity_m_s: Vector2, mass_kg: float, thrust_
 			"vertical_braking_distance_m": vertical_braking_distance,
 			"horizontal_braking_distance_m": horizontal_braking_distance,
 			"attitude_alignment_error_rad": attitude_error,
+			"fuel_budget": landing_fuel_budget,
 			"catch_ready": false,
 			"abort": false
 		}
@@ -161,6 +169,7 @@ func compute(position_m: Vector2, velocity_m_s: Vector2, mass_kg: float, thrust_
 		"vertical_braking_distance_m": vertical_braking_distance,
 		"horizontal_braking_distance_m": horizontal_braking_distance,
 		"attitude_alignment_error_rad": attitude_error,
+		"fuel_budget": landing_fuel_budget,
 		"catch_ready": catch_ready,
 		"abort": phase == Phase.ABORT
 	}

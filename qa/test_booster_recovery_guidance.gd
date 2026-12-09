@@ -1,12 +1,19 @@
 extends SceneTree
 
 const Guidance = preload("res://simulation/booster_recovery_guidance.gd")
+const FuelBudget = preload("res://simulation/recovery_fuel_budget.gd")
 var failures: Array[String] = []
 
 func _initialize() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
+	var budget = FuelBudget.evaluate(311000.0, 265000.0, 326.0, 500.0)
+	_check(str(budget.status) == "FEASIBLE_FOR_REQUESTED_CORRECTION" and float(budget.available_delta_v_m_s) > 500.0, "Recovery fuel budget estimates available delta-v from dry mass, propellant and specific impulse")
+	var exhausted_budget = FuelBudget.evaluate(311000.0, 1000.0, 326.0, 2500.0)
+	_check(str(exhausted_budget.status) == "INSUFFICIENT_PROPELLANT_FOR_REQUESTED_CORRECTION" and float(exhausted_budget.remaining_propellant_margin_kg) < 0.0, "Recovery fuel budget identifies a requested correction beyond remaining propellant")
+	var unavailable_budget = FuelBudget.evaluate(-1.0, 1000.0, 326.0, 500.0)
+	_check(str(unavailable_budget.status) == "UNAVAILABLE", "Recovery fuel budget rejects missing or invalid mass inputs")
 	var guidance = Guidance.new()
 	guidance.configure_from_step({"target_downrange_m": 100.0, "catch_altitude_m": 40.0, "catch_radius_m": 10.0, "catch_speed_m_s": 1.5, "braking_acceleration_m_s2": 18.0})
 	_check(is_equal_approx(guidance.target_downrange_m, 100.0), "Booster recovery target downrange is loaded from flight-plan data")
