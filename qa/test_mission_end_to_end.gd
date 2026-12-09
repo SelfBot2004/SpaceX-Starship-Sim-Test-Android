@@ -62,6 +62,7 @@ func _run() -> void:
 			break
 		if simulator.vehicle.propellant_kg <= 0.0 and simulator.vehicle.position_m.y > 0.5:
 			break
+	var booster_max_aero_deceleration := simulator.booster_body.max_aerodynamic_deceleration_m_s2 if simulator.booster_body != null else 0.0
 	_check(phase_changes.has("ASCENT"), "Mission enters powered ascent")
 	_check(simulator.booster_separated, "Mission performs stage separation")
 	_check(orbital_guidance_seen, "Mission engages orbital insertion guidance")
