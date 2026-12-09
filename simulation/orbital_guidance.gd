@@ -61,23 +61,20 @@ func compute(altitude_m: float, horizontal_speed_m_s: float, vertical_speed_m_s:
 		throttle = clampf(commanded_acceleration / maximum_acceleration, 0.0, 1.0)
 		complete = absf(speed_error) <= velocity_tolerance_m_s
 	else:
-		# Earlier stages can target a partial horizontal speed while retaining
-		# radial/vertical control; the upper stage completes circularisation.
+		# Resolve the desired net acceleration into local tangential/radial axes.
+		# Radial thrust is constrained to the upper hemisphere: an ascent engine
+		# cannot produce a downward radial component without pitching below the horizon.
 		var ax := velocity_gain * speed_error
-		var ay := vertical_velocity_gain * (desired_vertical_speed - vertical_speed_m_s)
+		var requested_radial_acceleration := vertical_velocity_gain * (desired_vertical_speed - vertical_speed_m_s)
 		var gravity := FlightModelRef.gravitational_acceleration_m_s2(FlightModelRef.EARTH_MU, radius)
 		var effective_radial_gravity := gravity - horizontal_speed_m_s * horizontal_speed_m_s / radius
-		ay += effective_radial_gravity
-		var required_acceleration := Vector2(ax, ay).length()
-		pitch = atan2(ax, ay)
+		requested_radial_acceleration += effective_radial_gravity
+		var applied_radial_acceleration := maxf(0.0, requested_radial_acceleration)
+		var radial_thrust_saturated := requested_radial_acceleration < 0.0
+		var required_acceleration := Vector2(ax, applied_radial_acceleration).length()
+		pitch = atan2(ax, applied_radial_acceleration)
 		throttle = clampf(required_acceleration / maximum_acceleration, 0.0, 1.0)
 		complete = absf(speed_error) <= velocity_tolerance_m_s and absf(vertical_speed_m_s) <= vertical_speed_tolerance_m_s and absf(altitude_error) <= 5000.0
-		# Keep the engine's requested radial component observable. A negative
-		# value means the controller is asking for downward thrust, which an
-		# ascent vehicle cannot deliver without rotating below the horizon.
-		var radial_thrust_acceleration_m_s2 := ay
-		var radial_thrust_fraction := ay / maximum_acceleration
-		var requires_retrograde_radial_thrust := ay < 0.0
 		return {
 			"active": true,
 			"throttle": throttle,
@@ -87,10 +84,12 @@ func compute(altitude_m: float, horizontal_speed_m_s: float, vertical_speed_m_s:
 			"horizontal_speed_error_m_s": speed_error,
 			"altitude_error_m": altitude_error,
 			"requested_horizontal_acceleration_m_s2": ax,
-			"requested_radial_thrust_acceleration_m_s2": radial_thrust_acceleration_m_s2,
-			"requested_radial_thrust_fraction": radial_thrust_fraction,
+			"requested_radial_thrust_acceleration_m_s2": requested_radial_acceleration,
+			"applied_radial_thrust_acceleration_m_s2": applied_radial_acceleration,
+			"requested_radial_thrust_fraction": requested_radial_acceleration / maximum_acceleration,
 			"effective_radial_gravity_m_s2": effective_radial_gravity,
-			"requires_retrograde_radial_thrust": requires_retrograde_radial_thrust,
+			"requires_retrograde_radial_thrust": radial_thrust_saturated,
+			"radial_thrust_saturated": radial_thrust_saturated,
 			"complete": complete
 		}
 	return {
