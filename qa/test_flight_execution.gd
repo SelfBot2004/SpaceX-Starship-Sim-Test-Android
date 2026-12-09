@@ -361,7 +361,7 @@ func _run() -> void:
 	accelerated_coast_plan.steps.append({"id": "accelerated_coast", "action": "COAST", "duration_s": 5.0, "time_scale": 200.0, "enabled": true})
 	_check(accelerated_coast_sim.start_plan(accelerated_coast_plan), "High-speed coast plan accepts its bounded 200x substep factor")
 	accelerated_coast_sim.step(0.1)
-	_check(accelerated_coast_sim.vehicle.simulation_time_s >= 19.9 and not accelerated_coast_sim.plan_running, "High-speed coast advances a long orbital coast using 200 stable substeps without a large integration delta")
+	_check(absf(accelerated_coast_sim.vehicle.simulation_time_s - 5.0) <= 0.01 and not accelerated_coast_sim.plan_running, "High-speed coast retains 200 stable substeps and stops at its configured mission duration without overshooting")
 	print("FLIGHT_EXECUTION_PROGRESS: bounded coast tests complete")
 	print("FLIGHT_EXECUTION_PROGRESS: guidance binding checks complete")
 	var guidance_state_sim := Simulator.new()

@@ -1,3 +1,12 @@
+## LATEST HANDOVER — 2026-12-09, coast test expectation aligned
+
+- Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.
+- Starting HEAD: `2606060957093b53c2e59fad6125fdfa999fc5cc`.
+- Automatic CI #1120 on code checkpoint 837ff0b reached integrated flight execution; only failure was the old high-speed coast assertion expecting a 5-second coast with 200x time scale to advance 20 seconds. The new scheduler intentionally stops at the configured 5.0-second event boundary while retaining 200 substeps and reducing per-substep dt, so the test expectation was stale.
+- Updated `qa/test_flight_execution.gd` to assert exact coast-duration completion with no overshoot. This is a test-fixture update only; NOT RUN manually.
+- The prior #1118 compile error is corrected in 837ff0b. CI #1113 modular content registry failure remains undiagnosed. Wait for automatic CI after the fixture update; do not claim pass.
+- Apollo 16 event schedule and Super Heavy diagnostic boundaries remain as in the preceding handover. Issues #27/#29 OPEN.
+
 ## LATEST HANDOVER — 2026-12-09, AFK implementation checkpoint
 
 - Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; working branch: `development`; never merge or push to `main`.
