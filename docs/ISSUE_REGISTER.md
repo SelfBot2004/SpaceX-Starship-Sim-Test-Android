@@ -227,3 +227,9 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 
 - [CI #1145 / 48422343383](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48422343383) passed import, sprite manifest, startup smoke, flight execution and profile tests, then remained in Vehicle Staging without a completed step/log artifact.
 - Added a60-second timeout and progress markers around the manual restart regression to bound the next run and identify the last completed operation. No pass claimed. Issue #29 remains OPEN.
+
+
+## CI #1146 — typed-array test argument failure
+
+- [CI #1146 / 48422803648](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48422803648) passed import, startup, flight execution and profile tests. Vehicle staging failed at line119 because a single-element `[0]` literal was passed where `Array[int]` was required; the script then timed out at60s. The manual restart synchronizer was not reached.
+- Test now uses an explicitly typed `Array[int]`. Issue #29 remains OPEN.

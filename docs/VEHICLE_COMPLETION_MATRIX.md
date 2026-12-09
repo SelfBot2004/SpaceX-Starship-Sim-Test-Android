@@ -252,3 +252,8 @@ Starship/Super Heavy and Saturn V progress in coordinated tiered waves and must 
 ## 2026-12-09 — CI #1144 test-fixture isolation
 
 - CI #1144 passed startup and flight-execution checks but the vehicle-staging test remained in progress >6 minutes. The manual restart regression is now isolated from a full physics tick while still exercising the control synchronizer used by `step()`. Follow-up CI pending.
+
+
+## 2026-12-09 — CI #1146 typed-array fixture correction
+
+- Vehicle staging test failed before the manual restart synchronizer because `[0]` was not a typed `Array[int]` argument. The test now uses an explicitly typed array. Restart lifecycle remains NOT VERIFIED pending CI.

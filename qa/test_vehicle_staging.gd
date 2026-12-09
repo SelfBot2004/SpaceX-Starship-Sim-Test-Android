@@ -116,7 +116,8 @@ func _run() -> void:
 	manual_restart_sim.configure_stage_stack(manual_restart_stack)
 	print("Vehicle staging: manual restart regression — initial ignition")
 	_check(manual_restart_sim.ignite_active_stage(1.0), "Restartable stage ignites before the planned cutoff")
-	_check(manual_restart_sim.stack.cutoff_active_stage_engines([0], "manual_restart_test"), "Restartable stage accepts a planned engine-group cutoff")
+	var manual_restart_cutoff_indices: Array[int] = [0]
+	_check(manual_restart_sim.stack.cutoff_active_stage_engines(manual_restart_cutoff_indices, "manual_restart_test"), "Restartable stage accepts a planned engine-group cutoff")
 	manual_restart_sim.shutdown_active_stage()
 	print("Vehicle staging: manual restart regression — before manual control synchronizer")
 	# Exercise the same manual-throttle control synchronizer called by step(),
