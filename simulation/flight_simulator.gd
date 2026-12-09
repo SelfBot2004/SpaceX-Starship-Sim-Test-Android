@@ -50,6 +50,8 @@ var selected_ship_variant_id := ""
 var selected_booster_variant_id := ""
 var selected_hot_stage_interface := ""
 var selected_launchpad_id := "base.starbase_pad_2"
+var launch_site_latitude_deg := 0.0
+var launch_site_rotation_enabled := false
 var selected_mission_profile_id := "base.profile.full_mission"
 var selected_content_pack_versions: Dictionary = {}
 var enabled_features: Dictionary = {}
@@ -101,10 +103,12 @@ func configure_content(rocket_definition: Dictionary, launchpad_definition: Dict
 	stack = candidate_stack
 	vehicle = FlightBody.new()
 	vehicle.position_m = Vector2(float(spawn[0]), float(spawn[1]))
-	# FlightState velocity is inertial in the local tangent frame. A vehicle on
-	# the rotating Earth already has eastward inertial velocity at launch.
-	if launchpad_definition.has("latitude_deg"):
-		vehicle.velocity_m_s.x = FlightModelRef.launch_site_rotation_speed_m_s(float(launchpad_definition.get("latitude_deg", 0.0)), float(spawn[1]))
+	launch_site_rotation_enabled = launchpad_definition.has("latitude_deg")
+	launch_site_latitude_deg = clampf(float(launchpad_definition.get("latitude_deg", 0.0)), -90.0, 90.0)
+	# FlightState velocity is inertial; the local atmosphere co-rotates with Earth.
+	# Seed the eastward inertial speed and subtract the same ambient speed for drag.
+	if launch_site_rotation_enabled:
+		vehicle.velocity_m_s.x = FlightModelRef.launch_site_rotation_speed_m_s(launch_site_latitude_deg, float(spawn[1]))
 	booster_body = null
 	booster_full_thrust_vacuum_n = 0.0
 	booster_full_thrust_sea_level_n = 0.0
@@ -539,6 +543,7 @@ func set_autopilot_enabled(enabled: bool) -> void:
 
 func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: float = 0.0, manual_roll_command: float = 0.0, manual_input: Dictionary = {}) -> Dictionary:
 	var dt := clampf(delta_time_s, 0.0, 0.1)
+	var atmosphere_wind_m_s := _atmosphere_wind_at_altitude(vehicle.position_m.y)
 	var simulation_substeps := 1
 	if plan_running and current_step_index < flight_plan.steps.size() and str(flight_plan.steps[current_step_index].get("action", "")) == "COAST":
 		var coast_step: Dictionary = flight_plan.steps[current_step_index]
@@ -607,7 +612,7 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 		sample = vehicle.telemetry()
 	else:
 		for substep in range(simulation_substeps):
-			sample = vehicle.step(dt, throttle, pitch, Vector2.ZERO, feed_limit, gimbal_command, manual_roll_command)
+			sample = vehicle.step(dt, throttle, pitch, atmosphere_wind_m_s, feed_limit, gimbal_command, manual_roll_command)
 	var burned := maxf(0.0, before_propellant - vehicle.propellant_kg)
 	var active = stack.active_stage()
 	if active != null and active.attached:
@@ -624,7 +629,7 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 		var older_body = detached_record.get("body")
 		if older_body != null:
 			for substep in range(simulation_substeps):
-				older_body.step(dt, 0.0, older_body.attitude_rad, Vector2.ZERO, -1.0, 0.0, 0.0)
+				older_body.step(dt, 0.0, older_body.attitude_rad, _atmosphere_wind_at_altitude(older_body.position_m.y), -1.0, 0.0, 0.0)
 	if booster_body != null:
 		var booster_throttle := 0.0
 		var booster_pitch := booster_body.attitude_rad
@@ -675,7 +680,7 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 			for substep in range(simulation_substeps):
 				var previous_position := booster_body.position_m
 				var previous_velocity := booster_body.velocity_m_s
-				booster_body.step(dt, booster_throttle, booster_pitch, Vector2.ZERO, -1.0, 0.0, 0.0)
+				booster_body.step(dt, booster_throttle, booster_pitch, _atmosphere_wind_at_altitude(booster_body.position_m.y), -1.0, 0.0, 0.0)
 				if booster_recovery_active and previous_position.y > 0.0 and booster_body.position_m.y <= 0.0:
 					booster_ground_contact_seen = true
 					booster_impact_velocity_m_s = previous_velocity + booster_body.acceleration_m_s2 * dt
@@ -766,6 +771,11 @@ func _required_feature_for_action(action: String) -> String:
 		"LANDING_BURN":
 			return "base.feature.ship_landing"
 	return ""
+
+func _atmosphere_wind_at_altitude(altitude_m: float) -> Vector2:
+	if not launch_site_rotation_enabled:
+		return Vector2.ZERO
+	return Vector2(FlightModelRef.launch_site_rotation_speed_m_s(launch_site_latitude_deg, altitude_m), 0.0)
 
 func _sync_vehicle_from_stack() -> void:
 	var dry_total := 0.0
@@ -1114,6 +1124,8 @@ func to_dict() -> Dictionary:
 		"selected_booster_variant_id": selected_booster_variant_id,
 		"selected_hot_stage_interface": selected_hot_stage_interface,
 		"selected_launchpad_id": selected_launchpad_id,
+		"launch_site_latitude_deg": launch_site_latitude_deg,
+		"launch_site_rotation_enabled": launch_site_rotation_enabled,
 		"selected_mission_profile_id": selected_mission_profile_id,
 		"selected_content_pack_versions": selected_content_pack_versions.duplicate(true),
 		"enabled_features": enabled_features.duplicate(true),
@@ -1208,6 +1220,8 @@ func from_dict(data: Dictionary) -> bool:
 	selected_booster_variant_id = str(data.get("selected_booster_variant_id", ""))
 	selected_hot_stage_interface = str(data.get("selected_hot_stage_interface", ""))
 	selected_launchpad_id = str(data.get("selected_launchpad_id", "base.starbase_pad_2"))
+	launch_site_latitude_deg = clampf(float(data.get("launch_site_latitude_deg", 0.0)), -90.0, 90.0)
+	launch_site_rotation_enabled = bool(data.get("launch_site_rotation_enabled", false))
 	selected_mission_profile_id = str(data.get("selected_mission_profile_id", "base.profile.full_mission"))
 	selected_content_pack_versions = data.get("selected_content_pack_versions", {}).duplicate(true) if data.get("selected_content_pack_versions", {}) is Dictionary else {}
 	enabled_features.clear()

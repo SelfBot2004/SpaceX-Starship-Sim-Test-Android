@@ -97,6 +97,8 @@ func _run() -> void:
 	var kennedy_rotation_speed := FlightModel.launch_site_rotation_speed_m_s(28.6084)
 	_check(absf(kennedy_rotation_speed - 408.7) < 1.0, "Kennedy launch-site rotation contributes approximately 409 m/s eastward inertial velocity")
 	_check(absf(saturn_sim.vehicle.velocity_m_s.x - kennedy_rotation_speed) < 0.01, "Saturn V launch state includes Kennedy's Earth-rotation velocity")
+	var saturn_frame_restored := Simulator.new()
+	_check(saturn_frame_restored.from_dict(saturn_sim.to_dict()) and saturn_frame_restored.launch_site_rotation_enabled and is_equal_approx(saturn_frame_restored.launch_site_latitude_deg, 28.6084), "Launch-site inertial frame metadata survives flight save/load")
 	var apollo_actions: Array[String] = []
 	for apollo_step in saturn_sim.flight_plan.steps:
 		apollo_actions.append(str(apollo_step.get("action", "")))
@@ -112,6 +114,7 @@ func _run() -> void:
 	_check(saturn_sim.ignite_active_stage(1.0), "Saturn V S-IC can ignite through the shared simulator")
 	var saturn_launch_sample: Dictionary = saturn_sim.step(1.0 / 60.0, 1.0, 0.0)
 	_check(saturn_sim.vehicle.position_m.y > 0.0 and saturn_sim.vehicle.thrust_sea_level_n > 30000000.0 and int(saturn_launch_sample.get("active_engine_count", 0)) == 5, "Saturn V produces powered liftoff using its published first-stage thrust")
+	_check(saturn_sim.vehicle.max_q_pa < 100.0, "Rotating launch atmosphere co-moves with Kennedy and does not create a false launch crosswind")
 	_check(saturn_sim.separate_stage(2.0), "Saturn V S-IC separates through the shared stage-separation model")
 	_check(saturn_sim.stack.active_stage().stage_id == "stage.saturn_v.s_ii" and saturn_sim.detached_stage_bodies.size() == 1, "Saturn V activates S-II while retaining the discarded S-IC body")
 	var saturn_sic_body = saturn_sim.detached_stage_bodies[0].get("body")
