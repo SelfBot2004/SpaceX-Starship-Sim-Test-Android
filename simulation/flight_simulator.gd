@@ -18,6 +18,7 @@ var booster_full_thrust_vacuum_n := 0.0
 var booster_full_thrust_sea_level_n := 0.0
 var booster_total_engine_count := 0
 var booster_active_engine_count := 0
+var booster_propellant_at_separation_kg := -1.0
 ## All detached stage bodies remain in flight; booster_body aliases the newest one for recovery guidance.
 var detached_stage_bodies: Array[Dictionary] = []
 var stack = StackModel.new()
@@ -97,6 +98,7 @@ func configure_content(rocket_definition: Dictionary, launchpad_definition: Dict
 	booster_full_thrust_sea_level_n = 0.0
 	booster_total_engine_count = 0
 	booster_active_engine_count = 0
+	booster_propellant_at_separation_kg = -1.0
 	detached_stage_bodies.clear()
 	booster_separated = false
 	booster_caught = false
@@ -594,6 +596,7 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 			booster_catch_ready = false
 			sample["booster_recovery_phase"] = booster_command.phase
 			sample["booster_active_engine_count"] = booster_active_engine_count
+	sample["booster_propellant_at_separation_kg"] = booster_propellant_at_separation_kg
 			sample["booster_throttle_command"] = booster_throttle
 			if guidance_catch_ready:
 				var catch_result := attempt_booster_tower_catch()
@@ -902,6 +905,7 @@ func to_dict() -> Dictionary:
 		"booster_full_thrust_sea_level_n": booster_full_thrust_sea_level_n,
 		"booster_total_engine_count": booster_total_engine_count,
 		"booster_active_engine_count": booster_active_engine_count,
+		"booster_propellant_at_separation_kg": booster_propellant_at_separation_kg,
 		"detached_stage_bodies": _detached_stage_bodies_to_dict(),
 		"booster_separated": booster_separated,
 		"flight_plan": flight_plan.to_dict(),
@@ -1038,6 +1042,7 @@ func from_dict(data: Dictionary) -> bool:
 	booster_full_thrust_sea_level_n = float(data.get("booster_full_thrust_sea_level_n", booster_body.thrust_sea_level_n if booster_body != null else 0.0))
 	booster_total_engine_count = int(data.get("booster_total_engine_count", 33 if booster_body != null else 0))
 	booster_active_engine_count = int(data.get("booster_active_engine_count", 0))
+	booster_propellant_at_separation_kg = float(data.get("booster_propellant_at_separation_kg", -1.0))
 	detached_stage_bodies = restored_detached
 	booster_separated = bool(data.get("booster_separated", booster_body != null))
 	current_step_index = clampi(int(data.get("current_step_index", 0)), 0, maxi(0, flight_plan.steps.size()))

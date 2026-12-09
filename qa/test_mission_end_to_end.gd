@@ -11,6 +11,7 @@ func _run() -> void:
 	var simulator = Simulator.new()
 	_check(simulator.start_plan(), "Default full-mission flight plan starts")
 	var landed := false
+	var mission_complete := false
 	var last_phase := ""
 	var phase_changes: Array[String] = []
 	var orbital_guidance_seen := false
@@ -33,6 +34,8 @@ func _run() -> void:
 		entry_guidance_seen = entry_guidance_seen or bool(sample.get("entry_guidance_active", false))
 		booster_recovery_seen = booster_recovery_seen or bool(sample.get("booster_recovery_active", false))
 		booster_catch_seen = booster_catch_seen or bool(sample.get("booster_catch_ready", false)) or bool(sample.get("booster_caught", false))
+		if booster_propellant_at_separation_kg < 0.0 and float(sample.get("booster_propellant_at_separation_kg", -1.0)) >= 0.0:
+			booster_propellant_at_separation_kg = float(sample.get("booster_propellant_at_separation_kg", -1.0))
 		maximum_altitude_m = maxf(maximum_altitude_m, float(sample.get("altitude_m", 0.0)))
 		if simulator.current_step_index != last_plan_step:
 			var active_step: Dictionary = flight_plan_step(simulator.flight_plan.steps, simulator.current_step_index)
@@ -42,8 +45,10 @@ func _run() -> void:
 			phase_changes.append(phase)
 			last_phase = phase
 			step_transition_log.append({"time_s": simulator.vehicle.simulation_time_s, "phase": phase, "plan_step": simulator.current_step_index, "altitude_m": simulator.vehicle.position_m.y, "horizontal_speed_m_s": simulator.vehicle.velocity_m_s.x, "vertical_speed_m_s": simulator.vehicle.velocity_m_s.y, "propellant_kg": simulator.vehicle.propellant_kg})
-		if not simulator.plan_running and simulator.vehicle.position_m.y <= 0.5 and simulator.vehicle.velocity_m_s.length() <= 2.0:
+		if simulator.vehicle.position_m.y <= 0.5 and simulator.vehicle.velocity_m_s.length() <= 2.0:
 			landed = true
+		if landed and simulator.booster_caught and not simulator.plan_running:
+			mission_complete = true
 			break
 		if simulator.vehicle.propellant_kg <= 0.0 and simulator.vehicle.position_m.y > 0.5:
 			break
@@ -56,8 +61,10 @@ func _run() -> void:
 	_check(landed, "Default mission completes ship return and safe touchdown")
 	_check(booster_propellant_at_separation_kg >= 265000.0, "Super Heavy retains the researched 265 t return-fuel budget at separation")
 	_check(booster_catch_seen and simulator.booster_caught, "Default mission completes Super Heavy tower catch")
+	_check(mission_complete, "Default mission waits for both Ship touchdown and Super Heavy catch before completion")
 	print("END_TO_END_MISSION_REPORT=" + JSON.stringify({
 		"landed": landed,
+		"mission_complete": mission_complete,
 		"simulation_time_s": simulator.vehicle.simulation_time_s,
 		"altitude_m": simulator.vehicle.position_m.y,
 		"speed_m_s": simulator.vehicle.velocity_m_s.length(),

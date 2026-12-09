@@ -16,18 +16,24 @@ func _init() -> void:
 		var booster := StageDefinition.new()
 		booster.stage_id = "super_heavy"
 		booster.display_name = "Super Heavy"
-		booster.dry_mass_kg = 200000.0
-		booster.propellant_mass_kg = 3000000.0
-		booster.thrust_n = 70000000.0
-		booster.specific_impulse_s = 330.0
+		# DLR V1 reusable model: 311 t dry, 3,300 t propellant.
+		# Engine performance uses the 33-engine Raptor 2 V1 model; estimates are
+		# attributed in data/vehicle_catalog/assembly_sources.json.
+		booster.dry_mass_kg = 311000.0
+		booster.propellant_mass_kg = 3300000.0
+		booster.thrust_n = 70059000.0
+		booster.thrust_sea_level_n = 70059000.0
+		booster.thrust_vacuum_n = 74580000.0
+		booster.specific_impulse_s = 347.0
+		booster.specific_impulse_sea_level_s = 326.0
 		booster.engine_count = 33
 		var ship := StageDefinition.new()
 		ship.stage_id = "starship"
 		ship.display_name = "Starship"
-		ship.dry_mass_kg = 120000.0
+		ship.dry_mass_kg = 118000.0
 		ship.propellant_mass_kg = 1200000.0
 		ship.thrust_n = 15000000.0
-		ship.specific_impulse_s = 360.0
+		ship.specific_impulse_s = 359.0
 		ship.engine_count = 6
 		stages = [booster, ship]
 

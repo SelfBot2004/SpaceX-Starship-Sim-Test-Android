@@ -14,6 +14,8 @@ func _run() -> void:
 	_check(stack.stages.size() == 2, "Default stack contains booster and ship")
 	var initial_mass := stack.total_mass_kg()
 	_check(initial_mass > 4000000.0, "Stack mass includes both attached stages")
+	_check(is_equal_approx(stack.stages[0].dry_mass_kg, 311000.0) and is_equal_approx(stack.stages[0].propellant_mass_kg, 3300000.0), "Default Super Heavy runtime stack uses the attributed DLR V1 mass baseline")
+	_check(is_equal_approx(stack.stages[1].dry_mass_kg, 118000.0) and is_equal_approx(stack.stages[1].propellant_mass_kg, 1200000.0), "Default Starship runtime stack uses the attributed DLR V1 mass baseline")
 	_check(stack.ignite_active_stage(1.0), "Booster engine ignition accepted")
 	_check(stack.arm_hot_staging(), "Upper-stage pre-ignition accepted")
 	_check(stack.stages[1].engines_ignited, "Upper-stage engine state armed before separation")
