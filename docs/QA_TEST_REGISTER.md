@@ -427,3 +427,10 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 - Import, startup smoke, sprite validation, simulation contracts, flight model, integrated flight execution and flight-profile tests PASSED.
 - Vehicle staging hit a GDScript argument type error: untyped single-element `[0]` was passed where `Array[int]` is required. The process remained alive until the new60-second timeout. The log shows the manual restart control synchronizer was not reached.
 - Test now declares `var manual_restart_cutoff_indices: Array[int] = [0]` before calling the typed API. No later staging/orbit/mission/APK/device tests ran.
+
+
+## 2026-12-09 — CI #1145 vehicle-staging step stalled
+
+- Run: [CI #1145 / 48422343383](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48422343383), commit335f80e30688434250f5a1c809efe70165b1a220.
+- Import, startup smoke, sprite validation, flight execution and flight-profile tests passed. `Run vehicle staging tests` remained active without a retrievable log artifact.
+- Added a60-second timeout to the vehicle-staging step and progress markers around manual restart setup/synchronization. Next CI will provide a bounded failure and the last completed marker. No pass claimed.

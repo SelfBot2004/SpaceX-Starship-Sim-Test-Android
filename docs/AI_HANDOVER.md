@@ -1,3 +1,14 @@
+## LATEST HANDOVER — 2026-12-09, vehicle-staging CI hang instrumentation
+
+- Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; do not merge/push to `main`.
+- Starting HEAD: `335f80e30688434250f5a1c809efe70165b1a220`. CI #1145 / run `48422343383` passed import, sprite validation, startup smoke, flight execution and family-bound profile tests, then remained in `Run vehicle staging tests` without a retrievable log artifact.
+- Added a60-second timeout to the vehicle-staging workflow step and print markers immediately before and after the manual restart control synchronizer. This will expose whether the synchronizer is hanging rather than leaving a45-minute job running indefinitely. No runtime pass claimed.
+- Restart source changes: planned cutoff indices clear on restart, failed-engine indices persist, all-engine failure blocks restart, manual and mission-plan restart share the stack lifecycle. Vehicle staging regression performs planned cutoff/shutdown then invokes the manual control synchronizer and checks restored thrust/count/throttle.
+- Apollo integrated mission #1141 remains failed: S-IC separation63.47 km /2.32 km/s /732 m/s; S-II separation108.33 km /6.33 km/s /33.5 m/s; S-IVB first cutoff706.3 s at112.80 km /7.04 km/s /30.4 m/s with75,022 kg remaining; coast decayed to ground. TLI relight had0 N due cutoff latch.
+- Next exact task: use bounded CI #1146 and the last progress marker to isolate the restart test hang. Once vehicle staging passes, confirm Apollo restart thrust and then implement launch-site Earth-rotation frame conversion; S-II target endpoint remains174.161 km /6,571 m/s Earth-fixed. Review source velocity as scalar total speed before adjusting mission targets.
+- Do not change NASA event times, source thrust/mass/propellant or acceptance thresholds. Issue #29 OPEN; #27 OPEN / NOT FIXED. Starship/Super Heavy paired development follows Saturn orbital insertion.
+- No manual Godot/APK/device tests were run. No autonomous background work is guaranteed.
+
 ## LATEST HANDOVER — 2026-12-09, typed cutoff-index fixture correction
 
 - Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; do not merge/push to `main`.

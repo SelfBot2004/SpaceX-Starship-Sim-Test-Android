@@ -379,3 +379,10 @@ User requirement: every new AI session/context reset must read the live handover
 - CI #1146 / run48422803648 reached the instrumented vehicle-staging test. Import, startup, flight execution and profile tests passed.
 - The timeout log identified the actual blocker before the manual restart synchronizer: passing the single-element literal `[0]` to `cutoff_active_stage_engines(Array[int], ...)` produced a GDScript typed-array argument error at `qa/test_vehicle_staging.gd:119`; the script then remained alive until the60-second timeout.
 - Replaced the untyped single-element literal with an explicitly typed `Array[int]`. The progress marker confirms the manual control synchronizer had not yet been reached in #1146. Restart path remains NOT VERIFIED until the next CI.
+
+
+## 2026-12-09 — CI #1145 vehicle-staging hang instrumentation
+
+- CI #1145 / run48422343383 passed import, sprite validation, startup smoke, flight execution and family-bound profile tests, then remained in `Run vehicle staging tests` without a retrievable log artifact.
+- Added a 60-second per-step timeout and three progress markers around the manual restart regression so the next run identifies whether the control synchronizer is the blocking call. This is CI observability and test isolation only; no simulation physics or acceptance changes.
+- CI #1145 is superseded by the timeout/instrumentation commit; no pass claimed.
