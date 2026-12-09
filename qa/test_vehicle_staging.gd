@@ -103,6 +103,23 @@ func _run() -> void:
 	manual_restart_sim.shutdown_active_stage()
 	manual_restart_sim.step(0.1, 0.5, 0.0)
 	_check(manual_restart_sim.vehicle.powered and manual_restart_sim.stack.active_stage().engine_restart_count == 1, "Manual throttle can perform a permitted restart and records its restart count")
+	# Saturn V is an expendable three-stage vehicle: its Apollo profile must
+	# preserve the parking-orbit coast and the single S-IVB relight before TLI.
+	var saturn_plan = FlightPlanModel.new()
+	saturn_plan.configure_saturn_v_apollo16_lunar_mission()
+	var saturn_actions: Array[String] = []
+	for plan_step in saturn_plan.steps:
+		saturn_actions.append(str(plan_step.get("action", "")))
+	_check(saturn_plan.plan_id == "saturn.apollo16_lunar_mission", "Saturn V Apollo 16 plan retains its stable mission identity")
+	_check(saturn_actions.size() == 16, "Saturn V Apollo 16 plan contains the complete sixteen-step sequence")
+	_check(saturn_actions.count("IGNITE_ACTIVE_STAGE") == 3, "Saturn V plan ignites S-IC, S-II and S-IVB as separate stages")
+	_check(saturn_actions.count("STAGE_SEPARATION") == 3, "Saturn V plan separates S-IC, S-II and the spent S-IVB after spacecraft deployment")
+	_check(saturn_actions.has("SHUTDOWN_ACTIVE_STAGE") and saturn_actions.count("RESTART_ACTIVE_STAGE") == 1, "S-IVB parking-orbit cutoff and one TLI restart are explicitly sequenced")
+	_check(saturn_plan.steps[10].get("id", "") == "parking_orbit_coast" and is_equal_approx(float(saturn_plan.steps[10].get("duration_s", 0.0)), 9217.0), "Apollo 16 plan preserves the documented 2 h 33 min 37 s parking-orbit coast")
+	_check(saturn_plan.steps[12].get("id", "") == "trans_lunar_injection" and is_equal_approx(float(saturn_plan.steps[12].get("target_horizontal_speed_m_s", 0.0)), 10850.0), "Apollo 16 TLI objective retains its configured target-speed parameter")
+	var restored_saturn_plan = FlightPlanModel.new()
+	_check(restored_saturn_plan.from_dict(saturn_plan.to_dict()), "Saturn V Apollo mission plan survives save and restore")
+	_check(restored_saturn_plan.steps.size() == saturn_plan.steps.size() and restored_saturn_plan.steps[11].get("action", "") == "RESTART_ACTIVE_STAGE", "Restored Saturn V plan retains the S-IVB restart step")
 	var restored = Stack.new()
 	_check(restored.from_dict(stack.to_dict()), "Stack configuration round-trips")
 	_check(restored.active_stage().stage_id == "starship", "Active stage survives round-trip")
