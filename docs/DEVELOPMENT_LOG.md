@@ -297,3 +297,15 @@ User requirement: every new AI session/context reset must read the live handover
 - No mission schedule, historical event time, mission acceptance threshold, vehicle mass/fuel or catch tolerance was changed.
 - No manual tests, Godot import, build, APK export/install or device QA were run. CI #1133 / 48218460614 on the intermediate source commit was CANCELLED; CI #1134 / 48218495723 on the test commit was IN PROGRESS when checked. Automated validation remains pending.
 - Apollo 16 issue #29 remains OPEN / NOT VALIDATED; Super Heavy issue #27 remains OPEN / NOT FIXED. The controller correction is implemented but not yet proven to restore the historical S-II cutoff state.
+
+
+## 2026-12-09 — Apollo 16 orbital guidance thrust allocation correction
+
+- Starting branch/HEAD: development / ce67fe2028b5148a44863f18b6b17c50b37c8223.
+- CI evidence inspected: Android and QA Foundation #1135 (run 48218574266) failed in the Apollo 16 integration assertions. The actual mission report reached S-II separation at t=559.6 s with altitude 82,246.8 m, horizontal velocity 6,166.1 m/s and vertical velocity -110.9 m/s. S-IVB then remained in orbital insertion, exhausted its 106,821 kg propellant and the mission stopped at t=1,043 s near ground level. This is an observed integrated trajectory failure.
+- Also corrected stale content-registry test expectations: the active Apollo plan has 17 steps, the researched parking-orbit coast is 8,500.29 s, and the TLI target is 10,840 m/s. Removed synthetic altitude jumps that bypassed mission-time-gated engine cutoffs and staging; the real integrated mission remains the stage-event acceptance path.
+- Guidance change: non-prograde orbital insertion now allocates available thrust to the requested radial component first, capped by actual thrust/mass acceleration, and uses only remaining vector capacity for prograde acceleration. Raw requested horizontal/radial acceleration remain available; applied components and tangential saturation are exposed for diagnosis. This addresses the observed S-IVB case where horizontal speed demand could consume the thrust vector while the vehicle was below target altitude and descending.
+- Regression coverage added for radial-priority recovery at the observed S-IVB state, bounded acceleration, and no tangential thrust when radial demand saturates the engine.
+- No local Godot tests, builds, APK export, or device tests were run in this session. CI on the resulting commit is the next automated validation; no pass is claimed.
+- Starship/Super Heavy issue #27 remains OPEN / NOT FIXED. Saturn V issue #29 remains OPEN / FAILED INTEGRATED MISSION pending new CI evidence. NASA event times, stage propellant, thrust references, acceptance thresholds and catch tolerances were not changed.
+- Next exact task: inspect CI for this commit; if focused orbital guidance passes, use the next Apollo mission report to verify S-II cutoff state and whether S-IVB recovers to the 172,914 m parking orbit. Continue diagnosing any new physical trajectory failure from telemetry, then resume Super Heavy powered-return/catch work in the same tiered wave.

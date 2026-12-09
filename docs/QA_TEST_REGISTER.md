@@ -342,3 +342,15 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 - Regression assertion added. Focused test NOT RUN by user request; no Godot/APK/device validation.
 - CI #1124 / 48214574155 PENDING on implementation commit at log update.
 - Status: PARTIAL IMPLEMENTATION — NOT AUTOMATED TESTED; issue #27 remains OPEN / NOT FIXED.
+
+
+## 2026-12-09 — Android and QA Foundation #1135 — FAIL (Apollo 16 mission)
+
+- Branch: development; tested commit: f04b75d17e87f47e330bcf3a4bae784013c84146.
+- Run ID: 48218574266; [workflow #1135](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48218574266).
+- Startup, project import, JSON, sprite, simulation contract, flight model, flight execution, family profiles, staging, engine cluster, orbital mechanics, landing guidance, orbital guidance, booster recovery and catch tower tests passed before the Apollo/content-registry mission assertions.
+- Apollo 16 report: S-II separation at t=559.6 s, altitude 82,246.8 m, horizontal speed 6,166.1 m/s, vertical speed -110.9 m/s. S-IVB reached orbital insertion step but exhausted its 106,821 kg propellant by t=1,043 s; altitude reported 0 m, no parking-orbit insertion, restart, TLI or payload separation. Plan remained running at step 8 of the then-17-step plan.
+- Additional test assertions were stale: they expected a 16-step plan, 9,217 s coast and 10,850 m/s TLI. Active plan data is 17 steps, 8,500.29 s coast and 10,840 m/s TLI. Synthetic altitude-jump stage tests also bypassed the time-gated Apollo events and were removed in favour of the integrated mission path.
+- Android APK export was skipped because the test job failed before export. No APK artifact, manual Godot run or Galaxy A15 device test was produced.
+- Follow-up implementation in the current checkpoint adds radial-priority acceleration allocation and S-IVB recovery regression coverage. The fix is NOT VERIFIED until a later CI run executes the updated mission and tests.
+- CI #1137 / 48218637451 on the subsequent documentation-only commit was CANCELLED. No validation is inferred from it.

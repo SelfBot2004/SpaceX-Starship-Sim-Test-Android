@@ -23,7 +23,7 @@ A vehicle may have different statuses for assembly, propulsion, staging, guidanc
 | Starship / Super Heavy V1 | CI #1068 passes Ship touchdown at 1.999948 m/s, but with 0 kg fuel remaining; booster catch **NOT OBSERVED** and full stack recovery is not proven | Fix booster recovery/propellant trajectory, require tower catch in the default plan and end-to-end test, then improve Ship landing reserve | Powered landing and tower catch; no generic parachutes |
 | Starship / Super Heavy V2 | Generation-specific definitions and mixed V2 Ship + V1 Booster pairing documented; runtime/mission verification remains incomplete | Validate variant-specific performance, interfaces, full mission and recovery | Keep mixed-generation pairing explicit |
 | Starship / Super Heavy V3 | Generation-specific definitions and V3 pairing documented; some masses are model-derived estimates | Validate source evidence, mass assumptions, propulsion and recovery | Preserve estimated vs manufacturer-published data distinction |
-| Saturn V / Apollo 16 | Three-stage assembly and TLI-oriented plan scaffold remain; Apollo 16 plan sequence regression assertions added in `qa/test_vehicle_staging.gd` but not yet CI-validated | Validate plan QA, stage graph/payload attachment, full ascent, parking orbit, S-IVB restart/TLI and spacecraft separation in simulation | Saturn V is expendable; Apollo CM parachute recovery belongs to spacecraft subsystem. Plan assertions alone do not establish a flown mission |
+| Saturn V / Apollo 16 | Three-stage assembly and timed engine cutoffs are implemented; CI #1135 executes the mission but fails: S-II separates at 82.25 km / 6.17 km/s horizontal / -111 m/s vertical, then S-IVB exhausts propellant before parking orbit | Validate radial-priority orbital guidance, then demonstrate S-II/S-IVB trajectory, parking orbit, restart/TLI and payload separation in a new integrated CI run | NASA event times and source-backed stage propellant remain unchanged; no complete mission claim |
 | Saturn I / Saturn IB | Catalogue/scaffold and assembly research documented | Variant-specific geometry, mass, propulsion, staging and tests | Do not borrow Saturn V geometry indiscriminately |
 | Neutron | Family/variant scaffolds and reference-only flight-profile binding documented | Remains behind Saturn V; research and implementation only after Saturn V validation priority is met | Do not promote to completed runtime vehicle prematurely |
 
@@ -38,7 +38,7 @@ The repository documents catalogue/research scaffolds for Falcon, Soyuz/R-7, Tit
 | Modular content registry | AUTOMATED TESTED in CI #1045 | External pack discovery and Android isolation tests |
 | Family-bound flight profiles | AUTOMATED TESTED in CI #1045 for suite assertions | Exact researched profiles and runtime vehicle coverage |
 | Starship/Super Heavy staging and propulsion | AUTOMATED TESTED for focused assertions; Ship-only end-to-end touchdown passes CI #1068; booster catch still fails/unverified | Full stack end-to-end regression including actual booster tower catch and propellant reserve |
-| Saturn V staged propulsion and payload | IN PROGRESS; Apollo 16 plan QA assertions added but not yet validated; full Saturn V mission not proven | Validate new plan assertions, then full ascent/orbit/TLI and payload separation |
+| Saturn V staged propulsion and payload | FAILED / IN PROGRESS: CI #1135 observed S-II below target state and S-IVB propellant exhaustion before parking orbit; guidance correction committed but unverified | Run focused orbital guidance and Apollo integrated mission on the new commit; inspect actual S-II cutoff and S-IVB orbit state |
 | Autopilot/manual input mixing | Foundation documented; current end-to-end mission still fails | Full CI and physical-device validation |
 | Tower catch | Focused dual-catch-tower and booster-recovery guidance tests passed in CI #1045; actual booster catch not observed in CI #1068 (booster ended ~329.6 km downrange, 0 kg propellant) | Fix booster recovery trajectory and prove catch through integrated end-to-end acceptance |
 | Parachute recovery framework | NOT STARTED / REQUIRED | Design shared contract, research each supported vehicle, implement staged deployment and tests |
@@ -206,3 +206,10 @@ Starship/Super Heavy and Saturn V progress in coordinated tiered waves and must 
 ## 2026-12-09 — Super Heavy attitude-slew budget refinement
 
 - Recovery advisory lower bound now includes controller-estimated attitude turn time in its burn window for boostback, entry and landing. Powered positional correction and attitude transients remain unmodelled; no catch proof. **PARTIAL / NOT AUTOMATED TESTED**.
+
+
+## 2026-12-09 — Apollo 16 integrated trajectory failure and guidance correction
+
+- CI #1135 confirms the Apollo 16 test executes but fails before parking orbit. S-II cutoff state was 82,246.8 m / 6,166.1 m/s horizontal / -110.9 m/s vertical. S-IVB exhausted its full propellant load before insertion completion.
+- A radial-priority thrust allocator and focused regression were added. Status: IMPLEMENTED — NOT AUTOMATED TESTED. No NASA schedule, stage propellant or acceptance threshold changed.
+- Starship/Super Heavy remains OPEN #27; its integrated catch is still not proven. Both programmes remain out of joint QA.

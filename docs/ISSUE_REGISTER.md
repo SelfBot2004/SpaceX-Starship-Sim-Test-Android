@@ -173,3 +173,10 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 
 - [404e942](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/404e942cf16af0ba831a8dd10fc0b74ee362382f) subtracts controller-estimated attitude turn time from the no-thrust descent window, using phase-specific boostback, entry and landing attitude targets.
 - Does not model attitude acceleration/transients, powered trajectory, grid-fin lift/wind or tower-relative positional stopping. Advisory only. Regression assertion added but NOT RUN. #27 remains OPEN / NOT FIXED.
+
+
+## CI #1135 — Apollo 16 trajectory failure and corrective implementation
+
+- [CI #1135 / 48218574266](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48218574266) executed the Apollo 16 mission test. S-II separated at t=559.6 s with altitude 82,246.8 m, horizontal speed 6,166.1 m/s and vertical speed -110.9 m/s. S-IVB exhausted propellant before completing parking orbit insertion; restart/TLI/payload separation were not reached.
+- The same test contained stale plan expectations (16 vs 17 steps, 9,217 vs 8,500.29 s coast, 10,850 vs 10,840 m/s TLI) and synthetic altitude jumps that bypassed timed events. Those fixture defects are corrected in the current checkpoint.
+- Guidance implementation now prioritises radial acceleration under finite thrust and allocates only remaining acceleration to prograde velocity. Regression coverage uses the observed S-IVB state. This is IMPLEMENTED — NOT VERIFIED; issue #29 stays OPEN.

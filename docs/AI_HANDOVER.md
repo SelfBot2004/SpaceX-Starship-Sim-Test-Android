@@ -1,3 +1,17 @@
+## LATEST HANDOVER — 2026-12-09, Apollo 16 radial-priority guidance correction
+
+- Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; current commit to be verified after this checkpoint. Never merge or push to `main`.
+- Session-start gate completed: read `AGENTS.md`, the full live `docs/AI_HANDOVER.md` and `docs/AI_INSTRUCTIONS.md`; refreshed branch HEAD, open issues and Actions.
+- Starting HEAD: `ce67fe2028b5148a44863f18b6b17c50b37c8223`.
+- Active wave: paired Starship/Super Heavy recovery and Saturn V Apollo 16 mission execution. Saturn V remains ahead of Neutron. Neither vehicle is ready for joint QA.
+- CI #1135 / run 48218574266 FAILED in Apollo 16 integration. Exact trace: S-II separated at t=559.6 s, altitude 82,246.8 m, horizontal speed 6,166.1 m/s, vertical speed -110.9 m/s. S-IVB first burn stayed in orbital insertion and exhausted 106,821 kg propellant by t=1,043 s; no parking-orbit insertion, coast, restart, TLI or payload separation. Full run: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48218574266.
+- Corrective implementation in this checkpoint: non-prograde orbital guidance prioritises feasible radial acceleration up to available thrust/mass acceleration, then allocates remaining vector capacity to prograde acceleration. Added applied horizontal acceleration and tangential saturation telemetry. Regression test covers the observed S-IVB state and asserts bounded allocation. Updated stale QA plan expectations to 17 steps, 8,500.29 s coast and 10,840 m/s TLI; removed synthetic altitude jumps that bypassed mission-time events.
+- Files changed: `simulation/orbital_guidance.gd`, `qa/test_orbital_guidance.gd`, `qa/test_content_registry.gd`, `docs/DEVELOPMENT_LOG.md`, `docs/QA_TEST_REGISTER.md`, `docs/VEHICLE_COMPLETION_MATRIX.md`, `docs/ISSUE_REGISTER.md`, and this handover.
+- Validation: no local Godot tests/build/APK/device tests were run. New implementation is NOT AUTOMATED TESTED until CI for this commit finishes. CI #1137 / 48218637451 on the previous documentation-only commit was CANCELLED.
+- Do not change NASA mission event times, stage propellant, thrust source values, acceptance thresholds or Super Heavy catch tolerances to force a pass. Issue #29 remains OPEN; issue #27 remains OPEN / NOT FIXED.
+- Next exact task: inspect CI for this commit. If focused orbital guidance passes, inspect the new Apollo report for S-II cutoff state and S-IVB parking-orbit recovery. If still failing, diagnose the next trajectory error from telemetry; then continue Super Heavy boostback/return/catch implementation in the same tiered wave.
+- Ten-minute active-session cadence applies. No autonomous background wake-ups are guaranteed after this session ends.
+
 ## LATEST HANDOVER — 2026-12-09, radial-thrust correction logged and CI refreshed
 
 - Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; current documentation HEAD [195430a](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/195430a906c945a70a3589285ee44edbb7ccc138). Never merge or push to `main`.

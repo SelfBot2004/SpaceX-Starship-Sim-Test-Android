@@ -69,10 +69,18 @@ func compute(altitude_m: float, horizontal_speed_m_s: float, vertical_speed_m_s:
 		var gravity := FlightModelRef.gravitational_acceleration_m_s2(FlightModelRef.EARTH_MU, radius)
 		var effective_radial_gravity := gravity - horizontal_speed_m_s * horizontal_speed_m_s / radius
 		requested_radial_acceleration += effective_radial_gravity
-		var applied_radial_acceleration := maxf(0.0, requested_radial_acceleration)
-		var radial_thrust_saturated := requested_radial_acceleration < 0.0
-		var required_acceleration := Vector2(ax, applied_radial_acceleration).length()
-		pitch = atan2(ax, applied_radial_acceleration)
+		# Allocate finite engine acceleration to radial flight first. When the vehicle is
+		# below its target altitude or descending too quickly, spending the whole thrust
+		# vector on horizontal speed can make the orbit unrecoverable. Preserve the raw
+		# tangential request for telemetry, then use only the remaining acceleration
+		# capacity for prograde velocity gain.
+		var applied_radial_acceleration := clampf(requested_radial_acceleration, 0.0, maximum_acceleration)
+		var radial_thrust_saturated := requested_radial_acceleration < 0.0 or requested_radial_acceleration > maximum_acceleration
+		var remaining_tangential_capacity := sqrt(maxf(0.0, maximum_acceleration * maximum_acceleration - applied_radial_acceleration * applied_radial_acceleration))
+		var applied_horizontal_acceleration := clampf(ax, 0.0, remaining_tangential_capacity)
+		var tangential_thrust_saturated := applied_horizontal_acceleration + 0.000001 < ax
+		var required_acceleration := Vector2(applied_horizontal_acceleration, applied_radial_acceleration).length()
+		pitch = atan2(applied_horizontal_acceleration, applied_radial_acceleration)
 		throttle = clampf(required_acceleration / maximum_acceleration, 0.0, 1.0)
 		complete = absf(speed_error) <= velocity_tolerance_m_s and absf(vertical_speed_m_s) <= vertical_speed_tolerance_m_s and absf(altitude_error) <= 5000.0
 		return {
@@ -84,6 +92,8 @@ func compute(altitude_m: float, horizontal_speed_m_s: float, vertical_speed_m_s:
 			"horizontal_speed_error_m_s": speed_error,
 			"altitude_error_m": altitude_error,
 			"requested_horizontal_acceleration_m_s2": ax,
+			"applied_horizontal_acceleration_m_s2": applied_horizontal_acceleration,
+			"tangential_thrust_saturated": tangential_thrust_saturated,
 			"requested_radial_thrust_acceleration_m_s2": requested_radial_acceleration,
 			"applied_radial_thrust_acceleration_m_s2": applied_radial_acceleration,
 			"requested_radial_thrust_fraction": requested_radial_acceleration / maximum_acceleration,

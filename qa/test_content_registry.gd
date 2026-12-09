@@ -70,19 +70,12 @@ func _run() -> void:
 	sic_thrust_probe.step(0.1, 1.0, 0.0, Vector2.ZERO, -1.0, 0.0, 0.0)
 	_check(absf(sic_thrust_probe.last_effective_thrust_n - sic_runtime_stage.thrust_vacuum_n) < 10000.0, "S-IC propulsion model approaches the SA-511 center-engine-cutoff thrust endpoint at altitude")
 	_check(saturn_profile.features.has("base.feature.flight_plan") and saturn_profile.features.has("base.feature.orbital_guidance"), "Saturn V Apollo profile enables flight planning and orbital guidance")
-	_check(saturn_simulator.flight_plan.plan_id == "saturn.apollo16_lunar_mission" and saturn_simulator.flight_plan.steps.size() == 16, "Saturn V automatically loads the 16-step Apollo 16 parking-orbit and translunar-injection mission plan")
-	_check(str(saturn_simulator.flight_plan.steps[10].get("action", "")) == "COAST" and is_equal_approx(float(saturn_simulator.flight_plan.steps[10].get("duration_s", 0.0)), 9217.0) and is_equal_approx(float(saturn_simulator.flight_plan.steps[10].get("time_scale", 0.0)), 200.0), "Apollo 16 plan includes the researched S-IVB parking-orbit coast")
-	_check(str(saturn_simulator.flight_plan.steps[11].get("action", "")) == "RESTART_ACTIVE_STAGE" and is_equal_approx(float(saturn_simulator.flight_plan.steps[12].get("target_horizontal_speed_m_s", 0.0)), 10850.0), "Apollo 16 plan restarts S-IVB for its prograde translunar-injection target")
+	_check(saturn_simulator.flight_plan.plan_id == "saturn.apollo16_lunar_mission" and saturn_simulator.flight_plan.steps.size() == 17, "Saturn V automatically loads the 17-step Apollo 16 parking-orbit and translunar-injection mission plan")
+	_check(str(saturn_simulator.flight_plan.steps[10].get("action", "")) == "COAST" and is_equal_approx(float(saturn_simulator.flight_plan.steps[10].get("duration_s", 0.0)), 8500.29) and is_equal_approx(float(saturn_simulator.flight_plan.steps[10].get("time_scale", 0.0)), 200.0), "Apollo 16 plan includes the researched S-IVB parking-orbit coast")
+	_check(str(saturn_simulator.flight_plan.steps[11].get("action", "")) == "RESTART_ACTIVE_STAGE" and is_equal_approx(float(saturn_simulator.flight_plan.steps[12].get("target_horizontal_speed_m_s", 0.0)), 10840.0), "Apollo 16 plan restarts S-IVB for its prograde translunar-injection target")
 	_check(saturn_simulator.start_plan() and saturn_simulator.current_step_index == 1 and saturn_simulator.stack.active_stage().engines_ignited, "Apollo 16 plan starts by igniting the S-IC and engaging the vertical ascent sequence")
-	saturn_simulator.vehicle.position_m.y = 1500.0
-	saturn_simulator._advance_plan_if_complete()
-	_check(saturn_simulator.current_step_index == 2, "Apollo 16 plan advances from vertical ascent into the S-IC gravity turn")
-	saturn_simulator.vehicle.position_m.y = 61000.0
-	saturn_simulator._advance_plan_if_complete()
-	_check(saturn_simulator.stack.active_stage_index == 1 and saturn_simulator.stack.active_stage().engines_ignited, "Apollo 16 plan separates S-IC and ignites S-II")
-	saturn_simulator.vehicle.position_m.y = 185000.0
-	saturn_simulator._advance_plan_if_complete()
-	_check(saturn_simulator.stack.active_stage_index == 2 and saturn_simulator.stack.active_stage().engines_ignited, "Apollo 16 plan performs the second separation and ignites S-IVB");
+	# The timed cutoff/staging sequence is exercised by the integrated mission below.
+	# Do not jump altitude directly: Apollo stage events are mission-time gated.
 
 	_check(is_equal_approx(saturn_simulator.stack.stages[0].height_m, 42.1) and saturn_simulator.stack.stages[2].attached_component_dimensions.size() == 1, "Saturn V visual geometry survives conversion into VehicleStage runtime objects")
 	var saturn_restored = Simulator.new()
