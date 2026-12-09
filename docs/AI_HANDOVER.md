@@ -1,3 +1,14 @@
+## LATEST HANDOVER — 2026-12-09, recovery burn-window feasibility
+
+- Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.
+- Starting HEAD: `11857c68483ba9c8a1efafe0e67716de8bd8cdb8`.
+- Recovery budget refinement: the ballistic terminal-state lower bound now compares ideal propellant requirement AND ideal burn duration against the remaining no-thrust descent window. It reports burn-time margin and a separate `trajectory_lower_bound_feasible`; status explicitly says `LOWER_BOUND_PASSES_NOT_CATCH_PROOF` when both pass. Attitude turn time is explicitly not included yet.
+- Budget Isp now uses the lower of the detached booster’s sea-level/vacuum Isp references for a conservative constant-Isp estimate; available recovery thrust and engine count are included in burn duration.
+- No controller gating, throttle change, abort decision, catch-radius change or fuel increase. Still advisory; no catch proof.
+- Regression assertions added; NOT RUN. No build/APK/device validation.
+- Apollo 16 timed plan events and coast final-step correction remain in the latest branch. Static plan placement was corrected; no tests run.
+- Next: develop a validated attitude-slew + burn-start window model and explicit ocean-divert target feasibility, then continue Saturn V orbital/mission work. Issues #27/#29 remain OPEN.
+
 ## LATEST HANDOVER — 2026-12-09, Apollo 16 timed ignition interlock
 
 - Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.
