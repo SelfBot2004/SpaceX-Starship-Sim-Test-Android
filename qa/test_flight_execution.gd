@@ -98,7 +98,9 @@ func _run() -> void:
 	_check(absf(kennedy_rotation_speed - 408.7) < 1.0, "Kennedy launch-site rotation contributes approximately 409 m/s eastward inertial velocity")
 	_check(absf(saturn_sim.vehicle.velocity_m_s.x - kennedy_rotation_speed) < 0.01, "Saturn V launch state includes Kennedy's Earth-rotation velocity")
 	var saturn_frame_restored := Simulator.new()
-	_check(saturn_frame_restored.from_dict(saturn_sim.to_dict()) and saturn_frame_restored.launch_site_rotation_enabled and is_equal_approx(saturn_frame_restored.launch_site_latitude_deg, 28.6084), "Launch-site inertial frame metadata survives flight save/load")
+	var saturn_frame_restore_ok: bool = saturn_frame_restored.from_dict(saturn_sim.to_dict())
+	_check(saturn_frame_restore_ok, "Apollo 16 flight plan and vehicle snapshot restore")
+	_check(saturn_frame_restore_ok and saturn_frame_restored.launch_site_rotation_enabled and is_equal_approx(saturn_frame_restored.launch_site_latitude_deg, 28.6084), "Launch-site inertial frame metadata survives flight save/load")
 	var apollo_actions: Array[String] = []
 	for apollo_step in saturn_sim.flight_plan.steps:
 		apollo_actions.append(str(apollo_step.get("action", "")))

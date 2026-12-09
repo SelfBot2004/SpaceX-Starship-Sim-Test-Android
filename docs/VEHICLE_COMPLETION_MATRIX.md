@@ -281,3 +281,8 @@ Starship/Super Heavy and Saturn V progress in coordinated tiered waves and must 
 
 - CI #1156 confirms the launch-frame/co-rotating atmosphere changes passed focused flight-execution tests, but Apollo16 trajectory still failed. Inspection found the prior S-II altitude-gain patch modified the Saturn V Earth-orbit test builder instead of the Apollo16 lunar-mission builder.
 - Apollo16 S-II now receives altitude_gain0.0025; the unrelated Earth-orbit test returns to0.0005. Source engine data, NASA event times and acceptance criteria are unchanged. NOT VERIFIED pending CI.
+
+
+## 2026-12-09 — flight-plan validation bound corrected (pending CI)
+
+- Apollo16 S-II altitude_gain0.0025 was rejected by the flight-plan validator's stale0.001 maximum, causing simulator snapshot restore failures in CI #1157. Validator maximum raised to0.005 to match orbital guidance. Snapshot test split. NOT VERIFIED pending CI.

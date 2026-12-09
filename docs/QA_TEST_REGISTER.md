@@ -474,3 +474,10 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 - Modular content registry failed Apollo16 integrated mission. Report: S-II cutoff110491.73m /6757.74m/s horizontal /31.72m/s vertical; S-IVB first cutoff114875.76m /7524.30m/s horizontal /29.31m/s vertical; parking coast ended at ground; TLI began from ground; mission incomplete. S-IVB restart event was recorded.
 - Root cause found in test/plan review: altitude_gain0.0025 had been set on the Saturn V Earth-orbit test builder, while Apollo16 builder still used0.0005. Corrected the Apollo16 builder and restored the unrelated Earth-orbit test to0.0005. Await next CI; no full mission pass.
 - Android APK export did not run after the modular content registry failure. No APK or device test.
+
+
+## 2026-12-09 — Android and QA Foundation #1157 — FAIL (flight-plan snapshot validation)
+
+- Run [CI #1157 / 48427239089](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48427239089), source commit3d7e7f052f5145811ad1c5258bd2868451753b2d.
+- Handover gate, import, simulation contracts and earlier focused suites passed. Integrated flight execution failed three save/restore assertions: launch-site inertial frame metadata, Saturn V three-stage snapshot, and detached stage/payload persistence.
+- Root cause: Apollo16 S-II altitude_gain0.0025 exceeded FlightPlanModel's stale validator maximum0.001. The plan deserializer rejected the snapshot. Validator range expanded to0.005; restore assertion split for clarity. No mission test or APK export ran after this failure.

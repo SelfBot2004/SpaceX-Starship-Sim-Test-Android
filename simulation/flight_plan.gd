@@ -252,7 +252,7 @@ func _valid_step(step: Dictionary) -> bool:
 		"horizontal_gain": Vector2(0.0, 0.5),
 		"maximum_lateral_acceleration_m_s2": Vector2(0.5, 20.0),
 		"velocity_gain": Vector2(0.001, 0.2),
-		"altitude_gain": Vector2(0.000001, 0.001),
+		"altitude_gain": Vector2(0.000001, 0.005),
 		"transfer_velocity_gain": Vector2(0.0001, 0.002),
 		"vertical_velocity_gain": Vector2(0.01, 1.0),
 		"velocity_tolerance_m_s": Vector2(1.0, 200.0),

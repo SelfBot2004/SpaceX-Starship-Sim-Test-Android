@@ -1,3 +1,15 @@
+## LATEST HANDOVER — 2026-12-09, orbital-gain validator mismatch correction
+
+- Repository https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch development.
+- Latest source checkpoint: [3d7e7f0](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/3d7e7f052f5145811ad1c5258bd2868451753b2d).
+- CI #1157 / [48427239089](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48427239089) passed the mandatory handover gate, import and focused simulation contracts, then failed integrated flight execution on save/restore assertions. Log: "Launch-site inertial frame metadata survives flight save/load", "Saturn V three-stage flight snapshot restores", and "Saturn V snapshot preserves the Apollo payload and all three detached stages".
+- Root cause: Apollo16 mission S-II profile now uses altitude_gain0.0025 in configure_saturn_v_apollo16_lunar_mission(), but FlightPlanModel validation still capped altitude_gain at0.001 (line255). from_dict therefore rejected the Apollo16 flight plan and the simulator snapshot. Controller max had already been raised to0.005. Updated FlightPlanModel allowed range to0.005; split snapshot restoration assertion so future failures identify whether restore or metadata is at fault.
+- CI #1156 previously confirmed launch-frame/co-rotating atmosphere tests and focused vehicle/recovery/orbit tests pass, but Apollo16 mission still ran with old0.0005 gain because the prior edit targeted the Earth-orbit test builder. Correct Apollo16 builder now uses0.0025, Earth-orbit test remains0.0005.
+- Current fix is IMPLEMENTED / NOT AUTOMATED TESTED. No NASA event times, propulsion values, masses, propellant or QA tolerances changed.
+- Open #27 Super Heavy integrated catch; open #29 Apollo16 mission. #28 closed/verified.
+- Next exact action: commit validator + split regression + updated handover/log/registers. Run CI. Verify snapshot restore, then inspect Apollo16 S-II cutoff and S-IVB first-burn event endpoints. Only proceed to long coast/TLI once positive periapsis and stable parking orbit are demonstrated.
+- No local Godot, APK export, install or physical Galaxy A15 test. CI only; no background execution.
+
 ## LATEST HANDOVER — 2026-12-09, Apollo S-II profile target applied to the correct mission
 
 - Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch development.

@@ -429,3 +429,10 @@ User requirement: every new AI session/context reset must read the live handover
 - Mission report: S-II cutoff110491.73m /6757.74m/s horizontal /31.72m/s vertical; S-IVB first cutoff114875.76m /7524.30m/s horizontal /29.31m/s vertical; 8,500.29s coast decayed to ground; TLI began from ground. S-IVB restart event occurred, but final mission/payload separation did not.
 - Root cause for the apparently ineffective S-II altitude-gain change: the prior patch changed the S-II step in configure_saturn_v_earth_orbit_test(), not configure_saturn_v_apollo16_lunar_mission(). The Apollo16 builder still had0.0005. The separate Earth-orbit test profile is restored to0.0005; Apollo16 mission profile now receives0.0025. No propulsion values or event times changed.
 - The launch-frame/co-rotating atmosphere correction passed the focused flight-execution test in #1156. Apollo trajectory remains NOT VERIFIED.
+
+
+## 2026-12-09 — CI #1157 plan validator rejected Apollo radial gain
+
+- CI #1157 / run48427239089 passed the handover gate and early focused tests, then integrated flight execution failed save/restore assertions for launch-frame metadata and Saturn V's three-stage snapshot.
+- Root cause: Apollo16 builder uses altitude_gain0.0025, but FlightPlanModel validation still capped the value at0.001. The validator rejected the plan during from_dict, causing simulator snapshot restoration to fail. Updated allowed range to0.005, matching OrbitalGuidance's configured maximum. Split snapshot/metadata regression assertion for clearer diagnosis.
+- Apollo16 S-II profile gain0.0025 remains a trajectory hypothesis pending integrated mission CI.

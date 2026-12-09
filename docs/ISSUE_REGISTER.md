@@ -270,3 +270,9 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 - [CI #1156 /48426720280](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48426720280) passed the handover gate and focused suites through catch-tower registry, including launch-frame/co-rotating-atmosphere flight-execution checks and vehicle staging.
 - Apollo report: S-II cutoff110.492km /6757.74m/s horizontal /31.72m/s vertical; S-IVB cutoff114.876km /7524.30m/s; parking coast decayed to ground; TLI began from ground. Mission incomplete.
 - Root cause: previous altitude_gain0.0025 edit targeted configure_saturn_v_earth_orbit_test(), not configure_saturn_v_apollo16_lunar_mission(). The Apollo16 plan still used0.0005. Corrected Apollo16 builder to0.0025 and restored Earth-orbit test builder to0.0005. Await CI.
+
+
+## CI #1157 — Apollo profile deserialization rejected higher radial gain
+
+- #1157 /48427239089 passed handover gate and focused suites, then failed integrated flight execution snapshot tests. Apollo16 mission step uses altitude_gain0.0025 but FlightPlanModel validator allowed only up to0.001; from_dict rejected the saved plan and simulator snapshot.
+- Validator now accepts up to0.005, matching OrbitalGuidance. Regression split into plan/snapshot restoration and launch-frame metadata checks. Await CI; #29 remains OPEN.
