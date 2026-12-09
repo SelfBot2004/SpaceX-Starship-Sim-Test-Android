@@ -967,6 +967,25 @@ func _process_timed_engine_cutoff_events() -> void:
 				_fail_current_plan_step("ENGINE_GROUP_CUTOFF", "Scheduled engine cutoff was rejected: " + event_id)
 				return
 			processed_engine_cutoff_event_ids.append(event_id)
+	var current_step: Dictionary = flight_plan.steps[current_step_index]
+	var current_step_cutoff_events: Variant = current_step.get("engine_cutoff_events", [])
+	if current_step_cutoff_events is Array and not current_step_cutoff_events.is_empty():
+		var all_current_cutoffs_processed := true
+		for current_cutoff_event in current_step_cutoff_events:
+			if not current_cutoff_event is Dictionary or not processed_engine_cutoff_event_ids.has(str(current_cutoff_event.get("event_id", ""))):
+				all_current_cutoffs_processed = false
+				break
+		if all_current_cutoffs_processed and str(current_step.get("action", "")) in ["AUTOPILOT_GRAVITY_TURN", "ORBITAL_INSERTION"]:
+			stack.events.append({
+				"event": "PLAN_STEP_COMPLETE_ENGINE_CUTOFF_EVENTS",
+				"step_id": str(current_step.get("id", "")),
+				"mission_elapsed_s": vehicle.simulation_time_s
+			})
+			autopilot.disengage()
+			landing_guidance_active = false
+			orbital_guidance_active = false
+			entry_guidance_active = false
+			_advance_event_step()
 
 func _advance_plan_if_complete() -> void:
 	if not plan_running:

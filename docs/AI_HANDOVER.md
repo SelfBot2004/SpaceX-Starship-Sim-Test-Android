@@ -1,3 +1,13 @@
+## LATEST HANDOVER — 2026-12-09, Apollo timed cutoff step completion
+
+- Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.
+- Starting HEAD: `ec10e801ea6d610b4b9397097139a41cfcd1c2e2`.
+- Automatic CI #1124 on 404e942 showed the Apollo 16 mission remained in S-IC gravity-turn step after both S-IC engine groups had cut off; the old altitude/speed completion target could no longer be reached with zero thrust.
+- Corrective implementation: when all scheduled engine-cutoff events on the current ascent step are processed, the simulator journals `PLAN_STEP_COMPLETE_ENGINE_CUTOFF_EVENTS`, disengages the active guidance mode and advances to the scheduled stage-separation step. This applies to S-IC gravity turn and S-II orbital ascent only when their declared event groups are complete.
+- No tests run manually; this is a source correction. Full mission acceptance remains unproven. Await automatic CI.
+- Latest recovery model includes attitude-slew time in the advisory terminal burn window; issue #27 remains OPEN / NOT FIXED. Apollo issue #29 remains OPEN.
+- Do not weaken mission targets or catch tolerances to force green CI.
+
 ## LATEST HANDOVER — 2026-12-09, Super Heavy attitude-slew budget
 
 - Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.
