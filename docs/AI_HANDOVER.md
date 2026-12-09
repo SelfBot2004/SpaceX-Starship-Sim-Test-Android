@@ -1,3 +1,14 @@
+## LATEST HANDOVER — 2026-12-09, ascent radial-thrust feasibility correction
+
+- Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; active branch: `development`; do not merge or push to `main`.
+- Latest code/test commits: [4f338cd](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/4f338cd1ea619e1079ae5c52717e05b071dfc2e4) constrains non-prograde orbital guidance to the upper thrust hemisphere; [c475b4e](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/c475b4e6663b14752bc9b1b5e79e4dbb5536c6ad) adds focused regression assertions.
+- Implementation: preserve the raw requested radial thrust acceleration for diagnosis, clamp the applied radial thrust component to zero when the request is negative, compute pitch/throttle from the feasible tangential + nonnegative radial vector, and report applied radial acceleration plus saturation state. This prevents powered ascent from commanding below-horizon thrust. TLI prograde mode is unchanged. No NASA event time, mission acceptance threshold, catch tolerance or vehicle fuel value was changed.
+- Focused QA now checks feasible orbit-raising attitude, nonnegative applied radial thrust, the infeasible high-vertical-speed S-II state, saturation telemetry, and upper-hemisphere pitch. Test file: `qa/test_orbital_guidance.gd`.
+- Validation: no manual Godot test/import/build/APK/device QA was run. CI #1133 (run 48218460614) on intermediate code commit 4f338cd was CANCELLED/superseded. CI #1134 (run 48218495723) on test commit c475b4e was IN PROGRESS at handover update; refresh its final result before claiming validation.
+- Status: controller feasibility correction IMPLEMENTED / NOT YET AUTOMATED TESTED. This is not proof that Apollo 16 meets the S-II cutoff altitude/speed acceptance; issue #29 remains OPEN / NOT VALIDATED. Super Heavy issue #27 remains OPEN / NOT FIXED.
+- Next: inspect #1134 completion and logs. If focused tests pass, inspect the new Apollo 16 integrated trajectory telemetry to determine whether a positive-radial-only controller now produces a viable S-II ascent. Do not alter published event times or weaken acceptance. Then continue the paired Super Heavy return/catch work, preserving catch tolerances.
+- No autonomous background work is guaranteed after session/app closure.
+
 ## LATEST HANDOVER — 2026-12-09, orbital ascent diagnostics and recovery budget correction
 
 - Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.
