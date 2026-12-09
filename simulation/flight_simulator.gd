@@ -334,6 +334,11 @@ func separate_stage(separation_impulse_m_s: float = 2.0) -> bool:
 	detached.propellant_kg = lower.propellant_mass_kg
 	detached.thrust_vacuum_n = lower.available_thrust_n()
 	detached.thrust_sea_level_n = lower.available_thrust_sea_level_n()
+	# Do not apply generic body lift as a substitute for Super Heavy grid fins.
+	# The booster uses drag-only entry until the dedicated grid-fin model is implemented.
+	detached.lift_slope_per_rad = 0.0
+	detached.maximum_lift_coefficient = 0.0
+	detached.aerodynamic_moment_coefficient = 0.0
 	detached.specific_impulse_s = lower.specific_impulse_s
 	detached.specific_impulse_sea_level_s = lower.specific_impulse_sea_level_s
 	detached.position_m = vehicle.position_m

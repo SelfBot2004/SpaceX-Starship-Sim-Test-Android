@@ -1,6 +1,6 @@
 class_name BoosterRecoveryGuidance
 extends RefCounted
-## Prototype planar booster return controller. It does not yet model aerodynamic lift or grid-fin forces.
+## Planar booster return controller. Entry is ballistic/drag-only until a dedicated grid-fin force model is implemented.
 
 enum Phase { BOOSTBACK, ENTRY, LANDING, TERMINAL, ABORT }
 
@@ -62,6 +62,7 @@ func compute(position_m: Vector2, velocity_m_s: Vector2, mass_kg: float, thrust_
 	var desired_horizontal_speed: float = clampf(horizontal_error / time_to_ground, -250.0, 250.0)
 	var horizontal_velocity_error: float = desired_horizontal_speed - velocity_m_s.x
 	var max_acceleration: float = maxf(0.1, thrust_n / maxf(1.0, mass_kg))
+	var flight_path_angle: float = atan2(velocity_m_s.x, velocity_m_s.y)
 
 	# Boostback is a dedicated retrograde horizontal burn. Combining vertical
 	# braking with boostback points thrust almost straight down and wastes return fuel.
@@ -81,13 +82,15 @@ func compute(position_m: Vector2, velocity_m_s: Vector2, mass_kg: float, thrust_
 			"abort": false
 		}
 
-	# After establishing the return velocity, coast until atmospheric control is useful.
-	if altitude > 50000.0:
+	# With boostback complete, keep the body aligned to the ballistic velocity
+	# through entry. Generic airfoil lift is disabled on this booster until its
+	# grid-fin control surfaces have their own explicit force model.
+	if altitude > 5000.0:
 		phase = Phase.ENTRY
 		return {
 			"phase": Phase.keys()[phase],
 			"throttle": 0.0,
-			"pitch_rad": 0.0,
+			"pitch_rad": flight_path_angle,
 			"horizontal_error_m": horizontal_error,
 			"desired_horizontal_speed_m_s": desired_horizontal_speed,
 			"desired_vertical_speed_m_s": velocity_m_s.y,
@@ -106,9 +109,7 @@ func compute(position_m: Vector2, velocity_m_s: Vector2, mass_kg: float, thrust_
 	var required: Vector2 = Vector2(ax, ay)
 	var throttle: float = clampf(required.length() / max_acceleration, 0.0, 1.0)
 	var pitch: float = atan2(required.x, required.y)
-	if altitude > 5000.0:
-		phase = Phase.ENTRY
-	elif altitude > catch_altitude_m:
+	if altitude > catch_altitude_m:
 		phase = Phase.LANDING
 	else:
 		phase = Phase.TERMINAL
