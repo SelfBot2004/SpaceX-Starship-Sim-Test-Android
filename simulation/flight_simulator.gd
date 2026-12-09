@@ -349,6 +349,7 @@ func separate_stage(separation_impulse_m_s: float = 2.0) -> bool:
 		stack.events[-1]["hot_stage_interface"] = selected_hot_stage_interface
 	vehicle.velocity_m_s = pre_separation_velocity - separation_direction * relative_impulse * (booster_mass / combined_mass)
 	booster_body = detached
+	booster_propellant_at_separation_kg = detached.propellant_kg
 	detached_stage_bodies.append({"stage_id": lower.stage_id, "body": detached})
 	booster_separated = true
 	_sync_vehicle_from_stack()
