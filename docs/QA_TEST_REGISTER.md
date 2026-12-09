@@ -372,3 +372,11 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 - Project import and earlier simulation tests passed. New gravity-turn progression assertions passed.
 - `Run integrated flight execution tests` failed one stale assertion expecting `SHUTDOWN_ACTIVE_STAGE` in the Apollo plan. S-IVB cutoff is now represented as a timed engine-cutoff event. Updated test to validate timed first-burn/TLI cutoff events and fixed the spacecraft-ejection index for the new 16-step plan.
 - No Apollo integrated mission test ran. No APK export/device QA. Changes remain NOT AUTOMATED TESTED pending a new full run.
+
+
+## 2026-12-09 — Android and QA Foundation #1140 — FAIL (stale coast-step index)
+
+- Commit:6eeaff69b974f14ec220bfb4e31c3546540d3d3d; [CI #1140 / 48419633713](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48419633713).
+- Project import and integrated flight-execution tests PASSED, including the gravity-turn progression assertion and timed cutoff plan assertions.
+- Vehicle staging tests failed one assertion: the post-TLI coast duration was checked at step14 instead of step13 in the new 16-step plan. The spacecraft ejection event remains step14. Corrected the test index.
+- Apollo modular content/integrated mission test did not run. No APK export/device QA. Mission physics remains NOT VERIFIED.

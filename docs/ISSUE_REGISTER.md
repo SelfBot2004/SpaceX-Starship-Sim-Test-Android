@@ -193,3 +193,9 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 
 - [CI #1139 / 48419252060](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48419252060) imported the project and passed the new gravity-turn progression assertions, then failed a stale flight-execution assertion that expected `SHUTDOWN_ACTIVE_STAGE`. The Apollo plan now uses explicit timed engine-cutoff events. The test also referenced the old ejection-step index.
 - Updated regression assertions now check the timed S-IVB first-burn/TLI cutoffs and the new spacecraft-ejection index. No integrated Apollo mission ran in #1139. Issue #29 remains OPEN.
+
+
+## CI #1140 — vehicle-staging fixture mismatch
+
+- [CI #1140 / 48419633713](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48419633713) passed import and integrated flight-execution tests, then failed one vehicle-staging assertion because the post-TLI coast duration was still checked at step14 instead of step13 in the 16-step Apollo plan. The spacecraft ejection event is step14.
+- Updated the coast-duration assertion. The modular content registry/Apollo mission did not run in #1140. Issue #29 remains OPEN.

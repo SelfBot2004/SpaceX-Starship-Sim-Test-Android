@@ -1,3 +1,13 @@
+## LATEST HANDOVER — 2026-12-09, CI #1140 vehicle-staging fixture correction
+
+- Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; do not merge/push to `main`.
+- Current HEAD before this fixture correction: `6eeaff69b974f14ec220bfb4e31c3546540d3d3d`. CI #1140 / run `48419633713` passed project import and integrated flight-execution tests, including the new gravity-turn shaping and timed-cutoff assertions. It failed one vehicle-staging assertion because the post-TLI coast duration still referenced step14 instead of step13 in the 16-step plan. The spacecraft ejection event is step14.
+- Test correction updates only the post-TLI coast duration index. No simulation source changes in this checkpoint. The modular content registry/Apollo mission did not run in #1140.
+- Physics changes still awaiting integrated validation: Apollo S-IC gravity-turn exponent0.5; S-IVB parking-orbit tolerance2 m/s; first-burn cutoff706.21 s, ten-second coast to716.21 s and TLI cutoff9558.42 s. Radial-priority guidance passed focused QA in CI #1138.
+- Next exact task: inspect CI for this correction. Vehicle staging and modular content registry must pass before assessing S-IC/S-II/S-IVB trajectory and TLI. If mission runs, capture all insertion completion events, S-IVB propellant, coast-start osculating periapsis and final payload/ejection state.
+- Do not change NASA event times, thrust, stage propellant, acceptance thresholds or catch tolerances. Issue #29 OPEN; #27 OPEN / NOT FIXED. Keep paired Starship/Super Heavy development active after the Apollo blocker.
+- No manual Godot/APK/device tests were run. No autonomous background work is guaranteed.
+
 ## LATEST HANDOVER — 2026-12-09, CI #1139 fixture correction
 
 - Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; do not merge/push to `main`.

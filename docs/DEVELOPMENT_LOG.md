@@ -327,3 +327,10 @@ User requirement: every new AI session/context reset must read the live handover
 - CI #1139 / run48419252060 failed one legacy flight-execution assertion because it still required a standalone `SHUTDOWN_ACTIVE_STAGE` action. The Apollo plan now represents first-burn and TLI cutoff as timed engine-group events on their insertion steps. Updated the assertion to check those explicit event records.
 - Static review also found the spacecraft ejection assertion still indexed the old 17-step plan; it now checks step14 in the 16-step plan.
 - No Apollo integrated mission test ran in #1139 because the earlier flight-execution test stopped the workflow. The new physics/timeline changes remain NOT AUTOMATED TESTED. Next CI must reach staging and modular content registry.
+
+
+## 2026-12-09 — CI #1140 vehicle-staging index correction
+
+- Commit6eeaff69b974f14ec220bfb4e31c3546540d3d3d passed project import and the integrated flight-execution suite, including the new gravity-turn progression assertion.
+- CI #1140 / run48419633713 then failed one vehicle-staging assertion because the post-TLI coast duration was still read from step14; in the corrected 16-step Apollo plan it is step13, while spacecraft ejection is step14. Updated the assertion to the correct step.
+- The modular content registry/Apollo integrated mission did not run in #1140. New S-IC and S-IVB physics/timeline changes remain NOT AUTOMATED TESTED.

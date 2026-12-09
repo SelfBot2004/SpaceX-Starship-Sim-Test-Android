@@ -149,7 +149,7 @@ func _run() -> void:
 	_check(saturn_actions.count("RESTART_ACTIVE_STAGE") == 1 and saturn_plan.steps[8].get("engine_cutoff_events", []).size() == 1 and saturn_plan.steps[12].get("engine_cutoff_events", []).size() == 1, "S-IVB first-burn and TLI cutoffs are explicit timed engine events with one restart")
 	_check(saturn_plan.steps[10].get("id", "") == "parking_orbit_coast" and is_equal_approx(float(saturn_plan.steps[10].get("duration_s", 0.0)), 8500.29), "Apollo 16 plan uses the corrected parking-orbit coast to TLI ignition")
 	_check(saturn_plan.steps[12].get("id", "") == "trans_lunar_injection" and is_equal_approx(float(saturn_plan.steps[12].get("target_horizontal_speed_m_s", 0.0)), 10840.0), "Apollo 16 TLI objective uses the NASA-aligned target speed")
-	_check(saturn_plan.steps[13].get("id", "") == "post_tli_coast_to_spacecraft_ejection" and is_equal_approx(float(saturn_plan.steps[14].get("duration_s", 0.0)), 4796.68), "Apollo 16 plan waits for CSM/LM ejection after TLI")
+	_check(saturn_plan.steps[13].get("id", "") == "post_tli_coast_to_spacecraft_ejection" and is_equal_approx(float(saturn_plan.steps[13].get("duration_s", 0.0)), 4796.68), "Apollo 16 plan waits for CSM/LM ejection after TLI")
 	var restored_saturn_plan = FlightPlanModel.new()
 	_check(restored_saturn_plan.from_dict(saturn_plan.to_dict()), "Saturn V Apollo mission plan survives save and restore")
 	_check(restored_saturn_plan.steps.size() == saturn_plan.steps.size() and restored_saturn_plan.steps[11].get("action", "") == "RESTART_ACTIVE_STAGE", "Restored Saturn V plan retains the S-IVB restart step")

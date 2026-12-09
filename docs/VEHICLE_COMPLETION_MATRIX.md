@@ -225,3 +225,8 @@ Starship/Super Heavy and Saturn V progress in coordinated tiered waves and must 
 ## 2026-12-09 — CI #1139 fixture correction
 
 - CI #1139 did not reach Apollo integration; one old flight-execution assertion still expected a standalone S-IVB shutdown action. The timed-cutoff plan representation is now reflected in the test. The mission remains IN PROGRESS / NOT VERIFIED.
+
+
+## 2026-12-09 — CI #1140 fixture correction
+
+- CI #1140 passed import and integrated flight execution but failed one stale post-TLI coast-step index in Vehicle Staging. Updated the test to the current 16-step plan. No Apollo integrated mission result is available yet.
