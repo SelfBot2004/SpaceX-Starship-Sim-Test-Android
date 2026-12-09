@@ -1,3 +1,14 @@
+## LATEST HANDOVER — 2026-12-09, Apollo 16 plan-target correction
+
+- Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.
+- Starting HEAD: `3ca0c76ce3e684e48309a4f78459db46e07bafbe`.
+- Static review found a configuration-placement defect in the prior engine-cutoff commit: the first duplicate Saturn ascent-step anchor belonged to the separate Earth-orbit test plan, so the Apollo 16 event schedules had been attached there instead of the Apollo 16 lunar mission. This correction removes Apollo-specific events from the Earth-orbit test plan and places them in `configure_saturn_v_apollo16_lunar_mission()`, matching existing regression assertions.
+- Source correction only. No tests, build, APK export or device QA run. The prior implementation remains NOT AUTOMATED TESTED.
+- Next: review S-IC/S-II event scheduling in the correct Apollo plan, then continue orbital insertion and Starship recovery implementation. Validation stays deferred to the later paired vehicle QA batch.
+- Prior work: Apollo engine cutoffs [df8a71f](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/df8a71ff61139467ae5935f5f33a25e0d235a8dd); Starship recovery diagnostics [7c4ab9b](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/7c4ab9b977cec9a566ddafe5d05d7422b8562a47).
+- Latest automatic CI #1110 was in progress on earlier source commit 7c4ab9b; refresh Actions after this correction. No result claimed.
+- Tests remain NOT RUN by user request.
+
 ## LATEST HANDOVER — 2026-12-09, ballistic terminal-state recovery budget
 
 - Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.
