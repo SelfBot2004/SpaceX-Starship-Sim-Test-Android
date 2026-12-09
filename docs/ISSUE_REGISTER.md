@@ -84,3 +84,17 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 ## CI #1096 — #29 test parser correction
 
 - CI #1096 failed before the Apollo mission test ran because two boolean expressions in the expanded content-registry test lacked explicit GDScript types. Added explicit bool annotations. No Apollo mission execution result exists yet.
+
+
+## #28 — CLOSED: Apollo 16 SA-511 S-IC thrust conditions verified
+
+- CI #1097 passed live VehicleStage assertions and FlightBody atmosphere-interpolation probe. Runtime stage uses 34,356,850 N lift-off and 40,576,160 N centre-engine-cutoff high-altitude endpoint; generic F-1 cluster vacuum rating 38.881905 MN remains engine-level reference. Sea-level/vacuum Isp 265.4/304.1 s. Source dossier and catalog are reconciled.
+
+## #29 — S-II orbital velocity target corrected; full mission retest pending
+
+- CI #1097 showed S-II separated at 185,022 m with only 1,676.5 m/s horizontal speed and 799.4 m/s vertical speed. The altitude-only S-II plan step caused premature staging; S-IVB could not make up the deficit.
+- S-II now uses partial orbital-insertion guidance with a 6,500 m/s horizontal-speed target while maintaining altitude/vertical control. S-IVB completes circularisation; TLI remains prograde. Added unit and mission assertions; issue remains OPEN pending full Apollo 16 mission pass.
+
+## #27 — ground-contact classification and telemetry refinement
+
+- CI #1097 focused booster guidance tests passed, but Starship end-to-end did not run because the Apollo mission test failed first. Ground-contact detection now requires active recovery, preventing expendable Saturn stages from being labelled Super Heavy. Booster telemetry now includes throttle and dynamic braking-window fields. Issue remains OPEN.

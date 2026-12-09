@@ -2,6 +2,7 @@ extends SceneTree
 
 const Guidance = preload("res://simulation/orbital_guidance.gd")
 const Orbit = preload("res://simulation/orbit_model.gd")
+const FlightPlanModel = preload("res://simulation/flight_plan.gd")
 var failures: Array[String] = []
 
 func _initialize() -> void:
@@ -29,6 +30,16 @@ func _run() -> void:
 	_check(float(tli_command.throttle) > 0.0 and float(tli_command.throttle) <= 1.0, "Translunar injection produces a bounded positive burn command")
 	var tli_complete = tli_guidance.compute(185000.0, 10850.0, 150.0, 120000.0, 920000.0)
 	_check(bool(tli_complete.complete), "TLI guidance completes on injection velocity without requiring a circular orbit")
+	var partial_guidance = Guidance.new()
+	partial_guidance.configure_from_step({"target_altitude_m": 185000.0, "target_horizontal_speed_m_s": 6500.0, "prograde_transfer": false})
+	var partial_command = partial_guidance.compute(185000.0, 1676.0, 799.0, 680000.0, 5150000.0)
+	_check(not partial_guidance.prograde_transfer, "S-II partial insertion selects altitude-hold mode rather than TLI mode")
+	_check(not is_equal_approx(float(partial_command.pitch_rad), PI * 0.5), "Partial orbital insertion retains radial and vertical control while building horizontal speed")
+	_check(not bool(partial_command.complete), "Partial insertion waits for target speed and near-circular vertical conditions")
+	var apollo16_plan = FlightPlanModel.new()
+	apollo16_plan.configure_saturn_v_apollo16_lunar_mission()
+	var restored_apollo16_plan = FlightPlanModel.new()
+	_check(restored_apollo16_plan.from_dict(apollo16_plan.to_dict()), "Apollo 16 plan validation accepts the S-II partial orbital speed target")
 	if failures.is_empty():
 		print("ORBITAL_GUIDANCE_TESTS_PASS")
 		quit(0)

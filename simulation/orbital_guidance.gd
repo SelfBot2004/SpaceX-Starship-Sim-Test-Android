@@ -7,6 +7,7 @@ const OrbitModelRef = preload("res://simulation/orbit_model.gd")
 const FlightModelRef = preload("res://simulation/flight_model.gd")
 var target_altitude_m := 200000.0
 var target_horizontal_speed_m_s := 0.0
+var prograde_transfer := false
 var velocity_gain := 0.035
 var altitude_gain := 0.0005
 var transfer_velocity_gain := 0.0005
@@ -20,6 +21,7 @@ func configure(altitude_m: float) -> void:
 func configure_from_step(step: Dictionary) -> void:
 	configure(float(step.get("target_altitude_m", target_altitude_m)))
 	target_horizontal_speed_m_s = clampf(float(step.get("target_horizontal_speed_m_s", 0.0)), 0.0, 12000.0)
+	prograde_transfer = bool(step.get("prograde_transfer", target_horizontal_speed_m_s > 0.0))
 	velocity_gain = clampf(float(step.get("velocity_gain", velocity_gain)), 0.001, 0.2)
 	altitude_gain = clampf(float(step.get("altitude_gain", altitude_gain)), 0.000001, 0.001)
 	transfer_velocity_gain = clampf(float(step.get("transfer_velocity_gain", transfer_velocity_gain)), 0.0001, 0.002)
@@ -32,6 +34,7 @@ func configuration_data() -> Dictionary:
 	return {
 		"target_altitude_m": target_altitude_m,
 		"target_horizontal_speed_m_s": target_horizontal_speed_m_s,
+		"prograde_transfer": prograde_transfer,
 		"velocity_gain": velocity_gain,
 		"altitude_gain": altitude_gain,
 		"transfer_velocity_gain": transfer_velocity_gain,
@@ -51,13 +54,15 @@ func compute(altitude_m: float, horizontal_speed_m_s: float, vertical_speed_m_s:
 	var pitch: float
 	var throttle: float
 	var complete: bool
-	if target_horizontal_speed_m_s > 0.0:
+	if prograde_transfer:
 		# Translunar injection is a prograde energy-adding burn, not circular-orbit altitude hold.
 		pitch = PI * 0.5
 		var commanded_acceleration := maxf(0.0, speed_error * velocity_gain)
 		throttle = clampf(commanded_acceleration / maximum_acceleration, 0.0, 1.0)
 		complete = absf(speed_error) <= velocity_tolerance_m_s
 	else:
+		# Earlier stages can target a partial horizontal speed while retaining
+		# radial/vertical control; the upper stage completes circularisation.
 		var ax := velocity_gain * speed_error
 		var ay := vertical_velocity_gain * (desired_vertical_speed - vertical_speed_m_s)
 		var gravity := FlightModelRef.gravitational_acceleration_m_s2(FlightModelRef.EARTH_MU, radius)

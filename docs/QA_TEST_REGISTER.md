@@ -224,3 +224,12 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 - Run [#1096 / 48205084605](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48205084605): handover gate PASSED; focused tests through entry guidance PASSED, including booster recovery guidance.
 - Modular content-registry test failed to parse because GDScript could not infer types for `saturn_payload_active` and `saturn_mission_complete`. Neither Apollo 16 mission test nor Starship end-to-end test executed.
 - Explicit bool annotations added. The S-IC thrust test now verifies Apollo 16 liftoff/CCO stage endpoints and actual atmosphere interpolation; rerun pending.
+
+
+## CI #1097 — S-IC performance verified; Apollo 16 mission failed at orbital insertion
+
+- Run [#1097 / 48205461634](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48205461634), commit `0851ffb94733cc0dba8bc9b855e9a9a874fac116): handover gate PASSED; focused tests through entry guidance PASSED.
+- S-IC runtime stage thrust/Isp assertions and sea-level/high-altitude FlightBody interpolation probe produced no failures. #28 acceptance evidence PASSED.
+- Apollo mission report: S-II staged at t=279.6 s / altitude 185,021.9 m with only 1,676.5 m/s horizontal speed and 799.4 m/s vertical speed. S-IVB could not insert; at t=759 s vehicle was at ground level, still on step 8. No parking-orbit insertion completion, coast, S-IVB restart, TLI or payload separation.
+- Root cause: S-II step completed on altitude alone. Partial orbital-insertion guidance and S-II 6,500 m/s intermediate speed target added; S-IVB remains responsible for circularisation.
+- S-IC ground contact was incorrectly logged as Super Heavy ground contact. Detector is now gated by active recovery. Starship end-to-end test did not run in #1097. Rerun pending.

@@ -50,7 +50,7 @@ func configure_saturn_v_earth_orbit_test() -> void:
 		{"id": "s_ic_gravity_turn", "phase": "S_IC_ASCENT", "action": "AUTOPILOT_GRAVITY_TURN", "target_altitude_m": 61000.0, "enabled": true},
 		{"id": "s_ic_separation", "phase": "S_IC_SEPARATION", "action": "STAGE_SEPARATION", "separation_impulse_m_s": 2.0, "enabled": true},
 		{"id": "s_ii_ignition", "phase": "S_II_ASCENT", "action": "IGNITE_ACTIVE_STAGE", "throttle": 1.0, "enabled": true},
-		{"id": "s_ii_ascent", "phase": "S_II_ASCENT", "action": "AUTOPILOT_TARGET_ALTITUDE", "target_altitude_m": 185000.0, "enabled": true},
+		{"id": "s_ii_ascent", "phase": "S_II_ASCENT", "action": "ORBITAL_INSERTION", "target_altitude_m": 185000.0, "target_horizontal_speed_m_s": 6500.0, "prograde_transfer": false, "velocity_gain": 0.035, "altitude_gain": 0.0005, "vertical_velocity_gain": 0.08, "enabled": true},
 		{"id": "s_ii_separation", "phase": "S_II_SEPARATION", "action": "STAGE_SEPARATION", "separation_impulse_m_s": 2.0, "enabled": true},
 		{"id": "s_ivb_ignition", "phase": "S_IVB_INSERTION", "action": "IGNITE_ACTIVE_STAGE", "throttle": 1.0, "enabled": true},
 		{"id": "orbital_insertion", "phase": "S_IVB_INSERTION", "action": "ORBITAL_INSERTION", "target_altitude_m": 185000.0, "enabled": true},
@@ -67,7 +67,7 @@ func configure_saturn_v_apollo16_lunar_mission() -> void:
 		{"id": "s_ic_gravity_turn", "phase": "S_IC_ASCENT", "action": "AUTOPILOT_GRAVITY_TURN", "target_altitude_m": 61000.0, "enabled": true},
 		{"id": "s_ic_separation", "phase": "S_IC_SEPARATION", "action": "STAGE_SEPARATION", "separation_impulse_m_s": 2.0, "enabled": true},
 		{"id": "s_ii_ignition", "phase": "S_II_ASCENT", "action": "IGNITE_ACTIVE_STAGE", "throttle": 1.0, "enabled": true},
-		{"id": "s_ii_ascent", "phase": "S_II_ASCENT", "action": "AUTOPILOT_TARGET_ALTITUDE", "target_altitude_m": 185000.0, "enabled": true},
+		{"id": "s_ii_ascent", "phase": "S_II_ASCENT", "action": "ORBITAL_INSERTION", "target_altitude_m": 185000.0, "target_horizontal_speed_m_s": 6500.0, "prograde_transfer": false, "velocity_gain": 0.035, "altitude_gain": 0.0005, "vertical_velocity_gain": 0.08, "enabled": true},
 		{"id": "s_ii_separation", "phase": "S_II_SEPARATION", "action": "STAGE_SEPARATION", "separation_impulse_m_s": 2.0, "enabled": true},
 		{"id": "s_ivb_first_ignition", "phase": "S_IVB_INSERTION", "action": "IGNITE_ACTIVE_STAGE", "throttle": 1.0, "enabled": true},
 		{"id": "parking_orbit_insertion", "phase": "PARKING_ORBIT", "action": "ORBITAL_INSERTION", "target_altitude_m": 185000.0, "enabled": true},
@@ -177,8 +177,14 @@ func _valid_step(step: Dictionary) -> bool:
 		return false
 	if step.has("time_scale") and (not is_finite(float(step.get("time_scale", 1.0))) or float(step.get("time_scale", 1.0)) < 1.0 or float(step.get("time_scale", 1.0)) > 200.0):
 		return false
-	if step.has("target_horizontal_speed_m_s") and (not is_finite(float(step.get("target_horizontal_speed_m_s", 0.0))) or float(step.get("target_horizontal_speed_m_s", 0.0)) < 7000.0 or float(step.get("target_horizontal_speed_m_s", 0.0)) > 12000.0):
+	if step.has("prograde_transfer") and typeof(step.get("prograde_transfer")) != TYPE_BOOL:
 		return false
+	if step.has("target_horizontal_speed_m_s"):
+		var target_speed_value := float(step.get("target_horizontal_speed_m_s", 0.0))
+		var is_prograde_transfer := bool(step.get("prograde_transfer", target_speed_value > 0.0))
+		var minimum_target_speed := 7000.0 if is_prograde_transfer else 0.0
+		if not is_finite(target_speed_value) or target_speed_value < minimum_target_speed or target_speed_value > 12000.0:
+			return false
 	if step.has("target_pitch_rad"):
 		var pitch_target := float(step.get("target_pitch_rad", 0.0))
 		if not is_finite(pitch_target) or pitch_target < -PI or pitch_target > PI:

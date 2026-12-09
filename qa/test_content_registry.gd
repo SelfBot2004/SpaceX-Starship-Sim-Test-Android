@@ -31,6 +31,7 @@ func _run() -> void:
 	_check(is_equal_approx(sic_runtime_stage.thrust_sea_level_n, 34356850.0), "S-IC runtime uses exact Apollo 16 liftoff thrust at sea level")
 	_check(is_equal_approx(sic_runtime_stage.thrust_vacuum_n, 40576160.0), "S-IC runtime uses the Apollo 16 center-engine-cutoff thrust endpoint separately")
 	_check(is_equal_approx(sic_runtime_stage.specific_impulse_sea_level_s, 265.4) and is_equal_approx(sic_runtime_stage.specific_impulse_s, 304.1), "F-1 runtime keeps sea-level and vacuum specific impulse conditions separate")
+	_check(str(saturn_simulator.flight_plan.steps[5].get("action", "")) == "ORBITAL_INSERTION" and is_equal_approx(float(saturn_simulator.flight_plan.steps[5].get("target_horizontal_speed_m_s", 0.0)), 6500.0) and not bool(saturn_simulator.flight_plan.steps[5].get("prograde_transfer", true)), "Apollo 16 S-II plan uses partial orbital insertion before S-IVB circularisation")
 	var sic_thrust_probe = FlightStateProbe.new()
 	sic_thrust_probe.dry_mass_kg = 100000.0
 	sic_thrust_probe.propellant_kg = 1000000.0
@@ -91,13 +92,16 @@ func _run() -> void:
 			break
 		var active_stage_for_fuel_check = saturn_mission_simulator.stack.active_stage()
 		if active_stage_for_fuel_check != null and active_stage_for_fuel_check.engines_ignited and active_stage_for_fuel_check.propellant_mass_kg <= 0.0:
-			break
+			saturn_mission_simulator._advance_plan_if_complete()
+			if saturn_mission_simulator.current_step_index == last_saturn_mission_step:
+				break
 	var saturn_event_names: Array[String] = []
 	var saw_sic_separation := false
 	var saw_sii_separation := false
 	var saw_sivb_separation := false
 	var saw_sivb_restart := false
 	var saw_parking_orbit_coast := false
+	var saw_super_heavy_ground_contact := false
 	var completed_orbital_insertions := 0
 	for saturn_event in saturn_mission_simulator.stack.events:
 		var event_name := str(saturn_event.get("event", ""))
@@ -111,6 +115,8 @@ func _run() -> void:
 			saw_sivb_restart = true
 		if event_name == "COAST_COMPLETE":
 			saw_parking_orbit_coast = true
+		if event_name == "SUPER_HEAVY_GROUND_CONTACT_BEFORE_CATCH":
+			saw_super_heavy_ground_contact = true
 		if event_name == "ORBITAL_INSERTION_COMPLETE":
 			completed_orbital_insertions += 1
 	var final_saturn_stage = saturn_mission_simulator.stack.active_stage()
@@ -125,6 +131,10 @@ func _run() -> void:
 		"altitude_m": saturn_mission_simulator.vehicle.position_m.y,
 		"velocity_m_s": [saturn_mission_simulator.vehicle.velocity_m_s.x, saturn_mission_simulator.vehicle.velocity_m_s.y],
 		"active_stage_id": final_saturn_stage.stage_id if final_saturn_stage != null else "NONE",
+		"active_stage_propellant_kg": final_saturn_stage.propellant_mass_kg if final_saturn_stage != null else 0.0,
+		"active_stage_thrust_vacuum_n": final_saturn_stage.available_thrust_n() if final_saturn_stage != null else 0.0,
+		"plan_running": saturn_mission_simulator.plan_running,
+		"orbital_guidance_active": saturn_mission_simulator.orbital_guidance_active,
 		"payload_active": saturn_payload_active,
 		"s_ivb_restart_count": saturn_mission_simulator.stack.stages[2].engine_restart_count,
 		"saw_sic_separation": saw_sic_separation,
@@ -139,6 +149,7 @@ func _run() -> void:
 	print("SATURN_V_APOLLO16_MISSION_REPORT=" + JSON.stringify(saturn_mission_report))
 	_check(saw_sic_separation and saw_sii_separation and saw_sivb_separation, "Apollo 16 mission executes all three Saturn V stage separations")
 	_check(saw_parking_orbit_coast and completed_orbital_insertions >= 2, "Apollo 16 mission completes parking orbit insertion, coast and TLI")
+	_check(not saw_super_heavy_ground_contact, "Expendable Saturn stages are not misclassified as Super Heavy recovery failures")
 	_check(saw_sivb_restart and saturn_mission_simulator.stack.stages[2].engine_restart_count == 1, "Apollo 16 mission performs one valid S-IVB restart for TLI")
 	_check(saturn_payload_active, "Apollo 16 mission separates the spacecraft payload from S-IVB")
 	_check(saturn_mission_complete, "Apollo 16 Saturn V mission reaches its final cutoff with no plan error")

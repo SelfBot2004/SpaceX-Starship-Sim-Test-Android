@@ -174,3 +174,12 @@ User requirement: every new AI session/context reset must read the live handover
 - Additional Apollo 16 Press Kit review found the SA-511 S-IC thrust range: 34,356,850 N at lift-off and 40,576,160 N at center engine cutoff. NASA F-1 engine characteristics give a generic per-engine vacuum rating of 1,748,200 lbf (five-engine total 38.881905 MN). This generic engine rating is not the mission-specific S-IC CCO value.
 - Updated the runtime S-IC stage component to use the Apollo 16 stage-level liftoff and CCO endpoints; retained the generic F-1 nominal vacuum rating in the engine component/reference dossier only. Corrected dossier notes and added a FlightBody density-interpolation regression probe. No F-1 specific impulse values changed.
 - The Apollo 16 full-mission test and #27 integrated recovery test remain unexecuted until the current parse fix passes CI.
+
+
+## 2026-12-09 — CI #1097 Apollo 16 first-flight diagnosis and plan correction
+
+- CI [#1097 / 48205461634](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48205461634) passed the handover gate and focused tests through entry guidance. The content-registry test verified the S-IC runtime thrust/Isp and atmosphere-interpolation assertions, then failed the executable Apollo 16 mission. The Starship end-to-end test was skipped.
+- Mission report at failure: S-II separation occurred at t=279.6 s and altitude 185,021.9 m, but horizontal speed was only 1,676.5 m/s and vertical speed 799.4 m/s. The S-IVB entered parking-orbit insertion with its full 106,821 kg propellant load and could not make up the missing orbital energy. At t=759 s the vehicle was at ground level, still on step 8; no orbital insertion, coast, restart, TLI or payload separation completed.
+- Root cause: S-II plan step used altitude-only `AUTOPILOT_TARGET_ALTITUDE`; it staged at 185 km without checking horizontal orbital velocity. Added `prograde_transfer` mode selection to OrbitalGuidance and a partial orbital-insertion mode that controls altitude/vertical speed while targeting 6,500 m/s horizontal speed. S-II now reaches this intermediate target before separation; S-IVB completes circularisation; TLI remains prograde-only.
+- The same run exposed the recovery ground-contact detector classifying the expendable S-IC as Super Heavy. Ground-contact failure recording now runs only while booster recovery is active.
+- Added partial-insertion unit tests, flight-plan validation for partial speed targets, expendable-stage event assertion, and expanded booster trace telemetry. CI pending.

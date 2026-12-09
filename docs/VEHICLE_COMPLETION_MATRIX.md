@@ -128,3 +128,10 @@ Starship/Super Heavy and Saturn V progress in coordinated tiered waves and must 
 
 - S-IC stage thrust now uses Apollo 16 SA-511 stage-specific endpoints: 34.356850 MN at liftoff and 40.576160 MN at center engine cutoff. Generic five-engine F-1 vacuum rating 38.881905 MN remains engine-level reference only. Sea-level/vacuum Isp 265.4/304.1 s.
 - Runtime atmosphere-interpolation and full Apollo 16 mission tests are added but remain unverified. Saturn V status remains IN DEVELOPMENT / NOT DEVICE TESTED.
+
+
+## 2026-12-09 — Saturn V Apollo 16 orbital insertion correction
+
+- #28 S-IC thrust conditions are CLOSED after CI #1097 verified stage-level lift-off/CCO endpoints and atmosphere interpolation.
+- #29 remains IN DEVELOPMENT: S-II previously staged at 185 km with only 1.68 km/s horizontal velocity. S-II now targets a partial 6.5 km/s orbital insertion before separation; S-IVB must circularise and then perform the coast/restart/TLI sequence. Full mission CI pending.
+- Starship/Super Heavy focused recovery tests passed in CI #1097, but integrated mission was skipped. Recovery remains NOT VERIFIED.
