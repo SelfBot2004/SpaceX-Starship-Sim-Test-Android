@@ -1,3 +1,17 @@
+## LATEST HANDOVER — 2026-12-09, Apollo S-II gain0.02 committed / CI pending
+
+- Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch development.
+- Latest source commit: [b41c1d8](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/b41c1d8216f3ae3e1d8ad81cb6a059d4ee2ee8db).
+- CI #1158 / [48427671332](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48427671332) passed handover gate, import, simulation contracts, flight model, integrated flight execution/save-load, vehicle staging, engine/gimbal, orbital mechanics/guidance, landing, booster recovery and catch-tower focused suites. It failed Apollo16 integration.
+- CI #1158 mission trace: S-IC separation63.965km /2730.14m/s horizontal /741.16m/s vertical; S-II cutoff141.354km /6736.63m/s horizontal /84.50m/s vertical at559.6s; S-IVB first cutoff151.317km /7506.53m/s horizontal /55.90m/s vertical. The8,500.29s parking coast decayed to ground; TLI began from ground. S-IVB restart event occurred but no final stage/payload separation.
+- Root causes already corrected: Earth rotation required both inertial launch velocity and co-rotating atmosphere; flight-plan validator needed max altitude_gain aligned to OrbitalGuidance; previous gain0.0025 applied to the wrong plan builder. CI #1156 confirmed launch frame; CI #1158 confirmed save/load and Apollo profile wiring.
+- Current code commit b41c1d8 raises Apollo16 S-II altitude_gain to0.02 (Earth-orbit test remains0.0005), expands OrbitalGuidance and FlightPlanModel validation max to0.02, retains desired radial-speed cap250m/s, and updates profile regression assertion. This is a game-tuned guidance parameter, not a change to NASA data or propulsion. IMPLEMENTED / NOT AUTOMATED TESTED.
+- CI #1159 / [48428172689](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48428172689) was IN PROGRESS at Initialize containers when this handover was refreshed. This docs-only checkpoint may supersede it; no result is claimed. Inspect the newest run after this commit, not #1159 if it was cancelled.
+- Open issues: #27 Super Heavy integrated catch; #29 Apollo16 mission. #28 S-IC thrust is CLOSED / verified.
+- Next exact task: inspect CI on the latest checkpoint. If focused flight execution/save-load passes, inspect Apollo16 report. Compare S-II cutoff with174.161km /6980m/s inertial target and S-IVB cutoff with172.908km /~7805m/s circular inertial speed. Compute apsides and require positive periapsis before the8,500.29s coast. If still short, use requested/applied radial and tangential acceleration plus available thrust telemetry; do not change NASA times, source thrust, stage masses, propellant or acceptance tolerances.
+- Then continue Starship/Super Heavy tier: full default end-to-end now asserts actual Ship touchdown and accepted Super Heavy tower catch. Issue #27 remains open; no current-head integrated catch result has run after the Apollo registry gate blocked later tests.
+- No local Godot/APK/device test; CI only. No autonomous background execution.
+
 ## LATEST HANDOVER — 2026-12-09, Apollo S-II radial climb-rate retune
 
 - Repository https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch development.

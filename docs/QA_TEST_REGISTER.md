@@ -489,3 +489,9 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 - Handover gate, import, simulation contracts, flight model, integrated flight execution/save-load, vehicle staging, engine/gimbal, orbital mechanics/guidance, landing, booster recovery and catch-tower tests PASSED.
 - Apollo16 mission failed: S-II cutoff141353.61m /6736.63m/s horizontal /84.50m/s vertical; S-IVB cutoff151317.28m /7506.53m/s horizontal /55.90m/s vertical; coast decayed to ground and TLI began from ground. S-IVB restart event recorded; mission/payload separation not reached.
 - Correct S-II profile wiring and validator now work; altitude_gain0.0025 improved altitude but remains short. Increased Apollo16-only gain to0.02; controller and plan validator max0.02, radial-speed cap250m/s. Await next CI. No APK/device tests.
+
+
+## 2026-12-09 — Apollo S-II gain0.02 implementation checkpoint
+
+- Source commit b41c1d8216f3ae3e1d8ad81cb6a059d4ee2ee8db: Apollo16 S-II gain0.02, controller and plan validator max0.02, radial speed cap250m/s, regression assertion updated. This is IMPLEMENTED / NOT AUTOMATED TESTED.
+- CI #1159 /48428172689 was IN PROGRESS at Initialize containers at last observation; it may be superseded by the documentation checkpoint. The newest run must validate current source.

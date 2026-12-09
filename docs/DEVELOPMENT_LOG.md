@@ -443,3 +443,10 @@ User requirement: every new AI session/context reset must read the live handover
 - CI #1158 / run48427671332 passed the handover gate and focused flight execution/save-load tests, then failed Apollo16 integration. Trace: S-II cutoff141353.61m /6736.63m/s horizontal /84.50m/s vertical; S-IVB cutoff151317.28m /7506.53m/s horizontal /55.90m/s vertical. The 8,500.29s coast decayed to ground and TLI began from ground.
 - The correct Apollo16 profile gain0.0025 was now applied and accepted by the plan validator; it improved S-II cutoff altitude from110.49km to141.35km. At cutoff, vertical speed84.5m/s matches gain×remaining altitude error (~82m/s), showing the radial controller is following the proportional target but still climbing too slowly.
 - Increase only the Apollo16 S-II altitude_gain to0.02; expand controller and plan validation maximum to0.02. Desired radial speed remains capped250m/s. This is game-tuned guidance, pending CI; propulsion and NASA event times unchanged.
+
+
+## 2026-12-09 — Apollo S-II gain0.02 committed
+
+- Commit [b41c1d8](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/b41c1d8216f3ae3e1d8ad81cb6a059d4ee2ee8db) raises only Apollo16 S-II altitude_gain to0.02; Earth-orbit test remains0.0005. Orbital guidance and flight-plan validation maximums now both0.02. Desired radial-speed command remains capped250m/s. Test assertion updated.
+- CI #1158 showed gain0.0025 reached141.35km at S-II cutoff, still below174.161km. New gain is game-tuned and awaits CI; no propulsion values or event times changed.
+- CI #1159 /48428172689 was in progress at Initialize containers when this documentation checkpoint began; it may be superseded by the handover update. No result claimed.

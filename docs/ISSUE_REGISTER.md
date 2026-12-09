@@ -282,3 +282,9 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 
 - #1158 /48427671332 passed focused flight execution and snapshot tests but failed Apollo16 mission. S-II cutoff141.354km /6736.63m/s horizontal /84.50m/s vertical; S-IVB cutoff151.317km /7506.53m/s; long coast decayed to ground.
 - Gain0.0025 was now actually applied to the Apollo16 mission and improved altitude by~31km, but proportional radial target remained too low. Apollo16-only altitude_gain raised to0.02; guidance and flight-plan validator maximums raised to0.02; desired radial speed still capped250m/s. Await CI.
+
+
+## Apollo16 S-II gain0.02 follow-up
+
+- Commit [b41c1d8](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/b41c1d8216f3ae3e1d8ad81cb6a059d4ee2ee8db) raises Apollo16 S-II altitude_gain to0.02 and aligns OrbitalGuidance/FlightPlanModel max to0.02; radial speed remains capped250m/s. Earth-orbit test stays0.0005.
+- Prior CI #1158 with0.0025 reached141.35km, still below174.161km. New gain is a tuning hypothesis; await current CI. Keep #29 OPEN.

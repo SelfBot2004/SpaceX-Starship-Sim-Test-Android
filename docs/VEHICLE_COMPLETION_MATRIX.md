@@ -291,3 +291,8 @@ Starship/Super Heavy and Saturn V progress in coordinated tiered waves and must 
 ## 2026-12-09 — Apollo S-II radial guidance retune (pending CI)
 
 - CI #1158 confirms corrected Apollo16 S-II profile gain0.0025 is loaded and accepted; S-II cutoff altitude improved to141.35km but remained33km below target, with84.5m/s vertical speed. Increased Apollo16-only altitude_gain to0.02; expanded guidance/plan validation max0.02; radial speed command remains capped250m/s. NOT VERIFIED.
+
+
+## 2026-12-09 — Apollo S-II radial ascent retune committed (pending CI)
+
+- Apollo16-only altitude_gain0.02 is committed in b41c1d8; Earth-orbit test remains0.0005. Controller and plan validation maximums are aligned at0.02; radial command cap remains250m/s. No source vehicle data changed. NOT VERIFIED pending newest CI.
