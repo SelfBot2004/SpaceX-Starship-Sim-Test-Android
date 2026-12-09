@@ -122,3 +122,9 @@ Starship/Super Heavy and Saturn V progress in coordinated tiered waves and must 
 
 - All focused Starship/Super Heavy tests, including the new booster guidance regression, passed. The integrated test did not execute because its trace-sampling boolean lacked an explicit GDScript type. This is a harness failure, not a vehicle pass/fail result.
 - Explicit bool annotation committed; end-to-end validation pending. Saturn V reference-condition assertions and full Apollo 16 mission execution test are also pending CI.
+
+
+## 2026-12-09 — Apollo 16 S-IC performance reference correction
+
+- S-IC stage thrust now uses Apollo 16 SA-511 stage-specific endpoints: 34.356850 MN at liftoff and 40.576160 MN at center engine cutoff. Generic five-engine F-1 vacuum rating 38.881905 MN remains engine-level reference only. Sea-level/vacuum Isp 265.4/304.1 s.
+- Runtime atmosphere-interpolation and full Apollo 16 mission tests are added but remain unverified. Saturn V status remains IN DEVELOPMENT / NOT DEVICE TESTED.

@@ -1818,7 +1818,7 @@
       "dry_mass_kg": 130641,
       "engine_component_id": "engine.f1",
       "engine_count": 5,
-      "thrust_reference_n": 34360000,
+      "thrust_reference_n": 34356850,
       "propellant": "LOX/RP-1",
       "source_ids": [
         "saturn_v_apollo16_presskit",
@@ -1827,9 +1827,9 @@
       "evidence": "PUBLISHED",
       "thrust_reference_condition": "sea_level",
       "propellant_mass_derivation": "fuelled_mass_kg - dry_mass_kg",
-      "runtime_data_note": "Stage sea-level total thrust is retained from the Apollo 16 press-kit baseline; vacuum thrust is derived from NASA's F-1 engine vacuum rating multiplied by five. Published references differ slightly by source and rating.",
-      "thrust_sea_level_n": 34360000,
-      "thrust_vacuum_n": 38881905.13899203
+      "runtime_data_note": "Apollo 16 SA-511 Press Kit stage-specific thrust range: 34,356,850 N at liftoff to 40,576,160 N at center engine cutoff. The latter is used as the simulator's high-altitude/vacuum endpoint proxy; the generic five-engine F-1 nominal vacuum rating remains 38,881,905 N in the engine reference component.",
+      "thrust_sea_level_n": 34356850,
+      "thrust_vacuum_n": 40576160
     },
     {
       "component_id": "stage.saturn_v.s_ii",

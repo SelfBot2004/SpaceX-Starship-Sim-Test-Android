@@ -217,3 +217,10 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 - Run [#1094 / 48204682634](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48204682634): handover gate PASSED; all focused tests through entry guidance PASSED, including booster recovery guidance.
 - End-to-end script failed to parse: `Cannot infer the type of "early_recovery_sample"`. The flight simulation did not run; Android APK export was skipped.
 - Corrected declaration to explicit `bool`. CI rerun pending. No integrated recovery result from this run.
+
+
+## CI #1096 — expanded Saturn content-registry test parser failure
+
+- Run [#1096 / 48205084605](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48205084605): handover gate PASSED; focused tests through entry guidance PASSED, including booster recovery guidance.
+- Modular content-registry test failed to parse because GDScript could not infer types for `saturn_payload_active` and `saturn_mission_complete`. Neither Apollo 16 mission test nor Starship end-to-end test executed.
+- Explicit bool annotations added. The S-IC thrust test now verifies Apollo 16 liftoff/CCO stage endpoints and actual atmosphere interpolation; rerun pending.

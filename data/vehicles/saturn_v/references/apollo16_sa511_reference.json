@@ -24,7 +24,7 @@
       "publisher": "NASA",
       "title": "Apollo 16 Press Kit",
       "publication_date": "1972-03-22",
-      "pages": "138-139 (PDF page labels)",
+      "pages": "pages 138-140 (PDF page labels)",
       "url": "https://science.nasa.gov/wp-content/uploads/2023/09/Apollo_16.pdf",
       "accessed_date": "2026-12-09",
       "evidence_class": "NASA_PUBLISHED"
@@ -42,7 +42,7 @@
       "publisher": "NASA",
       "title": "Remembering the Giants: Apollo Rocket Propulsion Development (NASA Monographs in Aerospace History No. 45)",
       "pages": "Appendix C, page 106 (PDF page 107)",
-      "url": "https://www.nasa.gov/wp-content/uploads/static/history/monograph45.pdf#page=107",
+      "url": "https://www.nasa.gov/wp-content/uploads/2023/04/sp-4545.pdf#page=107",
       "accessed_date": "2026-12-09",
       "evidence_class": "NASA_PUBLISHED"
     }
@@ -71,20 +71,22 @@
       "fuelled_mass_kg": 2245280,
       "derived_propellant_mass_kg": 2114639,
       "nominal_liftoff_thrust_n": 34356850,
-      "thrust_context": "Apollo 16 press-kit nominal thrust at liftoff",
+      "thrust_context": "Apollo 16 Press Kit reports the SA-511 five-engine S-IC stage thrust range as 34,356,850 N at lift-off to 40,576,160 N at center engine cutoff.",
       "specific_impulse_sea_level_s": 265.4,
       "evidence_class": "NASA_PUBLISHED",
       "derived_fields": [
         "derived_propellant_mass_kg = fuelled_mass_kg - dry_mass_kg"
       ],
       "notes": [
-        "Five-engine cluster; one centre engine fixed and four outboard engines gimballed, per page 138.",
-        "NASA Apollo 16 Press Kit reports 34,356,850 N stage thrust at lift-off. The catalogue retains 34,360,000 N as the rounded sea-level stage value.",
-        "NASA F-1 Engine Characteristics lists 1,522,000 lbf sea-level and 1,748,200 lbf vacuum thrust per engine, plus 265.4 s sea-level and 304.1 s vacuum specific impulse. The 38.881905 MN runtime value is the five-engine vacuum rating, not the liftoff value."
+        "Five F-1 engines; one centre engine fixed and four outboard engines gimballed, per the Apollo 16 Press Kit.",
+        "SA-511 stage thrust range is 34,356,850 N at lift-off to 40,576,160 N at center engine cutoff (Apollo 16 Press Kit, pages 139-140).",
+        "NASA F-1 engine characteristics list 1,522,000 lbf sea-level and 1,748,200 lbf vacuum thrust per engine, plus 265.4 s sea-level and 304.1 s vacuum specific impulse. Five nominal F-1 vacuum ratings total 38.881905 MN; that generic engine rating is not the Apollo 16 stage's reported CCO thrust."
       ],
       "specific_impulse_vacuum_s": 304.1,
       "nominal_vacuum_thrust_n": 38881905.13899203,
-      "vacuum_thrust_context": "Five F-1 engines × 1,748,200 lbf vacuum thrust per engine, converted to SI; not the liftoff thrust."
+      "vacuum_thrust_context": "The runtime uses the Press Kit center-engine-cutoff thrust as its high-altitude/vacuum endpoint proxy. The generic F-1 engine-characteristics vacuum rating gives a lower nominal five-engine cluster reference of 38,881,905 N; this is an engine rating, not the SA-511 stage-specific CCO value.",
+      "stage_center_engine_cutoff_thrust_n": 40576160,
+      "nominal_f1_cluster_vacuum_thrust_n": 38881905.13899203
     },
     {
       "stage_id": "stage.saturn_v.s_ii",
@@ -175,69 +177,37 @@
   ],
   "runtime_reconciliation": [
     {
-      "field": "S-IC sea-level thrust",
-      "current_runtime_value": 34360000,
+      "field": "S-IC stage thrust at lift-off",
+      "current_runtime_value": 34356850,
       "nasa_apollo16_value": 34356850,
-      "delta_n": 3150,
-      "status": "MATCH_WITH_ROUNDING",
-      "note": "Runtime catalogue value is 34.360 MN; Apollo 16 Press Kit gives 34.35685 MN at lift-off. Difference is 0.0092%."
+      "status": "MATCH",
+      "note": "Exact SA-511 stage-level liftoff value from the Apollo 16 Press Kit."
     },
     {
-      "field": "S-IC vacuum thrust",
-      "current_runtime_value": 38881905.13899203,
+      "field": "S-IC stage thrust at center engine cutoff",
+      "current_runtime_value": 40576160,
+      "nasa_apollo16_value": 40576160,
+      "status": "MATCH",
+      "note": "The Press Kit's CCO value is used as the simulator's high-altitude/vacuum endpoint proxy; it is not labelled as the generic F-1 engine rating."
+    },
+    {
+      "field": "Nominal five-engine F-1 vacuum rating (reference only)",
+      "engine_catalog_value": 38881905.13899203,
       "nasa_f1_derived_value": 38881905.13899203,
-      "status": "MATCH_DERIVED",
-      "note": "Five F-1 engines × 1,748,200 lbf vacuum rating × 4.4482216152605 N/lbf."
+      "status": "REFERENCE_ONLY",
+      "note": "Five engines × 1,748,200 lbf × 4.4482216152605 N/lbf. The Apollo 16 stage-specific CCO value is higher."
     },
     {
-      "field": "S-IC sea-level specific impulse",
+      "field": "F-1 sea-level specific impulse",
       "current_runtime_value": 265.4,
       "nasa_f1_value": 265.4,
       "status": "MATCH"
     },
     {
-      "field": "S-IC vacuum specific impulse",
+      "field": "F-1 vacuum specific impulse",
       "current_runtime_value": 304.1,
       "nasa_f1_value": 304.1,
       "status": "MATCH"
-    },
-    {
-      "field": "S-IC dry_mass_kg",
-      "current_runtime_value": 130641,
-      "source_component_value": 130641,
-      "status": "MATCH"
-    },
-    {
-      "field": "S-IC propellant_mass_kg",
-      "current_runtime_value": 2114639,
-      "source_derived_value": 2114639,
-      "status": "MATCH_DERIVED"
-    },
-    {
-      "field": "S-II dry_mass_kg",
-      "current_runtime_value": 42401,
-      "source_component_sum_kg": 42401,
-      "status": "MATCH_INCLUDES_INTERSTAGE",
-      "note": "37,820 kg stage dry mass + 4,581 kg S-IC/S-II interstage."
-    },
-    {
-      "field": "S-II propellant_mass_kg",
-      "current_runtime_value": 467930,
-      "source_derived_value": 467930,
-      "status": "MATCH_DERIVED"
-    },
-    {
-      "field": "S-IVB dry_mass_kg",
-      "current_runtime_value": 17054,
-      "source_component_sum_kg": 17054,
-      "status": "MATCH_INCLUDES_INTERSTAGE_AND_IU",
-      "note": "11,340 kg S-IVB dry + 3,674 kg interstage + 2,040 kg Instrument Unit."
-    },
-    {
-      "field": "S-IVB propellant_mass_kg",
-      "current_runtime_value": 106821,
-      "source_derived_value": 106821,
-      "status": "MATCH_DERIVED"
     }
   ],
   "mission_sequence": {

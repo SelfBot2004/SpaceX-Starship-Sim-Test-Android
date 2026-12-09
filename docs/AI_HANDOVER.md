@@ -1,3 +1,12 @@
+## LATEST HANDOVER — 2026-12-09, CI #1096 and Saturn thrust-curve correction
+
+- Parent HEAD: [3cb08df](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/3cb08df567be4a621ddb12311ba56818152caca2), branch `development`.
+- CI [#1096 / 48205084605](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48205084605) passed the handover gate and all tests through entry guidance, including the corrected booster recovery guidance regression. It failed while parsing the expanded Saturn content-registry test: GDScript could not infer `saturn_payload_active` and `saturn_mission_complete`. Neither the Apollo mission nor the Starship end-to-end mission ran. The two booleans now have explicit types.
+- #27: dynamic braking/attitude alignment, stopping-speed cap and ground-contact reporting are implemented. Focused recovery tests pass; integrated mission is still unverified because the end-to-end step has not run since the harness changes.
+- #28: further reading of the Apollo 16 Press Kit shows the SA-511 S-IC thrust range is 34,356,850 N at lift-off to 40,576,160 N at center engine cutoff (PDF pages labelled 139-140). NASA F-1 characteristics separately list 1,748,200 lbf nominal vacuum thrust per engine (38.881905 MN for five engines). The prior comparison was incomplete: generic F-1 vacuum rating is not the mission-specific stage CCO endpoint. This commit sets the runtime S-IC sea-level/high-altitude endpoints to the Apollo 16 stage values, keeps the nominal engine rating as reference-only, and adds a FlightBody density-interpolation probe. Sea-level/vacuum Isp remains 265.4/304.1 s.
+- #29: full Apollo 16 mission execution test is present, with stage transitions, parking orbit, 9,217 s coast, S-IVB restart, TLI and payload separation assertions. It has not yet parsed/executed due the content-registry test parse failure; bool annotations are fixed in this commit.
+- Next: inspect CI on this commit once. If content-registry tests pass, use `SATURN_V_APOLLO16_MISSION_REPORT` to fix the first actual mission failure. Then inspect the Starship end-to-end booster report. Keep #27/#28/#29 open until their acceptance tests pass.
+
 ## LATEST HANDOVER — 2026-12-09, end-to-end harness correction
 
 - Parent HEAD: [a3cfd94](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/a3cfd94b02252b719b9730dd0d9ec48e9f9135ee), branch `development`.

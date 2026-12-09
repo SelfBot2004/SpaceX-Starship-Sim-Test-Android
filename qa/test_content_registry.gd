@@ -2,6 +2,7 @@ extends SceneTree
 
 const Registry = preload("res://simulation/content_registry.gd")
 const Simulator = preload("res://simulation/flight_simulator.gd")
+const FlightStateProbe = preload("res://simulation/flight_state.gd")
 var failures: Array[String] = []
 
 func _initialize() -> void:
@@ -27,9 +28,21 @@ func _run() -> void:
 	_check(saturn_simulator.configure_catalog_content("saturn.saturn_v", saturn_runtime.get("runtime", {}), saturn_pad, str(saturn_profile.id), saturn_profile.features, saturn_pack_versions), "Saturn V configures its researched assembly at Kennedy LC-39A")
 	_check(saturn_simulator.selected_launchpad_id == "saturn.kennedy_lc39a" and saturn_simulator.stack.stages.size() == 4, "Saturn V live stack retains its Kennedy launch site and Apollo payload")
 	var sic_runtime_stage = saturn_simulator.stack.stages[0]
-	_check(is_equal_approx(sic_runtime_stage.thrust_sea_level_n, 34360000.0), "S-IC runtime uses Apollo 16 liftoff thrust at sea level")
-	_check(is_equal_approx(sic_runtime_stage.thrust_vacuum_n, 38881905.13899203), "S-IC runtime preserves five-engine F-1 vacuum thrust separately")
+	_check(is_equal_approx(sic_runtime_stage.thrust_sea_level_n, 34356850.0), "S-IC runtime uses exact Apollo 16 liftoff thrust at sea level")
+	_check(is_equal_approx(sic_runtime_stage.thrust_vacuum_n, 40576160.0), "S-IC runtime uses the Apollo 16 center-engine-cutoff thrust endpoint separately")
 	_check(is_equal_approx(sic_runtime_stage.specific_impulse_sea_level_s, 265.4) and is_equal_approx(sic_runtime_stage.specific_impulse_s, 304.1), "F-1 runtime keeps sea-level and vacuum specific impulse conditions separate")
+	var sic_thrust_probe = FlightStateProbe.new()
+	sic_thrust_probe.dry_mass_kg = 100000.0
+	sic_thrust_probe.propellant_kg = 1000000.0
+	sic_thrust_probe.thrust_sea_level_n = sic_runtime_stage.thrust_sea_level_n
+	sic_thrust_probe.thrust_vacuum_n = sic_runtime_stage.thrust_vacuum_n
+	sic_thrust_probe.specific_impulse_sea_level_s = sic_runtime_stage.specific_impulse_sea_level_s
+	sic_thrust_probe.specific_impulse_s = sic_runtime_stage.specific_impulse_s
+	sic_thrust_probe.step(0.1, 1.0, 0.0, Vector2.ZERO, -1.0, 0.0, 0.0)
+	_check(is_equal_approx(sic_thrust_probe.last_effective_thrust_n, sic_runtime_stage.thrust_sea_level_n), "S-IC propulsion model uses liftoff thrust at sea-level density")
+	sic_thrust_probe.position_m.y = 68400.0
+	sic_thrust_probe.step(0.1, 1.0, 0.0, Vector2.ZERO, -1.0, 0.0, 0.0)
+	_check(absf(sic_thrust_probe.last_effective_thrust_n - sic_runtime_stage.thrust_vacuum_n) < 10000.0, "S-IC propulsion model approaches the SA-511 center-engine-cutoff thrust endpoint at altitude")
 	_check(saturn_profile.features.has("base.feature.flight_plan") and saturn_profile.features.has("base.feature.orbital_guidance"), "Saturn V Apollo profile enables flight planning and orbital guidance")
 	_check(saturn_simulator.flight_plan.plan_id == "saturn.apollo16_lunar_mission" and saturn_simulator.flight_plan.steps.size() == 16, "Saturn V automatically loads the 16-step Apollo 16 parking-orbit and translunar-injection mission plan")
 	_check(str(saturn_simulator.flight_plan.steps[10].get("action", "")) == "COAST" and is_equal_approx(float(saturn_simulator.flight_plan.steps[10].get("duration_s", 0.0)), 9217.0) and is_equal_approx(float(saturn_simulator.flight_plan.steps[10].get("time_scale", 0.0)), 200.0), "Apollo 16 plan includes the researched S-IVB parking-orbit coast")
@@ -101,8 +114,8 @@ func _run() -> void:
 		if event_name == "ORBITAL_INSERTION_COMPLETE":
 			completed_orbital_insertions += 1
 	var final_saturn_stage = saturn_mission_simulator.stack.active_stage()
-	var saturn_payload_active := saturn_mission_simulator.stack.active_stage_index == 3 and final_saturn_stage != null and final_saturn_stage.stage_role == "payload"
-	var saturn_mission_complete := not saturn_mission_simulator.plan_running and saturn_mission_simulator.plan_error.is_empty() and saturn_mission_simulator.current_step_index == saturn_mission_simulator.flight_plan.steps.size() - 1
+	var saturn_payload_active: bool = saturn_mission_simulator.stack.active_stage_index == 3 and final_saturn_stage != null and final_saturn_stage.stage_role == "payload"
+	var saturn_mission_complete: bool = not saturn_mission_simulator.plan_running and saturn_mission_simulator.plan_error.is_empty() and saturn_mission_simulator.current_step_index == saturn_mission_simulator.flight_plan.steps.size() - 1
 	var saturn_mission_report := {
 		"mission_complete": saturn_mission_complete,
 		"current_step_index": saturn_mission_simulator.current_step_index,

@@ -166,3 +166,11 @@ User requirement: every new AI session/context reset must read the live handover
 - CI [#1094 / 48204682634](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48204682634) passed the handover gate and all focused tests, including the new booster recovery regression. It failed before executing the end-to-end mission because GDScript could not infer the type of `early_recovery_sample` in `qa/test_mission_end_to_end.gd`.
 - Added an explicit `bool` type annotation. This run provides no new booster trajectory evidence.
 - Parent commit a3cfd94 also adds S-IC reference-condition tests and a full Apollo 16 mission execution test; both await the next CI run.
+
+
+## 2026-12-09 — CI #1096 parser fix and Apollo 16 stage-specific S-IC thrust range
+
+- CI [#1096 / 48205084605](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48205084605) passed the handover gate and all focused checks through entry guidance, including booster recovery guidance. The modular content-registry test failed to parse because GDScript could not infer `saturn_payload_active` and `saturn_mission_complete`; no Apollo mission or Starship end-to-end flight ran. Both declarations now have explicit bool types.
+- Additional Apollo 16 Press Kit review found the SA-511 S-IC thrust range: 34,356,850 N at lift-off and 40,576,160 N at center engine cutoff. NASA F-1 engine characteristics give a generic per-engine vacuum rating of 1,748,200 lbf (five-engine total 38.881905 MN). This generic engine rating is not the mission-specific S-IC CCO value.
+- Updated the runtime S-IC stage component to use the Apollo 16 stage-level liftoff and CCO endpoints; retained the generic F-1 nominal vacuum rating in the engine component/reference dossier only. Corrected dossier notes and added a FlightBody density-interpolation regression probe. No F-1 specific impulse values changed.
+- The Apollo 16 full-mission test and #27 integrated recovery test remain unexecuted until the current parse fix passes CI.

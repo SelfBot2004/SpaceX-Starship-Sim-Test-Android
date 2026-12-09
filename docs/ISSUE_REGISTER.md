@@ -74,3 +74,13 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 - CI #1094 passed all focused tests, including booster recovery guidance, but the end-to-end script failed to parse because `early_recovery_sample` lacked an explicit type. No integrated flight ran.
 - Explicit bool type added in the current checkpoint. #27 remains OPEN / NOT FIXED pending an actual end-to-end run.
 - The Saturn V thrust reconciliation and full Apollo 16 mission test added in parent a3cfd94 also await CI.
+
+
+## #28 — SA-511 stage-specific thrust range corrected; CI pending
+
+- Apollo 16 Press Kit gives S-IC stage thrust range 34,356,850 N at lift-off to 40,576,160 N at center engine cutoff. NASA F-1 characteristics give generic nominal vacuum thrust 1,748,200 lbf per engine (38.881905 MN for five); this is an engine-rating reference, not the SA-511 stage-specific CCO endpoint.
+- Runtime S-IC stage endpoints now use the Apollo 16 Press Kit values; engine-level nominal F-1 rating remains separately recorded. Isp remains 265.4 s sea level / 304.1 s vacuum. Added runtime and atmosphere-interpolation regression tests. Issue remains OPEN pending CI.
+
+## CI #1096 — #29 test parser correction
+
+- CI #1096 failed before the Apollo mission test ran because two boolean expressions in the expanded content-registry test lacked explicit GDScript types. Added explicit bool annotations. No Apollo mission execution result exists yet.
