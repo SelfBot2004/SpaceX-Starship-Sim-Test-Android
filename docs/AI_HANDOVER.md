@@ -1,3 +1,13 @@
+## LATEST HANDOVER — 2026-12-09, timed ignition throttle-suppression correction
+
+- Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.
+- Starting HEAD: `d25c0d7efc4f0da6c1456fa36ab2afe81976e7fd`.
+- Automatic CI #1118 exposed a compile error in the timed-ignition interlock: `manual_throttle` is a step-function parameter, not a class field accessible inside `_apply_current_step()`.
+- Corrective implementation: compute a per-frame `suppress_manual_throttle` in `step()` while the current timed ignition/restart step is waiting; remove the invalid assignment from `_apply_current_step()`. The wait still disengages autopilot, clears manual override and holds the stage unpowered.
+- CI #1114/#1117 coast substep failure was separately addressed in commit [761eee2](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/761eee294c101e3dee7490cbefa3179fe360f9fe), preserving 200 substeps while shortening final per-substep dt. #1113 modular content registry failure remains undiagnosed.
+- No manual tests/build/APK/device QA run. Await automatic CI; do not claim pass.
+- Issues #27/#29 remain OPEN. Next: record CI evidence and continue the AFK development queue without running manual tests.
+
 ## LATEST HANDOVER — 2026-12-09, current recovery and Apollo checkpoint
 
 - Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.

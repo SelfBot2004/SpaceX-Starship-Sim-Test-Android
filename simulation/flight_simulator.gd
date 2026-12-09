@@ -546,7 +546,13 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 		# coast frame so accelerated time does not overshoot the sourced event.
 		if coast_remaining > 0.0 and simulation_substeps > 0:
 			dt = minf(dt, coast_remaining / float(simulation_substeps))
-	var throttle := clampf(manual_throttle, 0.0, 1.0)
+	var suppress_manual_throttle := false
+	if plan_running and current_step_index < flight_plan.steps.size():
+		var timed_step: Dictionary = flight_plan.steps[current_step_index]
+		var timed_action := str(timed_step.get("action", ""))
+		var ignition_not_before := float(timed_step.get("not_before_mission_elapsed_s", -1.0))
+		suppress_manual_throttle = (timed_action == "IGNITE_ACTIVE_STAGE" or timed_action == "RESTART_ACTIVE_STAGE") and ignition_not_before >= 0.0 and vehicle.simulation_time_s + 0.0001 < ignition_not_before
+	var throttle := 0.0 if suppress_manual_throttle else clampf(manual_throttle, 0.0, 1.0)
 	var pitch := manual_pitch_rad
 	if autopilot_enabled and entry_guidance_active and not manual_override:
 		var entry_command: Dictionary = entry_guidance.compute(vehicle.position_m.y, vehicle.velocity_m_s, vehicle.attitude_rad)
@@ -825,7 +831,6 @@ func _apply_current_step() -> void:
 		var waiting_action := str(item.get("action", ""))
 		if waiting_action == "IGNITE_ACTIVE_STAGE" or waiting_action == "RESTART_ACTIVE_STAGE":
 			autopilot.disengage()
-			manual_throttle = 0.0
 			manual_override = false
 			landing_guidance_active = false
 			orbital_guidance_active = false
