@@ -412,3 +412,10 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 - Import, startup smoke, integrated flight execution and family-bound flight profile tests PASSED. `Run vehicle staging tests` remained in progress for over six minutes with no completion/log artifact available.
 - The restart regression has been isolated from a full physics tick: it directly exercises the same manual-throttle synchronizer invoked by `step()`, after a planned cutoff and shutdown. It retains checks for restart count, active engine count, thrust, throttle and cleared cutoff state.
 - Follow-up CI required; no APK/device or Apollo integrated mission result.
+
+
+## 2026-12-09 — CI #1145 vehicle-staging step stalled
+
+- Run: [CI #1145 / 48422343383](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48422343383), commit335f80e30688434250f5a1c809efe70165b1a220.
+- Import, startup smoke, sprite validation, flight execution and flight-profile tests passed. `Run vehicle staging tests` remained active without a retrievable log artifact.
+- Added a60-second timeout to the vehicle-staging step and progress markers around manual restart setup/synchronization. Next CI will provide a bounded failure and the last completed marker. No pass claimed.

@@ -365,3 +365,10 @@ User requirement: every new AI session/context reset must read the live handover
 - CI #1144 / run48421624430 passed import, startup smoke, flight execution and family-bound profile tests, then remained in `Run vehicle staging tests` for more than six minutes without a completed step or retrievable job log.
 - The new regression's only full simulator physics tick was immediately after manual relight. To isolate the lifecycle state transition from unrelated physics/telemetry integration, the test now ignites the stage directly, performs a planned cutoff and shutdown, then calls the exact manual-throttle synchronizer used by `step()`. It still asserts restart count, active engine count, available thrust, commanded throttle and cleared cutoff state.
 - This is a test-fixture isolation, not a relaxation of engine lifecycle behavior. CI #1144 is superseded by the follow-up push; no pass is claimed.
+
+
+## 2026-12-09 — CI #1145 vehicle-staging hang instrumentation
+
+- CI #1145 / run48422343383 reached `Run vehicle staging tests` after import, sprite manifest, startup, flight execution and profile checks passed. The vehicle-staging step remained active without a log artifact.
+- Added a 60-second per-step timeout (matching other long-running QA scripts) and three progress markers around the manual restart regression so the next run identifies whether the control synchronizer is the blocking call. This is CI observability and test isolation only; no simulation physics or acceptance changes.
+- CI #1145 is superseded by the timeout/instrumentation commit; no pass claimed.

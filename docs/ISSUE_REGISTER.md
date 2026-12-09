@@ -221,3 +221,9 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 ## CI #1144 — vehicle-staging step stalled
 
 - [CI #1144 / 48421624430](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48421624430) passed import, startup smoke and flight execution, then remained in Vehicle Staging for over six minutes without completing. Follow-up isolates the manual restart regression from the full physics tick while retaining engine lifecycle assertions. No pass claimed.
+
+
+## CI #1145 — vehicle-staging step stalled without logs
+
+- [CI #1145 / 48422343383](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48422343383) passed import, sprite manifest, startup smoke, flight execution and profile tests, then remained in Vehicle Staging without a completed step/log artifact.
+- Added a60-second timeout and progress markers around the manual restart regression to bound the next run and identify the last completed operation. No pass claimed. Issue #29 remains OPEN.
