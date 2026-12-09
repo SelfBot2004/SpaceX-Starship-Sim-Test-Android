@@ -98,3 +98,9 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 ## #27 — ground-contact classification and telemetry refinement
 
 - CI #1097 focused booster guidance tests passed, but Starship end-to-end did not run because the Apollo mission test failed first. Ground-contact detection now requires active recovery, preventing expendable Saturn stages from being labelled Super Heavy. Booster telemetry now includes throttle and dynamic braking-window fields. Issue remains OPEN.
+
+
+## CI #1098 — telemetry scope compile failure
+
+- Startup smoke test failed because the new outer sample assignment referenced local `booster_throttle` outside the substep loop. Removed the duplicate; the in-loop sample assignment already exports throttle.
+- No vehicle QA ran. #27 and #29 remain OPEN and unverified after this compile fix.

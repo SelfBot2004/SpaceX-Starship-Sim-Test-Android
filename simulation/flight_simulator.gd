@@ -703,7 +703,6 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 	sample["booster_caught"] = booster_caught
 	sample["booster_ground_contact"] = booster_ground_contact_seen
 	sample["booster_impact_velocity_m_s"] = [booster_impact_velocity_m_s.x, booster_impact_velocity_m_s.y]
-	sample["booster_throttle_command"] = booster_throttle
 	sample["booster_landing_start_altitude_m"] = booster_landing_start_altitude_m
 	sample["booster_vertical_braking_distance_m"] = booster_vertical_braking_distance_m
 	sample["booster_horizontal_braking_distance_m"] = booster_horizontal_braking_distance_m

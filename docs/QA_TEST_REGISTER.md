@@ -233,3 +233,10 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 - Apollo mission report: S-II staged at t=279.6 s / altitude 185,021.9 m with only 1,676.5 m/s horizontal speed and 799.4 m/s vertical speed. S-IVB could not insert; at t=759 s vehicle was at ground level, still on step 8. No parking-orbit insertion completion, coast, S-IVB restart, TLI or payload separation.
 - Root cause: S-II step completed on altitude alone. Partial orbital-insertion guidance and S-II 6,500 m/s intermediate speed target added; S-IVB remains responsible for circularisation.
 - S-IC ground contact was incorrectly logged as Super Heavy ground contact. Detector is now gated by active recovery. Starship end-to-end test did not run in #1097. Rerun pending.
+
+
+## CI #1098 — telemetry compile failure
+
+- Run [#1098 / 48206207106](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48206207106): failed startup smoke test; `simulation/flight_simulator.gd` referenced substep-local `booster_throttle` outside its scope.
+- The in-loop sample assignment already exports throttle. Removed the out-of-scope duplicate; dynamic braking telemetry fields remain.
+- No project QA, Apollo mission or Starship end-to-end tests ran in this job. Rerun pending.

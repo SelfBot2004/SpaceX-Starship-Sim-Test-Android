@@ -183,3 +183,9 @@ User requirement: every new AI session/context reset must read the live handover
 - Root cause: S-II plan step used altitude-only `AUTOPILOT_TARGET_ALTITUDE`; it staged at 185 km without checking horizontal orbital velocity. Added `prograde_transfer` mode selection to OrbitalGuidance and a partial orbital-insertion mode that controls altitude/vertical speed while targeting 6,500 m/s horizontal speed. S-II now reaches this intermediate target before separation; S-IVB completes circularisation; TLI remains prograde-only.
 - The same run exposed the recovery ground-contact detector classifying the expendable S-IC as Super Heavy. Ground-contact failure recording now runs only while booster recovery is active.
 - Added partial-insertion unit tests, flight-plan validation for partial speed targets, expendable-stage event assertion, and expanded booster trace telemetry. CI pending.
+
+
+## 2026-12-09 — CI #1098 telemetry scope correction
+
+- CI [#1098 / 48206207106](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48206207106) failed at startup smoke test because sample export referenced the substep-local `booster_throttle` outside its scope. The in-loop sample already records commanded throttle; removed the invalid duplicate assignment.
+- No project QA or mission simulation ran in #1098. The S-II partial orbital insertion and expendable-stage ground-contact fixes in parent abd5f2c remain unverified pending a clean CI run.

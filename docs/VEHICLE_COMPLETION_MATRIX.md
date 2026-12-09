@@ -135,3 +135,8 @@ Starship/Super Heavy and Saturn V progress in coordinated tiered waves and must 
 - #28 S-IC thrust conditions are CLOSED after CI #1097 verified stage-level lift-off/CCO endpoints and atmosphere interpolation.
 - #29 remains IN DEVELOPMENT: S-II previously staged at 185 km with only 1.68 km/s horizontal velocity. S-II now targets a partial 6.5 km/s orbital insertion before separation; S-IVB must circularise and then perform the coast/restart/TLI sequence. Full mission CI pending.
 - Starship/Super Heavy focused recovery tests passed in CI #1097, but integrated mission was skipped. Recovery remains NOT VERIFIED.
+
+
+## 2026-12-09 — CI #1098 telemetry compile failure
+
+- CI #1098 did not pass startup smoke because booster throttle telemetry referenced a loop-local variable outside scope. Removed the invalid duplicate assignment. No vehicle tests ran; #27 and #29 remain unverified.

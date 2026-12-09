@@ -1,3 +1,13 @@
+## LATEST HANDOVER — 2026-12-09, CI #1098 telemetry compile correction
+
+- Parent HEAD: [abd5f2c](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/abd5f2c4d4f8ab6f8966b0e9f5cd1558245ea4e2), branch `development`.
+- CI [#1098 / 48206207106](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48206207106) failed at startup smoke test because the newly added sample export referenced local `booster_throttle` outside its substep scope. The same throttle is already written into the sample inside the valid scope. Removed the invalid duplicate; dynamic braking telemetry fields remain.
+- CI #1098 did not run any project QA, Saturn mission or Starship end-to-end tests. No validation result from that run.
+- #28 is CLOSED; CI #1097 verified S-IC runtime thrust/Isp and atmosphere interpolation.
+- #29 remains OPEN. CI #1097 identified premature S-II staging at 185 km with only 1.68 km/s horizontal velocity. Commit abd5f2c adds partial orbital insertion target 6.5 km/s with altitude/vertical control, S-IVB circularisation and TLI prograde mode; full mission retest awaits a successful startup compile.
+- #27 remains OPEN. Focused booster guidance passed CI #1097; integrated Starship mission has not yet run. The new trace includes commanded throttle and dynamic braking/attitude fields. Ground-contact reporting is now gated on active recovery.
+- Next: run CI on the current compile correction. If startup passes, inspect the Apollo 16 mission report first; then let Starship end-to-end execute.
+
 ## LATEST HANDOVER — 2026-12-09, Apollo 16 first-flight diagnosis
 
 - Parent HEAD: [0851ffb](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/0851ffb94733cc0dba8bc9b855e9a9a874fac116), branch `development`.
