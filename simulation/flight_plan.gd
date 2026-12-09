@@ -50,7 +50,7 @@ func configure_saturn_v_earth_orbit_test() -> void:
 		{"id": "s_ic_gravity_turn", "phase": "S_IC_ASCENT", "action": "AUTOPILOT_GRAVITY_TURN", "target_altitude_m": 69094.0, "target_horizontal_speed_m_s": 2784.0, "minimum_duration_s": 129.5, "target_pitch_rad": 1.4835, "gravity_turn_exponent": 1.0, "enabled": true},
 		{"id": "s_ic_separation", "phase": "S_IC_SEPARATION", "action": "STAGE_SEPARATION", "separation_impulse_m_s": 2.0, "enabled": true},
 		{"id": "s_ii_ignition", "phase": "S_II_ASCENT", "action": "IGNITE_ACTIVE_STAGE", "throttle": 1.0, "enabled": true},
-		{"id": "s_ii_ascent", "phase": "S_II_ASCENT", "action": "ORBITAL_INSERTION", "target_altitude_m": 174161.0, "target_horizontal_speed_m_s": 6980.0, "prograde_transfer": false, "velocity_gain": 0.035, "altitude_gain": 0.0005, "vertical_velocity_gain": 0.08, "enabled": true},
+		{"id": "s_ii_ascent", "phase": "S_II_ASCENT", "action": "ORBITAL_INSERTION", "target_altitude_m": 174161.0, "target_horizontal_speed_m_s": 6980.0, "prograde_transfer": false, "velocity_gain": 0.035, "altitude_gain": 0.0025, "vertical_velocity_gain": 0.08, "enabled": true},
 		{"id": "s_ii_separation", "phase": "S_II_SEPARATION", "action": "STAGE_SEPARATION", "separation_impulse_m_s": 2.0, "enabled": true},
 		{"id": "s_ivb_ignition", "phase": "S_IVB_INSERTION", "action": "IGNITE_ACTIVE_STAGE", "throttle": 1.0, "enabled": true},
 		{"id": "orbital_insertion", "phase": "S_IVB_INSERTION", "action": "ORBITAL_INSERTION", "target_altitude_m": 185000.0, "enabled": true},

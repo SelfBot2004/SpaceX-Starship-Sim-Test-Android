@@ -1,3 +1,12 @@
+## LATEST HANDOVER — 2026-12-09, S-II radial profile correction pending CI
+
+- Repository https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; do not merge into main.
+- Current branch includes launch-site Earth rotation correction: FlightModel rate7.2921159e-5rad/s, latitude metadata Kennedy28.6084° and Starbase25.9973°, simulator initial eastward inertial velocity seeded only when latitude exists. Tests check Kennedy ~408.7m/s.
+- CI #1146 typed-array issue fixed with explicit `Array[int]` fixtures; progress markers around cutoff/shutdown/manual relight. CI #1148 still fails Apollo trajectory because it was built from pre-rotation commit3a13349. Newer CI #1149 is testing commit2b100f5.
+- Apollo pre-rotation trace: S-IC separation63.47km /2320m/s horizontal /732m/s vertical; S-II separation108.33km /6333m/s; S-IVB cutoff112.80km /7038m/s; coast to ground. NASA endpoint S-II cutoff174.161km /6571m/s Earth-fixed, S-IVB cutoff172.908km /7400m/s Earth-fixed. Launch rotation should add ~409m/s inertial at Kennedy, but doesn't fix altitude.
+- Identified S-II guidance cause: altitude gain0.0005 set desired radial climb speed too low (~55m/s initially), while vehicle begins with ~700m/s vertical speed and gravity turn. Changed Apollo S-II profile altitude gain to0.0025; allowed guidance range max0.005, desired radial speed remains capped250m/s. No thrust/mass/propellant/time/acceptance changes. Regression assertion added.
+- Next: commit S-II profile correction and check full mission CI. If S-II reaches174km, inspect S-IVB cutoff at172.9km and Earth-fixed7400m/s (inertial ~7809m/s). Confirm parking-orbit apsides stable before long coast. Then verify TLI to319.199km /10433m/s Earth-fixed (~10840m/s inertial) and spacecraft separation at14355.1s. Keep NASA event points fixed.
+- Starship/Super Heavy paired development remains queued until Saturn mission passes. Issues #29/#27 remain open. No local Godot/APK/device tests; no autonomous background work.
 ## LATEST HANDOVER — 2026-12-09, launch-frame correction / Apollo trajectory blocker
 
 - Repository https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; do not merge into main.

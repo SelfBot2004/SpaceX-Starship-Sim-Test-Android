@@ -240,3 +240,8 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 - #1146 /48422803648: Vehicle Staging exceeded60s. Job log showed typed Array mismatch for the cutoff argument. Both cutoff fixtures now use explicit `Array[int]`; additional markers isolate the manual restart test.
 - #1147 /48423334377: Apollo 16 end-to-end mission failed. S-II cutoff was108.33km /6333m/s horizontal versus sourced174.161km /6571m/s Earth-fixed; S-IVB cutoff112.80km /7038m/s versus sourced172.908km /7400m/s Earth-fixed. Coast decayed to ground. Earth-rotation initial velocity is now implemented; remaining gravity-turn/S-II trajectory discrepancy is open.
 - Do not close #29 or #27 until tests pass.
+
+
+## Apollo S-II trajectory shortfall — radial guidance profile
+
+- S-II altitude gain0.0005 yielded desired climb rate too low and cutoff at108.33km versus174.161km NASA event endpoint. Profile now uses0.0025 (validated max0.005; radial speed capped250m/s) with a regression assertion. Pending full CI verification; no pass claimed.

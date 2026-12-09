@@ -395,3 +395,10 @@ User requirement: every new AI session/context reset must read the live handover
 - Added a deterministic Kennedy rotation-speed test and a simulator launch-state test. Existing tests without latitude retain legacy zero initial velocity until their launchpad metadata is specified.
 - CI #1146 exposed an untyped Array literal passed to `Array[int]` engine cutoff; converted the outboard cutoff fixture to an explicitly typed array. Added additional restart-test progress markers to isolate the prior timeout.
 - These are implementation changes awaiting CI; they do not establish that Apollo orbital insertion now passes. The previously captured mission ended at112.8km /7.038km/s (before adding the missing rotation), below NASA's172.908km /7.400km/s Earth-fixed first-burn cutoff endpoint.
+
+
+## 2026-12-09 — S-II ascent radial-velocity profile correction
+
+- Mission trace showed S-II reaching only108.33km at cutoff versus the NASA Apollo16 endpoint174.161km. Root cause identified in guidance configuration: altitude error was converted to a desired radial speed with gain0.0005, yielding only ~55m/s desired climb rate at the beginning of S-II despite a high initial vertical velocity and a fixed NASA cutoff event. The controller then prioritised near-zero vertical speed too early, leaving the stage short of the sourced altitude.
+- Increased only the S-II mission's altitude-error gain to0.0025 and expanded the validated controller range to0.005. Desired radial speed remains capped at250m/s; engine thrust, masses, propellant, event times, and acceptance tolerances are unchanged. This is a trajectory-profile correction to be verified, not a claimed result.
+- Added profile regression assertion. Full mission CI must confirm S-II cutoff and S-IVB insertion endpoints before accepting the change.

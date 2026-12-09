@@ -442,3 +442,9 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 - CI #1147 / run48423334377 failed the Apollo 16 integrated content-registry mission. Report: S-IC separation63.47km /2320m/s horizontal /732m/s vertical; S-II separation108.33km /6333m/s horizontal /33.5m/s vertical; S-IVB cutoff112.80km /7038m/s horizontal. After coast, altitude decayed to0m and TLI began from ground; only the S-IVB restart succeeded.
 - The NASA reference dossier already records the missing inertial-frame conversion: Earth-fixed timeline velocities plus approximately409m/s Earth rotation at Kennedy. Added launch-site rotational velocity to the initial inertial state and tests. This is only one identified discrepancy; orbital trajectory still requires validation and likely gravity-turn/S-II guidance correction.
 - No mission pass, APK release or device test is claimed.
+
+
+## 2026-12-09 — S-II radial ascent tuning pending CI
+
+- Updated S-II orbital-guidance altitude gain from0.0005 to0.0025 to preserve a higher radial climb rate through the fixed NASA cutoff window; desired radial speed remains capped at250m/s. Controller range and profile regression updated.
+- This addresses the observed S-II cutoff altitude shortfall; no performance pass claimed until integrated mission trace confirms the174.161km endpoint.

@@ -263,3 +263,8 @@ Starship/Super Heavy and Saturn V progress in coordinated tiered waves and must 
 
 - Launchpad latitude now seeds eastward inertial velocity from Earth's rotation for Kennedy and Starbase. Deterministic tests assert the Kennedy contribution. Apollo trajectory is NOT VERIFIED until full mission CI demonstrates the sourced parking-orbit endpoint and stable coast.
 - CI #1146 exposed untyped cutoff index arrays; test fixtures now use `Array[int]`. Additional restart progress markers isolate the timeout.
+
+
+## 2026-12-09 — S-II ascent profile adjustment
+
+- S-II altitude gain raised to0.0025 (validated max0.005; radial speed still capped250m/s) to address the observed 108.33km cutoff versus174.161km NASA endpoint. NOT VERIFIED pending full mission CI.
