@@ -434,3 +434,11 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 - Run: [CI #1145 / 48422343383](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48422343383), commit335f80e30688434250f5a1c809efe70165b1a220.
 - Import, startup smoke, sprite validation, flight execution and flight-profile tests passed. `Run vehicle staging tests` remained active without a retrievable log artifact.
 - Added a60-second timeout to the vehicle-staging step and progress markers around manual restart setup/synchronization. Next CI will provide a bounded failure and the last completed marker. No pass claimed.
+
+
+## 2026-12-09 — CI #1146 typed-array failure and Apollo trajectory evidence
+
+- Run [CI #1146 / 48422803648](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48422803648), commit e04bca7f2be578c91b3849d5fd661d97922bd061. Vehicle staging timed out at60s. Log showed a typed-array mismatch at the planned engine cutoff fixture; explicit `Array[int]` fixtures now cover both cutoff calls. Additional progress markers bracket cutoff, shutdown and relight.
+- CI #1147 / run48423334377 failed the Apollo 16 integrated content-registry mission. Report: S-IC separation63.47km /2320m/s horizontal /732m/s vertical; S-II separation108.33km /6333m/s horizontal /33.5m/s vertical; S-IVB cutoff112.80km /7038m/s horizontal. After coast, altitude decayed to0m and TLI began from ground; only the S-IVB restart succeeded.
+- The NASA reference dossier already records the missing inertial-frame conversion: Earth-fixed timeline velocities plus approximately409m/s Earth rotation at Kennedy. Added launch-site rotational velocity to the initial inertial state and tests. This is only one identified discrepancy; orbital trajectory still requires validation and likely gravity-turn/S-II guidance correction.
+- No mission pass, APK release or device test is claimed.

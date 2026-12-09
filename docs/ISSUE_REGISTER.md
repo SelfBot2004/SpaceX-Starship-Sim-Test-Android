@@ -233,3 +233,10 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 
 - [CI #1146 / 48422803648](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48422803648) passed import, startup, flight execution and profile tests. Vehicle staging failed at line119 because a single-element `[0]` literal was passed where `Array[int]` was required; the script then timed out at60s. The manual restart synchronizer was not reached.
 - Test now uses an explicitly typed `Array[int]`. Issue #29 remains OPEN.
+
+
+## CI #1146/#1147 — typed engine cutoff fixture and Apollo ascent trajectory
+
+- #1146 /48422803648: Vehicle Staging exceeded60s. Job log showed typed Array mismatch for the cutoff argument. Both cutoff fixtures now use explicit `Array[int]`; additional markers isolate the manual restart test.
+- #1147 /48423334377: Apollo 16 end-to-end mission failed. S-II cutoff was108.33km /6333m/s horizontal versus sourced174.161km /6571m/s Earth-fixed; S-IVB cutoff112.80km /7038m/s versus sourced172.908km /7400m/s Earth-fixed. Coast decayed to ground. Earth-rotation initial velocity is now implemented; remaining gravity-turn/S-II trajectory discrepancy is open.
+- Do not close #29 or #27 until tests pass.

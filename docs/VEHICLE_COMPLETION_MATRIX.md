@@ -257,3 +257,9 @@ Starship/Super Heavy and Saturn V progress in coordinated tiered waves and must 
 ## 2026-12-09 — CI #1146 typed-array fixture correction
 
 - Vehicle staging test failed before the manual restart synchronizer because `[0]` was not a typed `Array[int]` argument. The test now uses an explicitly typed array. Restart lifecycle remains NOT VERIFIED pending CI.
+
+
+## 2026-12-09 — launch frame and CI fixture corrections
+
+- Launchpad latitude now seeds eastward inertial velocity from Earth's rotation for Kennedy and Starbase. Deterministic tests assert the Kennedy contribution. Apollo trajectory is NOT VERIFIED until full mission CI demonstrates the sourced parking-orbit endpoint and stable coast.
+- CI #1146 exposed untyped cutoff index arrays; test fixtures now use `Array[int]`. Additional restart progress markers isolate the timeout.

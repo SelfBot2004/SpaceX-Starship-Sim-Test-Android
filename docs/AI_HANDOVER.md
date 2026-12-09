@@ -1,3 +1,14 @@
+## LATEST HANDOVER — 2026-12-09, launch-frame correction / Apollo trajectory blocker
+
+- Repository https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; do not merge into main.
+- Latest development commit before this patch: `3a133492a9df1c0361449bb4c00660edc083c922`. CI #1146 run48422803648 failed Vehicle Staging after60s; log exposed a typed-array mismatch in an engine cutoff fixture. CI #1147 run48423334377 failed Apollo integrated content-registry mission.
+- Apollo trace from #1147: S-IC separation63.47km, vx2320m/s, vy732m/s; S-II separation108.33km, vx6333m/s, vy33.5m/s; S-IVB first cutoff112.80km, vx7038m/s. Coast decayed to ground; TLI began at ground with no orbital insertion. S-IVB restart count1 worked. NASA dossier endpoint for S-IVB cutoff is172.908km /7400m/s Earth-fixed; orbit insertion172.914km /7402m/s Earth-fixed.
+- Dossier notes NASA velocities are Earth-fixed but simulator vx is inertial, requiring ~409m/s rotational contribution at Kennedy. Added Earth rotation rate and launch-site eastward velocity initialisation when `latitude_deg` exists. Added latitude28.6084° to Kennedy LC-39A and25.9973° to Starbase Pads1/2. Tests verify ~408.7m/s at Kennedy and initial state seeding.
+- CI #1146 type mismatch fixed by using explicit `Array[int]` for outboard engine cutoff fixture; restart test now prints markers before/after cutoff, shutdown and manual synchronizer. Workflow already has60s timeout.
+- Next: commit this patch and inspect CI. Then investigate why S-II cutoff is66km below the NASA event endpoint despite correct nominal stage masses/thrust/propellant. Current S-IC separation has large vertical velocity; review gravity-turn schedule and use sourced event points without changing their times. S-IVB first burn is cutoff at NASA event with altitude/speed far below endpoint; do not extend burn or change propellant/thrust to fake result. Validate parking orbit with apsides/stability before allowing long coast. Only then work TLI and spacecraft ejection.
+- Preserve exact NASA event times, source mass/thrust/propellant and QA tolerances. Keep Starship/Super Heavy paired work queued until Saturn mission can complete. Issue #29 and #27 remain open unless verified.
+- No local Godot, APK or device test was run; CI is the only current execution environment. No autonomous background work is guaranteed.
+
 ## LATEST HANDOVER — 2026-12-09, vehicle-staging CI hang instrumentation
 
 - Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; do not merge/push to `main`.

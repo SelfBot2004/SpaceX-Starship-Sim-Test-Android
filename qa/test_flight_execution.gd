@@ -94,6 +94,9 @@ func _run() -> void:
 	var saturn_sim = Simulator.new()
 	_check(bool(saturn_runtime.get("ready", false)) and saturn_sim.configure_catalog_content("saturn.saturn_v", saturn_runtime, {"id": "saturn_test_pad", "spawn_position_m": [0.0, 0.0]}, "saturn.profile.apollo16_reference", [], {}), "Saturn V catalogue assembly configures the live flight simulator")
 	_check(saturn_sim.flight_plan.plan_id == "saturn.apollo16_lunar_mission", "Saturn V Apollo 16 profile loads the dedicated lunar-injection plan")
+	var kennedy_rotation_speed := FlightModel.launch_site_rotation_speed_m_s(28.6084)
+	_check(absf(kennedy_rotation_speed - 408.7) < 1.0, "Kennedy launch-site rotation contributes approximately 409 m/s eastward inertial velocity")
+	_check(absf(saturn_sim.vehicle.velocity_m_s.x - kennedy_rotation_speed) < 0.01, "Saturn V launch state includes Kennedy's Earth-rotation velocity")
 	var apollo_actions: Array[String] = []
 	for apollo_step in saturn_sim.flight_plan.steps:
 		apollo_actions.append(str(apollo_step.get("action", "")))

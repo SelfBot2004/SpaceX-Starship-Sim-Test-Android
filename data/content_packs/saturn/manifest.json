@@ -55,6 +55,7 @@
     {
       "id": "saturn.kennedy_lc39a",
       "display_name": "Kennedy Space Center — Launch Complex 39A",
+      "latitude_deg": 28.6084,
       "spawn_position_m": [
         0,
         0

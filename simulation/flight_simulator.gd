@@ -100,6 +100,10 @@ func configure_content(rocket_definition: Dictionary, launchpad_definition: Dict
 	stack = candidate_stack
 	vehicle = FlightBody.new()
 	vehicle.position_m = Vector2(float(spawn[0]), float(spawn[1]))
+	# FlightState velocity is inertial in the local tangent frame. A vehicle on
+	# the rotating Earth already has eastward inertial velocity at launch.
+	if launchpad_definition.has("latitude_deg"):
+		vehicle.velocity_m_s.x = FlightModelRef.launch_site_rotation_speed_m_s(float(launchpad_definition.get("latitude_deg", 0.0)), float(spawn[1]))
 	booster_body = null
 	booster_full_thrust_vacuum_n = 0.0
 	booster_full_thrust_sea_level_n = 0.0

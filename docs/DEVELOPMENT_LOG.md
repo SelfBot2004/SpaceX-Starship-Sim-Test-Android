@@ -386,3 +386,12 @@ User requirement: every new AI session/context reset must read the live handover
 - CI #1145 / run48422343383 passed import, sprite validation, startup smoke, flight execution and family-bound profile tests, then remained in `Run vehicle staging tests` without a retrievable log artifact.
 - Added a 60-second per-step timeout and three progress markers around the manual restart regression so the next run identifies whether the control synchronizer is the blocking call. This is CI observability and test isolation only; no simulation physics or acceptance changes.
 - CI #1145 is superseded by the timeout/instrumentation commit; no pass claimed.
+
+
+## 2026-12-09 — Earth-rotation launch-frame correction and typed QA fixtures
+
+- Apollo reference dossier explicitly states NASA timeline velocities are Earth-fixed and simulator horizontal velocities are inertial, requiring approximately409 m/s at Kennedy. Runtime previously spawned with zero horizontal inertial velocity, making ascent targets/frame comparisons inconsistent.
+- Added Earth rotation rate and launch-site eastward velocity initialisation when a launchpad declares latitude. Added Kennedy LC-39A latitude28.6084° and Starbase Pad1/2 latitude25.9973°. The correction does not change engine thrust, propellant, mass or NASA event times.
+- Added a deterministic Kennedy rotation-speed test and a simulator launch-state test. Existing tests without latitude retain legacy zero initial velocity until their launchpad metadata is specified.
+- CI #1146 exposed an untyped Array literal passed to `Array[int]` engine cutoff; converted the outboard cutoff fixture to an explicitly typed array. Added additional restart-test progress markers to isolate the prior timeout.
+- These are implementation changes awaiting CI; they do not establish that Apollo orbital insertion now passes. The previously captured mission ended at112.8km /7.038km/s (before adding the missing rotation), below NASA's172.908km /7.400km/s Earth-fixed first-burn cutoff endpoint.

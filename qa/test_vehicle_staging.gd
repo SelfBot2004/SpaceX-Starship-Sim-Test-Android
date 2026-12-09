@@ -65,7 +65,8 @@ func _run() -> void:
 	var cutoff_stack = Stack.new()
 	cutoff_stack.stages.clear()
 	cutoff_stack.stages.append(cutoff_stage)
-	_check(cutoff_stack.cutoff_active_stage_engines([1, 2, 3, 4], "test.outboard_cutoff"), "Remaining engine group accepts a planned cutoff")
+	var outboard_cutoff_indices: Array[int] = [1, 2, 3, 4]
+	_check(cutoff_stack.cutoff_active_stage_engines(outboard_cutoff_indices, "test.outboard_cutoff"), "Remaining engine group accepts a planned cutoff")
 	_check(cutoff_stack.active_stage().active_engine_count() == 0 and cutoff_stack.events[-1].event == "ENGINE_GROUP_CUTOFF", "Engine-group cutoff is journalled and removes thrust from all selected engines")
 	var cluster_stage = StageModel.new()
 	cluster_stage.engine_count = 6
@@ -117,8 +118,11 @@ func _run() -> void:
 	print("Vehicle staging: manual restart regression — initial ignition")
 	_check(manual_restart_sim.ignite_active_stage(1.0), "Restartable stage ignites before the planned cutoff")
 	var manual_restart_cutoff_indices: Array[int] = [0]
+	print("Vehicle staging: manual restart regression — before planned cutoff")
 	_check(manual_restart_sim.stack.cutoff_active_stage_engines(manual_restart_cutoff_indices, "manual_restart_test"), "Restartable stage accepts a planned engine-group cutoff")
+	print("Vehicle staging: manual restart regression — after planned cutoff")
 	manual_restart_sim.shutdown_active_stage()
+	print("Vehicle staging: manual restart regression — after shutdown")
 	print("Vehicle staging: manual restart regression — before manual control synchronizer")
 	# Exercise the same manual-throttle control synchronizer called by step(),
 	# without coupling this lifecycle regression to a full physics integration tick.
