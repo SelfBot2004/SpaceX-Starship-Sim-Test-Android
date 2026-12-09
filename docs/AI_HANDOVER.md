@@ -1,3 +1,13 @@
+## LATEST HANDOVER — 2026-12-09, recovery attitude-slew budget
+
+- Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.
+- Starting HEAD: `9d3d6c613f3557f9b103c2565fe768310d836e4e`.
+- Recovery terminal-state lower-bound budget now subtracts attitude turn time from the ballistic descent window. Boostback uses turn time to the horizontal boostback attitude; entry uses turn time to flight-path alignment; landing uses turn time to the powered braking vector. The budget reports included turn time and the remaining burn window. No controller gating or catch guarantee.
+- Existing model limitations remain: fixed drag coefficient/area during no-thrust forecast, no lift/grid-fin steering, wind, powered trajectory integration or positional correction. Diagnostic only.
+- Added regression assertion for attitude-slew window subtraction; NOT RUN. No manual tests/build/APK/device QA.
+- Apollo 16 timed mission schedule and coast exact-event handling remain. Latest source/test checkpoint was 2b3fdb5; automatic CI #1122 was in progress on that test commit at last check. Refresh after push.
+- Issues #27/#29 OPEN. Continue paired vehicle development; do not claim tests pass.
+
 ## LATEST HANDOVER — 2026-12-09, AFK implementation and regression fixture checkpoint
 
 - Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.

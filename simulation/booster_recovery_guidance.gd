@@ -84,6 +84,9 @@ func compute(position_m: Vector2, velocity_m_s: Vector2, mass_kg: float, thrust_
 		var requested_horizontal_acceleration: float = absf(horizontal_velocity_error) * boostback_velocity_gain
 		var boostback_throttle: float = clampf(requested_horizontal_acceleration / max_acceleration, 0.0, 1.0)
 		var boostback_pitch: float = -PI * 0.5 if horizontal_velocity_error < 0.0 else PI * 0.5
+		var boostback_attitude_error := absf(wrapf(boostback_pitch - attitude_rad, -PI, PI))
+		var boostback_attitude_turn_time := boostback_attitude_error / maxf(0.1, attitude_rate_limit_rad_s)
+		var boostback_trajectory_budget: Dictionary = FuelBudgetRef.evaluate_ballistic_terminal_budget(dry_mass_kg, propellant_kg, specific_impulse_s, thrust_n, available_engine_count, ballistic_forecast, Vector2(0.0, target_vertical_speed_m_s), catch_speed_m_s, target_downrange_m, catch_radius_m, boostback_attitude_turn_time)
 		var boostback_fuel_budget: Dictionary = FuelBudgetRef.evaluate(dry_mass_kg, propellant_kg, specific_impulse_s, absf(horizontal_velocity_error), thrust_n, available_engine_count)
 		return {
 			"phase": Phase.keys()[phase],
@@ -94,7 +97,7 @@ func compute(position_m: Vector2, velocity_m_s: Vector2, mass_kg: float, thrust_
 			"desired_vertical_speed_m_s": velocity_m_s.y,
 			"fuel_budget": boostback_fuel_budget,
 			"ballistic_forecast": ballistic_forecast,
-			"trajectory_fuel_budget": trajectory_fuel_budget,
+			"trajectory_fuel_budget": boostback_trajectory_budget,
 			"catch_ready": false,
 			"abort": false
 		}
@@ -136,6 +139,9 @@ func compute(position_m: Vector2, velocity_m_s: Vector2, mass_kg: float, thrust_
 
 	if altitude > landing_start_altitude:
 		phase = Phase.ENTRY
+		var entry_attitude_error := absf(wrapf(flight_path_angle - attitude_rad, -PI, PI))
+		var entry_attitude_turn_time := entry_attitude_error / maxf(0.1, attitude_rate_limit_rad_s)
+		trajectory_fuel_budget = FuelBudgetRef.evaluate_ballistic_terminal_budget(dry_mass_kg, propellant_kg, specific_impulse_s, thrust_n, available_engine_count, ballistic_forecast, Vector2(0.0, target_vertical_speed_m_s), catch_speed_m_s, target_downrange_m, catch_radius_m, entry_attitude_turn_time)
 		return {
 			"phase": Phase.keys()[phase],
 			"throttle": 0.0,
@@ -157,6 +163,7 @@ func compute(position_m: Vector2, velocity_m_s: Vector2, mass_kg: float, thrust_
 		phase = Phase.LANDING
 	else:
 		phase = Phase.TERMINAL
+	trajectory_fuel_budget = FuelBudgetRef.evaluate_ballistic_terminal_budget(dry_mass_kg, propellant_kg, specific_impulse_s, thrust_n, available_engine_count, ballistic_forecast, Vector2(0.0, target_vertical_speed_m_s), catch_speed_m_s, target_downrange_m, catch_radius_m, attitude_turn_time)
 	var landing_throttle: float = clampf(required.length() / max_acceleration, 0.0, 1.0)
 	# Rotate before lighting the recovery cluster; thrusting while facing away
 	# from the commanded braking vector wastes the remaining return propellant.
