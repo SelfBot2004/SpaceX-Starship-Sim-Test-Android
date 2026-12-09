@@ -1,3 +1,15 @@
+## LATEST HANDOVER — 2026-12-09, orbital ascent diagnostics and recovery budget correction
+
+- Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.
+- Latest code checkpoint: `4bd78ad3cceff8227f4a6d87d42b04642bf97b52`. Preceding commits in this work wave: `02168617abee1ff7b610f3a9cf34dc889108b89a` (orbital guidance diagnostics) and `7933e729bcc585ec27f76a418ba3e3e4d20bdc97` (regression assertions).
+- Apollo 16 source diagnosis: the S-II orbital guidance computes the required radial thrust component as `vertical_velocity_gain * (desired_vertical_speed - current_vertical_speed) + effective_radial_gravity`. At the failing trace state (altitude ~87 km, vertical speed ~1.16 km/s, horizontal speed ~1.81 km/s), this can become strongly negative. Since the flight model thrust vector is `(sin(attitude), cos(attitude))`, a negative radial component commands the vehicle to rotate below the local horizon and apply downward thrust. That explains the trajectory's severe vertical-speed reversal and descent by S-II cutoff. This is a controller feasibility problem: an ascent vehicle cannot generate downward radial thrust without pitching through the horizon. No controller behavior or NASA milestone was changed in this checkpoint.
+- Added diagnostic fields to non-prograde orbital-guidance results: requested horizontal acceleration, requested radial thrust acceleration/fraction, effective radial gravity after curvature, and `requires_retrograde_radial_thrust`. Added regression assertions in `qa/test_orbital_guidance.gd`. These expose when a guidance command asks an ascent vehicle for a physically retrograde radial thrust component; tests NOT RUN.
+- Starship/Super Heavy recovery code inspection found two references to undefined `braking_distance_from_horizontal`; corrected both to the already-calculated `horizontal_braking_distance` in the entry and landing terminal budget calls. This preserves the existing braking estimate and catch tolerances; it fixes the diagnostic call argument only.
+- No manual tests, Godot import, APK build/export, install or device QA were run. No CI result is yet available for checkpoint `4bd78ad`; refresh workflow status before claiming anything passed.
+- Saturn V issue #29 remains OPEN / NOT VALIDATED. Super Heavy issue #27 remains OPEN / NOT FIXED; the typo correction is not proof of catch feasibility. The previous Apollo failure evidence remains applicable until new CI provides updated results.
+- Next: implement an ascent-feasible radial guidance strategy that does not request negative radial thrust during powered ascent, with separate behavior for orbit-raising and circularisation. Preserve published Apollo event times and acceptance thresholds. Then continue Super Heavy powered-return/divert feasibility without changing catch limits.
+- No autonomous background work is guaranteed after app/session closure.
+
 ## LATEST HANDOVER — 2026-12-09, Apollo 16 CI trajectory diagnosis
 
 - Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.
