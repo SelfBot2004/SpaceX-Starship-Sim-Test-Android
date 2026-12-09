@@ -230,3 +230,9 @@ Starship/Super Heavy and Saturn V progress in coordinated tiered waves and must 
 ## 2026-12-09 — CI #1140 fixture correction
 
 - CI #1140 passed import and integrated flight execution but failed one stale post-TLI coast-step index in Vehicle Staging. Updated the test to the current 16-step plan. No Apollo integrated mission result is available yet.
+
+
+## 2026-12-09 — CI #1141 Apollo trajectory and relight diagnosis
+
+- CI #1141 reached the Apollo mission. S-IC/S-II ascent remained below the source-backed endpoint state; S-IVB cutoff occurred at112.8 km /7.04 km/s, below parking orbit. The coast decayed to ground.
+- The TLI restart event was logged but active thrust was0 N because planned cutoff engine indices were not cleared on restart. A focused fix and regression now clear planned cutoffs while preserving engine failures. NOT VERIFIED.

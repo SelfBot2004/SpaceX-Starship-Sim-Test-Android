@@ -115,9 +115,12 @@ func _run() -> void:
 	manual_restart_stack.stages.append(manual_restart_stage)
 	manual_restart_sim.configure_stage_stack(manual_restart_stack)
 	manual_restart_sim.step(0.1, 1.0, 0.0)
+	_check(manual_restart_sim.stack.cutoff_active_stage_engines([0], "manual_restart_test"), "Restartable stage accepts a planned engine-group cutoff")
 	manual_restart_sim.shutdown_active_stage()
 	manual_restart_sim.step(0.1, 0.5, 0.0)
 	_check(manual_restart_sim.vehicle.powered and manual_restart_sim.stack.active_stage().engine_restart_count == 1, "Manual throttle can perform a permitted restart and records its restart count")
+	_check(manual_restart_sim.stack.active_stage().active_engine_count() == 1 and is_equal_approx(manual_restart_sim.stack.active_stage().available_thrust_n(), 100000.0), "Restart reactivates planned-cutoff engines and restores available thrust")
+	_check(manual_restart_sim.stack.active_stage().cutoff_engine_indices.is_empty(), "Restart clears planned cutoff state without marking engines failed")
 	# Saturn V is an expendable three-stage vehicle: its Apollo profile must
 	# preserve the parking-orbit coast and the single S-IVB relight before TLI.
 	var saturn_plan = FlightPlanModel.new()

@@ -1,3 +1,15 @@
+## LATEST HANDOVER — 2026-12-09, S-IVB relight state correction
+
+- Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge/push to `main`.
+- Starting HEAD: `c67f15f31eb916e6ffcac8ba5c27acf6ebfac41e`. CI #1141 / run `48419955984` passed import, flight execution, vehicle staging, orbital mechanics, landing guidance, booster recovery guidance, dual catch tower and plan configuration tests; it reached and FAILED the Apollo integrated mission.
+- Exact Apollo trace: S-IC separation t=161.8 s, altitude63,471.4 m, horizontal2,320.3 m/s, vertical732.4 m/s. S-II separation t=559.6 s, altitude108,332.9 m, horizontal6,333.3 m/s, vertical33.5 m/s. S-IVB first-burn cutoff t=706.3 s, altitude112,803.9 m, horizontal7,038.2 m/s, vertical30.4 m/s, propellant75,022.3 kg. The 8,500.29 s coast decayed to ground.
+- At TLI restart the S-IVB still had75,022.3 kg propellant, but thrust was0 N and cutoff event `apollo16.s_ivb.tli_cutoff` was rejected. Root cause confirmed in code: `cutoff_engine_indices` persists after `restart_active_stage()`, so the restart event was logged without restoring the J-2's available thrust.
+- Current fix in this checkpoint: `VehicleStack.restart_active_stage()` clears planned cutoff indices, preserves failed-engine indices, and records reactivated engine indices/active count. Vehicle-staging regression now performs planned cutoff then restart and asserts thrust returns.
+- Remaining independent failure: S-IC/S-II ascent still misses NASA endpoint states; first-burn cutoff at706.21 s occurs at only112.8 km /7.04 km/s, below the172.914 km parking-orbit target. Do not relax timeline or target. The S-IC exponent0.5 experiment lowered separation altitude and improved horizontal speed but left S-II far below target; next tune gravity-turn shape using actual endpoint telemetry.
+- Previous CI #1141 run: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48419955984. Current checkpoint NOT AUTOMATED TESTED until new CI completes.
+- Do not change NASA event times, stage thrust/mass/propellant or acceptance thresholds. Issue #29 remains OPEN; #27 remains OPEN / NOT FIXED. After the Saturn fix, resume the paired Starship/Super Heavy recovery wave.
+- No manual Godot/APK/device tests were run. No autonomous background work is guaranteed.
+
 ## LATEST HANDOVER — 2026-12-09, CI #1140 vehicle-staging fixture correction
 
 - Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; do not merge/push to `main`.

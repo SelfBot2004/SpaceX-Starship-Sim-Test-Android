@@ -334,3 +334,13 @@ User requirement: every new AI session/context reset must read the live handover
 - Commit6eeaff69b974f14ec220bfb4e31c3546540d3d3d passed project import and the integrated flight-execution suite, including the new gravity-turn progression assertion.
 - CI #1140 / run48419633713 then failed one vehicle-staging assertion because the post-TLI coast duration was still read from step14; in the corrected 16-step Apollo plan it is step13, while spacecraft ejection is step14. Updated the assertion to the correct step.
 - The modular content registry/Apollo integrated mission did not run in #1140. New S-IC and S-IVB physics/timeline changes remain NOT AUTOMATED TESTED.
+
+
+## 2026-12-09 — S-IVB relight engine-state defect identified
+
+- CI #1141 / run48419955984 executed the Apollo mission test for the first time after the fixture corrections. It failed with two linked physical/state issues.
+- S-IC with exponent0.5 reached separation t=161.8 s at altitude63,471.4 m, horizontal speed2,320.3 m/s and vertical speed732.4 m/s. S-II separation t=559.6 s was altitude108,332.9 m, horizontal speed6,333.3 m/s and vertical speed33.5 m/s. The S-II insertion target was not achieved.
+- S-IVB first-burn cutoff correctly occurred at706.3 s with altitude112,803.9 m, horizontal speed7,038.2 m/s, vertical speed30.4 m/s and75,022.3 kg propellant. Coast start at716.3 s was not a viable parking orbit; the 8,500.29 s coast decayed to ground.
+- At TLI restart, 75,022.3 kg remained, but the scheduled TLI cutoff failed: planned engine cutoffs are stored persistently in `cutoff_engine_indices`, and `VehicleStack.restart_active_stage()` did not clear them. The restart event was recorded, but active thrust remained0 N. This is a confirmed engine lifecycle defect.
+- Fix in this checkpoint: restart clears planned cutoff state, preserves failed-engine state, and journals the reactivated engine indices/active count. Added a regression using a planned engine-group cutoff followed by restart and verifies available thrust is restored.
+- S-IC/S-II trajectory still needs tuning against NASA event endpoints. No stage mass, thrust, propellant, event time or acceptance criterion is changed. New restart fix is NOT AUTOMATED TESTED until CI.

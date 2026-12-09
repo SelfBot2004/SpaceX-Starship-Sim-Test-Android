@@ -199,3 +199,9 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 
 - [CI #1140 / 48419633713](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48419633713) passed import and integrated flight-execution tests, then failed one vehicle-staging assertion because the post-TLI coast duration was still checked at step14 instead of step13 in the 16-step Apollo plan. The spacecraft ejection event is step14.
 - Updated the coast-duration assertion. The modular content registry/Apollo mission did not run in #1140. Issue #29 remains OPEN.
+
+
+## CI #1141 — S-IVB relight engine-state defect
+
+- [CI #1141 / 48419955984](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48419955984) reached the Apollo mission. At S-IVB TLI restart,75,022.3 kg propellant remained but available thrust was0 N; the TLI cutoff event was rejected. Code inspection confirmed planned cutoff indices persisted across `restart_active_stage()`. New fix clears those indices on restart while retaining failed-engine indices, with a regression.
+- Independent ascent issue remains: S-IC separation63.47 km /2.32 km/s; S-II separation108.33 km /6.33 km/s; S-IVB first cutoff112.80 km /7.04 km/s. The parking orbit was not achieved and the coast decayed to ground. Issue #29 remains OPEN.

@@ -101,6 +101,11 @@ func restart_active_stage(throttle_command: float = 1.0) -> bool:
 		return false
 	if stage.engine_count <= 0 or stage.propellant_mass_kg <= 0.0:
 		return false
+	# A planned engine-group cutoff is a commanded shutdown, not an engine failure.
+	# A restartable stage must restore those engines while preserving failed-engine
+	# state; otherwise an S-IVB relight is recorded but produces zero thrust.
+	var reactivated_cutoff_indices: Array[int] = stage.cutoff_engine_indices.duplicate()
+	stage.cutoff_engine_indices.clear()
 	stage.engine_restart_count += 1
 	stage.engine_ignition_count += 1
 	stage.engines_ignited = true
@@ -109,6 +114,8 @@ func restart_active_stage(throttle_command: float = 1.0) -> bool:
 		"event": "ENGINE_RESTART",
 		"stage_id": stage.stage_id,
 		"restart_count": stage.engine_restart_count,
+		"reactivated_cutoff_engine_indices": reactivated_cutoff_indices,
+		"active_engine_count": stage.active_engine_count(),
 		"throttle": stage.throttle
 	})
 	return true

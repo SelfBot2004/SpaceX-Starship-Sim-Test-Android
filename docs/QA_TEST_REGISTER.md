@@ -380,3 +380,13 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 - Project import and integrated flight-execution tests PASSED, including the gravity-turn progression assertion and timed cutoff plan assertions.
 - Vehicle staging tests failed one assertion: the post-TLI coast duration was checked at step14 instead of step13 in the new 16-step plan. The spacecraft ejection event remains step14. Corrected the test index.
 - Apollo modular content/integrated mission test did not run. No APK export/device QA. Mission physics remains NOT VERIFIED.
+
+
+## 2026-12-09 — Android and QA Foundation #1141 — FAIL (Apollo trajectory and S-IVB relight)
+
+- Run: [CI #1141 / 48419955984](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48419955984), commitc67f15f31eb916e6ffcac8ba5c27acf6ebfac41e.
+- Import, integrated flight execution, vehicle staging, orbital mechanics, landing guidance, booster recovery guidance, dual catch tower and plan/configuration assertions passed.
+- Apollo mission report: S-IC separation t=161.8 s /63,471.4 m /2,320.3 m/s horizontal /732.4 m/s vertical; S-II separation t=559.6 s /108,332.9 m /6,333.3 m/s horizontal /33.5 m/s vertical. S-II target state not achieved.
+- S-IVB cutoff t=706.3 s /112,803.9 m /7,038.2 m/s horizontal /30.4 m/s vertical;75,022.3 kg propellant remained. The parking orbit decayed to ground during the8,500.29 s coast. At TLI restart, the stage retained propellant but available thrust was0 N and the scheduled TLI cutoff was rejected.
+- Root cause for zero TLI thrust: planned cutoff engine indices persisted across restart. Corrective stack change clears planned cutoffs on restart while retaining genuine failed-engine indices; regression added.
+- No full mission completion, APK export or device test. Mission remains FAILED/NOT VERIFIED.
