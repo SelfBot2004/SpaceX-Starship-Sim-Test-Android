@@ -197,3 +197,9 @@ User requirement: every new AI session/context reset must read the live handover
 - Apollo 16 plan now uses published S-IC separation altitude/velocity/time constraints, S-II partial insertion target 6,980 m/s at 174,161 m, parking orbit insertion at 172,914 m, TLI target 10,840 m/s, and post-TLI coast 4,796.68 s to CSM/LM ejection at 14,355.1 s.
 - Velocity targets convert NASA Earth-fixed values to the simulator's inertial horizontal frame by adding approximately 409 m/s for Earth rotation at Kennedy Space Center latitude. Event points are discrete references, not a continuous telemetry reconstruction.
 - Added flight-plan validation for minimum step duration, combined altitude/speed/duration completion checks, and regression assertions for the published event targets. Centre-engine cutoff schedule (S-IC 137.85 s; S-II 461.77 s) remains a documented next fidelity task, not yet implemented.
+
+
+## 2026-12-09 — CI #1100 stale Apollo TLI assertion
+
+- CI [#1100 / 48207580904](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48207580904) passed the handover gate, JSON configuration validation and project import. Flight-execution test then failed one stale assertion expecting 10,850 m/s for Apollo TLI. The NASA-aligned plan now targets 10,840 m/s.
+- Updated the regression assertion to check 10,840 m/s and prograde mode; added explicit 8,500.29 s parking-orbit coast and 4,796.68 s post-TLI ejection-coast checks. Content-registry, Apollo full mission and Starship E2E tests did not run in #1100.

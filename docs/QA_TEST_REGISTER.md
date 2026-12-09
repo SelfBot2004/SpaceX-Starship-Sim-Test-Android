@@ -248,3 +248,9 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 - Corrected parking-orbit coast: 8,500.29 s from orbit insertion at 716.21 s to S-IVB second ignition at 9,216.50 s. The previously used 9,217 s was mission elapsed time, not coast duration.
 - Updated S-IC separation constraints (69,094 m, 2,784 m/s inertial target, minimum 129.5 s in gravity-turn step), S-II partial insertion (174,161 m / 6,980 m/s), parking orbit altitude (172,914 m), TLI target (10,840 m/s), and post-TLI coast to CSM/LM ejection (4,796.68 s).
 - Added test assertions for the published mission profile and final ejection time. CI pending; no claim of mission pass.
+
+
+## CI #1100 — one stale Apollo TLI expectation
+
+- Run [#1100 / 48207580904](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48207580904): handover gate, JSON validation and Godot project import PASSED. Flight-execution test failed one outdated assertion expecting 10,850 m/s; plan target is now 10,840 m/s per NASA Apollo 16 event data.
+- Regression updated to check 10,840 m/s plus prograde-transfer mode, and to verify both corrected coast durations. No Saturn full-mission or Starship end-to-end QA ran in #1100.

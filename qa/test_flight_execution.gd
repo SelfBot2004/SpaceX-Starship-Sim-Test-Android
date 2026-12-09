@@ -99,7 +99,11 @@ func _run() -> void:
 		apollo_actions.append(str(apollo_step.get("action", "")))
 	_check(apollo_actions.has("SHUTDOWN_ACTIVE_STAGE") and apollo_actions.has("COAST") and apollo_actions.has("RESTART_ACTIVE_STAGE"), "Apollo mission includes S-IVB first cutoff, parking-orbit coast and TLI restart")
 	var apollo_tli_step: Dictionary = saturn_sim.flight_plan.steps.filter(func(item): return str(item.get("id", "")) == "trans_lunar_injection")[0]
-	_check(is_equal_approx(float(apollo_tli_step.get("target_horizontal_speed_m_s", 0.0)), 10850.0), "Apollo TLI profile uses its explicit prograde injection velocity target")
+	_check(is_equal_approx(float(apollo_tli_step.get("target_horizontal_speed_m_s", 0.0)), 10840.0) and bool(apollo_tli_step.get("prograde_transfer", true)), "Apollo TLI profile uses its NASA-aligned prograde injection velocity target")
+	var parking_coast_step: Dictionary = saturn_sim.flight_plan.steps.filter(func(item): return str(item.get("id", "")) == "parking_orbit_coast")[0]
+	var post_tli_coast_step: Dictionary = saturn_sim.flight_plan.steps.filter(func(item): return str(item.get("id", "")) == "post_tli_coast_to_spacecraft_ejection")[0]
+	_check(is_equal_approx(float(parking_coast_step.get("duration_s", 0.0)), 8500.29), "Apollo parking-orbit coast uses elapsed time from orbit insertion to TLI ignition")
+	_check(is_equal_approx(float(post_tli_coast_step.get("duration_s", 0.0)), 4796.68), "Apollo post-TLI coast waits for the CSM/LM ejection event")
 	_check(saturn_sim.stack.stages.size() == 4 and saturn_sim.stack.stages[0].engine_count == 5 and saturn_sim.stack.stages[1].engine_count == 5 and saturn_sim.stack.stages[2].engine_count == 1 and saturn_sim.stack.stages[3].stage_role == "payload", "Live Saturn V simulator stack preserves S-IC/S-II/S-IVB stage and engine order")
 	_check(is_equal_approx(saturn_sim.stack.total_mass_kg(), 2932280.97672141), "Live Saturn V launch mass includes all three fuelled stages, Instrument Unit and Apollo 16 spacecraft payload")
 	_check(saturn_sim.ignite_active_stage(1.0), "Saturn V S-IC can ignite through the shared simulator")

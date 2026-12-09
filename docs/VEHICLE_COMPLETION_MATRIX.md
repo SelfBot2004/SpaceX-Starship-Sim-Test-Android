@@ -147,3 +147,8 @@ Starship/Super Heavy and Saturn V progress in coordinated tiered waves and must 
 - Saturn V Apollo 16 plan now aligns to NASA-published event points: S-IC/S-II separation at 163.5 s; S-II/S-IVB separation around 560.5 s; parking orbit insertion at 716.21 s; TLI ignition at 9,216.50 s; CSM/LM ejection at 14,355.1 s.
 - Corrected the parking-orbit coast from the erroneous 9,217 s to 8,500.29 s. S-II partial insertion target is 6,980 m/s at 174,161 m; parking orbit altitude 172,914 m; TLI target 10,840 m/s.
 - Mission automation remains NOT VERIFIED pending CI. Planned centre-engine cutoff scheduling is still outstanding.
+
+
+## 2026-12-09 — CI #1100 test expectation correction
+
+- CI #1100 passed the handover gate, JSON configuration validation and project import. One flight-execution assertion still expected the old 10,850 m/s TLI target; updated to NASA-aligned 10,840 m/s and added coast-duration checks. Full Apollo mission and Starship recovery remain NOT VERIFIED.

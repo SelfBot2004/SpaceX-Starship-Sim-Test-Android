@@ -1,3 +1,12 @@
+## LATEST HANDOVER — 2026-12-09, CI #1100 stale assertion correction
+
+- Parent HEAD: [803d4f7](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/803d4f76ccdef07fba195b1ce42ce657a0d9ef6d), branch `development`.
+- CI [#1100 / 48207580904](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48207580904): handover gate PASSED; JSON QA configuration and project import PASSED. Flight execution test then failed only because an old assertion expected the former 10,850 m/s TLI target. The current NASA-aligned target is 10,840 m/s. The assertion is being updated to check both 10,840 m/s and prograde-transfer mode, with coast-duration assertions added. No content-registry, Apollo full mission or Starship end-to-end test ran in #1100.
+- #28 remains CLOSED after CI #1097 verified the SA-511 S-IC thrust/Isp runtime and atmosphere interpolation.
+- #29 remains OPEN. The Apollo 16 profile now uses the published S-IC/S-II separation altitude/speed/time constraints, S-II partial insertion at 6,980 m/s / 174,161 m, parking orbit at 172,914 m, 8,500.29 s parking coast, 10,840 m/s TLI, and 4,796.68 s post-TLI coast to CSM/LM ejection at 14,355.1 s. NASA timeline and propellant-use sources are in the reference dossier.
+- #27 remains OPEN. Focused booster guidance passed CI #1097, but the integrated Starship mission has not yet run. Ground-contact failure recording is gated on active recovery; E2E trace includes throttle and dynamic braking/attitude diagnostics.
+- Next: run CI on the assertion correction. If flight-execution passes, inspect the Apollo 16 mission report and then the Starship end-to-end result. Do not relax mission conditions without trajectory/mass evidence.
+
 ## LATEST HANDOVER — 2026-12-09, Apollo 16 timeline and trajectory correction
 
 - Parent HEAD: [08a672f](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/08a672fabbaacffc36950af99c9030a8d67a0ddc), branch `development`.
