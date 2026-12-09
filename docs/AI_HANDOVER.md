@@ -1,3 +1,12 @@
+## LATEST REPOSITORY STATE — 2026-12-09 01:00 UTC
+
+- Exact current branch HEAD before this handover checkpoint: [d722b45](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/d722b450aa2e982fda93fd41f012c64941cf432b), branch development.
+- Latest workflow on this exact HEAD: [CI #1091 / 48200631164](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48200631164), PENDING at last check. It includes the safe.directory fix for the handover gate. No result claimed.
+- Earlier run #1090 / 48200505714 is IN PROGRESS on older commit 761b1b8 and does not include the safe.directory fix. Do not use it to validate the fix.
+- Handover gate correction commit: [d722b45](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/d722b450aa2e982fda93fd41f012c64941cf432b). It adds the Actions workspace as a Git safe.directory before querying the changed-file list.
+- Actual mission blocker remains [#27](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/issues/27): CI #1088 executed the mission; Ship landed, booster ended at about 39.8 km downrange at ground level with zero propellant and no catch. Issue is OPEN / NOT FIXED.
+- Other unresolved issues: [#28](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/issues/28) S-IC thrust discrepancy; [#29](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/issues/29) Saturn V Apollo 16 executable mission.
+
 # Asterion AI Development Handover
 
 > **Mandatory entry point for every AI agent, coding assistant or developer taking over this repository.**

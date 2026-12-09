@@ -36,3 +36,8 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 | CI tooling failure | Root cause | Fix | Verification state |
 |---|---|---|---|
 | Handover gate failed before tests in CI #1089 | Git safe.directory rejected the checkout due to container UID mismatch | Gate script adds current workspace path as safe before git diff | Fix committed in next checkpoint; awaiting CI validation |
+
+
+## Latest handover gate status — 2026-12-09
+
+- Git safe.directory issue seen in CI #1089 was corrected in [d722b45](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/d722b450aa2e982fda93fd41f012c64941cf432b). CI #1091 is pending on that exact commit; not yet verified.

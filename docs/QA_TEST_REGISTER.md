@@ -181,3 +181,10 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 - Run [#1089 / 48200318550](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48200318550), commit d58c838: FAILED at the handover gate before project tests. Error: `fatal: detected dubious ownership in repository` (exit 128).
 - Root cause: Git safe.directory ownership check in the Godot container. Gate script updated to add the current workspace as safe before git diff. This correction has not yet been validated by CI.
 - Run #1090 / 48200505714 was queued on commit 761b1b8 and does not contain the correction.
+
+
+## 2026-12-09 — Handover gate safe-directory fix pending validation
+
+- Fix commit: d722b450aa2e982fda93fd41f012c64941cf432b.
+- Validation run: [#1091 / 48200631164](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48200631164), PENDING at checkpoint. No pass claimed.
+- CI #1090 is stale relative to the fix and must not be used as validation.

@@ -124,3 +124,10 @@ User requirement: every new AI session/context reset must read the live handover
 - CI #1089 / 48200318550 on d58c838 failed before tests in scripts/verify_ai_handover_gate.sh. Exact error: `fatal: detected dubious ownership in repository` (exit 128) because Godot CI executes inside a container under a different UID than checkout owner.
 - Root cause is Git safe.directory configuration, not the handover gate logic. Added `git config --global --add safe.directory "$PWD"` to the gate script, scoped to the Actions workspace.
 - CI #1090 / 48200505714 on 761b1b8 was queued before this correction. The correction is awaiting a new CI run; no gate pass claimed.
+
+
+## 2026-12-09 — Handover gate safe-directory fix committed
+
+- Commit [d722b45](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/d722b450aa2e982fda93fd41f012c64941cf432b) adds the Actions checkout workspace to Git safe.directory before the gate inspects commit changes.
+- CI #1091 / 48200631164 is pending on this exact commit. CI #1090 / 48200505714 is an older commit and does not validate the correction.
+- Issue #27 remains an actual end-to-end failure with the booster out of catch range and out of propellant; #28 and #29 remain open.
