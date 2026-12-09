@@ -142,3 +142,10 @@ User requirement: every new AI session/context reset must read the live handover
 - First correction in this checkpoint: compute a dynamic powered-braking window from vertical/horizontal stopping distance and attitude turn time; command attitude alignment before relighting; bound horizontal approach speed by time-to-ground and stopping distance; provide available 13-engine thrust to the guidance calculation while keeping engines off during ENTRY; report zero active engines when propellant is empty; stop and record un-caught ground contact instead of allowing post-impact sliding.
 - Added focused guidance regression cases and improved end-to-end trace sampling/ground-contact assertions. These are implementation changes only until CI executes them.
 - No runtime fuel quantity, engine thrust figure, catch radius, catch speed or acceptance tolerance was changed. No APK/device result is claimed.
+
+
+## 2026-12-09 — CI #1093 regression-fixture correction
+
+- Run [#1093 / 48204356187](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48204356187) on commit `2605817875400309ef1f514b998ab5d8fd2e3566` passed the handover gate and all earlier checks through orbital guidance. The new booster guidance test failed one assertion; all later test jobs were skipped.
+- The fixture supplied 28 km altitude while its own controller output calculated a landing start altitude near 25.6 km. It incorrectly expected LANDING while the test state was still above the computed threshold.
+- Corrected the fixture to 24 km. No recovery controller, vehicle parameter, fuel quantity, or acceptance threshold was changed in this correction. Full mission validation remains pending.

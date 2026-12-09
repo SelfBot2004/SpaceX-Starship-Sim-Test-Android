@@ -49,3 +49,9 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 - Root cause: fixed 5 km landing burn activation ignored actual braking distance/attitude turn time; horizontal target speed lacked a stopping-distance limit; ground contact was not terminally recorded.
 - Dynamic braking, attitude pre-alignment, horizontal stopping-speed cap and ground-contact failure telemetry are now implemented in the current code checkpoint; CI verification pending. Issue #27 remains OPEN.
 - CI #1092 also confirms the handover gate safe-directory correction: the gate passed on HEAD 5095bab.
+
+
+## CI #1093 — #27 controller regression fixture
+
+- CI #1093 failed one newly added focused guidance assertion because the test input was 28 km while the calculated braking threshold was ~25.6 km. The controller correctly remained in ENTRY for that state; the test fixture was corrected to 24 km.
+- No end-to-end test ran in #1093. Issue #27 remains OPEN and NOT FIXED.

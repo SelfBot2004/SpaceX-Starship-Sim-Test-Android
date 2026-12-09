@@ -27,7 +27,7 @@ func _run() -> void:
 	_check(str(entry_command.phase) == "ENTRY", "Booster transitions to entry phase")
 	var landing_command: Dictionary = guidance.compute(Vector2(20.0, 1000.0), Vector2(5.0, -20.0), 120000.0, 1200000.0)
 	_check(str(landing_command.phase) == "LANDING", "Booster transitions to landing phase")
-	var early_landing_command: Dictionary = guidance.compute(Vector2(14000.0, 28000.0), Vector2(-227.0, -1250.0), 414000.0, 29400000.0, -PI + 0.18, 0.45)
+	var early_landing_command: Dictionary = guidance.compute(Vector2(14000.0, 24000.0), Vector2(-227.0, -1250.0), 414000.0, 29400000.0, -PI + 0.18, 0.45)
 	_check(str(early_landing_command.phase) == "LANDING", "Booster arms powered braking from velocity and attitude stopping distance before the 5 km floor")
 	_check(float(early_landing_command.landing_start_altitude_m) > 20000.0, "High-energy descent computes a braking window above 20 km")
 	_check(float(early_landing_command.throttle) == 0.0 and absf(float(early_landing_command.attitude_alignment_error_rad)) > deg_to_rad(20.0), "Booster rotates to the landing burn vector before wasting propellant")

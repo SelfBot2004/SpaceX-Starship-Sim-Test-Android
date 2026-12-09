@@ -1,3 +1,11 @@
+## LATEST CHECKPOINT — 2026-12-09, post-CI #1093
+
+- Current code commit: [2605817](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/2605817875400309ef1f514b998ab5d8fd2e3566), branch `development`.
+- CI [#1093 / 48204356187](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48204356187) passed the handover gate, project/import/startup checks, flight model, integrated execution, vehicle staging, engine/gimbal, orbital mechanics, landing guidance and orbital guidance. It failed only the new booster recovery guidance test; later jobs were skipped.
+- The failed test fixture used y=28,000 m for a state whose calculated dynamic braking threshold was approximately 25,600 m. The test expected LANDING above its own calculated threshold. This is a fixture error, not evidence of an integrated-flight regression. The fixture is corrected to y=24,000 m, inside the computed braking window.
+- Commit 2605817's controller and end-to-end ground-contact changes are still UNVERIFIED; CI #1093 did not reach the end-to-end mission test.
+- Next: run the corrected focused test and full CI. Do not close #27 or claim a booster catch until the end-to-end assertion passes.
+
 ## LATEST REPOSITORY STATE — 2026-12-09 (active recovery fix checkpoint)
 
 - Branch: `development`; starting HEAD for this work: [5095bab](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/5095bab5f93496be9436c0bf728619b351fd5d2c).

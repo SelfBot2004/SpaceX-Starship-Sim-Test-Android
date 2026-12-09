@@ -197,3 +197,9 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 - End-to-end mission executed and failed Super Heavy tower catch / mission completion. Android debug APK export was skipped; no APK artifact was produced.
 - Trace: separation t=132.3 s, x=37,546.9 m, y=68,191 m, speed=1,720.17 m/s, propellant=400,550.1 kg. At t=200.1 s propellant=112,333.7 kg; t=300.1 s=109,697.2 kg; t=400.1 s altitude=78,330.9 m, velocity=[-227.0,-1,250.9] m/s, propellant=103,709.5 kg; t=500.1 s ground contact near x=-1,389.6 m, horizontal speed=94.1 m/s, propellant=6,964.6 kg; t=600.1 s propellant=0 kg. The later x≈39.8 km value was ground drift after contact.
 - New source diagnosis: fixed 5 km landing-burn activation and unbounded horizontal target velocity; no ground-contact failure state. New dynamic-braking correction and regression instrumentation are committed in the current checkpoint but NOT YET TESTED. Preserve this run as the pre-fix failure.
+
+
+## CI #1093 — dynamic-braking test fixture
+
+- Run [#1093 / 48204356187](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48204356187), commit `2605817875400309ef1f514b998ab5d8fd2e3566`: handover gate PASSED; all checks through orbital guidance PASSED; booster recovery guidance test FAILED one assertion; subsequent checks skipped.
+- The failing input altitude (28 km) was above the controller's calculated landing threshold (~25.6 km). The test expected LANDING too early. Fixture corrected to 24 km; rerun pending. This run does not validate the integrated booster recovery.
