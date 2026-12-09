@@ -605,7 +605,7 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 			booster_catch_ready = false
 			sample["booster_recovery_phase"] = booster_command.phase
 			sample["booster_active_engine_count"] = booster_active_engine_count
-		sample["booster_max_aerodynamic_deceleration_m_s2"] = booster_body.max_aerodynamic_deceleration_m_s2
+			sample["booster_max_aerodynamic_deceleration_m_s2"] = booster_body.max_aerodynamic_deceleration_m_s2
 			sample["booster_propellant_at_separation_kg"] = booster_propellant_at_separation_kg
 			sample["booster_throttle_command"] = booster_throttle
 			if guidance_catch_ready:
