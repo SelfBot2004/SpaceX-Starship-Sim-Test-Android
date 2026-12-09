@@ -103,3 +103,10 @@ Starship/Super Heavy and Saturn V progress in coordinated tiered waves and must 
 ## 2026-12-09 — Updated integrated recovery evidence
 
 - Super Heavy recovery remains FAILED / IN PROGRESS: CI #1088 executed the end-to-end mission; Ship landed, but booster ended at approximately 39,759 m downrange at ground level with zero propellant and no tower catch. Mission remained at BOOSTER_RECOVERY. See issue #27. This is stronger evidence than prior parser-only failure; it does not identify root cause yet.
+
+
+## 2026-12-09 — Super Heavy recovery diagnostic update
+
+- CI #1092 confirms the integrated recovery still FAILED before the new correction: booster reached ground near x=-1.39 km with approximately 94 m/s horizontal speed and residual propellant, then slid after contact. The old 39.8 km final position was post-impact drift.
+- Recovery controller's fixed 5 km relight and missing attitude/stopping-distance planning are now identified as the primary control defects. Dynamic braking and explicit ground-contact handling have been implemented but await CI.
+- Super Heavy return/catch remains FAILED / NOT AUTOMATED TESTED. Tower catch envelope is unchanged. Do not promote recovery status until the integrated test passes.

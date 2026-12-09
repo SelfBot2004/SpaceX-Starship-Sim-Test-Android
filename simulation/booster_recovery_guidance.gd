@@ -18,6 +18,10 @@ var catch_speed_m_s := 2.0
 var braking_acceleration_m_s2 := 16.0
 
 const FlightModelRef = preload("res://simulation/flight_model.gd")
+const MINIMUM_LANDING_BURN_ALTITUDE_M := 5000.0
+const BRAKING_MARGIN_FACTOR := 1.25
+const LANDING_ATTITUDE_ALIGNMENT_LIMIT_RAD := deg_to_rad(20.0)
+const MAX_HORIZONTAL_ACCELERATION_M_S2 := 12.0
 
 func configure_from_step(step: Dictionary) -> void:
 	reset(float(step.get("target_downrange_m", target_downrange_m)))
@@ -48,20 +52,26 @@ func configuration_data() -> Dictionary:
 		"boostback_velocity_tolerance_m_s": boostback_velocity_tolerance_m_s
 	}
 
+
 func reset(target_x_m: float = 0.0) -> void:
 	target_downrange_m = target_x_m
 	phase = Phase.BOOSTBACK
 
-func compute(position_m: Vector2, velocity_m_s: Vector2, mass_kg: float, thrust_n: float) -> Dictionary:
+
+func compute(position_m: Vector2, velocity_m_s: Vector2, mass_kg: float, thrust_n: float, attitude_rad: float = 0.0, attitude_rate_limit_rad_s: float = 0.45) -> Dictionary:
 	var altitude: float = maxf(0.0, position_m.y)
 	var horizontal_error: float = target_downrange_m - position_m.x
 	var radius: float = FlightModelRef.EARTH_RADIUS_M + altitude
 	var gravity: float = FlightModelRef.EARTH_MU / (radius * radius)
 	var vertical_discriminant: float = maxf(0.0, velocity_m_s.y * velocity_m_s.y + 2.0 * gravity * altitude)
 	var time_to_ground: float = maxf(1.0, (velocity_m_s.y + sqrt(vertical_discriminant)) / maxf(0.1, gravity))
-	var desired_horizontal_speed: float = clampf(horizontal_error / time_to_ground, -250.0, 250.0)
-	var horizontal_velocity_error: float = desired_horizontal_speed - velocity_m_s.x
 	var max_acceleration: float = maxf(0.1, thrust_n / maxf(1.0, mass_kg))
+	var max_horizontal_acceleration: float = maxf(1.0, minf(MAX_HORIZONTAL_ACCELERATION_M_S2, max_acceleration))
+	var horizontal_direction: float = 1.0 if horizontal_error > 0.0 else (-1.0 if horizontal_error < 0.0 else 0.0)
+	var time_limited_speed: float = absf(horizontal_error) / time_to_ground
+	var braking_limited_speed: float = sqrt(2.0 * max_horizontal_acceleration * absf(horizontal_error))
+	var desired_horizontal_speed: float = horizontal_direction * minf(250.0, minf(time_limited_speed, braking_limited_speed))
+	var horizontal_velocity_error: float = desired_horizontal_speed - velocity_m_s.x
 	var flight_path_angle: float = atan2(velocity_m_s.x, velocity_m_s.y)
 
 	# Boostback is a dedicated retrograde horizontal burn. Combining vertical
@@ -69,12 +79,12 @@ func compute(position_m: Vector2, velocity_m_s: Vector2, mass_kg: float, thrust_
 	if altitude > 50000.0 and absf(horizontal_velocity_error) > boostback_velocity_tolerance_m_s:
 		phase = Phase.BOOSTBACK
 		var requested_horizontal_acceleration: float = absf(horizontal_velocity_error) * boostback_velocity_gain
-		var throttle: float = clampf(requested_horizontal_acceleration / max_acceleration, 0.0, 1.0)
-		var pitch: float = -PI * 0.5 if horizontal_velocity_error < 0.0 else PI * 0.5
+		var boostback_throttle: float = clampf(requested_horizontal_acceleration / max_acceleration, 0.0, 1.0)
+		var boostback_pitch: float = -PI * 0.5 if horizontal_velocity_error < 0.0 else PI * 0.5
 		return {
 			"phase": Phase.keys()[phase],
-			"throttle": throttle,
-			"pitch_rad": pitch,
+			"throttle": boostback_throttle,
+			"pitch_rad": boostback_pitch,
 			"horizontal_error_m": horizontal_error,
 			"desired_horizontal_speed_m_s": desired_horizontal_speed,
 			"desired_vertical_speed_m_s": velocity_m_s.y,
@@ -82,10 +92,38 @@ func compute(position_m: Vector2, velocity_m_s: Vector2, mass_kg: float, thrust_
 			"abort": false
 		}
 
-	# With boostback complete, keep the body aligned to the ballistic velocity
-	# through entry. Generic airfoil lift is disabled on this booster until its
-	# grid-fin control surfaces have their own explicit force model.
-	if altitude > 5000.0:
+	# Calculate the powered-braking window from velocity, available acceleration
+	# and the time needed to rotate into the landing-burn vector. A fixed 5 km
+	# relight altitude is too late for a high-energy RTLS descent.
+	var braking_height: float = maxf(0.0, altitude - catch_altitude_m)
+	var desired_sink: float = -minf(maximum_sink_speed_m_s, sqrt(maxf(0.0, 2.0 * braking_acceleration_m_s2 * braking_height)))
+	if altitude <= catch_altitude_m:
+		desired_sink = maxf(desired_sink, target_vertical_speed_m_s)
+	var ax: float = clampf(horizontal_velocity_error * horizontal_gain, -MAX_HORIZONTAL_ACCELERATION_M_S2, MAX_HORIZONTAL_ACCELERATION_M_S2)
+	var ay: float = vertical_gain * (desired_sink - velocity_m_s.y)
+	var effective_gravity: float = gravity - velocity_m_s.x * velocity_m_s.x / radius
+	ay += effective_gravity
+	var required: Vector2 = Vector2(ax, ay)
+	var pitch: float = atan2(required.x, required.y)
+	var attitude_error: float = absf(wrapf(pitch - attitude_rad, -PI, PI))
+	var attitude_turn_time: float = attitude_error / maxf(0.1, attitude_rate_limit_rad_s)
+
+	var descending_speed: float = maxf(0.0, -velocity_m_s.y)
+	var speed_after_turn: float = descending_speed + gravity * attitude_turn_time
+	var vertical_speed_to_brake: float = maxf(0.0, speed_after_turn - maximum_sink_speed_m_s)
+	var net_vertical_deceleration: float = maxf(1.0, max_acceleration - gravity)
+	var vertical_braking_distance: float = vertical_speed_to_brake * vertical_speed_to_brake / (2.0 * net_vertical_deceleration)
+	var vertical_turn_distance: float = descending_speed * attitude_turn_time + 0.5 * gravity * attitude_turn_time * attitude_turn_time
+
+	var horizontal_direction_reversal: bool = velocity_m_s.x * desired_horizontal_speed < -0.01
+	var horizontal_speed_to_brake: float = absf(velocity_m_s.x) if horizontal_direction_reversal else maxf(0.0, absf(velocity_m_s.x) - absf(desired_horizontal_speed))
+	var horizontal_braking_distance: float = horizontal_speed_to_brake * horizontal_speed_to_brake / (2.0 * max_horizontal_acceleration)
+	var horizontal_turn_distance: float = absf(velocity_m_s.x) * attitude_turn_time
+	var braking_altitude_from_vertical: float = vertical_braking_distance * BRAKING_MARGIN_FACTOR + vertical_turn_distance + 1000.0
+	var braking_altitude_from_horizontal: float = horizontal_braking_distance * BRAKING_MARGIN_FACTOR + horizontal_turn_distance + 1000.0
+	var landing_start_altitude: float = maxf(MINIMUM_LANDING_BURN_ALTITUDE_M, maxf(braking_altitude_from_vertical, braking_altitude_from_horizontal))
+
+	if altitude > landing_start_altitude:
 		phase = Phase.ENTRY
 		return {
 			"phase": Phase.keys()[phase],
@@ -94,33 +132,35 @@ func compute(position_m: Vector2, velocity_m_s: Vector2, mass_kg: float, thrust_
 			"horizontal_error_m": horizontal_error,
 			"desired_horizontal_speed_m_s": desired_horizontal_speed,
 			"desired_vertical_speed_m_s": velocity_m_s.y,
+			"landing_start_altitude_m": landing_start_altitude,
+			"vertical_braking_distance_m": vertical_braking_distance,
+			"horizontal_braking_distance_m": horizontal_braking_distance,
+			"attitude_alignment_error_rad": attitude_error,
 			"catch_ready": false,
 			"abort": false
 		}
 
-	var ax: float = clampf(horizontal_velocity_error * horizontal_gain, -12.0, 12.0)
-	var braking_height: float = maxf(0.0, altitude - catch_altitude_m)
-	var desired_sink: float = -minf(maximum_sink_speed_m_s, sqrt(maxf(0.0, 2.0 * braking_acceleration_m_s2 * braking_height)))
-	if altitude <= catch_altitude_m:
-		desired_sink = maxf(desired_sink, target_vertical_speed_m_s)
-	var ay: float = vertical_gain * (desired_sink - velocity_m_s.y)
-	var effective_gravity: float = gravity - velocity_m_s.x * velocity_m_s.x / radius
-	ay += effective_gravity
-	var required: Vector2 = Vector2(ax, ay)
-	var throttle: float = clampf(required.length() / max_acceleration, 0.0, 1.0)
-	var pitch: float = atan2(required.x, required.y)
 	if altitude > catch_altitude_m:
 		phase = Phase.LANDING
 	else:
 		phase = Phase.TERMINAL
+	var landing_throttle: float = clampf(required.length() / max_acceleration, 0.0, 1.0)
+	# Rotate before lighting the recovery cluster; thrusting while facing away
+	# from the commanded braking vector wastes the remaining return propellant.
+	if attitude_error > LANDING_ATTITUDE_ALIGNMENT_LIMIT_RAD:
+		landing_throttle = 0.0
 	var catch_ready: bool = altitude <= catch_altitude_m and absf(horizontal_error) <= catch_radius_m and velocity_m_s.length() <= catch_speed_m_s
 	return {
 		"phase": Phase.keys()[phase],
-		"throttle": throttle,
+		"throttle": landing_throttle,
 		"pitch_rad": pitch,
 		"horizontal_error_m": horizontal_error,
 		"desired_horizontal_speed_m_s": desired_horizontal_speed,
 		"desired_vertical_speed_m_s": desired_sink,
+		"landing_start_altitude_m": landing_start_altitude,
+		"vertical_braking_distance_m": vertical_braking_distance,
+		"horizontal_braking_distance_m": horizontal_braking_distance,
+		"attitude_alignment_error_rad": attitude_error,
 		"catch_ready": catch_ready,
 		"abort": phase == Phase.ABORT
 	}

@@ -41,3 +41,11 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 ## Latest handover gate status — 2026-12-09
 
 - Git safe.directory issue seen in CI #1089 was corrected in [d722b45](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/d722b450aa2e982fda93fd41f012c64941cf432b). CI #1091 is pending on that exact commit; not yet verified.
+
+
+## CI #1092 — #27 root-cause evidence and pending correction
+
+- [CI #1092 / 48200707406](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48200707406) passed the handover gate and focused tests but failed the integrated booster catch. Trace shows first ground contact near x=-1.39 km at about 94 m/s horizontal speed with ~6.96 t propellant; subsequent 39.8 km position was ground sliding.
+- Root cause: fixed 5 km landing burn activation ignored actual braking distance/attitude turn time; horizontal target speed lacked a stopping-distance limit; ground contact was not terminally recorded.
+- Dynamic braking, attitude pre-alignment, horizontal stopping-speed cap and ground-contact failure telemetry are now implemented in the current code checkpoint; CI verification pending. Issue #27 remains OPEN.
+- CI #1092 also confirms the handover gate safe-directory correction: the gate passed on HEAD 5095bab.

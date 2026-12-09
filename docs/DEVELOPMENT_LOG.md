@@ -131,3 +131,14 @@ User requirement: every new AI session/context reset must read the live handover
 - Commit [d722b45](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/d722b450aa2e982fda93fd41f012c64941cf432b) adds the Actions checkout workspace to Git safe.directory before the gate inspects commit changes.
 - CI #1091 / 48200631164 is pending on this exact commit. CI #1090 / 48200505714 is an older commit and does not validate the correction.
 - Issue #27 remains an actual end-to-end failure with the booster out of catch range and out of propellant; #28 and #29 remain open.
+
+
+## 2026-12-09 — CI #1092 recovery trace diagnosis and first dynamic-braking correction
+
+- Starting HEAD: `5095bab5f93496be9436c0bf728619b351fd5d2c`, branch `development`.
+- CI [#1092 / 48200707406](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48200707406) passed the mandatory handover gate and all focused tests through entry guidance, then failed the end-to-end Super Heavy catch/mission-completion assertions. Android export was skipped.
+- Full report trace shows separation at t=132.3 s, x=37,546.9 m, y=68,191 m, speed=1,720.17 m/s and 400,550 kg propellant. At t=200.1 s booster propellant was 112,333.7 kg; at t=300.1 s 109,697.2 kg; at t=400.1 s altitude was 78,330.9 m, velocity [-227.0, -1,250.9] m/s and propellant 103,709.5 kg. At t=500.1 s the booster was at ground level near x=-1,389.6 m, horizontal velocity +94.1 m/s and 6,964.6 kg propellant. By t=600.1 s propellant was zero. The old ground clamp then allowed the un-caught booster to slide downrange, producing the misleading final x≈39.8 km.
+- Root cause in the current implementation: recovery entered zero-thrust ENTRY throughout 5–50 km and only armed the landing cluster at a fixed 5 km, without accounting for descent stopping distance or attitude reorientation time. Horizontal target speed also lacked a stopping-distance cap. Ground contact was not made a terminal failed-recovery state, and engine count could remain 13 after fuel depletion.
+- First correction in this checkpoint: compute a dynamic powered-braking window from vertical/horizontal stopping distance and attitude turn time; command attitude alignment before relighting; bound horizontal approach speed by time-to-ground and stopping distance; provide available 13-engine thrust to the guidance calculation while keeping engines off during ENTRY; report zero active engines when propellant is empty; stop and record un-caught ground contact instead of allowing post-impact sliding.
+- Added focused guidance regression cases and improved end-to-end trace sampling/ground-contact assertions. These are implementation changes only until CI executes them.
+- No runtime fuel quantity, engine thrust figure, catch radius, catch speed or acceptance tolerance was changed. No APK/device result is claimed.

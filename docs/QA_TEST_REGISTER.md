@@ -188,3 +188,12 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 - Fix commit: d722b450aa2e982fda93fd41f012c64941cf432b.
 - Validation run: [#1091 / 48200631164](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48200631164), PENDING at checkpoint. No pass claimed.
 - CI #1090 is stale relative to the fix and must not be used as validation.
+
+
+## 2026-12-09 — CI #1092 exact recovery failure trace
+
+- Run: [Android and QA Foundation #1092 / 48200707406](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48200707406), commit `5095bab5f93496be9436c0bf728619b351fd5d2c`, result FAILED.
+- Mandatory AI handover gate PASSED. Project verification, JSON configuration, import, startup, sprite/manifest, simulation contract, flight model, integrated execution, family profiles, staging, propulsion/gimbal, orbital mechanics/guidance, landing guidance, booster recovery guidance, catch tower, modular content, shared component/variant, aerodynamic and entry-guidance steps passed.
+- End-to-end mission executed and failed Super Heavy tower catch / mission completion. Android debug APK export was skipped; no APK artifact was produced.
+- Trace: separation t=132.3 s, x=37,546.9 m, y=68,191 m, speed=1,720.17 m/s, propellant=400,550.1 kg. At t=200.1 s propellant=112,333.7 kg; t=300.1 s=109,697.2 kg; t=400.1 s altitude=78,330.9 m, velocity=[-227.0,-1,250.9] m/s, propellant=103,709.5 kg; t=500.1 s ground contact near x=-1,389.6 m, horizontal speed=94.1 m/s, propellant=6,964.6 kg; t=600.1 s propellant=0 kg. The later x≈39.8 km value was ground drift after contact.
+- New source diagnosis: fixed 5 km landing-burn activation and unbounded horizontal target velocity; no ground-contact failure state. New dynamic-braking correction and regression instrumentation are committed in the current checkpoint but NOT YET TESTED. Preserve this run as the pre-fix failure.

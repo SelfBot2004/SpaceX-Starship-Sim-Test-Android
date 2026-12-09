@@ -35,6 +35,8 @@ var catch_towers = CatchTowerRegistryModel.new()
 var selected_booster_tower_id := CatchTowerRegistryModel.TOWER_2
 var selected_ship_tower_id := CatchTowerRegistryModel.TOWER_2
 var booster_caught := false
+var booster_ground_contact_seen := false
+var booster_impact_velocity_m_s := Vector2.ZERO
 var ship_caught := false
 var selected_rocket_id := "base.starship_super_heavy"
 var selected_vehicle_variant_id := ""
@@ -102,6 +104,8 @@ func configure_content(rocket_definition: Dictionary, launchpad_definition: Dict
 	detached_stage_bodies.clear()
 	booster_separated = false
 	booster_caught = false
+	booster_ground_contact_seen = false
+	booster_impact_velocity_m_s = Vector2.ZERO
 	ship_caught = false
 	booster_catch_ready = false
 	plan_running = false
@@ -255,6 +259,8 @@ func configure_stage_stack(new_stack = null) -> void:
 	booster_body = null
 	detached_stage_bodies.clear()
 	booster_caught = false
+	booster_ground_contact_seen = false
+	booster_impact_velocity_m_s = Vector2.ZERO
 	ship_caught = false
 	booster_catch_ready = false
 	last_recorded_stack_event_index = 0
@@ -587,16 +593,18 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 		var booster_throttle := 0.0
 		var booster_pitch := booster_body.attitude_rad
 		booster_active_engine_count = 0
-		if autopilot_enabled and booster_recovery_active and not manual_override:
+		if autopilot_enabled and booster_recovery_active and not manual_override and not booster_ground_contact_seen:
 			var booster_altitude := maxf(0.0, booster_body.position_m.y)
-			var compute_engine_count := 13 if booster_altitude > 50000.0 or booster_altitude <= 5000.0 else 0
+			# Give guidance the available 13-engine cluster thrust to calculate its
+			# braking window. The cluster is only commanded in powered recovery phases.
+			var compute_engine_count := mini(13, maxi(0, booster_total_engine_count))
 			var compute_thrust_fraction := float(compute_engine_count) / float(maxi(1, booster_total_engine_count))
-			var compute_thrust := booster_full_thrust_vacuum_n * compute_thrust_fraction
-			var booster_command: Dictionary = booster_recovery.compute(booster_body.position_m, booster_body.velocity_m_s, booster_body.total_mass_kg(), compute_thrust)
+			var compute_thrust := minf(booster_full_thrust_vacuum_n, booster_full_thrust_sea_level_n) * compute_thrust_fraction
+			var booster_command: Dictionary = booster_recovery.compute(booster_body.position_m, booster_body.velocity_m_s, booster_body.total_mass_kg(), compute_thrust, booster_body.attitude_rad, booster_body.attitude_rate_limit_rad_s)
 			booster_pitch = float(booster_command.pitch_rad)
 			var recovery_phase := str(booster_command.phase)
 			var requested_engine_count := 13 if recovery_phase == "BOOSTBACK" or recovery_phase == "LANDING" or recovery_phase == "TERMINAL" else 0
-			booster_active_engine_count = mini(requested_engine_count, maxi(0, booster_total_engine_count))
+			booster_active_engine_count = mini(requested_engine_count, maxi(0, booster_total_engine_count)) if booster_body.propellant_kg > 0.0 else 0
 			var active_thrust_fraction := float(booster_active_engine_count) / float(maxi(1, booster_total_engine_count))
 			booster_body.thrust_vacuum_n = booster_full_thrust_vacuum_n * active_thrust_fraction
 			booster_body.thrust_sea_level_n = booster_full_thrust_sea_level_n * active_thrust_fraction
@@ -616,9 +624,25 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 		else:
 			booster_body.thrust_vacuum_n = 0.0
 			booster_body.thrust_sea_level_n = 0.0
-		if not booster_caught:
+		if not booster_caught and not booster_ground_contact_seen:
 			for substep in range(simulation_substeps):
+				var previous_position := booster_body.position_m
+				var previous_velocity := booster_body.velocity_m_s
 				booster_body.step(dt, booster_throttle, booster_pitch, Vector2.ZERO, -1.0, 0.0, 0.0)
+				if previous_position.y > 0.0 and booster_body.position_m.y <= 0.0:
+					booster_ground_contact_seen = true
+					booster_impact_velocity_m_s = previous_velocity + booster_body.acceleration_m_s2 * dt
+					booster_body.velocity_m_s = Vector2.ZERO
+					booster_body.powered = false
+					booster_recovery_active = false
+					booster_active_engine_count = 0
+					stack.events.append({
+						"event": "SUPER_HEAVY_GROUND_CONTACT_BEFORE_CATCH",
+						"position_m": [booster_body.position_m.x, booster_body.position_m.y],
+						"impact_velocity_m_s": [booster_impact_velocity_m_s.x, booster_impact_velocity_m_s.y],
+						"propellant_kg": booster_body.propellant_kg
+					})
+					break
 	sample["autopilot_active"] = autopilot_enabled and (autopilot.mode != AutopilotModel.Mode.OFF or landing_guidance_active or orbital_guidance_active or entry_guidance_active or booster_recovery_active) and not manual_override
 	sample["autopilot_enabled"] = autopilot_enabled
 	sample["manual_control_active"] = bool(manual_input.get("throttle_active", false)) or bool(manual_input.get("pitch_trim_active", false)) or bool(manual_input.get("gimbal_active", false)) or absf(manual_roll_command) > 0.0001
@@ -661,6 +685,8 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 	sample["booster_active_engine_count"] = booster_active_engine_count
 	sample["booster_catch_ready"] = booster_catch_ready
 	sample["booster_caught"] = booster_caught
+	sample["booster_ground_contact"] = booster_ground_contact_seen
+	sample["booster_impact_velocity_m_s"] = [booster_impact_velocity_m_s.x, booster_impact_velocity_m_s.y]
 	sample["ship_caught"] = ship_caught
 	sample["booster_catch_tower"] = selected_booster_tower_id
 	sample["ship_catch_tower"] = selected_ship_tower_id
@@ -878,6 +904,8 @@ func _advance_plan_if_complete() -> void:
 				stop_plan()
 			else:
 				_apply_current_step()
+		elif booster_ground_contact_seen:
+			_fail_current_plan_step("BOOSTER_RECOVERY", "Super Heavy contacted the ground before an accepted tower catch")
 		return
 	if str(item.get("action", "")) == "ORBITAL_INSERTION":
 		var orbital_state: Dictionary = orbital_guidance.compute(vehicle.position_m.y, vehicle.velocity_m_s.x, vehicle.velocity_m_s.y, vehicle.total_mass_kg(), vehicle.thrust_vacuum_n)
@@ -939,6 +967,8 @@ func to_dict() -> Dictionary:
 		"selected_booster_tower_id": selected_booster_tower_id,
 		"selected_ship_tower_id": selected_ship_tower_id,
 		"booster_caught": booster_caught,
+		"booster_ground_contact_seen": booster_ground_contact_seen,
+		"booster_impact_velocity_m_s": [booster_impact_velocity_m_s.x, booster_impact_velocity_m_s.y],
 		"ship_caught": ship_caught,
 		"selected_rocket_id": selected_rocket_id,
 		"selected_vehicle_variant_id": selected_vehicle_variant_id,
@@ -1027,6 +1057,12 @@ func from_dict(data: Dictionary) -> bool:
 	if not catch_towers.towers.has(selected_ship_tower_id):
 		selected_ship_tower_id = CatchTowerRegistryModel.TOWER_2
 	booster_caught = bool(data.get("booster_caught", false))
+	booster_ground_contact_seen = bool(data.get("booster_ground_contact_seen", false))
+	var impact_velocity_data: Array = data.get("booster_impact_velocity_m_s", [0.0, 0.0])
+	if impact_velocity_data.size() == 2:
+		booster_impact_velocity_m_s = Vector2(float(impact_velocity_data[0]), float(impact_velocity_data[1]))
+	else:
+		booster_impact_velocity_m_s = Vector2.ZERO
 	ship_caught = bool(data.get("ship_caught", false))
 	selected_rocket_id = str(data.get("selected_rocket_id", "base.starship_super_heavy"))
 	selected_vehicle_variant_id = str(data.get("selected_vehicle_variant_id", ""))

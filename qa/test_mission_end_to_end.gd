@@ -29,11 +29,26 @@ func _run() -> void:
 	var step_transition_log: Array[Dictionary] = []
 	var last_plan_step := -1
 	var guidance_trace: Array[Dictionary] = []
+	var booster_separation_time_s := -1.0
+	var last_booster_phase := ""
+	var last_booster_altitude_m := -1.0
 	for tick in range(90000):
 		var sample: Dictionary = simulator.step(0.1)
 		last_sample = sample
-		if (tick % 1000 == 0 and simulator.booster_recovery_active) or (simulator.current_step_index >= 6 and tick % 100 == 0):
-			guidance_trace.append({"time_s": simulator.vehicle.simulation_time_s, "plan_step": simulator.current_step_index, "entry_phase": EntryGuidancePhaseName(simulator.entry_guidance.phase), "ship_altitude_m": simulator.vehicle.position_m.y, "ship_velocity_m_s": [simulator.vehicle.velocity_m_s.x, simulator.vehicle.velocity_m_s.y], "ship_attitude_rad": simulator.vehicle.attitude_rad, "ship_angular_velocity_rad_s": simulator.vehicle.angular_velocity_rad_s, "ship_propellant_kg": simulator.vehicle.propellant_kg, "ship_throttle": float(sample.get("control_commands", {}).get("throttle", -1.0)), "ship_pitch_command_rad": float(sample.get("control_commands", {}).get("pitch_rad", 0.0)), "booster_position_m": [simulator.booster_body.position_m.x, simulator.booster_body.position_m.y] if simulator.booster_body != null else [], "booster_velocity_m_s": [simulator.booster_body.velocity_m_s.x, simulator.booster_body.velocity_m_s.y] if simulator.booster_body != null else [], "booster_attitude_rad": simulator.booster_body.attitude_rad if simulator.booster_body != null else 0.0, "booster_angular_velocity_rad_s": simulator.booster_body.angular_velocity_rad_s if simulator.booster_body != null else 0.0, "booster_propellant_kg": simulator.booster_body.propellant_kg if simulator.booster_body != null else -1.0, "booster_recovery_phase": str(sample.get("booster_recovery_phase", "")), "booster_active_engine_count": int(sample.get("booster_active_engine_count", 0)), "orbital_apsides": sample.get("orbital_apsides", {}), "entry_guidance_active": simulator.entry_guidance_active})
+		if simulator.booster_separated and booster_separation_time_s < 0.0:
+			booster_separation_time_s = simulator.vehicle.simulation_time_s
+		var booster_altitude_for_trace: float = simulator.booster_body.position_m.y if simulator.booster_body != null else -1.0
+		var booster_phase_for_trace := str(sample.get("booster_recovery_phase", ""))
+		var crossed_recovery_altitude := false
+		for threshold_m in [50000.0, 25000.0, 15000.0, 10000.0, 5000.0, 1000.0, 50.0]:
+			if last_booster_altitude_m > threshold_m and booster_altitude_for_trace <= threshold_m:
+				crossed_recovery_altitude = true
+		var early_recovery_sample := simulator.booster_recovery_active and booster_separation_time_s >= 0.0 and simulator.vehicle.simulation_time_s - booster_separation_time_s <= 600.0 and tick % 100 == 0
+		if early_recovery_sample or (not booster_phase_for_trace.is_empty() and booster_phase_for_trace != last_booster_phase) or crossed_recovery_altitude:
+			guidance_trace.append({"time_s": simulator.vehicle.simulation_time_s, "plan_step": simulator.current_step_index, "entry_phase": EntryGuidancePhaseName(simulator.entry_guidance.phase), "ship_altitude_m": simulator.vehicle.position_m.y, "ship_velocity_m_s": [simulator.vehicle.velocity_m_s.x, simulator.vehicle.velocity_m_s.y], "ship_attitude_rad": simulator.vehicle.attitude_rad, "ship_angular_velocity_rad_s": simulator.vehicle.angular_velocity_rad_s, "ship_propellant_kg": simulator.vehicle.propellant_kg, "ship_throttle": float(sample.get("control_commands", {}).get("throttle", -1.0)), "ship_pitch_command_rad": float(sample.get("control_commands", {}).get("pitch_rad", 0.0)), "booster_position_m": [simulator.booster_body.position_m.x, simulator.booster_body.position_m.y] if simulator.booster_body != null else [], "booster_velocity_m_s": [simulator.booster_body.velocity_m_s.x, simulator.booster_body.velocity_m_s.y] if simulator.booster_body != null else [], "booster_attitude_rad": simulator.booster_body.attitude_rad if simulator.booster_body != null else 0.0, "booster_angular_velocity_rad_s": simulator.booster_body.angular_velocity_rad_s if simulator.booster_body != null else 0.0, "booster_propellant_kg": simulator.booster_body.propellant_kg if simulator.booster_body != null else -1.0, "booster_recovery_phase": booster_phase_for_trace, "booster_active_engine_count": int(sample.get("booster_active_engine_count", 0)), "booster_throttle_command": float(sample.get("booster_throttle_command", 0.0)), "booster_effective_thrust_n": simulator.booster_body.last_effective_thrust_n if simulator.booster_body != null else 0.0, "booster_ground_contact": simulator.booster_ground_contact_seen, "booster_impact_velocity_m_s": [simulator.booster_impact_velocity_m_s.x, simulator.booster_impact_velocity_m_s.y], "orbital_apsides": sample.get("orbital_apsides", {}), "entry_guidance_active": simulator.entry_guidance_active})
+		if booster_altitude_for_trace >= 0.0:
+			last_booster_altitude_m = booster_altitude_for_trace
+		last_booster_phase = booster_phase_for_trace
 		var phase := str(sample.get("phase", "UNKNOWN"))
 		orbital_guidance_seen = orbital_guidance_seen or bool(sample.get("orbital_guidance_active", false))
 		entry_guidance_seen = entry_guidance_seen or bool(sample.get("entry_guidance_active", false))
@@ -60,6 +75,8 @@ func _run() -> void:
 		if landed and simulator.booster_caught and not simulator.plan_running:
 			mission_complete = true
 			break
+		if simulator.booster_ground_contact_seen and not simulator.booster_caught:
+			break
 		if simulator.vehicle.propellant_kg <= 0.0 and simulator.vehicle.position_m.y > 0.5:
 			break
 	var booster_max_aero_deceleration: float = float(simulator.booster_body.max_aerodynamic_deceleration_m_s2) if simulator.booster_body != null else 0.0
@@ -77,6 +94,7 @@ func _run() -> void:
 	_check(booster_separation_speed_m_s >= 1700.0 and booster_separation_speed_m_s <= 1900.0, "Super Heavy separation speed matches the researched V1 RTLS profile")
 	_check(booster_propellant_at_separation_kg >= 265000.0, "Super Heavy retains the researched 265 t return-fuel budget at separation")
 	_check(booster_max_aero_deceleration >= 50.0, "Super Heavy entry reaches the researched greater-than-50 m/s² aerodynamic deceleration envelope")
+	_check(not simulator.booster_ground_contact_seen or simulator.booster_caught, "Super Heavy reaches an accepted tower catch before ground contact")
 	_check(booster_catch_seen and simulator.booster_caught, "Default mission completes Super Heavy tower catch")
 	_check(mission_complete, "Default mission waits for both Ship touchdown and Super Heavy catch before completion")
 	print("END_TO_END_MISSION_REPORT=" + JSON.stringify({
@@ -109,6 +127,8 @@ func _run() -> void:
 		"booster_position_m": [simulator.booster_body.position_m.x, simulator.booster_body.position_m.y] if simulator.booster_body != null else [],
 		"booster_velocity_m_s": [simulator.booster_body.velocity_m_s.x, simulator.booster_body.velocity_m_s.y] if simulator.booster_body != null else [],
 		"booster_caught": simulator.booster_caught,
+		"booster_ground_contact_seen": simulator.booster_ground_contact_seen,
+		"booster_impact_velocity_m_s": [simulator.booster_impact_velocity_m_s.x, simulator.booster_impact_velocity_m_s.y],
 		"booster_catch_tower_id": simulator.selected_booster_tower_id,
 		"booster_propellant_at_separation_kg": booster_propellant_at_separation_kg,
 		"booster_separation_altitude_m": booster_separation_altitude_m,
