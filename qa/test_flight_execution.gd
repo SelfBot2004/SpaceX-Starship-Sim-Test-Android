@@ -92,7 +92,7 @@ func _run() -> void:
 	_check(saturn_catalog.load_from_file(), "Saturn V runtime integration loads the researched vehicle catalogue")
 	var saturn_runtime: Dictionary = saturn_catalog.runtime_readiness("saturn.saturn_v")
 	var saturn_sim = Simulator.new()
-	_check(bool(saturn_runtime.get("ready", false)) and saturn_sim.configure_catalog_content("saturn.saturn_v", saturn_runtime, {"id": "saturn_test_pad", "spawn_position_m": [0.0, 0.0]}, "saturn.profile.apollo16_reference", [], {}), "Saturn V catalogue assembly configures the live flight simulator")
+	_check(bool(saturn_runtime.get("ready", false)) and saturn_sim.configure_catalog_content("saturn.saturn_v", saturn_runtime, {"id": "saturn_test_pad", "latitude_deg": 28.6084, "spawn_position_m": [0.0, 0.0]}, "saturn.profile.apollo16_reference", [], {}), "Saturn V catalogue assembly configures the live flight simulator")
 	_check(saturn_sim.flight_plan.plan_id == "saturn.apollo16_lunar_mission", "Saturn V Apollo 16 profile loads the dedicated lunar-injection plan")
 	var kennedy_rotation_speed := FlightModel.launch_site_rotation_speed_m_s(28.6084)
 	_check(absf(kennedy_rotation_speed - 408.7) < 1.0, "Kennedy launch-site rotation contributes approximately 409 m/s eastward inertial velocity")

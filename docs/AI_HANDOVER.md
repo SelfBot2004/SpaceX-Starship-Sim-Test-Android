@@ -1,3 +1,13 @@
+## LATEST HANDOVER — 2026-12-09, launch rotation fixture correction
+
+- Repository https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; no merge to main.
+- Earth rotation correction: FlightModel helper computes eastward inertial velocity from latitude; simulator applies it only when launchpad has `latitude_deg`. Kennedy LC-39A and Starbase Pads1/2 have latitudes. CI #1153 passed import and simulation contracts, then failed integrated flight execution because the synthetic `saturn_test_pad` fixture omitted latitude while asserting Kennedy velocity. Fixture now updated to latitude28.6084°. CI #1154 needed.
+- Apollo S-II profile altitude gain0.0025 (max validated0.005; radial target still capped250m/s) committed with the frame correction; integrated Apollo mission not yet reached in CI due earlier flight-execution fixture failure.
+- Pre-rotation Apollo trace: S-IC separation63.47km /2320m/s horizontal /732m/s vertical; S-II cutoff108.33km /6333m/s; S-IVB cutoff112.80km /7038m/s; parking coast decayed to ground. NASA endpoints S-II174.161km /6571m/s Earth-fixed, S-IVB cutoff172.908km /7400m/s Earth-fixed. New launch velocity ~408.7m/s at Kennedy should correct inertial-frame offset; S-II profile adjustment targets altitude shortfall.
+- Earlier CI #1146 typed Array fixture error fixed; workflow staging timeout60s and progress markers. CI #1149 missing FlightModelRef preload fixed. Do not claim tests pass until latest CI.
+- Next: run #1154, verify vehicle staging no hang, then integrated Apollo report. If S-II remains below target, tune gravity turn/radial profile based on trace; do not alter NASA event times or engine data. Require stable positive-periapsis parking orbit before coast, then TLI.
+- Starship/Super Heavy V1 still has unverified booster tower catch and zero-fuel ship landing; keep paired tiered development queued until Saturn's trajectory is reliable, then move to shared recovery refinements. Issues #29/#27 remain open.
+- No local Godot/APK/device test; CI only. No background wake-up.
 ## LATEST HANDOVER — 2026-12-09, launch frame + S-II profile corrections
 
 - Repository https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; do not merge to main.

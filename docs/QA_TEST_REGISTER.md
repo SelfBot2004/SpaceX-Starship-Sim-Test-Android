@@ -453,3 +453,8 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 ## 2026-12-09 — CI #1149 startup compile failure
 
 - Run [CI #1149 / 48424553569](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48424553569), commit2b100f5ac8e997468d3e00745e991a90faed5683, failed startup smoke: `FlightModelRef` was not declared in `flight_simulator.gd`. Added the missing preload constant. No simulation tests ran; follow-up CI required.
+
+
+## 2026-12-09 — CI #1153 synthetic launchpad fixture
+
+- Run [CI #1153 / 48425131425](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48425131425) passed import and simulation contracts; integrated flight execution failed only the new launch-rotation state assertion because its synthetic `saturn_test_pad` had no latitude metadata. Added Kennedy latitude28.6084° to the fixture. No mission trajectory tests ran in this CI.

@@ -408,3 +408,8 @@ User requirement: every new AI session/context reset must read the live handover
 
 - CI #1149 / run48424553569 failed startup smoke because the new launch-state initialisation referenced `FlightModelRef` without declaring the preload in `flight_simulator.gd`. The missing constant has now been added. No simulation tests ran in #1149.
 - The earlier FlightModel helper methods are preserved; the launch-site helper is additive. CI #1152 was superseded by this correction before completion.
+
+
+## 2026-12-09 — CI #1153 launch-rotation fixture correction
+
+- CI #1153 / run48425131425 compiled and passed simulation contracts, then integrated flight execution failed one new assertion: the synthetic Saturn test pad omitted `latitude_deg`, so it correctly retained legacy zero horizontal spawn velocity. Updated the fixture to specify Kennedy latitude28.6084°, matching the test's expectation. No Apollo mission run was reached in #1153.

@@ -250,3 +250,8 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 ## CI #1149 — missing FlightModel preload
 
 - Startup smoke failed because `flight_simulator.gd` referenced `FlightModelRef` without a preload declaration. Added `const FlightModelRef = preload("res://simulation/flight_model.gd")`. No simulation tests ran. Awaiting CI.
+
+
+## CI #1153 — launch rotation fixture omission
+
+- Integrated flight execution failed because synthetic `saturn_test_pad` had no latitude but the new test expected Kennedy's ~409m/s inertial rotation. Fixture now declares latitude28.6084°. Runtime behavior intentionally leaves unspecified launchpad latitude at zero for compatibility.
