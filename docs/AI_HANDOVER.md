@@ -1,3 +1,17 @@
+## LATEST HANDOVER — 2026-12-09, Super Heavy ballistic-descent forecast
+
+- Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.
+- Starting HEAD: `8d3e9215dcfa72bc2b8ce42ff897dc13675bfc4d`.
+- User instruction: development-only work; do not run tests, APK export, installation or device QA.
+- Implemented in this slice: `RecoveryFuelBudget.forecast_ballistic_descent()` integrates a short-horizon, fixed-step 2D ballistic forecast using the existing atmosphere density, drag model, Earth gravity and local-curvature terms. It uses the detached booster’s actual drag coefficient, reference area and mass. Guidance exposes predicted catch-altitude position/velocity, drag/gravity delta-v contributions and whether the forecast reaches catch altitude. Simulator includes it in booster telemetry.
+- Model boundary: BALLISTIC_2D_NO_THRUST. It excludes powered thrust, lift/grid-fin steering, changing attitude-dependent aerodynamics, wind and full trajectory optimisation. It is a diagnostic forecast, not a safe-divert or catch-feasibility decision.
+- Existing fuel-budget diagnostic includes actual dry mass, propellant, Isp, 13-engine recovery cluster thrust/count and ideal burn-duration estimate. It remains current-correction-only; no automatic abort or throttle gate.
+- Regression assertions added to `qa/test_booster_recovery_guidance.gd`; NOT RUN. Prior Saturn V engine-group implementation remains untested.
+- Issues: #27 OPEN / NOT FIXED; #29 OPEN / not mission-validated. Next: use the ballistic forecast and actual engine/burn budget to produce a trajectory-wide advisory feasibility estimate with landing reserve, then implement explicit catch wave-off/divert only after the model is validated.
+- Prior commits: Apollo engine sequencing [df8a71f](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/df8a71ff61139467ae5935f5f33a25e0d235a8dd); fuel-budget diagnostic [46cef23](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/46cef236b4bed40d743274c7aaca537ad5f72d3a); burn-time refinement [8d3e921](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/8d3e9215dcfa72bc2b8ce42ff897dc13675bfc4d).
+- Latest known Actions #1107 was IN PROGRESS on earlier docs checkpoint e74c3e0; refresh branch and workflow status after this push. No test result is claimed.
+- No background execution can be guaranteed after app/session closure.
+
 ## LATEST HANDOVER — 2026-12-09, Super Heavy fuel-budget burn-time refinement
 
 - Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.

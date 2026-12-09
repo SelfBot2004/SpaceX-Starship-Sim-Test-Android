@@ -4,6 +4,62 @@ extends RefCounted
 ## This is a diagnostic budget, not a full trajectory optimiser or a guarantee of catch feasibility.
 
 const STANDARD_GRAVITY_M_S2 := 9.80665
+const FlightModelRef = preload("res://simulation/flight_model.gd")
+
+## Short-horizon diagnostic forecast only: no thrust, no lift/grid-fin force and fixed vehicle drag properties.
+static func forecast_ballistic_descent(position_m: Vector2, velocity_m_s: Vector2, mass_kg: float, drag_coefficient: float, reference_area_m2: float, duration_s: float, catch_altitude_m: float = 50.0, segments: int = 16) -> Dictionary:
+	if not is_finite(position_m.x) or not is_finite(position_m.y) or not is_finite(velocity_m_s.x) or not is_finite(velocity_m_s.y):
+		return {"available": false, "reason": "NON_FINITE_STATE"}
+	if mass_kg <= 0.0 or drag_coefficient < 0.0 or reference_area_m2 <= 0.0 or duration_s <= 0.0 or catch_altitude_m < 0.0:
+		return {"available": false, "reason": "INVALID_FORECAST_INPUT"}
+	var forecast_position := position_m
+	var forecast_velocity := velocity_m_s
+	var drag_delta_v := Vector2.ZERO
+	var gravity_delta_v := Vector2.ZERO
+	var sample_count := clampi(segments, 8, 64)
+	var dt := duration_s / float(sample_count)
+	var elapsed_s := 0.0
+	var reached_catch_altitude := forecast_position.y <= catch_altitude_m
+	for sample_index in range(sample_count):
+		if reached_catch_altitude:
+			break
+		var altitude := maxf(0.0, forecast_position.y)
+		var radius := FlightModelRef.EARTH_RADIUS_M + altitude
+		var gravity := FlightModelRef.EARTH_MU / (radius * radius)
+		var speed := forecast_velocity.length()
+		var density := FlightModelRef.atmospheric_density_kg_m3(altitude)
+		var drag_acceleration := Vector2.ZERO
+		if speed > 0.001:
+			var drag_force := FlightModelRef.drag_force_n(density, speed, drag_coefficient, reference_area_m2)
+			drag_acceleration = -forecast_velocity / speed * drag_force / mass_kg
+		var gravity_acceleration := Vector2(0.0, -gravity)
+		var curvature_acceleration := Vector2(
+			-forecast_velocity.x * forecast_velocity.y / radius,
+			forecast_velocity.x * forecast_velocity.x / radius
+		)
+		drag_delta_v += drag_acceleration * dt
+		gravity_delta_v += gravity_acceleration * dt
+		forecast_velocity += (drag_acceleration + gravity_acceleration + curvature_acceleration) * dt
+		forecast_position.x += forecast_velocity.x * dt * FlightModelRef.EARTH_RADIUS_M / radius
+		forecast_position.y += forecast_velocity.y * dt
+		elapsed_s += dt
+		if forecast_position.y <= catch_altitude_m:
+			forecast_position.y = catch_altitude_m
+			reached_catch_altitude = true
+	return {
+		"available": true,
+		"model": "BALLISTIC_2D_NO_THRUST",
+		"reached_catch_altitude": reached_catch_altitude,
+		"predicted_position_m": [forecast_position.x, forecast_position.y],
+		"predicted_velocity_m_s": [forecast_velocity.x, forecast_velocity.y],
+		"predicted_speed_m_s": forecast_velocity.length(),
+		"predicted_downrange_m": forecast_position.x,
+		"drag_delta_v_m_s": [drag_delta_v.x, drag_delta_v.y],
+		"gravity_delta_v_m_s": [gravity_delta_v.x, gravity_delta_v.y],
+		"forecast_duration_s": elapsed_s,
+		"segments_used": sample_count
+	}
+
 
 static func evaluate(dry_mass_kg: float, propellant_kg: float, specific_impulse_s: float, requested_delta_v_m_s: float, available_thrust_n: float = 0.0, available_engine_count: int = 0) -> Dictionary:
 	if not is_finite(dry_mass_kg) or not is_finite(propellant_kg) or not is_finite(specific_impulse_s) or not is_finite(requested_delta_v_m_s) or not is_finite(available_thrust_n):

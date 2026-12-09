@@ -59,13 +59,14 @@ func reset(target_x_m: float = 0.0) -> void:
 	phase = Phase.BOOSTBACK
 
 
-func compute(position_m: Vector2, velocity_m_s: Vector2, mass_kg: float, thrust_n: float, attitude_rad: float = 0.0, attitude_rate_limit_rad_s: float = 0.45, dry_mass_kg: float = -1.0, propellant_kg: float = -1.0, specific_impulse_s: float = 0.0, available_engine_count: int = 0) -> Dictionary:
+func compute(position_m: Vector2, velocity_m_s: Vector2, mass_kg: float, thrust_n: float, attitude_rad: float = 0.0, attitude_rate_limit_rad_s: float = 0.45, dry_mass_kg: float = -1.0, propellant_kg: float = -1.0, specific_impulse_s: float = 0.0, available_engine_count: int = 0, drag_coefficient: float = 0.6, reference_area_m2: float = 80.0) -> Dictionary:
 	var altitude: float = maxf(0.0, position_m.y)
 	var horizontal_error: float = target_downrange_m - position_m.x
 	var radius: float = FlightModelRef.EARTH_RADIUS_M + altitude
 	var gravity: float = FlightModelRef.EARTH_MU / (radius * radius)
 	var vertical_discriminant: float = maxf(0.0, velocity_m_s.y * velocity_m_s.y + 2.0 * gravity * altitude)
 	var time_to_ground: float = maxf(1.0, (velocity_m_s.y + sqrt(vertical_discriminant)) / maxf(0.1, gravity))
+	var ballistic_forecast: Dictionary = FuelBudgetRef.forecast_ballistic_descent(position_m, velocity_m_s, mass_kg, drag_coefficient, reference_area_m2, time_to_ground, catch_altitude_m)
 	var max_acceleration: float = maxf(0.1, thrust_n / maxf(1.0, mass_kg))
 	var max_horizontal_acceleration: float = maxf(1.0, minf(MAX_HORIZONTAL_ACCELERATION_M_S2, max_acceleration))
 	var horizontal_direction: float = 1.0 if horizontal_error > 0.0 else (-1.0 if horizontal_error < 0.0 else 0.0)
@@ -91,6 +92,7 @@ func compute(position_m: Vector2, velocity_m_s: Vector2, mass_kg: float, thrust_
 			"desired_horizontal_speed_m_s": desired_horizontal_speed,
 			"desired_vertical_speed_m_s": velocity_m_s.y,
 			"fuel_budget": boostback_fuel_budget,
+			"ballistic_forecast": ballistic_forecast,
 			"catch_ready": false,
 			"abort": false
 		}
@@ -144,6 +146,7 @@ func compute(position_m: Vector2, velocity_m_s: Vector2, mass_kg: float, thrust_
 			"horizontal_braking_distance_m": horizontal_braking_distance,
 			"attitude_alignment_error_rad": attitude_error,
 			"fuel_budget": landing_fuel_budget,
+			"ballistic_forecast": ballistic_forecast,
 			"catch_ready": false,
 			"abort": false
 		}
@@ -170,6 +173,7 @@ func compute(position_m: Vector2, velocity_m_s: Vector2, mass_kg: float, thrust_
 		"horizontal_braking_distance_m": horizontal_braking_distance,
 		"attitude_alignment_error_rad": attitude_error,
 		"fuel_budget": landing_fuel_budget,
+		"ballistic_forecast": ballistic_forecast,
 		"catch_ready": catch_ready,
 		"abort": phase == Phase.ABORT
 	}
