@@ -1,3 +1,14 @@
+## LATEST HANDOVER — 2026-12-09, current recovery and Apollo checkpoint
+
+- Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.
+- Starting HEAD: `761eee294c101e3dee7490cbefa3179fe360f9fe`.
+- Super Heavy: advisory fuel model now includes actual mass/propellant, conservative lower sea-level/vacuum Isp, available 13-engine recovery thrust/count, estimated burn duration, and bounded ballistic no-thrust forecast. Terminal budget compares propellant and ideal burn time to the forecast descent window; it explicitly excludes attitude turn time and does not prove position/catch feasibility. No control gating/abort/fuel/tolerance change.
+- Apollo 16: timed cutoff, separation, ignition, S-IVB cutoff/restart and spacecraft ejection events are attached to the Apollo lunar plan. Earth-orbit test plan remains untimed. Delayed ignition holds manual throttle at zero. Coast final frame preserves configured 200 substeps while shortening per-substep dt.
+- Automatic CI #1114/#1117 failed in integrated flight execution on the older coast implementation; failure was the established 200-substep coast assertion. Corrected in [761eee2](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/761eee294c101e3dee7490cbefa3179fe360f9fe) by keeping 200 substeps and shortening dt. Do not rerun manually; await any automatic CI result.
+- CI #1113 failed in modular content registry tests and remains undiagnosed. No manual tests/build/APK/device QA run.
+- Issues #27 and #29 remain OPEN. Next: continue recovery feasibility and Apollo mission implementation; later run the paired vehicle QA batch.
+- User asked for development that does not need testing; tests remain deferred. No autonomous background work can be guaranteed after app/session closure.
+
 ## LATEST HANDOVER — 2026-12-09, coast substep compatibility correction
 
 - Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.

@@ -60,7 +60,7 @@ static func forecast_ballistic_descent(position_m: Vector2, velocity_m_s: Vector
 		"drag_delta_v_m_s": [drag_delta_v.x, drag_delta_v.y],
 		"gravity_delta_v_m_s": [gravity_delta_v.x, gravity_delta_v.y],
 		"forecast_duration_s": elapsed_s,
-		"forecast_horizon_truncated": duration_s > forecast_horizon_s,
+		"forecast_horizon_truncated": duration_s > forecast_horizon_s and not reached_catch_altitude,
 		"segments_used": sample_count
 	}
 
@@ -114,6 +114,8 @@ static func evaluate_ballistic_terminal_budget(dry_mass_kg: float, propellant_kg
 	budget["scope"] = "BALLISTIC_TERMINAL_VELOCITY_LOWER_BOUND"
 	if str(budget.get("status", "")) == "UNAVAILABLE":
 		budget["status"] = "UNAVAILABLE"
+	elif available_thrust_n <= 0.0:
+		budget["status"] = "NO_AVAILABLE_RECOVERY_THRUST"
 	elif not propellant_feasible:
 		budget["status"] = "INSUFFICIENT_PROPELLANT_FOR_TERMINAL_VELOCITY_LOWER_BOUND"
 	elif not burn_window_feasible:
