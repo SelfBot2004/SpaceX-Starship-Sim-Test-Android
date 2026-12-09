@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
+
+# Godot CI runs inside a container with a different UID from the checkout owner.
+# Mark only the workspace supplied by Actions as safe before querying git metadata.
+git config --global --add safe.directory "$PWD"
 required_files=(AGENTS.md docs/AI_HANDOVER.md docs/AI_INSTRUCTIONS.md docs/DEVELOPMENT_PLAN.md docs/DEVELOPMENT_LOG.md docs/QA_TEST_REGISTER.md docs/VEHICLE_COMPLETION_MATRIX.md docs/ISSUE_REGISTER.md)
 for file in "${required_files[@]}"; do
   if [[ ! -s "$file" ]]; then echo "HANDOVER GATE FAILED: missing or empty $file" >&2; exit 1; fi

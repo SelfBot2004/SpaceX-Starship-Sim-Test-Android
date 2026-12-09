@@ -117,3 +117,10 @@ User requirement: every new AI session/context reset must read the live handover
 - Actual report: Ship landed; mission_complete=false; plan_running=true at step 7 BOOSTER_RECOVERY. Booster final position approximately [39,759 m, 0 m], propellant 0 kg, velocity approximately [0.99 m/s, 0 m/s], recovery phase TERMINAL, active engine count 13 despite empty tanks. Run URL: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48198887650.
 - Updated issue #27 with exact evidence. Root-cause hypothesis is booster downrange targeting/boostback and fuel budget; this is not yet established. Next action is bounded inspection of report generation and booster guidance inputs/trajectory before changing physics.
 - Current CI #1089 / run 48200318550 on d58c838 is in progress and contains the handover gate; no result claimed.
+
+
+## 2026-12-09 — Handover CI gate environment fix
+
+- CI #1089 / 48200318550 on d58c838 failed before tests in scripts/verify_ai_handover_gate.sh. Exact error: `fatal: detected dubious ownership in repository` (exit 128) because Godot CI executes inside a container under a different UID than checkout owner.
+- Root cause is Git safe.directory configuration, not the handover gate logic. Added `git config --global --add safe.directory "$PWD"` to the gate script, scoped to the Actions workspace.
+- CI #1090 / 48200505714 on 761b1b8 was queued before this correction. The correction is awaiting a new CI run; no gate pass claimed.

@@ -31,3 +31,8 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 - #27: CI #1088 is a reproduced gameplay failure. Ship touchdown true; booster at approx 39,759 m downrange at ground level, propellant 0 kg, no tower catch; mission remains waiting at BOOSTER_RECOVERY. Issue body contains full observed values and run link. NOT FIXED.
 - #28 and #29 remain open without new verification evidence.
 - Handover gate implementation commit: d58c838. CI #1089 is the first run exercising it and was still in progress at this checkpoint.
+
+
+| CI tooling failure | Root cause | Fix | Verification state |
+|---|---|---|---|
+| Handover gate failed before tests in CI #1089 | Git safe.directory rejected the checkout due to container UID mismatch | Gate script adds current workspace path as safe before git diff | Fix committed in next checkpoint; awaiting CI validation |

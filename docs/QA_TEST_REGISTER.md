@@ -174,3 +174,10 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 - Report: Ship landed true; mission_complete false; plan still running at step 7 BOOSTER_RECOVERY; booster catch false. Booster at approximately [39,759 m, 0 m], propellant 0 kg, velocity approximately [0.99 m/s, 0 m/s], phase TERMINAL, engine count 13. This indicates it reached ground about 39.8 km from catch towers after propellant depletion; root cause not yet proven.
 - Issue #27 updated with telemetry. No fix applied yet. Keep failure history and issue open.
 - CI #1089 / run 48200318550 on d58c838 was IN PROGRESS at checkpoint; it is the first run to include the new mandatory handover gate.
+
+
+## 2026-12-09 — CI #1089 handover gate environment failure
+
+- Run [#1089 / 48200318550](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48200318550), commit d58c838: FAILED at the handover gate before project tests. Error: `fatal: detected dubious ownership in repository` (exit 128).
+- Root cause: Git safe.directory ownership check in the Godot container. Gate script updated to add the current workspace as safe before git diff. This correction has not yet been validated by CI.
+- Run #1090 / 48200505714 was queued on commit 761b1b8 and does not contain the correction.

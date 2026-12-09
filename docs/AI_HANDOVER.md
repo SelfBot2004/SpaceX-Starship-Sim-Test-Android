@@ -55,6 +55,21 @@ Do not treat chat summaries, saved memory, earlier context windows or a previous
 - Update docs/ISSUE_REGISTER.md on issue creation, status change, fix, verification or closure. The register is an index; GitHub issue threads hold full history.
 - Handover must list active/blocking issue numbers and URLs, what is fixed but unverified, and what has actually been verified. Never silently drop an issue.
 
+## CURRENT CHECKPOINT — 2026-12-09 00:58 UTC
+
+- Repository branch: development
+- Current source HEAD before this checkpoint commit: [761b1b8](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/761b1b87cae652e642162b1a5ff8e89306b7f582)
+- Latest CI: [#1090 / 48200505714](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48200505714), queued on 761b1b8. It does not contain the safe.directory correction below.
+- CI #1089 / [48200318550](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48200318550) FAILED at the new handover gate before tests. Exact root cause: Git inside the Godot container refused the checkout as dubious ownership (exit 128). The gate script now marks only GITHUB_WORKSPACE/PWD as a safe directory before using git diff. This is a CI environment compatibility fix, not a product test result.
+- CI #1088 / [48198887650](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48198887650) executed the full end-to-end mission script but FAILED the mission completion assertion. Ship landed; booster ended at approximately [39,759 m, 0 m], propellant 0 kg, velocity approximately [0.99 m/s, 0 m/s], recovery phase TERMINAL; no catch; plan remains at BOOSTER_RECOVERY. Issue [#27](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/issues/27) contains full evidence and remains OPEN.
+- Open issues: [#27](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/issues/27), [#28](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/issues/28), [#29](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/issues/29).
+
+### Next actions
+1. Validate the safe-directory gate correction in the first CI run on the new commit. Do not re-run #1089 unchanged.
+2. Investigate #27 with one bounded read of booster recovery guidance, end-to-end report builder and final telemetry around boostback/terminal transition. Root cause is not yet established; do not change fuel, throttle or catch limits yet.
+3. Add a regression test for the observed empty-propellant/ground-level/downrange miss once the failing transition is identified.
+4. Continue Saturn V #29 in parallel; do not change S-IC thrust until #28 is resolved.
+
 ## CURRENT VERIFIED CHECKPOINT — 2026-12-09 00:52 UTC
 
 - Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android
