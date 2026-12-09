@@ -98,3 +98,8 @@ Starship/Super Heavy and Saturn V progress in coordinated tiered waves and must 
 - Starship/Super Heavy integrated return/catch: OPEN #27. Guidance unit tests are not proof of a successful physical tower catch.
 - Saturn V SA-511 S-IC thrust reconciliation: OPEN #28. Existing runtime value is not silently altered pending source-condition review.
 - Saturn V Apollo 16 stage assembly and executable mission: OPEN #29. Plan assertions and reference dossier exist but are not yet CI-validated or a complete mission.
+
+
+## 2026-12-09 — Updated integrated recovery evidence
+
+- Super Heavy recovery remains FAILED / IN PROGRESS: CI #1088 executed the end-to-end mission; Ship landed, but booster ended at approximately 39,759 m downrange at ground level with zero propellant and no tower catch. Mission remained at BOOSTER_RECOVERY. See issue #27. This is stronger evidence than prior parser-only failure; it does not identify root cause yet.

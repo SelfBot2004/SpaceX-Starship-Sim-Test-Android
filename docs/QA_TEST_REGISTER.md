@@ -165,3 +165,12 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 - GitHub #29: Saturn V Apollo 16 stage/mission implementation and test coverage remain unvalidated by a successful current-HEAD CI run.
 - Historical fixes: c2d8cd1 corrected simulator telemetry indentation; faf3dc2 corrected end-to-end test type inference. Preserve original failure history; no passing result is inferred.
 - Session-start handover gate and issue tracking policy added. No gameplay test was executed by this policy change.
+
+
+## 2026-12-09 — CI #1088 end-to-end mission executed and failed
+
+- Run: [#1088 / 48198887650](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48198887650); commit 6e849f3; result FAILED.
+- The end-to-end script compiled and executed. Final acceptance assertion failed: default mission requires both Ship touchdown and Super Heavy catch before completion.
+- Report: Ship landed true; mission_complete false; plan still running at step 7 BOOSTER_RECOVERY; booster catch false. Booster at approximately [39,759 m, 0 m], propellant 0 kg, velocity approximately [0.99 m/s, 0 m/s], phase TERMINAL, engine count 13. This indicates it reached ground about 39.8 km from catch towers after propellant depletion; root cause not yet proven.
+- Issue #27 updated with telemetry. No fix applied yet. Keep failure history and issue open.
+- CI #1089 / run 48200318550 on d58c838 was IN PROGRESS at checkpoint; it is the first run to include the new mandatory handover gate.

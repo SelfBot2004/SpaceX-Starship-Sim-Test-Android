@@ -55,6 +55,25 @@ Do not treat chat summaries, saved memory, earlier context windows or a previous
 - Update docs/ISSUE_REGISTER.md on issue creation, status change, fix, verification or closure. The register is an index; GitHub issue threads hold full history.
 - Handover must list active/blocking issue numbers and URLs, what is fixed but unverified, and what has actually been verified. Never silently drop an issue.
 
+## CURRENT VERIFIED CHECKPOINT — 2026-12-09 00:52 UTC
+
+- Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android
+- Branch: development
+- Current policy/handover commit: [d58c838](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/d58c83814ce7505084b2d42ee17dea52a6551718)
+- Latest CI at this checkpoint: [#1089 / 48200318550](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48200318550), commit d58c838, IN PROGRESS. This run includes the new handover gate; do not claim it passed until completion.
+- Most important new evidence: [CI #1088 / 48198887650](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48198887650), commit 6e849f3, FAILED in the actual end-to-end mission assertion. The test now compiled and ran. Ship touchdown succeeded, but Super Heavy did not catch; the mission remained at step 7 BOOSTER_RECOVERY.
+- Final observed booster state at about simulation t=9000 s: position approximately [39,759 m, 0 m], propellant 0 kg, velocity approximately [0.99 m/s, 0 m/s], phase TERMINAL. Active engine count still reported 13 despite no propellant. Ship was landed at near-zero speed. This is a real integrated recovery failure, not a parser failure.
+- GitHub issue [#27](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/issues/27) has been updated with this exact telemetry and remains OPEN / NOT FIXED.
+- Other open issues: [#28](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/issues/28) Saturn V S-IC thrust discrepancy; [#29](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/issues/29) Saturn V Apollo 16 assembly and executable mission.
+- Handover gate and issue lifecycle policy are implemented in [d58c838](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/d58c83814ce7505084b2d42ee17dea52a6551718): live-file session-entry rule in AGENTS/instructions/handover, CI script requires docs/AI_HANDOVER.md changed in every pushed commit/PR, and PR template requires read attestation. CI cannot prove semantic reading, but it blocks a pushed commit/PR that leaves handover untouched.
+
+### Immediate next task — do not loop
+
+1. Inspect CI #1089 once when complete to validate the new handover gate. If it fails, inspect its exact failing step and fix only that.
+2. For issue #27, inspect the existing end-to-end report generation and booster recovery telemetry path; derive why boostback leaves ~39.8 km downrange and why propellant is exhausted before catch. Use one bounded source/test investigation, then add a targeted telemetry/regression test before altering guidance/fuel logic.
+3. Keep issue #27 open until an actual catch is reported by CatchTowerRegistry and mission completion passes. Do not change tower tolerances or fabricate a catch.
+4. Continue Saturn V issue #29 independently; reconcile #28 before changing S-IC thrust.
+
 ## CURRENT SESSION CHECKPOINT — 2026-12-09 00:45 UTC
 
 **This checkpoint supersedes older session-state sections below.**

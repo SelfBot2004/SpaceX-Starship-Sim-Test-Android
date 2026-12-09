@@ -2,11 +2,11 @@
 
 Durable issue index. GitHub issue threads contain full diagnosis, evidence, fix history and acceptance checklist. Search GitHub before creating a new issue. Never remove historical rows; mark RESOLVED with verified fix commit and CI run.
 
-Updated: 2026-12-09
+Updated: 2026-12-09 (CI #1088 evidence appended)
 
 | Issue | Status | Area | Current state / next action |
 |---|---|---|---|
-| [#27](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/issues/27) | OPEN — BLOCKED | Starship/Super Heavy recovery | Parser defect fixed in faf3dc2; end-to-end mission must execute and actual tower catch be evidenced. |
+| [#27](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/issues/27) | OPEN — BLOCKED | Starship/Super Heavy recovery | Parser defect fixed in faf3dc2; CI #1088 now executes the mission but records booster at [39,759 m, 0 m], 0 kg propellant and no catch; root cause investigation is next. |
 | [#28](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/issues/28) | OPEN — RESEARCH | Saturn V SA-511 S-IC thrust | Reconcile runtime 38.881905 MN against NASA press-kit 34.357 MN at liftoff. Do not change runtime until conditions are resolved. |
 | [#29](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/issues/29) | OPEN — IN PROGRESS | Saturn V Apollo 16 mission | Validate stage assembly and plan QA, then execute ascent, parking orbit, S-IVB restart, TLI and payload separation. |
 
@@ -24,3 +24,10 @@ Updated: 2026-12-09
 3. On fix commit, record root cause, commit URL, files and regression test. Mark FIXED — AWAITING VERIFICATION, not closed.
 4. After acceptance passes, record exact CI run/commit/result, update QA and vehicle matrix, and close only when all criteria are met.
 5. On regression, reopen or create a linked issue and preserve prior fix/pass history.
+
+
+## Latest evidence update — 2026-12-09
+
+- #27: CI #1088 is a reproduced gameplay failure. Ship touchdown true; booster at approx 39,759 m downrange at ground level, propellant 0 kg, no tower catch; mission remains waiting at BOOSTER_RECOVERY. Issue body contains full observed values and run link. NOT FIXED.
+- #28 and #29 remain open without new verification evidence.
+- Handover gate implementation commit: d58c838. CI #1089 is the first run exercising it and was still in progress at this checkpoint.

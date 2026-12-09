@@ -109,3 +109,11 @@ Chronological project record. **Append new entries; do not erase or rewrite hist
 ## 2026-12-09 — Mandatory handover gate and GitHub issue lifecycle
 
 User requirement: every new AI session/context reset must read the live handover, and no unresolved issue or fix may be lost. Added repeated session-entry rules to AGENTS.md, docs/AI_INSTRUCTIONS.md and docs/AI_HANDOVER.md. Added a CI gate requiring docs/AI_HANDOVER.md to change in every pushed commit/PR and a PR attestation checklist. Opened issues #27 (integrated Super Heavy recovery/catch), #28 (Saturn V S-IC thrust discrepancy) and #29 (Saturn V Apollo 16 executable mission). All remain OPEN until measurable acceptance criteria are verified. Historical parser failures and fix commits are preserved; no gameplay test was executed by this policy/documentation change.
+
+
+## 2026-12-09 — End-to-end mission now executes; booster recovery acceptance fails
+
+- CI #1088 / run 48198887650 on commit 6e849f3 compiled and executed qa/test_mission_end_to_end.gd, then failed the acceptance assertion that the default mission waits for both Ship touchdown and Super Heavy catch.
+- Actual report: Ship landed; mission_complete=false; plan_running=true at step 7 BOOSTER_RECOVERY. Booster final position approximately [39,759 m, 0 m], propellant 0 kg, velocity approximately [0.99 m/s, 0 m/s], recovery phase TERMINAL, active engine count 13 despite empty tanks. Run URL: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48198887650.
+- Updated issue #27 with exact evidence. Root-cause hypothesis is booster downrange targeting/boostback and fuel budget; this is not yet established. Next action is bounded inspection of report generation and booster guidance inputs/trajectory before changing physics.
+- Current CI #1089 / run 48200318550 on d58c838 is in progress and contains the handover gate; no result claimed.
