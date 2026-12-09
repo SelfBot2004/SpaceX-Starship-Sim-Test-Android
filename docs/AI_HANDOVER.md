@@ -16,6 +16,25 @@ At each 10-minute checkpoint:
 
 Before stopping, perform a final checkpoint. Never say tests passed unless run. **This cadence applies during an active session only:** ChatGPT cannot guarantee autonomous wake-ups or messages after the chat/session ends or the app closes. Do not claim background monitoring is active; the committed handover bridges sessions.
 
+## Anti-loop rule — mandatory, highest priority
+
+**User requirement: development loops must be avoided at all costs.** This is an operational rule for every AI agent and developer, not a preference.
+
+A development loop is any repeated action that does not produce new evidence or move the implementation forward. Examples include repeatedly polling the same completed/in-progress Actions run, re-fetching unchanged files without a specific reason, retrying the same failed command with identical inputs, re-explaining the same status, or cycling between diagnosis and status checks without a new test, code change or decision.
+
+Required safeguards:
+1. **One check per state:** inspect a branch HEAD, workflow run, job log or file once. Recheck only when a new commit/run was created, the previous operation returned an incomplete result, or a specific new question requires it. Never poll the same unchanged run repeatedly.
+2. **Every tool call needs a purpose:** before calling a tool, state internally what new fact it should establish or what concrete change it should make. If it cannot establish either, do not call it.
+3. **Use a bounded investigation:** define the failing behaviour, inspect the smallest relevant source/test/log set, form a testable hypothesis, then reproduce it. Do not keep expanding the search without evidence.
+4. **Change the state after evidence:** once a root cause is established, make the smallest coherent fix and add/adjust a regression test. Run the narrow test first, then the relevant broader suite. Do not rerun an unchanged failing command hoping for a different result.
+5. **Handle failures explicitly:** capture the exact error and classify it (code defect, test defect, environment/tool failure, or transient infrastructure). Change the relevant input or environment before retrying. If blocked, record the blocker and switch to a useful independent task rather than repeating the blocked operation.
+6. **Prevent status-only cycles:** a status check is not progress. Each work cycle must produce at least one concrete outcome: verified evidence, a code/test/documentation change, a committed checkpoint, or a clearly recorded blocker plus a different next action.
+7. **Detect and break repetition:** if two consecutive actions return materially identical information without changing state, stop that path immediately. Do not make a third identical call. Summarise what is known, identify the missing evidence, and choose a different diagnostic method or proceed to another useful task.
+8. **Do not manufacture progress:** never claim a fix, test pass, commit, artifact or completed task unless the tool/repository result confirms it. Do not hide failures by weakening assertions or changing acceptance criteria.
+9. **Leave a recoverable handover:** record the exact last action and result, what changed, what did not change, the evidence already gathered (so the next agent does not repeat it), and one precise next action.
+
+If an agent notices it is looping, it must acknowledge the loop, stop repeating calls immediately, and resume from the last verified repository state. The next action must add new evidence or make a concrete change. This rule overrides any tendency to keep checking, retrying or narrating without progress.
+
 ## CURRENT SESSION CHECKPOINT — 2026-12-08
 
 **This section supersedes the older repository snapshot, test-state and immediate-next-action sections below.** Historical entries remain for audit; refresh GitHub before relying on any older SHA or run.
