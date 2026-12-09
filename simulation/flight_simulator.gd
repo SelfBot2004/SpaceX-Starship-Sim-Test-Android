@@ -810,6 +810,10 @@ func _apply_current_step() -> void:
 		stop_plan()
 		return
 	var item: Dictionary = flight_plan.steps[current_step_index]
+	if not bool(item.get("enabled", true)):
+		current_step_index += 1
+		_apply_current_step()
+		return
 	var not_before_mission_elapsed_s := float(item.get("not_before_mission_elapsed_s", -1.0))
 	if not_before_mission_elapsed_s >= 0.0 and vehicle.simulation_time_s + 0.0001 < not_before_mission_elapsed_s:
 		var waiting_action := str(item.get("action", ""))
@@ -823,10 +827,6 @@ func _apply_current_step() -> void:
 			if waiting_stage != null:
 				waiting_stage.engines_ignited = false
 				waiting_stage.throttle = 0.0
-		return
-	if not bool(item.get("enabled", true)):
-		current_step_index += 1
-		_apply_current_step()
 		return
 	var action := str(item.get("action", ""))
 	var target := float(item.get("target_altitude_m", 100000.0))

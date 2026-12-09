@@ -1,3 +1,14 @@
+## LATEST HANDOVER — 2026-12-09, Apollo 16 timed mission events
+
+- Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.
+- Starting HEAD: `7512df751c1603be33063d610ae72686cc127a98`.
+- Timed mission-step scheduling is implemented through `not_before_mission_elapsed_s`; event actions wait until due, delayed ignition/restart disables prior guidance to prevent accidental automatic ignition, and coast substeps are shortened to avoid large event-time overshoot.
+- Static review found three duplicate-anchor time fields (S-IC separation 163.5 s, S-II ignition 165.2 s, S-II separation 560.5 s) had been applied to the Earth-orbit test plan instead of Apollo 16. Corrected them into the Apollo 16 plan only. Earth-orbit test plan is restored to its untimed baseline. Disabled plan steps are now skipped before timed waiting is evaluated.
+- Apollo 16 test assertions already target the mission plan's steps 3, 4 and 6; tests remain NOT RUN.
+- No manual tests, Godot import, APK export or device QA run. Automatic CI may run on push; record exact results separately.
+- Next: continue source-backed Saturn V ascent/orbit implementation and Starship recovery budget/abort development in balanced waves. Issues #29 and #27 remain OPEN.
+- Prior commits: cutoff placement [c43aa80](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/c43aa808096b9721e3e10cd07e482bfc72be9839); timed-sequence checkpoint [7512df7](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/7512df751c1603be33063d610ae72686cc127a98).
+
 ## LATEST HANDOVER — 2026-12-09, Apollo 16 mission event sequencing
 
 - Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.
