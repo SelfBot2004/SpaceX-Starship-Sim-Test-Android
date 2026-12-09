@@ -268,3 +268,10 @@ Starship/Super Heavy and Saturn V progress in coordinated tiered waves and must 
 ## 2026-12-09 — S-II ascent profile adjustment
 
 - S-II altitude gain raised to0.0025 (validated max0.005; radial speed still capped250m/s) to address the observed 108.33km cutoff versus174.161km NASA endpoint. NOT VERIFIED pending full mission CI.
+
+
+## 2026-12-09 — launch inertial/atmosphere frame correction (implemented; pending CI)
+
+- Source commit9235c07 adds launch-site rotation persistence and altitude-specific co-rotating atmosphere velocity for the active vehicle, detached stages and booster. This corrects the false launch crosswind identified by CI #1154. Regression assertions cover pad max-Q and save/load.
+- CI #1155 failed at the mandatory handover gate before any product tests; therefore the co-rotating frame fix is IMPLEMENTED / NOT AUTOMATED TESTED. Apollo S-II profile gain0.0025 is also awaiting integrated mission evidence.
+- Next gate: new CI must pass handover, import, focused flight execution, staging and content-registry/Apollo tests. No vehicle is promoted to AUTOMATED TESTED from code presence.

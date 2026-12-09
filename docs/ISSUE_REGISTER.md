@@ -8,7 +8,7 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 |---|---|---|---|
 | [#27](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/issues/27) | OPEN — BLOCKED | Starship/Super Heavy recovery | Parser defect fixed in faf3dc2; CI #1088 now executes the mission but records booster at [39,759 m, 0 m], 0 kg propellant and no catch; root cause investigation is next. |
 | [#28](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/issues/28) | CLOSED — VERIFIED | Saturn V SA-511 S-IC thrust | CI #1097 verified the reconciled 34.356850 MN lift-off and 40.576160 MN centre-cutoff stage endpoints plus Isp interpolation. |
-| [#29](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/issues/29) | OPEN — IN PROGRESS | Saturn V Apollo 16 mission | Validate stage assembly and plan QA, then execute ascent, parking orbit, S-IVB restart, TLI and payload separation. |
+| [#29](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/issues/29) | OPEN — IN PROGRESS | Saturn V Apollo 16 mission | Launch-frame rotation and S-II radial-profile changes are implemented but not validated; pass CI, verify S-II/S-IVB event states and stable parking orbit, then TLI/payload separation. |
 
 ## Fixed historical defects (kept for audit)
 
@@ -255,3 +255,11 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 ## CI #1153 — launch rotation fixture omission
 
 - Integrated flight execution failed because synthetic `saturn_test_pad` had no latitude but the new test expected Kennedy's ~409m/s inertial rotation. Fixture now declares latitude28.6084°. Runtime behavior intentionally leaves unspecified launchpad latitude at zero for compatibility.
+
+
+## CI #1153–#1155 — launch frame and handover gate
+
+- #1153 /48425131425: import and simulation contracts passed; integrated flight execution failed because synthetic saturn_test_pad omitted latitude while the assertion expected Kennedy rotation. Fixture updated to28.6084°.
+- #1154 /48425447320: import and earlier focused suites passed; integrated flight execution failed powered liftoff. Root cause: inertial launch velocity was seeded but atmosphere remained stationary, creating a false ~409m/s crosswind at Kennedy.
+- Source fix9235c07 adds co-rotating atmospheric wind for active vehicle, detached stages and booster, plus launch-frame save/load. Regression checks initial max-Q<100Pa.
+- #1155 /48426033892 failed before project tests because the commit omitted docs/AI_HANDOVER.md. This checkpoint updates handover and all applicable registers. Await next CI; do not claim the source fix tested.

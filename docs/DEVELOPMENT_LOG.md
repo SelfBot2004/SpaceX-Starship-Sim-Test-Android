@@ -413,3 +413,11 @@ User requirement: every new AI session/context reset must read the live handover
 ## 2026-12-09 — CI #1153 launch-rotation fixture correction
 
 - CI #1153 / run48425131425 compiled and passed simulation contracts, then integrated flight execution failed one new assertion: the synthetic Saturn test pad omitted `latitude_deg`, so it correctly retained legacy zero horizontal spawn velocity. Updated the fixture to specify Kennedy latitude28.6084°, matching the test's expectation. No Apollo mission run was reached in #1153.
+
+
+## 2026-12-09 — co-rotating atmosphere frame and CI handover-gate failure
+
+- Source commit [9235c07](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/9235c07eefc4c6a2cafe4ff122bd140027b9efce) implements a consistent inertial/atmosphere frame: launch-site latitude and rotation-enabled state persist in simulator snapshots; launch state receives eastward inertial velocity; active vehicle, detached stages and booster receive local co-rotating atmosphere wind evaluated at each body's altitude.
+- Root cause for CI #1154: the inertial launch velocity (~408.7m/s at Kennedy) was added without co-rotating atmospheric wind, creating a false crosswind at the pad and failing the powered-liftoff assertion. Added max-Q<100Pa and save/load metadata regressions.
+- CI #1155 / run48426033892 FAILED before project tests because the commit did not update docs/AI_HANDOVER.md; exact gate message: HANDOVER GATE FAILED: this commit/PR does not update docs/AI_HANDOVER.md. No test result for source commit9235c07. This checkpoint updates the required handover and records the gate failure.
+- No local tests, APK export or device tests were run.

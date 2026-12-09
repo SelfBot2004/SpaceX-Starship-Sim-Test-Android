@@ -458,3 +458,10 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 ## 2026-12-09 — CI #1153 synthetic launchpad fixture
 
 - Run [CI #1153 / 48425131425](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48425131425) passed import and simulation contracts; integrated flight execution failed only the new launch-rotation state assertion because its synthetic `saturn_test_pad` had no latitude metadata. Added Kennedy latitude28.6084° to the fixture. No mission trajectory tests ran in this CI.
+
+
+## 2026-12-09 — Android and QA Foundation #1155 — FAIL (handover gate)
+
+- Run [CI #1155 / 48426033892](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48426033892), source commit9235c07eefc4c6a2cafe4ff122bd140027b9efce.
+- Failed at scripts/verify_ai_handover_gate.sh before project import or tests: HANDOVER GATE FAILED: this commit/PR does not update docs/AI_HANDOVER.md. This is a repository process/gate failure, not a gameplay test result. No project tests ran and no APK was produced.
+- The present documentation checkpoint updates AI_HANDOVER and the QA/development/vehicle/issue registers. A subsequent CI run is required to validate both the handover gate and the co-rotating atmosphere implementation.
