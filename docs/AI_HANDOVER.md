@@ -1,3 +1,14 @@
+## LATEST HANDOVER — 2026-12-09, radial-thrust correction logged and CI refreshed
+
+- Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; current documentation HEAD [195430a](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/195430a906c945a70a3589285ee44edbb7ccc138). Never merge or push to `main`.
+- Source implementation [4f338cd](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/4f338cd1ea619e1079ae5c52717e05b071dfc2e4) and focused regression assertions [c475b4e](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/c475b4e6663b14752bc9b1b5e79e4dbb5536c6ad) are recorded in `docs/DEVELOPMENT_LOG.md` commit [195430a].
+- Controller behavior: keep raw requested radial acceleration for diagnosis; clamp applied radial thrust to zero when the request is negative; calculate pitch/throttle from feasible tangential and nonnegative radial acceleration; expose applied acceleration and saturation. TLI prograde behavior unchanged. No NASA event schedule, acceptance threshold, catch tolerance or fuel value changed.
+- QA source asserts feasible orbit-raising pitch, nonnegative applied radial thrust, negative raw radial request and saturation at the S-II high-vertical-speed condition, and pitch within the powered upper hemisphere.
+- CI: #1133 / 48218460614 on intermediate source commit 4f338cd CANCELLED; #1134 / 48218495723 on test commit c475b4e CANCELLED/superseded by documentation commits; #1135 / 48218574266 on handover commit f04b75d was IN PROGRESS at last check. The latest log-only commit 195430a has no associated push run returned yet. Refresh CI and inspect job logs before claiming validation.
+- No manual Godot test/import/build/APK/device QA was run. Implementation status is IN PROGRESS / NOT YET AUTOMATED TESTED. Apollo 16 issue #29 remains OPEN / NOT VALIDATED; Super Heavy issue #27 remains OPEN / NOT FIXED.
+- Next: refresh #1135 and latest branch workflow. If CI reaches the focused orbital guidance test, inspect its result. Then inspect integrated Apollo 16 trajectory telemetry and tune only against trace-backed physics while preserving NASA event times and acceptance thresholds. Continue paired Super Heavy powered-return/catch development without relaxing catch limits.
+- No autonomous background work is guaranteed after session/app closure.
+
 ## LATEST HANDOVER — 2026-12-09, ascent radial-thrust feasibility correction
 
 - Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; active branch: `development`; do not merge or push to `main`.
