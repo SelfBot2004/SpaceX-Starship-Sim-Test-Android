@@ -276,3 +276,9 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 
 - #1157 /48427239089 passed handover gate and focused suites, then failed integrated flight execution snapshot tests. Apollo16 mission step uses altitude_gain0.0025 but FlightPlanModel validator allowed only up to0.001; from_dict rejected the saved plan and simulator snapshot.
 - Validator now accepts up to0.005, matching OrbitalGuidance. Regression split into plan/snapshot restoration and launch-frame metadata checks. Await CI; #29 remains OPEN.
+
+
+## CI #1158 — Apollo16 S-II gain result and next tuning
+
+- #1158 /48427671332 passed focused flight execution and snapshot tests but failed Apollo16 mission. S-II cutoff141.354km /6736.63m/s horizontal /84.50m/s vertical; S-IVB cutoff151.317km /7506.53m/s; long coast decayed to ground.
+- Gain0.0025 was now actually applied to the Apollo16 mission and improved altitude by~31km, but proportional radial target remained too low. Apollo16-only altitude_gain raised to0.02; guidance and flight-plan validator maximums raised to0.02; desired radial speed still capped250m/s. Await CI.

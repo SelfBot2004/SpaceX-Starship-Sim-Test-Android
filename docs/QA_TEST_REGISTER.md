@@ -481,3 +481,11 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 - Run [CI #1157 / 48427239089](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48427239089), source commit3d7e7f052f5145811ad1c5258bd2868451753b2d.
 - Handover gate, import, simulation contracts and earlier focused suites passed. Integrated flight execution failed three save/restore assertions: launch-site inertial frame metadata, Saturn V three-stage snapshot, and detached stage/payload persistence.
 - Root cause: Apollo16 S-II altitude_gain0.0025 exceeded FlightPlanModel's stale validator maximum0.001. The plan deserializer rejected the snapshot. Validator range expanded to0.005; restore assertion split for clarity. No mission test or APK export ran after this failure.
+
+
+## 2026-12-09 — Android and QA Foundation #1158 — FAIL (Apollo16 trajectory)
+
+- Run [CI #1158 / 48427671332](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48427671332), source commit a8e64dfc6b66b2df4827c91a1fbbe99da9376f7c.
+- Handover gate, import, simulation contracts, flight model, integrated flight execution/save-load, vehicle staging, engine/gimbal, orbital mechanics/guidance, landing, booster recovery and catch-tower tests PASSED.
+- Apollo16 mission failed: S-II cutoff141353.61m /6736.63m/s horizontal /84.50m/s vertical; S-IVB cutoff151317.28m /7506.53m/s horizontal /55.90m/s vertical; coast decayed to ground and TLI began from ground. S-IVB restart event recorded; mission/payload separation not reached.
+- Correct S-II profile wiring and validator now work; altitude_gain0.0025 improved altitude but remains short. Increased Apollo16-only gain to0.02; controller and plan validator max0.02, radial-speed cap250m/s. Await next CI. No APK/device tests.

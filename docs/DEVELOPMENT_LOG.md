@@ -436,3 +436,10 @@ User requirement: every new AI session/context reset must read the live handover
 - CI #1157 / run48427239089 passed the handover gate and early focused tests, then integrated flight execution failed save/restore assertions for launch-frame metadata and Saturn V's three-stage snapshot.
 - Root cause: Apollo16 builder uses altitude_gain0.0025, but FlightPlanModel validation still capped the value at0.001. The validator rejected the plan during from_dict, causing simulator snapshot restoration to fail. Updated allowed range to0.005, matching OrbitalGuidance's configured maximum. Split snapshot/metadata regression assertion for clearer diagnosis.
 - Apollo16 S-II profile gain0.0025 remains a trajectory hypothesis pending integrated mission CI.
+
+
+## 2026-12-09 — CI #1158 S-II altitude result and radial gain retune
+
+- CI #1158 / run48427671332 passed the handover gate and focused flight execution/save-load tests, then failed Apollo16 integration. Trace: S-II cutoff141353.61m /6736.63m/s horizontal /84.50m/s vertical; S-IVB cutoff151317.28m /7506.53m/s horizontal /55.90m/s vertical. The 8,500.29s coast decayed to ground and TLI began from ground.
+- The correct Apollo16 profile gain0.0025 was now applied and accepted by the plan validator; it improved S-II cutoff altitude from110.49km to141.35km. At cutoff, vertical speed84.5m/s matches gain×remaining altitude error (~82m/s), showing the radial controller is following the proportional target but still climbing too slowly.
+- Increase only the Apollo16 S-II altitude_gain to0.02; expand controller and plan validation maximum to0.02. Desired radial speed remains capped250m/s. This is game-tuned guidance, pending CI; propulsion and NASA event times unchanged.

@@ -23,7 +23,7 @@ func configure_from_step(step: Dictionary) -> void:
 	target_horizontal_speed_m_s = clampf(float(step.get("target_horizontal_speed_m_s", 0.0)), 0.0, 12000.0)
 	prograde_transfer = bool(step.get("prograde_transfer", target_horizontal_speed_m_s > 0.0))
 	velocity_gain = clampf(float(step.get("velocity_gain", velocity_gain)), 0.001, 0.2)
-	altitude_gain = clampf(float(step.get("altitude_gain", altitude_gain)), 0.000001, 0.005)
+	altitude_gain = clampf(float(step.get("altitude_gain", altitude_gain)), 0.000001, 0.02)
 	transfer_velocity_gain = clampf(float(step.get("transfer_velocity_gain", transfer_velocity_gain)), 0.0001, 0.002)
 	vertical_velocity_gain = clampf(float(step.get("vertical_velocity_gain", vertical_velocity_gain)), 0.01, 1.0)
 	velocity_tolerance_m_s = clampf(float(step.get("velocity_tolerance_m_s", velocity_tolerance_m_s)), 1.0, 200.0)

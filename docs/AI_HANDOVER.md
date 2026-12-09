@@ -1,3 +1,15 @@
+## LATEST HANDOVER — 2026-12-09, Apollo S-II radial climb-rate retune
+
+- Repository https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch development.
+- Latest source checkpoint [a8e64df](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/a8e64dfc6b66b2df4827c91a1fbbe99da9376f7c).
+- CI #1158 / [48427671332](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48427671332) passed handover gate, import, simulation contracts, flight model, integrated flight execution (including launch frame and save/load), vehicle staging, engine/gimbal, orbit, landing, booster recovery and catch tower suites. It failed Apollo16 mission in modular content registry.
+- Apollo16 trace after profile wiring/validator fix: S-IC separation63.965km /2730.14m/s horizontal /741.16m/s vertical; S-II cutoff141.354km /6736.63m/s horizontal /84.50m/s vertical at559.6s, versus NASA174.161km /6571m/s Earth-fixed (inertial target6980). S-IVB first cutoff151.317km /7506.53m/s horizontal /55.90m/s vertical, versus NASA172.908km /7400m/s Earth-fixed. 8,500.29s coast decayed to ground; TLI started from ground. Restart event recorded; no final payload separation.
+- CI #1157 root cause (FlightPlanModel validator max0.001 rejected Apollo S-II gain0.0025) fixed in [a8e64df](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/a8e64dfc6b66b2df4827c91a1fbbe99da9376f7c). CI #1158 confirms snapshot/save-load tests now pass.
+- S-II gain0.0025 improved cutoff altitude by~31km but still misses target by~33km; observed vertical speed84.5m/s closely tracks gain×altitude-error. Current proposed tuning increases Apollo16 S-II altitude_gain to0.02 and expands both controller and flight-plan validator max to0.02; radial-speed command remains capped at250m/s. This is a game-tuned guidance parameter, not a source vehicle value. It is a hypothesis awaiting CI.
+- Do not change engine thrust, stage mass, propellant, NASA event times or QA thresholds. Open #29 Apollo16; open #27 Super Heavy catch; #28 closed.
+- Next: commit S-II gain0.02 plus profile assertion and all required docs; run CI. Inspect S-II endpoint, S-IVB first cutoff and computed orbital apsides. If parking orbit still suborbital, inspect radial/tangential acceleration and stage thrust budget before further tuning. Require positive periapsis before allowing long coast/TLI.
+- No local Godot/APK/device test; CI only. No autonomous background execution.
+
 ## LATEST HANDOVER — 2026-12-09, orbital-gain validator mismatch correction
 
 - Repository https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch development.

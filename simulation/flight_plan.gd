@@ -70,7 +70,7 @@ func configure_saturn_v_apollo16_lunar_mission() -> void:
 		], "enabled": true},
 		{"id": "s_ic_separation", "phase": "S_IC_SEPARATION", "action": "STAGE_SEPARATION", "separation_impulse_m_s": 2.0, "not_before_mission_elapsed_s": 163.5, "enabled": true},
 		{"id": "s_ii_ignition", "phase": "S_II_ASCENT", "action": "IGNITE_ACTIVE_STAGE", "throttle": 1.0, "not_before_mission_elapsed_s": 165.2, "enabled": true},
-		{"id": "s_ii_ascent", "phase": "S_II_ASCENT", "action": "ORBITAL_INSERTION", "target_altitude_m": 174161.0, "target_horizontal_speed_m_s": 6980.0, "prograde_transfer": false, "velocity_gain": 0.035, "altitude_gain": 0.0025, "vertical_velocity_gain": 0.08, "engine_cutoff_events": [
+		{"id": "s_ii_ascent", "phase": "S_II_ASCENT", "action": "ORBITAL_INSERTION", "target_altitude_m": 174161.0, "target_horizontal_speed_m_s": 6980.0, "prograde_transfer": false, "velocity_gain": 0.035, "altitude_gain": 0.02, "vertical_velocity_gain": 0.08, "engine_cutoff_events": [
 			{"event_id": "apollo16.s_ii.center_engine_cutoff", "source_id": "nasa_apollo16_timeline", "mission_elapsed_s": 461.77, "stage_id": "stage.saturn_v.s_ii", "engine_indices": [0]},
 			{"event_id": "apollo16.s_ii.outboard_engine_cutoff", "source_id": "nasa_apollo16_timeline", "mission_elapsed_s": 559.54, "stage_id": "stage.saturn_v.s_ii", "engine_indices": [1, 2, 3, 4]}
 		], "enabled": true},
@@ -252,7 +252,7 @@ func _valid_step(step: Dictionary) -> bool:
 		"horizontal_gain": Vector2(0.0, 0.5),
 		"maximum_lateral_acceleration_m_s2": Vector2(0.5, 20.0),
 		"velocity_gain": Vector2(0.001, 0.2),
-		"altitude_gain": Vector2(0.000001, 0.005),
+		"altitude_gain": Vector2(0.000001, 0.02),
 		"transfer_velocity_gain": Vector2(0.0001, 0.002),
 		"vertical_velocity_gain": Vector2(0.01, 1.0),
 		"velocity_tolerance_m_s": Vector2(1.0, 200.0),
