@@ -536,7 +536,13 @@ func step(delta_time_s: float, manual_throttle: float = 0.0, manual_pitch_rad: f
 	var dt := clampf(delta_time_s, 0.0, 0.1)
 	var simulation_substeps := 1
 	if plan_running and current_step_index < flight_plan.steps.size() and str(flight_plan.steps[current_step_index].get("action", "")) == "COAST":
-		simulation_substeps = clampi(roundi(float(flight_plan.steps[current_step_index].get("time_scale", 1.0))), 1, 200)
+		var coast_step: Dictionary = flight_plan.steps[current_step_index]
+		var coast_scale := clampi(roundi(float(coast_step.get("time_scale", 1.0))), 1, 200)
+		var coast_duration := maxf(0.0, float(coast_step.get("duration_s", 0.0)))
+		var coast_elapsed := maxf(0.0, vehicle.simulation_time_s - current_step_started_at_s)
+		var coast_remaining := maxf(0.0, coast_duration - coast_elapsed)
+		var final_step_limit := maxi(1, ceili(coast_remaining / maxf(0.001, dt)))
+		simulation_substeps = clampi(mini(coast_scale, final_step_limit), 1, 200)
 	var throttle := clampf(manual_throttle, 0.0, 1.0)
 	var pitch := manual_pitch_rad
 	if autopilot_enabled and entry_guidance_active and not manual_override:
@@ -804,6 +810,20 @@ func _apply_current_step() -> void:
 		stop_plan()
 		return
 	var item: Dictionary = flight_plan.steps[current_step_index]
+	var not_before_mission_elapsed_s := float(item.get("not_before_mission_elapsed_s", -1.0))
+	if not_before_mission_elapsed_s >= 0.0 and vehicle.simulation_time_s + 0.0001 < not_before_mission_elapsed_s:
+		var waiting_action := str(item.get("action", ""))
+		if waiting_action == "IGNITE_ACTIVE_STAGE" or waiting_action == "RESTART_ACTIVE_STAGE":
+			autopilot.disengage()
+			landing_guidance_active = false
+			orbital_guidance_active = false
+			entry_guidance_active = false
+			vehicle.powered = false
+			var waiting_stage = stack.active_stage()
+			if waiting_stage != null:
+				waiting_stage.engines_ignited = false
+				waiting_stage.throttle = 0.0
+		return
 	if not bool(item.get("enabled", true)):
 		current_step_index += 1
 		_apply_current_step()
@@ -942,6 +962,13 @@ func _advance_plan_if_complete() -> void:
 		stop_plan()
 		return
 	var item: Dictionary = flight_plan.steps[current_step_index]
+	var not_before_mission_elapsed_s := float(item.get("not_before_mission_elapsed_s", -1.0))
+	if not_before_mission_elapsed_s >= 0.0:
+		if vehicle.simulation_time_s + 0.0001 < not_before_mission_elapsed_s:
+			return
+		if current_step_started_at_s + 0.0001 < not_before_mission_elapsed_s:
+			_apply_current_step()
+			return
 	if str(item.get("action", "")) == "COAST":
 		var coast_duration := maxf(0.0, float(item.get("duration_s", 0.0)))
 		if vehicle.simulation_time_s - current_step_started_at_s + 0.0001 >= coast_duration:

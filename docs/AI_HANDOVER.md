@@ -1,3 +1,15 @@
+## LATEST HANDOVER — 2026-12-09, Apollo 16 mission event sequencing
+
+- Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.
+- Starting HEAD: `2ecda4854b8c06ebcc536a1b46444c56fd8c8624`.
+- Added `not_before_mission_elapsed_s` support to flight-plan steps and simulator scheduling. Apollo 16 S-IC/S-II separations, S-II/S-IVB ignition, S-IVB parking-orbit cutoff, TLI restart/cutoff and CSM/LM ejection now carry NASA timeline times. Ignition/restart waits explicitly disengage prior guidance and hold engines off, preventing accidental auto-ignition while waiting.
+- Coast acceleration now reduces its final simulation substep to avoid the previous up-to-20-second overshoot of published coast durations.
+- Added plan-data assertions for the event times. Tests NOT RUN.
+- Static correction from c43aa80 remains: Apollo cutoff events are attached to the Apollo 16 lunar plan, not the Earth-orbit test plan.
+- Next: continue S-II insertion/S-IVB circularisation trajectory work and balanced Starship recovery development. No test/build/APK/device validation in this AFK session.
+- CI #1112 was in progress on the earlier correction commit; refresh after push. No result claimed.
+- Issue #29 OPEN; #27 OPEN / NOT FIXED.
+
 ## LATEST HANDOVER — 2026-12-09, Apollo 16 event placement corrected
 
 - Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.
