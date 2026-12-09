@@ -196,3 +196,8 @@ Starship/Super Heavy and Saturn V progress in coordinated tiered waves and must 
 - Saturn V Apollo 16: timed S-IC/S-II engine cutoffs, mission-time stage separation/ignition/S-IVB cutoff/restart/spacecraft separation and coast final-substep timing implemented; **NOT AUTOMATED TESTED**.
 - Starship/Super Heavy: current-correction fuel estimate, ballistic no-thrust descent forecast, terminal-velocity propellant lower bound and burn-window margin implemented; **PARTIAL / NOT AUTOMATED TESTED**. Attitude turn time and powered positional correction remain unmodelled; no catch proof or divert controller.
 - CI #1113 unresolved modular registry failure; #1114/#1117 coast-substep failures addressed; #1118 compile error addressed; #1120 in progress. No manual QA.
+
+
+## 2026-12-09 — coast event-boundary regression update
+
+- Accelerated coast now intentionally stops at its configured event time while preserving 200 stable substeps. Updated the old 20-second overshoot expectation to the exact 5-second event boundary in [2b3fdb5](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/2b3fdb53a663cc4ce21a32815e401a2034f90e2e). NOT RUN; no QA pass claimed.

@@ -1,3 +1,15 @@
+## LATEST HANDOVER — 2026-12-09, AFK implementation and regression fixture checkpoint
+
+- Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.
+- Latest source/test checkpoint: [2b3fdb5](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/2b3fdb53a663cc4ce21a32815e401a2034f90e2e), parent `2606060957093b53c2e59fad6125fdfa999fc5cc`.
+- User instruction: implement work that can proceed without manual testing. No manual Godot tests, APK export/install or device QA have been run.
+- Saturn V Apollo 16: separate planned cutoffs from failures; cutoffs at S-IC 137.85/161.78 s and S-II 461.77/559.54 s; timed S-IC/S-II separation, S-II/S-IVB ignition, S-IVB cutoff/restart/TLI cutoff and CSM/LM ejection; timed ignition suppresses stale manual throttle; accelerated coast retains 200 substeps and shortens final per-substep dt. Apollo events are attached only to the Apollo 16 lunar plan, not the Earth-orbit test plan.
+- Starship/Super Heavy: advisory rocket-equation fuel estimate using actual dry mass/propellant, conservative sea-level/vacuum Isp, available 13-engine recovery thrust/count and ideal burn duration; bounded ballistic no-thrust forecast with drag/gravity/curvature; terminal velocity lower-bound propellant and burn-window margin. Attitude turn time and powered positional correction are excluded; no catch proof, abort/divert, fuel increase or tolerance relaxation.
+- Automatic CI: #1113 failed modular content registry (undiganosed); #1114/#1117 coast assertion failure from earlier reduced substep count; #1118 compile error `manual_throttle` out of scope fixed in 837ff0b; #1120 failed because old test expected 20 s overshoot for a 5 s coast. Updated test fixture in 2b3fdb5 to expect exact 5 s event boundary. CI #1121 / 48214200701 was in progress on preceding docs commit; no result yet for 2b3fdb5. No tests run manually.
+- Issues #27 OPEN / NOT FIXED; #29 OPEN / Apollo mission not validated; #28 CLOSED.
+- Next: continue Starship attitude-slew/landing-reserve/divert feasibility and Saturn V S-II insertion/S-IVB orbital acceptance. Keep development balanced; joint QA remains deferred.
+- No autonomous background execution can be guaranteed after the app/session closes.
+
 ## LATEST HANDOVER — 2026-12-09, coast test expectation aligned
 
 - Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.

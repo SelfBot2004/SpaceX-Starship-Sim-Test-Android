@@ -324,3 +324,12 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 - Automatic CI #1119: CANCELLED after superseding push.
 - Automatic CI #1120 / 48214018283: IN PROGRESS on 837ff0b at log update; no result claimed.
 - Status of new Apollo and recovery features: IMPLEMENTED / PARTIAL — NOT AUTOMATED TESTED. Both vehicle programmes remain out of joint QA.
+
+
+## 2026-12-09 — coast exact-event test fixture update
+
+- CI #1120 / 48214018283: FAILED at integrated flight execution. The sole failure was the legacy high-speed coast assertion expecting a 5.0 s coast with 200x scaling to advance 20.0 s.
+- The new event-boundary implementation intentionally completes at 5.0 s while retaining 200 substeps and reducing final substep dt. Updated the assertion in commit [2b3fdb5](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/2b3fdb53a663cc4ce21a32815e401a2034f90e2e).
+- This is a test-fixture update, NOT a test result. No manual tests/build/APK/device checks were run.
+- CI #1121 / 48214200701 was IN PROGRESS on the previous docs commit; automatic CI for 2b3fdb5 not yet observed.
+- CI #1113 modular content registry failure remains undiagnosed. CI #1118 compile error fixed in 837ff0b. Status remains NOT AUTOMATED TESTED.

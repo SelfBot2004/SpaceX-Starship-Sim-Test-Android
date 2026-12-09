@@ -161,3 +161,9 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 
 - #27 remains OPEN / NOT FIXED. Added advisory terminal-state recovery budget and burn-window margin; no powered catch proof, attitude-turn budget or ocean-divert path yet.
 - #29 remains OPEN. Apollo 16 timed cutoff and mission event schedule implemented in lunar plan; automatic CI #1114/#1117 exposed coast substep regression, corrected in 761eee2; CI #1118 exposed timed-ignition compile error, corrected in 837ff0b. CI #1113 modular registry failure remains undiagnosed. No manual test run.
+
+
+## CI #1120 — coast test expectation updated
+
+- CI #1120 failed only because the old accelerated-coast test expected the 5.0 s mission coast to advance 20.0 s. The new exact-event boundary intentionally stops at 5.0 s while preserving 200 substeps.
+- Regression expectation updated in [2b3fdb5](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/2b3fdb53a663cc4ce21a32815e401a2034f90e2e). No test has been run manually; await CI.

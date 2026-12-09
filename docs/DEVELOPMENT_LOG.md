@@ -271,3 +271,10 @@ User requirement: every new AI session/context reset must read the live handover
 - Static review corrections: Apollo cutoff schedules were moved out of the Earth-orbit test plan into the Apollo 16 lunar plan; timed ignition interlock no longer assigns an out-of-scope function parameter.
 - Automatic CI evidence: #1113 failed at modular content registry tests (undiganosed); #1114/#1117 failed integrated flight execution on the 200-substep coast assertion (corrected in 761eee2); #1118 failed to compile because `manual_throttle` was not in scope (corrected in 837ff0b); #1120 / 48214018283 was IN PROGRESS on 837ff0b when this log was updated.
 - No manual tests, Godot runs, APK export, install or device QA performed in this session. User requested implementation-only work. Do not claim the code passes until the later paired QA batch.
+
+
+## 2026-12-09 — accelerated coast regression expectation correction
+
+- Automatic CI #1120 on 837ff0b reached integrated flight execution; the sole reported failure was the old coast test expecting a 5-second mission coast with 200x scaling to advance 20 seconds.
+- The new simulator contract intentionally ends the coast at the configured event boundary while retaining 200 substeps and shortening the final substep dt. Updated `qa/test_flight_execution.gd` to assert 5.0 s completion without overshoot in [2b3fdb5](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/2b3fdb53a663cc4ce21a32815e401a2034f90e2e).
+- No manual test run. CI #1121 / 48214200701 was IN PROGRESS on the preceding docs checkpoint when this entry was written; the test-fixture commit awaits its own automatic CI.
