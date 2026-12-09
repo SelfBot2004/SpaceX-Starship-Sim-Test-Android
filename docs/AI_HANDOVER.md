@@ -1,3 +1,16 @@
+## LATEST HANDOVER — 2026-12-09, Super Heavy fuel-budget burn-time refinement
+
+- Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.
+- Starting HEAD: `e74c3e0840c158d4aae8ae294e01470070ab910a`.
+- User instruction: development-only work; no manual tests, APK export, installation or device QA.
+- Current recovery diagnostic is advisory/current-correction-only. This refinement adds available engine-cluster thrust/count and an ideal estimated burn duration for the propellant needed to deliver the requested delta-v. It still does not claim whole-trajectory feasibility or alter recovery control.
+- Code files: `simulation/recovery_fuel_budget.gd`, `simulation/booster_recovery_guidance.gd`, `simulation/flight_simulator.gd`; regression assertion in `qa/test_booster_recovery_guidance.gd`. Tests NOT RUN.
+- Previous source checkpoints: Apollo engine sequencing [df8a71f](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/df8a71ff61139467ae5935f5f33a25e0d235a8dd); recovery budget [46cef23](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/46cef236b4bed40d743274c7aaca537ad5f72d3a).
+- Issue #27 remains OPEN / NOT FIXED; issue thread records the diagnostic scope. Issue #29 remains OPEN / mission not validated.
+- Latest CI before this refinement: #1107 / 48211534741 IN PROGRESS on docs checkpoint `e74c3e0`; no result yet. Refresh Actions after push.
+- Next: design trajectory-wide advisory budget with atmosphere/drag and landing reserve, then an explicit abort/divert path only once the budget can distinguish catch feasibility from ocean-divert feasibility. Keep Saturn V implementation progressing in parallel.
+- No background execution can be guaranteed after the app/session closes.
+
 ## LATEST HANDOVER — 2026-12-09, Super Heavy recovery fuel-budget diagnostics
 
 - Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch: `development`; never merge or push to `main`.

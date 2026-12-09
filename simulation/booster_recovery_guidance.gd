@@ -59,7 +59,7 @@ func reset(target_x_m: float = 0.0) -> void:
 	phase = Phase.BOOSTBACK
 
 
-func compute(position_m: Vector2, velocity_m_s: Vector2, mass_kg: float, thrust_n: float, attitude_rad: float = 0.0, attitude_rate_limit_rad_s: float = 0.45, dry_mass_kg: float = -1.0, propellant_kg: float = -1.0, specific_impulse_s: float = 0.0) -> Dictionary:
+func compute(position_m: Vector2, velocity_m_s: Vector2, mass_kg: float, thrust_n: float, attitude_rad: float = 0.0, attitude_rate_limit_rad_s: float = 0.45, dry_mass_kg: float = -1.0, propellant_kg: float = -1.0, specific_impulse_s: float = 0.0, available_engine_count: int = 0) -> Dictionary:
 	var altitude: float = maxf(0.0, position_m.y)
 	var horizontal_error: float = target_downrange_m - position_m.x
 	var radius: float = FlightModelRef.EARTH_RADIUS_M + altitude
@@ -82,7 +82,7 @@ func compute(position_m: Vector2, velocity_m_s: Vector2, mass_kg: float, thrust_
 		var requested_horizontal_acceleration: float = absf(horizontal_velocity_error) * boostback_velocity_gain
 		var boostback_throttle: float = clampf(requested_horizontal_acceleration / max_acceleration, 0.0, 1.0)
 		var boostback_pitch: float = -PI * 0.5 if horizontal_velocity_error < 0.0 else PI * 0.5
-		var boostback_fuel_budget: Dictionary = FuelBudgetRef.evaluate(dry_mass_kg, propellant_kg, specific_impulse_s, absf(horizontal_velocity_error))
+		var boostback_fuel_budget: Dictionary = FuelBudgetRef.evaluate(dry_mass_kg, propellant_kg, specific_impulse_s, absf(horizontal_velocity_error), thrust_n, available_engine_count)
 		return {
 			"phase": Phase.keys()[phase],
 			"throttle": boostback_throttle,
@@ -128,7 +128,7 @@ func compute(position_m: Vector2, velocity_m_s: Vector2, mass_kg: float, thrust_
 	# Diagnostic lower-bound estimate for the current horizontal/vertical correction.
 	# Aerodynamic assistance, engine transients and trajectory-wide gravity losses are not included.
 	var requested_recovery_delta_v_m_s := Vector2(horizontal_speed_to_brake, vertical_speed_to_brake + gravity * attitude_turn_time).length()
-	var landing_fuel_budget: Dictionary = FuelBudgetRef.evaluate(dry_mass_kg, propellant_kg, specific_impulse_s, requested_recovery_delta_v_m_s)
+	var landing_fuel_budget: Dictionary = FuelBudgetRef.evaluate(dry_mass_kg, propellant_kg, specific_impulse_s, requested_recovery_delta_v_m_s, thrust_n, available_engine_count)
 
 	if altitude > landing_start_altitude:
 		phase = Phase.ENTRY

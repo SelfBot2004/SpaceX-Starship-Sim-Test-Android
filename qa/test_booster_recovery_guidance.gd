@@ -10,6 +10,8 @@ func _initialize() -> void:
 func _run() -> void:
 	var budget = FuelBudget.evaluate(311000.0, 265000.0, 326.0, 500.0)
 	_check(str(budget.status) == "FEASIBLE_FOR_REQUESTED_CORRECTION" and float(budget.available_delta_v_m_s) > 500.0, "Recovery fuel budget estimates available delta-v from dry mass, propellant and specific impulse")
+	var burn_budget = FuelBudget.evaluate(311000.0, 265000.0, 326.0, 500.0, 29000000.0, 13)
+	_check(float(burn_budget.estimated_burn_duration_s) > 0.0 and int(burn_budget.available_engine_count) == 13, "Recovery fuel budget estimates burn duration from available cluster thrust and engine count")
 	var exhausted_budget = FuelBudget.evaluate(311000.0, 1000.0, 326.0, 2500.0)
 	_check(str(exhausted_budget.status) == "INSUFFICIENT_PROPELLANT_FOR_REQUESTED_CORRECTION" and float(exhausted_budget.remaining_propellant_margin_kg) < 0.0, "Recovery fuel budget identifies a requested correction beyond remaining propellant")
 	var unavailable_budget = FuelBudget.evaluate(-1.0, 1000.0, 326.0, 500.0)
