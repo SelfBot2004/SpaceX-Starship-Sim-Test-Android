@@ -69,4 +69,4 @@ func compute_commands(telemetry: Dictionary, delta_time_s: float, manual_overrid
 	previous_error = error
 	var correction := clampf(1.8 * error + 0.08 * integral_error + 0.12 * derivative, -max_pitch_rate_rad_s, max_pitch_rate_rad_s)
 	var commanded_pitch := current_pitch + correction * dt
-	return {"active": true, "throttle": clampf(throttle, 0.0, max_throttle), "pitch_rad": commanded_pitch, "mode": Mode.keys()[mode], "altitude_error_m": target_altitude_m - altitude, "target_pitch_rad": target_pitch_rad, "gravity_turn_exponent": gravity_turn_exponent}
+	return {"active": true, "throttle": clampf(throttle, 0.0, max_throttle), "pitch_rad": commanded_pitch, "mode": Mode.keys()[mode], "altitude_error_m": target_altitude_m - altitude, "target_pitch_rad": target_pitch_rad, "desired_pitch_rad": desired_pitch, "gravity_turn_exponent": gravity_turn_exponent}

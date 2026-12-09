@@ -309,3 +309,13 @@ User requirement: every new AI session/context reset must read the live handover
 - No local Godot tests, builds, APK export, or device tests were run in this session. CI on the resulting commit is the next automated validation; no pass is claimed.
 - Starship/Super Heavy issue #27 remains OPEN / NOT FIXED. Saturn V issue #29 remains OPEN / FAILED INTEGRATED MISSION pending new CI evidence. NASA event times, stage propellant, thrust references, acceptance thresholds and catch tolerances were not changed.
 - Next exact task: inspect CI for this commit; if focused orbital guidance passes, use the next Apollo mission report to verify S-II cutoff state and whether S-IVB recovers to the 172,914 m parking orbit. Continue diagnosing any new physical trajectory failure from telemetry, then resume Super Heavy powered-return/catch work in the same tiered wave.
+
+
+## 2026-12-09 — Apollo 16 orbit-coast failure and gravity-turn/timeline correction
+
+- Starting HEAD: 2eac3c76e6962ac30f702e198d69d4dd322e2a8e. CI #1138 / run 48417926116 passed the radial-priority orbital-guidance regression but FAILED the integrated Apollo mission.
+- Trace: S-II separation t=559.6 s, altitude169,230.9 m, horizontal speed6,031.2 m/s, vertical speed+2.84 m/s. S-IVB insertion completed t=899.4 s at altitude169,676.5 m, horizontal speed7,783.2 m/s, vertical speed+1.63 m/s, with40,485.7 kg propellant. The 8,500.29 s coast decayed to ground; S-IVB restarted at t=9,216.5 s but no TLI/payload separation occurred.
+- The osculating two-body state at coast start has periapsis below Earth's surface. The previous 25 m/s insertion tolerance accepted an orbit that could not survive the coast.
+- NASA dossier records S-IVB first-burn cutoff706.21 s and Earth-orbit insertion716.21 s; the previous plan incorrectly used716.21 s as the cutoff and omitted the ten-second interval. S-II was ~949 m/s below its 6,980 m/s inertial target; S-IC separation was ~970 m/s below its 2,784 m/s target.
+- Current implementation: Apollo S-IC gravity-turn progression changed to square-root altitude shaping (0.5 exponent); autopilot reports desired pitch for regression visibility; parking-orbit tolerances tightened to2 m/s horizontal and vertical; S-IVB first-burn cutoff706.21 s, ten-second coast and TLI cutoff9558.42 s represented as explicit engine events. Mission QA now requires all three orbital insertion phases.
+- No NASA event time, source thrust/mass/propellant value, acceptance threshold or catch tolerance was weakened. New changes are NOT AUTOMATED TESTED until CI completes. Issue #29 remains OPEN; #27 remains OPEN / NOT FIXED.

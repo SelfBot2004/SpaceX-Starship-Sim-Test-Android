@@ -180,3 +180,10 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 - [CI #1135 / 48218574266](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48218574266) executed the Apollo 16 mission test. S-II separated at t=559.6 s with altitude 82,246.8 m, horizontal speed 6,166.1 m/s and vertical speed -110.9 m/s. S-IVB exhausted propellant before completing parking orbit insertion; restart/TLI/payload separation were not reached.
 - The same test contained stale plan expectations (16 vs 17 steps, 9,217 vs 8,500.29 s coast, 10,850 vs 10,840 m/s TLI) and synthetic altitude jumps that bypassed timed events. Those fixture defects are corrected in the current checkpoint.
 - Guidance implementation now prioritises radial acceleration under finite thrust and allocates only remaining acceleration to prograde velocity. Regression coverage uses the observed S-IVB state. This is IMPLEMENTED — NOT VERIFIED; issue #29 stays OPEN.
+
+
+## CI #1138 — Apollo 16 coast-decay diagnosis
+
+- [CI #1138 / 48417926116](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48417926116) passed focused radial guidance but failed the integrated mission. S-II separation was169,230.9 m /6,031.2 m/s horizontal /+2.84 m/s vertical. S-IVB insertion completed at169,676.5 m /7,783.2 m/s horizontal /+1.63 m/s vertical with40,485.7 kg propellant; the osculating periapsis was below Earth and coast decayed to ground.
+- Dossier review confirms first-burn cutoff706.21 s, Earth-orbit insertion716.21 s and TLI cutoff9558.42 s. The previous plan placed cutoff at716.21 s and omitted the ten-second interval.
+- Next checkpoint advances Apollo S-IC gravity-turn shaping, tightens parking-orbit acceptance and makes the source-backed S-IVB events explicit. Issue #29 remains OPEN.

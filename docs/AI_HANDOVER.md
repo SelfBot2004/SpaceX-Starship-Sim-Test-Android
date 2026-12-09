@@ -1,3 +1,16 @@
+## LATEST HANDOVER — 2026-12-09, Apollo 16 orbit-coast and S-IC gravity-turn correction
+
+- Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; never merge or push to `main`.
+- Starting HEAD: `2eac3c76e6962ac30f702e198d69d4dd322e2a8e`. CI #1138 / run `48417926116` passed focused radial-priority guidance but FAILED integrated Apollo mission.
+- Trace: S-II separation t=559.6 s, altitude169,230.9 m, horizontal speed6,031.2 m/s, vertical speed+2.84 m/s. S-IVB insertion completed t=899.4 s at altitude169,676.5 m, horizontal speed7,783.2 m/s, vertical speed+1.63 m/s, propellant40,485.7 kg. The 8,500.29 s coast decayed into Earth; S-IVB restarted at t=9,216.5 s but TLI/payload separation were not reached. Run: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48417926116.
+- The osculating coast-start periapsis derived from the reported state is below Earth's surface; the former25 m/s insertion tolerance accepted an unstable orbit. Dossier `data/vehicles/saturn_v/references/apollo16_sa511_reference.json` records first-burn cutoff706.21 s, Earth-orbit insertion716.21 s, TLI cutoff9558.42 s. The old plan used716.21 s as cutoff and omitted the ten-second interval.
+- S-II cutoff horizontal speed was ~949 m/s below the6,980 m/s inertial target; S-IC separation was ~970 m/s below its2,784 m/s target.
+- Current checkpoint implementation: Apollo S-IC gravity-turn exponent0.5 with desired-pitch telemetry; parking-orbit horizontal/vertical tolerances2 m/s; S-IVB cutoff706.21 s, ten-second coast to716.21 s and TLI cutoff9558.42 s as explicit events; integrated mission requires all three orbital insertion completions. New changes NOT VERIFIED until CI finishes.
+- Files changed in this checkpoint: `simulation/autopilot.gd`, `simulation/flight_plan.gd`, `qa/test_flight_execution.gd`, `qa/test_vehicle_staging.gd`, `qa/test_content_registry.gd`, `docs/DEVELOPMENT_LOG.md`, `docs/QA_TEST_REGISTER.md`, `docs/VEHICLE_COMPLETION_MATRIX.md`, `docs/ISSUE_REGISTER.md`, and this handover.
+- No NASA event time, source thrust/mass/propellant value, acceptance threshold or catch tolerance was weakened. Issue #29 remains OPEN; issue #27 remains OPEN / NOT FIXED. Starship/Super Heavy stays in the paired development wave.
+- Next exact task: inspect CI for this commit. Verify S-IC separation improves toward2,784 m/s and69,094 m altitude; inspect S-II 6,980 m/s cutoff, S-IVB stable periapsis, 706.21/716.21 events, parking coast, TLI and payload separation. If any state fails, diagnose from trace rather than relax the acceptance.
+- No manual Godot tests, APK export/install or Galaxy A15 device tests were run. No autonomous background wake-ups are guaranteed.
+
 ## LATEST HANDOVER — 2026-12-09, Apollo 16 radial-priority guidance correction
 
 - Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch `development`; current commit to be verified after this checkpoint. Never merge or push to `main`.

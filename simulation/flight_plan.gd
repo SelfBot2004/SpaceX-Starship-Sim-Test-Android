@@ -64,7 +64,7 @@ func configure_saturn_v_apollo16_lunar_mission() -> void:
 	steps = [
 		{"id": "sic_ignition", "phase": "PRELAUNCH", "action": "IGNITE_ACTIVE_STAGE", "throttle": 1.0, "enabled": true},
 		{"id": "vertical_ascent", "phase": "S_IC_ASCENT", "action": "AUTOPILOT_VERTICAL", "target_altitude_m": 1500.0, "enabled": true},
-		{"id": "s_ic_gravity_turn", "phase": "S_IC_ASCENT", "action": "AUTOPILOT_GRAVITY_TURN", "target_altitude_m": 69094.0, "target_horizontal_speed_m_s": 2784.0, "minimum_duration_s": 129.5, "target_pitch_rad": 1.4835, "gravity_turn_exponent": 1.0, "engine_cutoff_events": [
+		{"id": "s_ic_gravity_turn", "phase": "S_IC_ASCENT", "action": "AUTOPILOT_GRAVITY_TURN", "target_altitude_m": 69094.0, "target_horizontal_speed_m_s": 2784.0, "minimum_duration_s": 129.5, "target_pitch_rad": 1.4835, "gravity_turn_exponent": 0.5, "engine_cutoff_events": [
 			{"event_id": "apollo16.s_ic.center_engine_cutoff", "source_id": "nasa_apollo16_timeline", "mission_elapsed_s": 137.85, "stage_id": "stage.saturn_v.s_ic", "engine_indices": [0]},
 			{"event_id": "apollo16.s_ic.outboard_engine_cutoff", "source_id": "nasa_apollo16_timeline", "mission_elapsed_s": 161.78, "stage_id": "stage.saturn_v.s_ic", "engine_indices": [1, 2, 3, 4]}
 		], "enabled": true},
@@ -76,12 +76,15 @@ func configure_saturn_v_apollo16_lunar_mission() -> void:
 		], "enabled": true},
 		{"id": "s_ii_separation", "phase": "S_II_SEPARATION", "action": "STAGE_SEPARATION", "separation_impulse_m_s": 2.0, "not_before_mission_elapsed_s": 560.5, "enabled": true},
 		{"id": "s_ivb_first_ignition", "phase": "S_IVB_INSERTION", "action": "IGNITE_ACTIVE_STAGE", "throttle": 1.0, "not_before_mission_elapsed_s": 563.6, "enabled": true},
-		{"id": "parking_orbit_insertion", "phase": "PARKING_ORBIT", "action": "ORBITAL_INSERTION", "target_altitude_m": 172914.0, "enabled": true},
-		{"id": "s_ivb_first_cutoff", "phase": "PARKING_ORBIT", "action": "SHUTDOWN_ACTIVE_STAGE", "not_before_mission_elapsed_s": 716.21, "enabled": true},
+		{"id": "parking_orbit_insertion", "phase": "PARKING_ORBIT", "action": "ORBITAL_INSERTION", "target_altitude_m": 172914.0, "velocity_tolerance_m_s": 2.0, "vertical_speed_tolerance_m_s": 2.0, "engine_cutoff_events": [
+			{"event_id": "apollo16.s_ivb.first_burn_cutoff", "source_id": "nasa_apollo16_timeline", "mission_elapsed_s": 706.21, "stage_id": "stage.saturn_v.s_ivb", "engine_indices": [0]}
+		], "enabled": true},
+		{"id": "parking_orbit_event_coast", "phase": "PARKING_ORBIT", "action": "COAST", "duration_s": 10.0, "time_scale": 1.0, "enabled": true},
 		{"id": "parking_orbit_coast", "phase": "PARKING_ORBIT_COAST", "action": "COAST", "duration_s": 8500.29, "time_scale": 200.0, "enabled": true},
 		{"id": "s_ivb_tli_restart", "phase": "TRANS_LUNAR_INJECTION", "action": "RESTART_ACTIVE_STAGE", "throttle": 1.0, "not_before_mission_elapsed_s": 9216.5, "enabled": true},
-		{"id": "trans_lunar_injection", "phase": "TRANS_LUNAR_INJECTION", "action": "ORBITAL_INSERTION", "target_altitude_m": 172914.0, "target_horizontal_speed_m_s": 10840.0, "velocity_gain": 0.035, "altitude_gain": 0.000015, "vertical_velocity_gain": 0.08, "enabled": true},
-		{"id": "s_ivb_tli_cutoff", "phase": "TRANS_LUNAR_INJECTION", "action": "SHUTDOWN_ACTIVE_STAGE", "not_before_mission_elapsed_s": 9558.42, "enabled": true},
+		{"id": "trans_lunar_injection", "phase": "TRANS_LUNAR_INJECTION", "action": "ORBITAL_INSERTION", "target_altitude_m": 172914.0, "target_horizontal_speed_m_s": 10840.0, "velocity_gain": 0.035, "altitude_gain": 0.000015, "vertical_velocity_gain": 0.08, "velocity_tolerance_m_s": 2.0, "engine_cutoff_events": [
+			{"event_id": "apollo16.s_ivb.tli_cutoff", "source_id": "nasa_apollo16_timeline", "mission_elapsed_s": 9558.42, "stage_id": "stage.saturn_v.s_ivb", "engine_indices": [0]}
+		], "enabled": true},
 		{"id": "post_tli_coast_to_spacecraft_ejection", "phase": "POST_TLI_COAST", "action": "COAST", "duration_s": 4796.68, "time_scale": 200.0, "description": "Abstract the CSM transposition and docking sequence; hold to the published CSM/LM ejection event.", "enabled": true},
 		{"id": "spacecraft_separation", "phase": "SPACECRAFT_SEPARATION", "action": "STAGE_SEPARATION", "separation_impulse_m_s": 1.0, "not_before_mission_elapsed_s": 14355.1, "enabled": true},
 		{"id": "mission_complete", "phase": "MISSION_COMPLETE", "action": "CUTOFF", "enabled": true}

@@ -354,3 +354,13 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 - Android APK export was skipped because the test job failed before export. No APK artifact, manual Godot run or Galaxy A15 device test was produced.
 - Follow-up implementation in the current checkpoint adds radial-priority acceleration allocation and S-IVB recovery regression coverage. The fix is NOT VERIFIED until a later CI run executes the updated mission and tests.
 - CI #1137 / 48218637451 on the subsequent documentation-only commit was CANCELLED. No validation is inferred from it.
+
+
+## 2026-12-09 — Android and QA Foundation #1138 — FAIL (Apollo 16 orbit decay)
+
+- Run: [CI #1138 / 48417926116](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48417926116), commit2eac3c76e6962ac30f702e198d69d4dd322e2a8e.
+- Focused orbital guidance tests PASSED, including radial-priority acceleration at the observed S-IVB state. Booster recovery guidance tests also passed.
+- Apollo trace: S-II separation t=559.6 s, altitude169,230.9 m, horizontal speed6,031.2 m/s, vertical speed+2.84 m/s. S-IVB insertion completed t=899.4 s at altitude169,676.5 m, horizontal speed7,783.2 m/s, vertical speed+1.63 m/s, propellant40,485.7 kg. The 8,500.29 s coast decayed to ground; S-IVB restarted at t=9,216.5 s but TLI/payload separation were not reached.
+- Derived osculating periapsis from the coast-start state is below Earth's surface. Prior25 m/s insertion tolerance was too loose. Dossier records first-burn cutoff706.21 s and orbit insertion716.21 s; previous plan used716.21 s as cutoff.
+- Android APK export skipped after the modular content registry mission assertion failed. No APK/device test.
+- New source/test checkpoint tightens parking-orbit acceptance, corrects S-IVB event timing, and advances S-IC gravity-turn shaping. NOT VERIFIED until next CI.

@@ -213,3 +213,10 @@ Starship/Super Heavy and Saturn V progress in coordinated tiered waves and must 
 - CI #1135 confirms the Apollo 16 test executes but fails before parking orbit. S-II cutoff state was 82,246.8 m / 6,166.1 m/s horizontal / -110.9 m/s vertical. S-IVB exhausted its full propellant load before insertion completion.
 - A radial-priority thrust allocator and focused regression were added. Status: IMPLEMENTED — NOT AUTOMATED TESTED. No NASA schedule, stage propellant or acceptance threshold changed.
 - Starship/Super Heavy remains OPEN #27; its integrated catch is still not proven. Both programmes remain out of joint QA.
+
+
+## 2026-12-09 — CI #1138 Apollo coast-decay diagnosis
+
+- S-IVB insertion passed the prior broad tolerance but the osculating periapsis was below Earth's surface; the long coast therefore decayed to ground.
+- S-II horizontal speed remained below its source-backed target and S-IC separation was also short of its documented inertial horizontal-speed target. Next wave changes the Apollo S-IC gravity-turn progression and tightens orbit-state acceptance.
+- NASA timeline corrections: S-IVB first-burn cutoff706.21 s, Earth-orbit insertion716.21 s, TLI cutoff9558.42 s. No vehicle completion status is promoted.
