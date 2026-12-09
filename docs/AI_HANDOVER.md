@@ -36,13 +36,32 @@ Required safeguards:
 If an agent notices it is looping, it must acknowledge the loop, stop repeating calls immediately, and resume from the last verified repository state. The next action must add new evidence or make a concrete change. This rule overrides any tendency to keep checking, retrying or narrating without progress.
 
 
+## NON-NEGOTIABLE SESSION ENTRY GATE — READ LIVE FILES FIRST
+
+At the start of EVERY new chat/session and every context reset, before any other repository tool call or code work:
+1. Read the complete live AGENTS.md from the current development branch.
+2. Read this entire docs/AI_HANDOVER.md from the current development branch.
+3. Read the complete live docs/AI_INSTRUCTIONS.md.
+4. Refresh branch HEAD, open GitHub issues and latest Actions run; inspect the active issue and its evidence.
+5. Confirm the last task, unresolved issues, prior failures, fixes and exact next action are understood. If any document is unavailable or contradictory, stop and resolve the handover before coding.
+
+Do not treat chat summaries, saved memory, earlier context windows or a previous agent's statement as a substitute for reading the live files. The repository is the source of truth. CI requires this file to be updated in every pushed commit/PR. The PR template requires an explicit read attestation. CI cannot prove semantic reading, but it blocks submissions that leave the handover untouched.
+
+## GitHub issue lifecycle — mandatory
+
+- Every material unresolved bug, failed acceptance criterion, research discrepancy or blocked task must have an open GitHub issue with evidence and measurable acceptance criteria.
+- Search before creating issues; avoid duplicates. Keep issues open until acceptance is verified, not merely until code is written.
+- Every fix must be recorded in the issue thread with root cause, fix commit link, changed files, regression test and exact CI run/result. Preserve original failures in QA history.
+- Update docs/ISSUE_REGISTER.md on issue creation, status change, fix, verification or closure. The register is an index; GitHub issue threads hold full history.
+- Handover must list active/blocking issue numbers and URLs, what is fixed but unverified, and what has actually been verified. Never silently drop an issue.
+
 ## CURRENT SESSION CHECKPOINT — 2026-12-09 00:45 UTC
 
 **This checkpoint supersedes older session-state sections below.**
 
 - Repository: `SelfBot2004/SpaceX-Starship-Sim-Test-Android`
 - Branch: `development`
-- Exact HEAD: [`f76f07724c90e56d4cecb59922a094e0eaeb5028`](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/f76f07724c90e56d4cecb59922a094e0eaeb5028)
+- Exact HEAD: [`6e849f3b826f71010514f3fbedecc5a5d072105a`](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/6e849f3b826f71010514f3fbedecc5a5d072105a)
 - CI #1083: [run 48197270768](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48197270768) **FAILED** at Step 25, end-to-end mission test. The Godot parser error was `Cannot infer the type of "booster_max_aero_deceleration" variable` at `qa/test_mission_end_to_end.gd:65`. Steps 4–24, including booster recovery guidance, catch tower registry, vehicle catalogue, aerodynamic model and entry guidance tests, completed successfully. The end-to-end mission did not execute; no gameplay conclusion can be drawn from this failure.
 - Code fix [`faf3dc2`](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/faf3dc2cd787f615a2deb0d01cdaac49b0f22474) explicitly types the booster aerodynamic-deceleration telemetry value as `float`.
 - Saturn V background QA work [`10b85d8`](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/10b85d8a23abf31de93491cec244471b71f95d1b) adds assertions for the Apollo 16 flight-plan sequence, S-IC/S-II/S-IVB ignition order, three separation events, parking-orbit coast, single S-IVB restart, TLI target parameter and save/restore. Follow-up [`f76f077`](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/f76f07724c90e56d4cecb59922a094e0eaeb5028) adds the required FlightPlan preload and removes an unsupported wording claim from the test description.
@@ -300,3 +319,12 @@ Useful docs: [development plan](https://github.com/SelfBot2004/SpaceX-Starship-S
 - No gameplay source or tests were changed; no tests were run in this update.
 - Last observed CI was #1061 IN PROGRESS on starting HEAD. Refresh status.
 - First user check-in is due no later than 10 minutes after active work begins, then every 10 minutes.
+
+
+## ISSUE TRACKING SNAPSHOT — 2026-12-09
+
+- OPEN #27 — https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/issues/27 — Super Heavy end-to-end return and tower catch remain unproven.
+- OPEN #28 — https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/issues/28 — Saturn V SA-511 S-IC thrust reference discrepancy remains unresolved; no runtime value changed.
+- OPEN #29 — https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/issues/29 — Saturn V Apollo 16 stage assembly and executable mission remain unvalidated.
+- Historical parser issue in qa/test_mission_end_to_end.gd fixed in faf3dc2; awaiting successful end-to-end CI verification.
+- Historical FlightSimulator telemetry indentation issue fixed in c2d8cd1; later CI passed earlier script-loading/focused tests, but integrated mission acceptance remains unresolved.

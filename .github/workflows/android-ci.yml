@@ -26,6 +26,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Enforce mandatory AI handover checkpoint
+        run: bash scripts/verify_ai_handover_gate.sh
 
       - name: Verify project files
         run: |

@@ -104,3 +104,8 @@ Chronological project record. **Append new entries; do not erase or rewrite hist
 - Tests executed for commits `faf3dc2`, `10b85d8` and `f76f077`: none confirmed yet. The new Saturn V assertions are implemented but not yet automated-tested.
 - Scope: no simulation physics or mission acceptance criteria were changed; no APK or device test was produced.
 - Next: validate the latest commit in CI, then continue the Saturn V mission/assembly wave independently of the Starship booster recovery diagnosis.
+
+
+## 2026-12-09 — Mandatory handover gate and GitHub issue lifecycle
+
+User requirement: every new AI session/context reset must read the live handover, and no unresolved issue or fix may be lost. Added repeated session-entry rules to AGENTS.md, docs/AI_INSTRUCTIONS.md and docs/AI_HANDOVER.md. Added a CI gate requiring docs/AI_HANDOVER.md to change in every pushed commit/PR and a PR attestation checklist. Opened issues #27 (integrated Super Heavy recovery/catch), #28 (Saturn V S-IC thrust discrepancy) and #29 (Saturn V Apollo 16 executable mission). All remain OPEN until measurable acceptance criteria are verified. Historical parser failures and fix commits are preserved; no gameplay test was executed by this policy/documentation change.

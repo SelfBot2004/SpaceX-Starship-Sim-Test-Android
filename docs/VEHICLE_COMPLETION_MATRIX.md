@@ -92,3 +92,9 @@ The ten priority deep-research families are Saturn V, Falcon 9, Falcon Heavy, Ti
 ## Development ordering reminder
 
 Starship/Super Heavy and Saturn V progress in coordinated tiered waves and must reach joint QA readiness. Saturn V remains the first historic test vehicle ahead of Neutron. The current end-to-end Starship mission failure remains a blocker; do not mark Ship touchdown or booster catch complete until the integrated acceptance test passes.
+
+## Issue-linked unresolved acceptance gaps — 2026-12-09
+
+- Starship/Super Heavy integrated return/catch: OPEN #27. Guidance unit tests are not proof of a successful physical tower catch.
+- Saturn V SA-511 S-IC thrust reconciliation: OPEN #28. Existing runtime value is not silently altered pending source-condition review.
+- Saturn V Apollo 16 stage assembly and executable mission: OPEN #29. Plan assertions and reference dossier exist but are not yet CI-validated or a complete mission.

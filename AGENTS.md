@@ -50,7 +50,7 @@ Build Asterion as an Android-first, 2D physics-driven spaceflight sandbox with a
 
 ## Mandatory AI handover and development logging
 
-Before any work, every AI agent must read `docs/AI_HANDOVER.md` and `docs/AI_INSTRUCTIONS.md`, then refresh the actual branch HEAD and latest CI status. These files define the required project-memory workflow.
+**Hard session-start gate:** before any repository tool call, file inspection, planning, coding or test, every AI agent MUST read AGENTS.md in full, then the live docs/AI_HANDOVER.md in full, then docs/AI_INSTRUCTIONS.md in full. Do this again at the start of EVERY new chat/session and after every context reset. Do not rely on chat summaries, saved memory, earlier context windows or a previous agent's claim. Then refresh actual branch HEAD, open issues and latest CI. If the files cannot be read, STOP repository work. The CI gate requires docs/AI_HANDOVER.md to change in every pushed commit/PR; the PR template requires explicit read attestation. CI cannot prove semantic reading, but this combination makes omissions visible and blocks submissions that leave the handover untouched.
 
 Every agent that changes code, data, research or tests MUST:
 - append a dated entry to `docs/DEVELOPMENT_LOG.md`;
@@ -81,3 +81,13 @@ This is mandatory even when work is incomplete or a test fails. Never claim the 
 - The handover must include direct GitHub links to the branch, latest commit, active workflow, failing test, relevant source files, plans/research and a compact repository map.
 - Before stopping or losing context, perform a final checkpoint and handover update, even if the larger feature remains unfinished.
 - This cadence applies while an AI session is actively running. ChatGPT cannot guarantee autonomous wake-ups, messages or continued work after the session ends or the app closes. Never claim background check-ins are running; committed handovers bridge sessions.
+
+
+## GitHub issue lifecycle — mandatory
+
+- Search existing open and closed issues before creating a new one; avoid duplicates.
+- Create/reuse a GitHub issue for every material unresolved defect, failed acceptance criterion, research discrepancy or blocked subsystem. Include evidence, root cause if known, impact, next steps and measurable acceptance criteria.
+- Keep unresolved issues OPEN. Never close an issue because code was written or a test was added.
+- Every fix must be linked in the issue thread with root cause, fix commit SHA/link, changed files, regression test and exact CI run/result. Preserve historical failures.
+- Maintain docs/ISSUE_REGISTER.md as the index of open, blocked, fixed-but-unverified and resolved issues. GitHub issue threads retain full history.
+- Close only after all acceptance criteria are verified. Update handover and logs whenever issue state changes.

@@ -2,6 +2,8 @@
 
 **These instructions are mandatory for every AI instance, coding agent and human developer.** They are project operating rules, not optional suggestions.
 
+> STOP — on every new chat/session or context reset, read the complete live AGENTS.md, then the complete docs/AI_HANDOVER.md, then this complete file before any other repository action. Do not substitute a chat summary or memory. If you cannot read all three, do not modify the repository. The GitHub Actions gate rejects any pushed commit/PR that does not update docs/AI_HANDOVER.md. The PR template also requires explicit read attestation; CI cannot prove semantic reading.
+
 ## 1. Read before doing anything
 
 1. Read `AGENTS.md`.
@@ -14,6 +16,12 @@
 If these documents conflict, follow the latest explicit user decision, then repository-wide `AGENTS.md`, then the current development plan. Record and resolve documentation conflicts rather than silently choosing whichever is convenient.
 
 ## 2. You are responsible for maintaining project memory
+
+### GitHub issue tracking is mandatory
+- Search existing open and closed issues before creating a new issue; reuse the existing issue if it covers the same root cause or acceptance gap.
+- Open an issue for every material unresolved defect, failure, missing acceptance criterion, research discrepancy or blocker. Include evidence, reproduction, impact and measurable acceptance criteria.
+- Keep unresolved issues OPEN. Add comments for new evidence and fixes. Link fix commits, changed files, regression tests and exact CI runs. Do not close until acceptance is verified.
+- Update docs/ISSUE_REGISTER.md whenever an issue is created, materially updated, fixed-but-unverified or resolved. Preserve historical failures.
 
 Every AI that changes or tests the repository must update the project records. Do not assume a later AI will reconstruct your work from commit messages or chat history.
 

@@ -156,3 +156,12 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 - This validates the authored mission-plan contract only. It does not prove stage mass/propulsion performance, actual parking orbit, TLI execution or Apollo spacecraft separation in simulation.
 - Code commits: `10b85d8` and correction `f76f077`.
 - Automated result: NOT RUN / NOT YET VALIDATED at this checkpoint.
+
+
+## 2026-12-09 — Issue lifecycle and session-entry gate
+
+- GitHub #27: integrated Super Heavy return/tower catch unresolved; end-to-end acceptance awaits successful execution and actual catch evidence. Parser defect fixed in faf3dc2; this does not close the gameplay blocker.
+- GitHub #28: S-IC thrust source-condition discrepancy unresolved; no runtime value changed.
+- GitHub #29: Saturn V Apollo 16 stage/mission implementation and test coverage remain unvalidated by a successful current-HEAD CI run.
+- Historical fixes: c2d8cd1 corrected simulator telemetry indentation; faf3dc2 corrected end-to-end test type inference. Preserve original failure history; no passing result is inferred.
+- Session-start handover gate and issue tracking policy added. No gameplay test was executed by this policy change.
