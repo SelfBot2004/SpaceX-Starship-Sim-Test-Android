@@ -1,0 +1,178 @@
+{
+  "schema_version": 1,
+  "sources": {
+    "saturn_v_apollo16_presskit": {
+      "title": "NASA Apollo 16 Press Kit",
+      "url": "https://science.nasa.gov/wp-content/uploads/2023/09/Apollo_16.pdf",
+      "research_file": "requested_vehicles/saturn-v/variant_specifications.md",
+      "notes": "Source-specific stage dimensions, masses and stage thrust values."
+    },
+    "saturn_v_deep_technical_research": {
+      "title": "Saturn launch vehicles deep technical research",
+      "research_file": "requested_vehicles/saturn-v/deep_technical_research.md",
+      "notes": "Configuration distinctions, propulsion, structures and staging; qualitative where exact data is not published."
+    },
+    "falcon9_variant_specifications": {
+      "title": "Falcon 9 variant specification register",
+      "research_file": "requested_vehicles/falcon-9/variant_specifications.md",
+      "url": "https://www.spacex.com/vehicles/falcon-9/",
+      "notes": "Block-level qualitative differences and current public baseline."
+    },
+    "falcon9_deep_technical_research": {
+      "title": "Falcon 9 deep technical research",
+      "research_file": "requested_vehicles/falcon-9/deep_technical_research.md",
+      "url": "https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf",
+      "notes": "Historical block distinctions, recovery modes, architecture and public data gaps."
+    },
+    "falcon_heavy_deep_research": {
+      "title": "Falcon Heavy deep technical research",
+      "research_file": "requested_vehicles/falcon-heavy/deep_technical_research.md",
+      "url": "https://www.spacex.com/vehicles/falcon-heavy",
+      "notes": "Three-core architecture and mission recovery permutations."
+    },
+    "soyuz_deep_technical_research": {
+      "title": "Soyuz family deep technical research",
+      "research_file": "requested_vehicles/soyuz/deep_technical_research.md",
+      "url": "https://www.esa.int/Enabling_Support/Space_Transportation/Launch_vehicles/Soyuz",
+      "notes": "R-7 architecture, strap-ons, RD-107/RD-108 family and variant distinctions."
+    },
+    "titan_ii_glv_deep_technical_research": {
+      "title": "Titan II / Gemini Launch Vehicle deep technical research",
+      "research_file": "requested_vehicles/titan-ii-glv-gemini/deep_technical_research.md",
+      "notes": "Engine mark and missile/GLV distinctions."
+    },
+    "new_glenn_variant_specifications": {
+      "title": "New Glenn configuration specification register",
+      "research_file": "requested_vehicles/new-glenn/variant_specifications.md",
+      "url": "https://www.blueorigin.com/new-glenn",
+      "notes": "Flown 7x2 and announced 9x4 are separate configurations."
+    },
+    "blue_origin_engines": {
+      "title": "Blue Origin engine data",
+      "url": "https://www.blueorigin.com/engines",
+      "notes": "BE-4 published headline thrust; BE-3U rating context remains source-dependent."
+    },
+    "starship_vehicle_catalog": {
+      "title": "Asterion Starship vehicle research catalogue",
+      "research_file": "asterion_data/vehicles/vehicle_catalog.json",
+      "notes": "Generation-specific dimensions, engine counts, flap/tank generations and evidence labels."
+    },
+    "spacex_updates": {
+      "title": "SpaceX Starship updates and engine references",
+      "url": "https://www.spacex.com/updates/",
+      "notes": "Raptor generation headline ratings; detailed engine maps remain unavailable."
+    },
+    "spacex_archive": {
+      "title": "Starship historical configuration research",
+      "notes": "Historical article configuration records in the research repository."
+    },
+    "apogee": {
+      "title": "Project height estimate source",
+      "notes": "Estimated V1 booster height; not a primary published measurement."
+    },
+    "spacex_falcon9_public_page": {
+      "title": "SpaceX Falcon 9 official vehicle page",
+      "url": "https://www.spacex.com/vehicles/falcon-9/",
+      "notes": "Current manufacturer headline specifications; not historic block-by-block engine data."
+    },
+    "spacex_falcon_users_guide_2025": {
+      "title": "SpaceX Falcon User's Guide, 2025",
+      "url": "https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf",
+      "notes": "Payload, mission and interface reference."
+    },
+    "saturn_v_variant_specifications": {
+      "title": "Saturn I / IB / V variant specification register",
+      "research_file": "requested_vehicles/saturn-v/variant_specifications.md",
+      "notes": "Variant-specific upper-stage, first-stage and mission architecture distinctions."
+    },
+    "n1_technical_dossier": {
+      "title": "N1 / L3 Soviet lunar launch system technical dossier",
+      "research_repository": "SelfBot2004/Rocket-launch-game-research-data",
+      "research_file": "requested_vehicles/n1/technical_dossier.md",
+      "url": "https://www.lpi.usra.edu/publications/books/sovietReach/index.pdf",
+      "notes": "Historical reconstruction; dimensions and masses approximate; N1-L3 planned architecture is unflown; do not conflate uprated targets with flown test articles."
+    },
+    "n1_variant_specifications": {
+      "title": "N1 / N1F variant and stage specification register",
+      "research_repository": "SelfBot2004/Rocket-launch-game-research-data",
+      "research_file": "requested_vehicles/n1/variant_specifications.md",
+      "notes": "Stage engine-family and count register; engine marks vary across development articles and sources."
+    },
+    "electron_technical_dossier": {
+      "title": "Rocket Lab Electron technical dossier",
+      "research_repository": "SelfBot2004/Rocket-launch-game-research-data",
+      "research_file": "requested_vehicles/electron/technical_dossier.md",
+      "url": "https://rocketlabcorp.com/launch/electron/",
+      "notes": "Official current vehicle data plus press-kit details; do not invent unpublished stage masses."
+    },
+    "electron_variant_specifications": {
+      "title": "Electron / HASTE variant and mission configuration register",
+      "research_repository": "SelfBot2004/Rocket-launch-game-research-data",
+      "research_file": "requested_vehicles/electron/variant_specifications.md",
+      "notes": "Separates standard orbital Electron, optional Kick Stage, Photon spacecraft bus and HASTE suborbital derivative."
+    },
+    "new_shepard_technical_dossier": {
+      "title": "Blue Origin New Shepard technical dossier",
+      "research_repository": "SelfBot2004/Rocket-launch-game-research-data",
+      "research_file": "requested_vehicles/new-shepard/technical_dossier.md",
+      "url": "https://www.blueorigin.com/new-shepard/payloads",
+      "notes": "Reusable suborbital booster/capsule system; no orbital payload rating; public stage masses and propellant loads remain unknown."
+    },
+    "neutron_technical_dossier": {
+      "title": "Rocket Lab Neutron technical dossier",
+      "research_repository": "SelfBot2004/Rocket-launch-game-research-data",
+      "research_file": "requested_vehicles/neutron/technical_dossier.md",
+      "url": "https://www.rocketlabusa.com/assets/Uploads/Rocket-Lab-Neutron-PUG-reduced-final.pdf",
+      "notes": "January 2025 Payload User's Guide: two-stage LOX/methane vehicle; nine Archimedes sea-level engines; one Archimedes Vacuum; 6,600 kN Stage 1 and 900 kN Stage 2 thrust; 65% minimum throttle and restart capability; captive fairing and first-stage recovery architecture. Stage masses and Isp curves remain unpublished in this baseline."
+    },
+    "neutron_variant_comparison": {
+      "title": "Neutron dated design evolution comparison",
+      "research_repository": "SelfBot2004/Rocket-launch-game-research-data",
+      "research_file": "requested_vehicles/neutron/variant_comparison.md",
+      "url": "https://rocketlabcorp.com/assets/Rocket-Lab-2022-Investor-Day-Transcript.pdf",
+      "notes": "Separates 2021 seven-engine concept from 2022 and 2025 nine-engine configurations; fairing and performance revisions remain dated."
+    },
+    "neutron_variant_specifications": {
+      "title": "Neutron variant specification register",
+      "research_repository": "SelfBot2004/Rocket-launch-game-research-data",
+      "research_file": "requested_vehicles/neutron/variant_specifications.md",
+      "url": "https://rocketlabcorp.com/launch/neutron/",
+      "notes": "Current manufacturer overview: 43 m overall height, 7 m body diameter, 5 m fairing diameter, 480,000 kg liftoff mass, 13,000 kg LEO design target; Archimedes 733 kN and Archimedes Vacuum 890 kN. Note discrepancy with 2025 PUG's 5.5 m fairing."
+    },
+    "neutron_deep_technical_research": {
+      "title": "Neutron deep technical research",
+      "research_repository": "SelfBot2004/Rocket-launch-game-research-data",
+      "research_file": "requested_vehicles/neutron/deep_technical_research.md",
+      "url": "https://rocketlabcorp.com/updates/hungry-hippo-fairing-successfully-qualified-rocket-lab-clears-significant-milestone-on-path-to-first-neutron-launch/",
+      "notes": "Hungry Hippo qualification announcement, December 8 2025; fairing halves remain attached to first stage through ascent and recovery."
+    },
+    "neutron_development_update_2026_10": {
+      "title": "Neutron development schedule update",
+      "url": "https://investors.rocketlabcorp.com/news-releases/news-release-details/rocket-lab-provides-update-neutron-development-and-adjusts",
+      "publisher": "Rocket Lab",
+      "published": "2026-10-14",
+      "notes": "Manufacturer update moves inaugural launch expectation to 2027 following a manufacturing process issue in first-stage composite tank dome; replacement dome and test campaign remain outstanding."
+    },
+    "nasa_f1_engine_characteristics": {
+      "title": "NASA F-1 Engine Characteristics",
+      "url": "https://www.nasa.gov/wp-content/uploads/2023/04/sp-4545.pdf#page=107",
+      "notes": "NASA SP-4545 Appendix C: F-1 sea-level/vacuum thrust and specific impulse reference values."
+    },
+    "nasa_j2_engine_characteristics": {
+      "title": "NASA J-2 Engine Systems and Performance",
+      "url": "https://ntrs.nasa.gov/api/citations/20240002641/downloads/02-Systems_rev3.pdf#page=30",
+      "notes": "NASA technical material: J-2 vacuum thrust and specific impulse references for Saturn upper stages."
+    },
+    "apollo16_mission_report": {
+      "title": "Apollo 16 Mission Report",
+      "url": "https://www.nasa.gov/wp-content/uploads/static/history/alsj/a16/A16_MissionReport.pdf",
+      "notes": "Appendix A mass properties table records 116,393 lb CSM/LM spacecraft lift-off mass; converted to 52,794.98 kg for the launch payload reference."
+    },
+    "dlr_starship_v1_reusable_model": {
+      "title": "Comparison of SpaceX’s Starship with winged heavy-lift launcher options for Europe",
+      "publisher": "German Aerospace Center (DLR) / Springer",
+      "url": "https://elib.dlr.de/214509/1/s12567-025-00625-8.pdf",
+      "notes": "Section 2.4.1 and Table 3 model Starship V1 with 3,300 t Super Heavy propellant, 311 t booster dry mass, 1,200 t Ship propellant and 118 t Ship dry mass. The RTLS trajectory budgets 3,006 t for booster ascent and 265 t for booster return; model estimates, not manufacturer-certified mass properties. Section 2.4.1 reports V1 RTLS stage separation at 68 km and 1,826 m/s."
+    }
+  }
+}

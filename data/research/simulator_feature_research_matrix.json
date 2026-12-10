@@ -1,0 +1,277 @@
+{
+  "schema_version": "1.0.0",
+  "snapshot_date": "2026-12-07",
+  "scope_source": "docs/MASTER_FEATURE_REGISTER.md",
+  "implementation_lifecycle": [
+    "PLANNED",
+    "IN DEVELOPMENT",
+    "IMPLEMENTED",
+    "AUTOMATED TESTED",
+    "DEVICE TESTED",
+    "RELEASED"
+  ],
+  "rule": "Research coverage is not implementation status. Every feature remains at its independently evidenced implementation lifecycle state.",
+  "categories": [
+    {
+      "id": "A",
+      "name": "Application identity, launch flow and navigation",
+      "research_status": "baseline_researched",
+      "implementation_status": "NOT_AUDITED_AS_COMPLETE",
+      "coverage": "Mission control, controls, cameras and audio research"
+    },
+    {
+      "id": "B",
+      "name": "Four persistent Worlds and sandbox management",
+      "research_status": "baseline_researched",
+      "implementation_status": "NOT_AUDITED_AS_COMPLETE",
+      "coverage": "Remaining feature research; authoritative World graph, time, persistence and event contracts"
+    },
+    {
+      "id": "C",
+      "name": "Vehicle catalogue, configuration and hangar",
+      "research_status": "detailed_researched",
+      "implementation_status": "NOT_AUDITED_AS_COMPLETE",
+      "coverage": "Remaining feature research; data-driven registry, preview and compatibility"
+    },
+    {
+      "id": "D",
+      "name": "Super Heavy and two-stage operations",
+      "research_status": "detailed_researched",
+      "implementation_status": "NOT_AUDITED_AS_COMPLETE",
+      "coverage": "Remaining feature research; stack, staging, booster recovery and independent guidance"
+    },
+    {
+      "id": "E",
+      "name": "Flight physics, propulsion and vehicle systems",
+      "research_status": "detailed_researched",
+      "implementation_status": "NOT_AUDITED_AS_COMPLETE",
+      "coverage": "Remaining feature research; rigid body, mass, engine, atmosphere, aero, thermal and structural"
+    },
+    {
+      "id": "F",
+      "name": "Guidance, flight modes and mission execution",
+      "research_status": "detailed_researched",
+      "implementation_status": "NOT_AUDITED_AS_COMPLETE",
+      "coverage": "Remaining feature research; guidance/navigation/control separation and handoff"
+    },
+    {
+      "id": "G",
+      "name": "Mission control, flight deck and telemetry interface",
+      "research_status": "detailed_researched",
+      "implementation_status": "NOT_AUDITED_AS_COMPLETE",
+      "coverage": "Mission control, controls, cameras and audio research"
+    },
+    {
+      "id": "H",
+      "name": "Cockpit, controls and touch ergonomics",
+      "research_status": "detailed_researched",
+      "implementation_status": "NOT_AUDITED_AS_COMPLETE",
+      "coverage": "Mission control, controls, cameras and audio research"
+    },
+    {
+      "id": "I",
+      "name": "Camera and cinematography",
+      "research_status": "detailed_researched",
+      "implementation_status": "NOT_AUDITED_AS_COMPLETE",
+      "coverage": "Mission control, controls, cameras and audio research"
+    },
+    {
+      "id": "J",
+      "name": "Launch sites, towers and physical infrastructure",
+      "research_status": "detailed_researched",
+      "implementation_status": "NOT_AUDITED_AS_COMPLETE",
+      "coverage": "Earth facilities and ground operations research"
+    },
+    {
+      "id": "K",
+      "name": "Ground operations, servicing and logistics",
+      "research_status": "detailed_researched",
+      "implementation_status": "NOT_AUDITED_AS_COMPLETE",
+      "coverage": "Earth facilities and ground operations research"
+    },
+    {
+      "id": "L",
+      "name": "Mechazilla, recovery and capture systems",
+      "research_status": "detailed_researched",
+      "implementation_status": "NOT_AUDITED_AS_COMPLETE",
+      "coverage": "Remaining feature research; physical contact, loads and fault outcomes"
+    },
+    {
+      "id": "M",
+      "name": "Environment, weather and day/night",
+      "research_status": "detailed_researched",
+      "implementation_status": "NOT_AUDITED_AS_COMPLETE",
+      "coverage": "Environment, terrain and mobile rendering research"
+    },
+    {
+      "id": "N",
+      "name": "Terrain, world construction and exploration",
+      "research_status": "detailed_researched",
+      "implementation_status": "NOT_AUDITED_AS_COMPLETE",
+      "coverage": "Environment, terrain and mobile rendering research"
+    },
+    {
+      "id": "O",
+      "name": "Payloads, satellites and cargo operations",
+      "research_status": "detailed_researched",
+      "implementation_status": "NOT_AUDITED_AS_COMPLETE",
+      "coverage": "Orbital, payload and space operations research"
+    },
+    {
+      "id": "P",
+      "name": "Orbital mechanics and space operations",
+      "research_status": "detailed_researched",
+      "implementation_status": "NOT_AUDITED_AS_COMPLETE",
+      "coverage": "Orbital, payload and space operations research"
+    },
+    {
+      "id": "Q",
+      "name": "Moon, Mars and deep-space expansion",
+      "research_status": "baseline_researched_future_gate",
+      "implementation_status": "NOT_AUDITED_AS_COMPLETE",
+      "coverage": "Orbital, payload and space operations research"
+    },
+    {
+      "id": "R",
+      "name": "Damage, failures, inspection and refurbishment",
+      "research_status": "detailed_researched",
+      "implementation_status": "NOT_AUDITED_AS_COMPLETE",
+      "coverage": "Damage, maintenance and engineering workflows research"
+    },
+    {
+      "id": "S",
+      "name": "Mission planner, scenario editor and training",
+      "research_status": "detailed_researched",
+      "implementation_status": "NOT_AUDITED_AS_COMPLETE",
+      "coverage": "Remaining feature research; planner, compatibility and scenario design"
+    },
+    {
+      "id": "T",
+      "name": "Historical flight library and research browser",
+      "research_status": "baseline_researched",
+      "implementation_status": "NOT_AUDITED_AS_COMPLETE",
+      "coverage": "Remaining feature research; provenance and digital-twin rules"
+    },
+    {
+      "id": "U",
+      "name": "Flight recorder, analytics and engineering investigation",
+      "research_status": "detailed_researched",
+      "implementation_status": "NOT_AUDITED_AS_COMPLETE",
+      "coverage": "QA, flight recorder and Flight Test Farm research"
+    },
+    {
+      "id": "V",
+      "name": "Communications, audio and sound design",
+      "research_status": "detailed_researched",
+      "implementation_status": "NOT_AUDITED_AS_COMPLETE",
+      "coverage": "Mission control, controls, cameras and audio research"
+    },
+    {
+      "id": "W",
+      "name": "Visual effects and presentation",
+      "research_status": "baseline_researched",
+      "implementation_status": "NOT_AUDITED_AS_COMPLETE",
+      "coverage": "Mission control and environment research; effects must be state-driven"
+    },
+    {
+      "id": "X",
+      "name": "UI, accessibility and quality-of-life",
+      "research_status": "detailed_researched",
+      "implementation_status": "NOT_AUDITED_AS_COMPLETE",
+      "coverage": "Mission control, controls, cameras and audio research"
+    },
+    {
+      "id": "Y",
+      "name": "Android performance, device compatibility and release engineering",
+      "research_status": "detailed_researched",
+      "implementation_status": "NOT_AUDITED_AS_COMPLETE",
+      "coverage": "Environment, terrain and mobile rendering research"
+    },
+    {
+      "id": "Z",
+      "name": "Simulation architecture, data integrity and engineering standards",
+      "research_status": "detailed_researched",
+      "implementation_status": "NOT_AUDITED_AS_COMPLETE",
+      "coverage": "Remaining feature research; state, frames, timing, data and error contracts"
+    },
+    {
+      "id": "AA",
+      "name": "Flight Test Farm, automated QA and regression",
+      "research_status": "detailed_researched",
+      "implementation_status": "NOT_AUDITED_AS_COMPLETE",
+      "coverage": "QA, flight recorder and Flight Test Farm research"
+    },
+    {
+      "id": "AB",
+      "name": "Modding, custom content and extensibility",
+      "research_status": "baseline_researched",
+      "implementation_status": "NOT_AUDITED_AS_COMPLETE",
+      "coverage": "Remaining feature research; safe data-only modding and licence metadata"
+    },
+    {
+      "id": "AC",
+      "name": "Advanced simulation and specialist tools",
+      "research_status": "detailed_researched",
+      "implementation_status": "NOT_AUDITED_AS_COMPLETE",
+      "coverage": "Remaining feature research; eight integrated named workflows"
+    },
+    {
+      "id": "AD",
+      "name": "Long-term expansion and polish",
+      "research_status": "baseline_researched_future_gate",
+      "implementation_status": "NOT_AUDITED_AS_COMPLETE",
+      "coverage": "Remaining feature research; Earth-first release train"
+    },
+    {
+      "id": "AE",
+      "name": "Named cross-system integrated workflows",
+      "research_status": "detailed_researched",
+      "implementation_status": "NOT_AUDITED_AS_COMPLETE",
+      "coverage": "Remaining feature research; Digital Twin, Trajectory, Thermal, Maintenance, Traffic, Construction, Investigation, Mission Director"
+    }
+  ],
+  "known_open_work": [
+    {
+      "area": "Two-stage flight",
+      "evidence": "Open PR #22/#23 descriptions; coupled stack integration still an acceptance focus."
+    },
+    {
+      "area": "Physical recovery",
+      "evidence": "Open PRs #15-#18 describe contact/latch/load work; exact current-head end-to-end catch acceptance not independently re-run."
+    },
+    {
+      "area": "Payload and orbital operations",
+      "evidence": "Approved register and work order identify catalogue/runtime/deployment/persistence as outstanding."
+    },
+    {
+      "area": "Earth facilities and ground operations",
+      "evidence": "Work order Gate 7; site and service systems require operational runtime and persistence."
+    },
+    {
+      "area": "Damage and maintenance",
+      "evidence": "Feature register approved; full inspection/repair/refurbishment loop remains future work."
+    },
+    {
+      "area": "Flight Test Farm",
+      "evidence": "PR #6 is a foundation only; deployment, schema application, Godot exporter and 40–80 complete flights remain outstanding."
+    },
+    {
+      "area": "Android device acceptance",
+      "evidence": "PR descriptions state physical Galaxy A15 testing is outstanding."
+    },
+    {
+      "area": "Kotlin/Godot integration",
+      "evidence": "PR #5 describes standalone Godot APK and separate Kotlin shell."
+    }
+  ],
+  "research_sources": [
+    "docs/research/STARSHIP_SIMULATOR_REMAINING_FEATURE_RESEARCH.md",
+    "docs/research/STARSHIP_ORBITAL_PAYLOAD_OPERATIONS_RESEARCH.md",
+    "docs/research/STARSHIP_EARTH_FACILITIES_GROUND_OPERATIONS_RESEARCH.md",
+    "docs/research/STARSHIP_ENVIRONMENT_TERRAIN_MOBILE_RESEARCH.md",
+    "docs/research/STARSHIP_DAMAGE_MAINTENANCE_ENGINEERING_RESEARCH.md",
+    "docs/research/STARSHIP_MISSION_CONTROL_AND_PRESENTATION_RESEARCH.md",
+    "docs/research/STARSHIP_QA_FLIGHT_TEST_FARM_RESEARCH.md",
+    "docs/research/STARSHIP_TPS_PHOTOGRAPHIC_REFERENCE_ATLAS.md"
+  ]
+}

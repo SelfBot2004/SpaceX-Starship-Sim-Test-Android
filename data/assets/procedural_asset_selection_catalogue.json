@@ -1,0 +1,651 @@
+{
+  "schema_version": "1.0.0",
+  "status": "nineteen_procedural_preview_scenes_twenty_six_gallery_options",
+  "units": "metres",
+  "engine": "Godot 4.4.1",
+  "selection_model": "Each entry is a selectable asset family; variants are separate configuration records and must not silently share historically different geometry.",
+  "lod_tiers": [
+    "LOD0",
+    "LOD1",
+    "LOD2",
+    "LOD3",
+    "LOD4"
+  ],
+  "first_implemented_assets": [
+    {
+      "id": "SHIP-PROC-001",
+      "name": "Starship upper-stage procedural preview",
+      "scene": "godot/scenes/assets/starship_procedural_preview.tscn",
+      "generator": "godot/tools/procedural_assets/procedural_vehicle_asset.gd",
+      "status": "procedural_blockout",
+      "variants": [
+        "V1",
+        "V2",
+        "V3"
+      ],
+      "public_envelope_m": {
+        "height": 52,
+        "diameter": 9
+      },
+      "geometry": [
+        "pressure_hull",
+        "aft_skirt",
+        "aft_TPS_band",
+        "four_flap_pivots",
+        "engine_mount_proxies",
+        "tile_patch_proxies"
+      ],
+      "lod_triangle_budgets": [
+        [
+          350000,
+          650000
+        ],
+        [
+          120000,
+          220000
+        ],
+        [
+          35000,
+          70000
+        ],
+        [
+          8000,
+          18000
+        ],
+        [
+          1500,
+          4000
+        ]
+      ],
+      "caveats": [
+        "Ogive and flap proportions are reconstructed estimates",
+        "Raptor meshes are placeholders",
+        "No production UV or texture set"
+      ]
+    },
+    {
+      "id": "BSTR-PROC-001",
+      "name": "Super Heavy procedural preview",
+      "scene": "godot/scenes/assets/super_heavy_procedural_preview.tscn",
+      "generator": "godot/tools/procedural_assets/procedural_vehicle_asset.gd",
+      "status": "procedural_blockout",
+      "variants": [
+        "early_BN",
+        "flight_test",
+        "V1",
+        "V2",
+        "V3"
+      ],
+      "estimated_envelope_m": {
+        "height": 71.5,
+        "diameter": 9
+      },
+      "geometry": [
+        "primary_tank_shell",
+        "aft_thrust_skirt",
+        "weld_bands",
+        "three_V3_grid_fin_pivots",
+        "grid_lattice_proxy",
+        "engine_mount_proxies",
+        "integrated_hot_stage_interface"
+      ],
+      "lod_triangle_budgets": [
+        [
+          450000,
+          800000
+        ],
+        [
+          150000,
+          280000
+        ],
+        [
+          45000,
+          90000
+        ],
+        [
+          10000,
+          22000
+        ],
+        [
+          2000,
+          5000
+        ]
+      ],
+      "caveats": [
+        "First blockout geometry remains provisional",
+        "V3 three-fin arrangement must not be applied to earlier booster variants",
+        "Raptor cluster is a silhouette proxy",
+        "72 m is the current rounded public Super Heavy height; the generated profile has not yet been rescaled to match"
+      ],
+      "public_envelope_m": {
+        "height": 72,
+        "diameter": 9,
+        "source": "SpaceX Starship vehicle overview"
+      }
+    },
+    {
+      "id": "RAPT-PROC-001",
+      "name": "Raptor engine procedural assembly preview",
+      "scene": "godot/scenes/assets/raptor_engine_procedural_preview.tscn",
+      "generator": "godot/tools/procedural_assets/procedural_hardware_asset.gd",
+      "status": "procedural_blockout",
+      "variants": [
+        "Raptor 2 sea-level",
+        "Raptor 2 vacuum",
+        "Raptor 3 sea-level",
+        "Raptor 3 vacuum"
+      ],
+      "geometry": [
+        "combustion_chamber",
+        "injector_head",
+        "throat",
+        "nozzle_bell",
+        "turbopump_proxy",
+        "valve_proxy",
+        "feed_pipe_proxies",
+        "gimbal_ring",
+        "trunnions",
+        "profiled_revolved_nozzle_mesh",
+        "generated_circumferential_and_axial_uvs",
+        "generation_specific_external_equipment_proxy_layout"
+      ],
+      "caveats": [
+        "Generic visual proportions only; not a validated Raptor drawing",
+        "Turbomachinery internals and cooling channels are not modelled",
+        "Sea-level and vacuum variants currently share this generic blockout",
+        "Nozzle contour and external dimensions remain illustrative; no dimensioned public engine drawing used"
+      ],
+      "design_document": "docs/assets/RAPTOR_GENERATION_GEOMETRY_AND_CALIBRATION.md"
+    },
+    {
+      "id": "MECH-PROC-001",
+      "name": "Mechazilla tower and carriage procedural preview",
+      "scene": "godot/scenes/assets/mechazilla_tower_procedural_preview.tscn",
+      "generator": "godot/tools/procedural_assets/procedural_hardware_asset.gd",
+      "status": "procedural_blockout",
+      "variants": [
+        "Tower 1 study",
+        "Tower 2 study",
+        "later tower generation study"
+      ],
+      "geometry": [
+        "four_leg_lattice_frame",
+        "cross_members",
+        "X_bracing",
+        "carriage_group",
+        "chopstick_pair",
+        "contact_pad_proxies",
+        "service_elevator_proxy",
+        "cable_rack_proxy"
+      ],
+      "caveats": [
+        "145 m height and tower width are blockout assumptions pending photo calibration",
+        "Chopsticks and carriage are geometry groups without actuated constraints",
+        "Tower generations are not yet differentiated"
+      ]
+    },
+    {
+      "id": "OLM-PROC-001",
+      "name": "Pad 2 orbital launch mount procedural study",
+      "scene": "godot/scenes/assets/olm_pad2_procedural_preview.tscn",
+      "generator": "godot/tools/procedural_assets/procedural_ground_asset.gd",
+      "status": "schematic_blockout",
+      "variants": [
+        "Pad 2 study"
+      ],
+      "geometry": [
+        "mount_foundation",
+        "mount_deck",
+        "support_ring",
+        "hold_down_proxies",
+        "separate_LOX_QD",
+        "separate_methane_QD",
+        "deluge_header",
+        "bidirectional_flame_diverter_proxy",
+        "top_deck_deflector_proxy",
+        "hardened_valve_bunker_proxy",
+        "independent_supply_pipes"
+      ],
+      "caveats": [
+        "Schematic placement only; not a surveyed Pad 2 drawing",
+        "Hold-down count, dimensions and pipe routing are placeholders",
+        "Flame-diverter assembly is a visual blockout; no thermal/flow simulation"
+      ]
+    },
+    {
+      "id": "FARM-PROC-001",
+      "name": "Propellant farm procedural study",
+      "scene": "godot/scenes/assets/propellant_farm_procedural_preview.tscn",
+      "generator": "godot/tools/procedural_assets/procedural_ground_asset.gd",
+      "status": "schematic_blockout",
+      "variants": [
+        "Generic cryogenic farm study"
+      ],
+      "geometry": [
+        "LOX_storage_vessels",
+        "methane_storage_vessels",
+        "pump_skids",
+        "motor_proxies",
+        "separate_commodity_pipe_racks",
+        "electrical_substation_proxy"
+      ],
+      "caveats": [
+        "Tank dimensions, counts and placement are illustrative, not factual capacities or site survey",
+        "Subcoolers, compressors, pressure systems and safety distances are not yet modelled"
+      ]
+    },
+    {
+      "id": "GSE-TRANS-PROC",
+      "name": "Transporter blockout",
+      "scene": "godot/scenes/assets/transporter_procedural_preview.tscn",
+      "generator": "godot/tools/procedural_assets/procedural_support_asset.gd",
+      "status": "procedural_blockout",
+      "variants": [
+        "generic_study"
+      ],
+      "geometry": [
+        "modular chassis",
+        "support deck",
+        "24 wheel proxies",
+        "load supports"
+      ],
+      "caveats": [
+        "Wheelbase and proportions are illustrative; no specific transporter model claimed"
+      ]
+    },
+    {
+      "id": "MAR-BARGE-PROC",
+      "name": "Recovery barge blockout",
+      "scene": "godot/scenes/assets/barge_procedural_preview.tscn",
+      "generator": "godot/tools/procedural_assets/procedural_support_asset.gd",
+      "status": "procedural_blockout",
+      "variants": [
+        "generic_study"
+      ],
+      "geometry": [
+        "hull",
+        "deck",
+        "bollards",
+        "railings",
+        "crane proxy"
+      ],
+      "caveats": [
+        "Generic barge study; not a named vessel or surveyed hull"
+      ]
+    },
+    {
+      "id": "SITE-HANGAR-PROC",
+      "name": "Production hangar blockout",
+      "scene": "godot/scenes/assets/hangar_procedural_preview.tscn",
+      "generator": "godot/tools/procedural_assets/procedural_support_asset.gd",
+      "status": "procedural_blockout",
+      "variants": [
+        "generic_study"
+      ],
+      "geometry": [
+        "floor",
+        "structural columns",
+        "roof trusses",
+        "large bay door"
+      ],
+      "caveats": [
+        "Building dimensions are generic and not a Starbase survey"
+      ]
+    },
+    {
+      "id": "ORB-SAT-PROC",
+      "name": "Satellite payload blockout",
+      "scene": "godot/scenes/assets/satellite_payload_procedural_preview.tscn",
+      "generator": "godot/tools/procedural_assets/procedural_support_asset.gd",
+      "status": "procedural_blockout",
+      "variants": [
+        "generic_study"
+      ],
+      "geometry": [
+        "bus",
+        "solar wings",
+        "cell panels",
+        "antenna boom",
+        "dish proxy"
+      ],
+      "caveats": [
+        "Generic game payload, not a reproduction of a specific satellite"
+      ]
+    },
+    {
+      "id": "ORB-HLS-PROC",
+      "name": "Lunar HLS blockout",
+      "scene": "godot/scenes/assets/hls_lander_procedural_preview.tscn",
+      "generator": "godot/tools/procedural_assets/procedural_support_asset.gd",
+      "status": "procedural_blockout",
+      "variants": [
+        "generic_study"
+      ],
+      "geometry": [
+        "lander body",
+        "docking collar",
+        "surface elevator",
+        "four landing legs",
+        "footpads"
+      ],
+      "caveats": [
+        "Architecture study only; detailed HLS engineering layout is not public"
+      ]
+    },
+    {
+      "id": "GSE-STAND-PROC",
+      "name": "Inspection stand blockout",
+      "scene": "godot/scenes/assets/inspection_stand_procedural_preview.tscn",
+      "generator": "godot/tools/procedural_assets/procedural_support_asset.gd",
+      "status": "procedural_blockout",
+      "variants": [
+        "generic_study"
+      ],
+      "geometry": [
+        "mobile base",
+        "work platform",
+        "legs",
+        "safety rails",
+        "ladder"
+      ],
+      "caveats": [
+        "Generic maintenance prop, not a specific real stand"
+      ]
+    },
+    {
+      "id": "ENV-TERRAIN-PROC",
+      "name": "Coastal terrain blockout",
+      "scene": "godot/scenes/assets/coastal_terrain_procedural_preview.tscn",
+      "generator": "godot/tools/procedural_assets/procedural_environment_asset.gd",
+      "status": "procedural_blockout",
+      "variants": [
+        "generic_study"
+      ],
+      "geometry": [
+        "noise_heightfield",
+        "access_road_proxy",
+        "scrub_vegetation_proxies"
+      ],
+      "caveats": [
+        "Generic terrain study, not surveyed Starbase terrain"
+      ]
+    },
+    {
+      "id": "ENV-OCEAN-PROC",
+      "name": "Ocean surface tile",
+      "scene": "godot/scenes/assets/ocean_tile_procedural_preview.tscn",
+      "generator": "godot/tools/procedural_assets/procedural_environment_asset.gd",
+      "status": "procedural_blockout",
+      "variants": [
+        "generic_study"
+      ],
+      "geometry": [
+        "subdivided_water_plane",
+        "roughness_and_clearcoat_material"
+      ],
+      "caveats": [
+        "No wave spectrum, sea-state physics or shoreline coupling yet"
+      ]
+    },
+    {
+      "id": "VFX-PLUME-PROC",
+      "name": "Engine plume visual proxy",
+      "scene": "godot/scenes/assets/engine_plume_procedural_preview.tscn",
+      "generator": "godot/tools/procedural_assets/procedural_environment_asset.gd",
+      "status": "procedural_blockout",
+      "variants": [
+        "generic_study"
+      ],
+      "geometry": [
+        "emissive_core_cone",
+        "outer_glow_cone"
+      ],
+      "caveats": [
+        "Static visual proxy only; no telemetry, ambient-pressure or plume-flow coupling"
+      ]
+    },
+    {
+      "id": "VFX-REENTRY-PROC",
+      "name": "Re-entry plasma visual proxy",
+      "scene": "godot/scenes/assets/reentry_plasma_procedural_preview.tscn",
+      "generator": "godot/tools/procedural_assets/procedural_environment_asset.gd",
+      "status": "procedural_blockout",
+      "variants": [
+        "generic_study"
+      ],
+      "geometry": [
+        "transparent_emissive_envelope"
+      ],
+      "caveats": [
+        "Static visual proxy only; not a plasma or thermal simulation"
+      ]
+    },
+    {
+      "id": "VFX-TPS-DAMAGE-PROC",
+      "name": "TPS damage inspection panel",
+      "scene": "godot/scenes/assets/damage_panel_procedural_preview.tscn",
+      "generator": "godot/tools/procedural_assets/procedural_environment_asset.gd",
+      "status": "procedural_blockout",
+      "variants": [
+        "generic_study"
+      ],
+      "geometry": [
+        "tile_grid",
+        "missing_tile_slots",
+        "raised_tile_proxy",
+        "material_variation"
+      ],
+      "caveats": [
+        "Demonstration panel only; not a damage propagation model"
+      ]
+    },
+    {
+      "id": "UI-MCC-PROC",
+      "name": "Mission-control console blockout",
+      "scene": "godot/scenes/assets/mission_control_console_procedural_preview.tscn",
+      "generator": "godot/tools/procedural_assets/procedural_environment_asset.gd",
+      "status": "procedural_blockout",
+      "variants": [
+        "generic_study"
+      ],
+      "geometry": [
+        "console_body",
+        "telemetry_screen_proxies",
+        "status_screen_proxy",
+        "control_buttons",
+        "label"
+      ],
+      "caveats": [
+        "Visual blockout; no live telemetry binding or final UI design"
+      ]
+    },
+    {
+      "id": "SHIP-INT-CUTAWAY-PROC",
+      "name": "Starship internal tank and feed-system cutaway",
+      "scene": "godot/scenes/assets/starship_internal_cutaway_procedural_preview.tscn",
+      "generator": "godot/tools/procedural_assets/procedural_vehicle_asset.gd",
+      "status": "schematic_internal_systems_blockout",
+      "variants": [
+        "Starship V3 study"
+      ],
+      "geometry": [
+        "two_pressure_vessel_volume_proxies",
+        "common_bulkhead_proxy",
+        "longitudinal_stringer_proxies",
+        "COPV_rack_proxies",
+        "main_feed_trunk_proxies",
+        "forward_vent_and_fill_line_proxies"
+      ],
+      "caveats": [
+        "Tank arrangement, COPV positions, feed routing and dimensions are schematic; no internal CAD or complete dimensioned public layout"
+      ],
+      "design_document": "docs/assets/STARSHIP_INTERNAL_SYSTEMS_CUTAWAY_NOTES.md"
+    }
+  ],
+  "queued_selectable_families": [
+    {
+      "id": "RAPTOR",
+      "name": "Raptor engine assemblies",
+      "variants": [
+        "Raptor 1 sea-level",
+        "Raptor 1 vacuum",
+        "Raptor 2 sea-level",
+        "Raptor 2 vacuum",
+        "Raptor 3 sea-level",
+        "Raptor 3 vacuum"
+      ]
+    },
+    {
+      "id": "HOTSTAGE",
+      "name": "Hot-staging hardware",
+      "variants": [
+        "V1/V2 vented interstage",
+        "V3 integrated hot-stage"
+      ]
+    },
+    {
+      "id": "MECHAZILLA",
+      "name": "Mechazilla mechanisms",
+      "variants": [
+        "Tower 1",
+        "Tower 2",
+        "later tower generation",
+        "carriage",
+        "chopsticks",
+        "catch contact assemblies",
+        "QD arms"
+      ]
+    },
+    {
+      "id": "OLM",
+      "name": "Orbital launch mount and pad",
+      "variants": [
+        "mount deck",
+        "engine restraints",
+        "deluge system",
+        "flame trench",
+        "flame diverter"
+      ]
+    },
+    {
+      "id": "SITE",
+      "name": "Starbase and Kennedy facilities",
+      "variants": [
+        "tank farm",
+        "subcooler",
+        "pumps",
+        "pipe corridors",
+        "High Bay",
+        "Mega Bay",
+        "VAB",
+        "LC-39A Starship complex"
+      ]
+    },
+    {
+      "id": "ORBITAL",
+      "name": "Payload and orbital systems",
+      "variants": [
+        "PEZ",
+        "satellite payload",
+        "docking interface",
+        "propellant transfer",
+        "tanker",
+        "depot",
+        "lunar HLS"
+      ]
+    },
+    {
+      "id": "MARINE",
+      "name": "Marine and recovery",
+      "variants": [
+        "drone ship",
+        "support vessel",
+        "recovery barge",
+        "offshore landing zone"
+      ]
+    },
+    {
+      "id": "GROUND",
+      "name": "Ground support and transport",
+      "variants": [
+        "transporters",
+        "cranes",
+        "forklifts",
+        "tankers",
+        "personnel vehicles",
+        "service platforms"
+      ]
+    },
+    {
+      "id": "ENVIRONMENT",
+      "name": "Terrain and weather",
+      "variants": [
+        "coastal scrub",
+        "wetland",
+        "launch-site roads",
+        "ocean",
+        "cloud decks",
+        "rain",
+        "wind and dust"
+      ]
+    },
+    {
+      "id": "VFX",
+      "name": "Flight effects and damage",
+      "variants": [
+        "Raptor plume",
+        "venting",
+        "condensation",
+        "tile damage",
+        "fire",
+        "smoke",
+        "debris",
+        "heat glow"
+      ]
+    },
+    {
+      "id": "UI",
+      "name": "Inspection and mission-control props",
+      "variants": [
+        "instrument panels",
+        "camera rigs",
+        "maintenance stands",
+        "inspection tools",
+        "telemetry screens"
+      ]
+    }
+  ],
+  "design_rules": [
+    "Keep vehicle origins and attachment sockets in a documented local coordinate frame",
+    "Use independent collision proxies; never use render LOD0 as physics collision",
+    "Keep movable parts as separate pivoted nodes",
+    "Store evidence confidence per component",
+    "Only package source photos or derived textures after licence verification",
+    "No SpaceX logo used as game branding",
+    "Mobile LOD and texture budgets remain targets until Galaxy A15 profiling"
+  ],
+  "latest_reference_updates": {
+    "spaceX_updates": "https://new.spacex.com/updates",
+    "spaceX_vehicle": "https://new.spacex.com/vehicles/starship",
+    "nasa_v3_aerodynamics": "https://www.nasa.gov/directorates/esdmd/artemis-campaign-development-division/human-landing-system-program/",
+    "nasa_hls": "https://www.nasa.gov/reference/human-landing-systems/",
+    "confirmed_v3_features": [
+      "Super Heavy three grid fins, each 50% larger, revised clocking and lower placement, new catch point, internalised shaft/actuator/fixed structure",
+      "Integrated hot stage replaces previous single-use protective interstage",
+      "Starship revised aft systems and RCS, single actuator with three motors per aft flap, four docking drogues, propellant transfer connections and upgraded PEZ",
+      "Raptor 3 public thrust figures: 250 tf sea-level and 275 tf vacuum",
+      "Pad 2 redesigned launch mount, bidirectional flame diverter, split methane/LOX QD systems and hardened valve bunker",
+      "Tower 2 shorter chopsticks and electromechanical primary actuators"
+    ]
+  },
+  "asset_gallery_scene": "godot/scenes/asset_gallery.tscn",
+  "asset_gallery_script": "godot/scripts/asset_gallery.gd",
+  "variant_profile_file": "data/assets/vehicle_variant_profiles.json",
+  "material_spec": "docs/assets/ASSET_MATERIAL_AND_TEXTURE_SPECIFICATION.md",
+  "collision_contract": "docs/assets/ASSET_COLLISION_AND_ARTICULATION_CONTRACT.md",
+  "detailed_master_plan": "docs/assets/DETAILED_ASSET_DESIGN_MASTER_PLAN.md",
+  "variant_matrix": "docs/assets/ASSET_VARIANT_CONFIGURATION_MATRIX.md",
+  "asset_gallery_option_count": 26,
+  "support_asset_generator": "godot/tools/procedural_assets/procedural_support_asset.gd",
+  "environment_asset_generator": "godot/tools/procedural_assets/procedural_environment_asset.gd"
+}

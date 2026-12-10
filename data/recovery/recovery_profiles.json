@@ -1,0 +1,216 @@
+{
+  "schema_version": 1,
+  "profiles": [
+    {
+      "id": "prototype_vertical_hop",
+      "name": "Prototype vertical hop landing",
+      "stage_roles": [
+        "prototype_ship"
+      ],
+      "phases": [
+        "vertical_ascent",
+        "engine_shutdown_or_hover_transition",
+        "descent_control",
+        "landing_burn",
+        "touchdown"
+      ],
+      "requirements": [
+        "suitable_engine_throttle_control",
+        "attitude_control",
+        "landing_area"
+      ],
+      "source_ids": [
+        "ustranscom"
+      ]
+    },
+    {
+      "id": "ship_bellyflop_ocean",
+      "name": "Ship belly-flop to ocean splashdown",
+      "stage_roles": [
+        "ship"
+      ],
+      "phases": [
+        "entry_interface",
+        "aerodynamic_descent",
+        "flap_guidance",
+        "terminal_flip",
+        "landing_engine_start",
+        "landing_burn",
+        "water_contact"
+      ],
+      "requirements": [
+        "functional_flaps",
+        "attitude_estimation",
+        "landing_propellant_reserve",
+        "restartable_landing_engines"
+      ],
+      "fallbacks": [
+        "controlled_ocean_splashdown_if_reachable"
+      ],
+      "source_ids": [
+        "spacex_archive",
+        "ustranscom"
+      ]
+    },
+    {
+      "id": "ship_tower_catch",
+      "name": "Ship return and tower catch",
+      "stage_roles": [
+        "ship"
+      ],
+      "phases": [
+        "deorbit_or_return_setup",
+        "atmospheric_entry",
+        "flap_guidance",
+        "terminal_flip",
+        "landing_burn",
+        "catch_corridor_alignment",
+        "arm_capture",
+        "load_transfer",
+        "secured"
+      ],
+      "requirements": [
+        "compatible_ship_catch_hardpoints",
+        "tower_ship_catch_capability",
+        "sufficient_propellant",
+        "valid_catch_envelope",
+        "tower_ready"
+      ],
+      "abort_actions": [
+        "wave_off",
+        "ocean_divert_if_reachable"
+      ],
+      "source_ids": [
+        "spacex_archive"
+      ]
+    },
+    {
+      "id": "booster_rtls_catch",
+      "name": "Super Heavy RTLS and tower catch",
+      "stage_roles": [
+        "booster"
+      ],
+      "phases": [
+        "stage_separation",
+        "boostback_attitude_change",
+        "boostback_burn",
+        "coast",
+        "entry_guidance",
+        "landing_burn",
+        "catch_corridor_alignment",
+        "arm_capture",
+        "load_transfer",
+        "secured"
+      ],
+      "requirements": [
+        "grid_fin_control",
+        "engine_relight",
+        "sufficient_propellant",
+        "compatible_catch_interface",
+        "tower_ready"
+      ],
+      "abort_actions": [
+        "ocean_divert_if_reachable"
+      ],
+      "source_ids": [
+        "spacex_archive"
+      ]
+    },
+    {
+      "id": "booster_ocean_splashdown",
+      "name": "Super Heavy controlled ocean splashdown",
+      "stage_roles": [
+        "booster"
+      ],
+      "phases": [
+        "separation",
+        "attitude_reorientation",
+        "trajectory_setup",
+        "coast",
+        "entry_guidance",
+        "landing_burn",
+        "water_contact"
+      ],
+      "requirements": [
+        "landing_engine_availability",
+        "propellant_reserve",
+        "attitude_control",
+        "ocean_zone"
+      ],
+      "source_ids": [
+        "spacex_archive"
+      ]
+    },
+    {
+      "id": "tower_abort_divert",
+      "name": "Tower catch abort and ocean divert",
+      "stage_roles": [
+        "booster",
+        "ship"
+      ],
+      "phases": [
+        "approach_monitoring",
+        "interlock_failure_or_inhibit",
+        "catch_abort",
+        "divert_guidance",
+        "landing_burn",
+        "ocean_contact"
+      ],
+      "requirements": [
+        "independent_autopilot",
+        "divert_energy_margin",
+        "alternate_zone"
+      ],
+      "source_ids": [
+        "spacex_archive"
+      ],
+      "historical_reference": "IFT-06",
+      "notes": "Catch abort can be the correct safe outcome, not automatically a vehicle failure."
+    },
+    {
+      "id": "ground_landing_experimental",
+      "name": "Experimental prepared-ground landing",
+      "stage_roles": [
+        "custom_ship",
+        "custom_booster"
+      ],
+      "phases": [
+        "approach",
+        "terminal_guidance",
+        "landing_burn",
+        "touchdown",
+        "stabilise"
+      ],
+      "requirements": [
+        "vehicle_has_suitable_landing_hardware",
+        "prepared_surface",
+        "compatible_mass_and_load_limits"
+      ],
+      "source_ids": [],
+      "evidence_class": "GAME_DESIGN",
+      "notes": "Not a historical Starship recovery profile; only available when a custom vehicle configuration includes suitable landing hardware."
+    }
+  ],
+  "tower_catch_checks": [
+    "vehicle_health",
+    "navigation_confidence",
+    "propellant_reserve",
+    "engine_availability",
+    "trajectory_feasibility",
+    "attitude_and_angular_rate",
+    "relative_position_and_velocity",
+    "tower_readiness",
+    "arm_state",
+    "weather",
+    "divert_feasibility"
+  ],
+  "catch_outcomes": [
+    "SUCCESS",
+    "ABORTED_SAFE_DIVERT",
+    "MISSED",
+    "PARTIAL_CAPTURE",
+    "DAMAGING_CONTACT",
+    "UNRECOVERABLE"
+  ],
+  "principle": "Booster and Ship own independent recovery plans and autopilots; never teleport to the catch point."
+}

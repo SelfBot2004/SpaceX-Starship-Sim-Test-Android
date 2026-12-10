@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "description": "Explicit stack pairings keep separately researched Ship and Booster hardware independently reusable. Pairing records do not imply all generations were flown together.",
+  "stack_presets": [
+    {
+      "stack_id": "starship.v1.v1",
+      "display_name": "Starship V1 Ship + Super Heavy V1",
+      "ship_variant_id": "starship.ship_v1",
+      "booster_variant_id": "starship.booster_v1",
+      "historical_status": "flown_generation_pairing",
+      "hot_stage_interface": "separate_ring"
+    },
+    {
+      "stack_id": "starship.v2_ship.v1_booster",
+      "display_name": "Starship V2 Ship + Super Heavy V1",
+      "ship_variant_id": "starship.ship_v2",
+      "booster_variant_id": "starship.booster_v1",
+      "historical_status": "flown_mixed_generation_pairing",
+      "flight_reference": "Flights 7–11",
+      "hot_stage_interface": "separate_ring"
+    },
+    {
+      "stack_id": "starship.v3.v3",
+      "display_name": "Starship V3 Ship + Super Heavy V3",
+      "ship_variant_id": "starship.ship_v3",
+      "booster_variant_id": "starship.booster_v3",
+      "historical_status": "current_generation_pairing",
+      "hot_stage_interface": "integrated"
+    }
+  ],
+  "validation_rules": [
+    "Ship and booster variant IDs must resolve independently.",
+    "Historical mixed-generation pairings remain explicitly named.",
+    "Hot-stage interface is selected from the pairing, not inferred from the Ship alone."
+  ]
+}

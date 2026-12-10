@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "roles": [
+    "tanker",
+    "storage_depot",
+    "HLS_lander",
+    "crew_transfer_vehicle"
+  ],
+  "current_nasa_architecture": {
+    "as_of": "2026-10-23",
+    "source_ids": [
+      "nasa_hls_2026"
+    ],
+    "sequence": [
+      "multiple_tanker_starships_launch_to_low_earth_orbit",
+      "tankers_rendezvous_and_dock_with_orbital_storage_depot",
+      "cryogenic_propellant_is_aggregated_in_depot",
+      "HLS_lander_launches_and_docks_with_depot",
+      "lander_receives_propellant_and_completes_checkout",
+      "Orion_and_HLS_rendezvous_and_dock_in_earth_orbit",
+      "combined_stack_transfers_toward_lunar_orbit",
+      "crew_transfer_and_lunar_descent_operations",
+      "crew_returns_to_orion_for_earth_return"
+    ],
+    "notes": "Use this October 2026 architecture as current baseline. Older OIG concept with NRHO loiter and >10 tankers is historical programme context, not current definitive mission flow."
+  },
+  "cryogenic_transfer": {
+    "stages": [
+      "rendezvous",
+      "relative_navigation",
+      "docking",
+      "capture_and_latch",
+      "line_connection",
+      "receiving_line_chilldown",
+      "tank_pressure_equalisation_or_control",
+      "propellant_settling",
+      "transfer_start",
+      "flow_control",
+      "mass_measurement",
+      "transfer_stop",
+      "line_drain_or_safe_state",
+      "undock"
+    ],
+    "physics_requirements": [
+      "thermal_state",
+      "boiloff",
+      "tank_pressure",
+      "autogenous_pressurisation",
+      "subcooling",
+      "fluid_settling",
+      "differential_pressure",
+      "line_chilldown",
+      "fill_fraction",
+      "mass_flow"
+    ],
+    "known_demo": {
+      "project": "NASA TechPort 116764",
+      "reported_scope": "demonstration of greater than 3 metric tonnes of LOX transfer between tanks on Starship in orbit",
+      "status": "project_marked_completed_in_2026",
+      "source_ids": [
+        "nasa_techport"
+      ],
+      "limitation": "This does not prove the entire operational tanker/depot architecture or routine campaign cadence."
+    }
+  },
+  "operational_risks": [
+    "cryogenic storage duration",
+    "boiloff and thermal management",
+    "tank pressure control",
+    "tanker launch cadence",
+    "rendezvous and docking reliability",
+    "transfer-line chilldown",
+    "propellant settling",
+    "measurement uncertainty",
+    "mission schedule dependencies"
+  ],
+  "historical_reference_sources": [
+    "nasa_oig",
+    "gao"
+  ],
+  "game_systems": [
+    "tanker_fleet",
+    "depot_inventory",
+    "rendezvous_navigation",
+    "docking_capture",
+    "cryogenic_transfer",
+    "thermal_control",
+    "campaign_scheduler",
+    "mission_readiness"
+  ]
+}

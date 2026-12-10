@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "package_id": "starship_flight_simulator_content",
+  "research_cutoff": "2026-12-05",
+  "files": {
+    "data_contract": "schemas/data_contract.json",
+    "vehicles": "vehicles/vehicle_catalog.json",
+    "engines": "engines/engine_catalog.json",
+    "facilities": "facilities/launch_complexes.json",
+    "recovery": "recovery/recovery_profiles.json",
+    "flight_manifest": "flight_profiles/flight_manifest.json",
+    "failures": "failures/failure_scenarios.json",
+    "orbital_operations": "orbital/orbital_operations.json",
+    "worlds": "worlds/world_schema.json",
+    "simulation_systems": "simulation/simulation_systems.json"
+  },
+  "counts": {
+    "vehicle_configurations": 22,
+    "engine_families": 4,
+    "sites": 3,
+    "flight_and_prototype_records": 20,
+    "recovery_profiles": 7,
+    "failure_scenarios": 8,
+    "world_slots": 4
+  },
+  "notes": [
+    "Counts are initial catalog entries, not claims of exhaustive historical coverage.",
+    "Telemetry time-series samples have not yet been digitised; see docs/STARSHIP_FLIGHT_TELEMETRY_DATABASE.md."
+  ]
+}

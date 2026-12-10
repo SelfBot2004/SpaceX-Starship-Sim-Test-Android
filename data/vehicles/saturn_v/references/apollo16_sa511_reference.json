@@ -1,0 +1,333 @@
+{
+  "schema_version": 1,
+  "dossier_id": "saturn_v.apollo16_sa511",
+  "title": "Saturn V SA-511 — Apollo 16 launch vehicle reference baseline",
+  "vehicle": {
+    "family_id": "saturn",
+    "variant_id": "saturn.saturn_v",
+    "mission": "Apollo 16",
+    "serial": "SA-511",
+    "configuration_date": "1972-03-22"
+  },
+  "evidence_policy": {
+    "units": "SI",
+    "evidence_classes": [
+      "NASA_PUBLISHED",
+      "DERIVED_FROM_NASA_PUBLISHED",
+      "UNRESOLVED_RUNTIME_DISCREPANCY"
+    ],
+    "note": "NASA press-kit values are nominal Apollo configuration values and may vary slightly with pre-launch configuration. Press-kit dry and propellant masses exclude frost and miscellaneous small items; stage interfaces and Instrument Unit are separately accounted for below."
+  },
+  "sources": [
+    {
+      "source_id": "nasa_apollo16_press_kit_1972",
+      "publisher": "NASA",
+      "title": "Apollo 16 Press Kit",
+      "publication_date": "1972-03-22",
+      "pages": "pages 138-140 (PDF page labels)",
+      "url": "https://science.nasa.gov/wp-content/uploads/2023/09/Apollo_16.pdf",
+      "accessed_date": "2026-12-09",
+      "evidence_class": "NASA_PUBLISHED"
+    },
+    {
+      "source_id": "nasa_saturn_v_history_sp4206_ch1",
+      "publisher": "NASA",
+      "title": "Stages to Saturn — Chapter 1",
+      "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4206/ch1.htm",
+      "accessed_date": "2026-12-09",
+      "evidence_class": "NASA_PUBLISHED"
+    },
+    {
+      "source_id": "nasa_f1_engine_characteristics",
+      "publisher": "NASA",
+      "title": "Remembering the Giants: Apollo Rocket Propulsion Development (NASA Monographs in Aerospace History No. 45)",
+      "pages": "Appendix C, page 106 (PDF page 107)",
+      "url": "https://www.nasa.gov/wp-content/uploads/2023/04/sp-4545.pdf#page=107",
+      "accessed_date": "2026-12-09",
+      "evidence_class": "NASA_PUBLISHED"
+    },
+    {
+      "source_id": "nasa_apollo16_timeline",
+      "title": "Apollo 16 Timeline",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_16i_Timeline.htm",
+      "pages": "mission elapsed event table, S-IC cutoff through CSM/LM ejection",
+      "notes": "Primary source for exact stage cutoff, ignition, coast, TLI and spacecraft ejection times."
+    },
+    {
+      "source_id": "nasa_apollo16_propellant_usage",
+      "title": "Launch Vehicle Propellant Usage",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_18-23c_Launch_Vehicle_Propellant_Use.htm",
+      "pages": "Apollo 16 columns, S-IC/S-II/S-IVB burn rows",
+      "notes": "Primary source for actual Apollo 16 stage burn durations and propellant consumption; times are referenced to Range Zero."
+    }
+  ],
+  "stages": [
+    {
+      "stage_id": "stage.saturn_v.s_ic",
+      "name": "S-IC",
+      "height_m": 42.1,
+      "diameter_m": 10.1,
+      "engines": {
+        "type": "F-1",
+        "count": 5
+      },
+      "propellants": [
+        {
+          "name": "Liquid oxygen",
+          "volume_l": 1300900
+        },
+        {
+          "name": "RP-1 kerosene",
+          "volume_l": 802420
+        }
+      ],
+      "dry_mass_kg": 130641,
+      "fuelled_mass_kg": 2245280,
+      "derived_propellant_mass_kg": 2114639,
+      "nominal_liftoff_thrust_n": 34356850,
+      "thrust_context": "Apollo 16 Press Kit reports the SA-511 five-engine S-IC stage thrust range as 34,356,850 N at lift-off to 40,576,160 N at center engine cutoff.",
+      "specific_impulse_sea_level_s": 265.4,
+      "evidence_class": "NASA_PUBLISHED",
+      "derived_fields": [
+        "derived_propellant_mass_kg = fuelled_mass_kg - dry_mass_kg"
+      ],
+      "notes": [
+        "Five F-1 engines; one centre engine fixed and four outboard engines gimballed, per the Apollo 16 Press Kit.",
+        "SA-511 stage thrust range is 34,356,850 N at lift-off to 40,576,160 N at center engine cutoff (Apollo 16 Press Kit, pages 139-140).",
+        "NASA F-1 engine characteristics list 1,522,000 lbf sea-level and 1,748,200 lbf vacuum thrust per engine, plus 265.4 s sea-level and 304.1 s vacuum specific impulse. Five nominal F-1 vacuum ratings total 38.881905 MN; that generic engine rating is not the Apollo 16 stage's reported CCO thrust."
+      ],
+      "specific_impulse_vacuum_s": 304.1,
+      "nominal_vacuum_thrust_n": 38881905.13899203,
+      "vacuum_thrust_context": "The runtime uses the Press Kit center-engine-cutoff thrust as its high-altitude/vacuum endpoint proxy. The generic F-1 engine-characteristics vacuum rating gives a lower nominal five-engine cluster reference of 38,881,905 N; this is an engine rating, not the SA-511 stage-specific CCO value.",
+      "stage_center_engine_cutoff_thrust_n": 40576160,
+      "nominal_f1_cluster_vacuum_thrust_n": 38881905.13899203
+    },
+    {
+      "stage_id": "stage.saturn_v.s_ii",
+      "name": "S-II",
+      "height_m": 24.8,
+      "diameter_m": 10.1,
+      "engines": {
+        "type": "J-2",
+        "count": 5
+      },
+      "propellants": [
+        {
+          "name": "Liquid oxygen",
+          "volume_l": 340270
+        },
+        {
+          "name": "Liquid hydrogen",
+          "volume_l": 1033300
+        }
+      ],
+      "dry_mass_kg": 37820,
+      "fuelled_mass_kg": 505750,
+      "derived_propellant_mass_kg": 467930,
+      "nominal_thrust_n": 5150000,
+      "thrust_context": "Apollo 16 press-kit nominal stage thrust",
+      "evidence_class": "NASA_PUBLISHED",
+      "derived_fields": [
+        "derived_propellant_mass_kg = fuelled_mass_kg - dry_mass_kg"
+      ],
+      "notes": [
+        "Four outboard engines gimballed; centre engine fixed, per page 138.",
+        "Interstage dry mass of 4581 kg is separately listed in the press kit and is included in the current runtime S-II dry-mass aggregate."
+      ]
+    },
+    {
+      "stage_id": "stage.saturn_v.s_ivb",
+      "name": "S-IVB",
+      "height_m": 18.1,
+      "diameter_m": 6.6,
+      "engines": {
+        "type": "J-2",
+        "count": 1
+      },
+      "propellants": [
+        {
+          "name": "Liquid oxygen",
+          "volume_l": 77590
+        },
+        {
+          "name": "Liquid hydrogen",
+          "volume_l": 243000
+        }
+      ],
+      "dry_mass_kg": 11340,
+      "fuelled_mass_kg": 118161,
+      "derived_propellant_mass_kg": 106821,
+      "nominal_thrust_n": 920000,
+      "maximum_thrust_n": 1010000,
+      "thrust_context": "920 kN nominal specification in table; 1.01 MN maximum-thrust statement in narrative; retain separate context",
+      "restart_capable": true,
+      "evidence_class": "NASA_PUBLISHED",
+      "derived_fields": [
+        "derived_propellant_mass_kg = fuelled_mass_kg - dry_mass_kg"
+      ],
+      "notes": [
+        "S-IVB J-2 is restartable in Earth orbit, per page 138.",
+        "Interstage dry mass 3674 kg and Instrument Unit mass 2040 kg are separate press-kit items; current runtime aggregate combines them with S-IVB dry mass."
+      ]
+    }
+  ],
+  "instrument_unit": {
+    "diameter_m": 6.6,
+    "height_m": 0.9,
+    "mass_kg": 2040,
+    "evidence_class": "NASA_PUBLISHED"
+  },
+  "interstages": [
+    {
+      "between": "S-IC/S-II",
+      "mass_kg": 4581,
+      "evidence_class": "NASA_PUBLISHED"
+    },
+    {
+      "between": "S-II/S-IVB",
+      "mass_kg": 3674,
+      "evidence_class": "NASA_PUBLISHED"
+    }
+  ],
+  "runtime_reconciliation": [
+    {
+      "field": "S-IC stage thrust at lift-off",
+      "current_runtime_value": 34356850,
+      "nasa_apollo16_value": 34356850,
+      "status": "MATCH",
+      "note": "Exact SA-511 stage-level liftoff value from the Apollo 16 Press Kit."
+    },
+    {
+      "field": "S-IC stage thrust at center engine cutoff",
+      "current_runtime_value": 40576160,
+      "nasa_apollo16_value": 40576160,
+      "status": "MATCH",
+      "note": "The Press Kit's CCO value is used as the simulator's high-altitude/vacuum endpoint proxy; it is not labelled as the generic F-1 engine rating."
+    },
+    {
+      "field": "Nominal five-engine F-1 vacuum rating (reference only)",
+      "engine_catalog_value": 38881905.13899203,
+      "nasa_f1_derived_value": 38881905.13899203,
+      "status": "REFERENCE_ONLY",
+      "note": "Five engines × 1,748,200 lbf × 4.4482216152605 N/lbf. The Apollo 16 stage-specific CCO value is higher."
+    },
+    {
+      "field": "F-1 sea-level specific impulse",
+      "current_runtime_value": 265.4,
+      "nasa_f1_value": 265.4,
+      "status": "MATCH"
+    },
+    {
+      "field": "F-1 vacuum specific impulse",
+      "current_runtime_value": 304.1,
+      "nasa_f1_value": 304.1,
+      "status": "MATCH"
+    }
+  ],
+  "mission_sequence": {
+    "profile_id": "saturn.apollo16_lunar_mission",
+    "reference_sequence": [
+      "S-IC ascent and separation",
+      "S-II ascent and separation",
+      "S-IVB first burn to parking orbit",
+      "S-IVB cutoff and parking-orbit coast",
+      "S-IVB restart and translunar injection",
+      "spacecraft separation"
+    ],
+    "numeric_telemetry_status": "NASA_PUBLISHED_EVENT_POINTS",
+    "note": "NASA-published event times are digitised as discrete event points, not a continuous telemetry reconstruction. The original 9,217 s value was TLI ignition mission elapsed time, not coast duration: orbit insertion was 716.21 s, making the coast to TLI ignition 8,500.29 s.",
+    "parking_orbit_altitude_m": 172914,
+    "parking_orbit_coast_s": 8500.29,
+    "tli_ignition_s": 9216.5,
+    "tli_cutoff_s": 9558.42,
+    "tli_event_s": 9568.42,
+    "tli_target_speed_m_s": 10840,
+    "spacecraft_ejection_s": 14355.1,
+    "velocity_reference_frame": "NASA timeline labels key velocities Earth-fixed. Simulator horizontal velocity is inertial; target conversions add approximately 409 m/s for Earth rotation at Kennedy Space Center latitude.",
+    "published_event_points": [
+      {
+        "event": "S-IC center engine cutoff command",
+        "mission_elapsed_s": 137.85
+      },
+      {
+        "event": "S-IC outboard engine cutoff",
+        "mission_elapsed_s": 161.78,
+        "altitude_m": 67371,
+        "earth_fixed_velocity_m_s": 2369
+      },
+      {
+        "event": "S-IC/S-II separation command",
+        "mission_elapsed_s": 163.5,
+        "altitude_m": 69094,
+        "earth_fixed_velocity_m_s": 2375,
+        "simulator_inertial_horizontal_speed_target_m_s": 2784
+      },
+      {
+        "event": "S-II ignition",
+        "mission_elapsed_s": 165.2
+      },
+      {
+        "event": "S-II center engine cutoff",
+        "mission_elapsed_s": 461.77
+      },
+      {
+        "event": "S-II outboard engine cutoff",
+        "mission_elapsed_s": 559.54,
+        "altitude_m": 174161,
+        "earth_fixed_velocity_m_s": 6571,
+        "simulator_inertial_horizontal_speed_target_m_s": 6980
+      },
+      {
+        "event": "S-II/S-IVB separation command",
+        "mission_elapsed_s": 560.5
+      },
+      {
+        "event": "S-IVB first burn ignition",
+        "mission_elapsed_s": 563.6
+      },
+      {
+        "event": "S-IVB first burn cutoff",
+        "mission_elapsed_s": 706.21,
+        "altitude_m": 172908,
+        "earth_fixed_velocity_m_s": 7400
+      },
+      {
+        "event": "Earth orbit insertion",
+        "mission_elapsed_s": 716.21,
+        "altitude_m": 172914,
+        "earth_fixed_velocity_m_s": 7402
+      },
+      {
+        "event": "S-IVB second burn ignition",
+        "mission_elapsed_s": 9216.5
+      },
+      {
+        "event": "S-IVB second burn cutoff",
+        "mission_elapsed_s": 9558.42,
+        "altitude_m": 305315,
+        "earth_fixed_velocity_m_s": 10441
+      },
+      {
+        "event": "Translunar injection",
+        "mission_elapsed_s": 9568.42,
+        "altitude_m": 319199,
+        "earth_fixed_velocity_m_s": 10433,
+        "simulator_inertial_horizontal_speed_target_m_s": 10840
+      },
+      {
+        "event": "CSM separated from S-IVB",
+        "mission_elapsed_s": 11099
+      },
+      {
+        "event": "CSM docked with LM/S-IVB",
+        "mission_elapsed_s": 12113.4
+      },
+      {
+        "event": "CSM/LM ejected from S-IVB",
+        "mission_elapsed_s": 14355.1
+      }
+    ]
+  }
+}
