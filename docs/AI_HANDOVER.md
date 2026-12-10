@@ -1,3 +1,14 @@
+## LATEST HANDOVER — 2026-12-10, isolate Apollo 16 plan snapshot validation failure
+
+- Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; active branch `development`; starting HEAD `61a75319ca7f5986b9e8c10e248e27ad1b719675`.
+- Read the repository's mandatory session instructions and refreshed branch, open PRs/issues and Actions. The current handover was stale: its top checkpoint still described CI #1159, while the actual branch head is `61a7531` and latest run is CI #1161 / [48428884134](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48428884134).
+- CI #1161 passed the handover gate, project-file/JSON validation, Godot import, startup smoke, sprite import/manifest, simulation contracts and flight-model unit tests. Integrated flight execution FAILED with five assertions. The diagnostic explicitly reports `Flight plan snapshot failed validation`; independent `FlightPlanModel.from_dict()` also rejects the Apollo 16 plan. Four downstream simulator snapshot assertions fail as a consequence. Remaining suites and Android export were skipped; no APK artifact was produced.
+- The current test did not identify which of the 16 Apollo mission steps violates `_valid_step`. This checkpoint adds a narrow diagnostic loop to `qa/test_flight_execution.gd`: on plan restore failure it probes each step independently and prints the exact rejected step JSON. No simulation or vehicle behaviour is changed.
+- Current source: `simulation/flight_plan.gd` uses strict step validation, including cutoff-event structure, action whitelist, timing, throttle, speed and guidance ranges. Apollo16's S-II `altitude_gain` is 0.02 (upper validator bound 0.02); do not tune this value or weaken validation until the offending step and field are identified.
+- Open blockers remain #29 (Apollo16 executable mission) and #27 (integrated Super Heavy return/catch). #28 remains closed. Open PR #24 targets main; PRs #25/#26 target development. Do not merge any PR or push to main without explicit user approval.
+- No local Godot test, Android export, APK installation or physical Galaxy A15 test was performed. CI #1161 is the latest verified run and failed as described.
+- Next action: run CI on this diagnostic-only checkpoint; inspect `APOLLO_INVALID_PLAN_STEP` in the integrated flight execution log; identify the precise rejected field/value; implement the smallest schema-correct fix and regression; then rerun the full CI chain. Keep Apollo mission and booster catch statuses unverified until their end-to-end acceptance tests pass.
+
 ## LATEST HANDOVER — 2026-12-09, snapshot restore diagnostics
 
 - Repository https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; branch development.

@@ -294,3 +294,9 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 
 - #1159 /48428172689 passed standard flight-plan JSON round-trip checks but failed Apollo plan/vehicle, launch metadata, Saturn V stack and detached-stage restore assertions. The previous validator-only explanation is not confirmed.
 - Added component-specific restore diagnostics and independent FlightPlan.from_dict test. Next CI should identify whether stack, active body, plan, catch towers, booster or detached stage is rejecting the snapshot. #29 remains OPEN.
+
+
+## #29 — 2026-12-10 Apollo plan snapshot validator isolation
+
+- CI #1161 / [48428884134](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48428884134) confirms the independent Apollo16 `FlightPlanModel.from_dict()` check fails. Simulator restore reason is `Flight plan snapshot failed validation`; four simulator snapshot assertions are downstream failures. This is now narrowed to plan-step validation, but the exact step/field is not yet known.
+- Added per-step diagnostic probes to the flight-execution QA test in the next checkpoint. Do not alter guidance gains, source mission event times, vehicle performance data or validator bounds until the diagnostic identifies the invalid value. Issue remains OPEN.

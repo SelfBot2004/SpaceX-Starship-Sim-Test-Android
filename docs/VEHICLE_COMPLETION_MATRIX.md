@@ -301,3 +301,9 @@ Starship/Super Heavy and Saturn V progress in coordinated tiered waves and must 
 ## 2026-12-09 — snapshot restore diagnosis pending
 
 - CI #1159 failed simulator save/restore assertions although flight-plan JSON round-trip tests passed. Added last_restore_error diagnostics in FlightSimulator.from_dict to identify the component rejecting snapshot data, plus direct Apollo plan restore regression. NOT VERIFIED pending CI.
+
+
+## 2026-12-10 — Apollo 16 validation status reaffirmed
+
+- Saturn V / Apollo 16 remains IN PROGRESS and NOT AUTOMATED TESTED for full mission acceptance. CI #1161 fails before the Apollo mission execution stage because the mission plan cannot restore independently. The snapshot validation defect is being isolated; no stage/orbit/TLI/payload completion is claimed.
+- Starship/Super Heavy integrated recovery remains OPEN #27 and NOT PROVEN. No status promotion from this checkpoint.

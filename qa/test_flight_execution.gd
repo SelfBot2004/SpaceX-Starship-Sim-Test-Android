@@ -98,7 +98,15 @@ func _run() -> void:
 	_check(absf(kennedy_rotation_speed - 408.7) < 1.0, "Kennedy launch-site rotation contributes approximately 409 m/s eastward inertial velocity")
 	_check(absf(saturn_sim.vehicle.velocity_m_s.x - kennedy_rotation_speed) < 0.01, "Saturn V launch state includes Kennedy's Earth-rotation velocity")
 	var apollo_plan_restored := FlightPlanModel.new()
-	var apollo_plan_restore_ok: bool = apollo_plan_restored.from_dict(saturn_sim.flight_plan.to_dict())
+	var apollo_plan_snapshot: Dictionary = saturn_sim.flight_plan.to_dict()
+	var apollo_plan_restore_ok: bool = apollo_plan_restored.from_dict(apollo_plan_snapshot)
+	if not apollo_plan_restore_ok:
+		for step_index in range(saturn_sim.flight_plan.steps.size()):
+			var single_step_probe := FlightPlanModel.new()
+			var single_step_snapshot: Dictionary = apollo_plan_snapshot.duplicate(true)
+			single_step_snapshot["steps"] = [saturn_sim.flight_plan.steps[step_index].duplicate(true)]
+			if not single_step_probe.from_dict(single_step_snapshot):
+				print("APOLLO_INVALID_PLAN_STEP index=%d data=%s" % [step_index, JSON.stringify(saturn_sim.flight_plan.steps[step_index])])
 	_check(apollo_plan_restore_ok, "Apollo 16 mission plan restores independently")
 	var saturn_frame_restored := Simulator.new()
 	var saturn_frame_restore_ok: bool = saturn_frame_restored.from_dict(saturn_sim.to_dict())

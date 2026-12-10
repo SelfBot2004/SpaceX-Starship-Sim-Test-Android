@@ -502,3 +502,13 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 - Run [CI #1159 / 48428172689](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48428172689), source commitb41c1d8216f3ae3e1d8ad81cb6a059d4ee2ee8db.
 - Handover gate, import and earlier flight-plan/autopilot/entry/coast tests passed. Integrated flight execution failed four restore assertions: Apollo plan/vehicle snapshot, launch-site metadata, Saturn V three-stage stack snapshot, detached-stage/payload persistence.
 - Flight-plan JSON round-trip passed, and altitude_gain0.02 is within validator/controller max0.02; exact restore rejection was not identified. Added component-specific last_restore_error diagnostics and direct Apollo FlightPlan.from_dict regression. No Apollo mission report ran; no APK export.
+
+
+## 2026-12-10 — CI #1161 snapshot validation failure
+
+- Run: [48428884134](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48428884134), branch `development`, commit `61a75319ca7f5986b9e8c10e248e27ad1b719675`.
+- Passed: handover gate, project-file validation, QA JSON validation, Godot import, startup smoke, sprite asset import, sprite visual manifest, simulation contracts and flight-model unit tests.
+- Failed: integrated flight execution, five assertions. `FlightPlanModel.from_dict()` independently rejects the Apollo 16 mission plan; simulator diagnostic is `Flight plan snapshot failed validation`. Four dependent snapshot assertions fail.
+- Skipped: family-bound profiles, staging, engine/gimbal, orbit, landing, orbital guidance, booster recovery, catch towers, modular registry, shared components, aero, entry, end-to-end mission and Android APK export.
+- Artifact: no APK/sha256 files found; no artifact uploaded. No device test.
+- Follow-up: diagnostic-only per-step probes added in the next checkpoint. No pass claimed until a new CI run identifies and resolves the exact failing step.

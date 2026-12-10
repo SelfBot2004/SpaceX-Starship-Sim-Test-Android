@@ -457,3 +457,10 @@ User requirement: every new AI session/context reset must read the live handover
 - CI #1159 / run48428172689 passed handover gate and early focused tests but failed integrated flight execution on Apollo plan/vehicle snapshot, launch-frame metadata, Saturn V three-stage snapshot and detached-stage persistence assertions.
 - The ordinary FlightPlan JSON round-trip tests passed, and Apollo S-II gain0.02 is within both controller and plan-validator max0.02. Therefore the prior assumption that the validator bound alone caused the simulator restore failure is not established.
 - Added last_restore_error to FlightSimulator.from_dict with component-specific failure reasons and a direct FlightPlan.from_dict test. Next CI will identify the exact rejecting component. No flight physics changes in this diagnostic patch.
+
+
+## 2026-12-10 — Apollo 16 snapshot validation isolation
+
+- Reviewed current branch head `61a75319ca7f5986b9e8c10e248e27ad1b719675` and CI #1161 / [48428884134](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48428884134).
+- CI passed import, startup, sprite validation, simulation contracts and flight-model unit tests, then failed integrated flight execution. `FlightPlanModel.from_dict()` rejects the Apollo 16 plan; simulator restore reports `Flight plan snapshot failed validation`. Four related simulator snapshot assertions fail. Later suites and Android export were skipped.
+- Added isolated single-step probes to `qa/test_flight_execution.gd` so the next CI log identifies the exact rejected Apollo plan step and its serialized fields. Diagnostic-only change; no physics, guidance, vehicle data or acceptance limits changed. Await CI; no test pass claimed.
