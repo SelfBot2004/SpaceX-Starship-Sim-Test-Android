@@ -312,3 +312,8 @@ Starship/Super Heavy and Saturn V progress in coordinated tiered waves and must 
 ## 2026-12-11 — Civilian planning roster
 
 [The civilian planner roster](../data/vehicle_catalog/civilian_roster.json) now exposes 28 phase-labelled non-activating previews. Local Godot smoke verified the roster view only. Phase 1 lists Starship/Super Heavy and Saturn V as prototypes. Phases 2–3 list planned vehicles; a preview does not establish runtime, mission, or physical-device acceptance. Existing programme and recovery gates are unchanged.
+
+
+## 2026-12-11 — Shared portrait planner
+
+Local headless smoke and Android-target PCK smoke verified HUD and roster presentation at two synthetic portrait viewport sizes. This changes no individual vehicle readiness or physical acceptance gate.

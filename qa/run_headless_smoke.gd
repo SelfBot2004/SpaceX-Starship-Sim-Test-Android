@@ -23,6 +23,7 @@ func _run() -> void:
 		_check_civilian_roster(instance)
 		instance.queue_free()
 		await process_frame
+		await _check_portrait_layout(scene_resource)
 	var report := {
 		"schema_version": 1,
 		"test_suite": "android_bootstrap_smoke",
@@ -74,3 +75,48 @@ func _check_civilian_roster(instance: Node) -> void:
 	_check(seen == expected, "All 28 civilian roster entries appear in order without duplicates")
 	_check(str(instance.get("simulator").selected_vehicle_variant_id) == flight_before,
 		"Browsing roster does not change or activate flight model")
+
+func _check_portrait_layout(scene_resource: PackedScene) -> void:
+	var axes := Vector2i(
+		int(ProjectSettings.get_setting("display/window/size/viewport_width")),
+		int(ProjectSettings.get_setting("display/window/size/viewport_height"))
+	)
+	_check(axes == Vector2i(720, 1280), "Android project keeps 720 × 1280 logical portrait")
+	_check(int(ProjectSettings.get_setting("display/window/handheld/orientation")) == 1,
+		"Android project keeps portrait orientation")
+	var viewport := SubViewport.new()
+	viewport.size = axes
+	root.add_child(viewport)
+	var app: Node = scene_resource.instantiate()
+	viewport.add_child(app)
+	app.set_process(false)
+	for screen in [Vector2i(720, 1280), Vector2i(360, 780)]:
+		viewport.size = screen
+		# Godot containers defer sorting, including after an actual viewport resize.
+		await process_frame
+		await process_frame
+		await process_frame
+		var telemetry := app.get_node_or_null("TelemetryPanel") as PanelContainer
+		var controls := app.get_node_or_null("FlightControls") as PanelContainer
+		var scroll := app.get_node_or_null("FlightControls/ControlsScroll") as ScrollContainer
+		var selector := app.find_child("CivilianRoster", true, false) as OptionButton
+		var suffix := " at %d × %d" % [screen.x, screen.y]
+		_check(telemetry != null and controls != null and scroll != null and selector != null,
+			"Portrait flight UI is built" + suffix)
+		if telemetry == null or controls == null or scroll == null or selector == null:
+			continue
+		var portrait := Rect2(Vector2.ZERO, Vector2(screen))
+		print("PORTRAIT_LAYOUT", screen, " root ", (app as Control).get_global_rect(), " HUD ", telemetry.get_global_rect(), " controls ", controls.get_global_rect(), " scroll ", scroll.get_global_rect())
+		_check(portrait.encloses(telemetry.get_global_rect()) and portrait.encloses(controls.get_global_rect()),
+			"HUD and controls fit inside the viewport" + suffix)
+		_check(not telemetry.get_global_rect().intersects(controls.get_global_rect()),
+			"HUD leaves a flight-view gap above controls" + suffix)
+		var button := selector.get_global_rect()
+		_check(button.size.y > 0.0 and scroll.get_global_rect().encloses(button),
+			"Roster entry is in the visible touch scroll region" + suffix)
+		selector.select(selector.item_count - 1)
+		selector.item_selected.emit(selector.item_count - 1)
+		_check((app.find_child("CivilianRosterStatus", true, false) as Label).text.contains("not flyable"),
+			"Roster selection still updates status after portrait resize" + suffix)
+	viewport.queue_free()
+	await process_frame

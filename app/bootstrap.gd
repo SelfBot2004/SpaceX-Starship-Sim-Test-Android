@@ -109,6 +109,9 @@ func _build_playable_console() -> void:
 	top_panel.position = Vector2(12, 12)
 	top_panel.size = Vector2(600, 88)
 	add_child(top_panel)
+	# Wrapped labels initially report a tall minimum at their pre-layout width.
+	# Shrink the panel once the actual width has propagated to its children.
+	top_panel.minimum_size_changed.connect(_fit_telemetry_height.bind(top_panel), CONNECT_DEFERRED)
 	var top_box := VBoxContainer.new()
 	top_panel.add_child(top_box)
 	var title := Label.new()
@@ -160,12 +163,14 @@ func _build_playable_console() -> void:
 	rocket_label.text = "ROCKET"
 	vehicle_pad_row.add_child(rocket_label)
 	rocket_input = OptionButton.new()
+	_configure_compact_dropdown(rocket_input)
 	rocket_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	vehicle_pad_row.add_child(rocket_input)
 	var pad_label := Label.new()
 	pad_label.text = "LAUNCH PAD"
 	vehicle_pad_row.add_child(pad_label)
 	launchpad_input = OptionButton.new()
+	_configure_compact_dropdown(launchpad_input)
 	launchpad_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	vehicle_pad_row.add_child(launchpad_input)
 	var profile_row := HFlowContainer.new()
@@ -175,6 +180,7 @@ func _build_playable_console() -> void:
 	profile_label.text = "MISSION FEATURES"
 	profile_row.add_child(profile_label)
 	mission_profile_input = OptionButton.new()
+	_configure_compact_dropdown(mission_profile_input)
 	mission_profile_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	profile_row.add_child(mission_profile_input)
 	var catalog_row := HFlowContainer.new()
@@ -184,12 +190,14 @@ func _build_playable_console() -> void:
 	catalog_family_label.text = "CATALOGUE FAMILY"
 	catalog_row.add_child(catalog_family_label)
 	catalog_family_input = OptionButton.new()
+	_configure_compact_dropdown(catalog_family_input)
 	catalog_family_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	catalog_row.add_child(catalog_family_input)
 	var catalog_variant_label := Label.new()
 	catalog_variant_label.text = "VARIANT"
 	catalog_row.add_child(catalog_variant_label)
 	catalog_variant_input = OptionButton.new()
+	_configure_compact_dropdown(catalog_variant_input)
 	catalog_variant_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	catalog_row.add_child(catalog_variant_input)
 	_populate_content_selectors()
@@ -319,7 +327,7 @@ func _build_playable_console() -> void:
 func _add_civilian_roster(controls: VBoxContainer) -> void:
 	var roster := OptionButton.new()
 	roster.name = "CivilianRoster"
-	roster.fit_to_longest_item = false
+	_configure_compact_dropdown(roster)
 	roster.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	roster.add_item("Browse civilian rocket roster")
 	controls.add_child(roster)
@@ -342,6 +350,19 @@ func _add_civilian_roster(controls: VBoxContainer) -> void:
 		var entry: Dictionary = roster.get_item_metadata(index)
 		details.text = CivilianRoster.preview_text(entry)
 	)
+
+func _configure_compact_dropdown(control: OptionButton) -> void:
+	control.fit_to_longest_item = false
+	control.clip_text = true
+	control.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	control.custom_minimum_size.x = 134.0
+
+func _fit_telemetry_height(panel: PanelContainer) -> void:
+	if not is_instance_valid(panel):
+		return
+	var required := maxf(88.0, panel.get_combined_minimum_size().y)
+	if not is_equal_approx(panel.size.y, required):
+		panel.size.y = required
 
 func _layout_mobile_ui() -> void:
 	var telemetry_panel := get_node_or_null("TelemetryPanel") as PanelContainer
