@@ -108,6 +108,24 @@ func _run() -> void:
 			if not single_step_probe.from_dict(single_step_snapshot):
 				print("APOLLO_INVALID_PLAN_STEP index=%d data=%s" % [step_index, JSON.stringify(saturn_sim.flight_plan.steps[step_index])])
 	_check(apollo_plan_restore_ok, "Apollo 16 mission plan restores independently")
+	var apollo_plan_file := "user://qa_apollo_plan_%d.json" % OS.get_process_id()
+	var apollo_file_restored := FlightPlanModel.new()
+	var apollo_file_saved: bool = saturn_sim.flight_plan.save_to_file(apollo_plan_file) == OK
+	var apollo_file_ok: bool = apollo_file_saved and apollo_file_restored.load_from_file(apollo_plan_file)
+	_check(apollo_file_ok and apollo_file_restored.to_json() == saturn_sim.flight_plan.to_json(),
+		"Apollo 16 flight plan survives the actual JSON save/load path without changing its data")
+	if apollo_file_saved:
+		DirAccess.remove_absolute(apollo_plan_file)
+	var beyond_endpoint: Dictionary = apollo_plan_snapshot.duplicate(true)
+	beyond_endpoint["steps"][5]["altitude_gain"] += 0.0000000001
+	_check(not apollo_plan_restored.from_dict(beyond_endpoint),
+		"Flight plan rejects a value above the precise inclusive bound")
+	var fractional_index: Dictionary = apollo_plan_snapshot.duplicate(true)
+	fractional_index["steps"][5]["engine_cutoff_events"][0]["engine_indices"][0] = 0.5
+	_check(not apollo_plan_restored.from_dict(fractional_index),
+		"Flight plan rejects fractional JSON event indices without truncating")
+	_check(apollo_plan_restore_ok and apollo_plan_restored.to_dict() == apollo_plan_snapshot,
+		"Rejected plan data leaves the previously restored plan intact")
 	var saturn_frame_restored := Simulator.new()
 	var saturn_frame_restore_ok: bool = saturn_frame_restored.from_dict(saturn_sim.to_dict())
 	if not saturn_frame_restore_ok:

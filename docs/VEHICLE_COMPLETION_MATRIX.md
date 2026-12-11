@@ -317,3 +317,7 @@ Starship/Super Heavy and Saturn V progress in coordinated tiered waves and must 
 ## 2026-12-11 — Shared portrait planner
 
 Local headless smoke and Android-target PCK smoke verified HUD and roster presentation at two synthetic portrait viewport sizes. This changes no individual vehicle readiness or physical acceptance gate.
+
+## 2026-12-11 — Shared game save validation
+
+Local save/load and exact endpoint tests now pass for the Apollo flight-plan fixture. No propulsion, guidance or mission acceptance thresholds moved; this does not make the mission complete.

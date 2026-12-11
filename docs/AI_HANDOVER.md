@@ -1,4 +1,16 @@
 
+- Refresh before push: [portrait CI 48847023918](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48847023918) passed Godot 4.4.1 startup/portrait smoke and again failed only later at the integrated flight execution gate. APK export skipped.
+
+
+## 2026-12-11 — Game save snapshot serialization fix
+
+- [Development](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/tree/development), parent [6abd3d2](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/6abd3d22353d5745760d7fa957908f7a4cf6f02d); portrait and civilian roster unchanged. [Roster CI 48846541676](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48846541676) passed the mandatory handover and startup smoke, then rejected Apollo's existing step index 5 during restore; Android export did not run.
+- Reproduced independently: the stated inclusive scalar endpoint 0.02 became 0.019999999552965164 inside a single-precision Vector2 while the saved scalar remained 0.02. Replaced range storage with scalar pairs retaining the same intended numeric endpoints. Actual Godot JSON parsing also returned integral event indices as floats; the importer canonicalizes only finite exactly integral nonnegative representations inside JSON safe-integer range before the same strict validator. Fractional and above-bound examples remain rejected, and rejected inputs do not mutate an existing plan.
+- Changed [flight plan save/load](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/blob/development/simulation/flight_plan.gd) and [integrated execution regressions](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/blob/development/qa/test_flight_execution.gd); no authored plan step, vehicle parameter, guidance/controller logic, gameplay threshold or acceptance assertion changed.
+- Local Godot 4.7.2 observed both in-memory and real file JSON load fail before fix, pass after it. `qa/test_flight_execution.gd`, `qa/test_simulation_contracts.gd`, `qa/test_flight_profile_catalog.gd`, and `qa/run_headless_smoke.gd` all exited 0 after the patch. Exact checkout CI, mission completion, APK and device testing remain unverified. #29 and #27 remain open; this is save format work only.
+- Next: verify this exact commit in [Android CI](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/workflows/android-ci.yml), observe the next actual gate, and do not infer APK or end-to-end mission success from passing serialization.
+
+
 ## 2026-12-11 — Portrait HUD/roster QA and fix
 
 - Parent [f172a94](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/f172a94c11cbbaaaf7972ca0d0a34f2600196a0a), branch [development](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/tree/development). No physics, guidance, vehicle setup, or Android export settings changed.

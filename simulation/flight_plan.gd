@@ -136,19 +136,40 @@ func from_dict(data: Dictionary) -> bool:
 		return false
 	var candidate: Array = candidate_data
 	var seen_ids: Array[String] = []
+	var decoded_steps: Array[Dictionary] = []
 	for item in candidate:
-		if not item is Dictionary or not _valid_step(item):
+		if not item is Dictionary:
 			return false
-		var item_id := str(item.get("id", ""))
+		var decoded: Dictionary = item.duplicate(true)
+		_normalize_json_event_indices(decoded)
+		if not _valid_step(decoded):
+			return false
+		var item_id := str(decoded.get("id", ""))
 		if seen_ids.has(item_id):
 			return false
 		seen_ids.append(item_id)
+		decoded_steps.append(decoded)
 	plan_id = str(data.get("plan_id", "custom_plan"))
 	display_name = str(data.get("display_name", "Custom flight plan"))
-	steps.clear()
-	for item in candidate:
-		steps.append(item.duplicate(true))
+	steps = decoded_steps
 	return true
+
+func _normalize_json_event_indices(step: Dictionary) -> void:
+	# Godot decodes JSON numbers as floats. Accept only exact nonnegative
+	# integer representations; keep the strict validator for all other inputs.
+	var events: Variant = step.get("engine_cutoff_events", [])
+	if not events is Array:
+		return
+	for event in events:
+		if not event is Dictionary:
+			continue
+		var indices: Variant = event.get("engine_indices", [])
+		if not indices is Array:
+			continue
+		for index in range(indices.size()):
+			var value: Variant = indices[index]
+			if value is float and is_finite(value) and value >= 0.0 and value <= 9007199254740991.0 and floorf(value) == value:
+				indices[index] = int(value)
 
 func save_to_file(path: String) -> Error:
 	var file := FileAccess.open(path, FileAccess.WRITE)
@@ -236,36 +257,38 @@ func _valid_step(step: Dictionary) -> bool:
 		var turn_exponent := float(step.get("gravity_turn_exponent", 1.0))
 		if not is_finite(turn_exponent) or turn_exponent < 0.25 or turn_exponent > 4.0:
 			return false
+	# Packed Vector2 coordinates round limits to single precision. Keep the
+	# same declared limits as ordinary scalar floats used by saved values.
 	var guidance_ranges := {
-		"entry_interface_altitude_m": Vector2(70000.0, 130000.0),
-		"max_pitch_rate_rad_s": Vector2(0.01, 0.5),
-		"flip_start_altitude_m": Vector2(1000.0, 10000.0),
-		"landing_burn_altitude_m": Vector2(500.0, 5000.0),
-		"target_bellyflop_aoa_rad": Vector2(deg_to_rad(20.0), deg_to_rad(80.0)),
-		"flip_rate_limit_rad_s": Vector2(0.1, 3.0),
-		"deorbit_speed_fraction": Vector2(0.8, 1.0),
-		"target_vertical_speed_m_s": Vector2(-10.0, -0.1),
-		"maximum_sink_speed_m_s": Vector2(5.0, 120.0),
-		"braking_acceleration_m_s2": Vector2(2.0, 30.0),
-		"proportional_gain": Vector2(0.05, 2.0),
-		"derivative_gain": Vector2(0.0, 1.0),
-		"horizontal_gain": Vector2(0.0, 0.5),
-		"maximum_lateral_acceleration_m_s2": Vector2(0.5, 20.0),
-		"velocity_gain": Vector2(0.001, 0.2),
-		"altitude_gain": Vector2(0.000001, 0.02),
-		"transfer_velocity_gain": Vector2(0.0001, 0.002),
-		"vertical_velocity_gain": Vector2(0.01, 1.0),
-		"velocity_tolerance_m_s": Vector2(1.0, 200.0),
-		"vertical_speed_tolerance_m_s": Vector2(1.0, 100.0),
-		"catch_altitude_m": Vector2(10.0, 100.0),
-		"catch_radius_m": Vector2(1.0, 50.0),
-		"catch_speed_m_s": Vector2(0.2, 5.0)
+		"entry_interface_altitude_m": [70000.0, 130000.0],
+		"max_pitch_rate_rad_s": [0.01, 0.5],
+		"flip_start_altitude_m": [1000.0, 10000.0],
+		"landing_burn_altitude_m": [500.0, 5000.0],
+		"target_bellyflop_aoa_rad": [deg_to_rad(20.0), deg_to_rad(80.0)],
+		"flip_rate_limit_rad_s": [0.1, 3.0],
+		"deorbit_speed_fraction": [0.8, 1.0],
+		"target_vertical_speed_m_s": [-10.0, -0.1],
+		"maximum_sink_speed_m_s": [5.0, 120.0],
+		"braking_acceleration_m_s2": [2.0, 30.0],
+		"proportional_gain": [0.05, 2.0],
+		"derivative_gain": [0.0, 1.0],
+		"horizontal_gain": [0.0, 0.5],
+		"maximum_lateral_acceleration_m_s2": [0.5, 20.0],
+		"velocity_gain": [0.001, 0.2],
+		"altitude_gain": [0.000001, 0.02],
+		"transfer_velocity_gain": [0.0001, 0.002],
+		"vertical_velocity_gain": [0.01, 1.0],
+		"velocity_tolerance_m_s": [1.0, 200.0],
+		"vertical_speed_tolerance_m_s": [1.0, 100.0],
+		"catch_altitude_m": [10.0, 100.0],
+		"catch_radius_m": [1.0, 50.0],
+		"catch_speed_m_s": [0.2, 5.0]
 	}
 	for guidance_key in guidance_ranges:
 		if not step.has(guidance_key):
 			continue
 		var guidance_value := float(step[guidance_key])
-		var guidance_range: Vector2 = guidance_ranges[guidance_key]
-		if not is_finite(guidance_value) or guidance_value < guidance_range.x or guidance_value > guidance_range.y:
+		var guidance_range: Array = guidance_ranges[guidance_key]
+		if not is_finite(guidance_value) or guidance_value < float(guidance_range[0]) or guidance_value > float(guidance_range[1]):
 			return false
 	return true
