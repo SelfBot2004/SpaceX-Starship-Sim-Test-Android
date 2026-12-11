@@ -512,3 +512,9 @@ Runs #1046–#1057 were cancelled/superseded during successive documentation com
 - Skipped: family-bound profiles, staging, engine/gimbal, orbit, landing, orbital guidance, booster recovery, catch towers, modular registry, shared components, aero, entry, end-to-end mission and Android APK export.
 - Artifact: no APK/sha256 files found; no artifact uploaded. No device test.
 - Follow-up: diagnostic-only per-step probes added in the next checkpoint. No pass claimed until a new CI run identifies and resolves the exact failing step.
+
+
+## 2026-12-11 — Civilian preview roster verification
+
+- Parent `af1c3a25ef6fac0673e6edab023e91d85a8ee4ff`; development. Godot 4.7.2 baseline and post-change headless startup smoke PASSED. New checks exercise 28 actual planner preview selections, require unique ordered IDs and planned vs prototype wording, and assert the active simulated vehicle does not change. Editor import showed no parse/compile errors. Android PCK export stored the new JSON. No full flight was added to the campaign, no APK exported or installed, no physical test performed.
+- [Previous CI 48597443666](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48597443666) failed before tests because its commit omitted the required handover change. Exact new-head CI pending.

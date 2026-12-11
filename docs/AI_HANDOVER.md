@@ -1,3 +1,13 @@
+
+## 2026-12-11 — Civilian roster preview checkpoint
+
+- [Development branch](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/tree/development); source parent [af1c3a25](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/commit/af1c3a25ef6fac0673e6edab023e91d85a8ee4ff). This checkpoint adds the requested civilian roster to the Android flight planner as a read-only preview. It never selects, registers, or starts a flight.
+- 28 phase-labelled listings, including Starship/Super Heavy and Saturn V as in-development prototypes; all other roster items are planned. Gemini is a capsule mission paired with the civilian Titan II GLV, and the larger Rocket Lab launcher maps to one Neutron row. Existing research assets, runtime choices, physics, guidance, and vehicle parameters are unchanged.
+- [Roster metadata](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/blob/development/data/vehicle_catalog/civilian_roster.json), [loader](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/blob/development/app/civilian_roster.gd), [planner](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/blob/development/app/bootstrap.gd), [headless regression](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/blob/development/qa/run_headless_smoke.gd).
+- Executed locally using Godot 4.7.2: editor import (no parse/compile error), `godot --headless --path . --script res://qa/run_headless_smoke.gd` PASS, and `godot --headless --path . --export-pack Android roster.pck` wrote a PCK containing the roster. Baseline startup smoke also passed locally. A PCK is not an APK. No install, mission flight, Galaxy A15 measurement, or hardware result is claimed.
+- Prior [CI run 48597443666](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48597443666) on af1c3a25 failed before project tests because its commit did not change the mandatory handover. [Current branch Actions](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/workflows/android-ci.yml) must be refreshed on this checkpoint; known mission blockers #27 and #29 are unchanged.
+- Exact next action: verify the new pushed checkpoint passes the handover gate and CI startup smoke, then verify planner roster readability on the Galaxy A15 when a validated Android APK exists. Do not mark the planned rows flyable on the strength of this roster test.
+
 ## LATEST HANDOVER — 2026-12-10, isolate Apollo 16 plan snapshot validation failure
 
 - Repository: https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android; active branch `development`; starting HEAD `61a75319ca7f5986b9e8c10e248e27ad1b719675`.

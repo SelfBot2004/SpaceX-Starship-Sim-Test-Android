@@ -5,6 +5,7 @@ const FlightSimulator = preload("res://simulation/flight_simulator.gd")
 const FlightAutopilot = preload("res://simulation/autopilot.gd")
 const FlightPlanModel = preload("res://simulation/flight_plan.gd")
 const FlightViewScript = preload("res://app/flight_view.gd")
+const CivilianRoster = preload("res://app/civilian_roster.gd")
 const ContentRegistryModel = preload("res://simulation/content_registry.gd")
 
 var simulator
@@ -151,6 +152,7 @@ func _build_playable_console() -> void:
 	planner_title.text = "FLIGHT PLANNER  /  CONTENT LOADOUT"
 	planner_title.add_theme_font_size_override("font_size", 13)
 	controls.add_child(planner_title)
+	_add_civilian_roster(controls)
 	var vehicle_pad_row := HFlowContainer.new()
 	vehicle_pad_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	controls.add_child(vehicle_pad_row)
@@ -313,6 +315,33 @@ func _build_playable_console() -> void:
 	note.add_theme_color_override("font_color", Color(0.62, 0.7, 0.76))
 	controls.add_child(note)
 	_layout_mobile_ui()
+
+func _add_civilian_roster(controls: VBoxContainer) -> void:
+	var roster := OptionButton.new()
+	roster.name = "CivilianRoster"
+	roster.fit_to_longest_item = false
+	roster.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	roster.add_item("Browse civilian rocket roster")
+	controls.add_child(roster)
+	var details := Label.new()
+	details.name = "CivilianRosterStatus"
+	details.text = "Preview only. Use the flight loadout below to select a prototype."
+	details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	controls.add_child(details)
+	for entry in CivilianRoster.load_entries(content_registry.vehicle_catalog.variants):
+		roster.add_item(str(entry.get("name", "")))
+		roster.set_item_metadata(roster.item_count - 1, entry)
+	if roster.item_count == 1:
+		roster.disabled = true
+		details.text = "Civilian roster unavailable. Flight loadout remains available."
+		return
+	roster.item_selected.connect(func(index: int) -> void:
+		if index == 0:
+			details.text = "Preview only. Use the flight loadout below to select a prototype."
+			return
+		var entry: Dictionary = roster.get_item_metadata(index)
+		details.text = CivilianRoster.preview_text(entry)
+	)
 
 func _layout_mobile_ui() -> void:
 	var telemetry_panel := get_node_or_null("TelemetryPanel") as PanelContainer

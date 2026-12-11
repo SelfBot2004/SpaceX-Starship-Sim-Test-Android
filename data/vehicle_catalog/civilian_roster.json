@@ -1,0 +1,206 @@
+{
+  "schema_version": 1,
+  "purpose": "Read-only civilian spaceflight preview roster; phase numbers are not release dates.",
+  "entries": [
+    {
+      "id": "starship",
+      "name": "Starship / Super Heavy",
+      "catalog_variant": "starship.ship_v3",
+      "phase": 1,
+      "status": "prototype",
+      "note": "Prototype flight; end-to-end recovery acceptance is pending."
+    },
+    {
+      "id": "saturn_v",
+      "name": "Saturn V",
+      "catalog_variant": "saturn.saturn_v",
+      "phase": 1,
+      "status": "prototype",
+      "note": "Prototype assembly; full mission acceptance is pending."
+    },
+    {
+      "id": "saturn",
+      "name": "Saturn I / IB",
+      "catalog_variant": "saturn.saturn_ib",
+      "phase": 2,
+      "status": "planned"
+    },
+    {
+      "id": "atlas",
+      "name": "Atlas",
+      "catalog_variant": "atlas.atlas_v",
+      "phase": 2,
+      "status": "planned"
+    },
+    {
+      "id": "falcon_9",
+      "name": "Falcon 9",
+      "catalog_variant": "falcon.falcon_9",
+      "phase": 2,
+      "status": "planned"
+    },
+    {
+      "id": "falcon_heavy",
+      "name": "Falcon Heavy",
+      "catalog_variant": "falcon.falcon_heavy",
+      "phase": 2,
+      "status": "planned"
+    },
+    {
+      "id": "delta",
+      "name": "Delta",
+      "catalog_variant": "delta.delta_iv_heavy",
+      "phase": 3,
+      "status": "planned"
+    },
+    {
+      "id": "titan",
+      "name": "Titan civilian space launchers",
+      "catalog_variant": "titan.titan_iii",
+      "phase": 3,
+      "status": "planned"
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini / Titan II GLV",
+      "catalog_variant": "titan.gemini_titan_ii_glv",
+      "phase": 2,
+      "status": "planned",
+      "note": "Gemini is a crew mission paired with the civilian Titan II GLV."
+    },
+    {
+      "id": "ariane",
+      "name": "Ariane",
+      "catalog_variant": "ariane.ariane_6",
+      "phase": 3,
+      "status": "planned"
+    },
+    {
+      "id": "r7",
+      "name": "R-7 / Sputnik launcher",
+      "catalog_variant": "r7.sputnik",
+      "phase": 3,
+      "status": "planned"
+    },
+    {
+      "id": "soyuz",
+      "name": "Soyuz",
+      "catalog_variant": "r7.soyuz",
+      "phase": 2,
+      "status": "planned"
+    },
+    {
+      "id": "vostok",
+      "name": "Vostok",
+      "catalog_variant": "vostok.vostok",
+      "phase": 3,
+      "status": "planned"
+    },
+    {
+      "id": "proton",
+      "name": "Proton",
+      "catalog_variant": "proton.proton_m",
+      "phase": 3,
+      "status": "planned"
+    },
+    {
+      "id": "energia",
+      "name": "Energia",
+      "catalog_variant": "energia.energia",
+      "phase": 3,
+      "status": "planned"
+    },
+    {
+      "id": "long_march",
+      "name": "Long March",
+      "catalog_variant": "long_march.long_march_5",
+      "phase": 3,
+      "status": "planned"
+    },
+    {
+      "id": "kosmos",
+      "name": "Kosmos",
+      "catalog_variant": "kosmos.kosmos_3m",
+      "phase": 3,
+      "status": "planned"
+    },
+    {
+      "id": "vulcan",
+      "name": "Vulcan Centaur",
+      "catalog_variant": "vulcan.vulcan_centaur",
+      "phase": 3,
+      "status": "planned"
+    },
+    {
+      "id": "firefly_alpha",
+      "name": "Firefly Alpha",
+      "catalog_variant": "firefly.firefly_alpha",
+      "phase": 3,
+      "status": "planned"
+    },
+    {
+      "id": "terran",
+      "name": "Terran",
+      "catalog_variant": "terran.terran_1",
+      "phase": 3,
+      "status": "planned"
+    },
+    {
+      "id": "sls",
+      "name": "Space Launch System",
+      "catalog_variant": "sls.sls_block_1",
+      "phase": 3,
+      "status": "planned"
+    },
+    {
+      "id": "thor",
+      "name": "Thor-based civilian launchers",
+      "catalog_variant": "thor.thor_delta",
+      "phase": 3,
+      "status": "planned"
+    },
+    {
+      "id": "mercury_redstone",
+      "name": "Mercury-Redstone",
+      "catalog_variant": "redstone.mercury_redstone",
+      "phase": 3,
+      "status": "planned"
+    },
+    {
+      "id": "n1",
+      "name": "N1 lunar launcher",
+      "catalog_variant": "n1.n1_l3_lunar_stack",
+      "phase": 2,
+      "status": "planned"
+    },
+    {
+      "id": "new_glenn",
+      "name": "New Glenn",
+      "catalog_variant": "new_glenn.7x2",
+      "phase": 2,
+      "status": "planned"
+    },
+    {
+      "id": "new_shepard",
+      "name": "New Shepard",
+      "catalog_variant": "new_shepard.new_shepard_reusable",
+      "phase": 2,
+      "status": "planned"
+    },
+    {
+      "id": "neutron",
+      "name": "Rocket Lab Neutron",
+      "catalog_variant": "neutron.revision_c_2025",
+      "phase": 2,
+      "status": "planned",
+      "note": "This is the larger Rocket Lab launcher; there is no duplicate listing."
+    },
+    {
+      "id": "electron",
+      "name": "Rocket Lab Electron",
+      "catalog_variant": "electron.electron_standard",
+      "phase": 2,
+      "status": "planned"
+    }
+  ]
+}

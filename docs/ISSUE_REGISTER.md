@@ -300,3 +300,8 @@ Updated: 2026-12-09 (CI #1088 evidence appended)
 
 - CI #1161 / [48428884134](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48428884134) confirms the independent Apollo16 `FlightPlanModel.from_dict()` check fails. Simulator restore reason is `Flight plan snapshot failed validation`; four simulator snapshot assertions are downstream failures. This is now narrowed to plan-step validation, but the exact step/field is not yet known.
 - Added per-step diagnostic probes to the flight-execution QA test in the next checkpoint. Do not alter guidance gains, source mission event times, vehicle performance data or validator bounds until the diagnostic identifies the invalid value. Issue remains OPEN.
+
+
+## 2026-12-11 — Roster scope and CI checkpoint
+
+[Run 48597443666](https://github.com/SelfBot2004/SpaceX-Starship-Sim-Test-Android/actions/runs/48597443666) on `af1c3a25` stopped before tests at the existing mandatory handover gate because the source checkpoint omitted a handover change. The current roster checkpoint updates it without changing the gate. Issues #27 and #29 remain open; the read-only roster work does not change their acceptance status.

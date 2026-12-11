@@ -20,6 +20,7 @@ func _run() -> void:
 		_check(instance.get_node_or_null("FlightControls/ControlsScroll") is ScrollContainer, "Touch controls are vertically scrollable on compact screens")
 		_check(instance.get_node_or_null("TelemetryPanel") != null, "Compact telemetry panel is present")
 		_check(Engine.get_main_loop() == self, "SceneTree is active")
+		_check_civilian_roster(instance)
 		instance.queue_free()
 		await process_frame
 	var report := {
@@ -44,3 +45,32 @@ func _check(condition: bool, description: String) -> void:
 	else:
 		failures.append(description)
 		push_error("FAIL: " + description)
+
+func _check_civilian_roster(instance: Node) -> void:
+	var selector := instance.find_child("CivilianRoster", true, false) as OptionButton
+	var details := instance.find_child("CivilianRosterStatus", true, false) as Label
+	_check(selector != null and details != null, "Civilian roster and status appear in the flight planner")
+	if selector == null or details == null:
+		return
+	var expected := [
+		"starship", "saturn_v", "saturn", "atlas", "falcon_9", "falcon_heavy", "delta",
+		"titan", "gemini", "ariane", "r7", "soyuz", "vostok", "proton", "energia",
+		"long_march", "kosmos", "vulcan", "firefly_alpha", "terran", "sls", "thor",
+		"mercury_redstone", "n1", "new_glenn", "new_shepard", "neutron", "electron"
+	]
+	var seen: Array[String] = []
+	var flight_before: String = str(instance.get("simulator").selected_vehicle_variant_id)
+	for index in range(1, selector.item_count):
+		var entry: Dictionary = selector.get_item_metadata(index)
+		var id := str(entry.get("id", ""))
+		seen.append(id)
+		selector.select(index)
+		selector.item_selected.emit(index)
+		if entry.get("status") == "planned":
+			_check(details.text.contains("not flyable"), "Planned roster preview labels " + id)
+		else:
+			_check(id in ["starship", "saturn_v"] and details.text.contains("prototype"),
+				"Prototype label avoids completed-flight claim for " + id)
+	_check(seen == expected, "All 28 civilian roster entries appear in order without duplicates")
+	_check(str(instance.get("simulator").selected_vehicle_variant_id) == flight_before,
+		"Browsing roster does not change or activate flight model")

@@ -307,3 +307,8 @@ Starship/Super Heavy and Saturn V progress in coordinated tiered waves and must 
 
 - Saturn V / Apollo 16 remains IN PROGRESS and NOT AUTOMATED TESTED for full mission acceptance. CI #1161 fails before the Apollo mission execution stage because the mission plan cannot restore independently. The snapshot validation defect is being isolated; no stage/orbit/TLI/payload completion is claimed.
 - Starship/Super Heavy integrated recovery remains OPEN #27 and NOT PROVEN. No status promotion from this checkpoint.
+
+
+## 2026-12-11 — Civilian planning roster
+
+[The civilian planner roster](../data/vehicle_catalog/civilian_roster.json) now exposes 28 phase-labelled non-activating previews. Local Godot smoke verified the roster view only. Phase 1 lists Starship/Super Heavy and Saturn V as prototypes. Phases 2–3 list planned vehicles; a preview does not establish runtime, mission, or physical-device acceptance. Existing programme and recovery gates are unchanged.
